@@ -29,6 +29,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import item_art as ia   # noqa: E402
+from verified_item_icons import VERIFIED_ICONS  # noqa: E402
 
 ROOT = ia.ROOT
 VARIANTS = ROOT / "art-variants"
@@ -220,7 +221,9 @@ def make(item_id, path, turn=0, out=None):
         ia.halo(art, spot[0], spot[1], 10 * ICON / ia.SIZE, ia.hexc(items[item_id]["glow"].lstrip("#")))
     folder = pathlib.Path(out) if out else ia.SPRITES
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"item_{item_id}.png").write_bytes(art.png())
+    asset = f"item_{item_id}"
+    if folder.resolve() != ia.SPRITES.resolve() or asset not in VERIFIED_ICONS:
+        (folder / f"{asset}.png").write_bytes(art.png())
     (folder / f"held_{item_id}_side.png").write_bytes(side.png())
     (folder / f"held_{item_id}_front.png").write_bytes(front.png())
     return spot

@@ -254,8 +254,8 @@ final class ArtLibrary {
     /// A dyed piece's icon (`ItemDef.dyed`): "<its piece's art>~<dye id>~<trim dye id>", that art
     /// recoloured toward the dyes (`Recolor.dyeRules`, from the picture's own main colour and trim), made
     /// the first time it's asked for and kept like the hero's. A weapon's held sprites ("held_<id>_side",
-    /// "_front": PNGs with no entry in the manifest) take their colours from its icon, so its blade and
-    /// hilt are dyed alike in the hand and in the bag.
+    /// "_front": PNGs with no entry in the manifest) use the palette of the artwork they were cut from.
+    /// An independently redrawn inventory icon can have different colours and geometry.
     private func dyedAsset(_ id: String) -> ArtAsset? {
         guard id.contains(ItemDef.dyeMark) else { return nil }
         let base = ItemDef.baseID(of: id)
@@ -263,9 +263,11 @@ final class ArtLibrary {
         let trim = ItemDef.trimDyeID(of: id).flatMap { Content.shared.item($0)?.dye }
         guard main != nil || trim != nil,
               let kind = manifest.assets.first(where: { $0.id == base })?.kind ?? (pngURL(base) != nil ? "item" : nil) else { return nil }
-        let item = Self.heldWeapon(base).flatMap { Content.shared.item($0) } ?? Content.shared.items.first { $0.art == base }
+        let heldID = Self.heldWeapon(base)
+        let item = heldID.flatMap { Content.shared.item($0) } ?? Content.shared.items.first { $0.art == base }
         guard let own = sourceImage(base) else { return nil }
-        let icon = item?.art.flatMap { $0 == base ? nil : sourceImage($0) }
+        let heldPalette = heldID.flatMap { sourceImage("held_palette_\($0)") }
+        let icon = heldPalette ?? item?.art.flatMap { $0 == base ? nil : sourceImage($0) }
         let weapon = item?.type == .weapon
         let rules = Recolor.dyeRules(for: icon ?? own, main: main, trim: trim, weapon: weapon, on: icon == nil ? nil : own)
         // An axe's handle is a layer of its own ("<art>_haft", tools/dye_art.py hafts), laid over the

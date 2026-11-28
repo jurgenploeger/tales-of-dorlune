@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Export the native bow motion, eight flight headings, open hat pieces and 64px item icons."""
 import argparse
+from hashlib import sha256
 import json
 from math import atan, cos, pi, sin
 from pathlib import Path
 from PIL import Image, ImageDraw
 from helmet_art import REFERENCE, piece as helmet_piece
 from pixel_kit import limit_palette, restyle
+from verified_item_icons import VERIFIED_ICONS
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "art/sprites"
@@ -234,13 +236,17 @@ def main():
     args = parser.parse_args()
     for name, image in exports():
         path = OUT / (name+".png")
+        if name in VERIFIED_ICONS:
+            if args.check:
+                assert sha256(path.read_bytes()).hexdigest() == VERIFIED_ICONS[name], name
+            continue
         assert image.getbbox() and set(image.getchannel("A").tobytes()) <= {0, 255}, name
         if args.check:
             with Image.open(path) as saved:
                 assert saved.size == image.size and saved.convert("RGBA").tobytes() == image.tobytes(), name
         else:
             image.save(path)
-    print("Native bow and open hat art matches the exporter.")
+    print("Native bows and open hats checked. Verified inventory PNGs kept.")
 
 
 if __name__ == "__main__":

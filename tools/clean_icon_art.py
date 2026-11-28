@@ -20,6 +20,7 @@ from PIL import Image
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from pixel_kit import Material, Sprite  # noqa: E402
+from verified_item_icons import VERIFIED_ICONS  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPRITES = ROOT / "art" / "sprites"
@@ -128,8 +129,10 @@ def main(argv):
         argv = argv[:i] + argv[i + 2:]
     ids = argv or list(DRAWINGS)
     for item_id in ids:
-        DRAWINGS[item_id]().render(outline="deep").save(SPRITES / f"item_{item_id}.png")
-    print(f"wrote {len(ids)} item icons to art/sprites/")
+        asset = f"item_{item_id}"
+        if asset not in VERIFIED_ICONS:
+            DRAWINGS[item_id]().render(outline="deep").save(SPRITES / f"{asset}.png")
+    print(f"Checked {len(ids)} clean item icons. Verified inventory PNGs kept.")
     if sheet:
         k, names = 4, ["item_potion"] + [f"item_{i}" for i in ids]
         board = Image.new("RGBA", (len(names) * 66 * k, 66 * k), (214, 160, 150, 255))

@@ -19,6 +19,8 @@ import struct
 import sys
 import zlib
 
+from verified_item_icons import VERIFIED_ICONS
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPRITES = ROOT / "art" / "sprites"
 SIZE = 32
@@ -3864,8 +3866,12 @@ def main(argv):
     # The approved open helmet paintings are fitted to their worn crown silhouettes.
     from helmet_icon_art import items as helmet_items, make as make_helmet_icon
     helmets = helmet_items()
+
+    def can_export(item_id):
+        return f"item_{item_id}" not in VERIFIED_ICONS
+
     for item_id in ids:
-        if item_id in helmets:
+        if item_id in helmets and can_export(item_id):
             make_helmet_icon(helmets[item_id], helmets).save(SPRITES / f"item_{item_id}.png")
     ids = [item_id for item_id in ids if item_id not in helmets]
     # Weapons drawn by Retro Diffusion instead (tools/weapon_art.py PICKED) are made there.
@@ -3882,7 +3888,7 @@ def main(argv):
     from PIL import Image as _Image
     lands = land_capes()
     base, accent = lands[LAND_CAPE]
-    for item_id in [i for i in ids if i in CHATGPT or i in lands]:
+    for item_id in [i for i in ids if can_export(i) and (i in CHATGPT or i in lands)]:
         if item_id in CHATGPT:
             (SPRITES / f"item_{item_id}.png").write_bytes((ROOT / CHATGPT[item_id]).read_bytes())
         else:
@@ -3891,11 +3897,12 @@ def main(argv):
     colours = {i["id"]: i.get("color") for i in json.loads((ROOT / "content" / "items.json").read_text())["items"]}
     types = {i["id"]: i["type"] for i in json.loads((ROOT / "content" / "items.json").read_text())["items"]}
     recoloured = set()
+    # The held-weapon loop still uses the legacy drawing IDs, even when their icons are approved.
     for base_id, sets in SETS.items():
         suffix = base_id.split("_", 1)[1]
         for name in sets:
             item_id = f"{name}_{suffix}"
-            if item_id in ids:
+            if item_id in ids and can_export(item_id):
                 recolour_set(_Image.open(ROOT / CHATGPT[base_id]), colours[base_id], colours[item_id]).save(
                     SPRITES / f"item_{item_id}.png")
                 recoloured.add(item_id)
@@ -3904,7 +3911,7 @@ def main(argv):
     for asset in json.loads((ROOT / "art" / "assets.json").read_text())["assets"]:
         base = (asset.get("derive") or {}).get("from", "")[len("item_"):]
         item_id = asset["id"][len("item_"):]
-        if base in CHATGPT and item_id in ids and item_id not in CHATGPT and item_id not in lands:
+        if base in CHATGPT and item_id in ids and can_export(item_id) and item_id not in CHATGPT and item_id not in lands:
             if colours.get(item_id) and colours.get(base):
                 # A necklace's chain stays as drawn: only the pendant, from the bail down (row 29 of 64), is recoloured.
                 recolour_set(_Image.open(ROOT / CHATGPT[base]), colours[base], colours[item_id], above=25,
@@ -3921,7 +3928,7 @@ def main(argv):
             recoloured.add(item_id)
     for item in json.loads((ROOT / "content" / "items.json").read_text())["items"]:
         base = hat_family(item)
-        if base in CHATGPT and item["id"] in ids and item["id"] not in CHATGPT:
+        if base in CHATGPT and item["id"] in ids and can_export(item["id"]) and item["id"] not in CHATGPT:
             picture = _Image.open(ROOT / CHATGPT[base])
             how = HAT_FAMILIES[base]
             if how.get("tint"):
@@ -3937,7 +3944,8 @@ def main(argv):
     from PIL import Image
     from pixel_kit import restyle
     for item_id in ids:
-        finished(item_id).save(SPRITES / f"item_{item_id}.png")
+        if can_export(item_id):
+            finished(item_id).save(SPRITES / f"item_{item_id}.png")
     # Items that are palette swaps of these (art/assets.json `derive`) are swapped on the flat drawing,
     # where their hue windows were tuned, and finished the same way: swapping the finished icon misses
     # the shades the ramps turn toward blue and yellow. Their own PNG then wins over the swap in the game.
@@ -3945,6 +3953,8 @@ def main(argv):
     from palette_preview import recolor
     for asset in json.loads((ROOT / "art" / "assets.json").read_text())["assets"]:
         base = (asset.get("derive") or {}).get("from", "")
+        if asset["id"] in VERIFIED_ICONS:
+            continue
         if not (base.startswith("item_") and base[len("item_"):] in ids) or asset["derive"].get("layers"):
             continue
         flat = np.asarray(Image.open(io.BytesIO(render(base[len("item_"):]).png())).convert("RGBA")).astype(float) / 255
@@ -3958,7 +3968,7 @@ def main(argv):
             side, front = held_pair(item_id)
             (SPRITES / f"held_{item_id}_side.png").write_bytes(side.png())
             (SPRITES / f"held_{item_id}_front.png").write_bytes(front.png())
-    print(f"wrote {len(ids)} item sprites to art/sprites/ (and held_<id>_side/_front.png for the weapons)")
+    print("Exported legacy item sprites and held weapons. Verified inventory PNGs kept.")
     if sheet_path:
         columns, scale, pad = 6, 4, 4
         rows = math.ceil(len(ids) / columns)
