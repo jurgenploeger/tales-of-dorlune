@@ -614,9 +614,6 @@ final class StoryScene: SKScene {
             actor.place(at: CGPoint(x: Self.field.width * 0.5, y: Self.field.height * 0.22), facing: .down)
             actor.alpha = 0
             battleStage.addChild(actor)
-            let red = glow(UIColor(red: 1, green: 0.2, blue: 0.25, alpha: 1), size: 150, at: actor.center, in: battleStage)
-            red.zPosition = actor.zPosition - 1
-            red.alpha = 0
             let land = index < lands.count ? lands[index] : nil
             let shot = index < backdrops.count ? backdrops[index] : nil
             steps.append(.run { [weak self] in
@@ -631,18 +628,15 @@ final class StoryScene: SKScene {
                 }
                 self.hud.banner = L("{monster} blocks your way!", ["monster": boss.name])
                 actor.run(.fadeIn(withDuration: 0.6))
-                red.run(.sequence([.fadeAlpha(to: 0.55, duration: 0.6),
-                                   .repeat(.sequence([.fadeAlpha(to: 0.3, duration: 0.9), .fadeAlpha(to: 0.6, duration: 0.9)]), count: 2)]))
                 actor.run(.sequence([.wait(forDuration: 0.7), .run { [weak self, weak actor] in
                     guard let self, let actor else { return }
-                    _ = SkillEffects.roar(from: actor, on: [], level: 3, in: self.battleStage)
+                    BattlePixels.impact("roar", at: actor.center, scale: BattlePixels.actorScale(actor), in: self.battleStage)
                     self.shake()
                 }]))
             })
             steps.append(.wait(forDuration: turn - 0.6))
             steps.append(.run {
                 actor.run(.fadeOut(withDuration: 0.6))
-                red.run(.fadeOut(withDuration: 0.6))
             })
             steps.append(.wait(forDuration: 0.6))
         }
@@ -865,7 +859,7 @@ final class StoryScene: SKScene {
         light.zPosition = 10_000
         light.alpha = 0
         light.run(.sequence([.fadeAlpha(to: 0.9, duration: 0.25), .wait(forDuration: 0.5), .fadeOut(withDuration: 0.7), .removeFromParent()]))
-        SkillEffects.burst(at: middle, color: UIColor(red: 0.7, green: 1, blue: 0.75, alpha: 1), count: 14, speed: 60, in: patch)
+        BattlePixels.play(BattlePixels.spark, at: middle, scale: 1.5, tint: .systemGreen, in: patch)
     }
 
     // MARK: - How to play
@@ -1245,19 +1239,22 @@ final class StoryScene: SKScene {
     /// drops to `hp` (BattleScene.impact).
     private func impact(on id: Int, _ amount: Int, hp: Double, mana: Double = 1, weakSpot: Bool = false) {
         guard let target = actors[id] else { return }
-        Effects.damageBurst("-\(amount)", style: .normal, at: target.top, in: battleStage)
+        Effects.hitNumber("-\(amount)", style: .normal, at: target.top, in: battleStage)
         if weakSpot {
             Effects.floatingText(L("Weak spot!"), color: Nodes.gold, at: target.top + CGVector(dx: 0, dy: 22), in: battleStage, size: 12)
         }
-        target.sprite.flash(.red)
-        target.run(.sequence([.moveBy(x: 6, y: 0, duration: 0.04), .moveBy(x: -12, y: 0, duration: 0.06), .moveBy(x: 6, y: 0, duration: 0.04)]))
+        if !BattlePixels.reduceMotion {
+            target.sprite.flash(.red)
+            target.run(.sequence([.moveBy(x: 6, y: 0, duration: 0.04), .moveBy(x: -12, y: 0, duration: 0.06),
+                                  .moveBy(x: 6, y: 0, duration: 0.04)]))
+        }
         target.setHealth(hp, mana: mana)
     }
 
     /// Knocked out: a puff of black smoke and they're gone (BattleScene.defeat).
     private func defeat(_ id: Int) {
         guard let actor = actors[id] else { return }
-        SkillEffects.smoke(at: actor.center, in: battleStage)
+        BattlePixels.puff(at: actor.center, in: battleStage)
         actor.run(.group([.fadeOut(withDuration: 0.4), .moveBy(x: 0, y: 14, duration: 0.4)]))
     }
 
@@ -1265,24 +1262,18 @@ final class StoryScene: SKScene {
     /// (BattleScene.attack).
     private func magicBolt(at targetID: Int, damage: Int, leaving hp: Double) {
         guard let caster = actors[0], let target = actors[targetID] else { return }
-        let violet = UIColor(red: 0.75, green: 0.5, blue: 1, alpha: 1)
-        caster.sprite.flash(violet)
-        SkillEffects.magicCircle(at: caster.position, color: violet, radius: 30, duration: 0.25, in: battleStage)
-        let orb = SkillEffects.glowSprite(violet, size: CGSize(width: 26, height: 26))
-        orb.addChild(SkillEffects.glowSprite(.white, size: CGSize(width: 12, height: 12)))
-        orb.position = caster.center
-        orb.alpha = 0
-        battleStage.addChild(orb)
-        let travel = SKAction.move(to: target.center, duration: 0.3)
-        travel.timingMode = .easeIn
-        orb.run(.sequence([
-            .wait(forDuration: 0.15), .fadeIn(withDuration: 0.02), travel,
-            .run { [weak self] in
-                guard let self, let target = self.actors[targetID] else { return }
-                SkillEffects.explosion(on: target, color: violet, level: 1, in: self.battleStage)
+        let bolt = BattlePixels.basicBolt
+        PixelSpell.play(bolt.cast, at: caster.position, scale: 1, in: battleStage)
+        battleStage.run(.sequence([
+            .wait(forDuration: 0.17), .run { [weak self, weak caster, weak target] in
+                guard let self, let caster, let target else { return }
+                bolt.fly(from: caster.center, to: target.center, scale: 1.6, duration: 0.3, in: self.battleStage)
+            },
+            .wait(forDuration: 0.3), .run { [weak self, weak target] in
+                guard let self, let target else { return }
+                BattlePixels.basicHit(classID: "mage", at: target.center, in: self.battleStage)
                 self.impact(on: targetID, damage, hp: hp)
             },
-            .removeFromParent(),
         ]))
     }
 
@@ -1290,10 +1281,22 @@ final class StoryScene: SKScene {
     private func pineNeedles() {
         guard let companion = actors[1], let skill = Content.shared.skill("pine_needles") else { return }
         shout(skill.name + "!", over: 1, skill: skill)
-        companion.sprite.flash(skill.tileColor)
-        for id in [10, 11] {
-            if let target = actors[id] { SkillEffects.needles(on: target, level: 2, in: battleStage) }
+        if let spell = PixelSpell.of(skill.id) {
+            PixelSpell.play(spell.cast, at: companion.center, scale: BattlePixels.actorScale(companion), in: battleStage)
+            for id in [10, 11] {
+                if let target = actors[id] {
+                    spell.fly(from: companion.center, to: target.center, scale: 1.5, duration: 0.22, in: battleStage)
+                }
+            }
         }
+        battleStage.run(.sequence([.wait(forDuration: 0.22), .run { [weak self] in
+            guard let self else { return }
+            for id in [10, 11] {
+                if let target = self.actors[id] {
+                    BattlePixels.impact(skill.id, at: target.center, scale: BattlePixels.actorScale(target), in: self.battleStage)
+                }
+            }
+        }]))
         battleStage.run(.sequence([.wait(forDuration: 0.4), .run { [weak self] in
             self?.impact(on: 10, 9, hp: 0.72)
             self?.impact(on: 11, 7, hp: 0.15)
@@ -1304,12 +1307,14 @@ final class StoryScene: SKScene {
     private func goldenSpin() {
         guard let hamster = actors[10], let skill = Content.shared.skill("golden_spin") else { return }
         shout(skill.name + "!", over: 10, skill: skill)
-        hamster.run(.sequence([.rotate(byAngle: .pi * 2, duration: 0.25), .rotate(toAngle: 0, duration: 0)]))
+        if let spell = PixelSpell.of(skill.id) {
+            PixelSpell.play(spell.cast, at: hamster.center, scale: BattlePixels.actorScale(hamster), in: battleStage)
+        }
         battleStage.run(.sequence([
             .wait(forDuration: 0.25),
             .run { [weak self] in
-                guard let self, let hamster = self.actors[10], let hero = self.actors[0] else { return }
-                SkillEffects.goldenSpin(from: hamster.center, to: [hero], level: 2, in: self.battleStage)
+                guard let self, let hero = self.actors[0] else { return }
+                BattlePixels.impact(skill.id, at: hero.center, scale: BattlePixels.actorScale(hero), in: self.battleStage)
             },
             .wait(forDuration: 0.3),
             .run { [weak self] in self?.impact(on: 0, 11, hp: 0.92) },
@@ -1321,31 +1326,22 @@ final class StoryScene: SKScene {
         guard let caster = actors[0], let target = actors[targetID], let skill = Content.shared.skill("fire_bolt") else { return }
         let color = skill.element?.color ?? Nodes.gold
         shout(skill.name + "!", over: 0, skill: skill)
-        caster.sprite.flash(color)
-        SkillEffects.flourish(on: caster, classID: "mage", raceID: "human", color: color, in: battleStage)
-        // The fireball (SkillEffects.fireball, without waiting on it).
-        let ball = SkillEffects.lightBall(.fire, size: 42)
-        ball.position = caster.center
-        ball.zPosition = 18_200
-        ball.alpha = 0
-        battleStage.addChild(ball)
-        let travel = SKAction.move(to: target.center, duration: 0.3)
-        travel.timingMode = .easeIn
-        // Its trail flies beside it, never moved between nodes (SkillEffects.fly).
-        SkillEffects.fly(SkillEffects.trail(.fire, level: 1, parent: battleStage), from: caster.center, after: 0.45,
-                         flight: travel, z: ball.zPosition - 1, in: battleStage)
-        ball.run(.repeatForever(.sequence([.scale(to: 1.12, duration: 0.05), .scale(to: 0.92, duration: 0.05)])), withKey: "flicker")
-        ball.run(.sequence([
-            .wait(forDuration: 0.45),
-            .fadeIn(withDuration: 0),
-            travel,
-            .run { [weak self] in
-                guard let self, let target = self.actors[targetID] else { return }
-                SkillEffects.fireBlast(on: target, level: 1, in: self.battleStage)
+        BattlePixels.flourish(on: caster, classID: "mage", raceID: "human", color: color, in: battleStage)
+        let spell = PixelSpell.of(skill.id)
+        if let spell {
+            PixelSpell.play(spell.cast, at: caster.center, scale: BattlePixels.actorScale(caster), in: battleStage)
+        }
+        battleStage.run(.sequence([
+            .wait(forDuration: 0.45), .run { [weak self, weak caster, weak target] in
+                guard let self, let caster, let target else { return }
+                spell?.fly(from: caster.center, to: target.center, scale: 1.5, duration: 0.3, in: self.battleStage)
+            },
+            .wait(forDuration: 0.3), .run { [weak self, weak target] in
+                guard let self, let target else { return }
+                BattlePixels.impact(skill.id, at: target.center, scale: BattlePixels.actorScale(target), in: self.battleStage)
                 self.impact(on: targetID, 31, hp: 0, weakSpot: true)
                 self.actors[0]?.setHealth(0.92, mana: 0.92)
             },
-            .removeFromParent(),
         ]))
         battleStage.run(.sequence([.wait(forDuration: 1.3), .run { [weak self] in self?.defeat(targetID) }]))
     }
@@ -1387,6 +1383,7 @@ final class StoryScene: SKScene {
 
     /// The field shakes on a big moment.
     private func shake() {
+        guard !BattlePixels.reduceMotion else { return }
         battleStage.removeAction(forKey: "shake")
         let home = battleStage.position
         var moves: [SKAction] = []
@@ -1403,144 +1400,11 @@ final class StoryScene: SKScene {
     /// When the seal sets in gold and "Sealed!" rises (`seal`).
     private static let sealedAt: TimeInterval = 4.3
 
-    /// The Seal Stone at work, as BattleScene.captureAnimation plays it: the crystal rises from your
-    /// hand and glides over the monster, a seal of teal light opens under it, the monster turns to
-    /// light and spirals up into the crystal, which pulses three times, lighting a mark round the
-    /// seal each time, and sets in gold.
+    /// Uses the same native capture as a real battle, with the story's scripted outcome.
     private func seal(_ targetID: Int) {
         guard let thrower = actors[0], let target = actors[targetID] else { return }
-        let stage = battleStage
-        let light = SkillEffects.ElementLight.seal
-        let field = Self.field
-
-        // Everything else dims so the moment is about the stone.
-        let dim = SKSpriteNode(color: .black, size: CGSize(width: field.width * 3, height: field.height * 3))
-        dim.position = CGPoint(x: field.width / 2, y: field.height / 2)
-        dim.zPosition = 14_000
-        dim.alpha = 0
-        stage.addChild(dim)
-        dim.run(.fadeAlpha(to: 0.35, duration: 0.4))
-
-        // The crystal, in a soft halo of its own light.
-        let stone = SKNode()
-        stone.position = thrower.center
-        stone.zPosition = 15_000
-        let halo = SkillEffects.lightBall(light, size: 70, tint: 0.35, core: false)
-        halo.zPosition = -0.5
-        halo.alpha = 0.7
-        stone.addChild(halo)
-        let crystal = SKSpriteNode(texture: SkillEffects.sealStoneTexture, size: CGSize(width: 34, height: 34))
-        stone.addChild(crystal)
-        stone.alpha = 0
-        stone.setScale(0.4)
-        stage.addChild(stone)
-        halo.run(.repeatForever(.sequence([.scale(to: 1.15, duration: 0.45), .scale(to: 0.9, duration: 0.45)])))
-
-        // It lifts off your hand and glides over, trailing motes.
-        let lifted = thrower.center + CGVector(dx: 0, dy: 22)
-        let hover = target.center + CGVector(dx: 0, dy: target.height * 0.5 + 30)
-        let path = CGMutablePath()
-        path.move(to: lifted)
-        path.addQuadCurve(to: hover, control: CGPoint(x: (lifted.x + hover.x) / 2, y: max(lifted.y, hover.y) + 50))
-        let glide = SKAction.follow(path, asOffset: false, orientToPath: false, duration: 0.6)
-        glide.timingMode = .easeInEaseOut
-        let motes = SKAction.repeat(.sequence([.run { [weak stone, weak stage] in
-            guard let stone, let stage else { return }
-            let mote = SkillEffects.glowSprite(light.bright, size: CGSize(width: 7, height: 7))
-            mote.position = stone.position + CGVector(dx: .random(in: -6...6), dy: .random(in: -6...6))
-            mote.zPosition = 14_900
-            stage.addChild(mote)
-            mote.run(.sequence([.group([.fadeOut(withDuration: 0.35), .moveBy(x: 0, y: -10, duration: 0.35), .scale(to: 0.3, duration: 0.35)]),
-                                .removeFromParent()]))
-        }, .wait(forDuration: 0.035)]), count: 17)
-        stone.run(.sequence([
-            .group([.fadeIn(withDuration: 0.18), .scale(to: 1, duration: 0.25), .moveBy(x: 0, y: 22, duration: 0.25)]),
-            .group([glide, motes]),
-        ]))
-        crystal.run(.sequence([.wait(forDuration: 0.85),
-                               .repeatForever(.sequence([.moveBy(x: 0, y: 3, duration: 0.4), .moveBy(x: 0, y: -3, duration: 0.4)]))]),
-                    withKey: "bob")
-
-        // The seal opens under the monster and the crystal's light falls on it; the monster turns to
-        // light and pours up into the crystal; the crystal pulses, a mark lighting each time; sealed.
-        let radius = max(40, target.height * 0.55)
-        let circle = SkillEffects.SealCircle(radius: radius, marks: 3)
-        circle.position = target.position
-        let beam = SkillEffects.streak(light, size: CGSize(width: 22, height: hover.y - target.position.y), tint: 0.25)
-        beam.position = CGPoint(x: target.position.x, y: (hover.y + target.position.y) / 2)
-        beam.zPosition = 14_500
-        beam.alpha = 0
-        var steps: [SKAction] = [
-            .wait(forDuration: 0.85),
-            .run { [weak stage] in
-                stage?.addChild(circle)
-                circle.open()
-                stage?.addChild(beam)
-                beam.run(.fadeAlpha(to: 0.75, duration: 0.2))
-            },
-            .wait(forDuration: 0.3),
-            .run { [weak stage, weak target] in
-                guard let stage, let target else { return }
-                SkillEffects.sealSpiral(from: target.position, to: hover, radius: radius, count: 30, in: stage)
-                target.sprite.color = light.bright
-                target.run(.group([
-                    .customAction(withDuration: 0.2) { node, elapsed in
-                        (node as? BattleActor)?.sprite.colorBlendFactor = min(1, elapsed / 0.2)
-                    },
-                    .sequence([.wait(forDuration: 0.15), .group([
-                        .scaleX(to: 0.4, duration: 0.45), .scaleY(to: 1.4, duration: 0.45),
-                        .moveBy(x: 0, y: 24, duration: 0.45), .fadeOut(withDuration: 0.45),
-                    ])]),
-                ]))
-            },
-            .wait(forDuration: 0.9),
-            .run { [weak self] in
-                guard let self else { return }
-                beam.run(.sequence([.fadeOut(withDuration: 0.3), .removeFromParent()]))
-                SkillEffects.screenFlash(color: light.core, strength: 0.35, size: self.size, in: self)
-                halo.run(.sequence([.scale(to: 1.8, duration: 0.1), .scale(to: 1, duration: 0.2)]))
-            },
-        ]
-        for index in 0..<3 {
-            steps.append(.wait(forDuration: 0.32))
-            steps.append(.run { [weak stage, weak stone] in
-                guard let stage, let stone else { return }
-                SkillEffects.ring(at: stone.position, color: light.main, size: CGSize(width: 34, height: 34), grow: 2.6, in: stage)
-                circle.light(mark: index)
-                crystal.run(.sequence([
-                    .group([.scale(to: 1.18, duration: 0.08), .rotate(toAngle: 0.14, duration: 0.08)]),
-                    .rotate(toAngle: -0.14, duration: 0.12),
-                    .group([.scale(to: 1, duration: 0.1), .rotate(toAngle: 0, duration: 0.1)]),
-                ]))
-            })
-            steps.append(.wait(forDuration: 0.3))
-        }
-        steps += [
-            .wait(forDuration: 0.35),
-            .run { [weak stage, weak stone] in
-                guard let stage, let stone else { return }
-                // Sealed: the seal closes in gold into the crystal, which shines.
-                circle.close()
-                SkillEffects.rays(at: stone.position, color: Nodes.gold, count: 10, length: 70, width: 6, z: 14_800, in: stage)
-                SkillEffects.burst(at: stone.position, color: Nodes.gold, count: 24, speed: 100, in: stage)
-                crystal.removeAction(forKey: "bob")
-                crystal.color = Nodes.gold
-                crystal.run(.sequence([.colorize(withColorBlendFactor: 0.6, duration: 0.1), .colorize(withColorBlendFactor: 0, duration: 0.4)]))
-                Effects.floatingText(L("Sealed!"), color: Nodes.gold, at: stone.position + CGVector(dx: 0, dy: 36), in: stage, size: 24)
-                stone.run(.sequence([.scale(to: 1.45, duration: 0.12), .scale(to: 1.1, duration: 0.12)]))
-            },
-            .wait(forDuration: 0.74),
-            .run { [weak stone, weak thrower] in
-                guard let stone, let thrower else { return }
-                // It floats home to your hand.
-                let home = SKAction.move(to: thrower.center, duration: 0.45)
-                home.timingMode = .easeInEaseOut
-                stone.run(.sequence([.group([home, .scale(to: 0.4, duration: 0.45), .sequence([.wait(forDuration: 0.3), .fadeOut(withDuration: 0.15)])]),
-                                     .removeFromParent()]))
-                dim.run(.sequence([.wait(forDuration: 0.45), .fadeOut(withDuration: 0.3), .removeFromParent()]))
-            },
-        ]
-        stage.run(.sequence(steps))
+        battleStage.run(PixelCapture.animation(from: thrower, to: target, success: true, wobbles: 3,
+                                               field: Self.field, in: battleStage), withKey: "capture")
     }
 
     /// A level up with the win: light pours down on you in a burst of gold and "LEVEL UP!" fills the
@@ -1549,11 +1413,7 @@ final class StoryScene: SKScene {
         guard let hero = actors[0] else { return }
         let gold = Nodes.gold
         hero.setHealth(1, mana: 1)
-        SkillEffects.screenFlash(color: gold, strength: 0.3, size: size, in: self)
-        SkillEffects.lightPillar(on: hero, level: 5, in: battleStage)
-        SkillEffects.glory(on: hero, color: gold, level: 5, in: battleStage)
-        SkillEffects.burst(at: hero.center, color: gold, count: 24, speed: 130, in: battleStage)
-        hero.sprite.run(.sequence([.moveBy(x: 0, y: 18, duration: 0.16), .moveBy(x: 0, y: -18, duration: 0.2)]), withKey: "cheer")
+        BattlePixels.levelUp(on: hero, in: battleStage)
         let banner = SKNode()
         banner.position = CGPoint(x: Self.stage.width / 2, y: Self.stage.height * 0.58)
         banner.zPosition = 31_000
@@ -1565,7 +1425,7 @@ final class StoryScene: SKScene {
         banner.setScale(0.3)
         banner.alpha = 0
         stageRoot.addChild(banner)
-        SkillEffects.rays(at: banner.position, color: gold, count: 14, length: 100, width: 8, z: 30_900, in: stageRoot)
+        BattlePixels.bannerSparks(at: banner.position, color: gold, spread: 75, in: stageRoot)
         banner.run(.sequence([
             .group([.fadeIn(withDuration: 0.12), .scale(to: 1.2, duration: 0.2)]),
             .scale(to: 1, duration: 0.12),

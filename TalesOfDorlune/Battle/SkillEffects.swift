@@ -343,9 +343,13 @@ enum SkillEffects {
         }
         banner.position = CGPoint(x: size.width / 2, y: size.height * 0.6)
         banner.zPosition = 31_000
+        scene.addChild(banner)
+        if BattlePixels.reduceMotion {
+            banner.run(.sequence([.wait(forDuration: 1.18), .removeFromParent()]))
+            return
+        }
         banner.setScale(0.4)
         banner.alpha = 0
-        scene.addChild(banner)
         banner.run(.sequence([
             .group([.fadeIn(withDuration: 0.12), .scale(to: 1.15, duration: 0.18)]),
             .scale(to: 1, duration: 0.1),

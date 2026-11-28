@@ -11,6 +11,7 @@ will build doesn't fail on a typo in the game data.
 import json
 import pathlib
 import re
+import struct
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -95,6 +96,36 @@ for monster in monsters.values():
     for drop in monster.get("drops", []):
         check(drop.get("item") in items and 0 < drop.get("chance", 0) <= 1,
               f"monster {monster['id']} → drop {drop} needs a known item and a chance in (0, 1]")
+
+def check_effect_strip(stem: str, width: int, height: int, count: int, *, required: bool = True) -> bool:
+    path = ROOT / "art" / "sprites" / f"{stem}.png"
+    if not path.exists():
+        check(not required, f"{stem}: required battle effect strip is missing")
+        return False
+    with path.open("rb") as stream:
+        header = stream.read(24)
+    check(len(header) == 24 and header[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+          and struct.unpack(">II", header[16:24]) == (width * count, height),
+          f"{stem}: expected a PNG strip with {count} frames of {width}×{height}")
+    return True
+
+
+for skill_id in skills:
+    stem = f"spell_{skill_id}_"
+    check_effect_strip(stem + "cast", 64, 64, 6)
+    check_effect_strip(stem + "impact", 64, 64, 8)
+    right = check_effect_strip(stem + "fly", 64, 64, 4, required=False)
+    up = check_effect_strip(stem + "flyup", 64, 64, 4, required=False)
+    check(right == up, f"{skill_id}: a spell needs both directional flight strips")
+
+for name, width, height, count in [
+    ("claws", 32, 32, 4), ("bolt", 16, 16, 4), ("bolt_up", 16, 16, 4), ("puff", 24, 24, 4),
+    ("spark", 32, 32, 4), ("ice_40", 40, 40, 4), ("ice_48", 48, 48, 4), ("ice_64", 64, 64, 4),
+    ("poison", 11, 13, 1), ("lowered", 11, 13, 1), ("raised", 11, 13, 1), ("rune", 64, 32, 4),
+    ("beam", 8, 16, 4), ("spiral", 32, 32, 4), ("seal_close", 32, 32, 5), ("seal_break", 32, 32, 5),
+    ("wave", 64, 32, 4), ("seal_mark", 7, 7, 2),
+]:
+    check_effect_strip("battle_fx_" + name, width, height, count)
 
 for skill in skills.values():
     check(skill.get("icon") in icon_names, f"skill {skill['id']} → unknown icon {skill.get('icon')}")

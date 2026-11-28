@@ -1,79 +1,220 @@
 import SpriteKit
 
-/// A skill drawn as pixel art in battle (ChatGPT's effect sheets, tools/spell_effect_art.py): the cast
-/// round the caster, the bolt flying to the target when it has one, and the impact on the target, each a
-/// strip of 64-pixel frames (`art/sprites/spell_<skill>_cast.png`, `_fly`, `_flyup`, `_impact`). In place of
-/// the glows (`SkillEffects`) for every skill that has one; `BattleScene.castPixel` plays it.
+/// A native skill's cast, optional directional bolt and impact. The strips are exported by
+/// tools/spell_effect_art.py. Battle-only embellishments come from tools/battle_effect_art.py.
 struct PixelSpell {
     let cast: [SKTexture]
     let fly: [SKTexture]?
     let flyUp: [SKTexture]?
     let impact: [SKTexture]
 
-    /// How long each frame shows.
     static let frameTime: TimeInterval = 0.06
-
     private static var known: [String: PixelSpell?] = [:]
 
-    /// The skill's effect, or nil when it has none drawn (it keeps its glows).
     static func of(_ skillID: String) -> PixelSpell? {
         if let found = known[skillID] { return found }
-        var made: PixelSpell?
-        if let cast = frames("spell_\(skillID)_cast"), let impact = frames("spell_\(skillID)_impact") {
-            made = PixelSpell(cast: cast, fly: frames("spell_\(skillID)_fly"), flyUp: frames("spell_\(skillID)_flyup"), impact: impact)
-        }
-        known[skillID] = made
+        let cast = BattlePixels.frames("spell_\(skillID)_cast", width: 64, height: 64, count: 6)
+        let impact = BattlePixels.frames("spell_\(skillID)_impact", width: 64, height: 64, count: 8)
+        let right = BattlePixels.frames("spell_\(skillID)_fly", width: 64, height: 64, count: 4)
+        let up = BattlePixels.frames("spell_\(skillID)_flyup", width: 64, height: 64, count: 4)
+        let made = cast.isEmpty || impact.isEmpty ? nil :
+            PixelSpell(cast: cast, fly: right.isEmpty ? nil : right, flyUp: up.isEmpty ? nil : up, impact: impact)
+        known.updateValue(made, forKey: skillID)
         return made
     }
 
-    /// A strip's square frames, left to right.
-    private static func frames(_ id: String) -> [SKTexture]? {
-        guard let image = ArtLibrary.shared.artImage(id)?.cgImage, image.height > 0 else { return nil }
-        let count = image.width / image.height
-        guard count > 0 else { return nil }
-        let sheet = SKTexture(cgImage: image)
-        sheet.filteringMode = .nearest
-        return (0..<count).map { index in
-            let texture = SKTexture(rect: CGRect(x: CGFloat(index) / CGFloat(count), y: 0, width: 1 / CGFloat(count), height: 1), in: sheet)
+    @discardableResult
+    static func play(_ frames: [SKTexture], at point: CGPoint, scale: CGFloat, in stage: SKNode) -> TimeInterval {
+        BattlePixels.play(frames, at: point, scale: scale, in: stage)
+    }
+
+    /// Dominant-axis artwork keeps its original square pixels, including left and down travel.
+    @discardableResult
+    func fly(from: CGPoint, to: CGPoint, scale: CGFloat, duration: TimeInterval? = nil, in stage: SKNode) -> TimeInterval {
+        let dx = to.x - from.x, dy = to.y - from.y
+        let vertical = flyUp != nil && (fly == nil || abs(dy) > abs(dx))
+        guard let frames = vertical ? flyUp : fly else { return 0 }
+        let duration = duration ?? max(0.25, min(0.5, Double(hypot(dx, dy)) / 700))
+        BattlePixels.travel(frames, from: from, to: to, scale: scale, duration: duration,
+                            flipX: !vertical && dx < 0, flipY: vertical && dy < 0, in: stage)
+        return duration
+    }
+}
+
+enum BattlePixels {
+    static var reduceMotion: Bool { UIAccessibility.isReduceMotionEnabled }
+    static let violet = UIColor(red: 0.75, green: 0.5, blue: 1, alpha: 1)
+    private static var cache: [String: [SKTexture]] = [:]
+    private static let fallback: SKTexture = {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 7, height: 7), format: format).image { renderer in
+            renderer.cgContext.setFillColor(UIColor.systemOrange.cgColor)
+            renderer.cgContext.fill(CGRect(x: 0, y: 3, width: 7, height: 1))
+            renderer.cgContext.fill(CGRect(x: 3, y: 0, width: 1, height: 7))
+            renderer.cgContext.setFillColor(UIColor.white.cgColor)
+            renderer.cgContext.fill(CGRect(x: 2, y: 2, width: 3, height: 3))
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .nearest
+        return texture
+    }()
+
+    static func frames(_ id: String, width: Int, height: Int, count: Int) -> [SKTexture] {
+        if let cached = cache[id] { return cached }
+        guard let image = ArtLibrary.shared.artImage(id)?.cgImage,
+              image.width == width * count, image.height == height else { return [] }
+        let loaded = (0..<count).compactMap { index -> SKTexture? in
+            guard let cell = image.cropping(to: CGRect(x: index * width, y: 0, width: width, height: height)) else { return nil }
+            let texture = SKTexture(cgImage: cell)
             texture.filteringMode = .nearest
             return texture
         }
+        guard loaded.count == count else { return [] }
+        cache[id] = loaded
+        return loaded
     }
 
-    /// Plays `frames` once at `point`, `scale` points to its pixel, then takes it away; how long it plays.
+    static func art(_ name: String, _ width: Int, _ height: Int, _ count: Int) -> [SKTexture] {
+        let loaded = frames("battle_fx_\(name)", width: width, height: height, count: count)
+        return loaded.isEmpty ? Array(repeating: fallback, count: count) : loaded
+    }
+
+    static var spark: [SKTexture] { art("spark", 32, 32, 4) }
+    static var basicBolt: PixelSpell {
+        PixelSpell(cast: art("rune", 64, 32, 4), fly: art("bolt", 16, 16, 4), flyUp: art("bolt_up", 16, 16, 4),
+                   impact: spark)
+    }
+
+    /// Round the sprite scale and its lower-left corner in actual drawable pixels, accounting
+    /// for the stage's scale and origin (including the story scene's transformed stage).
+    private static func grid(in stage: SKNode) -> (scale: CGFloat, origin: CGPoint) {
+        guard let scene = (stage as? SKScene) ?? stage.scene, let view = scene.view else { return (1, .zero) }
+        let origin = view.convert(stage.convert(CGPoint.zero, to: scene), from: scene)
+        let unit = view.convert(stage.convert(CGPoint(x: 1, y: 0), to: scene), from: scene)
+        let density = view.contentScaleFactor
+        let scale = hypot(unit.x - origin.x, unit.y - origin.y) * density
+        return (max(0.001, scale), CGPoint(x: origin.x * density, y: -origin.y * density))
+    }
+
+    static func position(_ node: SKSpriteNode, at point: CGPoint, in stage: SKNode) {
+        let grid = grid(in: stage)
+        let cornerX = point.x - node.size.width * node.anchorPoint.x
+        let cornerY = point.y - node.size.height * node.anchorPoint.y
+        node.position = CGPoint(
+            x: point.x + ((cornerX * grid.scale + grid.origin.x).rounded() - (cornerX * grid.scale + grid.origin.x)) / grid.scale,
+            y: point.y + ((cornerY * grid.scale + grid.origin.y).rounded() - (cornerY * grid.scale + grid.origin.y)) / grid.scale)
+    }
+
+    static func sprite(_ texture: SKTexture, scale: CGFloat, in stage: SKNode) -> SKSpriteNode {
+        let density = grid(in: stage).scale
+        let pitch = max(1, (scale * density).rounded()) / density
+        return SKSpriteNode(texture: texture, size: CGSize(width: texture.size().width * pitch, height: texture.size().height * pitch))
+    }
+
     @discardableResult
-    static func play(_ frames: [SKTexture], at point: CGPoint, scale: CGFloat, in stage: SKNode) -> TimeInterval {
+    static func play(_ frames: [SKTexture], at point: CGPoint, scale: CGFloat, tint: UIColor? = nil,
+                     z: CGFloat = 20_000, in stage: SKNode) -> TimeInterval {
         guard let first = frames.first else { return 0 }
-        let node = SKSpriteNode(texture: first, size: CGSize(width: 64 * scale, height: 64 * scale))
-        node.position = point
-        node.zPosition = 20_000
+        let duration = Double(frames.count) * PixelSpell.frameTime
+        let node = sprite(first, scale: scale, in: stage)
+        position(node, at: point, in: stage)
+        node.zPosition = z
+        if let tint {
+            node.color = tint
+            node.colorBlendFactor = 0.7
+        }
         stage.addChild(node)
-        node.run(.sequence([.animate(with: frames, timePerFrame: frameTime), .removeFromParent()]))
-        return Double(frames.count) * frameTime
+        if reduceMotion {
+            node.texture = frames[min(2, frames.count - 1)]
+            node.run(.sequence([.wait(forDuration: duration), .removeFromParent()]))
+        } else {
+            node.run(.sequence([.animate(with: frames, timePerFrame: PixelSpell.frameTime), .removeFromParent()]))
+        }
+        return duration
     }
 
-    /// The bolt flying from `from` to `to`, its frames looping on the way, turned to its course (mirrored,
-    /// not turned upside down, going left or down); how long it flies. Nil-free: 0 without a bolt.
-    func fly(from: CGPoint, to: CGPoint, scale: CGFloat, in stage: SKNode) -> TimeInterval {
-        let dx = to.x - from.x, dy = to.y - from.y
-        let upward = abs(dy) > abs(dx)
-        guard let frames = (upward ? flyUp ?? fly : fly ?? flyUp), let first = frames.first else { return 0 }
-        let vertical = frames.first === flyUp?.first
-        let node = SKSpriteNode(texture: first, size: CGSize(width: 64 * scale, height: 64 * scale))
-        let course = atan2(dy, dx)
-        if vertical {
-            if dy < 0 { node.yScale = -1 }
-            node.zRotation = dy < 0 ? course + .pi / 2 : course - .pi / 2
-        } else {
-            if dx < 0 { node.xScale = -1 }
-            node.zRotation = dx < 0 ? course - (course > 0 ? .pi : -.pi) : course
-        }
-        node.position = from
+    static func travel(_ frames: [SKTexture], from start: CGPoint, to end: CGPoint, scale: CGFloat,
+                       duration: TimeInterval, flipX: Bool = false, flipY: Bool = false, in stage: SKNode) {
+        guard !reduceMotion, let first = frames.first, duration > 0 else { return }
+        let node = sprite(first, scale: scale, in: stage)
+        node.xScale = flipX ? -1 : 1
+        node.yScale = flipY ? -1 : 1
+        position(node, at: start, in: stage)
         node.zPosition = 20_000
         stage.addChild(node)
-        let duration = max(0.25, min(0.5, Double(hypot(dx, dy)) / 700))
-        node.run(.repeatForever(.animate(with: frames, timePerFrame: Self.frameTime)))
-        node.run(.sequence([.move(to: to, duration: duration), .removeFromParent()]))
-        return duration
+        node.run(.repeatForever(.animate(with: frames, timePerFrame: PixelSpell.frameTime)))
+        node.run(.sequence([.customAction(withDuration: duration) { [weak stage] node, time in
+            MainActor.assumeIsolated {
+                guard let stage, let sprite = node as? SKSpriteNode else { return }
+                let t = min(1, time / CGFloat(duration))
+                position(sprite, at: start + (end - start) * t, in: stage)
+            }
+        }, .removeFromParent()]))
+    }
+
+    @discardableResult
+    static func impact(_ skill: String, at point: CGPoint, scale: CGFloat = 1.5, tint: UIColor? = nil,
+                       z: CGFloat = 20_000, in stage: SKNode) -> TimeInterval {
+        play(PixelSpell.of(skill)?.impact ?? spark, at: point, scale: scale, tint: tint, z: z, in: stage)
+    }
+
+    static func groundImpact(_ skill: String, at feet: CGPoint, scale: CGFloat, tint: UIColor? = nil, in stage: SKNode) {
+        // Existing 64-pixel spell strips draw the ground motif in their bottom quarter.
+        impact(skill, at: feet + CGVector(dx: 0, dy: 20 * scale), scale: scale, tint: tint, in: stage)
+    }
+
+    static func puff(at point: CGPoint, in stage: SKNode) {
+        play(art("puff", 24, 24, 4), at: point, scale: 2, in: stage)
+    }
+
+    static func basicHit(classID: String?, at point: CGPoint, critical: Bool = false, splash: Bool = false, in stage: SKNode) {
+        let strike = PixelSpell.of(critical ? "double_combo" : "power_strike")?.impact ?? spark
+        let frames = switch classID {
+        case "mage": spark
+        case "tamer": art("claws", 32, 32, 4)
+        default: strike
+        }
+        let scale: CGFloat = critical ? 1.6 : splash ? 0.75 : 1.15
+        play(frames, at: point, scale: frames.count == 4 ? scale * 1.4 : scale, tint: classID == "mage" ? violet : nil, in: stage)
+    }
+
+    static func accent(raceID: String?, on actor: BattleActor, in stage: SKNode) {
+        switch raceID {
+        case "dwarf":
+            play(spark, at: actor.position, scale: 1, tint: .systemOrange, in: stage)
+        case "elf":
+            play(spark, at: actor.center + CGVector(dx: 11, dy: 12), scale: 0.85, tint: .systemGreen, in: stage)
+        default: break
+        }
+    }
+
+    static func flourish(on caster: BattleActor, classID: String?, raceID: String?, color: UIColor, in stage: SKNode) {
+        switch classID {
+        case "mage":
+            play(basicBolt.cast, at: caster.position, scale: 1, tint: color, z: caster.zPosition - 1, in: stage)
+        case "fighter", "tamer":
+            play(spark, at: caster.position, scale: 1, tint: classID == "tamer" ? .systemGreen : .systemOrange, in: stage)
+        default: break
+        }
+        accent(raceID: raceID, on: caster, in: stage)
+    }
+
+    static func actorScale(_ actor: BattleActor) -> CGFloat {
+        2 * actor.fieldScale * (actor.isBoss ? 1.5 : 1)
+    }
+
+    static func levelUp(on actor: BattleActor, in stage: SKNode) {
+        groundImpact("holy_glow", at: actor.position, scale: actorScale(actor), in: stage)
+        if !reduceMotion {
+            actor.sprite.run(.sequence([.moveBy(x: 0, y: 16, duration: 0.16),
+                                        .moveBy(x: 0, y: -16, duration: 0.2)]), withKey: "cheer")
+        }
+    }
+
+    static func bannerSparks(at point: CGPoint, color: UIColor, spread: CGFloat, in stage: SKNode) {
+        for side in [-1.0, 1.0] {
+            play(spark, at: point + CGVector(dx: side * spread, dy: 0), scale: 2, tint: color, z: 30_900, in: stage)
+        }
     }
 }

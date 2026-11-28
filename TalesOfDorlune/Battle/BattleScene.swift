@@ -17,12 +17,6 @@ final class BattleScene: SKScene {
     private var markers: [SKNode] = []
     /// Fainted friends shown faintly while you choose who to revive.
     private var ghosts: Set<Int> = []
-    /// While a special attack plays: its colour and tier, so every blow it lands flares in its light
-    /// (SkillFlares.swift).
-    private var flareLight: (color: UIColor, level: Int)?
-    /// While a skill with a crescent for its grand stroke plays: its colour and tier, till its blow
-    /// lands (`impactAll`).
-    private var crescent: (color: UIColor, level: Int)?
     /// The land's time of day and weather, as over the map you left (`Sky`, on the same clock, so the
     /// same hour and the same rain): the backdrop is pictured without them, as they hang on the
     /// map's camera, and fights at night were lit as at noon (the user, 2026-11-18). Its shade lies
@@ -120,7 +114,13 @@ final class BattleScene: SKScene {
         banner.setScale(0.3 * fit)
         banner.alpha = 0
         addChild(banner)
-        SkillEffects.rays(at: banner.position, color: red, count: 12, length: 180, width: 12, z: 30_900, in: self)
+        if BattlePixels.reduceMotion {
+            banner.alpha = 1
+            banner.setScale(fit)
+            banner.run(.sequence([.wait(forDuration: 1.82), .removeFromParent()]))
+            return
+        }
+        BattlePixels.bannerSparks(at: banner.position, color: red, spread: 105, in: self)
         shake(strength: 8)
         banner.run(.sequence([
             .group([.fadeIn(withDuration: 0.12), .scale(to: 1.2 * fit, duration: 0.2)]),
@@ -696,7 +696,7 @@ final class BattleScene: SKScene {
     /// Poison's bite on one fighter: it shudders, and the HP it loses floats up.
     private func poisonBite(on actor: BattleActor, amount: Int) {
         SkillEffects.poisonBite(on: actor, in: stage)
-        Effects.damageBurst("-\(amount)", style: .poison, at: actor.top, in: stage)
+        Effects.hitNumber("-\(amount)", style: .poison, at: actor.top, in: stage)
         // Named, so it's clear the HP went to the poison and not to a blow.
         Effects.floatingText(L("Poison"), color: SkillEffects.color(of: .poison), at: actor.top + CGVector(dx: 0, dy: 24), in: stage, size: 12)
     }
@@ -707,7 +707,7 @@ final class BattleScene: SKScene {
         controller.applyDefeats(ids)
         let fallen = ids.compactMap { actors[$0] }
         for actor in fallen {
-            SkillEffects.smoke(at: actor.center, in: stage)
+            BattlePixels.puff(at: actor.center, in: stage)
             actor.run(.group([.fadeOut(withDuration: 0.4), .moveBy(x: 0, y: 14, duration: 0.4)]), withKey: "defeat")
         }
         await pause(fallen.isEmpty ? 0.2 : 0.6)
@@ -728,15 +728,15 @@ final class BattleScene: SKScene {
         case .item(_, _, let target, let hp, let mp):
             controller.apply(event)
             if let actor = actors[target] {
-                SkillEffects.sparkles(on: actor, color: SkillEffects.healGreen, level: 1, in: stage)
-                Effects.damageBurst(hp > 0 ? "+\(hp)" : L("+{amount} MP", ["amount": mp]), style: .heal, at: actor.top, in: stage)
+                BattlePixels.impact(hp > 0 ? "first_aid" : "recovery", at: actor.center, scale: spellScale(actor), in: stage)
+                Effects.hitNumber(hp > 0 ? "+\(hp)" : L("+{amount} MP", ["amount": mp]), style: .heal, at: actor.top, in: stage)
             }
             await pause(0.5)
 
         case .defend(let actorID):
             controller.apply(event)
             if let actor = actors[actorID] {
-                SkillEffects.shield(on: actor, in: stage)
+                BattlePixels.impact("protection", at: actor.center, scale: spellScale(actor), in: stage)
                 Effects.floatingText(L("Guard!"), color: UIColor(red: 0.6, green: 0.85, blue: 1, alpha: 1), at: actor.top, in: stage, size: 14)
             }
             await pause(0.45)
@@ -755,7 +755,7 @@ final class BattleScene: SKScene {
                 let away: CGFloat = actor.position.x > size.width / 2 ? 1 : -1
                 let hop = SKAction.sequence([.moveBy(x: away * 14, y: 16, duration: 0.12), .moveBy(x: away * 14, y: -16, duration: 0.12)])
                 await actor.run(.repeat(hop, count: 2))
-                SkillEffects.smoke(at: actor.center, in: stage)
+                BattlePixels.puff(at: actor.center, in: stage)
                 await actor.run(.group([.moveBy(x: away * size.width * 0.6, y: 0, duration: 0.35), .fadeOut(withDuration: 0.35)]))
             }
             await pause(0.3)
@@ -828,43 +828,28 @@ final class BattleScene: SKScene {
         let target = actors[hit.target]
         let landed: () -> Void = {
             apply()
-            if fighter?.raceID == "dwarf" {
-                self.shake(strength: 4)
-                SkillEffects.burst(at: target?.position ?? .zero, color: UIColor(red: 0.8, green: 0.6, blue: 0.35, alpha: 1), count: 8, speed: 45, in: self.stage)
-            }
-            if fighter?.raceID == "elf", let target {
-                SkillEffects.burst(at: target.center, color: UIColor(red: 0.55, green: 0.95, blue: 0.45, alpha: 1), count: 8, speed: 55, in: self.stage)
+            if fighter?.raceID == "dwarf" { self.shake(strength: 4) }
+            if let target {
+                BattlePixels.accent(raceID: fighter?.raceID, on: target, in: self.stage)
+                BattlePixels.basicHit(classID: fighter?.classID, at: target.center,
+                                      critical: hit.critical, splash: hit.splash, in: self.stage)
             }
             self.impact(hit, heal: false, from: actorID)
         }
-        switch fighter?.classID ?? "" {
-        case "mage":
-            let violet = UIColor(red: 0.75, green: 0.5, blue: 1, alpha: 1)
-            if let caster = actors[actorID] {
-                caster.sprite.flash(violet)
-                SkillEffects.magicCircle(at: caster.position, color: violet, radius: 30, duration: 0.25, in: stage)
-                // The staff pointed at the foe as the bolt leaves it.
-                caster.thrust(reach: 0.15, hold: 0.3)
+        if fighter?.classID == "mage" {
+            let caster = actors[actorID]
+            if let caster {
+                PixelSpell.play(BattlePixels.basicBolt.cast, at: caster.position, scale: 1, in: stage)
+                if !BattlePixels.reduceMotion { caster.thrust(reach: 0.15, hold: 0.3) }
             }
             await pause(0.15)
-            await pause(SkillEffects.projectile(from: actors[actorID]?.center, to: target?.center, color: violet, level: 1, trail: true, in: stage))
-            if let target { SkillEffects.explosion(on: target, color: violet, level: 1, in: stage) }
+            if let caster, let target {
+                await pause(BattlePixels.basicBolt.fly(from: caster.center, to: target.center, scale: 1.6,
+                                                         duration: 0.3, in: stage))
+            }
             landed()
-        case "tamer":
-            await lunge(actorID, toward: hit.target, speed: fighter?.raceID == "elf" ? 0.7 : 1) {
-                if let target { SkillEffects.claws(on: target, level: 2, in: self.stage) }
-                landed()
-            }
-        case "fighter":
-            await lunge(actorID, toward: hit.target, speed: fighter?.raceID == "elf" ? 0.7 : 1) {
-                SkillEffects.slash(on: target, level: 3, in: self.stage)
-                landed()
-            }
-        default:
-            await lunge(actorID, toward: hit.target, speed: fighter?.raceID == "elf" ? 0.7 : 1) {
-                SkillEffects.slash(on: target, level: 1, in: self.stage)
-                landed()
-            }
+        } else {
+            await lunge(actorID, toward: hit.target, speed: fighter?.raceID == "elf" ? 0.7 : 1, atContact: landed)
         }
     }
 
@@ -882,14 +867,13 @@ final class BattleScene: SKScene {
         let style = skill.animation ?? (heal ? "heal" : skill.kind == .magic ? "fire" : "slash")
         let color = SkillEffects.styleColor(style) ?? skill.element?.color
             ?? (heal ? SkillEffects.healGreen : skill.kind == .buff ? blessBlue : .white)
-        actors[actorID]?.sprite.flash(color)
         // People gather themselves in their own way (class and race).
         let fighter = controller.combatants.first { $0.id == actorID }
         if let caster = actors[actorID], fighter?.classID != nil || fighter?.raceID != nil {
-            SkillEffects.flourish(on: caster, classID: fighter?.classID, raceID: fighter?.raceID, color: color, in: stage)
+            BattlePixels.flourish(on: caster, classID: fighter?.classID, raceID: fighter?.raceID, color: color, in: stage)
         }
-        // A mastered skill gets the whole stage: its name in gold, the field dims, a magic circle
-        // and a pillar of light at the caster; the finale plays after the skill lands.
+        // A mastered skill gets a gold banner, a dimmed field and a pixel rune and pillar
+        // at the caster. The finale plays after the skill lands.
         // Your hero's and bosses' only: monsters, companions and friends master their skills by
         // level 18, and a show on every one of their turns would drag every battle out.
         let isBoss = fighter?.speciesID.flatMap { Content.shared.monster($0)?.boss } == true
@@ -902,12 +886,12 @@ final class BattleScene: SKScene {
             // A grand chord as its name goes up in gold.
             SoundEffects.shared.play(.ultimate)
             SkillEffects.masterBanner(skill.name, level: level, rank: rank, size: size, in: self)
-            dimmer = SkillEffects.ultimateStart(caster: actors[actorID], color: color, size: size, rank: rank, in: stage)
+            dimmer = BattlePixels.masteryStart(caster: actors[actorID], color: color, field: size, rank: rank, in: stage)
             if rank >= 3 { shake(strength: 6 + 3 * CGFloat(rank - 3)) }
             await pause(0.75 + 0.1 * Double(rank - 1))
         }
         defer {
-            if let dimmer { SkillEffects.ultimateEnd(dimmer, color: color, size: size, rank: rank, in: stage) }
+            if let dimmer { BattlePixels.masteryEnd(dimmer, color: color, field: size, rank: rank, in: stage) }
         }
         // The effects grow in five tiers: every two skill levels look a step grander, to mastery.
         let level = min(5, (level + 1) / 2)
@@ -916,333 +900,55 @@ final class BattleScene: SKScene {
         if level >= 3, fighter?.isHero == true || isBoss {
             SoundEffects.shared.play(.surge, volume: 0.4 + 0.2 * Float(level - 2))
         }
-        // ChatGPT's pixel art in place of the glows (tools/spell_effect_art.py), where the skill has it;
-        // a revive keeps its pillar of light, as the fallen rise in it.
-        if skill.kind != .revive, let pixel = PixelSpell.of(skill.id) {
+        // Every shipped skill has a native strip. Old or incomplete content still gets a small
+        // readable pixel effect while retaining the same contact/impact clocks.
+        let fallbackID = heal ? "recovery" : skill.kind == .buff ? "protection" : skill.kind == .curse ? "curse" : "power_strike"
+        let pixel = PixelSpell.of(skill.id) ?? PixelSpell.of(fallbackID)
+            ?? PixelSpell(cast: BattlePixels.spark, fly: nil, flyUp: nil, impact: BattlePixels.spark)
+        if skill.kind == .revive {
+            await castRevive(pixel, level: level, from: actorID, targets: targets, hits: hits, color: color)
+        } else {
             await castPixel(pixel, style: style, from: actorID, targets: targets, hits: hits, heal: heal,
                             lands: skill.kind.isAttack || heal)
-            if mastered {
-                await pause(0.2)
-                SkillEffects.ultimateFinale(on: targets, style: skill.kind.isAttack ? SkillEffects.finale(for: style) : "holy",
-                                            color: color, size: size, rank: rank, in: stage)
-                await pause(rank >= 4 ? 0.75 : 0.35)
-            }
-            return
         }
+        if mastered {
+            if skill.kind != .revive { await pause(0.2) }
+            BattlePixels.masteryFinale(on: targets, style: skill.kind.isAttack ? SkillEffects.finale(for: style) : "holy",
+                                       color: color, field: size, rank: rank, in: stage)
+            await pause(skill.kind == .revive ? (rank >= 4 ? 1.1 : 0.7) : (rank >= 4 ? 0.75 : 0.35))
+        }
+    }
+
+    private func castRevive(_ pixel: PixelSpell, level: Int, from actorID: Int, targets: [BattleActor],
+                            hits: [Hit], color: UIColor) async {
         if let caster = actors[actorID] {
-            let hold = SkillEffects.charge(on: caster, color: color, level: level, in: stage)
-            if hold > 0 { await pause(hold) }
+            PixelSpell.play(pixel.cast, at: caster.center, scale: spellScale(caster), in: stage)
+            if level >= 2 { await pause(0.25 + 0.06 * Double(level)) }
         }
-        // A skill that reaches a whole side marks everyone it will reach first: a rune circle in its
-        // colour opens on the ground under each of them.
-        if skill.target == .allEnemies || skill.target == .allAllies, targets.count > 1 {
+        if targets.count > 1 {
+            let rune = BattlePixels.art("rune", 64, 32, 4)
             for target in targets {
-                let radius = max(36, target.sprite.size.width * 0.42) * target.fieldScale
-                SkillEffects.magicCircle(at: target.position, color: color, radius: radius, duration: 0.7, in: stage)
+                BattlePixels.play(rune, at: target.home, scale: 1.3, tint: color, in: stage)
             }
             await pause(0.18)
         }
-        // Special attacks leave the caster's hands in a flare, and every blow they land flares too.
-        if skill.kind.isAttack {
-            if let caster = actors[actorID] { SkillEffects.castFlare(on: caster, color: color, level: level, in: stage) }
-            flareLight = (color, level)
+        for target in targets {
+            let move = BattlePixels.reduceMotion ? SKAction.move(to: target.home, duration: 0)
+                : .move(to: target.home, duration: 0.5)
+            target.run(.group([.fadeIn(withDuration: 0.5), move]), withKey: "revive")
+            let scale = spellScale(target)
+            PixelSpell.play(pixel.impact, at: target.home + CGVector(dx: 0, dy: 20 * scale), scale: scale, in: stage)
         }
-        defer { flareLight = nil }
-        if level >= 3 { SkillEffects.screenFlash(color: color, strength: 0.18 + 0.08 * CGFloat(level - 3), size: size, in: self) }
-        // Revive: a pillar of light on the fallen ally, who rises back into view.
-        if skill.kind == .revive {
-            for target in targets {
-                target.run(.group([.fadeIn(withDuration: 0.5), .move(to: target.home, duration: 0.5)]), withKey: "revive")
-                SkillEffects.lightPillar(on: target, level: level, in: stage)
-            }
-            await pause(0.4)
-            for hit in hits {
-                guard let target = actors[hit.target] else { continue }
-                SkillEffects.sparkles(on: target, color: SkillEffects.healGreen, level: 2, in: stage)
-                Effects.damageBurst("+\(hit.amount)", style: .heal, at: target.top, in: stage)
-            }
-            for target in targets { SkillEffects.glory(on: target, color: color, level: level, in: stage) }
-            if mastered {
-                SkillEffects.ultimateFinale(on: targets, style: "holy", color: color, size: size, rank: rank, in: stage)
-                await pause(rank >= 4 ? 1.1 : 0.7)
-            }
-            return
-        }
-        // Buffs, each in its own way (Bless's pillar, Protection's shield, Berserk's flames...);
-        // what it raised, and by how much, shows in the events after this one.
-        if skill.kind == .buff {
-            await pause(SkillEffects.buff(style, on: targets, level: level, in: stage))
-            for target in targets { SkillEffects.glory(on: target, color: color, level: level, in: stage) }
-            if mastered {
-                SkillEffects.ultimateFinale(on: targets, style: "holy", color: color, size: size, rank: rank, in: stage)
-                await pause(rank >= 4 ? 1.1 : 0.7)
-            }
-            return
-        }
-
-        // Curses and poisons: a dark mote flies to the foe and sinks in (a mist spreads over all of
-        // them at once). Each mark shows as it takes hold, in the events after this one.
-        // Evil Eye glares from a great eye instead, and Poison Mist rolls in as a fog.
-        if skill.kind == .curse {
-            switch style {
-            case "glare":
-                for target in targets { SkillEffects.evilEye(on: target, in: stage) }
-                await pause(0.55)
-            case "lore":
-                await pause(SkillEffects.loreSight(on: targets, in: stage))
-            case "mist":
-                SkillEffects.poisonMist(on: targets, in: stage)
-                await pause(0.6)
-            default:
-                let poison = skill.inflicts?.effect == .poison
-                if skill.target != .allEnemies, let first = targets.first {
-                    await pause(SkillEffects.projectile(from: actors[actorID]?.center, to: first.center, color: color, level: level, trail: true, in: stage))
-                }
-                for target in targets {
-                    if poison {
-                        SkillEffects.poisonCloud(on: target, level: level, in: stage)
-                    } else {
-                        SkillEffects.curseSpell(on: target, level: level, in: stage)
-                    }
-                }
-                await pause(0.35)
-            }
-            return
-        }
-
-        // The top skills' grand stroke (skills.json `grand`), on top of their own look: a pillar of
-        // light falls from the top of the screen onto everyone the skill reaches, or a crescent of
-        // light sweeps through them as the blow lands (`impactAll`).
-        switch skill.grand ?? "" {
-        case "pillar":
-            SkillEffects.skyPillar(on: targets, color: color, level: level, top: size.height, in: stage)
-            await pause(0.22)
-        case "crescent":
-            crescent = (color, level)
-        default:
-            break
-        }
-        defer { crescent = nil }
-
-        switch style {
-        case "slash":
-            await lunge(actorID, toward: hits.first?.target ?? actorID) {
-                for target in targets { SkillEffects.slash(on: target, level: level, in: self.stage) }
-                self.impactAll(hits, heal: false)
-            }
-        case "whirlwind":
-            if let actor = actors[actorID] {
-                // A pirouette: twice round on the spot, swelling a little as it spins.
-                await actor.run(.group([actor.pirouette(turns: 2, duration: 0.5),
-                                        .sequence([.scale(by: 1.15, duration: 0.2), .scale(by: 1 / 1.15, duration: 0.3)])]))
-            }
-            for target in targets { SkillEffects.whirl(on: target, level: level, in: stage) }
-            impactAll(hits, heal: false)
-        case "fire" where skill.element == .fire:
-            await pause(SkillEffects.fireball(from: actors[actorID]?.center, to: targets.first?.center, level: level, in: stage))
-            for target in targets { SkillEffects.fireBlast(on: target, level: level, in: stage) }
-            impactAll(hits, heal: false)
-        case "fire":
-            // Magic of another element in the fire style: a glowing bolt in its own colour.
-            await pause(SkillEffects.projectile(from: actors[actorID]?.center, to: targets.first?.center, color: color, level: level, trail: true, in: stage))
-            for target in targets { SkillEffects.explosion(on: target, color: color, level: level, in: stage) }
-            impactAll(hits, heal: false)
-        case "stone":
-            var erupts: TimeInterval = 0.25
-            for target in targets { erupts = SkillEffects.stoneSpikes(under: target, level: level, in: stage) }
-            await pause(erupts)
-            shake(strength: 2 + CGFloat(level))
-            impactAll(hits, heal: false)
-        case "leaves":
-            for target in targets { SkillEffects.leafCyclone(around: target, level: level, in: stage) }
-            await pause(0.45)
-            impactAll(hits, heal: false)
-        case "water":
-            await pause(SkillEffects.waterOrb(from: actors[actorID]?.center, to: targets.first?.center, level: level, in: stage))
-            for target in targets { SkillEffects.waterSplash(on: target, level: level, in: stage) }
-            impactAll(hits, heal: false)
-        case "holy":
-            for target in targets { SkillEffects.lightPillar(on: target, level: level, in: stage) }
-            await pause(0.35)
-            impactAll(hits, heal: heal)
-        case "wild":
-            for target in targets { SkillEffects.claws(on: target, level: level, in: stage) }
-            await pause(0.2)
-            impactAll(hits, heal: false)
-        case "needles":
-            for target in targets { SkillEffects.needles(on: target, level: level, in: stage) }
-            await pause(0.35)
-            impactAll(hits, heal: false)
-        case "bounce":
-            await leap(actorID, onto: hits.first?.target ?? actorID) {
-                for target in targets { SkillEffects.shockwave(under: target, level: level, in: self.stage) }
-                self.impactAll(hits, heal: false)
-            }
-        case "bite":
-            await lunge(actorID, toward: hits.first?.target ?? actorID) {
-                for target in targets { SkillEffects.bite(on: target, in: self.stage) }
-                self.impactAll(hits, heal: false)
-            }
-        case "shadow_bite":
-            await lunge(actorID, toward: hits.first?.target ?? actorID) {
-                for target in targets { SkillEffects.shadowBite(on: target, in: self.stage) }
-                self.impactAll(hits, heal: false)
-            }
-        case "venom_bite":
-            await lunge(actorID, toward: hits.first?.target ?? actorID) {
-                for target in targets { SkillEffects.venomBite(on: target, in: self.stage) }
-                self.impactAll(hits, heal: false)
-            }
-        case "smash":
-            await lunge(actorID, toward: hits.first?.target ?? actorID) {
-                for target in targets { SkillEffects.smash(on: target, level: level, in: self.stage) }
-                self.shake(strength: 3 + CGFloat(level))
-                self.impactAll(hits, heal: false)
-            }
-        case "frost":
-            await pause(SkillEffects.frostBreath(from: actors[actorID]?.center, on: targets, level: level, in: stage))
-            impactAll(hits, heal: false)
-        case "bubbles":
-            await pause(SkillEffects.bubbleStream(from: actors[actorID]?.center, to: targets, level: level, in: stage))
-            impactAll(hits, heal: false)
-        case "embers":
-            await pause(SkillEffects.emberSpray(from: actors[actorID]?.center, to: targets, level: level, in: stage))
-            impactAll(hits, heal: false)
-        case "mud":
-            await pause(SkillEffects.mudShot(from: actors[actorID]?.center, to: targets, level: level, in: stage))
-            impactAll(hits, heal: false)
-        case "boulder":
-            await pause(SkillEffects.rockThrow(from: actors[actorID]?.center, to: targets, level: level, in: stage))
-            shake(strength: 3 + CGFloat(level))
-            impactAll(hits, heal: false)
-        case "vine":
-            await pause(SkillEffects.vineWhip(from: actors[actorID]?.center, to: targets, level: level, in: stage))
-            impactAll(hits, heal: false)
-        case "gold_spin":
-            if let actor = actors[actorID] {
-                await actor.run(.rotate(byAngle: .pi * 2, duration: 0.25))
-                actor.zRotation = 0
-            }
-            await pause(SkillEffects.goldenSpin(from: actors[actorID]?.center, to: targets, level: level, in: stage))
-            impactAll(hits, heal: false)
-        case "gust":
-            await pause(SkillEffects.gust(from: actors[actorID]?.center, on: targets, level: level, in: stage))
-            impactAll(hits, heal: false)
-        case "roar":
-            await pause(SkillEffects.roar(from: actors[actorID], on: targets, level: level, in: stage))
-            shake(strength: 3 + CGFloat(level))
-            impactAll(hits, heal: false)
-        case "web":
-            await pause(SkillEffects.webShot(from: actors[actorID]?.center, on: targets, level: level, in: stage))
-            impactAll(hits, heal: false)
-        case "flash":
-            for target in targets { SkillEffects.flashBurst(on: target, level: level, in: stage) }
-            SkillEffects.screenFlash(color: .white, strength: 0.3, size: size, in: self)
-            await pause(0.2)
-            impactAll(hits, heal: false)
-        case "first_aid":
-            for target in targets { SkillEffects.firstAid(on: target, in: stage) }
-            await pause(0.3)
-            impactAll(hits, heal: true)
-        case "heart":
-            for target in targets { SkillEffects.healingHeart(on: target, in: stage) }
-            await pause(0.4)
-            impactAll(hits, heal: true)
-        case "paw":
-            for target in targets { SkillEffects.pawPrints(on: target, in: stage) }
-            await pause(0.55)
-            impactAll(hits, heal: true)
-        case "rain":
-            SkillEffects.lightRain(on: targets, level: level, in: stage)
-            await pause(0.4)
-            impactAll(hits, heal: true)
-        case "full_heal":
-            var longest: TimeInterval = 0
-            for target in targets { longest = max(longest, SkillEffects.fullBloom(on: target, in: stage)) }
-            await pause(longest)
-            impactAll(hits, heal: true)
-        case "charge":
-            await lunge(actorID, toward: hits.first?.target ?? actorID, speed: 0.75) {
-                for target in targets { SkillEffects.chargeBurst(from: self.actors[actorID], on: target, level: level, in: self.stage) }
-                self.impactAll(hits, heal: false)
-            }
-        case "impact":
-            await lunge(actorID, toward: hits.first?.target ?? actorID) {
-                for target in targets { SkillEffects.impactQuake(on: target, level: level, in: self.stage) }
-                self.shake(strength: 5 + CGFloat(level))
-                self.impactAll(hits, heal: false)
-            }
-        case "rush", "combo":
-            // Several blows, one after another: Rush's each at a foe of its own, Double Combo's both
-            // at the one; the last carries the grand stroke, if it has one.
-            let gap = style == "rush" ? 0.12 : 0.18
-            await lunge(actorID, toward: hits.first?.target ?? actorID) {
-                for (index, hit) in hits.enumerated() {
-                    self.stage.run(.sequence([.wait(forDuration: gap * Double(index)), .run { [weak self] in
-                        guard let self, let target = self.actors[hit.target] else { return }
-                        if style == "rush" {
-                            SkillEffects.rushStroke(on: target, index: index, level: level, in: self.stage)
-                        } else {
-                            SkillEffects.comboStroke(on: target, index: index, level: level, in: self.stage)
-                        }
-                        if index == hits.count - 1 { self.impactAll([hit], heal: false) } else { self.impact(hit, heal: false) }
-                    }]))
-                }
-            }
-            await pause(gap * Double(max(0, hits.count - 1)))
-        case "fountain":
-            await pause(SkillEffects.fountainJets(on: targets, level: level, in: stage))
-            impactAll(hits, heal: false)
-        case "lance":
-            await pause(SkillEffects.spiritLance(from: actors[actorID], to: targets.first, level: level, in: stage))
-            impactAll(hits, heal: false)
-        case "meteor":
-            await pause(SkillEffects.meteorShower(on: targets, level: level, top: size.height / 2, in: stage))
-            shake(strength: 4 + CGFloat(level))
-            impactAll(hits, heal: false)
-        case "whip":
-            await pause(SkillEffects.whipLash(from: actors[actorID], on: targets, level: level, in: stage))
-            impactAll(hits, heal: false)
-        case "beast_impact":
-            // The companion bounds in alongside its tamer, and the paw comes down as they land.
-            let target = hits.first?.target ?? actorID
-            if let companion = controller.combatants.first(where: { $0.ownerID == actorID && $0.isAlive }) {
-                Task { await self.lunge(companion.id, toward: target) {} }
-            }
-            await lunge(actorID, toward: target) {
-                for foe in targets { SkillEffects.beastPaw(on: foe, level: level, in: self.stage) }
-                self.shake(strength: 6 + CGFloat(level))
-                self.impactAll(hits, heal: false)
-            }
-        default:
-            for target in targets { SkillEffects.sparkles(on: target, color: color, level: level, in: stage) }
-            await pause(0.3)
-            impactAll(hits, heal: heal)
-        }
-        for target in targets { SkillEffects.glory(on: target, color: color, level: level, in: stage) }
-        if level >= 4, !heal { shake(strength: CGFloat(level - 2) * 3) }
-        if mastered {
-            await pause(0.2)
-            SkillEffects.ultimateFinale(on: targets, style: SkillEffects.finale(for: style), color: color, size: size, rank: rank, in: stage)
-            await pause(rank >= 4 ? 0.75 : 0.35)
-            SkillEffects.screenFlash(color: .white, strength: min(0.85, 0.55 + 0.08 * CGFloat(rank - 1)), size: size, in: self)
-            if !heal { shake(strength: 14 + 4 * CGFloat(rank - 1)) }
-            await pause(0.6)
-        }
+        await pause(0.4)
+        impactAll(hits, heal: true)
     }
 
-    /// The styles that dash at the foe (`lunge`): a pixel impact plays as they arrive.
+    /// The styles that meet the target in a dash or a leap play their impact on physical contact.
     private static let dashing: Set<String> = ["slash", "bite", "shadow_bite", "venom_bite", "smash", "charge", "impact",
                                                 "rush", "combo", "beast_impact"]
 
-    /// How big a pixel effect is drawn on `actor`: twice its pixels, as the fighters are, a boss's half again.
-    private func spellScale(_ actor: BattleActor) -> CGFloat {
-        2 * actor.fieldScale * (actor.isBoss ? 1.5 : 1)
-    }
+    private func spellScale(_ actor: BattleActor) -> CGFloat { BattlePixels.actorScale(actor) }
 
-    /// A skill in pixel art (`PixelSpell`, in place of the glows): cast, bolt and impact, the blow or the
-    /// healing landing on the impact's third frame (`lands`; a buff or a curse shows what it did in the
-    /// events after).
     private func castPixel(_ pixel: PixelSpell, style: String, from actorID: Int, targets: [BattleActor], hits: [Hit],
                            heal: Bool, lands: Bool) async {
         let caster = actors[actorID]
@@ -1285,6 +991,12 @@ final class BattleScene: SKScene {
             atContact()
             return
         }
+        if BattlePixels.reduceMotion {
+            await pause(0.16 * speed)
+            atContact()
+            await pause(0.22 * speed)
+            return
+        }
         let offset = target.home - actor.home
         let step = offset.normalized * min(offset.length * 0.6, 150)
         // The weapon drawn back as they set off, brought down as they arrive.
@@ -1303,6 +1015,12 @@ final class BattleScene: SKScene {
     private func leap(_ actorID: Int, onto targetID: Int, atContact: () -> Void) async {
         guard let actor = actors[actorID], let target = actors[targetID] else {
             atContact()
+            return
+        }
+        if BattlePixels.reduceMotion {
+            await pause(0.38)
+            atContact()
+            await pause(0.25)
             return
         }
         let landing = target.home + (actor.home - target.home).normalized * 40
@@ -1358,45 +1076,48 @@ final class BattleScene: SKScene {
     }
 
     private func impactAll(_ hits: [Hit], heal: Bool) {
-        if let stroke = crescent {
-            crescent = nil
-            SkillEffects.crescent(through: hits.compactMap { actors[$0.target] }, color: stroke.color, level: stroke.level, width: size.width, in: stage)
+        var numbersShown: [Int: Int] = [:]
+        for hit in hits {
+            let index = numbersShown[hit.target, default: 0]
+            numbersShown[hit.target] = index + 1
+            impact(hit, heal: heal, numberIndex: index)
         }
-        for hit in hits { impact(hit, heal: heal) }
     }
 
     /// A blow lands (after SpriteCook's hit feel article, docs/spritecook-notes.md): whoever struck it
     /// (`attacker`, a plain attack's) and whoever took it stand still a moment (`hitStop`), longer on a
-    /// killing blow, while the target flashes white and the burst, the number and the shake run on;
-    /// then it's knocked back and the red tint plays. A critical or a killing blow shakes the field.
-    private func impact(_ hit: Hit, heal: Bool, from attacker: Int? = nil) {
+    /// killing blow, while the target flashes white and the number and shake run on. The attack
+    /// supplies its own impact art, and the target recoils after the hit stop.
+    private func impact(_ hit: Hit, heal: Bool, from attacker: Int? = nil, numberIndex: Int = 0) {
         guard let target = actors[hit.target] else { return }
+        // Two or three numbers on the same fighter need separate positions on contact.
+        let numberOffset = numberIndex == 0 ? CGVector.zero
+            : CGVector(dx: numberIndex.isMultiple(of: 2) ? -29 : 29, dy: -20)
+        let numberPoint = target.top + numberOffset
         if heal {
-            SkillEffects.sparkles(on: target, color: SkillEffects.healGreen, level: 2, in: stage)
-            Effects.damageBurst("+\(hit.amount)", style: .heal, at: target.top, in: stage)
+            Effects.hitNumber("+\(hit.amount)", style: .heal, at: numberPoint, in: stage)
             return
         }
         // The blow has been applied (`controller.apply`) before it's shown, so a target out of HP fell to it.
         let kill = controller.combatants.first(where: { $0.id == hit.target })?.isAlive == false
         hitStop([hit.target] + (attacker.map { [$0] } ?? []), frames: kill ? 9 : 5)
-        flashWhite(target)
+        if !BattlePixels.reduceMotion { flashWhite(target) }
         if kill {
             shake(strength: 4)
         } else if hit.critical {
             shake(strength: 3)
         }
-        if let flare = flareLight {
-            SkillEffects.impactFlare(on: target, color: flare.color, level: flare.level, in: stage)
-        }
-        Effects.damageBurst("-\(hit.amount)", style: hit.critical ? .critical : hit.splash ? .splash : .normal, at: target.top, in: stage)
-        if hit.effectiveness > 1 {
+        Effects.hitNumber("-\(hit.amount)", style: hit.critical ? .critical : hit.splash ? .splash : .normal, at: numberPoint, in: stage)
+        if numberIndex == 0, hit.effectiveness > 1 {
             Effects.floatingText(L("Weak spot!"), color: Nodes.gold, at: target.top + CGVector(dx: 0, dy: 22), in: stage, size: 12)
-        } else if hit.effectiveness < 1 {
+        } else if numberIndex == 0, hit.effectiveness < 1 {
             Effects.floatingText(L("Resisted"), color: UIColor(white: 0.85, alpha: 1), at: target.top + CGVector(dx: 0, dy: 22), in: stage, size: 11)
         }
         // On the target, so both wait out the hit stop: the red tint, and the push away from the blow.
-        target.sprite.flash(.red)
-        target.run(Self.knockback(away(target, from: attacker), distance: 5 * (target.isBoss ? 3 : 2)))
+        if !BattlePixels.reduceMotion {
+            target.sprite.flash(.red)
+            target.run(Self.knockback(away(target, from: attacker), distance: 5 * (target.isBoss ? 3 : 2)))
+        }
     }
 
     /// How many hit stops each fighter is held by (two blows can land inside one).
@@ -1502,128 +1223,8 @@ final class BattleScene: SKScene {
     /// `art`: the thrown stone's sprite (a plain Seal Stone's if nil).
     private func captureAnimation(from actorID: Int, to targetID: Int, success: Bool, wobbles: Int, art: String? = nil) async {
         guard let actor = actors[actorID], let target = actors[targetID] else { return }
-        let light = SkillEffects.ElementLight.seal
-
-        // Everything else dims so the moment is about the stone.
-        let dim = SKSpriteNode(color: .black, size: CGSize(width: size.width * 3, height: size.height * 3))
-        dim.position = CGPoint(x: size.width / 2, y: size.height / 2)
-        dim.zPosition = 14_000
-        dim.alpha = 0
-        stage.addChild(dim)
-        dim.run(.fadeAlpha(to: 0.35, duration: 0.4), withKey: "fade")
-
-        // The crystal, in a soft halo of its own light.
-        let stone = SKNode()
-        stone.position = actor.center
-        stone.zPosition = 15_000
-        let halo = SkillEffects.lightBall(light, size: 70, tint: 0.35, core: false)
-        halo.zPosition = -0.5
-        halo.alpha = 0.7
-        stone.addChild(halo)
-        let crystal = SKSpriteNode(texture: art.map { ArtLibrary.shared.sprite($0).texture } ?? SkillEffects.sealStoneTexture,
-                                   size: CGSize(width: 34, height: 34))
-        stone.addChild(crystal)
-        stage.addChild(stone)
-        halo.run(.repeatForever(.sequence([.scale(to: 1.15, duration: 0.45), .scale(to: 0.9, duration: 0.45)])), withKey: "pulse")
-
-        // It lifts off the thrower's hand and glides over, trailing motes (no spin: it floats).
-        stone.alpha = 0
-        stone.setScale(0.4)
-        await stone.run(.group([.fadeIn(withDuration: 0.18), .scale(to: 1, duration: 0.25), .moveBy(x: 0, y: 22, duration: 0.25)]))
-        let hover = target.center + CGVector(dx: 0, dy: target.height * 0.5 + 30)
-        let path = CGMutablePath()
-        path.move(to: stone.position)
-        path.addQuadCurve(to: hover, control: CGPoint(x: (stone.position.x + hover.x) / 2, y: max(stone.position.y, hover.y) + 50))
-        let glide = SKAction.follow(path, asOffset: false, orientToPath: false, duration: 0.6)
-        glide.timingMode = .easeInEaseOut
-        let trail = SKAction.repeat(.sequence([.run { [weak self, weak stone] in
-            guard let self, let stone else { return }
-            let mote = SkillEffects.glowSprite(light.bright, size: CGSize(width: 7, height: 7))
-            mote.position = stone.position + CGVector(dx: .random(in: -6...6), dy: .random(in: -6...6))
-            mote.zPosition = 14_900
-            self.stage.addChild(mote)
-            mote.run(.sequence([.group([.fadeOut(withDuration: 0.35), .moveBy(x: 0, y: -10, duration: 0.35), .scale(to: 0.3, duration: 0.35)]),
-                                .removeFromParent()]))
-        }, .wait(forDuration: 0.035)]), count: 17)
-        await stone.run(.group([glide, trail]))
-        crystal.run(.repeatForever(.sequence([.moveBy(x: 0, y: 3, duration: 0.4), .moveBy(x: 0, y: -3, duration: 0.4)])), withKey: "bob")
-
-        // The seal opens under the monster and the crystal's light falls on it.
-        let radius = max(40, target.height * 0.55)
-        let seal = SkillEffects.SealCircle(radius: radius, marks: max(1, wobbles))
-        seal.position = target.position
-        stage.addChild(seal)
-        seal.open()
-        let beam = SkillEffects.streak(light, size: CGSize(width: 22, height: hover.y - target.position.y), tint: 0.25)
-        beam.position = CGPoint(x: target.position.x, y: (hover.y + target.position.y) / 2)
-        beam.zPosition = 14_500
-        beam.alpha = 0
-        stage.addChild(beam)
-        beam.run(.fadeAlpha(to: 0.75, duration: 0.2), withKey: "fade")
-        await pause(0.3)
-
-        // The monster turns to light and spirals up into the crystal.
-        SkillEffects.sealSpiral(from: target.position, to: hover, radius: radius, count: 30, in: stage)
-        target.sprite.color = light.bright
-        await target.run(.group([
-            .customAction(withDuration: 0.2) { _, t in target.sprite.colorBlendFactor = t / 0.2 },
-            .sequence([.wait(forDuration: 0.15), .group([
-                .scaleX(to: 0.4 * target.fieldScale, duration: 0.45), .scaleY(to: 1.4 * target.fieldScale, duration: 0.45),
-                .moveBy(x: 0, y: 24, duration: 0.45), .fadeOut(withDuration: 0.45),
-            ])]),
-        ]))
-        await pause(0.3)
-        beam.run(.sequence([.fadeOut(withDuration: 0.3), .removeFromParent()]), withKey: "fade")
-        SkillEffects.screenFlash(color: light.core, strength: 0.35, size: size, in: self)
-        halo.run(.sequence([.scale(to: 1.8, duration: 0.1), .scale(to: 1, duration: 0.2)]), withKey: "flare")
-
-        // The crystal pulses, a ring of light each time, and each pulse lights one of the seal's marks.
-        for index in 0..<wobbles {
-            await pause(0.32)
-            SkillEffects.ring(at: stone.position, color: light.main, size: CGSize(width: 34, height: 34), grow: 2.6, in: stage)
-            seal.light(mark: index)
-            crystal.run(.sequence([
-                .group([.scale(to: 1.18, duration: 0.08), .rotate(toAngle: 0.14, duration: 0.08)]),
-                .rotate(toAngle: -0.14, duration: 0.12),
-                .group([.scale(to: 1, duration: 0.1), .rotate(toAngle: 0, duration: 0.1)]),
-            ]), withKey: "pulse")
-            await pause(0.3)
-        }
-        await pause(0.35)
-
-        if success {
-            // Sealed: the seal closes in gold into the crystal, which shines and floats home.
-            seal.close()
-            SkillEffects.rays(at: stone.position, color: Nodes.gold, count: 10, length: 70, width: 6, z: 14_800, in: stage)
-            SkillEffects.burst(at: stone.position, color: Nodes.gold, count: 24, speed: 100, in: stage)
-            crystal.removeAction(forKey: "bob")
-            crystal.color = Nodes.gold
-            crystal.run(.sequence([.colorize(withColorBlendFactor: 0.6, duration: 0.1), .colorize(withColorBlendFactor: 0, duration: 0.4)]), withKey: "shine")
-            Effects.floatingText(L("Sealed!"), color: Nodes.gold, at: stone.position + CGVector(dx: 0, dy: 36), in: stage, size: 24)
-            await stone.run(.sequence([.scale(to: 1.45, duration: 0.12), .scale(to: 1.1, duration: 0.12)]))
-            await pause(0.5)
-            let home = SKAction.move(to: actor.center, duration: 0.45)
-            home.timingMode = .easeInEaseOut
-            await stone.run(.group([home, .scale(to: 0.4, duration: 0.45), .sequence([.wait(forDuration: 0.3), .fadeOut(withDuration: 0.15)])]))
-        } else {
-            // The crystal cracks apart, the seal flickers out and the monster pours back down.
-            SkillEffects.screenFlash(color: .white, strength: 0.3, size: size, in: self)
-            SkillEffects.crystalShards(at: stone.position, in: stage)
-            seal.shatter()
-            stone.run(.group([.scale(to: 1.4, duration: 0.12), .fadeOut(withDuration: 0.12)]), withKey: "burst")
-            SkillEffects.sealSpiral(from: target.home, to: stone.position, radius: radius, count: 20, reverse: true, in: stage)
-            await pause(0.45)
-            target.position = target.home
-            target.xScale = target.fieldScale
-            target.yScale = 0.2 * target.fieldScale
-            target.sprite.colorBlendFactor = 1
-            await target.run(.group([.fadeIn(withDuration: 0.15), .scaleY(to: target.fieldScale, duration: 0.22)]))
-            target.run(.customAction(withDuration: 0.3) { _, t in target.sprite.colorBlendFactor = 1 - t / 0.3 }, withKey: "unflash")
-            Effects.floatingText(L("Broke free!"), color: .white, at: target.top, in: stage, size: 18)
-        }
-        stone.removeFromParent()
-        await dim.run(.fadeOut(withDuration: 0.3))
-        dim.removeFromParent()
+        await stage.run(PixelCapture.animation(from: actor, to: target, success: success, wobbles: wobbles,
+                                                 art: art, field: size, in: stage))
     }
 
     /// The hero levelled up with the win: light pours down on them in a burst of gold, "LEVEL UP!"
@@ -1634,11 +1235,7 @@ final class BattleScene: SKScene {
         let gold = Nodes.gold
         hero.run(.group([.fadeIn(withDuration: 0.4), .move(to: hero.home, duration: 0.4)]), withKey: "revive")
         hero.setHealth(1, mana: 1)
-        SkillEffects.screenFlash(color: gold, strength: 0.3, size: size, in: self)
-        SkillEffects.lightPillar(on: hero, level: 5, in: stage)
-        SkillEffects.glory(on: hero, color: gold, level: 5, in: stage)
-        SkillEffects.burst(at: hero.center, color: gold, count: 24, speed: 130, in: stage)
-        hero.sprite.run(.sequence([.moveBy(x: 0, y: 18, duration: 0.16), .moveBy(x: 0, y: -18, duration: 0.2)]), withKey: "cheer")
+        BattlePixels.levelUp(on: hero, in: stage)
 
         let banner = SKNode()
         banner.position = CGPoint(x: size.width / 2, y: size.height * 0.58)
@@ -1651,7 +1248,13 @@ final class BattleScene: SKScene {
         banner.setScale(0.3)
         banner.alpha = 0
         addChild(banner)
-        SkillEffects.rays(at: banner.position, color: gold, count: 14, length: 150, width: 10, z: 30_900, in: self)
+        if BattlePixels.reduceMotion {
+            banner.alpha = 1
+            banner.setScale(1)
+            banner.run(.sequence([.wait(forDuration: 1.62), .removeFromParent()]))
+            return
+        }
+        BattlePixels.bannerSparks(at: banner.position, color: gold, spread: 96, in: self)
         banner.run(.sequence([
             .group([.fadeIn(withDuration: 0.12), .scale(to: 1.2, duration: 0.2)]),
             .scale(to: 1, duration: 0.12),
@@ -1668,10 +1271,7 @@ final class BattleScene: SKScene {
         guard let actor = actors[id] else { return }
         let gold = Nodes.gold
         actor.setHealth(1, mana: 1)
-        SkillEffects.lightPillar(on: actor, level: 3, in: stage)
-        SkillEffects.glory(on: actor, color: gold, level: 4, in: stage)
-        SkillEffects.burst(at: actor.center, color: gold, count: 14, speed: 90, in: stage)
-        actor.sprite.run(.sequence([.moveBy(x: 0, y: 14, duration: 0.15), .moveBy(x: 0, y: -14, duration: 0.18)]), withKey: "cheer")
+        BattlePixels.levelUp(on: actor, in: stage)
 
         let tag = SKNode()
         tag.position = actor.top + CGVector(dx: 0, dy: 16)
@@ -1684,6 +1284,12 @@ final class BattleScene: SKScene {
         tag.setScale(0.4)
         tag.alpha = 0
         stage.addChild(tag)
+        if BattlePixels.reduceMotion {
+            tag.alpha = 1
+            tag.setScale(1)
+            tag.run(.sequence([.wait(forDuration: 1.5), .removeFromParent()]))
+            return
+        }
         tag.run(.sequence([
             .group([.fadeIn(withDuration: 0.12), .scale(to: 1.15, duration: 0.18)]),
             .scale(to: 1, duration: 0.1),
@@ -2080,21 +1686,25 @@ final class BattleActor: SKNode {
     private let marks = SKNode()
     private var shownMarks = [0, 0, 0]
 
-    /// Frozen solid: a pale ice-blue glow over the fighter until their lost turn has passed.
+    /// Ice crystals frame the fighter's feet and edges, leaving the face visible.
     func setFrozen(_ frozen: Bool) {
         let existing = childNode(withName: "ice")
-        if frozen, existing == nil {
-            let ice = SkillEffects.glowSprite(SkillEffects.iceBlue, size: CGSize(width: sprite.size.width * 1.1, height: sprite.size.height * 1.05))
-            ice.name = "ice"
-            ice.position = CGPoint(x: 0, y: sprite.size.height * 0.45)
-            ice.zPosition = 5
-            ice.alpha = 0
-            addChild(ice)
-            ice.run(.fadeAlpha(to: 0.55, duration: 0.2))
-        } else if !frozen, let existing {
-            existing.name = nil
-            existing.run(.sequence([.fadeOut(withDuration: 0.25), .removeFromParent()]))
+        guard frozen else {
+            existing?.removeFromParent()
+            return
         }
+        guard existing == nil else { return }
+        let sourceWidth = sprite.texture?.size().width ?? 48
+        let side = sourceWidth <= 40 ? 40 : sourceWidth <= 48 ? 48 : 64
+        let frames = BattlePixels.art("ice_\(side)", side, side, 4)
+        let still = BattlePixels.reduceMotion
+        let ice = BattlePixels.sprite(frames[still ? 3 : 0], scale: sprite.size.height / CGFloat(side), in: self)
+        ice.anchorPoint = CGPoint(x: 0.5, y: 0)
+        ice.name = "ice"
+        ice.zPosition = 5
+        BattlePixels.position(ice, at: .zero, in: self)
+        addChild(ice)
+        if !still { ice.run(.animate(with: frames, timePerFrame: PixelSpell.frameTime)) }
     }
 
     func setMarks(poison: Int, lowered: Int, raised: Int) {
@@ -2109,24 +1719,11 @@ final class BattleActor: SKNode {
         }
         marks.removeAllChildren()
         var x: CGFloat = 0
-        let kinds: [(rounds: Int, art: String, tint: UIColor)] = [
-            (poison, "status_poison", SkillEffects.color(of: .poison)),
-            (lowered, "status_curse", SkillEffects.color(of: .curse)),
-            (raised, "status_raise", SkillEffects.raiseBlue),
-        ]
-        for (rounds, art, tint) in kinds where rounds > 0 {
-            let icon: SKNode
-            if let texture = SkillEffects.fxTexture(art) {
-                // Glossy marks drawn at 3x (tools/fx_art.py), shown 13 pt tall and smoothly scaled.
-                texture.filteringMode = .linear
-                icon = SKSpriteNode(texture: texture, size: texture.size() * (13 / max(1, texture.size().height)))
-            } else {
-                let dot = SKShapeNode(circleOfRadius: 5)
-                dot.fillColor = tint
-                dot.strokeColor = UIColor(white: 0, alpha: 0.7)
-                icon = dot
-            }
-            icon.position = CGPoint(x: x, y: 0)
+        let kinds = [(poison, "poison"), (lowered, "lowered"), (raised, "raised")]
+        for (rounds, art) in kinds where rounds > 0 {
+            let texture = BattlePixels.art(art, 11, 13, 1)[0]
+            let icon = BattlePixels.sprite(texture, scale: 1, in: marks)
+            BattlePixels.position(icon, at: CGPoint(x: x, y: 0), in: marks)
             marks.addChild(icon)
             // The marks speak for themselves: no count of rounds left beside them.
             x += 15
@@ -2135,8 +1732,7 @@ final class BattleActor: SKNode {
 
     /// A target you can pick: an orange ring.
     private var targeted = false
-    /// Whose move you're choosing (your hero, then your companion): the ring lit up white, glowing
-    /// and breathing gently.
+    /// Whose move you're choosing (your hero, then your companion): a steady white ring.
     private var choosing = false
 
     func setHighlighted(_ highlighted: Bool) {
@@ -2152,22 +1748,16 @@ final class BattleActor: SKNode {
     }
 
     private func styleRing() {
-        ring.removeAction(forKey: "choosing")
-        ring.alpha = 1
+        ring.isAntialiased = !(choosing || targeted)
         if targeted {
             ring.strokeColor = UIColor(red: 1, green: 0.6, blue: 0.2, alpha: 0.95)
             ring.lineWidth = 3
-            ring.glowWidth = 0
         } else if choosing {
             ring.strokeColor = .white
             ring.lineWidth = 3
-            ring.glowWidth = 3
-            ring.run(.repeatForever(.sequence([.fadeAlpha(to: 0.6, duration: 0.6), .fadeAlpha(to: 1, duration: 0.6)])),
-                     withKey: "choosing")
         } else {
             ring.strokeColor = restStroke
             ring.lineWidth = 2
-            ring.glowWidth = 0
         }
     }
 }
