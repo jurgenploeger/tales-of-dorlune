@@ -2018,7 +2018,7 @@
             256,
             512
           ],
-          "sha256": "2ebd807b9f6570ca8561a773fb85fe1d9ae328302aba972941a56d67eced0707"
+          "sha256": "d4cdb0f91ac7ed2071b0945fb142131228b0bcb76712b44600ffa63762738602"
         },
         "walk": {
           "file": "npc/npc_elder_walk.png",
@@ -2035,9 +2035,9 @@
         "E": [
           [
             40,
-            26,
+            25,
             2,
-            3,
+            4,
             40,
             31
           ]
@@ -2099,9 +2099,9 @@
         "W": [
           [
             22,
-            26,
+            25,
             2,
-            3,
+            4,
             23,
             31
           ]
@@ -2143,7 +2143,15 @@
         "privateBuildVerified": false
       },
       "race": "Human",
-      "receipt": "receipts/npc_elder.json"
+      "receipt": "eye-corrections/receipts/npc_elder.json",
+      "eyeCorrectionChecks": {
+        "checkedCells": 128,
+        "changes_idle": 0,
+        "changes_idle_shut": 72,
+        "changedCells": 20,
+        "changedPixels": 72,
+        "changes_walk": 0
+      }
     },
     "npc_elder_kestrel": {
       "art": "npc_elder_kestrel",
@@ -2993,7 +3001,7 @@
             256,
             512
           ],
-          "sha256": "f06094b8d2c1a35930a59a2b39212fc43ca24578ab24651a8345080b53d0301c"
+          "sha256": "1b967c160f44ae824ba4af466dcfde8ac9a4979dc5ca980eeacb18182f46a861"
         },
         "idle_shut": {
           "file": "npc/npc_grandmother_hazel_idle_shut.png",
@@ -3009,7 +3017,7 @@
             512,
             512
           ],
-          "sha256": "554be79e78e4ef9c399361cae9d8cfce9b5bd277884e2c3f4153ba2e1cbcaffa"
+          "sha256": "63ba7bc0036aaa1fb135c56b6634654f5f437f2a3fb4c49541481ac4e26d8698"
         }
       },
       "eyeBoxesTopLeft": {
@@ -3100,7 +3108,15 @@
         "privateBuildVerified": false
       },
       "race": "Human",
-      "receipt": "receipts/npc_grandmother_hazel.json"
+      "receipt": "eye-corrections/receipts/npc_grandmother_hazel.json",
+      "eyeCorrectionChecks": {
+        "checkedCells": 128,
+        "changes_idle": 152,
+        "changedCells": 60,
+        "changedPixels": 456,
+        "changes_idle_shut": 0,
+        "changes_walk": 304
+      }
     },
     "npc_hamini": {
       "art": "npc_hamini",
@@ -5953,7 +5969,7 @@
             256,
             512
           ],
-          "sha256": "641690f71f1d2c43cd986020776aa18c268601abc9f2ccbb3fd5506102cbf18d"
+          "sha256": "fe51fd9d3936f05ad26e9a767b3cea0b517cf00ffa8b6b0accf48d7ffd153cbe"
         },
         "walk": {
           "file": "npc/npc_mayor_pipkin_walk.png",
@@ -5980,9 +5996,9 @@
         "SE": [
           [
             34,
-            27,
+            25,
             4,
-            2,
+            4,
             38,
             30
           ],
@@ -6016,9 +6032,9 @@
         "SW": [
           [
             26,
-            27,
+            25,
             4,
-            2,
+            4,
             25,
             30
           ],
@@ -6078,7 +6094,15 @@
         "privateBuildVerified": false
       },
       "race": "Human",
-      "receipt": "receipts/npc_mayor_pipkin.json"
+      "receipt": "eye-corrections/receipts/npc_mayor_pipkin.json",
+      "eyeCorrectionChecks": {
+        "checkedCells": 128,
+        "changes_idle": 0,
+        "changes_idle_shut": 136,
+        "changedCells": 20,
+        "changedPixels": 136,
+        "changes_walk": 0
+      }
     },
     "npc_miller_rosie": {
       "art": "npc_miller_rosie",
@@ -8367,7 +8391,7 @@
             256,
             512
           ],
-          "sha256": "e9f96748020711314f5bf9e6e2af437a7780689b906107065102c25fdab4797c"
+          "sha256": "e3807e2ef75fdd24ed07fca9b2c173758a093b52469d0176c26b7b65952cb69e"
         },
         "walk": {
           "file": "npc/npc_stargazer_bellamy_walk.png",
@@ -8384,9 +8408,9 @@
         "E": [
           [
             40,
-            26,
+            25,
             2,
-            3,
+            4,
             40,
             31
           ]
@@ -8448,9 +8472,9 @@
         "W": [
           [
             22,
-            26,
+            25,
             2,
-            3,
+            4,
             23,
             31
           ]
@@ -8466,7 +8490,15 @@
         "privateBuildVerified": false
       },
       "race": "Human",
-      "receipt": "receipts/npc_stargazer_bellamy.json"
+      "receipt": "eye-corrections/receipts/npc_stargazer_bellamy.json",
+      "eyeCorrectionChecks": {
+        "checkedCells": 128,
+        "changes_idle": 0,
+        "changes_idle_shut": 72,
+        "changedCells": 20,
+        "changedPixels": 72,
+        "changes_walk": 0
+      }
     },
     "npc_temple_keeper": {
       "art": "npc_temple_keeper",
@@ -9854,5 +9886,6 @@
     "verifiedVisibleEyeBoxes": 1616,
     "privateBuild": "Pending engineering and design."
   },
-  "receiptsNote": "Each receipt names the archived generated original, original model output file, role/stance brief, exact source-pose crop, world and portrait reference and hashes. Original art was created with the built-in ChatGPT image generator. Runtime layers here are precomposed for fixed named townspeople."
+  "receiptsNote": "Each receipt names the archived generated original, original model output file, role/stance brief, exact source-pose crop, world and portrait reference and hashes. Original art was created with the built-in ChatGPT image generator. Runtime layers here are precomposed for fixed named townspeople.",
+  "eyeFittingReceipts": "town/eye-corrections"
 }
