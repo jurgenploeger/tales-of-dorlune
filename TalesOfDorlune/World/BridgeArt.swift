@@ -1,4 +1,5 @@
 import SpriteKit
+import ImageIO
 
 /// Draws the bridges where roads cross a map's river, and the footbridges and jetties out into its
 /// lakes (`WorldMap.Bridge`): a deck of planks lying on the water in the ground's own layer
@@ -12,12 +13,64 @@ enum BridgeArt {
 
     private typealias Tone = (r: Double, g: Double, b: Double)
 
+    /// Three cells of deck and two independent four-pixel stringers. Both bridge ends use
+    /// the same course of boards. Only the bank mask and the projection change at a landing.
+    private struct DeckSwatch {
+        static let face = 132, edge = 4, rows = 88
+        let rgba: [UInt8]
+
+        init?(_ name: String) {
+            let width = Self.face + 2 * Self.edge, height = Self.rows
+            guard let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "art/bridges"),
+                  let file = CGImageSourceCreateWithURL(url as CFURL, nil),
+                  let picture = CGImageSourceCreateImageAtIndex(file, 0, nil),
+                  picture.width == width, picture.height == height,
+                  let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+            var bytes = [UInt8](repeating: 0, count: width * height * 4)
+            let decoded = bytes.withUnsafeMutableBytes { buffer -> Bool in
+                guard let context = CGContext(data: buffer.baseAddress, width: width, height: height,
+                    bitsPerComponent: 8, bytesPerRow: width * 4, space: space,
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue)
+                else { return false }
+                context.setBlendMode(.copy)
+                context.draw(picture, in: CGRect(x: 0, y: 0, width: width, height: height))
+                return true
+            }
+            guard decoded else { return nil }
+            rgba = bytes
+        }
+
+        /// Sample at the authored 44 px/cell, including lower-resolution map passes.
+        func column(_ across: Int, width: Int, pixels: Int) -> Int {
+            let x = across * 44 / pixels
+            let fromFar = (width - 1 - across) * 44 / pixels
+            if x < Self.edge { return Self.face + x }
+            if fromFar < Self.edge { return Self.face + 2 * Self.edge - 1 - fromFar }
+            return x % Self.face
+        }
+
+        func tone(_ x: Int, row: Int) -> Tone {
+            let index = (row * (Self.face + 2 * Self.edge) + x) * 4
+            return (Double(rgba[index]), Double(rgba[index+1]), Double(rgba[index+2]))
+        }
+    }
+
+    private static let woodDeck = DeckSwatch("wood"), stoneDeck = DeckSwatch("stone")
+    private static let lacquerDeck = DeckSwatch("lacquer"), ropeDeck = DeckSwatch("rope")
+
+    private static func swatch(_ material: WorldMap.Bridge.Material) -> DeckSwatch? {
+        switch material {
+        case .wood: woodDeck
+        case .stone: stoneDeck
+        case .lacquer: lacquerDeck
+        case .rope: ropeDeck
+        }
+    }
+
     /// What a bridge is built of, as 0...255 channels (`WorldMap.Bridge.Material`): its deck's
-    /// boards (or slabs), the gaps between them, the beam along each side and its dark edge, the
-    /// nails; its posts' caps and its rails, light over dark.
+    /// boards (or slabs), the gaps between them, the beam along each side and its dark edge, and the nails.
     private struct Look {
         let plank: Tone, gap: Tone, beam: Tone, edge: Tone, nail: Tone
-        let cap: Tone, railLight: Tone, railDark: Tone
         /// Stone slabs, twice as deep as planks, their joints staggered, and no nails.
         var slabs = false
         /// A sill of rough stones on the bank past each end, and the deck whole to its end; without,
@@ -28,17 +81,13 @@ enum BridgeArt {
     private static func look(_ material: WorldMap.Bridge.Material) -> Look {
         switch material {
         case .wood:
-            Look(plank: (164, 116, 70), gap: (78, 52, 34), beam: (112, 76, 46), edge: (84, 56, 34), nail: (60, 52, 48),
-                 cap: (164, 116, 70), railLight: (164, 116, 70), railDark: (112, 76, 46))
+            Look(plank: (164, 116, 70), gap: (78, 52, 34), beam: (112, 76, 46), edge: (84, 56, 34), nail: (60, 52, 48))
         case .stone:
-            Look(plank: (156, 152, 144), gap: (92, 90, 90), beam: (124, 120, 114), edge: (78, 76, 78), nail: (92, 90, 90),
-                 cap: (160, 156, 148), railLight: (132, 128, 122), railDark: (96, 92, 90), slabs: true, sill: true)
+            Look(plank: (156, 152, 144), gap: (92, 90, 90), beam: (124, 120, 114), edge: (78, 76, 78), nail: (92, 90, 90), slabs: true, sill: true)
         case .lacquer:
-            Look(plank: (136, 92, 60), gap: (66, 42, 30), beam: (176, 50, 44), edge: (104, 28, 30), nail: (60, 44, 40),
-                 cap: (238, 190, 80), railLight: (206, 66, 54), railDark: (136, 36, 36), sill: true)
+            Look(plank: (136, 92, 60), gap: (66, 42, 30), beam: (176, 50, 44), edge: (104, 28, 30), nail: (60, 44, 40), sill: true)
         case .rope:
-            Look(plank: (188, 150, 100), gap: (70, 52, 38), beam: (150, 118, 76), edge: (96, 72, 46), nail: (70, 52, 38),
-                 cap: (188, 150, 100), railLight: (206, 184, 136), railDark: (150, 126, 86))
+            Look(plank: (188, 150, 100), gap: (70, 52, 38), beam: (150, 118, 76), edge: (96, 72, 46), nail: (70, 52, 38))
         }
     }
 
@@ -80,6 +129,9 @@ enum BridgeArt {
         // The picture's margin either side of the deck: its shadow's, or a sill's reach past it.
         let margin = shadow
         let deckWide = bridge.lanes * pixels
+        let surface = swatch(bridge.material)
+        let columns = surface.map { swatch in (0..<deckWide).map { swatch.column($0, width: deckWide, pixels: pixels) } } ?? []
+        let courseOffset = ((bridge.lane &* 3 &+ bridge.start) & 3) * 22
         let across = deckWide + 2 * margin
         let deckAlong = Int(((CGFloat(bridge.end - bridge.start + 1) + before + after) * CGFloat(pixels)).rounded())
         let along = deckAlong + lead + tail
@@ -120,6 +172,7 @@ enum BridgeArt {
                 continue
             }
             let board = v / plankDeep, inBoard = v % plankDeep
+            let swatchRow = (courseOffset + v * 44 / pixels) % DeckSwatch.rows
             // Each plank a little lighter or darker than the next.
             let tone = 0.92 + 0.16 * noise(board, bridge.lane &* 31 &+ bridge.start)
             // How far onto a bank this row lies, in cells (0 over the water): there a worn deck's
@@ -149,7 +202,9 @@ enum BridgeArt {
                     dim = fromFar < deep ? (style.slabs ? 0.7 : 0.86) : fromFar < deep + 2 ? 0.88 : 1
                 }
                 func shaded(_ color: Tone) -> Tone { (color.r * dim, color.g * dim, color.b * dim) }
-                if inside == 0 || inside == deckWide - 1 {
+                if let surface {
+                    put(x, y, shaded(surface.tone(columns[inside], row: swatchRow)))
+                } else if inside == 0 || inside == deckWide - 1 {
                     put(x, y, shaded(edge))
                 } else if inside < beamWidth || inside >= deckWide - beamWidth {
                     put(x, y, shaded(beam))
@@ -186,7 +241,11 @@ enum BridgeArt {
         let tile = WorldMap.tileSize
         let scale = tile / CGFloat(max(1, pixels))
         let style = look(bridge.material)
-        guard let post = texture(post: true, style, palette: palette), let rail = texture(post: false, style, palette: palette) else { return }
+        let paint = railPaint(bridge.material)
+        guard let post = postTexture(bridge.material, paint: paint, palette: palette) else { return }
+        // Reuse equal-length spans on this bridge. Its only variable-size pieces are strips
+        // painted at the displayed pixel width, so pegs and rope twists stay the same size.
+        var strips: [RailSpan: SKTexture] = [:]
         let before = bridge.landsAtStart ? overlap : 0, after = bridge.landsAtEnd ? overlap : 0
         let first = CGFloat(bridge.start) - before + 0.1, last = CGFloat(bridge.end + 1) + after - 0.1
         let count = max(2, Int(((last - first) / 1.25).rounded()) + 1)
@@ -215,7 +274,7 @@ enum BridgeArt {
                 // the rails should be solid stones as well"): a low wall of stacked stones from post
                 // to post (`parapet`), in place of two rails.
                 let long = from.distance(to: to) + scale
-                if style.slabs, let wall = parapet(style, wide: Int((long / scale).rounded()), seed: Int(a.x) &+ Int(a.y) &* 7, palette: palette) {
+                if style.slabs, let wall = parapet(paint, wide: Int((long / scale).rounded()), seed: Int(a.x) &+ Int(a.y) &* 7, reversed: to.x < from.x, palette: palette) {
                     let node = SKSpriteNode(texture: wall, size: CGSize(width: long, height: 10 * scale))
                     node.anchorPoint = .zero
                     node.position = from
@@ -228,11 +287,21 @@ enum BridgeArt {
                 let parts = bridge.material == .rope ? 4 : 1
                 let sag = bridge.material == .rope ? 2.5 * scale : 0
                 for (lift, thick) in [(8.5 * scale, 2 * scale), (4.5 * scale, scale)] {
+                    var twist = 0
                     for part in 0..<parts {
                         let t0 = CGFloat(part) / CGFloat(parts), t1 = CGFloat(part + 1) / CGFloat(parts)
                         let p0 = CGPoint(x: from.x + (to.x - from.x) * t0, y: from.y + (to.y - from.y) * t0 + lift - sag * sin(.pi * t0))
                         let p1 = CGPoint(x: from.x + (to.x - from.x) * t1, y: from.y + (to.y - from.y) * t1 + lift - sag * sin(.pi * t1))
-                        let node = SKSpriteNode(texture: rail, size: CGSize(width: p0.distance(to: p1) + scale, height: thick))
+                        let length = p0.distance(to: p1) + scale
+                        let span = RailSpan(width: max(1, Int((length / scale).rounded())),
+                                            height: max(1, Int((thick / scale).rounded())),
+                                            twist: twist % 5, reversed: p1.x < p0.x)
+                        twist += span.width - 1  // one shared pixel where two slopes meet
+                        if strips[span] == nil {
+                            strips[span] = railTexture(span, material: bridge.material, paint: paint, palette: palette)
+                        }
+                        guard let rail = strips[span] else { continue }
+                        let node = SKSpriteNode(texture: rail, size: CGSize(width: length, height: thick))
                         node.anchorPoint = CGPoint(x: 0, y: 0.5)
                         node.position = p0
                         node.zRotation = atan2(p1.y - p0.y, p1.x - p0.x)
@@ -254,8 +323,7 @@ enum BridgeArt {
         // A jetty out into a lake too, on its own legs (the user, 2026-11-17: "because this bridge
         // ends in the water, it should have wooden stands in the water"), and a harbor's pier out
         // over the sea (`railed` false; without, it lay flat on the sea: the user, 2026-11-20).
-        if !bridge.bowed, let side = fill(style.beam, shade: 0.5, palette: palette),
-           let pile = fill(style.beam, shade: 0.4, palette: palette) {
+        if !bridge.bowed, let pile = pileTexture(paint, palette: palette) {
             let thick = 5 * scale
             let edge = CGFloat(bridge.lane)
             // Only over the water (its cells from `start` to `end`), a little in from each bank:
@@ -280,12 +348,20 @@ enum BridgeArt {
                 shade.zPosition = z + 0.001
                 world.addChild(shade)
                 // Its thickness.
-                let face = SKSpriteNode(texture: side, size: CGSize(width: length, height: thick))
-                face.anchorPoint = CGPoint(x: 0, y: 1)
-                face.position = from
-                face.zRotation = turn
-                face.zPosition = z + 0.005
-                world.addChild(face)
+                let wide = max(1, Int((length / scale).rounded()))
+                let span = RailSpan(width: wide, height: 5, twist: 0, reversed: to.x < from.x)
+                if strips[span] == nil {
+                    strips[span] = fasciaTexture(bridge.material, paint: paint, wide: wide,
+                                                 reversed: span.reversed, palette: palette)
+                }
+                if let side = strips[span] {
+                    let face = SKSpriteNode(texture: side, size: CGSize(width: length, height: thick))
+                    face.anchorPoint = CGPoint(x: 0, y: 1)
+                    face.position = from
+                    face.zRotation = turn
+                    face.zPosition = z + 0.005
+                    world.addChild(face)
+                }
                 // Its side and rails in the water, as far under the water's level as they stand over it.
                 for (drop, tall) in [(thick + 1.5 * scale, 3 * scale), (thick + 5.5 * scale, scale), (thick + 9.5 * scale, 2 * scale)] where railed {
                     let streak = SKSpriteNode(color: dark, size: CGSize(width: length, height: tall))
@@ -357,67 +433,137 @@ enum BridgeArt {
         }
     }
 
-    /// A post (a few pixels wide, lit down one side, a lighter cap) or a rail's colour (light over
-    /// dark, stretched), as a texture in the map's palette.
-    private static func texture(post: Bool, _ style: Look, palette: MapPalette?) -> SKTexture? {
-        let width = post ? 3 : 1, height = post ? 10 : 2
-        var bytes = [UInt8](repeating: 0, count: width * height * 4)
-        for y in 0..<height {
-            for x in 0..<width {
-                // Lit from the upper left, as the art is: the cap and left side light, the right dark.
-                var color: Tone = style.railDark
-                if post, y == 0 {
-                    color = style.cap
-                } else if y == 0 || (post && x == 0) {
-                    color = style.railLight
-                } else if post, x == width - 1 {
-                    color = style.edge
-                } else if post {
-                    color = (r: style.railLight.r * 0.9, g: style.railLight.g * 0.9, b: style.railLight.b * 0.9)
-                }
-                let index = (y * width + x) * 4
-                bytes[index] = UInt8(color.r)
-                bytes[index + 1] = UInt8(color.g)
-                bytes[index + 2] = UInt8(color.b)
-                bytes[index + 3] = 255
-            }
-        }
-        guard var image = Self.image(bytes, width: width, height: height) else { return nil }
-        if let palette, let graded = Recolor.grade(palette, image: image) { image = graded }
-        let texture = SKTexture(cgImage: image)
-        texture.filteringMode = .nearest
-        return texture
+    private struct RailPaint {
+        let ink: Tone, shade: Tone, mid: Tone, light: Tone, rim: Tone, binding: Tone, glint: Tone
     }
 
-    /// A stone bridge's low wall between two posts, `wide` of the art's pixels long, as a texture in
-    /// the map's palette: stacked stones (the user, 2026-11-17: "The solid stones should be like
-    /// stacked stones and thicker, now it looks like a metal gate"), two courses of blocks each its
-    /// own shade, their joints staggered, under a pale coping two pixels deep, ten pixels tall.
-    private static func parapet(_ style: Look, wide: Int, seed: Int, palette: MapPalette?) -> SKTexture? {
-        let width = max(4, wide), height = 10, block = 9
-        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+    private static func railPaint(_ material: WorldMap.Bridge.Material) -> RailPaint {
+        switch material {
+        case .wood:
+            RailPaint(ink: (58, 43, 43), shade: (96, 66, 53), mid: (138, 88, 56), light: (179, 122, 73),
+                      rim: (215, 161, 103), binding: (80, 80, 77), glint: (155, 150, 124))
+        case .stone:
+            RailPaint(ink: (60, 64, 71), shade: (90, 93, 99), mid: (125, 127, 128), light: (150, 152, 146),
+                      rim: (185, 184, 166), binding: (106, 118, 116), glint: (208, 204, 179))
+        case .lacquer:
+            RailPaint(ink: (70, 34, 43), shade: (117, 44, 50), mid: (164, 53, 49), light: (200, 71, 54),
+                      rim: (225, 106, 67), binding: (180, 121, 59), glint: (247, 199, 110))
+        case .rope:
+            RailPaint(ink: (76, 55, 43), shade: (116, 81, 54), mid: (154, 111, 70), light: (185, 149, 95),
+                      rim: (209, 173, 115), binding: (177, 137, 83), glint: (237, 202, 143))
+        }
+    }
+
+    /// Each pattern is drawn at the world pixel scale, including the wider 5 × 12 masonry pier.
+    /// The visible fittings are forged straps, a cut-stone cap, a brass ferrule, or hemp lashings.
+    private static func postTexture(_ material: WorldMap.Bridge.Material, paint: RailPaint,
+                                    palette: MapPalette?) -> SKTexture? {
+        let rows: [String]
+        switch material {
+        case .wood:    rows = ["443", "321", "210", "650", "550", "321", "321", "311", "210", "110"]
+        case .rope:    rows = ["433", "321", "650", "565", "256", "321", "321", "650", "255", "210"]
+        case .lacquer: rows = ["565", "650", "510", "321", "421", "321", "321", "321", "650", "110"]
+        case .stone:   rows = ["34643", "43321", "21110", "23321", "43221", "33221",
+                                "33321", "23221", "22110", "43322", "32211", "21110"]
+        }
+        let width = rows[0].count
+        let pixels = Array(rows.joined().utf8)
+        let colors = [paint.ink, paint.shade, paint.mid, paint.light, paint.rim, paint.binding, paint.glint]
+        return pieceTexture(width: width, height: rows.count, palette: palette) { x, y in
+            colors[Int(pixels[y * width + x] - 48)]
+        }
+    }
+
+    private struct RailSpan: Hashable {
+        let width: Int, height: Int, twist: Int, reversed: Bool
+    }
+
+    private static func railTexture(_ span: RailSpan, material: WorldMap.Bridge.Material,
+                                    paint: RailPaint, palette: MapPalette?) -> SKTexture? {
+        pieceTexture(width: span.width, height: span.height, palette: palette) { x, row in
+            let y = span.reversed ? span.height - 1 - row : row
+            let edge = min(x, span.width - 1 - x)
+            if material == .rope {
+                // A twisting strand crosses from the upper to the lower row every five pixels.
+                let strand = (x + span.twist + y * 2) % 5
+                if strand == 0 { return paint.mid }
+                if y > 0 { return strand == 1 ? paint.binding : paint.light }
+                return strand == 2 || strand == 3 ? paint.glint : paint.rim
+            }
+            if material == .lacquer {
+                if edge == 2 { return y == 0 ? paint.glint : paint.binding }
+                if edge == 3 { return paint.shade }
+                if y == 0 { return edge > 4 && edge < 8 ? paint.rim : paint.light }
+                return paint.mid
+            }
+            if edge == 2 { return y == 0 ? paint.glint : paint.binding }
+            if edge == 3 { return paint.ink }
+            if y > 0 { return edge % 17 < 3 ? paint.mid : paint.shade }
+            return edge % 19 < 6 ? paint.rim : paint.light
+        }
+    }
+
+    /// Two courses of dressed stone, with staggered joints, chipped corners and short top-left facets.
+    private static func parapet(_ paint: RailPaint, wide: Int, seed: Int, reversed: Bool,
+                                palette: MapPalette?) -> SKTexture? {
+        pieceTexture(width: max(4, wide), height: 10, palette: palette) { x, row in
+            let y = reversed ? 9 - row : row
+            let phase = (seed & 7)
+            if y <= 1 {
+                let joint = (x + phase) % 13
+                if joint == 0 { return y == 0 ? paint.light : paint.shade }
+                if y == 0 { return joint < 4 ? paint.glint : paint.rim }
+                return joint == 1 ? paint.light : paint.mid
+            }
+            let course = (y - 2) / 4, level = (y - 2) % 4
+            let run = x + course * 6 + phase, joint = run % 12
+            if joint == 0 || level == 3 { return joint == 2 && level == 3 ? paint.shade : paint.ink }
+            if joint == 1 && level == 0 { return paint.shade }
+            if level == 0 && joint < 8 { return paint.rim }
+            if joint == 1 || (level == 0 && joint > 7) { return paint.light }
+            if joint == 11 || (joint > 8 && level == 2) { return paint.shade }
+            return (run / 12 + course + phase) % 4 == 0 ? paint.binding : paint.mid
+        }
+    }
+
+    private static func pileTexture(_ paint: RailPaint, palette: MapPalette?) -> SKTexture? {
+        pieceTexture(width: 3, height: 8, palette: palette) { x, y in
+            if y < 2 || x == 2 { return paint.ink }
+            if y == 3 { return x == 0 ? paint.binding : paint.shade }
+            if y > 5 { return x == 0 ? paint.shade : paint.ink }
+            return x == 0 ? paint.mid : paint.shade
+        }
+    }
+
+    /// A side beam or a row of masonry under the deck. Its edge reads against the water at 1×.
+    private static func fasciaTexture(_ material: WorldMap.Bridge.Material, paint: RailPaint,
+                                      wide: Int, reversed: Bool, palette: MapPalette?) -> SKTexture? {
+        pieceTexture(width: wide, height: 5, palette: palette) { x, row in
+            let y = reversed ? 4 - row : row
+            let end = min(x, wide - 1 - x)
+            if y == 4 { return paint.ink }
+            if material == .stone {
+                let joint = (x + 3) % 12
+                if joint == 0 { return paint.ink }
+                if y == 0 { return joint < 6 ? paint.light : paint.mid }
+                if y == 3 || joint == 11 { return paint.shade }
+                return paint.mid
+            }
+            if y == 0 { return paint.mid }
+            if end == 2 && y == 2 { return paint.binding }
+            return y == 3 && end % 16 < 5 ? paint.ink : paint.shade
+        }
+    }
+
+    private static func pieceTexture(width: Int, height: Int, palette: MapPalette?,
+                                     colorAt: (Int, Int) -> Tone) -> SKTexture? {
+        var bytes = [UInt8](repeating: 255, count: width * height * 4)
         for y in 0..<height {
             for x in 0..<width {
-                // Darker than the deck's slabs, so the wall stands out from it (the user, 2026-11-17).
-                var color = style.railLight
-                var shade = 1.0
-                if y < 2 {
-                    color = style.cap
-                    if y == 1 { shade = 0.9 }
-                } else {
-                    let course = y < 6 ? 0 : 1
-                    let shifted = x + course * (block / 2) + seed % block
-                    if y == 5 || y == height - 1 || shifted % block == 0 {
-                        color = style.gap
-                    } else {
-                        shade = 0.86 + 0.24 * noise(shifted / block, course &+ seed)
-                    }
-                }
-                let index = (y * width + x) * 4
-                bytes[index] = UInt8(min(255, color.r * shade))
-                bytes[index + 1] = UInt8(min(255, color.g * shade))
-                bytes[index + 2] = UInt8(min(255, color.b * shade))
-                bytes[index + 3] = 255
+                let color = colorAt(x, y), i = (y * width + x) * 4
+                bytes[i] = UInt8(color.r)
+                bytes[i + 1] = UInt8(color.g)
+                bytes[i + 2] = UInt8(color.b)
             }
         }
         guard var image = Self.image(bytes, width: width, height: height) else { return nil }
@@ -524,30 +670,50 @@ enum BridgeArt {
                      (Double(source[index]) * lit, Double(source[index + 1]) * lit, Double(source[index + 2]) * lit))
             }
         }
-        // The wall down its near side, the arch through it.
-        var stone: Tone = (128, 126, 120), coping: Tone = (170, 167, 160)
-        if !style.slabs {
-            stone = (style.edge.r * 1.15, style.edge.g * 1.15, style.edge.b * 1.15)
-            coping = style.beam
-        }
+        // Dressed voussoirs follow the opening, each joint pointing toward the arch centre.
+        // The lacquer arch instead has red framed panels and small brass pins at its ribs.
+        let paint = railPaint(bridge.material)
+        let wetMiddle = (wet.from + wet.to) / 2
+        let halfOpening = max(0.01, (wet.to - wet.from) * 0.42)
+        let archHeight = max(1, rise - 5)
         for along in stride(from: low, to: high, by: step) {
             let top = Int(lift(along).rounded()), open = Int(arch(along))
             guard top >= open else { continue }
+            let u = Int(((along - low) * per).rounded(.down))
+            let relativeX = (along - wetMiddle) / halfOpening
             for z in open...top {
-                var tone = stone
-                var shade = 1.0
-                if z >= top - 1 {
-                    tone = coping
-                } else if open > 0, z < open + 3 {
-                    shade = 0.8                                   // the ring of the arch
+                let distanceFromTop = top - z
+                let ringHeight = abs(relativeX) < 0.12 ? 5 : 4
+                let color: Tone
+                if distanceFromTop == 0 {
+                    color = style.slabs ? paint.rim : paint.light
+                } else if distanceFromTop == 1 {
+                    color = style.slabs ? paint.mid : paint.shade
+                } else if open > 0 && z - open < ringHeight && style.slabs {
+                    let angle = atan2((Double(z) + 0.5) / archHeight, relativeX)
+                    let wedge = angle * 15 / .pi
+                    let joint = wedge - floor(wedge)
+                    if z == open { color = paint.ink }
+                    else if joint < 0.09 { color = paint.shade }
+                    else if Int(wedge) == 7 { color = paint.glint }
+                    else if z - open == ringHeight - 1 || joint < 0.23 { color = paint.rim }
+                    else { color = Int(wedge).isMultiple(of: 3) ? paint.binding : paint.light }
                 } else if style.slabs {
-                    // Courses four pixels deep, their joints staggered.
-                    let course = z / 4
-                    let block = Int((along * 9 + Double(course % 2) * 0.5).rounded(.down))
-                    let before = Int((along * 9 + Double(course % 2) * 0.5 - 0.12).rounded(.down))
-                    shade = z % 4 == 0 || block != before ? 0.72 : 0.9 + 0.2 * noise(block, course)
+                    let course = z / 5, level = z % 5
+                    let register = (u + (course % 2) * 7) % 15
+                    if register == 0 || level == 0 { color = paint.shade }
+                    else if level == 4 && register < 10 { color = paint.light }
+                    else { color = paint.mid }
+                } else {
+                    let rib = u % 21
+                    if z == open { color = paint.ink }
+                    else if z == open + 1 { color = paint.mid }
+                    else if distanceFromTop == 3 && rib == 4 { color = paint.glint }
+                    else if rib == 3 || rib == 4 { color = paint.mid }
+                    else if rib == 5 || distanceFromTop == 2 { color = paint.ink }
+                    else { color = paint.shade }
                 }
-                plot(spot(lane, along, Double(z)), (tone.r * shade, tone.g * shade, tone.b * shade))
+                plot(spot(lane, along, Double(z)), color)
             }
         }
         guard var image = Self.image(bytes, width: width, height: height) else { return nil }
@@ -559,17 +725,6 @@ enum BridgeArt {
         sprite.position = CGPoint(x: CGFloat(minX) * unit, y: CGFloat(minY) * unit)
         sprite.zPosition = -CGFloat(ys.max() ?? 0) * unit - 1
         return sprite
-    }
-
-    /// One colour as a texture, in the map's palette: a tone at `shade` of itself (the deck's side,
-    /// its piles).
-    private static func fill(_ tone: Tone, shade: Double, palette: MapPalette?) -> SKTexture? {
-        let bytes = [UInt8(tone.r * shade), UInt8(tone.g * shade), UInt8(tone.b * shade), 255]
-        guard var image = Self.image(bytes, width: 1, height: 1) else { return nil }
-        if let palette, let graded = Recolor.grade(palette, image: image) { image = graded }
-        let texture = SKTexture(cgImage: image)
-        texture.filteringMode = .nearest
-        return texture
     }
 
     /// A steady scatter from 0 to 1 for a pair of numbers.

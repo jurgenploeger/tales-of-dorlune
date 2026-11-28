@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""A preview of BridgeArt's four materials (WorldMap.Bridge.Material; keep the colours in step with BridgeArt.look): the deck as BridgeArt.deckPicture paints it (north up), turned and
-squashed as the game's view is, over water between two banks, with posts and rails along its sides."""
+"""Explore the four bridge materials and historical landing shapes. The deck reads the
+same native swatches as BridgeArt; the surrounding illustrative terrain and rails are sketched here.
+"""
 import math, sys
+from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -20,28 +22,26 @@ def noise(a, b):
     h ^= h >> 15
     return (h & 0xffff) / 65535
 
-def deck(look, lanes, cells):
-    L = LOOKS[look]
-    shadow, beamw = max(2, PX // 8), max(2, PX // 10)
-    wide = lanes * PX; across = wide + 2 * shadow; along = int(cells * PX)
-    deep = max(4, PX // 2) if L['slabs'] else max(3, PX // 4)
-    img = np.zeros((along, across, 4), float)
-    for v in range(along):
-        board, inb = v // deep, v % deep
-        tone = 0.92 + 0.16 * noise(board, 7)
-        for u in range(across):
-            ins = u - shadow
-            if ins < 0 or ins >= wide: img[v, u] = (0, 0, 0, 0.28 * 255); continue
-            if ins in (0, wide - 1): c = L['edge']
-            elif ins < beamw or ins >= wide - beamw: c = L['beam']
-            elif inb == deep - 1: c = L['gap']
-            elif L['slabs'] and (ins + (board % 2) * deep // 2) % deep == 0: c = L['gap']
-            elif not L['slabs'] and inb == deep // 2 and ins in (beamw + 1, wide - beamw - 2): c = L['nail']
-            else:
-                s = tone * (1.12 if inb == 0 else 1)
-                if noise(ins, v * 7) < 0.06: s *= 0.85
-                c = tuple(min(255, x * s) for x in L['plank'])
-            img[v, u] = (*c, 255)
+def deck(look, lanes, cells, first_lane=2, start=1):
+    """Sample the bridge face and two outer stringers using BridgeArt.DeckSwatch coordinates."""
+    face, rows, strip = 132, 88, 4
+    source = Path(__file__).resolve().parents[1] / 'art/bridges' / (look + '.png')
+    with Image.open(source) as image:
+        if image.size != (face + 2 * strip, rows):
+            raise ValueError(f'Invalid bridge swatch: {source}')
+        swatch = np.asarray(image.convert('RGB'))
+    wide, along = lanes * PX, round(cells * PX)
+    shadow = max(2, PX // 8)
+    across = np.arange(wide) * 44 // PX
+    far = across[::-1]
+    columns = np.where(across < strip, face + across,
+                       np.where(far < strip, face + 2 * strip - 1 - far, across % face))
+    offset = ((first_lane * 3 + start) & 3) * 22
+    course = (offset + np.arange(along) * 44 // PX) % rows
+    img = np.zeros((along, wide + 2 * shadow, 4), float)
+    img[..., 3] = 71
+    img[:,shadow:shadow+wide,:3] = swatch[course[:, None], columns]
+    img[:,shadow:shadow+wide,3] = 255
     return img
 
 def scene(look, lanes=3, cells=5, zoom=3, depth=True, ends='now', crop=None):
