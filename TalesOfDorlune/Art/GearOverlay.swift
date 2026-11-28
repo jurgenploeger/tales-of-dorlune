@@ -1337,9 +1337,8 @@ enum GearOverlay {
     /// A festive hat (`GearLook.hat`) on the head, frame by frame: a piece Retro Diffusion drew on a
     /// hero (art/sprites/wear_<kind>.png, cut out by tools/wear_art.py), fitted to the head as drawn,
     /// hair and all, measured on the plain body (the scalp, the eyes) and on what's drawn before the
-    /// hat goes on. A crown (a party crown), a Santa hat or a bunny's ears go round the head: their band
-    /// on the widest row of the head as drawn over the eyes, as wide as the scalp and a little more, over
-    /// all the hair above it. A mask (none from behind) goes over the face, its eye holes on the eyes,
+    /// hat goes on. A party crown and a Santa hat keep their original shapes and sit above the brows.
+    /// Bunny ears follow the width of the scalp. A mask (none from behind) goes over the face, its eye holes on the eyes,
     /// found on the face as drawn (armour with a sheet of its own has a face of its own), no wider or
     /// taller than the face, a little over a beard, and from the side as far forward as it reaches. The
     /// face is found on `base`, the sprite before any recolouring: the skin test knows the sheets' own
@@ -1442,25 +1441,24 @@ enum GearOverlay {
                 let eye = face(body, origin: origin, size: size, found: found, eyesAt: chin - 2)
                 bottom = min(top + 5, (eye?.eyeTop ?? chin - 2) - 3)
             }
-            let bandSpan = around(bottom - 1)
-            let targetWidth = min(right - left + 5, bandSpan.r - bandSpan.l + 1)
-            let keep = (box.top...box.bottom).first { piece.width($0) >= (box.right - box.left + 1) / 2 } ?? box.top
-            let fitted = piece.widened(by: max(-4, min(5, targetWidth - piece.width(hatBrim))), keepTop: keep)
-            let band = (0..<size).filter { fitted[x: $0, y: hatBrim] != nil }
+            // The festive cutouts already have the painted width of the crown points,
+            // pom and fur trim. Move the complete piece with its band.
+            let band = (0..<size).filter { piece[x: $0, y: hatBrim] != nil }
             guard let first = band.first, let last = band.last else { return }
             let dx = (left + right + 1) / 2 - (first + last + 1) / 2
-            let dy = bottom - box.bottom
+            let dy = max(-box.top, bottom - box.bottom)
 
-            // Flatten high locks under the hat, but keep the bare scalp between the
-            // points of a paper crown and side locks below the band.
-            for x in max(0, first + dx - 1)..<min(size, last + dx + 2) {
-                for y in 0..<max(0, bottom - 1) where isDrawn(x, y) {
-                    if body.alpha(origin.x + x, origin.y + y) == 0 && fitted[x: x - dx, y: y - dy] == nil {
-                        out.clear(origin.x + x, origin.y + y)
+            if kind == "santa" {
+                // Compress high locks under the cap. Paper crowns keep the full fringe.
+                for x in max(0, first + dx - 1)..<min(size, last + dx + 2) {
+                    for y in 0..<max(0, bottom - 1) where isDrawn(x, y) {
+                        if body.alpha(origin.x + x, origin.y + y) == 0 && piece[x: x - dx, y: y - dy] == nil {
+                            out.clear(origin.x + x, origin.y + y)
+                        }
                     }
                 }
             }
-            stamp(fitted, dy: dy, dx: dx)
+            stamp(piece, dy: dy, dx: dx)
             return
         }
         // The eyes: gaps in the face's skin, a pixel or two wide (none from behind). The band sits on

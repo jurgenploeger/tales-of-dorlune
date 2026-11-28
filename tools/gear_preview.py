@@ -740,9 +740,8 @@ def hat(body, out, kind, colour, trim=None, base=None):
     """A festive hat on the head (GearOverlay.hat), every frame: a piece Retro Diffusion drew on a
     hero (art/sprites/wear_<kind>.png, cut out by tools/wear_art.py), fitted to the head as drawn, hair
     and all, measured on the plain body (the scalp, the eyes) and on `out` before the hat goes on.
-    crown (a party crown), santa and ears (a bunny's, its band in `trim`) go round the head: their band
-    on the head's widest row over the eyes, as wide as the scalp and a little more, over all the hair
-    above it. A mask (none from behind) goes over the face, its eye holes on the
+    Paper crowns and Santa caps keep their source geometry and sit above the brows. Bunny ears
+    follow the scalp width. A mask (none from behind) goes over the face, its eye holes on the
     eyes, found on the face as drawn (armour with a sheet of its own has a face of its own), no wider
     or taller than the face, a little over a beard, and from the side as far forward as it reaches. The
     face is found on `base`, the sprite before any recolouring (the game's `original`): the skin test
@@ -844,23 +843,20 @@ def hat(body, out, kind, colour, trim=None, base=None):
                 else:
                     seen = face(skull, cells, top, chin, eyes_at=chin - 2)
                     bottom = min(top + 5, (seen[0] if seen else chin - 2) - 3)
-                lo, hi = around(bottom - 1)
-                target = min(right - left + 5, hi - lo + 1)
-                t0, t1, tl, tr = bbox(piece)
-                keep = next((y for y in range(t0, t1+1) if (piece[y,:,3] > .5).sum() >= (tr-tl+1)//2), t0)
-                width = int((piece[HAT_BRIM,:,3] > .5).sum())
-                fitted = widen(piece, max(-4, min(5, target-width)), keep)
-                band = np.flatnonzero(fitted[HAT_BRIM,:,3] > .5)
+                first_row, last_row, _, _ = bbox(piece)
+                band = np.flatnonzero(piece[HAT_BRIM, :, 3] > .5)
                 if not len(band):
                     continue
-                dx = (left+right+1)//2 - (int(band[0])+int(band[-1])+1)//2
-                dy = bottom-t1
-                for x in range(max(0, band[0]+dx-1), min(FRAME, band[-1]+dx+2)):
-                    for y in range(max(0, bottom-1)):
-                        ty, tx = y-dy, x-dx
-                        if drawn[y,x] and skull[y,x,3] == 0 and not (0 <= ty < FRAME and 0 <= tx < FRAME and fitted[ty,tx,3] > .5):
-                            f[y,x] = 0
-                stamp(fitted, dy, dx)
+                dx = (left + right + 1) // 2 - (int(band[0]) + int(band[-1]) + 1) // 2
+                dy = max(-first_row, bottom - last_row)
+                if kind == 'santa':
+                    for x in range(max(0, band[0] + dx - 1), min(FRAME, band[-1] + dx + 2)):
+                        for y in range(max(0, bottom - 1)):
+                            ty, tx = y - dy, x - dx
+                            covered = 0 <= ty < FRAME and 0 <= tx < FRAME and piece[ty, tx, 3] > .5
+                            if drawn[y, x] and skull[y, x, 3] == 0 and not covered:
+                                f[y, x] = 0
+                stamp(piece, dy, dx)
                 continue
             skin = {(y, x) for y, x in cells}
             eyes = [y for y, x in cells if y > top + 2 and (y, x + 1) not in skin
