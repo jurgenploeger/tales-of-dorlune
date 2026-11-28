@@ -8,7 +8,7 @@ retro diffusion, those look nice. The borders shouldn't look so thick and dark e
 replace tools/item_art.py's for these items (it skips them); the coins are tools/coin_art.py's.
 
     python3 tools/clean_icon_art.py                 # all → art/sprites/item_<id>.png
-    python3 tools/clean_icon_art.py seal_stone      # just these
+    python3 tools/clean_icon_art.py moon_seal      # just these
     python3 tools/clean_icon_art.py --sheet out.png # a contact sheet at 4×, the Potion first
 """
 
@@ -71,10 +71,6 @@ def seal(colours, spiral="#f6fbff", glint="#ffffff"):
     return s
 
 
-def draw_seal_stone():
-    return seal("#2cbcb2")
-
-
 def draw_moon_seal():
     """Pale moonlight blue."""
     return seal("#86aef0")
@@ -119,7 +115,7 @@ def draw_lucky_clover():
 
 
 DRAWINGS = {
-    "seal_stone": draw_seal_stone, "moon_seal": draw_moon_seal, "heart_seal": draw_heart_seal,
+    "moon_seal": draw_moon_seal, "heart_seal": draw_heart_seal,
     "star_seal": draw_star_seal, "wishing_seal": draw_wishing_seal, "lucky_clover": draw_lucky_clover,
 }
 

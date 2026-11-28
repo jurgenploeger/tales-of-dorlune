@@ -3587,6 +3587,7 @@ def finished(item_id):
 # Redrawn by ChatGPT and copied, not drawn (docs/ai-sprite-test/item-icons; the user, 2026-11-22: "Can we now
 # update our old item icons?"): one cape shape for the whole family, each with its own colours and badge.
 CHATGPT = {
+    "seal_stone": "art-variants/item_seal_stone/chatgpt_1.png",
     "sunny_meadow_cape": "art-variants/item_sunny_meadow_cape/chatgpt_1.png",
     "monster_book_cape": "art-variants/item_monster_book_cape/chatgpt_1.png",
     "card_collector_cape": "art-variants/item_card_collector_cape/chatgpt_1.png",
