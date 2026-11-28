@@ -691,19 +691,21 @@ private struct TitleRoundButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         VStack(spacing: 6) {
-            // The carved round button (tools/hud_game_art.py; the user, 2026-11-28): Settings with its
-            // enamel picture, as on the HUD, the others their pixel icon on the plain carved round.
-            Group {
-                if icon == .settings {
-                    WoodButtonFace(icon: .settings, size: 56, pressed: configuration.isPressed)
-                } else {
-                    Image(configuration.isPressed ? "WoodButtonRoundPressed" : "WoodButtonRound")
-                        .resizable()
-                        .frame(width: 56, height: 56)
-                        .overlay { IconImage(icon, size: 28).foregroundStyle(HUDStyle.woodText) }
+            Image(configuration.isPressed ? "WoodButtonRoundPressed" : "WoodButtonRound")
+                .resizable()
+                .frame(width: 56, height: 56)
+                .overlay {
+                    if icon == .settings {
+                        Image("TitleSettingsGear")
+                            .resizable()
+                            .interpolation(.none)
+                            .frame(width: 28, height: 28)
+                            .accessibilityHidden(true)
+                    } else {
+                        IconImage(icon, size: 28).foregroundStyle(HUDStyle.woodText)
+                    }
                 }
-            }
-            .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: configuration.isPressed ? 0 : 2)
+                .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: configuration.isPressed ? 0 : 2)
                 .overlay(alignment: .topTrailing) {
                     if marked {
                         // Centred on the rim at the top right (its middle 24 pt out at 45°),
