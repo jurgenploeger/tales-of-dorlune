@@ -35,10 +35,18 @@ struct RangerGearTests {
         #expect(recovered.count(of: "long_bow") == 1)
     }
 
-    @Test func arrowUsesEightArtDirectionsAndBoundedTravelTime() {
-        let origin = CGPoint.zero
-        for (index, pair) in [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)].enumerated() {
-            #expect(Archery.heading(from: origin, to: CGPoint(x: pair.0, y: pair.1)) == index)
+    @Test func arrowsLeaveUpwardAndReachTheirTargetsAtTheSameTravelTimes() {
+        let origin = CGPoint(x: 20, y: 20)
+        for way: CGFloat in [-1, 1] {
+            for height: CGFloat in [-100, 0, 100] {
+                let target = CGPoint(x: origin.x + 120 * way, y: origin.y + height)
+                let shot = Archery.Shot(from: origin, to: target, way: way, pitch: 2)
+                #expect(shot.tip(at: 0) == origin)
+                #expect(shot.heading(at: 0) == (way > 0 ? 8 : 9))
+                #expect(shot.tip(at: 0.02).y > origin.y)
+                #expect((shot.tip(at: 0.02).x - origin.x) * way > 0)
+                #expect(shot.tip(at: 1) == target)
+            }
         }
         #expect(Archery.travelTime(from: origin, to: origin) == 0.14)
         #expect(Archery.travelTime(from: origin, to: CGPoint(x: 1_000, y: 0)) == 0.45)

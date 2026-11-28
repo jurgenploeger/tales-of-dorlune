@@ -863,11 +863,17 @@ final class BattleScene: SKScene {
     private func fireArrow(from shooter: BattleActor, to target: BattleActor) async {
         let aim = target.center
         let bow = shooter.prepareBow(toward: aim)
-        await pause(0.23)
+        await pause(BattleActor.bowDrawTime)
         let origin = bow.map { stage.convert(CGPoint.zero, from: $0) } ?? shooter.center
         let duration = Archery.travelTime(from: origin, to: aim)
-        shooter.releaseBow()
-        Archery.fly(from: origin, to: aim, duration: duration, scale: 1.45 * shooter.fieldScale, in: stage)
+        if let bow {
+            let pixel = bow.size.width / 32
+            let tip = CGPoint(x: Archery.heldTip.x * pixel, y: Archery.heldTip.y * pixel)
+            let shot = Archery.Shot(from: stage.convert(tip, from: bow), to: aim, way: bow.xScale,
+                                    pitch: pixel * shooter.fieldScale)
+            shooter.releaseBow()
+            Archery.fly(shot, duration: duration, pitch: pixel * shooter.fieldScale, in: stage)
+        }
         await pause(duration)
     }
 
@@ -1641,21 +1647,26 @@ final class BattleActor: SKNode {
         return GearArt.isBow(weapon)
     }
 
+    static let bowDrawTime: TimeInterval = 0.23
+
     func prepareBow(toward aim: CGPoint) -> SKSpriteNode? {
         guard let (weapon, _, _, unit) = weaponAtRest(), GearArt.isBow(weapon) else { return nil }
         let direction: Direction = aim.x >= position.x ? .right : .left
         show(facing: direction)
         GearArt.pose(weapon, facing: direction, height: sprite.size.height)
-        let way: CGFloat = direction == .right ? 1 : -1
-        let reach = CGPoint(x: weapon.position.x + 2 * unit * way, y: weapon.position.y + 3 * unit)
-        weapon.position = reach
+        let way = weapon.xScale
+        let rest = weapon.position
         weapon.zPosition = 2
+        let fullDraw = rest + CGVector(dx: 2 * unit * way, dy: 3 * unit)
         if UIAccessibility.isReduceMotionEnabled {
+            weapon.position = fullDraw
             GearArt.bowPose(.full, on: weapon, height: sprite.size.height)
         } else {
+            weapon.position = rest + CGVector(dx: unit * way, dy: 2 * unit)
             GearArt.bowPose(.half, on: weapon, height: sprite.size.height)
             weapon.run(.sequence([.wait(forDuration: 0.10), .run { [weak self, weak weapon] in
                 guard let self, let weapon else { return }
+                weapon.position = fullDraw
                 GearArt.bowPose(.full, on: weapon, height: self.sprite.size.height)
             }]), withKey: "blow")
         }
@@ -1666,7 +1677,15 @@ final class BattleActor: SKNode {
         guard let weapon = sprite.childNode(withName: "weapon") as? SKSpriteNode, GearArt.isBow(weapon) else { return }
         weapon.removeAction(forKey: "blow")
         GearArt.bowPose(.release, on: weapon, height: sprite.size.height)
-        weapon.run(.sequence([.wait(forDuration: 0.12), .run { [weak self, weak weapon] in
+        let snap: SKAction
+        if UIAccessibility.isReduceMotionEnabled {
+            snap = .wait(forDuration: 0.12)
+        } else {
+            let pixel = sprite.size.height / 48
+            let lower = weapon.position + CGVector(dx: -pixel * weapon.xScale, dy: -pixel)
+            snap = .sequence([.wait(forDuration: 0.06), .move(to: lower, duration: 0), .wait(forDuration: 0.06)])
+        }
+        weapon.run(.sequence([snap, .run { [weak self, weak weapon] in
             guard let self, let weapon else { return }
             self.show(facing: self.facing)
             GearArt.pose(weapon, facing: self.facing, height: self.sprite.size.height)

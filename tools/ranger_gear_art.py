@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export the native bow motion, eight flight headings, open hat pieces and 64px item icons."""
 import argparse
-from math import cos, pi, sin
+from math import atan, cos, pi, sin
 from pathlib import Path
 from PIL import Image, ImageDraw
 from pixel_kit import limit_palette, restyle
@@ -18,6 +18,7 @@ HATS = {
     "wayfarer_beret": ("#382634", "#55364f", "#73496b", "#ac7091", "#d9a34b"),
 }
 LINEN = "#eee2be"
+BOW_AIM = atan(1 / 3)
 
 
 def canvas(w, h):
@@ -33,22 +34,33 @@ def bow(name, pose, front=False, icon=False):
     scaling = 1.8 if icon else 1
     cy = cx
     reach = 2 if front else 6
-    bent = pose in {"half", "full"}
     curve = [(-reach + 1, -length), (-reach, -length + 3), (-2, -length + 6),
              (0, -4), (0, 4), (-2, length - 6), (-reach, length - 3), (-reach + 1, length)]
-    if pose == "release":
-        curve = [(x + (1 if abs(y) >= length - 3 else 0), y) for x, y in curve]
-    if bent:
-        curve = [(x - (1 if abs(y) >= length - 3 else 0), y) for x, y in curve]
+    # In an attack, each deeper draw pulls the tips back and closer together.
+    # The release briefly overtravels as the string snaps back between the tips.
+    pull = {"half": 2, "full": 4, "release": -1}.get(pose, 0)
+    if pull:
+        curve = [(x - round(pull * abs(y) / length), y - round(pull * y / (2 * length)))
+                 for x, y in curve]
 
     def points(coords):
+        if pull:
+            return [aimed(x, y, cx, cy) for x, y in coords]
         return [(round(cx + (x + y * (0.45 if icon else 0)) * scaling), round(cy + y * scaling)) for x, y in coords]
 
     top, bottom = curve[0], curve[-1]
-    nock_x = -reach - {"full": 5, "half": 3, "release": -1}.get(pose, 0)
-    nock = (nock_x, 0)
-    d.line(points([top, nock, bottom]), edge, width=3 if icon else 1)
-    d.line(points([(top[0], top[1] + 1), nock, (bottom[0], bottom[1] - 1)]), LINEN, width=2 if icon else 1)
+    nock = (top[0] if pull else -reach, 0)
+    nocked = pose in {"half", "full"}
+    if nocked:
+        # Use the very same raster as the launched arrow, at a whole-pixel offset.
+        # On full draw its head lands at (21,14) in the 32 px held texture.
+        offset = (-4, 1) if pose == "full" else (-1, 0)
+        tail = aimed(-9, 0, cx + offset[0], cy + offset[1])
+    else:
+        tail = points([nock])[0]
+    d.line([points([top])[0], tail, points([bottom])[0]], edge, width=3 if icon else 1)
+    d.line([points([(top[0], top[1] + 1)])[0], tail, points([(bottom[0], bottom[1] - 1)])[0]],
+           LINEN, width=2 if icon else 1)
     d.line(points(curve), edge, width=7 if icon else 3)
     d.line(points(curve), main, width=4 if icon else 1)
     for (x, y), (nx, ny) in zip(curve, curve[1:]):
@@ -56,10 +68,8 @@ def bow(name, pose, front=False, icon=False):
         d.line(points([(x + 1, y), (nx + 1, ny)]), color, width=2 if icon else 1)
     for y in range(-3, 4):
         d.line(points([(-1, y), (1, y)]), binding if y % 2 else shade, width=2 if icon else 1)
-    if bent:
-        d.line(points([(nock_x, 0), (7, 0)]), edge, width=3)
-        d.line(points([(nock_x + 1, 0), (6, 0)]), LINEN)
-        d.line(points([(6, -1), (8, 0), (6, 1)]), "#d0d8d3", width=1)
+    if nocked:
+        im.alpha_composite(launched_arrow(), (cx + offset[0] - 12, cy + offset[1] - 12))
     return im
 
 
@@ -122,13 +132,26 @@ def hat(name, row, icon=False):
     return im
 
 
+def aimed(x, y, cx, cy, theta=BOW_AIM):
+    return (round(cx + x * cos(theta) + y * sin(theta)),
+            round(cy - x * sin(theta) + y * cos(theta)))
+
+
 def arrow(heading):
+    return draw_arrow(11.5, heading * pi / 4)
+
+
+def launched_arrow():
+    return draw_arrow(12, BOW_AIM)
+
+
+def draw_arrow(center, theta):
     im = canvas(24, 24)
     d = ImageDraw.Draw(im)
-    theta = heading * pi / 4
-    dx, dy = cos(theta), -sin(theta)
+
     def at(axial, across=0):
-        return (round(11.5 + axial*dx - across*dy), round(11.5 + axial*dy + across*dx))
+        return aimed(axial, across, center, center, theta)
+
     d.line((at(-9), at(8)), "#3e2b36", width=3)
     d.line((at(-8), at(7)), "#caa870")
     d.polygon([at(5,-2), at(10), at(5,2)], "#4d5362")
@@ -173,9 +196,12 @@ def exports():
         for row in range(4):
             sheet.paste(hat(name, row), (0, row*48))
         yield f"wear_{name}", sheet
-    sheet = canvas(24*8, 24)
+    sheet = canvas(24*10, 24)
     for heading in range(8):
         sheet.paste(arrow(heading), (heading*24, 0))
+    launch = launched_arrow()
+    sheet.paste(launch, (8*24, 0))
+    sheet.paste(launch.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (9*24, 0))
     yield "flight_bow_arrow", sheet
     contact = canvas(48, 12)
     for frame in range(4):
