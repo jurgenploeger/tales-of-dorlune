@@ -300,7 +300,8 @@ final class Ambience {
             emitter.particleAlphaSequence = SKKeyframeSequence(keyframeValues: [0, 0.95, 0.95, 0], times: [0, 0.1, 0.85, 1])
         case "lanterns":
             // Paper lanterns floating up into the night.
-            emitter.particleTexture = SoftTextures.lantern
+            guard let lantern = ArtLibrary.shared.generatedTexture("fx_ambient_lantern") else { return nil }
+            emitter.particleTexture = lantern
             emitter.particleBirthRate = 0.45
             emitter.particleLifetime = 24
             emitter.particleLifetimeRange = 4
@@ -495,15 +496,6 @@ enum SoftTextures {
     /// A candy sprinkle, tinted by its emitter.
     static let sprinkle: SKTexture = pixel(width: 2, height: 4) { c in
         c.fill(0, 0, 2, 4, .white)
-    }
-
-    /// A paper lantern glowing warm.
-    static let lantern: SKTexture = pixel(width: 5, height: 7) { c in
-        c.fill(0, 1, 5, 5, PixelColor(0xFF9E3D))
-        c.fill(1, 2, 3, 3, PixelColor(0xFFD27A))
-        c[2, 3] = PixelColor(0xFFF4CF)
-        c.fill(1, 0, 3, 1, PixelColor(0x7A2E1F))
-        c.fill(1, 6, 3, 1, PixelColor(0x7A2E1F))
     }
 
     /// A "Z" for sleepy places, tinted by its emitter.
