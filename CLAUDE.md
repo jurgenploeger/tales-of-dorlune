@@ -233,7 +233,11 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   the carved-wood HUD (`tools/hud_game_art.py` cuts ChatGPT's 1280-pixel pieces to 3 pixels a point into
   `Assets.xcassets/Wood/`, each with its Dark Mode twin as the catalog's dark appearance; `TalesOfDorlune/UI/WoodArt.swift`:
   `WoodFrame` over every window, `WoodButtonFace` for the round buttons with their enamel pictures, the close button,
-  minimap ring and compass, joystick and portrait ring; the windows' pane a walnut in both looks for their cream text);
+  minimap ring and compass, joystick and portrait ring; since 0.9.267 `WoodThreeSlice`, pieces stretched along their length (caps by
+  height): the title bar, the open tab (walnut in both looks), the text buttons' capsules (`PixelButtonStyle` gold and plain;
+  red, green and orange as before), the speaker's plaque, the pills (`WoodPillBody`) and the hero's plate (`HeroPlateRow`,
+  its bars in the plate's grooves, the face in `HeroRing`, no companion badge); `WoodPanelFrame` round the HUD's small
+  panels; the windows' pane a walnut in both looks for their cream text);
   the skills' icons at 64 pixels (`skill_art.py`'s `PICKED_DIR`) and their battle effects (`tools/spell_effect_art.py`:
   cast, bolt and impact strips, `PixelSpell`, played by `BattleScene.castPixel` in place of the glows, the blow landing
   on the impact's third frame; a revive keeps its pillar); monsters' 9 by 8 sheets of idle, walk and attack

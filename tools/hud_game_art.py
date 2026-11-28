@@ -96,8 +96,62 @@ def window_frame():
     write("WoodWindowFrame", *out)
 
 
+def panel_frame():
+    """The window frame at half size, for the HUD's small panels (its corners 11 points)."""
+    big = CAT / "WoodWindowFrame.imageset"
+    out = []
+    for name in ("WoodWindowFrame.png", "WoodWindowFrame_dark.png"):
+        img = Image.open(big / name)
+        out.append(shrink(img, (img.width // 2, img.height // 2)))
+    write("WoodPanelFrame", *out)
+
+
+# Pieces stretched along their length (`WoodThreeSlice`): each cut into a left cap, a strip of its middle that
+# stretches, and a right cap, at `HEIGHT` points tall (the game scales them to the height it draws them).
+# name: (source, top, bottom, left cap from-to, middle strip from-to, right cap from-to, both looks dark).
+THREE = {
+    "WoodTitleBar": ("windows/window_title_bar", 548, 732, (80, 248), (636, 644), (1032, 1200), False),
+    "WoodTab": ("windows/tab_open", 494, 785, (128, 352), (636, 644), (928, 1152), True),
+    "WoodCapsule": ("windows/button_capsule", 460, 820, (80, 400), (636, 644), (880, 1200), False),
+    "WoodCapsulePressed": ("windows/button_capsule_pressed", 460, 820, (80, 400), (636, 644), (880, 1200), False),
+    "WoodCapsuleGold": ("windows/button_capsule_gold", 460, 820, (80, 400), (636, 644), (880, 1200), False),
+    "WoodCapsuleGoldPressed": ("windows/button_capsule_gold_pressed", 460, 820, (80, 400), (636, 644), (880, 1200), False),
+    "WoodPlaque": ("windows/speech_name_plaque", 552, 728, (290, 398), (636, 644), (882, 990), False),
+    "WoodPill": ("kit/pill_plate", 452, 828, (76, 492), (736, 744), (988, 1204), False),
+    "WoodHeroPlate": ("kit/hero_plate", 452, 828, (76, 496), (760, 768), (1034, 1204), False),
+}
+HEIGHT = 40
+
+
+def three_slices():
+    ratios = {}
+    for name, (src, top, bottom, left, middle, right, dark_only) in THREE.items():
+        k = HEIGHT * X / (bottom - top)
+        pieces = {}
+        for dark in (False, True):
+            img = load(HUD / f"{src}.png", dark or dark_only)
+            for part, (x0, x1) in (("L", left), ("M", middle), ("R", right)):
+                piece = img.crop((x0, top, x1, bottom))
+                pieces.setdefault(part, []).append(shrink(piece, (max(1, round((x1 - x0) * k)), HEIGHT * X)))
+        for part, (light, dark) in pieces.items():
+            write(name + part, light, dark)
+        ratios[name] = [round((left[1] - left[0]) / (bottom - top), 4), round((right[1] - right[0]) / (bottom - top), 4)]
+    print("cap widths (share of height):", json.dumps(ratios))
+
+
+def tab_divider():
+    out = []
+    for dark in (False, True):
+        img = load(HUD / "windows/tab_closed.png", dark).crop((618, 440, 662, 840))
+        out.append(shrink(img, (round(44 * 84 / 400), 84)))  # 28 points tall
+    write("WoodTabDivider", *out)
+
+
 def main():
     window_frame()
+    panel_frame()
+    three_slices()
+    tab_divider()
     for state in ("", "_pressed"):
         write("WoodClose" + ("Pressed" if state else ""), *round_piece(HUD / f"windows/close_button{state}.png", 1040, 30, (120, 120, 1160, 1160)))
         write("WoodButtonRound" + ("Pressed" if state else ""), *round_piece(HUD / f"kit/button_round{state}.png", 1041, 56, (120, 120, 1161, 1161)))

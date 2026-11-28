@@ -55,7 +55,7 @@ struct WoodButtonFace: View {
                 .frame(width: size, height: size)
                 .overlay {
                     IconImage(icon, size: (size * 0.5).rounded())
-                        .foregroundStyle(HUDStyle.ink)
+                        .foregroundStyle(HUDStyle.woodText)
                 }
         }
     }
@@ -91,4 +91,57 @@ struct WoodRoundButtonStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
             .animation(.spring(response: 0.2, dampingFraction: 0.6), value: configuration.isPressed)
     }
+}
+
+/// A carved piece stretched along its length (tools/hud_game_art.py `THREE`): its left cap, a strip of its
+/// middle stretched, its right cap, all as tall as it's drawn; the caps keep their shape, squeezed only
+/// where it's narrower than both together.
+struct WoodThreeSlice: View {
+    let name: String
+    /// The caps' widths, as shares of the height.
+    let left: CGFloat
+    let right: CGFloat
+
+    var body: some View {
+        GeometryReader { proxy in
+            let height = proxy.size.height, width = proxy.size.width
+            let squeeze = min(1, width / max(1, (left + right) * height))
+            let leading = (left * height * squeeze).rounded(), trailing = (right * height * squeeze).rounded()
+            HStack(spacing: 0) {
+                Image(name + "L").resizable().frame(width: leading, height: height)
+                Image(name + "M").resizable().frame(width: max(0, width - leading - trailing), height: height)
+                Image(name + "R").resizable().frame(width: trailing, height: height)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    static var titleBar: WoodThreeSlice { WoodThreeSlice(name: "WoodTitleBar", left: 0.913, right: 0.913) }
+    /// The tab you're on, flaring at its foot into the window's pane (walnut in both looks, as the pane is).
+    static var tab: WoodThreeSlice { WoodThreeSlice(name: "WoodTab", left: 0.77, right: 0.77) }
+    static func capsule(gold: Bool, pressed: Bool) -> WoodThreeSlice {
+        WoodThreeSlice(name: "WoodCapsule" + (gold ? "Gold" : "") + (pressed ? "Pressed" : ""), left: 0.889, right: 0.889)
+    }
+    /// The speaker's name plaque over the speech window.
+    static var plaque: WoodThreeSlice { WoodThreeSlice(name: "WoodPlaque", left: 0.614, right: 0.614) }
+    /// A HUD pill: its round socket for a picture at the left (as wide as it's tall), the number's groove after it.
+    static var pill: WoodThreeSlice { WoodThreeSlice(name: "WoodPill", left: 1.106, right: 0.575) }
+    static var heroPlate: WoodThreeSlice { WoodThreeSlice(name: "WoodHeroPlate", left: 1.117, right: 0.452) }
+}
+
+/// A HUD panel's carved frame, half the windows' (`WoodPanelFrame`: corners 11 points).
+struct WoodPanelFrame: View {
+    var body: some View {
+        Image("WoodPanelFrame")
+            .resizable(capInsets: EdgeInsets(top: 32.0 / 3, leading: 32.0 / 3, bottom: 32.0 / 3, trailing: 32.0 / 3),
+                       resizingMode: .tile)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Lettering on a carved face: dark ink on the pale birch, cream on the walnut of Dark Mode.
+extension HUDStyle {
+    static let woodText = Color.adaptive(light: ink, dark: cream)
 }

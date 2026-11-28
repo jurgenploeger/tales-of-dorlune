@@ -281,6 +281,8 @@ Since 2026-11-28 the HUD and windows are carved birch (walnut in Dark Mode), Cha
 window; `WoodButtonFace`/`WoodRoundButtonStyle` for `FLIconButton` and the battle's `RoundCommandButton` (a picture
 per icon, `WoodArt.button`, else the plain round with the pixel icon); `OrangeCloseButton` is the carved close button.
 The windows' pane stays dark (a warm walnut in both looks, `HUDStyle.glass`), so their cream text keeps its contrast:
-the art's own light parchment pane would need dark text throughout. Not wired yet: the hero plate, pills, tabs,
-capsule buttons, inset panels and the menu and battle bits (`art-variants/hud/bits`, `last`).
+the art's own light parchment pane would need dark text throughout. Since 0.9.267 also the title bar,
+the open tab, the capsule buttons, the name plaque, the pills and the hero's plate (`WoodThreeSlice`: caps keep their shape by
+height, the middle stretches) and the small panels (`WoodPanelFrame`). Not wired yet: inset panels and the menu and battle
+bits (`art-variants/hud/bits`, `last`).
 

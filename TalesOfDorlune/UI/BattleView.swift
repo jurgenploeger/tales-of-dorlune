@@ -1568,6 +1568,9 @@ struct RoundCommandButton: View {
         text == nil && !isLight ? WoodArt.button(for: icon, inBattle: true) : nil
     }
 
+    /// An everyday command with no picture of its own (More, Guard): its pixel icon on the plain carved round.
+    private var plainWood: Bool { wood == nil && text == nil && !isLight && tint != .primary }
+
     var body: some View {
         PressButton(action: action, onHold: onHold) {
             VStack(spacing: 1) {
@@ -1589,11 +1592,13 @@ struct RoundCommandButton: View {
                     Text(title).font(HUDStyle.font(12))
                 }
             }
-            .foregroundStyle(foreground)
+            .foregroundStyle(plainWood ? HUDStyle.woodText : foreground)
             .frame(width: size, height: size)
             .background {
                 if let wood {
                     Image(wood).resizable()
+                } else if plainWood {
+                    Image("WoodButtonRound").resizable()
                 } else {
                     Circle()
                         .fill(isBlue ? AnyShapeStyle(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))

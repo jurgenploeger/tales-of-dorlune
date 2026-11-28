@@ -1027,12 +1027,12 @@
     "{name}, level {level}: stats": "{name}、レベル{level}：ステータス",
     "{name}, level {level}, waiting at {map}: stats": "{name}、レベル{level}、{map}で待機中：ステータス",
     "Fold your party into one row": "パーティを1列にたたむ",
+    "XP": "XP",
     "Show your whole party": "パーティ全員を表示",
     "Tracked quest: {quest}": "追跡中のクエスト：{quest}",
     "In {name}'s party": "{name}のパーティ",
     "{count} of them, and you": "{count}人とあなた",
     "Leave party": "パーティをぬける",
-    "XP": "XP",
     "Close menu": "メニューを閉じる",
     "Open menu": "メニューを開く",
     "Open map": "マップをひらく",
@@ -1139,7 +1139,7 @@
     "Tan": "小麦色",
     "Deep": "褐色",
     "Carved wood": "木彫りの装い",
-    "The windows, buttons, minimap and joystick are carved from pale birch, walnut in Dark Mode.": "ウィンドウ、ボタン、ミニマップ、ジョイスティックが明るい白樺の木彫りに。ダークモードではウォルナットになります。",
+    "The windows, tabs, buttons, pills, minimap, joystick and your hero's plate are carved from pale birch, walnut in Dark Mode.": "ウィンドウ、タブ、ボタン、ピル、ミニマップ、ジョイスティック、ヒーローのプレートが明るい白樺の木彫りに。ダークモードではウォルナットになります。",
     "Monsters walk, idle and strike in every direction, in battle and at your side.": "モンスターが全方向に歩き、待機し、攻撃します。バトルでも、あなたのそばでも。",
     "Every skill has new pixel-art icons and battle effects.": "すべてのスキルに新しいドット絵のアイコンとバトルエフェクトが付きました。",
     "Townsfolk show their portrait when you talk to them.": "話しかけると、町の人々の肖像が表示されます。",
@@ -3958,9 +3958,6 @@
     "Bounty Hunter": "賞金かせぎ",
     "Town Favourite": "町の人気者",
     "Faithful": "常連さん",
-    "Old Friend": "古なじみ",
-    "Lakes and rivers have grassy edges and rocks in the shallows, and waterfalls where the rivers spring.": "湖や川の岸に草が茂り、浅瀬に岩が現れ、川の源には滝ができた。",
-    "Your bag holds 50 things now, every one a slot: {count} went to the bank.": "バッグに入るのは50個までになりました（1つにつき1枠）。{count}個を銀行に預けました。",
-    "with a {pet}": "{pet}といっしょ"
+    "Old Friend": "古なじみ"
   }
 }

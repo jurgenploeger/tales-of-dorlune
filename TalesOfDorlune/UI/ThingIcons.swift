@@ -134,6 +134,30 @@ struct GoldPill: View {
     var sign = ""
 
     var body: some View {
+        // The carved pill (`WoodPill`): the bag's coin in its round socket, the amount in its groove.
+        WoodPillBody(text: sign + (short ? HUDStyle.short(amount) : amount.formatted()), size: size) {
+            if let picture = ArtLibrary.shared.artImage(CoinsTile.art(for: 1)) {
+                Image(uiImage: picture).resizable().interpolation(.none)
+            } else {
+                IconImage(.coins, size: size * 1.4).foregroundStyle(HUDStyle.gold)
+            }
+        }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(L("{gold} gold", ["gold": amount]))
+    }
+}
+
+/// An amount of gold as Pixel Heroes shows it (playtesting 2026-10-26: "just a coin with numbers in a
+/// pill"): the bag's coin (`item_coins_1`) over the left end of a dark pill, the amount in it in light
+/// figures, the same on any backdrop. `size` is the figures' point size; `short` puts a big amount in
+/// a few characters (`HUDStyle.short`), and `sign` goes before it ("+" for gold just won).
+struct GoldPill: View {
+    let amount: Int
+    var size: CGFloat = 13
+    var short = false
+    var sign = ""
+
+    var body: some View {
         let coin = (size * 1.75).rounded()
         Text(sign + (short ? HUDStyle.short(amount) : amount.formatted()))
             .font(HUDStyle.mono(size))
@@ -211,29 +235,41 @@ struct ArtPill: View {
     var fallback: GameIcon = .star
 
     var body: some View {
-        let picture = (size * 1.75).rounded()
-        Text(text)
-            .font(HUDStyle.mono(size))
-            .monospacedDigit()
-            .foregroundStyle(HUDStyle.cream)
-            .lineLimit(1)
-            .fixedSize()
-            .padding(.leading, picture * 0.62 + size * 0.4)
-            .padding(.trailing, size * 0.75)
-            .frame(height: (size * 1.6).rounded())
-            .background(Capsule().fill(Color.black.opacity(0.55)))
-            .padding(.leading, picture * 0.38)
-            .overlay(alignment: .leading) {
-                Group {
-                    if let image = ArtLibrary.shared.artImage(art) {
-                        Image(uiImage: image).resizable().interpolation(.none)
-                    } else {
-                        IconImage(fallback, size: picture * 0.8).foregroundStyle(HUDStyle.gold)
-                    }
-                }
-                .frame(width: picture, height: picture)
-                .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 1)
+        WoodPillBody(text: text, size: size) {
+            if let image = ArtLibrary.shared.artImage(art) {
+                Image(uiImage: image).resizable().interpolation(.none)
+            } else {
+                IconImage(fallback, size: size * 1.4).foregroundStyle(HUDStyle.gold)
             }
+        }
+    }
+}
+
+/// A carved pill (`WoodThreeSlice.pill`, tools/hud_game_art.py; the user's pick, 2026-11-27): `picture` in
+/// the round socket at its left, `text` in the groove after it, in the wood's lettering. `size` is the
+/// figures' point size; the pill is about 2.3 times as tall.
+struct WoodPillBody<Picture: View>: View {
+    let text: String
+    let size: CGFloat
+    @ViewBuilder let picture: () -> Picture
+
+    var body: some View {
+        let height = (size * 2.3).rounded()
+        HStack(spacing: 0) {
+            picture()
+                .frame(width: height * 0.62, height: height * 0.62)
+                .frame(width: height * 0.98, height: height)
+            Text(text)
+                .font(HUDStyle.mono(size))
+                .monospacedDigit()
+                .foregroundStyle(HUDStyle.woodText)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.leading, height * 0.06)
+                .padding(.trailing, height * 0.42)
+        }
+        .frame(height: height)
+        .background(WoodThreeSlice.pill)
     }
 }
 

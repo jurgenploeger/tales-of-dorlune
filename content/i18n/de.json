@@ -1027,12 +1027,12 @@
     "{name}, level {level}: stats": "{name}, Level {level}: Werte",
     "{name}, level {level}, waiting at {map}: stats": "{name}, Level {level}, wartet in {map}: Werte",
     "Fold your party into one row": "Gruppe in eine Reihe einklappen",
+    "XP": "XP",
     "Show your whole party": "Ganze Gruppe zeigen",
     "Tracked quest: {quest}": "Verfolgte Quest: {quest}",
     "In {name}'s party": "In der Gruppe von {name}",
     "{count} of them, and you": "{count} von ihnen, und du",
     "Leave party": "Gruppe verlassen",
-    "XP": "XP",
     "Close menu": "Menü schließen",
     "Open menu": "Menü öffnen",
     "Open map": "Karte öffnen",
@@ -1139,7 +1139,7 @@
     "Tan": "Gebräunt",
     "Deep": "Dunkel",
     "Carved wood": "Geschnitztes Holz",
-    "The windows, buttons, minimap and joystick are carved from pale birch, walnut in Dark Mode.": "Fenster, Knöpfe, Minikarte und Joystick sind aus heller Birke geschnitzt, im Dunkelmodus aus Walnuss.",
+    "The windows, tabs, buttons, pills, minimap, joystick and your hero's plate are carved from pale birch, walnut in Dark Mode.": "Fenster, Reiter, Knöpfe, Plaketten, Minikarte, Joystick und die Tafel deines Helden sind aus heller Birke geschnitzt, im Dunkelmodus aus Walnuss.",
     "Monsters walk, idle and strike in every direction, in battle and at your side.": "Monster laufen, warten und schlagen in alle Richtungen zu, im Kampf und an deiner Seite.",
     "Every skill has new pixel-art icons and battle effects.": "Jede Fähigkeit hat neue Pixel-Art-Symbole und Kampfeffekte.",
     "Townsfolk show their portrait when you talk to them.": "Die Dorfbewohner zeigen ihr Porträt, wenn du mit ihnen sprichst.",
@@ -3958,9 +3958,6 @@
     "Bounty Hunter": "Kopfgeldjäger",
     "Town Favourite": "Liebling der Stadt",
     "Faithful": "Treu",
-    "Old Friend": "Alter Freund",
-    "Lakes and rivers have grassy edges and rocks in the shallows, and waterfalls where the rivers spring.": "Seen und Flüsse haben grasige Ufer und Felsen im seichten Wasser, und wo die Flüsse entspringen, Wasserfälle.",
-    "Your bag holds 50 things now, every one a slot: {count} went to the bank.": "Deine Tasche fasst jetzt 50 Dinge, jedes belegt einen Platz: {count} kamen auf die Bank.",
-    "with a {pet}": "mit {pet}"
+    "Old Friend": "Alter Freund"
   }
 }

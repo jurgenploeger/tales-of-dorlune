@@ -151,14 +151,17 @@ enum HUDStyle {
     /// A deep-blue glass window with a glossy light-blue bevel, as a background. A window with a
     /// title or tabs along its top uses `gameWindow()` instead, so its close button goes over the corner.
     static var panel: some View {
-        panel(shape: windowShape)
+        windowShape
+            .fill(glass)
+            .overlay(WoodFrame())
+            .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
     }
 
     /// The same window in another shape (a speech bubble's), its bevel running all the way round.
     static func panel(shape: some InsettableShape) -> some View {
         shape
             .fill(glass)
-            .overlay(WoodFrame())
+            .overlay(WoodPanelFrame())
             .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
     }
 
@@ -166,7 +169,7 @@ enum HUDStyle {
     /// HUD's blue tile with its bevel.
     static func panelSurface(_ shape: some InsettableShape) -> some View {
         shape.fill(LinearGradient(colors: tile, startPoint: .top, endPoint: .bottom))
-            .overlay(shape.strokeBorder(bevel, lineWidth: 2.5))
+            .overlay(WoodPanelFrame())
     }
 
     /// A window's frame, the same on every window and dialog: the glossy light-blue bevel with a
@@ -361,8 +364,8 @@ struct WindowBar: View {
     var foot = true
 
     var body: some View {
-        HUDStyle.barGradient
-            .overlay(alignment: .bottom) { if foot { HUDStyle.frameDark.opacity(0.85).frame(height: 1) } }
+        // The carved title bar (tools/hud_game_art.py), its moon and leaf at the left, its star at the right.
+        WoodThreeSlice.titleBar
     }
 }
 
@@ -831,25 +834,44 @@ struct PixelButtonStyle: ButtonStyle {
     /// A screen's main choice (the title screen's Continue and New game): bigger lettering and room.
     var primary = false
 
+    /// The carved capsule for this tint (tools/hud_game_art.py): gold, or the plain birch for the cream and
+    /// dim ones; nil for a colour of its own (red to undo, green, orange), drawn as before.
+    private var wood: Bool? {
+        if tint == HUDStyle.gold { return true }
+        if tint == HUDStyle.buttonFace || tint == HUDStyle.cream || tint == HUDStyle.dim { return false }
+        return nil
+    }
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .labelStyle(ButtonLabelStyle())
             .font(HUDStyle.font(primary ? 18 : compact ? 11 : 13))
-            .foregroundStyle(HUDStyle.ink)
+            .foregroundStyle(wood == false ? HUDStyle.woodText : HUDStyle.ink)
             .padding(.horizontal, primary ? 24 : compact ? 12 : 16)
             .padding(.vertical, primary ? 15 : compact ? 6 : 9)
-            .background(
-                // Only the face casts the shadow, under the button. The outline goes on after it: a
-                // shadow on both draws the outline's again inside the face, 3 pt below its top edge.
-                Capsule()
-                    .fill(LinearGradient(colors: [HUDStyle.buttonShine, tint, tint.opacity(0.85)], startPoint: .top, endPoint: .bottom))
-                    .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: configuration.isPressed ? 0 : 3)
-                    .overlay(Capsule().strokeBorder(HUDStyle.frameDark.opacity(0.7), lineWidth: 1.5))
-            )
+            .background { face(pressed: configuration.isPressed) }
             .offset(y: configuration.isPressed ? 2 : 0)
             .onChange(of: configuration.isPressed) { _, pressed in
                 if pressed { SoundEffects.shared.play(.tap, volume: 0.7) }
             }
+    }
+}
+
+extension PixelButtonStyle {
+    @ViewBuilder
+    private func face(pressed: Bool) -> some View {
+        if let gold = wood {
+            WoodThreeSlice.capsule(gold: gold, pressed: pressed)
+                .opacity(tint == HUDStyle.dim ? 0.8 : 1)
+                .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: pressed ? 0 : 2)
+        } else {
+            // Only the face casts the shadow, under the button. The outline goes on after it: a
+            // shadow on both draws the outline's again inside the face, 3 pt below its top edge.
+            Capsule()
+                .fill(LinearGradient(colors: [HUDStyle.buttonShine, tint, tint.opacity(0.85)], startPoint: .top, endPoint: .bottom))
+                .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: pressed ? 0 : 3)
+                .overlay(Capsule().strokeBorder(HUDStyle.frameDark.opacity(0.7), lineWidth: 1.5))
+        }
     }
 }
 

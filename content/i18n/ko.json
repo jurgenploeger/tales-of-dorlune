@@ -1027,12 +1027,12 @@
     "{name}, level {level}: stats": "{name}, 레벨 {level}: 능력치",
     "{name}, level {level}, waiting at {map}: stats": "{name}, 레벨 {level}, {map}에서 대기 중: 능력치",
     "Fold your party into one row": "파티를 한 줄로 접기",
+    "XP": "XP",
     "Show your whole party": "파티 전체 보기",
     "Tracked quest: {quest}": "추적 중인 퀘스트: {quest}",
     "In {name}'s party": "{name}의 파티",
     "{count} of them, and you": "{count}명과 당신",
     "Leave party": "파티 나가기",
-    "XP": "XP",
     "Close menu": "메뉴 닫기",
     "Open menu": "메뉴 열기",
     "Open map": "지도 열기",
@@ -1139,7 +1139,7 @@
     "Tan": "구릿빛 피부",
     "Deep": "짙은 피부",
     "Carved wood": "조각된 나무",
-    "The windows, buttons, minimap and joystick are carved from pale birch, walnut in Dark Mode.": "창, 버튼, 미니맵, 조이스틱이 밝은 자작나무로 조각되었고, 다크 모드에서는 호두나무가 됩니다.",
+    "The windows, tabs, buttons, pills, minimap, joystick and your hero's plate are carved from pale birch, walnut in Dark Mode.": "창, 탭, 버튼, 표시판, 미니맵, 조이스틱, 영웅 명판이 밝은 자작나무로 조각되었고, 다크 모드에서는 호두나무가 됩니다.",
     "Monsters walk, idle and strike in every direction, in battle and at your side.": "몬스터가 모든 방향으로 걷고, 대기하고, 공격합니다. 전투에서도, 당신 곁에서도.",
     "Every skill has new pixel-art icons and battle effects.": "모든 스킬에 새로운 픽셀 아트 아이콘과 전투 효과가 생겼습니다.",
     "Townsfolk show their portrait when you talk to them.": "주민들과 대화하면 초상화가 나타납니다.",
@@ -3958,9 +3958,6 @@
     "Bounty Hunter": "현상금 사냥꾼",
     "Town Favourite": "마을의 인기인",
     "Faithful": "단골",
-    "Old Friend": "오랜 친구",
-    "Lakes and rivers have grassy edges and rocks in the shallows, and waterfalls where the rivers spring.": "호수와 강가에 풀이 우거지고 얕은 물에 바위가 생겼으며, 강이 시작되는 곳에는 폭포가 있어요.",
-    "Your bag holds 50 things now, every one a slot: {count} went to the bank.": "이제 가방에는 50개까지 들어가요. 하나가 한 칸을 차지해요. {count}개는 은행으로 보냈어요.",
-    "with a {pet}": "{pet}와(과) 함께"
+    "Old Friend": "오랜 친구"
   }
 }

@@ -1027,12 +1027,12 @@
     "{name}, level {level}: stats": "{name}, nivel {level}: estadísticas",
     "{name}, level {level}, waiting at {map}: stats": "{name}, nivel {level}, te espera en {map}: estadísticas",
     "Fold your party into one row": "Plegar tu grupo en una fila",
+    "XP": "XP",
     "Show your whole party": "Mostrar todo tu grupo",
     "Tracked quest: {quest}": "Misión seguida: {quest}",
     "In {name}'s party": "En el grupo de {name}",
     "{count} of them, and you": "{count} de ellos, y tú",
     "Leave party": "Dejar el grupo",
-    "XP": "XP",
     "Close menu": "Cerrar menú",
     "Open menu": "Abrir menú",
     "Open map": "Abrir mapa",
@@ -1139,7 +1139,7 @@
     "Tan": "Morena",
     "Deep": "Oscura",
     "Carved wood": "Madera tallada",
-    "The windows, buttons, minimap and joystick are carved from pale birch, walnut in Dark Mode.": "Las ventanas, los botones, el minimapa y el joystick están tallados en abedul claro, y en nogal en el modo oscuro.",
+    "The windows, tabs, buttons, pills, minimap, joystick and your hero's plate are carved from pale birch, walnut in Dark Mode.": "Las ventanas, pestañas, botones, cápsulas, el minimapa, el joystick y la placa de tu héroe están tallados en abedul claro, y en nogal en el modo oscuro.",
     "Monsters walk, idle and strike in every direction, in battle and at your side.": "Los monstruos caminan, esperan y atacan en todas las direcciones, en combate y a tu lado.",
     "Every skill has new pixel-art icons and battle effects.": "Cada habilidad tiene nuevos iconos y efectos de combate en pixel art.",
     "Townsfolk show their portrait when you talk to them.": "Los habitantes muestran su retrato cuando hablas con ellos.",
@@ -3958,9 +3958,6 @@
     "Bounty Hunter": "Cazarrecompensas",
     "Town Favourite": "Favorito del Pueblo",
     "Faithful": "Fiel",
-    "Old Friend": "Viejo Amigo",
-    "Lakes and rivers have grassy edges and rocks in the shallows, and waterfalls where the rivers spring.": "Los lagos y ríos tienen orillas de hierba y rocas en las aguas poco profundas, y cascadas donde nacen los ríos.",
-    "Your bag holds 50 things now, every one a slot: {count} went to the bank.": "Tu bolsa ahora lleva 50 cosas, cada una ocupa un espacio: {count} fueron al banco.",
-    "with a {pet}": "con {pet}"
+    "Old Friend": "Viejo Amigo"
   }
 }

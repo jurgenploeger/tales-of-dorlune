@@ -691,18 +691,19 @@ private struct TitleRoundButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         VStack(spacing: 6) {
-            IconImage(icon, size: 30)
-                .foregroundStyle(HUDStyle.ink)
-                .frame(width: 50, height: 50)
-                // Cream: the HUD's blue was tried here and taken back the same day (the user,
-                // 2026-11-17: "Change them back to white again, the contrast is not good": the
-                // icons and New game's lettering were lost on it against the sky).
-                .background(
-                    Circle()
-                        .fill(LinearGradient(colors: [HUDStyle.buttonShine, HUDStyle.buttonFace, HUDStyle.buttonFace.opacity(0.85)], startPoint: .top, endPoint: .bottom))
-                        .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: configuration.isPressed ? 0 : 3)
-                        .overlay(Circle().strokeBorder(HUDStyle.frameDark.opacity(0.7), lineWidth: 1.5))
-                )
+            // The carved round button (tools/hud_game_art.py; the user, 2026-11-28): Settings with its
+            // enamel picture, as on the HUD, the others their pixel icon on the plain carved round.
+            Group {
+                if icon == .settings {
+                    WoodButtonFace(icon: .settings, size: 56, pressed: configuration.isPressed)
+                } else {
+                    Image(configuration.isPressed ? "WoodButtonRoundPressed" : "WoodButtonRound")
+                        .resizable()
+                        .frame(width: 56, height: 56)
+                        .overlay { IconImage(icon, size: 28).foregroundStyle(HUDStyle.woodText) }
+                }
+            }
+            .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: configuration.isPressed ? 0 : 2)
                 .overlay(alignment: .topTrailing) {
                     if marked {
                         // Centred on the rim at the top right (its middle 24 pt out at 45°),

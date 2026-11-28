@@ -1027,12 +1027,12 @@
     "{name}, level {level}: stats": "{name}, nível {level}: atributos",
     "{name}, level {level}, waiting at {map}: stats": "{name}, nível {level}, esperando em {map}: atributos",
     "Fold your party into one row": "Recolher o grupo em uma linha",
+    "XP": "XP",
     "Show your whole party": "Mostrar o grupo todo",
     "Tracked quest: {quest}": "Missão seguida: {quest}",
     "In {name}'s party": "No grupo de {name}",
     "{count} of them, and you": "{count} deles, e você",
     "Leave party": "Sair do grupo",
-    "XP": "XP",
     "Close menu": "Fechar menu",
     "Open menu": "Abrir menu",
     "Open map": "Abrir mapa",
@@ -1139,7 +1139,7 @@
     "Tan": "Morena",
     "Deep": "Escura",
     "Carved wood": "Madeira entalhada",
-    "The windows, buttons, minimap and joystick are carved from pale birch, walnut in Dark Mode.": "As janelas, os botões, o minimapa e o joystick são entalhados em bétula clara, e em nogueira no Modo Escuro.",
+    "The windows, tabs, buttons, pills, minimap, joystick and your hero's plate are carved from pale birch, walnut in Dark Mode.": "As janelas, abas, botões, cápsulas, o minimapa, o joystick e a placa do seu herói são entalhados em bétula clara, e em nogueira no Modo Escuro.",
     "Monsters walk, idle and strike in every direction, in battle and at your side.": "Os monstros andam, esperam e atacam em todas as direções, em batalha e ao seu lado.",
     "Every skill has new pixel-art icons and battle effects.": "Cada habilidade tem novos ícones e efeitos de batalha em pixel art.",
     "Townsfolk show their portrait when you talk to them.": "Os moradores mostram seu retrato quando você fala com eles.",
@@ -3958,9 +3958,6 @@
     "Bounty Hunter": "Caçador de Recompensas",
     "Town Favourite": "Favorito da Cidade",
     "Faithful": "Fiel",
-    "Old Friend": "Velho Amigo",
-    "Lakes and rivers have grassy edges and rocks in the shallows, and waterfalls where the rivers spring.": "Lagos e rios têm margens gramadas e pedras no raso, e cachoeiras onde os rios nascem.",
-    "Your bag holds 50 things now, every one a slot: {count} went to the bank.": "Sua bolsa agora leva 50 coisas, cada uma ocupa um espaço: {count} foram para o banco.",
-    "with a {pet}": "com {pet}"
+    "Old Friend": "Velho Amigo"
   }
 }
