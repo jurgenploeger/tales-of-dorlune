@@ -889,6 +889,7 @@
     "This choice is permanent. Sure?": "Этот выбор навсегда. Уверен?",
     "Yes, become a {className}": "Да, мой класс: {className}",
     "Welcome to the {guild}, {className}! Your new skills await.": "Добро пожаловать: {guild}! Твой класс: {className}. Новые навыки ждут!",
+    "Speak to {master} at the {guild} to join.": "Чтобы вступить, поговорите с {master} в гильдии «{guild}».",
     "Not yet": "Пока нет",
     "Join and become a {className}": "Вступить. Класс: {className}",
     "You know every skill your level allows. Come back when you've grown.": "Ты знаешь все умения своего уровня. Возвращайся, когда подрастёшь.",

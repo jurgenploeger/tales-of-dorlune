@@ -889,6 +889,7 @@
     "This choice is permanent. Sure?": "이 선택은 바꿀 수 없어요. 정말 괜찮아요?",
     "Yes, become a {className}": "네, {className}이(가) 될래요",
     "Welcome to the {guild}, {className}! Your new skills await.": "{guild}에 온 걸 환영해, {className}! 새로운 스킬이 기다리고 있어.",
+    "Speak to {master} at the {guild} to join.": "가입하려면 {guild}의 {master}에게 말을 거세요.",
     "Not yet": "아직 아니에요",
     "Join and become a {className}": "가입해서 {className} 되기",
     "You know every skill your level allows. Come back when you've grown.": "지금 레벨에서 배울 수 있는 스킬은 다 배웠어요. 더 성장하면 다시 오세요.",

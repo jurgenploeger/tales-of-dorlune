@@ -889,6 +889,7 @@
     "This choice is permanent. Sure?": "这个选择无法更改。确定吗？",
     "Yes, become a {className}": "是的，成为{className}",
     "Welcome to the {guild}, {className}! Your new skills await.": "欢迎加入{guild}，{className}！新的技能在等着你。",
+    "Speak to {master} at the {guild} to join.": "要加入{guild}，请与{master}交谈。",
     "Not yet": "还不要",
     "Join and become a {className}": "加入并成为{className}",
     "You know every skill your level allows. Come back when you've grown.": "你已经学会了当前等级的所有技能。等你成长了再来吧。",

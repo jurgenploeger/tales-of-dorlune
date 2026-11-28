@@ -903,6 +903,8 @@ smith_land        | newgame,level=30,npc=smith,landscape,wares | 8
 smith_ingot       | newgame,level=90,class=fighter,map=goldburg,npc=goldburg_smith,wares | 8
 smith_ingot_de    | newgame,level=90,class=fighter,map=goldburg,npc=goldburg_smith,lang=de,wares | 8
 healer_land       | newgame,level=30,hp=0.5,npc=healer,landscape | 8
+guild_portrait    | newgame,level=10,npc=guild_journeyman,light | 8
+guild_underlevel  | newgame,level=9,npc=guild_diviner,lang=de | 8
 guild_land        | newgame,level=10,npc=guild_warrior,landscape | 8
 boss_oak_land     | newgame,level=28,map=smiling_forest,at=-66_-36,npc=oak_grove,landscape | 15
 talk_npc_land     | newgame,level=43,class=fighter,pet=pineapple,friends=2,map=lotus_land,npc=thumbelina,landscape | 15

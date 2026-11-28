@@ -889,6 +889,7 @@
     "This choice is permanent. Sure?": "Ce choix est définitif. Tu es sûr ?",
     "Yes, become a {className}": "Oui, devenir {className}",
     "Welcome to the {guild}, {className}! Your new skills await.": "Bienvenue dans la {guild}, {className} ! Tes nouvelles compétences t'attendent.",
+    "Speak to {master} at the {guild} to join.": "Pour rejoindre la guilde {guild}, parle à {master}.",
     "Not yet": "Pas encore",
     "Join and become a {className}": "Rejoindre et devenir {className}",
     "You know every skill your level allows. Come back when you've grown.": "Tu connais toutes les compétences de ton niveau. Reviens quand tu auras grandi.",

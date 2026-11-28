@@ -308,6 +308,7 @@ struct WindowTitle: View {
     var bar = true
     /// Room kept clear at the title's right, under the bar (the character a speech window's stands by).
     var trailingRoom: CGFloat = 0
+    var leadingInset: CGFloat
     /// How many the window holds, in a count badge trailing the title (the user, 2026-11-11: "The
     /// number of friends can be shown as a badge count trailing the header title"), or how full it
     /// is ("4/100", the Bag's; the user, 2026-11-19: "should be the same"), on `badgeFill` if given.
@@ -316,7 +317,8 @@ struct WindowTitle: View {
     var sageInlay: Bool
 
     init(_ title: String, detail: String? = nil, detailTint: Color? = nil, bar: Bool = true, trailingRoom: CGFloat = 0,
-         badge: String? = nil, badgeFill: Color? = nil, sageInlay: Bool = false, onClose: (() -> Void)? = nil) {
+         badge: String? = nil, badgeFill: Color? = nil, sageInlay: Bool = false,
+         leadingInset: CGFloat = HUDStyle.windowInset, onClose: (() -> Void)? = nil) {
         self.title = title
         self.badge = badge
         self.badgeFill = badgeFill
@@ -325,6 +327,7 @@ struct WindowTitle: View {
         self.detailTint = detailTint
         self.bar = bar
         self.trailingRoom = trailingRoom
+        self.leadingInset = leadingInset
         self.onClose = onClose
     }
 
@@ -358,7 +361,7 @@ struct WindowTitle: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, 16)
+            .padding(.leading, leadingInset)
             // The close button sits over the window's corner (playtesting 2026-10-25: "Put all the
             // close buttons overlayed top right of the modals"): its room kept clear here.
             .padding(.trailing, OrangeCloseButton.room + 8 + trailingRoom)

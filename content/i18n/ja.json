@@ -889,6 +889,7 @@
     "This choice is permanent. Sure?": "この選択はやりなおせないよ。本当にいい？",
     "Yes, become a {className}": "はい、{className}になる",
     "Welcome to the {guild}, {className}! Your new skills await.": "{guild}へようこそ、{className}！ 新しいスキルがきみを待っているよ。",
+    "Speak to {master} at the {guild} to join.": "加入するには、{guild}の{master}に話しかけよう。",
     "Not yet": "まだいい",
     "Join and become a {className}": "入って{className}になる",
     "You know every skill your level allows. Come back when you've grown.": "今のレベルでおぼえられるスキルはすべておぼえた。成長したらまたおいで。",

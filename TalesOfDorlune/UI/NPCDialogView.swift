@@ -32,6 +32,15 @@ struct NPCDialogView: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
+        if npc.role == .guild, let path = GuildPath(rawValue: npc.classId ?? "") {
+            GuildWindow(session: session, npc: npc, localPath: path, onClose: onClose)
+                .id(npc.id)
+        } else {
+            conversation
+        }
+    }
+
+    private var conversation: some View {
         // The screen's safe area, measured outside the dialog (which runs under the notch and the home
         // indicator, and inside reads none): the wares' window keeps to it, as big as a menu window.
         GeometryReader { screen in
@@ -202,7 +211,7 @@ struct NPCDialogView: View {
                     switch npc.role {
                     case .healer: EmptyView()   // its button stands at the window's foot (`actions`)
                     case .quests: EmptyView()   // QuestConversation
-                    case .guild: GuildPanel(session: session, classID: npc.classId ?? "", reply: $reply)
+                    case .guild: EmptyView()   // GuildWindow
                     case .chest, .stairs, .waystone: EmptyView()   // straight from the map (GameCoordinator.open)
                     case .boss: BossPanel(session: session, boss: npc, onFight: onFight, fights: false)
                     // Their buttons stand at the window's foot (`actions`).
@@ -669,7 +678,7 @@ private struct WareShelf: Identifiable {
 
 /// What you've brought someone for a `deliver` quest: a button to hand each one over. Nothing when
 /// you've nothing for them.
-private struct ErrandPanel: View {
+struct ErrandPanel: View {
     let session: GameSession
     let npcID: String
     @Binding var reply: String?
@@ -977,103 +986,6 @@ nonisolated enum Conversation {
             }
         }
         return pages
-    }
-}
-
-private struct GuildPanel: View {
-    let session: GameSession
-    let classID: String
-    @Binding var reply: String?
-    @State private var confirming = false
-
-    var body: some View {
-        let path = session.content.classDef(classID)
-        let hero = session.data.hero
-        let skillList = path.skills.compactMap { unlock in session.content.skill(unlock.skill).map { L("{skill} (Lv {level})", ["skill": $0.name, "level": unlock.level]) } }.joined(separator: ", ")
-        VStack(alignment: .leading, spacing: 8) {
-            Text(L("{guild}: {className}", ["guild": path.guild ?? L("Guild"), "className": path.name])).font(HUDStyle.font(13)).foregroundStyle(HUDStyle.gold)
-            Text(path.description).font(HUDStyle.body(11))
-            Text(L("Skills: {skills}", ["skills": skillList]))
-                .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.dim)
-
-            if hero.classID == path.id {
-                Text(L("Welcome back, {className}!", ["className": path.name])).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.green)
-                lessons
-            } else if hero.classID != "novice" {
-                Text(L("You've already chosen the path of the {className}.", ["className": session.heroClass.name])).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.dim)
-            } else if !session.canChooseClass {
-                Text(L("Come back when you reach level {level}.", ["level": session.content.classChoiceLevel])).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.dim)
-            } else if confirming {
-                HStack {
-                    Text(L("This choice is permanent. Sure?")).font(HUDStyle.font(12))
-                    Button(L("Yes, become a {className}", ["className": path.name])) {
-                        session.chooseClass(path.id)
-                        session.save()
-                        reply = L("Welcome to the {guild}, {className}! Your new skills await.", ["guild": path.guild ?? L("guild"), "className": path.name])
-                    }
-                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
-                    Button(L("Not yet")) { confirming = false }
-                        .buttonStyle(PixelButtonStyle(compact: true))
-                }
-            } else {
-                Button(L("Join and become a {className}", ["className": path.name])) { confirming = true }
-                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
-            }
-        }
-    }
-}
-
-extension GuildPanel {
-    /// What your guild master teaches you: every skill your level has unlocked and you've still to
-    /// learn, a skill point each (playtesting 2026-11-02: "learning new skills should go through your
-    /// guild"). NEW on those a level has just unlocked.
-    @ViewBuilder
-    var lessons: some View {
-        let learnable = session.learnableSkills
-        let points = session.unspentSkillPoints
-        if learnable.isEmpty {
-            Text(L("You know every skill your level allows. Come back when you've grown."))
-                .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.dim)
-        } else {
-            Text(points == 0 ? L("You need a skill point to learn one: you earn one each level.")
-                 : (points == 1 ? L("1 skill point to spend") : L("{count} skill points to spend", ["count": points])))
-                .font(HUDStyle.font(11))
-                .foregroundStyle(points == 0 ? HUDStyle.dim : HUDStyle.gold)
-            ForEach(learnable) { skill in
-                HStack(spacing: 8) {
-                    SkillIcon(skill: skill, size: 34)
-                    VStack(alignment: .leading, spacing: 1) {
-                        HStack(spacing: 5) {
-                            Text(skill.name).font(HUDStyle.font(12))
-                            if session.isNewSkill(skill.id) {
-                                Text(L("NEW"))
-                                    .font(HUDStyle.font(9))
-                                    .foregroundStyle(HUDStyle.ink)
-                                    .padding(.horizontal, 5)
-                                    .padding(.vertical, 1)
-                                    .background(Capsule().fill(HUDStyle.gold))
-                            }
-                        }
-                        if let description = skill.description {
-                            Text(description)
-                                .font(HUDStyle.body(10))
-                                .foregroundStyle(HUDStyle.dim)
-                                .lineLimit(2)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    Button(L("Learn")) {
-                        session.learnSkill(skill.id)
-                        session.save()
-                    }
-                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
-                    .disabled(points == 0)
-                    .opacity(points == 0 ? 0.5 : 1)
-                }
-            }
-        }
     }
 }
 
