@@ -19,7 +19,7 @@ final class Walker: SKNode {
     private var heading: ChibiHeading = .south
     private var idleFrame = 0
     private var tag: NameTag?
-    private var titleTag: NameTag?
+    private var titleTag: MapTitleTag?
     private var shownTitle: String?
     /// When the name tag shows: the party's while standing still, everyone else's up close or when tapped.
     /// `whenClear`, your companion's: while still, unless it would print over the name of whoever it
@@ -490,17 +490,15 @@ final class Walker: SKNode {
         tag?.setColor(color)
     }
 
-    /// A title worn over the name (Character → Titles), in small gold letters; it shows and hides
-    /// with the name.
-    /// The title worn over the name, in its rank's colour (TitleBadge's, on the map).
+    /// The guild seal and title stand above the name and follow its visibility.
     func setTitle(_ title: TitleDef?) {
-        guard title?.name != shownTitle else { return }
-        shownTitle = title?.name
+        guard title?.id != shownTitle else { return }
+        shownTitle = title?.id
         titleTag?.removeFromParent()
         titleTag = nil
         guard let title, let tag else { return }
-        let node = NameTag(title.name, color: TitleBadge.mapColor(rank: title.tier), size: 9)
-        node.position = CGPoint(x: 0, y: 15)
+        let node = MapTitleTag(title)
+        node.position = CGPoint(x: 0, y: tag.calculateAccumulatedFrame().height + 1)
         tag.addChild(node)
         titleTag = node
     }
@@ -538,11 +536,17 @@ final class Walker: SKNode {
         }
     }
 
+    private var bubbleHeight: CGFloat {
+        let nameHeight = tag?.position.y ?? sprite.size.height
+        let titleTop = titleTag?.calculateAccumulatedFrame().maxY ?? 0
+        return nameHeight + max(20, titleTop + 3)
+    }
+
     /// A speech bubble above the name tag for a few seconds.
     func say(_ text: String, for duration: TimeInterval = 3.5) {
         bubble?.removeFromParent()
         let node = Nodes.speechBubble(text)
-        node.position = CGPoint(x: 0, y: (tag?.position.y ?? sprite.size.height) + 20)
+        node.position = CGPoint(x: 0, y: bubbleHeight)
         node.zPosition = 6_000
         node.alpha = 0
         node.setScale(0.6)
@@ -559,12 +563,12 @@ final class Walker: SKNode {
         let node: SKSpriteNode
         if let icon = emote.icon {
             node = Nodes.emoteBubble(icon)
-            node.position = CGPoint(x: 0, y: (tag?.position.y ?? sprite.size.height) + 20)
+            node.position = CGPoint(x: 0, y: bubbleHeight)
         } else if let texture = emote.texture {
             let size = texture.size()
             node = SKSpriteNode(texture: texture, size: CGSize(width: size.width * PondMotion.pixel, height: size.height * PondMotion.pixel))
             node.anchorPoint = CGPoint(x: 0.3, y: 0)
-            node.position = CGPoint(x: 6, y: (tag?.position.y ?? sprite.size.height) + 14)
+            node.position = CGPoint(x: 6, y: bubbleHeight - 6)
         } else {
             return
         }
