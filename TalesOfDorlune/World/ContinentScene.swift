@@ -202,8 +202,6 @@ final class ContinentScene: SKScene {
     var onDuel: (@MainActor (Adventurer, SKTexture?) -> Void)?
     /// Whoever of the lands' people is near enough to talk to (the HUD's Talk button), by land.
     private var nearbyTalk: (land: String, npc: String)?
-    /// What happens once a Homeward Feather has lifted you away (`featherAway`).
-    private var onFeatherGone: (() -> Void)?
     /// The light a Homeward Feather lifted you into, till you've arrived (`awaitFeatherArrival`).
     private var departure: SKNode?
     /// Your party's friends: walking behind you, or waiting where you left them (on a land that's
@@ -1015,18 +1013,6 @@ final class ContinentScene: SKScene {
         }
     }
 
-    /// A Homeward Feather's arrival (`featherArrive`), timed as on a land's own map
-    /// (`WorldScene.Feather`); its departure (`featherAway`) is the same played backward.
-    private enum Feather {
-        static let height: CGFloat = 90
-        static let drop = 0.85, appear = 0.45
-        static let hold = 0.5, fade = 0.6
-        static let count = 12
-        static let flight = 1.2, stagger = 0.04
-        static let length = flight + stagger * Double(count - 1)
-        static let light = UIColor(red: 1, green: 0.95, blue: 0.78, alpha: 1)
-    }
-
     /// A waystone carrying you off (`WaystoneMagic.away`), its light from the stone you touched; then `done`.
     func waystoneAway(then done: @escaping () -> Void) {
         isInputLocked = true
@@ -1045,7 +1031,7 @@ final class ContinentScene: SKScene {
     /// Before you're shown: you aren't there yet (`waystoneArrive` brings you out of the light).
     func awaitWaystoneArrival() {
         player.idles = false
-        WaystoneMagic.hold(player, glow: WaystoneMagic.Glow.of(here?.id ?? session.data.mapID))
+        WaystoneMagic.hold(player)
     }
 
     /// Arriving by waystone: out of the light in a ring of runes.
@@ -1055,89 +1041,30 @@ final class ContinentScene: SKScene {
         }
     }
 
-    /// A Homeward Feather taking you away: feathers spiral up round you, the column of light shines,
-    /// and you rise into it and fade; then `done`.
     func featherAway(then done: @escaping () -> Void) {
         isInputLocked = true
         player.path = []
         player.setWalking(false)
         player.idles = false
-        let column = featherColumn(over: player.position)
-        column.alpha = 0
-        // Gone once you are, under the loading card: the scene stays, and so did the light, where
-        // you'd left from (playtesting 2026-11-01). Taken down on arrival too.
-        column.run(.sequence([.wait(forDuration: Feather.length - Feather.hold - Feather.fade), .fadeAlpha(to: 0.9, duration: Feather.fade),
-                              .wait(forDuration: 4), .removeFromParent()]))
-        departure = column
-        featherGust(around: player.position, backward: true)
-        let lift = SKAction.moveBy(x: 0, y: Feather.height, duration: Feather.drop)
-        lift.timingMode = .easeIn
-        player.sprite.run(.sequence([.wait(forDuration: Feather.length - Feather.drop), lift]), withKey: "feather")
-        player.run(.sequence([.wait(forDuration: Feather.length - Feather.appear), .fadeOut(withDuration: Feather.appear)]))
-        onFeatherGone = done
-        Task {
-            await run(.wait(forDuration: Feather.length))
-            let gone = onFeatherGone
-            onFeatherGone = nil
-            gone?()
-        }
+        departure = FeatherMagic.away(player, in: layer, then: done)
     }
 
-    /// Before you're shown: you aren't there yet (`featherArrive` brings you down).
     func awaitFeatherArrival() {
         departure?.removeFromParent()
         departure = nil
         player.idles = false
-        player.alpha = 0
-        player.sprite.position = CGPoint(x: 0, y: Feather.height)
+        FeatherMagic.hold(player)
     }
 
-    /// Arriving by Homeward Feather: you float down in the light as the feathers settle.
     func featherArrive() {
-        let column = featherColumn(over: player.position)
-        column.alpha = 0.9
-        column.run(.sequence([.wait(forDuration: Feather.hold), .fadeOut(withDuration: Feather.fade), .removeFromParent()]))
-        featherGust(around: player.position, backward: false)
-        player.run(.fadeIn(withDuration: Feather.appear))
-        let drop = SKAction.move(to: .zero, duration: Feather.drop)
-        drop.timingMode = .easeOut
-        player.sprite.run(.sequence([drop, .run { [weak self] in self?.player.idles = true }]), withKey: "feather")
+        FeatherMagic.arrive(player, in: layer) { [weak self] in self?.player.idles = true }
     }
 
-    /// The soft column of light you rise into or come down in.
-    private func featherColumn(over point: CGPoint) -> SKSpriteNode {
-        let column = SkillEffects.glowSprite(Feather.light, size: CGSize(width: 70, height: 230))
-        column.position = point + CGVector(dx: 0, dy: 80)
-        column.zPosition = 30_000
-        layer.addChild(column)
-        return column
+    func bridgeArrive() {
+        TravelPixels.bridge(at: player.position, in: layer)
     }
 
-    /// Feathers whirling round `center`: spiralling down from high up and out to settle, one after
-    /// another; `backward`, the same played backward, as you leave.
-    private func featherGust(around center: CGPoint, backward: Bool) {
-        let texture = ArtLibrary.shared.sprite("item_homeward_feather").texture
-        let flight = CGFloat(Feather.flight)
-        for index in 0..<Feather.count {
-            let feather = SKSpriteNode(texture: texture, size: CGSize(width: 18, height: 18))
-            feather.zPosition = 30_001
-            feather.alpha = 0
-            layer.addChild(feather)
-            let phase = CGFloat(index) / CGFloat(Feather.count) * 2 * .pi
-            let spin = SKAction.customAction(withDuration: Feather.flight) { node, elapsed in
-                let t = min(1, elapsed / flight)
-                let s = backward ? 1 - t : t
-                let p = 1 - s
-                let angle = phase + p * 4.4 * .pi
-                let radius = 34 - 14 * p
-                node.position = CGPoint(x: center.x + cos(angle) * radius, y: center.y + 6 + p * 140 + sin(angle) * radius * 0.35)
-                node.zRotation = angle
-                node.alpha = min(1, s * 5, (1 - s) * 4)
-            }
-            let order = backward ? Feather.count - 1 - index : index
-            feather.run(.sequence([.wait(forDuration: Double(order) * Feather.stagger), spin, .removeFromParent()]))
-        }
-    }
+
 
     /// Back from a battle or a window (`MapScene`): you can walk again, as whoever you've become.
     func resume() {

@@ -481,7 +481,7 @@ final class GameCoordinator {
             switch arriving {
             case .feather: mapScene.awaitFeatherArrival()
             case .waystone: mapScene.awaitWaystoneArrival()
-            case nil: break
+            case .bridge, nil: break
             }
             // A player's game waits a little longer under the card, for the lands round you to come in
             // too (`isSettled`, 3 seconds at most), and then holds that work while the clouds part, so
@@ -531,6 +531,10 @@ final class GameCoordinator {
                 // Once the clouds are thinning (`LoadingCurtain`), so you see yourself come out of the light.
                 try? await Task.sleep(for: .seconds(LoadingCurtain.landingTime + LoadingCurtain.clearingTime * 0.4))
                 mapScene.waystoneArrive()
+            case .bridge:
+                try? await Task.sleep(for: .seconds(LoadingCurtain.landingTime + LoadingCurtain.clearingTime * 0.4))
+                // The destination is already playable; this arrival cue doesn't lock controls.
+                mapScene.bridgeArrive()
             case nil: break
             }
         }
@@ -825,6 +829,7 @@ final class GameCoordinator {
         case .bridge(let id):
             guard let skill = Content.shared.skill(id), session.data.hero.mp >= cost(of: skill) else { return }
             session.data.hero.mp -= cost(of: skill)
+            arrivesBy = .bridge
             carry(to: map, waystone: waystone, saying: L("A bridge of light carries you to {place}.", ["place": map.name]))
         case .waystone:
             // Its light gathers round you and takes you (`WaystoneMagic`); you come out of it at the other
@@ -869,7 +874,7 @@ final class GameCoordinator {
     /// Set while a Homeward Feather is carrying you: the next map brings you down in its light.
     /// How you're arriving where you're going, when it isn't on foot: a Homeward Feather sets you down in
     /// its light, a waystone brings you out of its own (`finishLoading`).
-    private enum Arrival { case feather, waystone }
+    private enum Arrival { case feather, waystone, bridge }
     @ObservationIgnored private var arrivesBy: Arrival?
 
     /// Off to a town's square, or to the `waystone` on `map`, wherever you are: the window closes

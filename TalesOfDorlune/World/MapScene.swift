@@ -32,6 +32,7 @@ protocol MapScene: SKScene {
     func waystoneAway(then done: @escaping () -> Void)
     func awaitWaystoneArrival()
     func waystoneArrive()
+    func bridgeArrive()
     /// Debug launches walking you about: no battles on the way.
     var holdsEncounters: Bool { get set }
 

@@ -127,6 +127,9 @@ for name, width, height, count in [
 ]:
     check_effect_strip("battle_fx_" + name, width, height, count)
 
+for style in ("waystone", "feather"):
+    check_effect_strip("travel_" + style, 48, 96, 6)
+
 for skill in skills.values():
     check(skill.get("icon") in icon_names, f"skill {skill['id']} → unknown icon {skill.get('icon')}")
     if skill.get("art"):
