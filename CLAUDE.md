@@ -486,8 +486,8 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   `CoinsTile`), drawn with `pixel_kit` in the clean look at 64 pixels. The bag holds 50 slots at level 1, 100 at level 200 (`GameSession.bagRoom`, `GameSession+Bank.swift`); the
   rest goes in a bank (`tools/building_art.py` `bank`, NPC role `bank`), the only place nothing is lost.
 - `tools/hud_icon_art.py`: the pictures on the HUD's pills beside the gold's coin (`ArtPill`): the world map's
-  sun and moon (`pill_sun`, `pill_moon`) and map pin (`pill_pin`), with `pixel_kit` in the clean look at 64 pixels, as
-  the coins are. `--sheet out.png` previews them.
+  sun and moon (`pill_sun`, `pill_moon`, 18 × 18) and coordinate pin (`pill_pin`, 17 × 17). Fit the retained
+  ChatGPT originals in `art-variants/hud/pill-symbols/` to their native grids. `--sheet out.png` previews them at 8×.
 - `tools/lair_art.py`: the pieces of the bosses' lairs no sprite had (a standing stone, a brazier, a gold hoard, a
   warning post, the Rat King's junk throne, a heap of bones, a hunter's torn tent, a broken pillar), drawn with
   `pixel_kit` and scored as scenery (the brazier and gold hoard redrawn by ChatGPT and copied, `PICKED`, the user's pick, 2026-11-21, and the torn tent, 48 pixels, 2026-11-25, docs/ai-sprite-test/tents, for the lairs, and the camps' whole `camp_tent`, 2026-11-26, snapped from its painting; ChatGPT's
