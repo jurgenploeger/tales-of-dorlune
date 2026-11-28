@@ -868,7 +868,10 @@ struct PixelButtonStyle: ButtonStyle {
         return Group {
             if wood != nil {
                 WoodCapsuleContent {
-                    label.multilineTextAlignment(.center)
+                    label
+                        .multilineTextAlignment(.center)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.75)
                 }
             } else {
                 label.padding(.horizontal, primary ? 24 : compact ? 12 : 16)

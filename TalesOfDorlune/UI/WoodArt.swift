@@ -135,7 +135,7 @@ struct WoodThreeSlice: View {
 /// capsule and wider end caps, so size it again using the wrapped height.
 struct WoodCapsuleContent: Layout {
     private func contentWidth(_ width: CGFloat, height: CGFloat) -> CGFloat {
-        max(0, width - 2 * min(max(0, (width - 16) / 2), inset(height)))
+        max(0, width - 2 * min(width * 0.24, inset(height)))
     }
 
     private func inset(_ height: CGFloat) -> CGFloat {
