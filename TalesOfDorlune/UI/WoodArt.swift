@@ -102,6 +102,7 @@ struct WoodThreeSlice: View {
     /// The caps' widths, as shares of the height.
     let left: CGFloat
     let right: CGFloat
+    var leadingInlay: String? = nil
 
     var body: some View {
         GeometryReader { proxy in
@@ -110,6 +111,11 @@ struct WoodThreeSlice: View {
             let leading = (left * height * squeeze).rounded(), trailing = (right * height * squeeze).rounded()
             HStack(spacing: 0) {
                 Image(name + "L").resizable().frame(width: leading, height: height)
+                    .overlay {
+                        if let leadingInlay {
+                            Image(decorative: leadingInlay).resizable()
+                        }
+                    }
                 Image(name + "M").resizable().frame(width: max(0, width - leading - trailing), height: height)
                 Image(name + "R").resizable().frame(width: trailing, height: height)
             }
@@ -118,7 +124,10 @@ struct WoodThreeSlice: View {
         .accessibilityHidden(true)
     }
 
-    static var titleBar: WoodThreeSlice { WoodThreeSlice(name: "WoodTitleBar", left: 0.913, right: 0.913) }
+    static func titleBar(sageInlay: Bool = false) -> WoodThreeSlice {
+        WoodThreeSlice(name: "WoodTitleBar", left: 0.913, right: 0.913,
+                       leadingInlay: sageInlay ? "WoodMapTitleSage" : nil)
+    }
     /// The tab you're on, flaring at its foot into the window's pane (walnut in both looks, as the pane is).
     static var tab: WoodThreeSlice { WoodThreeSlice(name: "WoodTab", left: 0.77, right: 0.77) }
     static func capsule(gold: Bool, pressed: Bool) -> WoodThreeSlice {

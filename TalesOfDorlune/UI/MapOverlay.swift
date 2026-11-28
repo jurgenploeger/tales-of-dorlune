@@ -59,7 +59,7 @@ struct MapOverlay: View {
                     }
                     .padding([.horizontal, .bottom], 8)
                 } else {
-                    WindowTitle(L("World map"), onClose: onClose)
+                    WindowTitle(L("World map"), sageInlay: true, onClose: onClose)
                     // The time and your coordinates at the top left, no name over them: the pulsing mark
                     // on the map says where you are (the user, 2026-11-11: "Remove the top left title of
                     // where you are, that's obvious"); the map's controls along the bottom.

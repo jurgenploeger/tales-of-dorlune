@@ -852,7 +852,7 @@ private struct GameToasts: View {
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: showing.map(\.id))
         }
-        // As wide as the battle's line runs at most: a long one wraps to two.
+        // As wide as the battle's line runs at most: long notices wrap within the plate.
         .frame(maxWidth: 300)
     }
 }
@@ -1079,6 +1079,7 @@ private struct MinimapWindow: View {
         .overlay {
             Image("WoodMinimapRing")
                 .resizable()
+                .overlay { Image(decorative: "WoodMinimapSage").resizable() }
                 .frame(width: ringCanvas, height: ringCanvas)
                 .allowsHitTesting(false)
         }

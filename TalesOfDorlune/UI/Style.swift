@@ -193,7 +193,7 @@ enum HUDStyle {
     }
 }
 
-/// A toast: one short message, cream on a dark rounded plate, two lines at most. The battle's line of
+/// A toast: one short message, cream on a dark rounded plate. The battle's line of
 /// what just happened (`BattleView`) and the map's (`WorldHUD`'s GameToasts) are the same, so every
 /// message the game pops up looks alike (playtesting 2026-10-24: black pills down the right on the map).
 struct ToastLabel: View {
@@ -204,7 +204,7 @@ struct ToastLabel: View {
             label(lines: 1, sideInset: 20.5)
                 .fixedSize(horizontal: true, vertical: false)
             // Taller plates have wider end caps.
-            label(lines: 2, sideInset: 26.5)
+            label(lines: nil, sideInset: 26.5)
         }
         .background {
             WoodThreeSlice(name: "WoodToast", left: 0.921, right: 0.921)
@@ -212,13 +212,13 @@ struct ToastLabel: View {
         }
     }
 
-    private func label(lines: Int, sideInset: CGFloat) -> some View {
+    private func label(lines: Int?, sideInset: CGFloat) -> some View {
         Text(text)
             .font(HUDStyle.font(12))
             .foregroundStyle(HUDStyle.cream)
             .multilineTextAlignment(.center)
             .lineLimit(lines)
-            .minimumScaleFactor(0.75)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, sideInset)
             .padding(.vertical, 7)
     }
@@ -313,12 +313,14 @@ struct WindowTitle: View {
     /// is ("4/100", the Bag's; the user, 2026-11-19: "should be the same"), on `badgeFill` if given.
     var badge: String?
     var badgeFill: Color?
+    var sageInlay: Bool
 
     init(_ title: String, detail: String? = nil, detailTint: Color? = nil, bar: Bool = true, trailingRoom: CGFloat = 0,
-         badge: String? = nil, badgeFill: Color? = nil, onClose: (() -> Void)? = nil) {
+         badge: String? = nil, badgeFill: Color? = nil, sageInlay: Bool = false, onClose: (() -> Void)? = nil) {
         self.title = title
         self.badge = badge
         self.badgeFill = badgeFill
+        self.sageInlay = sageInlay
         self.detail = detail
         self.detailTint = detailTint
         self.bar = bar
@@ -362,7 +364,7 @@ struct WindowTitle: View {
             .padding(.trailing, OrangeCloseButton.room + 8 + trailingRoom)
             .padding(.top, bar ? 10 : 14)
             .padding(.bottom, bar ? 10 : 0)
-            .background { if bar { WindowBar() } }
+            .background { if bar { WindowBar(sageInlay: sageInlay) } }
             .accessibilityAddTraits(.isHeader)
             .preference(key: WindowCloseKey.self, value: onClose.map { WindowCloseKey.Action(run: $0) })
     }
@@ -374,10 +376,11 @@ struct WindowTitle: View {
 struct WindowBar: View {
     /// The dark line along its foot; none under a window's tabs (`PageTabs`), which draw their own.
     var foot = true
+    var sageInlay = false
 
     var body: some View {
         // The carved title bar (tools/hud_game_art.py), its moon and leaf at the left, its star at the right.
-        WoodThreeSlice.titleBar
+        WoodThreeSlice.titleBar(sageInlay: sageInlay)
     }
 }
 
@@ -867,8 +870,9 @@ struct PixelButtonStyle: ButtonStyle {
                 WoodCapsuleContent {
                     label
                         .multilineTextAlignment(.center)
-                        .lineLimit(3)
+                        .lineLimit(4)
                         .minimumScaleFactor(0.75)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 label.padding(.horizontal, primary ? 24 : compact ? 12 : 16)

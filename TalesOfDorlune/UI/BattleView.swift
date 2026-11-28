@@ -86,7 +86,7 @@ struct BattleView: View {
     /// The top row's height: the field below is laid out clear of it (`BattleScene.portraitTopInset`).
     private static let topRowHeight: CGFloat = 40
 
-    /// One slim line of what just happened, or two when it's long: a toast, as on the map.
+    /// What just happened, wrapping long messages to fit, as on the map.
     private var logLine: some View {
         ToastLabel(text: controller.message)
     }
