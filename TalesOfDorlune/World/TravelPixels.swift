@@ -9,7 +9,7 @@ enum TravelPixels {
     }
 
     @discardableResult
-    static func portal(_ style: String, at feet: CGPoint, tint: UIColor? = nil, in parent: SKNode) -> SKNode {
+    static func portal(_ style: String, at feet: CGPoint, duration: TimeInterval, tint: UIColor? = nil, in parent: SKNode) -> SKNode {
         let frames = BattlePixels.frames("travel_\(style)", width: 48, height: 96, count: 6)
         let textures = frames.isEmpty ? BattlePixels.spark : frames
         let still = BattlePixels.reduceMotion
@@ -23,9 +23,8 @@ enum TravelPixels {
             gate.colorBlendFactor = 0.62
         }
         parent.addChild(gate)
-        let dwell: TimeInterval = 0.96
-        let animation: SKAction = still ? .wait(forDuration: dwell)
-            : .animate(with: textures, timePerFrame: dwell / Double(textures.count))
+        let animation: SKAction = still ? .wait(forDuration: duration)
+            : .animate(with: textures, timePerFrame: duration / Double(textures.count))
         gate.run(.sequence([animation, .removeFromParent()]))
         return gate
     }
@@ -36,6 +35,7 @@ enum TravelPixels {
         spark.colorBlendFactor = 0.75
         spark.zPosition = depth + 1
         spark.isHidden = true
+        BattlePixels.position(spark, at: start, in: parent)
         parent.addChild(spark)
         let flight: TimeInterval = 0.55
         let move = SKAction.customAction(withDuration: flight) { [weak parent] node, elapsed in
@@ -50,7 +50,8 @@ enum TravelPixels {
     }
 
     static func bridge(at feet: CGPoint, in parent: SKNode) {
-        BattlePixels.groundImpact("bridge_of_light", at: feet, scale: 1.15, in: parent)
+        BattlePixels.impact("bridge_of_light", at: feet + CGVector(dx: 0, dy: 23),
+                            scale: 1.15, z: depth, in: parent)
     }
 }
 
@@ -67,7 +68,7 @@ enum FeatherMagic {
 
     @discardableResult
     static func away(_ player: Walker, in parent: SKNode, then done: @escaping () -> Void) -> SKNode {
-        let portal = TravelPixels.portal("feather", at: player.position, in: parent)
+        let portal = TravelPixels.portal("feather", at: player.position, duration: length, in: parent)
         if BattlePixels.reduceMotion {
             player.run(.sequence([.wait(forDuration: length), .fadeAlpha(to: 0, duration: 0)]), withKey: "feather")
         } else {
@@ -87,7 +88,7 @@ enum FeatherMagic {
     }
 
     static func arrive(_ player: Walker, in parent: SKNode, then done: @escaping () -> Void) {
-        TravelPixels.portal("feather", at: player.position, in: parent)
+        TravelPixels.portal("feather", at: player.position, duration: length, in: parent)
         if BattlePixels.reduceMotion {
             player.sprite.position = .zero
             player.run(.sequence([.wait(forDuration: appear), .fadeAlpha(to: 1, duration: 0)]), withKey: "feather")
@@ -100,12 +101,13 @@ enum FeatherMagic {
     }
 
     private static func lift(upward: Bool) -> SKAction {
-        .customAction(withDuration: drop) { node, elapsed in
+        let travel = SKAction.customAction(withDuration: drop) { node, elapsed in
             let raw = min(1, elapsed / CGFloat(drop))
             let stepped = floor(raw * 16) / 16
             let amount = upward ? stepped * stepped : (1 - stepped) * (1 - stepped)
             node.position.y = (amount * height).rounded()
         }
+        return .sequence([travel, .moveTo(y: upward ? height : 0, duration: 0)])
     }
 
     private static func gust(around feet: CGPoint, backwards: Bool, in parent: SKNode) {

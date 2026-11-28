@@ -62,7 +62,7 @@ enum WaystoneMagic {
     static func away(_ player: Walker, from stone: CGPoint?, glow: Glow, in parent: SKNode, then done: @escaping () -> Void) {
         let feet = player.position
         let still = BattlePixels.reduceMotion
-        TravelPixels.portal("waystone", at: feet, tint: glow.light, in: parent)
+        TravelPixels.portal("waystone", at: feet, duration: length, tint: glow.light, in: parent)
         let rune = BattlePixels.art("rune", 64, 32, 4)
         BattlePixels.play(rune, at: feet, scale: 1.15, tint: glow.accent, z: TravelPixels.depth - 2, in: parent)
         if let stone {
@@ -100,7 +100,7 @@ enum WaystoneMagic {
 
     static func arrive(_ player: Walker, glow: Glow, in parent: SKNode, then done: @escaping () -> Void) {
         let feet = player.position
-        TravelPixels.portal("waystone", at: feet, tint: glow.light, in: parent)
+        TravelPixels.portal("waystone", at: feet, duration: arrival, tint: glow.light, in: parent)
         BattlePixels.play(BattlePixels.art("rune", 64, 32, 4), at: feet, scale: 1.15, tint: glow.accent,
                           z: TravelPixels.depth - 2, in: parent)
         let reveal = BattlePixels.reduceMotion ? TravelPixels.opacity([1], step: 0.35)

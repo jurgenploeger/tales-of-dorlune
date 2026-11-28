@@ -532,9 +532,10 @@ final class GameCoordinator {
                 try? await Task.sleep(for: .seconds(LoadingCurtain.landingTime + LoadingCurtain.clearingTime * 0.4))
                 mapScene.waystoneArrive()
             case .bridge:
+                let destination = mapScene
                 try? await Task.sleep(for: .seconds(LoadingCurtain.landingTime + LoadingCurtain.clearingTime * 0.4))
                 // The destination is already playable; this arrival cue doesn't lock controls.
-                mapScene.bridgeArrive()
+                if destination === mapScene { destination.bridgeArrive() }
             case nil: break
             }
         }
