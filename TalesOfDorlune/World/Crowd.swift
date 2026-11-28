@@ -291,8 +291,7 @@ final class Crowd {
         // In the hat that goes with their armour too, as they looked when it was part of it.
         let armor = def.wear.flatMap(content.item)
         let art = GameSession.registerPerson(race: def.race ?? race ?? "human", look: look, armor: armor,
-                                             worn: [armor?.headpiece.flatMap(content.item)].compactMap { $0 },
-                                             weapon: DebugLaunch.previewsChibi ? def.hold.flatMap(content.item) : nil)
+                                             worn: [armor?.headpiece.flatMap(content.item)].compactMap { $0 })
         let walker = Self.person(def.name, art: art, color: .white)
         walker.setWeapon(def.hold.flatMap(content.item))
         walker.walkSpeed = .random(in: 44...56, using: &draw)

@@ -22,9 +22,12 @@
     "chibi_elf_{motion}"
   ],
   "faceSourceRGB": [
+    "e29882",
     "eea88e",
-    "f2a290",
-    "f9b597"
+    "f9b597",
+    "fac0a8",
+    "fcccb6",
+    "fce1cd"
   ],
   "blinkSources": [
     "blink_human_idle",
@@ -33,7 +36,7 @@
   "blinkSourceRGB": [
     "f9b597"
   ],
-  "otherSheetAction": "Leave all other colors, transparent samples, hair and outfit/gear sheets unchanged. Current elf hair exposes the body ears via transparent cutouts.",
+  "otherSheetAction": "Use exact source-key lookups only on body, face and shut overlay. Generated hair and wearable layers need their own material dyes.",
   "sourceRGBToTargetBySaveID": {
     "fair": {
       "be6d63": "be6d63",
@@ -107,14 +110,16 @@
     }
   },
   "protectedFaceRGB": [
-    "231c24",
-    "473036",
-    "79473b",
-    "ae6e54",
-    "fdfad1",
-    "fff8e9",
-    "21642e",
-    "86ba40"
+    "1c5929",
+    "1f1a1f",
+    "36262b",
+    "45261e",
+    "6d3e31",
+    "72af35",
+    "a26046",
+    "ac684d",
+    "fcf7d2",
+    "fcf8e7"
   ],
   "protectedBodyRGB": [
     "4a4343",

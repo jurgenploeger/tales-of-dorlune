@@ -1,5 +1,5 @@
 {
-  "coordinateSpace": "64px frame, top-left origin; keys use direction and zero-based idle frame",
+  "coordinateSpace": "64px top-left, [x,y,width,height]",
   "visibleEyeBounds": {
     "N0": [],
     "N1": [],
@@ -14,7 +14,7 @@
         34,
         26,
         5,
-        6
+        5
       ]
     ],
     "E1": [
@@ -22,7 +22,7 @@
         34,
         27,
         5,
-        6
+        5
       ]
     ],
     "E2": [
@@ -30,7 +30,7 @@
         34,
         27,
         5,
-        6
+        5
       ]
     ],
     "E3": [
@@ -38,14 +38,14 @@
         34,
         26,
         5,
-        6
+        5
       ]
     ],
     "SE0": [
       [
-        31,
+        30,
         26,
-        5,
+        6,
         6
       ],
       [
@@ -57,9 +57,9 @@
     ],
     "SE1": [
       [
-        31,
+        30,
         27,
-        5,
+        6,
         6
       ],
       [
@@ -71,9 +71,9 @@
     ],
     "SE2": [
       [
-        31,
+        30,
         27,
-        5,
+        6,
         6
       ],
       [
@@ -85,9 +85,9 @@
     ],
     "SE3": [
       [
-        31,
+        30,
         26,
-        5,
+        6,
         6
       ],
       [
@@ -157,7 +157,7 @@
       [
         28,
         26,
-        5,
+        6,
         6
       ],
       [
@@ -171,7 +171,7 @@
       [
         28,
         27,
-        5,
+        6,
         6
       ],
       [
@@ -185,7 +185,7 @@
       [
         28,
         27,
-        5,
+        6,
         6
       ],
       [
@@ -199,7 +199,7 @@
       [
         28,
         26,
-        5,
+        6,
         6
       ],
       [
@@ -214,7 +214,7 @@
         25,
         26,
         5,
-        6
+        5
       ]
     ],
     "W1": [
@@ -222,7 +222,7 @@
         25,
         27,
         5,
-        6
+        5
       ]
     ],
     "W2": [
@@ -230,7 +230,7 @@
         25,
         27,
         5,
-        6
+        5
       ]
     ],
     "W3": [
@@ -238,7 +238,7 @@
         25,
         26,
         5,
-        6
+        5
       ]
     ],
     "NW0": [],
@@ -246,7 +246,5 @@
     "NW2": [],
     "NW3": []
   },
-  "compose": "Apply after the matching base and current face, before hair or clothes. Apply the same skin dye to the blink fill as the body. Enable only when each visible eye changes on the final dressed sprite. Use the existing game blink timing and accessibility policy independently of the four idle frames.",
-  "skinFill": "#f9b597",
-  "lash": "#473036"
+  "compose": "Apply after the face. Preserve the existing all-eyes-or-none blink guard."
 }

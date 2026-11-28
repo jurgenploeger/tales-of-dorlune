@@ -80,6 +80,7 @@ final class ChibiPreview {
             let saturation: Double?
             let value: Double?
         }
+        let reviewedRaces: [String]
         let items: [String: Piece]
         let hair: [String: Swatch]
         let tunic: [String: Swatch]
@@ -112,7 +113,7 @@ final class ChibiPreview {
     }
 
     func supports(_ fitting: Fitting) -> Bool {
-        guard let wardrobe, ["human", "elf"].contains(fitting.race),
+        guard let wardrobe, wardrobe.reviewedRaces.contains(fitting.race),
               ["tousled", "swept"].contains(fitting.style),
               wardrobe.hair[fitting.look.hair] != nil,
               wardrobe.tunic[fitting.look.outfit] != nil,

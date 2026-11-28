@@ -515,7 +515,7 @@ final class GameSession {
         }
         var chibi: ChibiPreview.Fitting?
         // Preview only the body variants and hairstyle families with supplied fittings.
-        if DebugLaunch.previewsChibi, ["human", "elf"].contains(race.id), body(race: race, look: look) == race.id {
+        if DebugLaunch.previewsChibi, isHero, body(race: race, look: look) == race.id {
             let hair = switch style(for: look, race: race) {
             case "spiky": "tousled"
             case "swept", "long": "swept"
@@ -1361,18 +1361,15 @@ final class GameSession {
         // The hat that goes with their armour, unless a festive one is on their head.
         let headpiece = festive?.type == .head ? nil : Self.headpiece(of: armor)
         return registerPerson(race: adventurer.raceID, look: adventurer.look, armor: armor,
-                              worn: Self.trinkets(for: adventurer).filter { $0.type != festive?.type } + [festive, headpiece].compactMap { $0 },
-                              weapon: DebugLaunch.previewsChibi ? Self.weapon(for: adventurer) : nil)
+                              worn: Self.trinkets(for: adventurer).filter { $0.type != festive?.type } + [festive, headpiece].compactMap { $0 })
     }
 
     /// Someone of a race and look (a villager in plain clothes without `armor`), drawn from the same
     /// paper-doll layers as a hero, so their hair takes its colour on every shade too (a whole-sheet
     /// recolour leaves the ginger's deep reds and pale tips).
-    static func registerPerson(race raceID: String, look: Look, armor: ItemDef? = nil, worn: [ItemDef] = [],
-                               weapon: ItemDef? = nil) -> String {
-        let held = weapon.map { ":held:" + $0.id } ?? ""
-        let id = "adv:\(raceID):\(look.key):\(armor?.id ?? "-")" + worn.map { ":" + $0.id }.joined() + held
-        registerArt(id, race: Content.shared.race(raceID), look: look, armor: armor, worn: worn, weapon: weapon, key: id)
+    static func registerPerson(race raceID: String, look: Look, armor: ItemDef? = nil, worn: [ItemDef] = []) -> String {
+        let id = "adv:\(raceID):\(look.key):\(armor?.id ?? "-")" + worn.map { ":" + $0.id }.joined()
+        registerArt(id, race: Content.shared.race(raceID), look: look, armor: armor, worn: worn, key: id)
         return id
     }
 

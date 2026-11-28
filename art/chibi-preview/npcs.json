@@ -1,10 +1,13 @@
 {
-  "status": "Private design review",
+  "stage": "Locally reviewed candidates for private build",
   "cell": [
     64,
     64
   ],
-  "topLeftOrigin": true,
+  "anchor": [
+    32,
+    60
+  ],
   "rows": [
     "N",
     "NE",
@@ -15,82 +18,742 @@
     "W",
     "NW"
   ],
-  "frames": {
-    "idle": 4,
-    "walk": 8,
-    "idle_shut": 4
-  },
   "frameMs": {
     "idle": 300,
     "walk": 83
   },
-  "anchor": {
-    "coordinate": [
-      32,
-      60
-    ],
-    "meaning": "Source standing ground pixel, top-left coordinates. Keep attached to the same tile foot point."
+  "frameCounts": {
+    "idle": 4,
+    "idle_shut": 4,
+    "walk": 8
   },
+  "use": "Assign explicitly by art ID. Use the original portrait and interaction ID. Preserve every unlisted lookup, Dwarf and generated crowd appearance. Use shut sheet only at the existing blink cadence.",
   "sprites": {
     "npc_mayor": {
-      "name": "Mayor Poppy",
-      "mapNpcID": "mayor",
+      "art": "npc_mayor",
+      "placements": [
+        {
+          "map": "rainbow_city",
+          "id": "mayor",
+          "name": "Mayor Poppy",
+          "role": "quests",
+          "art": "npc_mayor"
+        }
+      ],
+      "original": "references/world/npc_mayor.png",
+      "originalWorldSHA256": "254f955cf10c4777b7d10deb0a3ea35077ed015022eb6b0b74c8796222f3bd40",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_mayor_neutral.png",
+      "speakingPortraitSHA256": "9da7db27dfdf7e42587debd1b3491bccbf4b590f71d3f94cd7a880d77e05c127",
+      "generatedOriginal": "originals/npc_mayor.png",
+      "generatedSHA256": "369b8f01819f61b350344adceb478b3acf1d0d7cfc04550d1065b15654c70c54",
+      "reference": "references/npc_mayor.png",
+      "sourceBoxes": {
+        "N_0": [
+          116,
+          30,
+          253,
+          302
+        ],
+        "N_1": [
+          420,
+          30,
+          555,
+          302
+        ],
+        "N_2": [
+          723,
+          30,
+          857,
+          302
+        ],
+        "NE_0": [
+          112,
+          347,
+          254,
+          610
+        ],
+        "NE_1": [
+          416,
+          347,
+          556,
+          610
+        ],
+        "NE_2": [
+          721,
+          346,
+          861,
+          610
+        ],
+        "E_0": [
+          100,
+          654,
+          252,
+          917
+        ],
+        "E_1": [
+          404,
+          654,
+          554,
+          916
+        ],
+        "E_2": [
+          707,
+          653,
+          857,
+          916
+        ],
+        "SE_0": [
+          106,
+          958,
+          263,
+          1229
+        ],
+        "SE_1": [
+          411,
+          958,
+          564,
+          1229
+        ],
+        "SE_2": [
+          713,
+          958,
+          869,
+          1229
+        ],
+        "S_0": [
+          112,
+          1274,
+          255,
+          1553
+        ],
+        "S_1": [
+          413,
+          1274,
+          557,
+          1553
+        ],
+        "S_2": [
+          716,
+          1273,
+          861,
+          1553
+        ]
+      },
       "sheets": {
         "idle": {
-          "file": "native/npc_mayor_idle.png",
-          "sha256": "1bbd5a5e46c680e3c9ea50318f6a9aaece2b9f1d76744041a3ab2e16cdb1f810"
-        },
-        "walk": {
-          "file": "native/npc_mayor_walk.png",
-          "sha256": "595ddc1aaa3555f49d7f24b645172ed6ac4ddc9450f1d42719703516a08c5322"
+          "file": "npc/npc_mayor_idle.png",
+          "sha256": "a80845e4159985430fcd22ab881f6d1e74c6b5b313bf4b0d75cdd2ddfef67c4e",
+          "size": [
+            256,
+            512
+          ]
         },
         "idle_shut": {
-          "file": "native/npc_mayor_idle_shut.png",
-          "sha256": "187a891ce87a1a355ddeee7ff0a21c42f00e43304f7f2e08d4d5152b404ba565"
+          "file": "npc/npc_mayor_idle_shut.png",
+          "sha256": "4567d4c4a322c1c09972dfc41653c34baea23d1ad49bba5ec62dd467dfeb630b",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_mayor_walk.png",
+          "sha256": "33a34768e0e5bab6244562921dfbcd652559bd989fdd671ce15d35edc1bea09b",
+          "size": [
+            512,
+            512
+          ]
         }
       },
-      "original": "work/npc-art/native/npc_mayor.png",
-      "originalSHA256": "254f955cf10c4777b7d10deb0a3ea35077ed015022eb6b0b74c8796222f3bd40"
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            39,
+            28,
+            3,
+            4,
+            40,
+            32
+          ]
+        ],
+        "SE": [
+          [
+            33,
+            29,
+            5,
+            3,
+            37,
+            33
+          ],
+          [
+            40,
+            29,
+            2,
+            3,
+            37,
+            33
+          ]
+        ],
+        "S": [
+          [
+            25,
+            30,
+            5,
+            3,
+            32,
+            33
+          ],
+          [
+            34,
+            30,
+            5,
+            3,
+            32,
+            33
+          ]
+        ],
+        "SW": [
+          [
+            26,
+            29,
+            5,
+            3,
+            26,
+            33
+          ],
+          [
+            22,
+            29,
+            2,
+            3,
+            26,
+            33
+          ]
+        ],
+        "W": [
+          [
+            22,
+            28,
+            3,
+            4,
+            23,
+            32
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
     },
     "npc_lampwright_fenwick": {
-      "name": "Lampwright Fenwick",
-      "mapNpcID": "lampwright_fenwick",
+      "art": "npc_lampwright_fenwick",
+      "placements": [
+        {
+          "map": "twilight_woods",
+          "id": "lampwright_fenwick",
+          "name": "Lampwright Fenwick",
+          "role": "quests",
+          "art": "npc_lampwright_fenwick"
+        }
+      ],
+      "original": "references/world/npc_lampwright_fenwick.png",
+      "originalWorldSHA256": "f2a1b4365f43595d1ccf9bc79bb4d2c19eab714f5b66841ebf5214b8655808d9",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_lampwright_fenwick_neutral.png",
+      "speakingPortraitSHA256": "9eec95066f77d2882628b368d39f013fa072515df7eeac14317d14d5e77ceb66",
+      "generatedOriginal": "originals/npc_lampwright_fenwick.png",
+      "generatedSHA256": "5360568a124762b8a86f40da99197d397a3b1d0c9085d208606d0a1d3b948e39",
+      "reference": "references/npc_lampwright_fenwick.png",
+      "sourceBoxes": {
+        "N_0": [
+          150,
+          33,
+          296,
+          281
+        ],
+        "N_1": [
+          408,
+          33,
+          553,
+          285
+        ],
+        "N_2": [
+          669,
+          33,
+          815,
+          285
+        ],
+        "NE_0": [
+          148,
+          340,
+          295,
+          586
+        ],
+        "NE_1": [
+          409,
+          339,
+          554,
+          586
+        ],
+        "NE_2": [
+          670,
+          340,
+          817,
+          586
+        ],
+        "E_0": [
+          148,
+          643,
+          290,
+          889
+        ],
+        "E_1": [
+          409,
+          643,
+          552,
+          889
+        ],
+        "E_2": [
+          669,
+          643,
+          814,
+          889
+        ],
+        "SE_0": [
+          146,
+          946,
+          290,
+          1194
+        ],
+        "SE_1": [
+          405,
+          946,
+          552,
+          1194
+        ],
+        "SE_2": [
+          666,
+          946,
+          816,
+          1194
+        ],
+        "S_0": [
+          147,
+          1251,
+          296,
+          1500
+        ],
+        "S_1": [
+          406,
+          1251,
+          554,
+          1504
+        ],
+        "S_2": [
+          669,
+          1251,
+          819,
+          1504
+        ]
+      },
       "sheets": {
         "idle": {
-          "file": "native/npc_lampwright_fenwick_idle.png",
-          "sha256": "fe0d55f52f9ce2fa19b64abbab03c9987ba365f8bfdc9077170a4831f03fef46"
-        },
-        "walk": {
-          "file": "native/npc_lampwright_fenwick_walk.png",
-          "sha256": "941c8cd8fc483f2d9d4c9a7e4fdf9ed83da524045560811686aa2dd2f90f7632"
+          "file": "npc/npc_lampwright_fenwick_idle.png",
+          "sha256": "a49aeb62b4a252e4c22f2fe3d3e1bb672d9da3f193dd10729b15654a73386dd7",
+          "size": [
+            256,
+            512
+          ]
         },
         "idle_shut": {
-          "file": "native/npc_lampwright_fenwick_idle_shut.png",
-          "sha256": "deaf4eb10caffb112e381044b5000640aad293f44490784bcd35070cb70b0190"
+          "file": "npc/npc_lampwright_fenwick_idle_shut.png",
+          "sha256": "158ad017e1d2501590017c2d93cc3004d3c252f9e928e7c3af80e5a3090d806c",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_lampwright_fenwick_walk.png",
+          "sha256": "32ea445e41ba9b2691f58d626a1ca093ab95efdbfd63ba84d57624d6860cb406",
+          "size": [
+            512,
+            512
+          ]
         }
       },
-      "original": "work/npc-art/native/npc_lampwright_fenwick.png",
-      "originalSHA256": "f2a1b4365f43595d1ccf9bc79bb4d2c19eab714f5b66841ebf5214b8655808d9"
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            38,
+            28,
+            2,
+            3,
+            37,
+            32
+          ]
+        ],
+        "SE": [
+          [
+            33,
+            28,
+            5,
+            4,
+            38,
+            32
+          ],
+          [
+            40,
+            28,
+            1,
+            3,
+            38,
+            32
+          ]
+        ],
+        "S": [
+          [
+            26,
+            29,
+            5,
+            3,
+            32,
+            32
+          ],
+          [
+            34,
+            29,
+            5,
+            3,
+            32,
+            32
+          ]
+        ],
+        "SW": [
+          [
+            26,
+            28,
+            5,
+            4,
+            25,
+            32
+          ],
+          [
+            23,
+            28,
+            1,
+            3,
+            25,
+            32
+          ]
+        ],
+        "W": [
+          [
+            24,
+            28,
+            2,
+            3,
+            26,
+            32
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
     },
     "npc_puppeteer_gianna": {
-      "name": "Puppeteer Gianna",
-      "mapNpcID": "puppeteer_gianna",
+      "art": "npc_puppeteer_gianna",
+      "placements": [
+        {
+          "map": "puppet_hill",
+          "id": "puppeteer_gianna",
+          "name": "Puppeteer Gianna",
+          "role": "quests",
+          "art": "npc_puppeteer_gianna"
+        }
+      ],
+      "original": "references/world/npc_puppeteer_gianna.png",
+      "originalWorldSHA256": "2bb5df1310390602e0e0101f8b54e1d48227e24b26eb499ecd83a659748fcb20",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_puppeteer_gianna_neutral.png",
+      "speakingPortraitSHA256": "78e126b659ffa004ca58d46fa193743a0fc29a4577079731d8c24548a659a7cc",
+      "generatedOriginal": "originals/npc_puppeteer_gianna.png",
+      "generatedSHA256": "d637db9dca9d8c7a357f1488ada7f2cb88586b04c7a773e2df46377484c3afc8",
+      "reference": "references/npc_puppeteer_gianna.png",
+      "sourceBoxes": {
+        "N_0": [
+          122,
+          46,
+          272,
+          302
+        ],
+        "N_1": [
+          407,
+          46,
+          555,
+          302
+        ],
+        "N_2": [
+          695,
+          46,
+          843,
+          302
+        ],
+        "NE_0": [
+          118,
+          357,
+          259,
+          602
+        ],
+        "NE_1": [
+          408,
+          357,
+          552,
+          602
+        ],
+        "NE_2": [
+          696,
+          357,
+          835,
+          602
+        ],
+        "E_0": [
+          124,
+          661,
+          263,
+          906
+        ],
+        "E_1": [
+          404,
+          661,
+          547,
+          906
+        ],
+        "E_2": [
+          696,
+          661,
+          833,
+          907
+        ],
+        "SE_0": [
+          117,
+          961,
+          258,
+          1209
+        ],
+        "SE_1": [
+          404,
+          961,
+          547,
+          1209
+        ],
+        "SE_2": [
+          696,
+          961,
+          834,
+          1209
+        ],
+        "S_0": [
+          122,
+          1268,
+          278,
+          1515
+        ],
+        "S_1": [
+          408,
+          1268,
+          561,
+          1521
+        ],
+        "S_2": [
+          693,
+          1268,
+          849,
+          1521
+        ]
+      },
       "sheets": {
         "idle": {
-          "file": "native/npc_puppeteer_gianna_idle.png",
-          "sha256": "f19bc87371dae43034049b11f1a96ca3fe6442d20c36e59c65309202303781e5"
-        },
-        "walk": {
-          "file": "native/npc_puppeteer_gianna_walk.png",
-          "sha256": "1ee00bd76fa268927df89f33e279eb39b408854e799553ad57410992bb827131"
+          "file": "npc/npc_puppeteer_gianna_idle.png",
+          "sha256": "07fb1535c6bb75968cb418918867acb9436a8717ad5b58f50bde9ec1610d7ecc",
+          "size": [
+            256,
+            512
+          ]
         },
         "idle_shut": {
-          "file": "native/npc_puppeteer_gianna_idle_shut.png",
-          "sha256": "86765049ae448c4986445cf32b94ec8a2030de533a7060e1cfba44a1f3f80c54"
+          "file": "npc/npc_puppeteer_gianna_idle_shut.png",
+          "sha256": "eee9fa0c6503a1ce19cd0a4f828be59dba69700d53296dce5273c5e947db1af1",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_puppeteer_gianna_walk.png",
+          "sha256": "b3d376d6002891f9fe3410dfd0528d252add3c67b0d4336ebd3fc9b291a1520b",
+          "size": [
+            512,
+            512
+          ]
         }
       },
-      "original": "work/npc-art/native/npc_puppeteer_gianna.png",
-      "originalSHA256": "2bb5df1310390602e0e0101f8b54e1d48227e24b26eb499ecd83a659748fcb20"
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            37,
+            26,
+            5,
+            4,
+            40,
+            30
+          ]
+        ],
+        "SE": [
+          [
+            33,
+            26,
+            5,
+            3,
+            39,
+            30
+          ],
+          [
+            40,
+            26,
+            2,
+            3,
+            39,
+            30
+          ]
+        ],
+        "S": [
+          [
+            28,
+            26,
+            4,
+            3,
+            33,
+            30
+          ],
+          [
+            36,
+            26,
+            4,
+            3,
+            33,
+            30
+          ]
+        ],
+        "SW": [
+          [
+            26,
+            26,
+            5,
+            3,
+            24,
+            30
+          ],
+          [
+            22,
+            26,
+            2,
+            3,
+            24,
+            30
+          ]
+        ],
+        "W": [
+          [
+            22,
+            26,
+            5,
+            4,
+            23,
+            30
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
     }
   }
 }
