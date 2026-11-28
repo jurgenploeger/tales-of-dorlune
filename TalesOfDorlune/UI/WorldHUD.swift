@@ -614,7 +614,10 @@ private struct PortraitRow<Bars: View>: View {
         // A little air between the face and the panel (playtesting 2026-10-26).
         PortraitBeside(width: width, least: size, spacing: 9) {
             GeometryReader { proxy in
-                Portrait(face: face, level: level, size: min(proxy.size.width, proxy.size.height), glowing: glowing)
+                let side = min(proxy.size.width, proxy.size.height)
+                // A friend's face inside the party frame's carved ring.
+                Portrait(face: face, level: level, size: Self.nameOnly ? side * 0.76 : side, glowing: glowing)
+                    .frame(width: side, height: side)
             }
             VStack(alignment: .leading, spacing: 2) {
                 // Names and words in the game's rounded letters; only numbers are monospaced
@@ -637,8 +640,10 @@ private struct PortraitRow<Bars: View>: View {
             // against it); a friend's, a name alone, is in the middle anyway.
             .padding(.top, Self.nameOnly ? 2 : 6)
             .padding(.bottom, 5)
-            .background(HUDStyle.panel(shape: HUDStyle.hudPanelShape))
+            .background { if !Self.nameOnly { HUDStyle.panel(shape: HUDStyle.hudPanelShape) } }
         }
+        // A friend's row on the carved party frame (tools/hud_game_art.py), its ring round the face.
+        .background { if Self.nameOnly { WoodThreeSlice(name: "WoodPartyFrame", left: 1.0795, right: 0.304) } }
     }
 }
 
@@ -926,8 +931,7 @@ private struct GameMenu: View {
                 .frame(width: Self.button, height: Self.button)
                 .overlay(alignment: .topTrailing) {
                     if !open, items.contains(where: badge) {
-                        Circle().fill(HUDStyle.gold).frame(width: 12, height: 12)
-                            .overlay(Circle().stroke(HUDStyle.ink, lineWidth: 1.5))
+                        Image("WoodNoticeDot").resizable().frame(width: 14, height: 14)
                     }
                 }
                 .contentShape(Circle())
@@ -989,8 +993,7 @@ private struct GameMenu: View {
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 if badge(tab) {
-                    Circle().fill(HUDStyle.gold).frame(width: 10, height: 10)
-                        .overlay(Circle().stroke(HUDStyle.ink, lineWidth: 1.5))
+                    Image("WoodNoticeDot").resizable().frame(width: 12, height: 12)
                 }
             }
             .padding(.horizontal, 8)

@@ -11,6 +11,11 @@ struct FairylandApp: App {
         _ = Localizer.shared
         DebugLaunch.applyLanguage()
         DebugLaunch.seedTitleGames()
+        // Sliders (Settings' volumes) with the carved knob (tools/hud_game_art.py `WoodSliderKnob`) on a
+        // birch-gold track.
+        UISlider.appearance().setThumbImage(UIImage(named: "WoodSliderKnob"), for: .normal)
+        UISlider.appearance().minimumTrackTintColor = UIColor(red: 0.86, green: 0.62, blue: 0.24, alpha: 1)
+        UISlider.appearance().maximumTrackTintColor = UIColor(red: 0.45, green: 0.3, blue: 0.18, alpha: 1)
     }
 
     var body: some Scene {

@@ -480,8 +480,7 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
                 }
                 .overlay(alignment: .topTrailing) {
                     if marked {
-                        Circle().fill(HUDStyle.gold).frame(width: 10, height: 10)
-                            .overlay(Circle().stroke(HUDStyle.ink, lineWidth: 1.5))
+                        Image("WoodNoticeDot").resizable().frame(width: 12, height: 12)
                             .offset(x: 2, y: -2)
                     }
                 }
@@ -755,7 +754,8 @@ struct SectionTitle: View {
                 .foregroundStyle(HUDStyle.gold)
                 .monospacedDigit()
                 .fixedSize()
-            HUDStyle.gold.opacity(0.3).frame(height: 1)
+            // The carved rule (tools/hud_game_art.py), its star by the name.
+            WoodThreeSlice(name: "WoodSectionRule", left: 1.484, right: 0.39).frame(height: 9)
         }
         .padding(.top, 4)
         .accessibilityElement(children: .combine)

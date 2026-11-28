@@ -245,9 +245,10 @@ private struct PageDots: View {
     var body: some View {
         HStack(spacing: 6) {
             ForEach(0..<count, id: \.self) { index in
-                Capsule()
-                    .fill(index == current ? HUDStyle.gold : HUDStyle.cream.opacity(0.35))
-                    .frame(width: index == current ? 18 : 7, height: 7)
+                // The carved page dots (tools/hud_game_art.py): gold for the page you're on.
+                Image(index == current ? "WoodPageDotOn" : "WoodPageDotOff")
+                    .resizable()
+                    .frame(width: index == current ? 12 : 9, height: index == current ? 12 : 9)
             }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.8), value: current)

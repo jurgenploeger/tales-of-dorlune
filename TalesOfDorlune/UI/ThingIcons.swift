@@ -9,11 +9,49 @@ struct IconTile: View {
     var picture: UIImage? = nil
     /// Its light rim in a colour of its own (an item's rarity, `Rarity.color`), a little bolder.
     var rim: Color? = nil
+    /// In the carved item slot (`WoodSlot`, tools/hud_game_art.py; the user, 2026-11-28) instead of a
+    /// tinted tile: an item's, in the Bag, a shop or on the hero.
+    var wood = false
 
     /// The dark edge round it, thicker on a bigger tile.
     private var edge: CGFloat { max(1, (size * 0.035).rounded()) }
 
     var body: some View {
+        if wood {
+            woodSlot
+        } else {
+            tile
+        }
+    }
+
+    private var woodSlot: some View {
+        Image("WoodSlot")
+            .resizable()
+            .frame(width: size, height: size)
+            .overlay {
+                // Its rarity a rim inside the carving.
+                if let rim {
+                    RoundedRectangle(cornerRadius: size * 0.14)
+                        .strokeBorder(rim, lineWidth: max(1.5, size * 0.045))
+                        .padding(size * 0.17)
+                }
+            }
+            .overlay {
+                if let picture {
+                    Image(uiImage: picture)
+                        .interpolation(picture.size.width > 64 ? .high : .none)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: size * 0.62, height: size * 0.62)
+                } else {
+                    IconImage(icon, size: size * 0.5)
+                        .foregroundStyle(HUDStyle.woodText)
+                }
+            }
+            .accessibilityHidden(true)
+    }
+
+    private var tile: some View {
         RoundedRectangle(cornerRadius: size * 0.26)
             .fill(tint)
             .overlay(RoundedRectangle(cornerRadius: size * 0.26)
@@ -63,7 +101,7 @@ struct ItemIcon: View {
         let treasure = Content.shared.isTreasure(item.id)
         let rarity = Content.shared.rarity(of: item.id)
         IconTile(icon: item.icon.flatMap(GameIcon.init) ?? .gift, tint: tint, size: size,
-                 picture: item.art.flatMap(ArtLibrary.shared.artImage), rim: rarity.color)
+                 picture: item.art.flatMap(ArtLibrary.shared.artImage), rim: rarity.color, wood: true)
             .shadow(color: rarity == .legendary ? Rarity.legendaryGlow : .clear, radius: rarity == .legendary ? size * 0.18 : 0)
             .overlay(alignment: .bottomLeading) {
                 if treasure && size >= 28 { TreasureBadge(size: min(17, size * 0.36)).offset(x: -4, y: 4) }
@@ -311,11 +349,11 @@ struct CountBadge: View {
         Text("\(count)")
             .font(HUDStyle.font(10))
             .monospacedDigit()
-            .foregroundStyle(.white)
-            .padding(.horizontal, 4)
-            .frame(minWidth: 17, minHeight: 17)
-            .background(Capsule().fill(Color(red: 0.16, green: 0.47, blue: 0.95)))
-            .overlay(Capsule().strokeBorder(.white, lineWidth: 1.5))
+            .foregroundStyle(HUDStyle.woodText)
+            .padding(.horizontal, 5)
+            .frame(minWidth: 20, minHeight: 20)
+            // The carved round badge (tools/hud_game_art.py).
+            .background(Image("WoodCountBadge").resizable())
             .shadow(color: .black.opacity(0.35), radius: 1, x: 0, y: 1)
             .fixedSize()
     }

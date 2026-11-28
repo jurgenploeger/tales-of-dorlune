@@ -84,7 +84,10 @@ struct MapOverlay: View {
         let x = session.mapCell.col, y = rows - 1 - session.mapCell.row
         // As the gold's pill (`ArtPill`): a map pin by your coordinates.
         // Close together: a thin space either side of the colon.
-        return ArtPill(art: "pill_pin", text: "\(x)\u{2009}:\u{2009}\(y)", size: 12, fallback: .map)
+        return WoodPillBody(text: "\(x)\u{2009}:\u{2009}\(y)", size: 12) {
+            // The carved map pin (tools/hud_game_art.py).
+            Image("WoodMapPin").resizable().scaledToFit()
+        }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(L("Coordinates {x}, {y}", ["x": x, "y": y]))
     }

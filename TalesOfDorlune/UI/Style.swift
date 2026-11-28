@@ -168,8 +168,9 @@ enum HUDStyle {
     /// The HUD menu's face (the round menu button, its panel, the sort panel: `ItemSortMenu`): the
     /// HUD's blue tile with its bevel.
     static func panelSurface(_ shape: some InsettableShape) -> some View {
-        shape.fill(LinearGradient(colors: tile, startPoint: .top, endPoint: .bottom))
-            .overlay(WoodPanelFrame())
+        // The carved dropdown (`WoodDropdown`, tools/hud_game_art.py), walnut for its cream rows.
+        Image("WoodDropdown")
+            .resizable(capInsets: EdgeInsets(top: 40.0 / 3, leading: 40.0 / 3, bottom: 40.0 / 3, trailing: 40.0 / 3))
     }
 
     /// A window's frame, the same on every window and dialog: the glossy light-blue bevel with a
@@ -205,9 +206,10 @@ struct ToastLabel: View {
             .multilineTextAlignment(.center)
             .lineLimit(2)
             .minimumScaleFactor(0.75)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(HUDStyle.ink.opacity(0.78)))
+            .padding(.horizontal, 22)
+            .padding(.vertical, 7)
+            // The carved toast plate (tools/hud_game_art.py), walnut for its cream lettering.
+            .background(WoodThreeSlice(name: "WoodToast", left: 0.921, right: 0.921))
     }
 }
 
@@ -263,20 +265,19 @@ struct GlossyBar: View {
     static let progress: CGFloat = 9
 
     var body: some View {
+        // In the carved groove (`WoodGroove`, tools/hud_game_art.py), the fill inside its channel.
+        let inset: CGFloat = max(1.5, height * 0.18)
         GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule().fill(HUDStyle.barTrack.opacity(0.85))
-                Capsule()
-                    .fill(LinearGradient(colors: [color.opacity(0.75), color, color.opacity(0.8)], startPoint: .top, endPoint: .bottom))
-                    .frame(width: max(height, proxy.size.width * fraction))
-                    .opacity(fraction > 0 ? 1 : 0)
-                    .overlay(alignment: .top) {
-                        Capsule().fill(.white.opacity(0.45)).frame(height: height * 0.35).padding(.horizontal, 3).padding(.top, 1)
-                    }
-            }
+            let inner: CGFloat = max(0, proxy.size.width - 2 * inset)
+            let fill: CGFloat = max(height - 2 * inset, inner * fraction)
+            Capsule()
+                .fill(LinearGradient(colors: [color.opacity(0.75), color, color.opacity(0.8)], startPoint: .top, endPoint: .bottom))
+                .frame(width: fill, height: height - 2 * inset)
+                .opacity(fraction > 0 ? 1 : 0)
+                .offset(x: inset, y: inset)
         }
         .frame(height: height)
-        .overlay(Capsule().strokeBorder(HUDStyle.frameDark.opacity(0.9), lineWidth: 1))
+        .background(WoodThreeSlice(name: "WoodGroove", left: 0.68, right: 0.68))
     }
 }
 
@@ -382,15 +383,15 @@ struct GlassCard: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        shape
-            .fill(Color.black.opacity(lit ? 0.12 : 0.2))
+        // The carved list panel sunk into the pane (`WoodInset`, tools/hud_game_art.py), walnut in both looks.
+        Image("WoodInset")
+            .resizable(capInsets: EdgeInsets(top: 40.0 / 3, leading: 40.0 / 3, bottom: 40.0 / 3, trailing: 40.0 / 3))
             .overlay {
                 if gold {
                     shape.fill(HUDStyle.gold.opacity(0.08))
                     shape.strokeBorder(HUDStyle.gold.opacity(0.75), lineWidth: 1.5)
-                } else {
-                    shape.strokeBorder(LinearGradient(colors: [.black.opacity(0.3), .white.opacity(0.03), .white.opacity(0.12)],
-                                                      startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                } else if lit {
+                    shape.fill(Color.white.opacity(0.06))
                 }
             }
     }
@@ -434,7 +435,10 @@ extension GroupedRows where Data.Element: Identifiable, ID == Data.Element.ID {
 /// The line between two rows of a `GroupedRows`.
 struct Hairline: View {
     var body: some View {
-        Color.white.opacity(0.08).frame(height: 1)
+        // The carved row divider (tools/hud_game_art.py).
+        WoodThreeSlice(name: "WoodRowDivider", left: 1.8, right: 1.8)
+            .frame(height: 2)
+            .padding(.horizontal, 6)
     }
 }
 
@@ -659,8 +663,7 @@ struct FLIconButton: View {
             .overlay(alignment: .topTrailing) {
                 // On the rim, where the round's corner would be.
                 if badge {
-                    Circle().fill(HUDStyle.gold).frame(width: 12, height: 12)
-                        .overlay(Circle().stroke(HUDStyle.ink, lineWidth: 1.5))
+                    Image("WoodNoticeDot").resizable().frame(width: 14, height: 14)
                 }
             }
             .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2)
@@ -674,16 +677,16 @@ struct PixelSwitchStyle: ToggleStyle {
         HStack(spacing: 10) {
             configuration.label
             Spacer(minLength: 0)
-            Capsule()
-                .fill(configuration.isOn ? HUDStyle.gold : Color.black.opacity(0.32))
-                .overlay(Capsule().strokeBorder(.white.opacity(configuration.isOn ? 0 : 0.14), lineWidth: 1))
-                .frame(width: 51, height: 31)
+            // The carved switch (tools/hud_game_art.py): its leafy green groove on, the bare wood off.
+            Image(configuration.isOn ? "WoodSwitchOn" : "WoodSwitchOff")
+                .resizable()
+                .frame(width: 52, height: 30)
                 .overlay(alignment: configuration.isOn ? .trailing : .leading) {
-                    Circle()
-                        .fill(.white)
-                        .frame(width: 27, height: 27)
-                        .shadow(color: .black.opacity(0.3), radius: 1.5, x: 0, y: 1)
-                        .padding(2)
+                    Image("WoodSwitchKnob")
+                        .resizable()
+                        .frame(width: 24, height: 24)
+                        .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 1)
+                        .padding(.horizontal, 3)
                 }
                 .animation(.spring(response: 0.25, dampingFraction: 0.8), value: configuration.isOn)
         }

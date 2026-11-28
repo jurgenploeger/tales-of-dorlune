@@ -237,7 +237,11 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   height): the title bar, the open tab (walnut in both looks), the text buttons' capsules (`PixelButtonStyle` gold and plain;
   red, green and orange as before), the speaker's plaque, the pills (`WoodPillBody`) and the hero's plate (`HeroPlateRow`,
   its bars in the plate's grooves, the face in `HeroRing`, no companion badge); `WoodPanelFrame` round the HUD's small
-  panels; the windows' pane a walnut in both looks for their cream text);
+  panels; and the rest (the user, 2026-11-28, "Finish everything that was not carved yet"): item slots (`IconTile`'s `wood`,
+  `ItemIcon`) and empty ones, list panels (`GlassCard`, `WoodInset`) and their dividers (`Hairline`), section rules, bars
+  in their groove (`GlossyBar`), switches, the slider's knob, count badges, notice and page dots, toasts, dropdowns
+  (`panelSurface`), the chat field and its buttons, friends' rows on the party frame, the gift's day cards, the turn
+  timer's ring, skill sockets and the battle's nameplates (`HealthBar`); what holds cream text walnut in both looks; the windows' pane a walnut in both looks for their cream text);
   the skills' icons at 64 pixels (`skill_art.py`'s `PICKED_DIR`) and their battle effects (`tools/spell_effect_art.py`:
   cast, bolt and impact strips, `PixelSpell`, played by `BattleScene.castPixel` in place of the glows, the blow landing
   on the impact's third frame; a revive keeps its pillar); monsters' 9 by 8 sheets of idle, walk and attack

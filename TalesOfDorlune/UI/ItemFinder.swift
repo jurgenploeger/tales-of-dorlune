@@ -390,10 +390,9 @@ struct ItemSlotGrid<Tile: View>: View {
     /// points from the top and the right, for their count and arrow badges).
     private func emptySlot(_ slot: CGFloat) -> some View {
         let size = max(1, slot - 5)
-        let shape = RoundedRectangle(cornerRadius: size * 0.26)
-        return shape
-            .fill(Color.black.opacity(0.16))
-            .overlay(shape.strokeBorder(.white.opacity(0.07), lineWidth: 1))
+        // The carved empty slot (tools/hud_game_art.py).
+        return Image("WoodSlotEmpty")
+            .resizable()
             .frame(width: size, height: size)
             .padding(.top, 5)
             .padding(.trailing, 5)

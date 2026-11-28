@@ -708,8 +708,7 @@ private struct TitleRoundButtonStyle: ButtonStyle {
                     if marked {
                         // Centred on the rim at the top right (its middle 24 pt out at 45°),
                         // half over the button and half off it.
-                        Circle().fill(HUDStyle.gold).frame(width: 13, height: 13)
-                            .overlay(Circle().stroke(HUDStyle.ink, lineWidth: 1.5))
+                        Image("WoodNoticeDot").resizable().frame(width: 15, height: 15)
                             .offset(x: -1.5, y: 1.5)
                     }
                 }

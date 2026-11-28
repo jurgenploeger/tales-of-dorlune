@@ -349,6 +349,19 @@ final class HealthBar: SKNode {
             badge.zPosition = 2
             addChild(badge)
             parts.forEach { $0.position.x += shift }
+            // The carved nameplate behind the bars (`WoodNameplateWhole`, tools/hud_game_art.py), its
+            // carved ends kept as it stretches (`centerRect`).
+            if let wood = UIImage(named: "WoodNameplateWhole") {
+                let plate = SKSpriteNode(texture: SKTexture(image: wood))
+                plate.centerRect = CGRect(x: 0.2, y: 0.3, width: 0.6, height: 0.4)
+                let plateWidth: CGFloat = width + 14
+                let plateHeight: CGFloat = (top - bottom) + 8
+                plate.xScale = plateWidth / max(1, plate.size.width)
+                plate.yScale = plateHeight / max(1, plate.size.height)
+                plate.position = CGPoint(x: shift, y: ((top + bottom) / 2).rounded())
+                plate.zPosition = -1
+                addChild(plate)
+            }
         }
         zPosition = 5_000
         fraction = 1
