@@ -1,6 +1,16 @@
 {
   "_about": "de translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Ash Shortbow": "Eschenkurzbogen",
+    "A light ash bow with a linen string.": "Ein leichter Eschenbogen mit Leinensehne.",
+    "Yew Longbow": "Eibenlangbogen",
+    "A yew bow with sage-green binding.": "Ein Eibenbogen mit salbeigrüner Wicklung.",
+    "Waywatch Sallet": "Wegwacht-Schaller",
+    "An open steel helmet with a swept neck guard.": "Ein offener Stahlhelm mit geschwungenem Nackenschutz.",
+    "Reedguard Helm": "Schilfwacht-Helm",
+    "An open bronze helmet with a narrow peak.": "Ein offener Bronzehelm mit schmaler Spitze.",
+    "Wayfarer Beret": "Wanderbarett",
+    "A plum felt beret with an ochre feather.": "Ein pflaumenfarbenes Filzbarett mit ockerfarbener Feder.",
     "Legs": "Beine",
     "Claim {item}": "{item} abholen",
     "Open a body armor’s item card to claim its matching legwear.": "Öffne die Gegenstandskarte einer Körperrüstung, um das passende Beinkleid abzuholen.",

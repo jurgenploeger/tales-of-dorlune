@@ -1,6 +1,16 @@
 {
   "_about": "zh-Hant translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Ash Shortbow": "白蠟木短弓",
+    "A light ash bow with a linen string.": "一把配有亞麻弓弦的輕便白蠟木弓。",
+    "Yew Longbow": "紫杉長弓",
+    "A yew bow with sage-green binding.": "一把握柄纏有灰綠色布帶的紫杉弓。",
+    "Waywatch Sallet": "巡路輕盔",
+    "An open steel helmet with a swept neck guard.": "一頂帶後掠護頸的開面鋼盔。",
+    "Reedguard Helm": "蘆衛尖盔",
+    "An open bronze helmet with a narrow peak.": "一頂尖頂窄小的開面青銅盔。",
+    "Wayfarer Beret": "旅人貝雷帽",
+    "A plum felt beret with an ochre feather.": "一頂飾有赭黃羽毛的梅紫色毛氈貝雷帽。",
     "Legs": "腿部",
     "Claim {item}": "領取{item}",
     "Open a body armor’s item card to claim its matching legwear.": "打開軀幹護甲的物品卡，即可領取配套腿部裝備。",

@@ -17,7 +17,7 @@ enum GearArt {
             let node = SKSpriteNode(texture: side.texture, size: sized(side.pixels, height: height))
             node.anchorPoint = CGPoint(x: 0.5, y: 0.5)
             node.name = "weapon"
-            node.userData = NSMutableDictionary(dictionary: ["held": name, "dye": dye])
+            node.userData = NSMutableDictionary(dictionary: ["held": name, "dye": dye, "bow": item.isBow])
             if let hex = item.glow, let color = UIColor(hex: hex) {
                 let light = glow(color, at: .zero, height: height)
                 light.name = "glow"
@@ -225,6 +225,23 @@ enum GearArt {
         // away, walking left), mirrored on the far side.
         weapon.xScale = facing == .up || facing == .left ? -1 : 1
         weapon.zPosition = held && (facing == .down || facing == .right) ? 1 : -1
+    }
+
+    enum BowPose: String, CaseIterable {
+        case half, full, release
+    }
+
+    static func isBow(_ weapon: SKSpriteNode) -> Bool {
+        weapon.userData?["bow"] as? Bool == true
+    }
+
+    static func bowPose(_ pose: BowPose, on weapon: SKSpriteNode, height: CGFloat) {
+        guard let name = weapon.userData?["held"] as? String else { return }
+        let dye = weapon.userData?["dye"] as? String ?? ""
+        let id = name + "_" + pose.rawValue + "_side"
+        guard let part = posed(id + dye) ?? posed(id) else { return }
+        weapon.texture = part.texture
+        weapon.size = sized(part.pixels, height: height)
     }
 
     /// How far a posed weapon hangs under its grip, in the sheet's pixels (set by `pose`).

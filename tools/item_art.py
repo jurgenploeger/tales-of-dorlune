@@ -3654,8 +3654,8 @@ CHATGPT = {
     "ranger_hood": "art-variants/item_ranger_hood/chatgpt_1.png",
     "chain_coif": "art-variants/item_chain_coif/chatgpt_1.png",
     "copper_hat": "art-variants/item_copper_hat/chatgpt_1.png",
-    "dragon_helm": "art-variants/item_dragon_helm/chatgpt_1.png",
-    "copper_helm": "art-variants/item_copper_helm/chatgpt_1.png",
+    "dragon_helm": "art-variants/item_dragon_helm/open_face.png",
+    "copper_helm": "art-variants/item_copper_helm/open_face.png",
     "bunny_ears": "art-variants/item_bunny_ears/chatgpt_1.png",
     # Necklaces, the scarf and the seven hearths ring (batch 4).
     "seven_hearths_ring": "art-variants/item_seven_hearths_ring/chatgpt_1.png",

@@ -208,6 +208,14 @@ for monster in monsters.values():
 materials = {i["id"]: i for i in items.values() if i["type"] == "material"}
 for item in items.values():
     check(item.get("icon") in icon_names, f"item {item['id']} → unknown icon {item.get('icon')}")
+    if "weaponStyle" in item:
+        check(item["type"] == "weapon" and item["weaponStyle"] == "bow",
+              f"item {item['id']} → only a bow weapon has weaponStyle")
+        for pose in ("front", "side", "half_side", "full_side", "release_side"):
+            check((ROOT / "art" / "sprites" / f"held_{item['id']}_{pose}.png").is_file(),
+                  f"item {item['id']} → missing held bow {pose}")
+        for art_id in ("flight_bow_arrow", "flight_bow_hit"):
+            check((ROOT / "art" / "sprites" / f"{art_id}.png").is_file(), f"missing {art_id}")
     if item.get("capture"):
         # Seal Stones: thrown in battle, used up either way (BattleEngine.captureStatus).
         check(item["type"] == "consumable", f"seal stone {item['id']} → must be a consumable")
@@ -879,6 +887,7 @@ for item in items.values():
 # Festive hats (type head) are drawn on the hero's head (GearOverlay.hat) as their `hat` in their
 # `color` (bunny ears pink inside, their `accent`); no one buys or sells one (the seasons give them).
 HATS = {"crown", "santa", "ears", "mask"}
+OPEN_HATS = {"waywatch_sallet", "reedguard_helm", "wayfarer_beret"}
 # The hats that go with an armour (items.json `headgear`: what that armour drew on the head before it
 # went to the hat slot, playtesting 2026-10-21): the cut-off head of its sheets (art/sprites/
 # hat_<kind>_<race>.png, tools/wear_art.py BARE_HEADED) or a hide cloak's hood (hood_<body>.png, in the
@@ -909,12 +918,16 @@ for item in items.values():
             check(wears.startswith(f"armor_{kind}_") if kind in HEADGEAR else (not armour.get("sheets") and armour.get("wear") == "cloak"),
                   f"item {item['id']} → its headgear {kind!r} isn't what {armour['id']} wears")
     elif item["type"] == "head":
-        check(item.get("hat") in HATS, f"item {item['id']} → hat must be one of {sorted(HATS)}: how it's drawn on the head")
+        check(item.get("hat") in HATS | OPEN_HATS, f"item {item['id']} → hat must be one of {sorted(HATS | OPEN_HATS)}: how it's drawn on the head")
         check((ROOT / "art" / "sprites" / f"wear_{item.get('hat')}.png").exists(),
               f"item {item['id']} → art/sprites/wear_{item.get('hat')}.png is missing (tools/wear_art.py cuts it out)")
         check(isinstance(item.get("color"), str) and HEX.fullmatch(item["color"]) is not None,
               f"item {item['id']} → color must be #RRGGBB: the hat's colour on the hero")
-        check(item.get("price") == 0, f"item {item['id']} → price 0 (only the festive seasons give hats)")
+        if item.get("hat") in HATS:
+            check(item.get("price") == 0, f"item {item['id']} → price 0 (only the festive seasons give hats)")
+        elif item.get("hat") in OPEN_HATS:
+            check(any(item["id"] in npc.get("stock", []) for npc in npcs.values()),
+                  f"item {item['id']} → an open hat needs a shop source")
     else:
         check("hat" not in item, f"item {item['id']} → only a hat (type head) has a hat")
     if "headpiece" in item:
@@ -1479,7 +1492,7 @@ if all(month_day(s.get("from")) or "easter" in s for s in seasons):
             on = [s["id"] for s in seasons if ("easter" in s or (month_day(s.get("from")) and month_day(s.get("to")))) and in_season(s, day)]
             check(len(on) <= 1, f"rewards seasons → {', '.join(on)} both on {day}")
             day += datetime.timedelta(days=1)
-hats = {item_id for item_id, item in items.items() if (item["type"] == "head" and "headgear" not in item) or item.get("wear") == "scarf"}
+hats = {item_id for item_id, item in items.items() if item.get("hat") in HATS or item.get("wear") == "scarf"}
 check(hats == hats_given, f"rewards seasons → every hat is a season's (hats no season gives: {sorted(hats - hats_given)})")
 handed = elsewhere | set((rewards.get("chests") or {}).get("items", [])) | {i for gift in rewards.get("dailyGifts", []) for i in gift.get("items") or []}
 for item_id in sorted(hats_given | treats_given):

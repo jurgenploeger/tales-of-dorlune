@@ -1,6 +1,16 @@
 {
   "_about": "zh-Hans translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Ash Shortbow": "白蜡木短弓",
+    "A light ash bow with a linen string.": "一把配有亚麻弓弦的轻便白蜡木弓。",
+    "Yew Longbow": "紫杉长弓",
+    "A yew bow with sage-green binding.": "一把握柄缠有灰绿色布带的紫杉弓。",
+    "Waywatch Sallet": "巡路轻盔",
+    "An open steel helmet with a swept neck guard.": "一顶带后掠护颈的开面钢盔。",
+    "Reedguard Helm": "芦卫尖盔",
+    "An open bronze helmet with a narrow peak.": "一顶尖顶窄小的开面青铜盔。",
+    "Wayfarer Beret": "旅人贝雷帽",
+    "A plum felt beret with an ochre feather.": "一顶饰有赭黄羽毛的梅紫色毛毡贝雷帽。",
     "Legs": "腿部",
     "Claim {item}": "领取{item}",
     "Open a body armor’s item card to claim its matching legwear.": "打开躯干护甲的物品卡，即可领取配套腿部装备。",

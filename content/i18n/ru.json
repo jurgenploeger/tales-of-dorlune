@@ -1,6 +1,16 @@
 {
   "_about": "ru translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Ash Shortbow": "Короткий ясеневый лук",
+    "A light ash bow with a linen string.": "Лёгкий лук из ясеня с льняной тетивой.",
+    "Yew Longbow": "Длинный тисовый лук",
+    "A yew bow with sage-green binding.": "Лук из тиса с шалфейно-зелёной обмоткой.",
+    "Waywatch Sallet": "Салад дозорного",
+    "An open steel helmet with a swept neck guard.": "Открытый стальной шлем с изогнутым назатыльником.",
+    "Reedguard Helm": "Шлем тростниковой стражи",
+    "An open bronze helmet with a narrow peak.": "Открытый бронзовый шлем с узким остриём.",
+    "Wayfarer Beret": "Берет странника",
+    "A plum felt beret with an ochre feather.": "Сливовый фетровый берет с охристым пером.",
     "Legs": "Ноги",
     "Claim {item}": "Получить: {item}",
     "Open a body armor’s item card to claim its matching legwear.": "Откройте карточку доспеха для торса, чтобы получить парную экипировку для ног.",

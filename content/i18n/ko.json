@@ -1,6 +1,16 @@
 {
   "_about": "ko translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Ash Shortbow": "물푸레나무 단궁",
+    "A light ash bow with a linen string.": "리넨 시위를 맨 가벼운 물푸레나무 활.",
+    "Yew Longbow": "주목 장궁",
+    "A yew bow with sage-green binding.": "세이지색 손잡이를 감은 주목 활.",
+    "Waywatch Sallet": "길지기의 살레트",
+    "An open steel helmet with a swept neck guard.": "뒤로 굽은 목가리개가 달린 얼굴이 드러나는 강철 투구.",
+    "Reedguard Helm": "갈대 파수꾼의 투구",
+    "An open bronze helmet with a narrow peak.": "좁은 봉우리가 있는 얼굴이 드러나는 청동 투구.",
+    "Wayfarer Beret": "나그네의 베레모",
+    "A plum felt beret with an ochre feather.": "황토색 깃털을 단 자두색 펠트 베레모.",
     "Legs": "다리",
     "Claim {item}": "{item} 받기",
     "Open a body armor’s item card to claim its matching legwear.": "몸통 방어구의 아이템 카드를 열어 짝이 되는 다리 장비를 받으세요.",

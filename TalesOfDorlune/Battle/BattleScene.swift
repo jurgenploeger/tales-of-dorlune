@@ -837,6 +837,13 @@ final class BattleScene: SKScene {
             }
             self.impact(hit, heal: false, from: actorID)
         }
+        if let shooter = actors[actorID], shooter.hasBow, let target {
+            await fireArrow(from: shooter, to: target)
+            apply()
+            Archery.contact(at: target.center, critical: hit.critical, in: stage)
+            impact(hit, heal: false, from: actorID)
+            return
+        }
         switch fighter?.classID ?? "" {
         case "mage":
             let violet = UIColor(red: 0.75, green: 0.5, blue: 1, alpha: 1)
@@ -866,6 +873,17 @@ final class BattleScene: SKScene {
                 landed()
             }
         }
+    }
+
+    private func fireArrow(from shooter: BattleActor, to target: BattleActor) async {
+        let aim = target.center
+        let bow = shooter.prepareBow(toward: aim)
+        await pause(0.23)
+        let origin = bow.map { stage.convert(CGPoint.zero, from: $0) } ?? shooter.center
+        let duration = Archery.travelTime(from: origin, to: aim)
+        shooter.releaseBow()
+        Archery.fly(from: origin, to: aim, duration: duration, scale: 1.45 * shooter.fieldScale, in: stage)
+        await pause(duration)
     }
 
     /// Picks the effect for a skill; bigger and flashier at higher skill levels, and a full show
@@ -1246,6 +1264,13 @@ final class BattleScene: SKScene {
     private func castPixel(_ pixel: PixelSpell, style: String, from actorID: Int, targets: [BattleActor], hits: [Hit],
                            heal: Bool, lands: Bool) async {
         let caster = actors[actorID]
+        if style == "slash", let caster, caster.hasBow, let target = targets.first {
+            await fireArrow(from: caster, to: target)
+            for foe in targets { PixelSpell.play(pixel.impact, at: foe.center, scale: spellScale(foe), in: stage) }
+            if lands { impactAll(hits, heal: heal) }
+            await pause(PixelSpell.frameTime * Double(max(0, pixel.impact.count - 3)))
+            return
+        }
         if Self.dashing.contains(style) || style == "bounce" {
             let target = hits.first?.target ?? actorID
             func contact() {
@@ -2005,6 +2030,43 @@ final class BattleActor: SKNode {
         }
     }
 
+    var hasBow: Bool {
+        guard let weapon = sprite.childNode(withName: "weapon") as? SKSpriteNode else { return false }
+        return GearArt.isBow(weapon)
+    }
+
+    func prepareBow(toward aim: CGPoint) -> SKSpriteNode? {
+        guard let (weapon, _, _, unit) = weaponAtRest(), GearArt.isBow(weapon) else { return nil }
+        let direction: Direction = aim.x >= position.x ? .right : .left
+        show(facing: direction)
+        GearArt.pose(weapon, facing: direction, height: sprite.size.height)
+        let way: CGFloat = direction == .right ? 1 : -1
+        let reach = CGPoint(x: weapon.position.x + 2 * unit * way, y: weapon.position.y + 3 * unit)
+        weapon.position = reach
+        weapon.zPosition = 2
+        if UIAccessibility.isReduceMotionEnabled {
+            GearArt.bowPose(.full, on: weapon, height: sprite.size.height)
+        } else {
+            GearArt.bowPose(.half, on: weapon, height: sprite.size.height)
+            weapon.run(.sequence([.wait(forDuration: 0.10), .run { [weak self, weak weapon] in
+                guard let self, let weapon else { return }
+                GearArt.bowPose(.full, on: weapon, height: self.sprite.size.height)
+            }]), withKey: "blow")
+        }
+        return weapon
+    }
+
+    func releaseBow() {
+        guard let weapon = sprite.childNode(withName: "weapon") as? SKSpriteNode, GearArt.isBow(weapon) else { return }
+        weapon.removeAction(forKey: "blow")
+        GearArt.bowPose(.release, on: weapon, height: sprite.size.height)
+        weapon.run(.sequence([.wait(forDuration: 0.12), .run { [weak self, weak weapon] in
+            guard let self, let weapon else { return }
+            self.show(facing: self.facing)
+            GearArt.pose(weapon, facing: self.facing, height: self.sprite.size.height)
+        }]), withKey: "blow")
+    }
+
     /// A blow with the weapon in hand (playtesting 2026-11-01: "their arm with weapon should move so
     /// it's more realistic they attack"): drawn back and up over `windUp`, brought down through the
     /// blow over `strike` (so it lands when the hit does), then back to rest, the body leaning into
@@ -2012,7 +2074,7 @@ final class BattleActor: SKNode {
     /// hand (its anchor is the grip, `GearArt.weapon`) as the hand rises and reaches forward. Nothing
     /// for one without a weapon (a monster, a companion).
     func swing(windUp: TimeInterval, strike: TimeInterval) {
-        guard let held = weaponAtRest() else { return }
+        guard !hasBow, let held = weaponAtRest() else { return }
         let (weapon, way, rest, unit) = held
         let back = SKAction.group([.rotate(toAngle: 0.75 * way, duration: windUp),
                                    .move(to: rest + CGVector(dx: -1.5 * unit * way, dy: 2.5 * unit), duration: windUp)])

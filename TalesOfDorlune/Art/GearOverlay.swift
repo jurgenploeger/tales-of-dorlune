@@ -27,6 +27,8 @@ nonisolated struct GearLook: Sendable, Hashable {
     var hat: String? = nil
     var hatColor: String? = nil
     var hatTrim: String? = nil
+    /// The wearer's actual head proportions when a fitted torso uses a different body mask.
+    var openHatBody: String? = nil
     /// A festive scarf round the neck (a necklace that wears `scarf`), in its colour, "#RRGGBB", in place
     /// of a necklace.
     var scarf: String? = nil
@@ -58,11 +60,14 @@ nonisolated struct GearLook: Sendable, Hashable {
 /// and a festive hat over everything.
 /// tools/gear_preview.py is the same algorithm in Python, to tune it without a Mac.
 enum GearOverlay {
+    nonisolated static let openHats: Set<String> = ["waywatch_sallet", "reedguard_helm", "wayfarer_beret"]
+
     /// `piece` is a festive hat's (GearLook.hat), `capePiece` a status cape's and `scarfPiece` a scarf's,
     /// as tools/wear_art.py cut them out: a frame a row, one row for each of `directions`.
     /// `marks` is where gloves and boots go on the plain body, frame by frame (tools/worn_marks.py).
     nonisolated static func apply(_ gear: GearLook, original: CGImage, dressed: CGImage, skeleton: CGImage? = nil,
-                                  marks: CGImage? = nil, piece: CGImage? = nil, capePiece: CGImage? = nil, scarfPiece: CGImage? = nil,
+                                  marks: CGImage? = nil, piece: CGImage? = nil, openHatSkeleton: CGImage? = nil,
+                                  capePiece: CGImage? = nil, scarfPiece: CGImage? = nil,
                                   accessoryHair: CGImage? = nil, frame: Int = 48, directions: [String] = ["up", "right", "down", "left"]) -> CGImage? {
         guard !gear.isPlain, original.width == dressed.width, original.height == dressed.height,
               let base = Bitmap(original), var out = Bitmap(dressed) else { return dressed }
@@ -75,9 +80,14 @@ enum GearOverlay {
         }
         let accent = color(hex: gear.accent) ?? RGB(0.95, 0.78, 0.25)
         var pieces: [Piece] = []
-        if let piece, let sheet = Bitmap(piece), sheet.width == frame, sheet.height >= frame * directions.count,
-           let colour = color(hex: gear.hatColor) {
-            pieces = directions.indices.map { Self.painted(sheet, row: $0, size: frame, colour: color(hex: gear.hatTrim) ?? colour) }
+        let open = gear.hat.map(openHats.contains) ?? false
+        let hatBody = openHatSkeleton.flatMap(Bitmap.init) ?? body
+        if let piece, let sheet = Bitmap(piece), sheet.width == frame, sheet.height >= frame * directions.count {
+            if open {
+                pieces = directions.indices.map { Self.hatPixels(sheet, row: $0, size: frame) }
+            } else if let colour = color(hex: gear.hatColor) {
+                pieces = directions.indices.map { Self.painted(sheet, row: $0, size: frame, colour: color(hex: gear.hatTrim) ?? colour) }
+            }
         }
         var scarves: [Piece] = []
         if let scarfPiece, let sheet = Bitmap(scarfPiece), sheet.width == frame, sheet.height >= frame * directions.count,
@@ -134,8 +144,12 @@ enum GearOverlay {
                           piece: scarves[row], front: (column * frame, (frontRow ?? row) * frame))
                 }
                 if gear.hat != nil, row < pieces.count {
-                    hat(&out, body: body, base: base, origin: (column * frame, row * frame), size: frame, facing: facing,
-                        kind: gear.hat ?? "", piece: pieces[row])
+                    if open {
+                        openHat(&out, body: hatBody, origin: origin, size: frame, piece: pieces[row])
+                    } else {
+                        hat(&out, body: body, base: base, origin: origin, size: frame, facing: facing,
+                            kind: gear.hat ?? "", piece: pieces[row])
+                    }
                 }
             }
         }
@@ -1226,6 +1240,39 @@ enum GearOverlay {
             for x in 0..<size {
                 guard let c = piece[x: x, y: y], y + dy >= 0, x + dx >= 0, y + dy < size, x + dx < size else { continue }
                 out.set(origin.x + x + dx, origin.y + y + dy, c)
+            }
+        }
+    }
+
+    nonisolated private static func hatPixels(_ sheet: Bitmap, row: Int, size: Int) -> Piece {
+        var pixels = [RGB?](repeating: nil, count: size * size)
+        for y in 0..<size {
+            for x in 0..<size where sheet.alpha(x, row * size + y) > 0.5 {
+                pixels[y * size + x] = sheet.rgb(x, row * size + y)
+            }
+        }
+        return Piece(size: size, pixels: pixels)
+    }
+
+    /// Fit a brim to the scalp. Below the brim, only place pixels in empty space. This lets the
+    /// side and back edges of a helmet show without replacing a brow, eye, cheek or ear.
+    nonisolated private static func openHat(_ out: inout Bitmap, body: Bitmap, origin: (x: Int, y: Int),
+                                            size: Int, piece: Piece) {
+        guard let scalp = head(body, origin: origin, size: size), let box = piece.box else { return }
+        let forehead = scalp.cells.filter { $0.y == scalp.top + 3 }.map(\.x)
+        let width = forehead.isEmpty ? scalp.cells.map(\.x) : forehead
+        guard let left = width.min(), let right = width.max() else { return }
+        let faceRow = face(body, origin: origin, size: size, found: scalp)?.eyeTop ?? scalp.top + 5
+        let belowBrim = min(scalp.top + 2, faceRow - 2)
+        let brim = min(scalp.top + 3, faceRow - 2)
+        let dx = (left + right + 1) / 2 - anchorX
+        let dy = brim - hatBrim
+        for y in box.top...box.bottom where (0..<size).contains(y + dy) {
+            for x in box.left...box.right where (0..<size).contains(x + dx) {
+                guard let pixel = piece[x: x, y: y] else { continue }
+                let px = origin.x + x + dx, py = origin.y + y + dy
+                guard y + dy < belowBrim || out.alpha(px, py) == 0 else { continue }
+                out.set(px, py, pixel)
             }
         }
     }

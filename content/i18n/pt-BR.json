@@ -1,6 +1,16 @@
 {
   "_about": "pt-BR translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Ash Shortbow": "Arco curto de freixo",
+    "A light ash bow with a linen string.": "Um arco leve de freixo com corda de linho.",
+    "Yew Longbow": "Arco longo de teixo",
+    "A yew bow with sage-green binding.": "Um arco de teixo com empunhadura verde-sálvia.",
+    "Waywatch Sallet": "Celada da patrulha",
+    "An open steel helmet with a swept neck guard.": "Um elmo aberto de aço com proteção curva para a nuca.",
+    "Reedguard Helm": "Elmo do junco",
+    "An open bronze helmet with a narrow peak.": "Um elmo aberto de bronze com bico estreito.",
+    "Wayfarer Beret": "Boina do viajante",
+    "A plum felt beret with an ochre feather.": "Uma boina de feltro cor de ameixa com uma pena ocre.",
     "Legs": "Pernas",
     "Claim {item}": "Resgatar {item}",
     "Open a body armor’s item card to claim its matching legwear.": "Abra a ficha de uma armadura de torso para resgatar a peça de pernas correspondente.",

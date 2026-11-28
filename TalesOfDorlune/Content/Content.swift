@@ -368,6 +368,9 @@ nonisolated struct ItemDef: Decodable, Identifiable, Sendable {
     /// A festive hat (type head): how it's drawn on the hero's head (GearOverlay.hat): crown (a paper
     /// party crown), santa, ears (a bunny's, pink inside: `accent`) or mask (the face in `color`).
     let hat: String?
+    /// Bows use the same weapon slot and stats, with a ranged draw and release in battle.
+    let weaponStyle: String?
+    var isBow: Bool { weaponStyle == "bow" }
     /// Magic weapons: a soft light while held, "#RRGGBB", centred on `glowAt` ([x, y] in its art's pixels).
     let glow: String?
     let glowAt: [Double]?

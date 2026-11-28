@@ -197,6 +197,90 @@
       "level": 14,
       "description": "Cracks, but never hurts a friend."
     },
+  {
+    "id": "short_bow",
+    "icon": "arrow-right",
+    "art": "item_short_bow",
+    "name": "Ash Shortbow",
+    "type": "weapon",
+    "weaponStyle": "bow",
+    "price": 140,
+    "stats": {
+      "attack": 6,
+      "speed": 2
+    },
+    "classes": [
+      "tamer"
+    ],
+    "level": 10,
+    "description": "A light ash bow with a linen string."
+  },
+  {
+    "id": "long_bow",
+    "icon": "arrow-right",
+    "art": "item_long_bow",
+    "name": "Yew Longbow",
+    "type": "weapon",
+    "weaponStyle": "bow",
+    "price": 320,
+    "stats": {
+      "attack": 12,
+      "speed": 1
+    },
+    "classes": [
+      "tamer"
+    ],
+    "level": 24,
+    "description": "A yew bow with sage-green binding."
+  },
+  {
+    "id": "waywatch_sallet",
+    "icon": "shield",
+    "art": "item_waywatch_sallet",
+    "name": "Waywatch Sallet",
+    "type": "head",
+    "hat": "waywatch_sallet",
+    "price": 90,
+    "stats": {
+      "defense": 2
+    },
+    "level": 14,
+    "color": "#7c98b1",
+    "accent": "#c6d7df",
+    "description": "An open steel helmet with a swept neck guard."
+  },
+  {
+    "id": "reedguard_helm",
+    "icon": "shield",
+    "art": "item_reedguard_helm",
+    "name": "Reedguard Helm",
+    "type": "head",
+    "hat": "reedguard_helm",
+    "price": 75,
+    "stats": {
+      "defense": 2
+    },
+    "level": 12,
+    "color": "#ac744a",
+    "accent": "#e2b17a",
+    "description": "An open bronze helmet with a narrow peak."
+  },
+  {
+    "id": "wayfarer_beret",
+    "icon": "shield",
+    "art": "item_wayfarer_beret",
+    "name": "Wayfarer Beret",
+    "type": "head",
+    "hat": "wayfarer_beret",
+    "price": 45,
+    "stats": {
+      "speed": 1
+    },
+    "level": 8,
+    "color": "#73496b",
+    "accent": "#d9a34b",
+    "description": "A plum felt beret with an ochre feather."
+  },
     {
       "id": "cloth_tunic",
       "icon": "shield",

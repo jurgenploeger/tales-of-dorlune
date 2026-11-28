@@ -470,19 +470,22 @@ final class GameSession {
         let pendant = scarf == nil ? necklace : nil
         let hat = worn.first { $0.type == .head }
         // A festive hat is fitted to the head; a hood that goes with a hide cloak is painted in its colour.
-        let festive = hat?.headgear == nil ? hat : nil
+        let fittedHat = hat?.headgear == nil ? hat : nil
         let hood = hat?.headgear == "hood" ? hat : nil
         let legs = worn.first { $0.type == .legs }
         var gear = GearLook(wear: armor?.wear, accent: armor?.accent, pattern: armor?.pattern,
                             cape: cape?.color, capeTrim: cape?.accent, cloak: armor?.wear == "cloak" ? armor?.color : nil,
                             gloves: worn.first { $0.type == .gloves }?.color, boots: worn.first { $0.type == .boots }?.color,
                             necklace: pendant?.color, chain: pendant?.accent,
-                            hat: festive?.hat, hatColor: festive?.color, hatTrim: festive?.accent,
+                            hat: fittedHat?.hat, hatColor: fittedHat?.color, hatTrim: fittedHat?.accent,
                             scarf: scarf?.color, hood: hood?.color, hoodTrim: hood?.accent, hoodFur: hood?.pattern == "fur",
                             body: "body_\(Self.body(race: race, look: look))",
                             legStyle: legs?.legStyle, legPalette: legs?.legPalette,
                             replaceTunic: isHero && armor?.wear != nil,
                             accessory: worn.first { $0.type == .accessory }.flatMap { AccessoryArt.byItem[$0.baseID] })
+        if let kind = fittedHat?.hat, GearOverlay.openHats.contains(kind) {
+            gear.openHatBody = gear.body
+        }
         var rules = Self.rules(for: look, armor: armor)
         if let armor, let sheet = armor.sheets?[race.id] {
             // The armour's own sheet is already drawn and coloured: only the skin tone applies, plus a

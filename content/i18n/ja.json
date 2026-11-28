@@ -1,6 +1,16 @@
 {
   "_about": "ja translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Ash Shortbow": "トネリコの短弓",
+    "A light ash bow with a linen string.": "麻の弦を張った軽いトネリコの弓。",
+    "Yew Longbow": "イチイの長弓",
+    "A yew bow with sage-green binding.": "セージ色の握りを巻いたイチイの弓。",
+    "Waywatch Sallet": "街道のサレット",
+    "An open steel helmet with a swept neck guard.": "反り返った首当てが付いた、顔の見える鋼の兜。",
+    "Reedguard Helm": "葦守りの兜",
+    "An open bronze helmet with a narrow peak.": "細い峰のある、顔の見える青銅の兜。",
+    "Wayfarer Beret": "旅人のベレー帽",
+    "A plum felt beret with an ochre feather.": "黄土色の羽根を飾った、すもも色のフェルトの帽子。",
     "Legs": "脚",
     "Claim {item}": "{item}を受け取る",
     "Open a body armor’s item card to claim its matching legwear.": "胴装備のアイテムカードを開くと、お揃いの脚装備を受け取れます。",

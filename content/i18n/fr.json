@@ -1,6 +1,16 @@
 {
   "_about": "fr translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Ash Shortbow": "Arc court en frêne",
+    "A light ash bow with a linen string.": "Un arc léger en frêne avec une corde en lin.",
+    "Yew Longbow": "Arc long en if",
+    "A yew bow with sage-green binding.": "Un arc en if à la poignée vert sauge.",
+    "Waywatch Sallet": "Salade du guetteur",
+    "An open steel helmet with a swept neck guard.": "Un casque ouvert en acier au couvre-nuque courbé.",
+    "Reedguard Helm": "Heaume des roseaux",
+    "An open bronze helmet with a narrow peak.": "Un casque ouvert en bronze à la pointe étroite.",
+    "Wayfarer Beret": "Béret du voyageur",
+    "A plum felt beret with an ochre feather.": "Un béret de feutre prune orné d’une plume ocre.",
     "Legs": "Jambes",
     "Claim {item}": "Récupérer {item}",
     "Open a body armor’s item card to claim its matching legwear.": "Ouvre la fiche d’une armure de torse pour récupérer la pièce de jambes assortie.",

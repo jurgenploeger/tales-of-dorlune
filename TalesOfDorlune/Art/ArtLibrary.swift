@@ -264,10 +264,10 @@ final class ArtLibrary {
         return made
     }
 
-    /// The weapon a held sprite is of: "held_<id>_side" or "held_<id>_front".
+    /// The weapon a held sprite belongs to, including a bow's draw and release poses.
     private static func heldWeapon(_ art: String) -> String? {
         guard art.hasPrefix("held_") else { return nil }
-        for suffix in ["_side", "_front"] where art.hasSuffix(suffix) {
+        for suffix in ["_half_side", "_full_side", "_release_side", "_side", "_front"] where art.hasSuffix(suffix) {
             return String(art.dropFirst("held_".count).dropLast(suffix.count))
         }
         return nil
@@ -332,6 +332,7 @@ final class ArtLibrary {
                 .flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
             // A festive hat's piece, cut out by tools/wear_art.py (art/sprites/wear_<hat>.png).
             let piece = gear.hat.flatMap { pngURL("wear_\($0)") }.flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
+            let openHatSkeleton = gear.openHatBody.flatMap(pngURL).flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
             let cape = gear.cape == nil && gear.cloak == nil ? nil : pngURL("wear_cape").flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
             let scarf = gear.scarf == nil ? nil : pngURL("wear_scarf").flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
             // The visible hair stays in front of jewellery on the shoulder or waist.
@@ -340,7 +341,7 @@ final class ArtLibrary {
                     ["hair_", "locks_", "napeback_"].contains { layer.id.hasPrefix($0) }
                 })
             }
-            return GearOverlay.apply(gear, original: base, dressed: recolored, skeleton: skeleton, marks: marks, piece: piece,
+            return GearOverlay.apply(gear, original: base, dressed: recolored, skeleton: skeleton, marks: marks, piece: piece, openHatSkeleton: openHatSkeleton,
                                      capePiece: cape, scarfPiece: scarf, accessoryHair: hair,
                                      frame: from.frame ?? 48, directions: directions)
         }
