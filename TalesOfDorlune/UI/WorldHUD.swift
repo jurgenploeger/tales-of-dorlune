@@ -366,7 +366,8 @@ private struct HeroPlateRow: View {
     let exp: (Int, Int)
     let glowing: Bool
 
-    private static let plateX: CGFloat = 40
+    // Tuck the plate under the portrait so its carved grooves start just past the ring.
+    private static let plateX: CGFloat = 18
     private static let plateHeight: CGFloat = 60
 
     var body: some View {
@@ -376,7 +377,7 @@ private struct HeroPlateRow: View {
         let k: CGFloat = Self.plateHeight / 376
         let grooveX: CGFloat = Self.plateX + 386 * k
         let grooveWidth: CGFloat = Self.plateX + plateWidth - 138 * k - grooveX
-        let nameX: CGFloat = Self.plateX + 404 * k
+        let nameX: CGFloat = grooveX + GrooveBar.labelInset
         let nameWidth: CGFloat = Self.plateX + plateWidth - 169 * k - nameX
         let grooveHeight: CGFloat = 53 * k
         let nameY: CGFloat = plateY + 65 * k - 6
@@ -387,14 +388,13 @@ private struct HeroPlateRow: View {
             WoodThreeSlice.heroPlate
                 .frame(width: plateWidth, height: Self.plateHeight)
                 .offset(x: Self.plateX, y: plateY)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(name).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.woodText)
-                Text(detail).font(HUDStyle.font(8)).foregroundStyle(HUDStyle.woodText.opacity(0.75))
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .frame(width: nameWidth, height: 12, alignment: .leading)
-            .offset(x: nameX, y: nameY)
+            let heroName = Text(name).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.woodText)
+            let heroClass = Text(detail).font(HUDStyle.font(8)).foregroundStyle(HUDStyle.woodText.opacity(0.75))
+            Text("\(heroName)  \(heroClass)")
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: nameWidth, height: 12, alignment: .leading)
+                .offset(x: nameX, y: nameY)
             GrooveBar(tag: L("HP"), value: hp.0, maximum: hp.1, color: HUDStyle.hp)
                 .frame(width: grooveWidth, height: grooveHeight)
                 .offset(x: grooveX, y: hpY)
@@ -418,6 +418,8 @@ private struct GrooveBar: View {
     let color: Color
     var showsNumbers = true
 
+    static let labelInset: CGFloat = 4
+
     var body: some View {
         GeometryReader { proxy in
             let share: CGFloat = maximum > 0 ? min(1, max(0, CGFloat(value) / CGFloat(maximum))) : 0
@@ -438,7 +440,7 @@ private struct GrooveBar: View {
                 .shadow(color: .black.opacity(0.8), radius: 0, x: 0.5, y: 0.5)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .padding(.horizontal, 4)
+                .padding(.horizontal, Self.labelInset)
             }
         }
         .accessibilityElement(children: .ignore)

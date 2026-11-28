@@ -167,7 +167,7 @@ struct ItemDealWindow: View {
                     Button {
                         onDeal(count)
                     } label: {
-                        Label(selling ? L("Sell {count}", ["count": count]) : L("Buy {count}", ["count": count]), icon: .coins)
+                        Text(selling ? L("Sell {count}", ["count": count]) : L("Buy {count}", ["count": count]))
                     }
                     .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
                     .disabled(most.count < 1)

@@ -35,6 +35,7 @@ struct WorldAtlas: View {
     @AppStorage("mapAsSeen") private var asSeen = false
     /// How the map lies in the view: its zoom, its turn and the spot in the middle.
     @State private var framing = Framing()
+    @State private var openingFrame: Framing?
     /// The view's size, for the buttons over it.
     @State private var viewSize: CGSize = .zero
     /// A finger dragging the map: how it lay when the drag began, and the drag's translation then.
@@ -168,7 +169,7 @@ struct WorldAtlas: View {
         GeometryReader { proxy in
             map(in: proxy.size, marks: shown)
         }
-        .frame(minHeight: 260, maxHeight: .infinity)
+        .frame(maxHeight: .infinity)
         .background(Self.sea)
         // Touches go through to the map under them.
         // The time and where you are over the top left, straight on the map: no band or blur under
@@ -184,7 +185,7 @@ struct WorldAtlas: View {
                 .padding(.top, 16)
         }
         // As far in from the corner as everything else over the map (16).
-        .overlay(alignment: .topTrailing) { compass.padding(.top, 10).padding(.trailing, 16).ignoresSafeArea() }
+        .overlay(alignment: .topTrailing) { compass.padding(.top, 10).padding(.trailing, 16) }
         // The controls along the bottom: what's shown at the left, the buttons in a row at the right
         // ("The filter dropdown should be bottom left. The three controls on the bottom right should
         // be horizontal with the user first, then minus, then plus").
@@ -200,7 +201,6 @@ struct WorldAtlas: View {
             // and bottom controls is not the same from the modal edges"; the safe area's inset and
             // a second padding round the buttons had put the row 33 from the foot).
             .padding(14)
-            .ignoresSafeArea()
         }
         .onAppear {
             overview.prepare()
@@ -225,7 +225,7 @@ struct WorldAtlas: View {
             }
             .onChange(of: size) {
                 viewSize = size
-                if framing.scale == 0 { open(in: size) }
+                if framing.scale == 0 || openingFrame == framing { open(in: size) }
             }
             // Two fingers lifted, or their touch cancelled (by a call coming in, say).
             .onChange(of: twoFingersDown) {
@@ -267,31 +267,31 @@ struct WorldAtlas: View {
         .frame(width: size.width, height: size.height)
     }
 
-    /// Opens on where you are, north up (or as you see the land, `asSeen`), your land filling most of
-    /// the view.
+    /// Fit the land's extent around its centre. Centring on the hero could clip one coast when
+    /// the hero stood near the opposite coast, especially on a narrow portrait screen.
     private func open(in size: CGSize) {
         guard size.width > 0, size.height > 0 else { return }
         let (_, columns, rows) = bounds
-        let here = lands.first { $0.def.id == session.data.mapID }
         var opening = Framing()
-        opening.scale = clamped(min(size.width * 0.8 / CGFloat(here?.def.width ?? 150), size.height * 0.7 / CGFloat(here?.def.height ?? 120)),
-                                in: size)
         opening.rotation = DebugLaunch.mapTurn.map { CGFloat($0 * Double.pi / 180) } ?? (asSeen ? Self.seenTurn : 0)
-        // A quest's place (Show on map): that land filling most of the view, or its cave's mouth, its
-        // name picked out.
-        if let focus, let place = focusCell(of: focus) {
-            if let land = lands.first(where: { $0.def.id == focus }) {
-                opening.scale = clamped(min(size.width * 0.8 / CGFloat(max(1, land.def.width)), size.height * 0.7 / CGFloat(max(1, land.def.height))),
-                                        in: size)
-            }
-            opening.focus = spot(of: place)
-            selected = focus
-        } else if let cell = hereCell ?? lands.first.map({ GridPoint(col: $0.origin.col + $0.def.width / 2, row: $0.origin.row + $0.def.height / 2) }) {
-            opening.focus = spot(of: cell)
+        let requestedCell = focus.flatMap { focusCell(of: $0) }
+        let centreCell = requestedCell ?? hereCell
+        let mapID = requestedCell == nil ? session.data.mapID : focus
+        if let land = lands.first(where: { $0.def.id == mapID })
+            ?? centreCell.flatMap({ Continent.owner(atWorld: $0)?.id }).flatMap({ id in lands.first { $0.def.id == id } }) {
+            let width = CGFloat(max(1, land.def.width)), height = CGFloat(max(1, land.def.height))
+            opening.focus = spot(of: land.origin) + CGVector(dx: (width - 1) / 2, dy: -(height - 1) / 2)
+            let cosine = abs(cos(opening.rotation)), sine = abs(sin(opening.rotation))
+            let across = width * cosine + height * sine
+            let down = (width * sine + height * cosine) * opening.squash
+            opening.scale = clamped(min(size.width * 0.88 / across, size.height * 0.72 / down), in: size)
         } else {
-            opening.focus = CGPoint(x: CGFloat(columns) / 2, y: CGFloat(rows) / 2)
+            opening.focus = centreCell.map { spot(of: $0) } ?? CGPoint(x: CGFloat(columns) / 2, y: CGFloat(rows) / 2)
+            opening.scale = clamped(min(size.width * 0.8 / 150, size.height * 0.7 / 120), in: size)
         }
+        if requestedCell != nil { selected = focus }
         framing = clampedFocus(opening)
+        openingFrame = framing
     }
 
     /// A cell's middle on the picture: cells east from its west edge, south from its north edge.
@@ -469,7 +469,7 @@ struct WorldAtlas: View {
             turnByCompass()
         } label: {
             // Smaller than the minimap's own, out of the way in the corner.
-        MapCompass(size: 68, heading: .radians(Double(framing.rotation)), squash: framing.squash)
+            MapCompass(size: 68, heading: .radians(Double(framing.rotation)), squash: framing.squash)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isNorthUp ? L("Turn the map as you see the land") : L("Turn the map north up"))
@@ -1036,82 +1036,24 @@ struct WorldAtlas: View {
     }
 }
 
-/// The map's compass (playtesting 2026-10-25: the minimap's little orange one, gone from there, bigger
-/// in the map's window): a pale round face (playtesting 2026-10-26: on the orange one the needle's
-/// red half didn't show), a needle through it, red to the north and slate to the south, and the four
-/// points round its rim in dark ink, a quarter turn apart (playtesting 2026-10-26: drawn as the
-/// game's turned view lies, north up-left and south down-right, they looked skewed). On the world
-/// map north is up till you turn the map (`heading`): the needle and the points go round with it,
-/// the letters staying upright. A cave's map lies as the game's view does (`isometric`): north up
-/// and to the left, east up and to the right, as the cave does on screen. So does the minimap's
-/// (`compact`, playtesting 2026-11-01), small at its rim: only the N, its other letters too small to read.
+/// A carved compass with a red north point. Its angle follows the map's turn and squash.
 struct MapCompass: View {
     var size: CGFloat = 72
-    /// Small: the N alone, bigger, no E, S or W.
-    var compact = false
-    /// How far out the letters sit, and how long each half of the needle is, in sizes: the small
-    /// one's N in from the rim with room round it (playtesting 2026-11-01: it touched the border),
-    /// its needle shorter to leave it room.
-    private var reach: CGFloat { compact ? 0.3 : 0.36 }
-    private var needle: CGFloat { compact ? 0.17 : 0.24 }
-    /// How far the map under it is turned clockwise: before `squash`, its north points that way
-    /// from straight up.
     var heading: Angle = .zero
-    /// How tall the turned map under it stands for its width (the world map's `Framing.squash`):
-    /// half, as the game's view is, when it's turned as you see the land.
     var squash: CGFloat = 1
-    /// The map under it lies turned and squashed as the game's view is (a cave's, `CaveMap`).
     var isometric = false
-    /// The needle's north half, and the N.
-    private static let needleRed = Color(red: 0.85, green: 0.16, blue: 0.14)
-
-    /// Where a step `col` east and `row` north points on the map under it, as degrees clockwise
-    /// from straight up.
-    private func angle(col: CGFloat, row: CGFloat) -> Double {
-        // On the turned, squashed view a row north is half as far up as it's across to the left.
-        if isometric { return atan2(Double(col - row), Double((col + row) / 2)) * 180 / Double.pi + heading.degrees }
-        // Turned clockwise by `heading`, then squashed: up shrinks, across stays.
-        let turn = heading.radians
-        let across = Double(col) * cos(turn) + Double(row) * sin(turn)
-        let up = (Double(row) * cos(turn) - Double(col) * sin(turn)) * Double(squash)
-        return atan2(across, up) * 180 / Double.pi
-    }
 
     var body: some View {
-        let north = angle(col: 0, row: 1)
-        let points: [(label: String, angle: Double, main: Bool)] = compact ? [(L("N"), north, true)] : [
-            (L("N"), north, true), (L("E"), angle(col: 1, row: 0), false),
-            (L("S"), angle(col: 0, row: -1), false), (L("W"), angle(col: -1, row: 0), false),
-        ]
-        // The carved compass (tools/hud_game_art.py `WoodCompass`, `WoodNeedle`; the user, 2026-11-28), its
-        // needle's red half to the north. Their pictures are 1280 across for the medallion's 1033.
+        let turn = heading.radians
+        let north = isometric ? atan2(-1.0, 0.5) + turn : atan2(sin(turn), cos(turn) * Double(squash))
         let canvas = size * 1280 / 1033
         ZStack {
-            Image("WoodCompass").resizable().frame(width: canvas, height: canvas)
-            Image("WoodNeedle").resizable().frame(width: canvas, height: canvas)
-                .rotationEffect(.degrees(north))
-            ForEach(points, id: \.label) { point in
-                let radians = point.angle * Double.pi / 180
-                Text(point.label)
-                    .font(HUDStyle.title(size * (compact ? 0.22 : point.main ? 0.2 : 0.15)))
-                    .foregroundStyle(point.main ? Self.needleRed : HUDStyle.woodText)
-                    .offset(x: CGFloat(sin(radians)) * size * reach, y: -CGFloat(cos(radians)) * size * reach)
-            }
+            Image(decorative: "WoodCompass").resizable().frame(width: canvas, height: canvas)
+            Image(decorative: "WoodNeedle").resizable().frame(width: canvas, height: canvas)
+                .rotationEffect(.radians(north))
         }
         .frame(width: size, height: size)
         .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 1)
-    }
-}
-
-/// A triangle pointing up, its base along the bottom.
-private nonisolated struct CompassTriangle: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.closeSubpath()
-        return path
     }
 }
 

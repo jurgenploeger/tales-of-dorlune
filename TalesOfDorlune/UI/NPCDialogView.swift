@@ -231,7 +231,7 @@ struct NPCDialogView: View {
                     Button {
                         browsing = true
                     } label: {
-                        Label(waresTitle, icon: waresIcon)
+                        Text(waresTitle)
                     }
                     .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
                 }
@@ -240,7 +240,7 @@ struct NPCDialogView: View {
                     Button {
                         dyeing = true
                     } label: {
-                        Label(L("Dye gear"), icon: .palette)
+                        Text(L("Dye gear"))
                     }
                     .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
                 }
@@ -249,7 +249,7 @@ struct NPCDialogView: View {
                     Button {
                         onBank(npc)
                     } label: {
-                        Label(L("Open the bank"), icon: .coins)
+                        Text(L("Open the bank"))
                     }
                     .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
                 }
@@ -270,15 +270,6 @@ struct NPCDialogView: View {
         case .weaver: L("View the capes")
         case .barber: L("Change your look")
         default: L("View the wares")
-        }
-    }
-
-    private var waresIcon: GameIcon {
-        switch npc.role {
-        case .smith: .hammer
-        case .weaver: .sparkles
-        case .barber: .user
-        default: .backpack
         }
     }
 
@@ -451,7 +442,7 @@ private struct BarberPanel: View {
                         ? L("There! It suits you.")
                         : L("That'll be {gold} gold, when you have it.", ["gold": price])
                 } label: {
-                    Label(L("New look for {gold} gold", ["gold": price]), icon: .palette)
+                    Text(L("New look for {gold} gold", ["gold": price]))
                 }
                 .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
                 .disabled(!changed)
@@ -471,7 +462,7 @@ private struct HealerPanel: View {
             session.save()
             reply = L("There you go! Everyone is fully rested.")
         } label: {
-            Label(L("Rest and recover (free)"), icon: .heartPlus)
+            Text(L("Rest and recover (free)"))
         }
         .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
     }
@@ -575,13 +566,15 @@ private struct ShopPanel: View {
             .accessibilityHint(L("Shows what it does and who can use it"))
             let short = item.price - session.data.gold
             VStack(spacing: 3) {
-                Button(L("{gold}g", ["gold": item.price])) {
+                Button {
                     // A potion or material, with coins and room for more than one: how many first.
                     if GameSession.sellsInBulk(item) && session.affordable(at: item.price) > 1 {
                         deal = ShopDeal(item: item, selling: false)
                     } else {
                         reply = Self.buy(item, 1, session: session)
                     }
+                } label: {
+                    ShopPriceLabel(title: L("{gold}g", ["gold": item.price]))
                 }
                 .buttonStyle(PixelButtonStyle(tint: short <= 0 ? HUDStyle.gold : HUDStyle.dim, compact: true))
                 .accessibilityHint(short > 0 ? L("Need {gold} more gold", ["gold": short]) : "")
@@ -628,19 +621,33 @@ private struct ShopPanel: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(L("Shows what it does and who can use it"))
-                Button(L("Sell {gold}g", ["gold": GameSession.sellPrice(of: item)])) {
+                Button {
                     // A potion or material you have more than one of: how many first.
                     if GameSession.sellsInBulk(item) && session.count(of: item.id) > 1 {
                         deal = ShopDeal(item: item, selling: true)
                     } else if let said = Self.sell(item, 1, session: session) {
                         reply = said
                     }
+                } label: {
+                    ShopPriceLabel(title: L("Sell {gold}g", ["gold": GameSession.sellPrice(of: item)]))
                 }
                 .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
             }
             .font(HUDStyle.font(12))
             .groupRow()
         }
+    }
+}
+
+/// Reserve the full translated price and keep its text clear of the carved end caps.
+private struct ShopPriceLabel: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .padding(.horizontal, 4)
     }
 }
 
@@ -1189,7 +1196,7 @@ private struct BossPanel: View {
         if session.isBeatenHere(boss) {
             EmptyNote(L("Beaten! It'll be back next time you come by."))
         } else {
-            Button { onFight(boss) } label: { Label(session.isDefeated(boss) ? L("Rematch!") : L("Fight!"), icon: .sword) }
+            Button(session.isDefeated(boss) ? L("Rematch!") : L("Fight!")) { onFight(boss) }
                 .buttonStyle(PixelButtonStyle(tint: Color(red: 1, green: 0.55, blue: 0.5)))
         }
     }

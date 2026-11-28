@@ -57,6 +57,7 @@ struct MapOverlay: View {
                     } foot: {
                         if levels.count > 1 { levelChips }
                     }
+                    .padding([.horizontal, .bottom], 8)
                 } else {
                     WindowTitle(L("World map"), onClose: onClose)
                     // The time and your coordinates at the top left, no name over them: the pulsing mark
@@ -65,6 +66,7 @@ struct MapOverlay: View {
                     WorldAtlas(session: session, focus: focus) {
                         pills
                     }
+                    .padding([.horizontal, .bottom], 8)
                 }
             }
             // Taken once: the next time the map opens, it opens on where you are.
@@ -83,8 +85,7 @@ struct MapOverlay: View {
     private var pills: some View {
         let x = session.mapCell.col, y = rows - 1 - session.mapCell.row
         // As the gold's pill (`ArtPill`): a map pin by your coordinates.
-        // Close together: a thin space either side of the colon.
-        return ArtPill(art: "pill_pin", text: "\(x)\u{2009}:\u{2009}\(y)", size: 12, fallback: .map)
+        return ArtPill(art: "pill_pin", text: "\(x):\(y)", size: 12, fallback: .map)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(L("Coordinates {x}, {y}", ["x": x, "y": y]))
     }
@@ -153,7 +154,7 @@ struct CaveMap: View {
                 // cells across and half that down: as big as fits.
                 let half = CGFloat(0.5).squareRoot()
                 let span = CGFloat(picture.columns + picture.rows) * half
-                let zoom = max(1, min(space.size.width / span, space.size.height / (span * 0.5)))
+                let zoom = min(space.size.width * 0.9 / span, space.size.height * 0.72 / (span * 0.5))
                 ZStack {
                     Image(uiImage: picture.image)
                         .interpolation(.none)
@@ -178,7 +179,7 @@ struct CaveMap: View {
                     .frame(width: space.size.width, height: space.size.height)
             }
         }
-        .frame(minHeight: 260, maxHeight: .infinity)
+        .frame(maxHeight: .infinity)
         .background(Color(red: 0.03, green: 0.05, blue: 0.1))
         .clipped()
         // Where the world map has them (`WorldAtlas.body`): the pills 16 in from the top left, clear

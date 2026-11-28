@@ -198,18 +198,32 @@ enum HUDStyle {
 /// message the game pops up looks alike (playtesting 2026-10-24: black pills down the right on the map).
 struct ToastLabel: View {
     let text: String
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
-        Text(text)
+        ViewThatFits(in: .horizontal) {
+            label(lines: 1, leafInset: 28)
+                .fixedSize(horizontal: true, vertical: false)
+            // A two-line toast is taller, so its height-scaled leaf needs more room.
+            label(lines: 2, leafInset: 40)
+        }
+        .background {
+            WoodThreeSlice(name: "WoodToast", left: 0.921, right: 0.921)
+                .environment(\.layoutDirection, .leftToRight)
+        }
+    }
+
+    private func label(lines: Int, leafInset: CGFloat) -> some View {
+        let rightInset: CGFloat = 13
+        return Text(text)
             .font(HUDStyle.font(12))
             .foregroundStyle(HUDStyle.cream)
             .multilineTextAlignment(.center)
-            .lineLimit(2)
+            .lineLimit(lines)
             .minimumScaleFactor(0.75)
-            .padding(.horizontal, 22)
+            .padding(.leading, direction == .leftToRight ? leafInset : rightInset)
+            .padding(.trailing, direction == .leftToRight ? rightInset : leafInset)
             .padding(.vertical, 7)
-            // The carved toast plate (tools/hud_game_art.py), walnut for its cream lettering.
-            .background(WoodThreeSlice(name: "WoodToast", left: 0.921, right: 0.921))
     }
 }
 

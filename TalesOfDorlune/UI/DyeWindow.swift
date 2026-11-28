@@ -95,7 +95,7 @@ struct DyeWindow: View {
                                 session.save()
                                 onClose(L("There: your {item}.", ["item": dyed.name]))
                             } label: {
-                                Label(L("Dye it"), icon: .palette)
+                                Text(L("Dye it"))
                             }
                             .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
                             .disabled(result == nil || result?.id == item?.id)
