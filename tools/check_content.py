@@ -243,6 +243,14 @@ for monster in monsters.values():
 materials = {i["id"]: i for i in items.values() if i["type"] == "material"}
 for item in items.values():
     check(item.get("icon") in icon_names, f"item {item['id']} → unknown icon {item.get('icon')}")
+    if "weaponStyle" in item:
+        check(item["type"] == "weapon" and item["weaponStyle"] == "bow",
+              f"item {item['id']} → only a bow weapon has weaponStyle")
+        for pose in ("front", "side", "half_side", "full_side", "release_side"):
+            check((ROOT / "art" / "sprites" / f"held_{item['id']}_{pose}.png").is_file(),
+                  f"item {item['id']} → missing held bow {pose}")
+        for art_id in ("flight_bow_arrow", "flight_bow_hit"):
+            check((ROOT / "art" / "sprites" / f"{art_id}.png").is_file(), f"missing {art_id}")
     if item.get("capture"):
         # Seal Stones: thrown in battle, used up either way (BattleEngine.captureStatus).
         check(item["type"] == "consumable", f"seal stone {item['id']} → must be a consumable")
@@ -434,7 +442,7 @@ check(all(item.get("level", 1) <= LEVEL_CAP for item in items.values()), f"items
 # colour its own, so the colour tells the level.
 tiers = {}
 for item in items.values():
-    if "tier" in item:
+    if "tier" in item and item["type"] != "legs":
         tiers.setdefault(item["tier"], []).append(item)
 for tier, set_ in tiers.items():
     kinds = sorted((i["type"], tuple(i.get("classes", []))) for i in set_)
@@ -872,12 +880,38 @@ for item in items.values():
         check((ROOT / "art" / "sprites" / f"{item['art']}.png").exists() or "derive" in art.get(item["art"], {}),
               f"item {item['id']} → art/sprites/{item['art']}.png is missing (python3 tools/item_art.py)")
 
-ITEM_TYPES = {"consumable", "weapon", "armor", "head", "gloves", "necklace", "boots", "accessory", "material", "cape"}
+ITEM_TYPES = {"consumable", "weapon", "armor", "legs", "head", "gloves", "necklace", "boots", "accessory", "material", "cape"}
 for item in items.values():
     check(item["type"] in ITEM_TYPES, f"item {item['id']} → unknown type {item['type']!r} ({sorted(ITEM_TYPES)})")
 # Gloves, boots and necklaces show on the hero (GearOverlay.trinkets) in their `color`; a necklace's
 # chain is its `accent`.
 HEX = re.compile(r"#[0-9A-Fa-f]{6}")
+leg_sources = {}
+for item in items.values():
+    if item["type"] != "legs":
+        continue
+    source = item.get("matchingArmor")
+    armor = items.get(source, {})
+    where = f"item {item['id']} →"
+    check(armor.get("type") == "armor", f"{where} must match an existing body armour")
+    check(source not in leg_sources, f"{where} {source} already has matching legwear")
+    leg_sources[source] = item["id"]
+    check(all(item.get(key) == armor.get(key) for key in ("classes", "level", "tier")),
+          f"{where} class, level and tier must match {source}")
+    check(item.get("price") == 0 and "stats" not in item and "recipe" not in item,
+          f"{where} cosmetic legwear has no price, stats or recipe")
+    check(item["id"] not in in_shops | monster_drops | chest_gifts | quest_drops,
+          f"{where} comes from its matching armour")
+    check(item.get("legStyle") in {"cloth", "leather", "hide", "mail", "plate", "robe", "scale"},
+          f"{where} unrecognised legwear style")
+    palette = item.get("legPalette", [])
+    check(isinstance(palette, list) and len(palette) == 6
+          and all(isinstance(c, str) and HEX.fullmatch(c) for c in palette),
+          f"{where} requires six RGB palette colours")
+    check(art.get(item.get("art"), {}).get("kind") == "item", f"{where} needs an inventory icon")
+check(set(leg_sources) == {i["id"] for i in items.values() if i["type"] == "armor"},
+      "each body armour must have one matching leg item")
+
 for item in items.values():
     if item["type"] in ("gloves", "boots", "necklace"):
         check(isinstance(item.get("color"), str) and HEX.fullmatch(item["color"]) is not None,
@@ -888,6 +922,7 @@ for item in items.values():
 # Festive hats (type head) are drawn on the hero's head (GearOverlay.hat) as their `hat` in their
 # `color` (bunny ears pink inside, their `accent`); no one buys or sells one (the seasons give them).
 HATS = {"crown", "santa", "ears", "mask"}
+OPEN_HATS = {"waywatch_sallet", "reedguard_helm", "wayfarer_beret"}
 # The hats that go with an armour (items.json `headgear`: what that armour drew on the head before it
 # went to the hat slot, playtesting 2026-10-21): the cut-off head of its sheets (art/sprites/
 # hat_<kind>_<race>.png, tools/wear_art.py BARE_HEADED) or a hide cloak's hood (hood_<body>.png, in the
@@ -918,12 +953,16 @@ for item in items.values():
             check(wears.startswith(f"armor_{kind}_") if kind in HEADGEAR else (not armour.get("sheets") and armour.get("wear") == "cloak"),
                   f"item {item['id']} → its headgear {kind!r} isn't what {armour['id']} wears")
     elif item["type"] == "head":
-        check(item.get("hat") in HATS, f"item {item['id']} → hat must be one of {sorted(HATS)}: how it's drawn on the head")
+        check(item.get("hat") in HATS | OPEN_HATS, f"item {item['id']} → hat must be one of {sorted(HATS | OPEN_HATS)}: how it's drawn on the head")
         check((ROOT / "art" / "sprites" / f"wear_{item.get('hat')}.png").exists(),
               f"item {item['id']} → art/sprites/wear_{item.get('hat')}.png is missing (tools/wear_art.py cuts it out)")
         check(isinstance(item.get("color"), str) and HEX.fullmatch(item["color"]) is not None,
               f"item {item['id']} → color must be #RRGGBB: the hat's colour on the hero")
-        check(item.get("price") == 0, f"item {item['id']} → price 0 (only the festive seasons give hats)")
+        if item.get("hat") in HATS:
+            check(item.get("price") == 0, f"item {item['id']} → price 0 (only the festive seasons give hats)")
+        elif item.get("hat") in OPEN_HATS:
+            check(any(item["id"] in npc.get("stock", []) for npc in npcs.values()),
+                  f"item {item['id']} → an open hat needs a shop source")
     else:
         check("hat" not in item, f"item {item['id']} → only a hat (type head) has a hat")
     if "headpiece" in item:
@@ -1488,7 +1527,7 @@ if all(month_day(s.get("from")) or "easter" in s for s in seasons):
             on = [s["id"] for s in seasons if ("easter" in s or (month_day(s.get("from")) and month_day(s.get("to")))) and in_season(s, day)]
             check(len(on) <= 1, f"rewards seasons → {', '.join(on)} both on {day}")
             day += datetime.timedelta(days=1)
-hats = {item_id for item_id, item in items.items() if (item["type"] == "head" and "headgear" not in item) or item.get("wear") == "scarf"}
+hats = {item_id for item_id, item in items.items() if item.get("hat") in HATS or item.get("wear") == "scarf"}
 check(hats == hats_given, f"rewards seasons → every hat is a season's (hats no season gives: {sorted(hats - hats_given)})")
 handed = elsewhere | set((rewards.get("chests") or {}).get("items", [])) | {i for gift in rewards.get("dailyGifts", []) for i in gift.get("items") or []}
 for item_id in sorted(hats_given | treats_given):

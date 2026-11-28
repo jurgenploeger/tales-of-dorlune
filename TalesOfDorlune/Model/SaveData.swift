@@ -3,6 +3,7 @@ import Foundation
 nonisolated struct Equipment: Codable, Equatable, Sendable {
     var weapon: String?
     var armor: String?
+    var legs: String?
     /// Saves from before these slots simply don't have them (nil).
     var gloves: String?
     var necklace: String?
@@ -18,6 +19,7 @@ nonisolated struct Equipment: Codable, Equatable, Sendable {
             switch slot {
             case .weapon: weapon
             case .armor: armor
+            case .legs: legs
             case .gloves: gloves
             case .necklace: necklace
             case .boots: boots
@@ -31,6 +33,7 @@ nonisolated struct Equipment: Codable, Equatable, Sendable {
             switch slot {
             case .weapon: weapon = newValue
             case .armor: armor = newValue
+            case .legs: legs = newValue
             case .gloves: gloves = newValue
             case .necklace: necklace = newValue
             case .boots: boots = newValue

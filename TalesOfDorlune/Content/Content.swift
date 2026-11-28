@@ -270,10 +270,10 @@ nonisolated enum ItemType: String, Decodable, Sendable {
     /// `cape`: a status cape, the weaver's prize for a milestone (rewards.json `prizes`), worn on the back.
     /// `head`: a hat, worn on the head: a festive one from a season (rewards.json `seasons`, drawn as
     /// `ItemDef.hat`), or one that goes with an armour (`ItemDef.headgear`).
-    case consumable, weapon, armor, head, gloves, necklace, boots, accessory, material, cape
+    case consumable, weapon, armor, legs, head, gloves, necklace, boots, accessory, material, cape
 
     /// Every slot the hero wears something in, in the order lists show them.
-    static let equipmentSlots: [ItemType] = [.weapon, .armor, .head, .gloves, .boots, .necklace, .accessory, .cape]
+    static let equipmentSlots: [ItemType] = [.weapon, .armor, .legs, .head, .gloves, .boots, .necklace, .accessory, .cape]
 
     /// The small pieces worn next to a weapon and armour: few next to dozens of weapons and
     /// armours, so they drop on a share of their own (`GameSession.accessoryShare`).
@@ -284,6 +284,7 @@ nonisolated enum ItemType: String, Decodable, Sendable {
         case .consumable: L("Consumable")
         case .weapon: L("Weapon")
         case .armor: L("Armor")
+        case .legs: L("Legs")
         case .head: L("Hat")
         case .gloves: L("Gloves")
         case .necklace: L("Necklace")
@@ -350,6 +351,10 @@ nonisolated struct ItemDef: Decodable, Identifiable, Sendable {
     /// The hat that goes with this armour (what it drew on the head before that went to the hat
     /// slot): an item id.
     let headpiece: String?
+    /// The matching body armour for a cosmetic leg item.
+    let matchingArmor: String?
+    let legStyle: String?
+    let legPalette: [String]?
     /// A hat that goes with an armour: what it is on the head. A kind of armour sheet (iron_plate,
     /// dragon_mail, mage_robe, ranger_cloak, snow_cloak, chain_mail), its cut-off head
     /// (art/sprites/hat_<kind>_<race>.png, tools/wear_art.py) recoloured by `tint`; or `hood`, a hide
@@ -363,6 +368,9 @@ nonisolated struct ItemDef: Decodable, Identifiable, Sendable {
     /// A festive hat (type head): how it's drawn on the hero's head (GearOverlay.hat): crown (a paper
     /// party crown), santa, ears (a bunny's, pink inside: `accent`) or mask (the face in `color`).
     let hat: String?
+    /// Bows use the same weapon slot and stats, with a ranged draw and release in battle.
+    let weaponStyle: String?
+    var isBow: Bool { weaponStyle == "bow" }
     /// Magic weapons: a soft light while held, "#RRGGBB", centred on `glowAt` ([x, y] in its art's pixels).
     let glow: String?
     let glowAt: [Double]?
@@ -1703,8 +1711,12 @@ final class Content {
     /// spoils rare; what no shop sells (dropped, forged, made by hand) uncommon; what a shop sells, and a
     /// quest's own pieces, common. A dyed piece is as rare as its piece.
     func rarity(of itemID: String) -> Rarity {
-        let id = ItemDef.baseID(of: itemID)
-        guard let item = loaded.items.first(where: { $0.id == id }) else { return .common }
+        let base = ItemDef.baseID(of: itemID)
+        guard let piece = loaded.items.first(where: { $0.id == base }) else { return .common }
+        let item = piece.matchingArmor.flatMap { source in
+            loaded.items.first { $0.id == source && $0.type == .armor }
+        } ?? piece
+        let id = item.id
         let gear = ItemType.equipmentSlots.contains(item.type)
         if item.sure == true || (gear && (item.level ?? 0) >= loaded.topGearLevel && !isStocked(id)) { return .legendary }
         if isTreasure(id) || isFestive(id) { return .epic }

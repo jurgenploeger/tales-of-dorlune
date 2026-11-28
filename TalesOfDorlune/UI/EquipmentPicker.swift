@@ -56,7 +56,8 @@ struct EquipmentPicker: View {
                 }
                 ScrollView {
                     if worn == nil && spares.isEmpty {
-                        EmptyNote(L("Nothing for this slot yet. Shops, smiths and monsters have more."), size: 11)
+                        EmptyNote(slot == .legs ? L("Open a body armor’s item card to claim its matching legwear.") :
+                                  L("Nothing for this slot yet. Shops, smiths and monsters have more."), size: 11)
                             .padding(HUDStyle.windowInset)
                     } else {
                         let found = findable ? shown : spares
