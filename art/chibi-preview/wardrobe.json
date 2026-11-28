@@ -1,5 +1,23 @@
 {
   "items": {
+    "alloy_shortsword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "alloy_shortsword_back",
+        "alloy_shortsword_front"
+      ],
+      "hair": "show"
+    },
+    "alloy_twin_war_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "alloy_twin_war_axe_back",
+        "alloy_twin_war_axe_front"
+      ],
+      "hair": "show"
+    },
     "amber_amulet": {
       "slot": "necklace",
       "group": "amulet",
@@ -14,6 +32,22 @@
       "sheets": [
         "amber_whip_back",
         "amber_whip_front"
+      ],
+      "hair": "show"
+    },
+    "amethyst_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "amethyst_boots"
+      ],
+      "hair": "show"
+    },
+    "amethyst_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "amethyst_gauntlets"
       ],
       "hair": "show"
     },
@@ -33,6 +67,14 @@
       "hair": "hide",
       "group": "iron_plate"
     },
+    "amethyst_hide": {
+      "slot": "armor",
+      "group": "cloak",
+      "sheets": [
+        "amethyst_hide"
+      ],
+      "hair": "show"
+    },
     "amethyst_hide_hood": {
       "slot": "head",
       "sheets": [
@@ -40,6 +82,14 @@
       ],
       "hair": "hide",
       "group": "hide_hood"
+    },
+    "amethyst_hide_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "amethyst_hide_leggings"
+      ],
+      "hair": "show"
     },
     "amethyst_legplates": {
       "slot": "legs",
@@ -49,11 +99,43 @@
       ],
       "hair": "show"
     },
+    "amethyst_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "amethyst_pantaloons"
+      ],
+      "hair": "show"
+    },
     "amethyst_plate": {
       "slot": "armor",
       "group": "iron_plate",
       "sheets": [
         "amethyst_plate"
+      ],
+      "hair": "show"
+    },
+    "amethyst_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "amethyst_robe"
+      ],
+      "hair": "show"
+    },
+    "aquamarine_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "aquamarine_boots"
+      ],
+      "hair": "show"
+    },
+    "aquamarine_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "aquamarine_gauntlets"
       ],
       "hair": "show"
     },
@@ -73,6 +155,14 @@
       "hair": "hide",
       "group": "iron_plate"
     },
+    "aquamarine_hide": {
+      "slot": "armor",
+      "group": "cloak",
+      "sheets": [
+        "aquamarine_hide"
+      ],
+      "hair": "show"
+    },
     "aquamarine_hide_hood": {
       "slot": "head",
       "sheets": [
@@ -80,6 +170,14 @@
       ],
       "hair": "hide",
       "group": "hide_hood"
+    },
+    "aquamarine_hide_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "aquamarine_hide_leggings"
+      ],
+      "hair": "show"
     },
     "aquamarine_legplates": {
       "slot": "legs",
@@ -89,11 +187,63 @@
       ],
       "hair": "show"
     },
+    "aquamarine_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "aquamarine_pantaloons"
+      ],
+      "hair": "show"
+    },
     "aquamarine_plate": {
       "slot": "armor",
       "group": "iron_plate",
       "sheets": [
         "aquamarine_plate"
+      ],
+      "hair": "show"
+    },
+    "aquamarine_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "aquamarine_robe"
+      ],
+      "hair": "show"
+    },
+    "armorbreaker_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "armorbreaker_staff_back",
+        "armorbreaker_staff_front"
+      ],
+      "hair": "show"
+    },
+    "aurora_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "aurora_axe_back",
+        "aurora_axe_front"
+      ],
+      "hair": "show"
+    },
+    "aurora_blade": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "aurora_blade_back",
+        "aurora_blade_front"
+      ],
+      "hair": "show"
+    },
+    "aurora_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "aurora_staff_back",
+        "aurora_staff_front"
       ],
       "hair": "show"
     },
@@ -114,6 +264,14 @@
       ],
       "hair": "show"
     },
+    "autumn_leather_vest": {
+      "slot": "armor",
+      "group": "vest",
+      "sheets": [
+        "autumn_leather_vest"
+      ],
+      "hair": "show"
+    },
     "azure_dragon_helm": {
       "slot": "head",
       "sheets": [
@@ -121,6 +279,22 @@
       ],
       "hair": "hide",
       "group": "dragon_mail"
+    },
+    "azure_dragon_legguards": {
+      "slot": "legs",
+      "group": "scale",
+      "sheets": [
+        "azure_dragon_legguards"
+      ],
+      "hair": "show"
+    },
+    "azure_dragon_mail": {
+      "slot": "armor",
+      "group": "dragon_mail",
+      "sheets": [
+        "azure_dragon_mail"
+      ],
+      "hair": "show"
     },
     "azure_dragon_whip": {
       "slot": "weapon",
@@ -167,6 +341,41 @@
       ],
       "hair": "show"
     },
+    "bellringers_gloves": {
+      "slot": "gloves",
+      "group": "gloves",
+      "sheets": [
+        "bellringers_gloves"
+      ],
+      "hair": "show"
+    },
+    "blood_cypress_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "blood_cypress_staff_back",
+        "blood_cypress_staff_front"
+      ],
+      "hair": "show"
+    },
+    "blossom_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "blossom_staff_back",
+        "blossom_staff_front"
+      ],
+      "hair": "show"
+    },
+    "blue_frost_sword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "blue_frost_sword_back",
+        "blue_frost_sword_front"
+      ],
+      "hair": "show"
+    },
     "blue_halloween_mask": {
       "slot": "head",
       "sheets": [
@@ -181,6 +390,14 @@
       "sheets": [
         "blue_sky_whip_back",
         "blue_sky_whip_front"
+      ],
+      "hair": "show"
+    },
+    "bogwalker_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "bogwalker_boots"
       ],
       "hair": "show"
     },
@@ -201,6 +418,66 @@
       "hair": "trim",
       "group": "mage_robe"
     },
+    "briar_rose_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "briar_rose_pantaloons"
+      ],
+      "hair": "show"
+    },
+    "briar_rose_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "briar_rose_robe"
+      ],
+      "hair": "show"
+    },
+    "bricklayers_gloves": {
+      "slot": "gloves",
+      "group": "gloves",
+      "sheets": [
+        "bricklayers_gloves"
+      ],
+      "hair": "show"
+    },
+    "bronze_broadsword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "bronze_broadsword_back",
+        "bronze_broadsword_front"
+      ],
+      "hair": "show"
+    },
+    "bronze_longsword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "bronze_longsword_back",
+        "bronze_longsword_front"
+      ],
+      "hair": "show"
+    },
+    "bronze_sword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "bronze_sword_back",
+        "bronze_sword_front"
+      ],
+      "hair": "show"
+    },
+    "brownwood_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "brownwood_staff_back",
+        "brownwood_staff_front"
+      ],
+      "hair": "show"
+    },
     "bunny_ears": {
       "slot": "head",
       "sheets": [
@@ -208,6 +485,30 @@
       ],
       "hair": "show",
       "group": "ears"
+    },
+    "bunny_hop_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "bunny_hop_boots"
+      ],
+      "hair": "show"
+    },
+    "bunny_tamer_jacket": {
+      "slot": "armor",
+      "group": "vest",
+      "sheets": [
+        "bunny_tamer_jacket"
+      ],
+      "hair": "show"
+    },
+    "bunny_tamer_trousers": {
+      "slot": "legs",
+      "group": "cloth",
+      "sheets": [
+        "bunny_tamer_trousers"
+      ],
+      "hair": "show"
     },
     "cactus_whip": {
       "slot": "weapon",
@@ -244,6 +545,14 @@
       "hair": "hide",
       "group": "chain_mail"
     },
+    "chain_mail": {
+      "slot": "armor",
+      "group": "chain_mail",
+      "sheets": [
+        "chain_mail"
+      ],
+      "hair": "show"
+    },
     "cloth_trousers": {
       "slot": "legs",
       "group": "cloth",
@@ -257,6 +566,30 @@
       "group": "tunic",
       "sheets": [
         "cloth_tunic"
+      ],
+      "hair": "show"
+    },
+    "cloudstep_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "cloudstep_boots"
+      ],
+      "hair": "show"
+    },
+    "copper_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "copper_boots"
+      ],
+      "hair": "show"
+    },
+    "copper_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "copper_gauntlets"
       ],
       "hair": "show"
     },
@@ -276,6 +609,14 @@
       "hair": "hide",
       "group": "iron_plate"
     },
+    "copper_hide": {
+      "slot": "armor",
+      "group": "cloak",
+      "sheets": [
+        "copper_hide"
+      ],
+      "hair": "show"
+    },
     "copper_hide_hood": {
       "slot": "head",
       "sheets": [
@@ -283,6 +624,14 @@
       ],
       "hair": "hide",
       "group": "hide_hood"
+    },
+    "copper_hide_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "copper_hide_leggings"
+      ],
+      "hair": "show"
     },
     "copper_legplates": {
       "slot": "legs",
@@ -292,11 +641,45 @@
       ],
       "hair": "show"
     },
+    "copper_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "copper_pantaloons"
+      ],
+      "hair": "show"
+    },
     "copper_plate": {
       "slot": "armor",
       "group": "iron_plate",
       "sheets": [
         "copper_plate"
+      ],
+      "hair": "show"
+    },
+    "copper_plate_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "copper_plate_axe_back",
+        "copper_plate_axe_front"
+      ],
+      "hair": "show"
+    },
+    "copper_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "copper_robe"
+      ],
+      "hair": "show"
+    },
+    "copper_sword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "copper_sword_back",
+        "copper_sword_front"
       ],
       "hair": "show"
     },
@@ -309,11 +692,27 @@
       ],
       "hair": "show"
     },
+    "craghulk_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "craghulk_gauntlets"
+      ],
+      "hair": "show"
+    },
     "crimson_ranger_breeches": {
       "slot": "legs",
       "group": "leather",
       "sheets": [
         "crimson_ranger_breeches"
+      ],
+      "hair": "show"
+    },
+    "crimson_ranger_cloak": {
+      "slot": "armor",
+      "group": "ranger_cloak",
+      "sheets": [
+        "crimson_ranger_cloak"
       ],
       "hair": "show"
     },
@@ -359,12 +758,29 @@
       ],
       "hair": "show"
     },
+    "crystal_silk_gloves": {
+      "slot": "gloves",
+      "group": "gloves",
+      "sheets": [
+        "crystal_silk_gloves"
+      ],
+      "hair": "show"
+    },
     "crystal_wand": {
       "slot": "weapon",
       "group": "wand",
       "sheets": [
         "crystal_wand_back",
         "crystal_wand_front"
+      ],
+      "hair": "show"
+    },
+    "curved_war_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "curved_war_axe_back",
+        "curved_war_axe_front"
       ],
       "hair": "show"
     },
@@ -376,6 +792,22 @@
       "hair": "trim",
       "group": "mage_robe"
     },
+    "dawn_silk_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "dawn_silk_pantaloons"
+      ],
+      "hair": "show"
+    },
+    "dawn_silk_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "dawn_silk_robe"
+      ],
+      "hair": "show"
+    },
     "deerhide_lash": {
       "slot": "weapon",
       "group": "whip",
@@ -385,12 +817,29 @@
       ],
       "hair": "show"
     },
+    "dozy_slippers": {
+      "slot": "boots",
+      "group": "slippers",
+      "sheets": [
+        "dozy_slippers"
+      ],
+      "hair": "show"
+    },
     "dragon_god_axe": {
       "slot": "weapon",
       "group": "axe",
       "sheets": [
         "dragon_god_axe_back",
         "dragon_god_axe_front"
+      ],
+      "hair": "show"
+    },
+    "dragon_god_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "dragon_god_staff_back",
+        "dragon_god_staff_front"
       ],
       "hair": "show"
     },
@@ -420,6 +869,22 @@
       "hair": "hide",
       "group": "dragon_mail"
     },
+    "dragon_mail": {
+      "slot": "armor",
+      "group": "dragon_mail",
+      "sheets": [
+        "dragon_mail"
+      ],
+      "hair": "show"
+    },
+    "dragon_scale_legguards": {
+      "slot": "legs",
+      "group": "scale",
+      "sheets": [
+        "dragon_scale_legguards"
+      ],
+      "hair": "show"
+    },
     "dragon_tooth_charm": {
       "slot": "accessory",
       "group": "charm",
@@ -445,6 +910,14 @@
       ],
       "hair": "show"
     },
+    "emerald_crest_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "emerald_crest_gauntlets"
+      ],
+      "hair": "show"
+    },
     "emerald_dragon_helm": {
       "slot": "head",
       "sheets": [
@@ -452,6 +925,22 @@
       ],
       "hair": "hide",
       "group": "dragon_mail"
+    },
+    "emerald_dragon_legguards": {
+      "slot": "legs",
+      "group": "scale",
+      "sheets": [
+        "emerald_dragon_legguards"
+      ],
+      "hair": "show"
+    },
+    "emerald_dragon_mail": {
+      "slot": "armor",
+      "group": "dragon_mail",
+      "sheets": [
+        "emerald_dragon_mail"
+      ],
+      "hair": "show"
     },
     "emerald_glass_amulet": {
       "slot": "necklace",
@@ -478,6 +967,23 @@
       ],
       "hair": "show"
     },
+    "emperor_sceptre": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "emperor_sceptre_back",
+        "emperor_sceptre_front"
+      ],
+      "hair": "show"
+    },
+    "falcon_gloves": {
+      "slot": "gloves",
+      "group": "gloves",
+      "sheets": [
+        "falcon_gloves"
+      ],
+      "hair": "show"
+    },
     "fallen_star_pendant": {
       "slot": "necklace",
       "group": "pendant",
@@ -491,6 +997,30 @@
       "group": "ring",
       "sheets": [
         "firepeak_ring"
+      ],
+      "hair": "show"
+    },
+    "flame_fleece_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "flame_fleece_leggings"
+      ],
+      "hair": "show"
+    },
+    "flame_fleece_vest": {
+      "slot": "armor",
+      "group": "vest",
+      "sheets": [
+        "flame_fleece_vest"
+      ],
+      "hair": "show"
+    },
+    "forgehand_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "forgehand_gauntlets"
       ],
       "hair": "show"
     },
@@ -511,6 +1041,14 @@
       ],
       "hair": "show"
     },
+    "frostpeak_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "frostpeak_boots"
+      ],
+      "hair": "show"
+    },
     "genie_desert_cape": {
       "slot": "cape",
       "group": "cape",
@@ -528,6 +1066,15 @@
       ],
       "hair": "show"
     },
+    "ghost_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "ghost_staff_back",
+        "ghost_staff_front"
+      ],
+      "hair": "show"
+    },
     "gilded_chain_coif": {
       "slot": "head",
       "sheets": [
@@ -536,12 +1083,36 @@
       "hair": "hide",
       "group": "chain_mail"
     },
+    "gilded_chain_mail": {
+      "slot": "armor",
+      "group": "chain_mail",
+      "sheets": [
+        "gilded_chain_mail"
+      ],
+      "hair": "show"
+    },
+    "gilded_mail_chausses": {
+      "slot": "legs",
+      "group": "mail",
+      "sheets": [
+        "gilded_mail_chausses"
+      ],
+      "hair": "show"
+    },
     "glimmerdeep_cape": {
       "slot": "cape",
       "group": "cape",
       "sheets": [
         "glimmerdeep_cape_back",
         "glimmerdeep_cape_front"
+      ],
+      "hair": "show"
+    },
+    "glimmerwing_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "glimmerwing_boots"
       ],
       "hair": "show"
     },
@@ -579,6 +1150,22 @@
       "hair": "hide",
       "group": "dragon_mail"
     },
+    "golden_dragon_legguards": {
+      "slot": "legs",
+      "group": "scale",
+      "sheets": [
+        "golden_dragon_legguards"
+      ],
+      "hair": "show"
+    },
+    "golden_dragon_mail": {
+      "slot": "armor",
+      "group": "dragon_mail",
+      "sheets": [
+        "golden_dragon_mail"
+      ],
+      "hair": "show"
+    },
     "golden_helm": {
       "slot": "head",
       "sheets": [
@@ -600,6 +1187,49 @@
       "group": "iron_plate",
       "sheets": [
         "golden_plate"
+      ],
+      "hair": "show"
+    },
+    "golden_sword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "golden_sword_back",
+        "golden_sword_front"
+      ],
+      "hair": "show"
+    },
+    "goldleaf_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "goldleaf_axe_back",
+        "goldleaf_axe_front"
+      ],
+      "hair": "show"
+    },
+    "goldleaf_blade": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "goldleaf_blade_back",
+        "goldleaf_blade_front"
+      ],
+      "hair": "show"
+    },
+    "goldleaf_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "goldleaf_boots"
+      ],
+      "hair": "show"
+    },
+    "goldleaf_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "goldleaf_gauntlets"
       ],
       "hair": "show"
     },
@@ -627,6 +1257,14 @@
       ],
       "hair": "show"
     },
+    "goldleaf_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "goldleaf_pantaloons"
+      ],
+      "hair": "show"
+    },
     "goldleaf_pendant": {
       "slot": "necklace",
       "group": "pendant",
@@ -648,6 +1286,23 @@
       "group": "ring",
       "sheets": [
         "goldleaf_ring"
+      ],
+      "hair": "show"
+    },
+    "goldleaf_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "goldleaf_robe"
+      ],
+      "hair": "show"
+    },
+    "goldleaf_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "goldleaf_staff_back",
+        "goldleaf_staff_front"
       ],
       "hair": "show"
     },
@@ -676,6 +1331,15 @@
       "hair": "show",
       "group": "mask"
     },
+    "grey_dragon_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "grey_dragon_axe_back",
+        "grey_dragon_axe_front"
+      ],
+      "hair": "show"
+    },
     "gumdrop_star_charm": {
       "slot": "accessory",
       "group": "charm",
@@ -690,6 +1354,15 @@
       "sheets": [
         "hachoo_island_cape_back",
         "hachoo_island_cape_front"
+      ],
+      "hair": "show"
+    },
+    "hand_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "hand_axe_back",
+        "hand_axe_front"
       ],
       "hair": "show"
     },
@@ -728,6 +1401,15 @@
       ],
       "hair": "show"
     },
+    "heavywood_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "heavywood_staff_back",
+        "heavywood_staff_front"
+      ],
+      "hair": "show"
+    },
     "honeybee_charm": {
       "slot": "accessory",
       "group": "charm",
@@ -744,12 +1426,45 @@
       "hair": "hide",
       "group": "ranger_cloak"
     },
+    "howlmaster_mantle": {
+      "slot": "armor",
+      "group": "ranger_cloak",
+      "sheets": [
+        "howlmaster_mantle"
+      ],
+      "hair": "show"
+    },
+    "howlmasters_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "howlmasters_leggings"
+      ],
+      "hair": "show"
+    },
     "iron_axe": {
       "slot": "weapon",
       "group": "axe",
       "sheets": [
         "iron_axe_back",
         "iron_axe_front"
+      ],
+      "hair": "show"
+    },
+    "iron_bead_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "iron_bead_axe_back",
+        "iron_bead_axe_front"
+      ],
+      "hair": "show"
+    },
+    "iron_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "iron_gauntlets"
       ],
       "hair": "show"
     },
@@ -769,11 +1484,54 @@
       ],
       "hair": "show"
     },
+    "iron_longsword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "iron_longsword_back",
+        "iron_longsword_front"
+      ],
+      "hair": "show"
+    },
     "iron_plate": {
       "slot": "armor",
       "group": "iron_plate",
       "sheets": [
         "iron_plate"
+      ],
+      "hair": "show"
+    },
+    "ironcleaver_sword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "ironcleaver_sword_back",
+        "ironcleaver_sword_front"
+      ],
+      "hair": "show"
+    },
+    "ironcrusher_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "ironcrusher_staff_back",
+        "ironcrusher_staff_front"
+      ],
+      "hair": "show"
+    },
+    "jade_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "jade_boots"
+      ],
+      "hair": "show"
+    },
+    "jade_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "jade_gauntlets"
       ],
       "hair": "show"
     },
@@ -793,6 +1551,14 @@
       "hair": "hide",
       "group": "iron_plate"
     },
+    "jade_hide": {
+      "slot": "armor",
+      "group": "cloak",
+      "sheets": [
+        "jade_hide"
+      ],
+      "hair": "show"
+    },
     "jade_hide_hood": {
       "slot": "head",
       "sheets": [
@@ -800,6 +1566,14 @@
       ],
       "hair": "hide",
       "group": "hide_hood"
+    },
+    "jade_hide_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "jade_hide_leggings"
+      ],
+      "hair": "show"
     },
     "jade_legplates": {
       "slot": "legs",
@@ -809,11 +1583,27 @@
       ],
       "hair": "show"
     },
+    "jade_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "jade_pantaloons"
+      ],
+      "hair": "show"
+    },
     "jade_plate": {
       "slot": "armor",
       "group": "iron_plate",
       "sheets": [
         "jade_plate"
+      ],
+      "hair": "show"
+    },
+    "jade_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "jade_robe"
       ],
       "hair": "show"
     },
@@ -830,6 +1620,14 @@
       "group": "leather",
       "sheets": [
         "leather_breeches"
+      ],
+      "hair": "show"
+    },
+    "leather_gloves": {
+      "slot": "gloves",
+      "group": "gloves",
+      "sheets": [
+        "leather_gloves"
       ],
       "hair": "show"
     },
@@ -850,6 +1648,24 @@
       ],
       "hair": "show"
     },
+    "light_war_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "light_war_axe_back",
+        "light_war_axe_front"
+      ],
+      "hair": "show"
+    },
+    "lightwood_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "lightwood_staff_back",
+        "lightwood_staff_front"
+      ],
+      "hair": "show"
+    },
     "lioras_hat": {
       "slot": "head",
       "sheets": [
@@ -857,6 +1673,31 @@
       ],
       "hair": "trim",
       "group": "mage_robe"
+    },
+    "lioras_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "lioras_pantaloons"
+      ],
+      "hair": "show"
+    },
+    "lioras_veil": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "lioras_veil"
+      ],
+      "hair": "show"
+    },
+    "long_war_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "long_war_axe_back",
+        "long_war_axe_front"
+      ],
+      "hair": "show"
     },
     "lotus_dew_charm": {
       "slot": "accessory",
@@ -883,6 +1724,24 @@
       ],
       "hair": "show"
     },
+    "luna_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "luna_axe_back",
+        "luna_axe_front"
+      ],
+      "hair": "show"
+    },
+    "luna_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "luna_staff_back",
+        "luna_staff_front"
+      ],
+      "hair": "show"
+    },
     "luna_whip": {
       "slot": "weapon",
       "group": "whip",
@@ -900,6 +1759,38 @@
       "hair": "trim",
       "group": "mage_robe"
     },
+    "mage_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "mage_pantaloons"
+      ],
+      "hair": "show"
+    },
+    "mage_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "mage_robe"
+      ],
+      "hair": "show"
+    },
+    "mail_chausses": {
+      "slot": "legs",
+      "group": "mail",
+      "sheets": [
+        "mail_chausses"
+      ],
+      "hair": "show"
+    },
+    "marquis_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "marquis_boots"
+      ],
+      "hair": "show"
+    },
     "monster_book_cape": {
       "slot": "cape",
       "group": "cape",
@@ -914,6 +1805,14 @@
       "group": "charm",
       "sheets": [
         "moon_rabbit_charm"
+      ],
+      "hair": "show"
+    },
+    "moonbeam_slippers": {
+      "slot": "boots",
+      "group": "slippers",
+      "sheets": [
+        "moonbeam_slippers"
       ],
       "hair": "show"
     },
@@ -934,6 +1833,31 @@
       "hair": "trim",
       "group": "mage_robe"
     },
+    "moonlight_mage_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "moonlight_mage_robe"
+      ],
+      "hair": "show"
+    },
+    "moonlight_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "moonlight_pantaloons"
+      ],
+      "hair": "show"
+    },
+    "moonlight_sword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "moonlight_sword_back",
+        "moonlight_sword_front"
+      ],
+      "hair": "show"
+    },
     "moonstone_pendant": {
       "slot": "necklace",
       "group": "pendant",
@@ -950,6 +1874,14 @@
       ],
       "hair": "show"
     },
+    "mossy_leather_vest": {
+      "slot": "armor",
+      "group": "vest",
+      "sheets": [
+        "mossy_leather_vest"
+      ],
+      "hair": "show"
+    },
     "mysterious_cave_cape": {
       "slot": "cape",
       "group": "cape",
@@ -959,12 +1891,38 @@
       ],
       "hair": "show"
     },
+    "netcutter_gloves": {
+      "slot": "gloves",
+      "group": "gloves",
+      "sheets": [
+        "netcutter_gloves"
+      ],
+      "hair": "show"
+    },
     "northern_grassland_cape": {
       "slot": "cape",
       "group": "cape",
       "sheets": [
         "northern_grassland_cape_back",
         "northern_grassland_cape_front"
+      ],
+      "hair": "show"
+    },
+    "novice_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "novice_axe_back",
+        "novice_axe_front"
+      ],
+      "hair": "show"
+    },
+    "novice_bronze_sword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "novice_bronze_sword_back",
+        "novice_bronze_sword_front"
       ],
       "hair": "show"
     },
@@ -985,6 +1943,22 @@
       ],
       "hair": "show"
     },
+    "onyx_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "onyx_boots"
+      ],
+      "hair": "show"
+    },
+    "onyx_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "onyx_gauntlets"
+      ],
+      "hair": "show"
+    },
     "onyx_hat": {
       "slot": "head",
       "sheets": [
@@ -1001,6 +1975,14 @@
       "hair": "hide",
       "group": "iron_plate"
     },
+    "onyx_hide": {
+      "slot": "armor",
+      "group": "cloak",
+      "sheets": [
+        "onyx_hide"
+      ],
+      "hair": "show"
+    },
     "onyx_hide_hood": {
       "slot": "head",
       "sheets": [
@@ -1008,6 +1990,14 @@
       ],
       "hair": "hide",
       "group": "hide_hood"
+    },
+    "onyx_hide_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "onyx_hide_leggings"
+      ],
+      "hair": "show"
     },
     "onyx_legplates": {
       "slot": "legs",
@@ -1017,11 +2007,44 @@
       ],
       "hair": "show"
     },
+    "onyx_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "onyx_pantaloons"
+      ],
+      "hair": "show"
+    },
     "onyx_plate": {
       "slot": "armor",
       "group": "iron_plate",
       "sheets": [
         "onyx_plate"
+      ],
+      "hair": "show"
+    },
+    "onyx_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "onyx_robe"
+      ],
+      "hair": "show"
+    },
+    "orchard_gloves": {
+      "slot": "gloves",
+      "group": "gloves",
+      "sheets": [
+        "orchard_gloves"
+      ],
+      "hair": "show"
+    },
+    "overlord_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "overlord_axe_back",
+        "overlord_axe_front"
       ],
       "hair": "show"
     },
@@ -1057,11 +2080,45 @@
       ],
       "hair": "show"
     },
+    "pepperfire_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "pepperfire_gauntlets"
+      ],
+      "hair": "show"
+    },
+    "peppermint_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "peppermint_boots"
+      ],
+      "hair": "show"
+    },
     "persimmon_charm": {
       "slot": "accessory",
       "group": "charm",
       "sheets": [
         "persimmon_charm"
+      ],
+      "hair": "show"
+    },
+    "phantom_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "phantom_axe_back",
+        "phantom_axe_front"
+      ],
+      "hair": "show"
+    },
+    "phantom_blade": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "phantom_blade_back",
+        "phantom_blade_front"
       ],
       "hair": "show"
     },
@@ -1099,6 +2156,15 @@
       ],
       "hair": "show"
     },
+    "platinum_longsword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "platinum_longsword_back",
+        "platinum_longsword_front"
+      ],
+      "hair": "show"
+    },
     "power_band": {
       "slot": "accessory",
       "group": "band",
@@ -1132,12 +2198,52 @@
       "hair": "hide",
       "group": "dragon_mail"
     },
+    "prismscale_legguards": {
+      "slot": "legs",
+      "group": "scale",
+      "sheets": [
+        "prismscale_legguards"
+      ],
+      "hair": "show"
+    },
+    "prismscale_mail": {
+      "slot": "armor",
+      "group": "dragon_mail",
+      "sheets": [
+        "prismscale_mail"
+      ],
+      "hair": "show"
+    },
+    "prospectors_gloves": {
+      "slot": "gloves",
+      "group": "gloves",
+      "sheets": [
+        "prospectors_gloves"
+      ],
+      "hair": "show"
+    },
     "puppet_hill_cape": {
       "slot": "cape",
       "group": "cape",
       "sheets": [
         "puppet_hill_cape_back",
         "puppet_hill_cape_front"
+      ],
+      "hair": "show"
+    },
+    "puppeteers_breeches": {
+      "slot": "legs",
+      "group": "cloth",
+      "sheets": [
+        "puppeteers_breeches"
+      ],
+      "hair": "show"
+    },
+    "puppeteers_coat": {
+      "slot": "armor",
+      "group": "chain_mail",
+      "sheets": [
+        "puppeteers_coat"
       ],
       "hair": "show"
     },
@@ -1148,6 +2254,15 @@
       ],
       "hair": "hide",
       "group": "chain_mail"
+    },
+    "purple_star_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "purple_star_staff_back",
+        "purple_star_staff_front"
+      ],
+      "hair": "show"
     },
     "quest_cape": {
       "slot": "cape",
@@ -1163,6 +2278,14 @@
       "group": "leather",
       "sheets": [
         "ranger_breeches"
+      ],
+      "hair": "show"
+    },
+    "ranger_cloak": {
+      "slot": "armor",
+      "group": "ranger_cloak",
+      "sheets": [
+        "ranger_cloak"
       ],
       "hair": "show"
     },
@@ -1183,6 +2306,14 @@
       ],
       "hair": "show"
     },
+    "ratcatcher_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "ratcatcher_boots"
+      ],
+      "hair": "show"
+    },
     "rattan_staff": {
       "slot": "weapon",
       "group": "staff",
@@ -1197,6 +2328,24 @@
       "group": "scarf",
       "sheets": [
         "red_christmas_scarf"
+      ],
+      "hair": "show"
+    },
+    "red_cloud_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "red_cloud_staff_back",
+        "red_cloud_staff_front"
+      ],
+      "hair": "show"
+    },
+    "red_cypress_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "red_cypress_staff_back",
+        "red_cypress_staff_front"
       ],
       "hair": "show"
     },
@@ -1233,6 +2382,14 @@
       "hair": "hide",
       "group": "reedguard_helm"
     },
+    "rose_snow_cloak": {
+      "slot": "armor",
+      "group": "snow_cloak",
+      "sheets": [
+        "rose_snow_cloak"
+      ],
+      "hair": "show"
+    },
     "rose_snow_hood": {
       "slot": "head",
       "sheets": [
@@ -1241,12 +2398,36 @@
       "hair": "hide",
       "group": "snow_cloak"
     },
+    "rose_snow_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "rose_snow_leggings"
+      ],
+      "hair": "show"
+    },
     "rosen_lake_cape": {
       "slot": "cape",
       "group": "cape",
       "sheets": [
         "rosen_lake_cape_back",
         "rosen_lake_cape_front"
+      ],
+      "hair": "show"
+    },
+    "ruby_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "ruby_boots"
+      ],
+      "hair": "show"
+    },
+    "ruby_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "ruby_gauntlets"
       ],
       "hair": "show"
     },
@@ -1266,6 +2447,14 @@
       "hair": "hide",
       "group": "iron_plate"
     },
+    "ruby_hide": {
+      "slot": "armor",
+      "group": "cloak",
+      "sheets": [
+        "ruby_hide"
+      ],
+      "hair": "show"
+    },
     "ruby_hide_hood": {
       "slot": "head",
       "sheets": [
@@ -1274,11 +2463,27 @@
       "hair": "hide",
       "group": "hide_hood"
     },
+    "ruby_hide_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "ruby_hide_leggings"
+      ],
+      "hair": "show"
+    },
     "ruby_legplates": {
       "slot": "legs",
       "group": "plate",
       "sheets": [
         "ruby_legplates"
+      ],
+      "hair": "show"
+    },
+    "ruby_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "ruby_pantaloons"
       ],
       "hair": "show"
     },
@@ -1298,6 +2503,30 @@
       ],
       "hair": "show"
     },
+    "ruby_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "ruby_robe"
+      ],
+      "hair": "show"
+    },
+    "sapphire_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "sapphire_boots"
+      ],
+      "hair": "show"
+    },
+    "sapphire_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "sapphire_gauntlets"
+      ],
+      "hair": "show"
+    },
     "sapphire_hat": {
       "slot": "head",
       "sheets": [
@@ -1314,6 +2543,14 @@
       "hair": "hide",
       "group": "iron_plate"
     },
+    "sapphire_hide": {
+      "slot": "armor",
+      "group": "cloak",
+      "sheets": [
+        "sapphire_hide"
+      ],
+      "hair": "show"
+    },
     "sapphire_hide_hood": {
       "slot": "head",
       "sheets": [
@@ -1321,6 +2558,14 @@
       ],
       "hair": "hide",
       "group": "hide_hood"
+    },
+    "sapphire_hide_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "sapphire_hide_leggings"
+      ],
+      "hair": "show"
     },
     "sapphire_legplates": {
       "slot": "legs",
@@ -1330,11 +2575,27 @@
       ],
       "hair": "show"
     },
+    "sapphire_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "sapphire_pantaloons"
+      ],
+      "hair": "show"
+    },
     "sapphire_plate": {
       "slot": "armor",
       "group": "iron_plate",
       "sheets": [
         "sapphire_plate"
+      ],
+      "hair": "show"
+    },
+    "sapphire_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "sapphire_robe"
       ],
       "hair": "show"
     },
@@ -1347,11 +2608,28 @@
       ],
       "hair": "show"
     },
+    "serpent_sword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "serpent_sword_back",
+        "serpent_sword_front"
+      ],
+      "hair": "show"
+    },
     "seven_hearths_ring": {
       "slot": "accessory",
       "group": "ring",
       "sheets": [
         "seven_hearths_ring"
+      ],
+      "hair": "show"
+    },
+    "shadow_snow_cloak": {
+      "slot": "armor",
+      "group": "snow_cloak",
+      "sheets": [
+        "shadow_snow_cloak"
       ],
       "hair": "show"
     },
@@ -1362,6 +2640,14 @@
       ],
       "hair": "hide",
       "group": "snow_cloak"
+    },
+    "shadow_snow_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "shadow_snow_leggings"
+      ],
+      "hair": "show"
     },
     "sheepskin_whip": {
       "slot": "weapon",
@@ -1377,6 +2663,14 @@
       "group": "pendant",
       "sheets": [
         "shell_pendant"
+      ],
+      "hair": "show"
+    },
+    "shiverpeak_gloves": {
+      "slot": "gloves",
+      "group": "gloves",
+      "sheets": [
+        "shiverpeak_gloves"
       ],
       "hair": "show"
     },
@@ -1436,6 +2730,14 @@
       "hair": "hide",
       "group": "iron_plate"
     },
+    "silver_hide": {
+      "slot": "armor",
+      "group": "cloak",
+      "sheets": [
+        "silver_hide"
+      ],
+      "hair": "show"
+    },
     "silver_hide_hood": {
       "slot": "head",
       "sheets": [
@@ -1443,6 +2745,23 @@
       ],
       "hair": "hide",
       "group": "hide_hood"
+    },
+    "silver_hide_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "silver_hide_leggings"
+      ],
+      "hair": "show"
+    },
+    "silver_inlaid_longsword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "silver_inlaid_longsword_back",
+        "silver_inlaid_longsword_front"
+      ],
+      "hair": "show"
     },
     "silver_legplates": {
       "slot": "legs",
@@ -1452,11 +2771,71 @@
       ],
       "hair": "show"
     },
+    "silver_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "silver_pantaloons"
+      ],
+      "hair": "show"
+    },
     "silver_plate": {
       "slot": "armor",
       "group": "iron_plate",
       "sheets": [
         "silver_plate"
+      ],
+      "hair": "show"
+    },
+    "silver_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "silver_robe"
+      ],
+      "hair": "show"
+    },
+    "silver_steel_sword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "silver_steel_sword_back",
+        "silver_steel_sword_front"
+      ],
+      "hair": "show"
+    },
+    "silver_sword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "silver_sword_back",
+        "silver_sword_front"
+      ],
+      "hair": "show"
+    },
+    "silverfang_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "silverfang_boots"
+      ],
+      "hair": "show"
+    },
+    "sky_ending_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "sky_ending_staff_back",
+        "sky_ending_staff_front"
+      ],
+      "hair": "show"
+    },
+    "sky_splitter": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "sky_splitter_back",
+        "sky_splitter_front"
       ],
       "hair": "show"
     },
@@ -1478,12 +2857,37 @@
       ],
       "hair": "show"
     },
+    "small_hatchet": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "small_hatchet_back",
+        "small_hatchet_front"
+      ],
+      "hair": "show"
+    },
     "smiling_forest_cape": {
       "slot": "cape",
       "group": "cape",
       "sheets": [
         "smiling_forest_cape_back",
         "smiling_forest_cape_front"
+      ],
+      "hair": "show"
+    },
+    "sneezle_ore_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "sneezle_ore_gauntlets"
+      ],
+      "hair": "show"
+    },
+    "snow_cloak": {
+      "slot": "armor",
+      "group": "snow_cloak",
+      "sheets": [
+        "snow_cloak"
       ],
       "hair": "show"
     },
@@ -1495,12 +2899,28 @@
       "hair": "hide",
       "group": "snow_cloak"
     },
+    "snow_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "snow_leggings"
+      ],
+      "hair": "show"
+    },
     "snow_white_forest_cape": {
       "slot": "cape",
       "group": "cape",
       "sheets": [
         "snow_white_forest_cape_back",
         "snow_white_forest_cape_front"
+      ],
+      "hair": "show"
+    },
+    "speed_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "speed_boots"
       ],
       "hair": "show"
     },
@@ -1529,12 +2949,39 @@
       ],
       "hair": "show"
     },
+    "starfall_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "starfall_axe_back",
+        "starfall_axe_front"
+      ],
+      "hair": "show"
+    },
+    "starfall_blade": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "starfall_blade_back",
+        "starfall_blade_front"
+      ],
+      "hair": "show"
+    },
     "starfall_isle_cape": {
       "slot": "cape",
       "group": "cape",
       "sheets": [
         "starfall_isle_cape_back",
         "starfall_isle_cape_front"
+      ],
+      "hair": "show"
+    },
+    "starfall_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "starfall_staff_back",
+        "starfall_staff_front"
       ],
       "hair": "show"
     },
@@ -1571,6 +3018,14 @@
       ],
       "hair": "show"
     },
+    "starpetal_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "starpetal_gauntlets"
+      ],
+      "hair": "show"
+    },
     "starweave_hat": {
       "slot": "head",
       "sheets": [
@@ -1579,12 +3034,45 @@
       "hair": "trim",
       "group": "mage_robe"
     },
+    "starweave_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "starweave_pantaloons"
+      ],
+      "hair": "show"
+    },
+    "starweave_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "starweave_robe"
+      ],
+      "hair": "show"
+    },
+    "steel_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "steel_axe_back",
+        "steel_axe_front"
+      ],
+      "hair": "show"
+    },
     "steel_sword": {
       "slot": "weapon",
       "group": "sword",
       "sheets": [
         "steel_sword_back",
         "steel_sword_front"
+      ],
+      "hair": "show"
+    },
+    "steppe_runner_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "steppe_runner_boots"
       ],
       "hair": "show"
     },
@@ -1603,6 +3091,14 @@
       "sheets": [
         "storyleaf_cape_back",
         "storyleaf_cape_front"
+      ],
+      "hair": "show"
+    },
+    "straw_sandals": {
+      "slot": "boots",
+      "group": "sandals",
+      "sheets": [
+        "straw_sandals"
       ],
       "hair": "show"
     },
@@ -1649,6 +3145,22 @@
       ],
       "hair": "show"
     },
+    "tamer_jacket": {
+      "slot": "armor",
+      "group": "vest",
+      "sheets": [
+        "tamer_jacket"
+      ],
+      "hair": "show"
+    },
+    "tamer_trousers": {
+      "slot": "legs",
+      "group": "cloth",
+      "sheets": [
+        "tamer_trousers"
+      ],
+      "hair": "show"
+    },
     "tamer_whip": {
       "slot": "weapon",
       "group": "whip",
@@ -1658,12 +3170,30 @@
       ],
       "hair": "show"
     },
+    "teak_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "teak_staff_back",
+        "teak_staff_front"
+      ],
+      "hair": "show"
+    },
     "teak_whip": {
       "slot": "weapon",
       "group": "whip",
       "sheets": [
         "teak_whip_back",
         "teak_whip_front"
+      ],
+      "hair": "show"
+    },
+    "tempered_steel_sword": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "tempered_steel_sword_back",
+        "tempered_steel_sword_front"
       ],
       "hair": "show"
     },
@@ -1684,6 +3214,15 @@
       ],
       "hair": "show"
     },
+    "thunder_god_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "thunder_god_axe_back",
+        "thunder_god_axe_front"
+      ],
+      "hair": "show"
+    },
     "tidecaller_pendant": {
       "slot": "necklace",
       "group": "pendant",
@@ -1697,6 +3236,40 @@
       "group": "ring",
       "sheets": [
         "tidesong_ring"
+      ],
+      "hair": "show"
+    },
+    "titanium_dwarf_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "titanium_dwarf_axe_back",
+        "titanium_dwarf_axe_front"
+      ],
+      "hair": "show"
+    },
+    "titanium_sceptre": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "titanium_sceptre_back",
+        "titanium_sceptre_front"
+      ],
+      "hair": "show"
+    },
+    "topaz_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "topaz_boots"
+      ],
+      "hair": "show"
+    },
+    "topaz_gauntlets": {
+      "slot": "gloves",
+      "group": "gauntlets",
+      "sheets": [
+        "topaz_gauntlets"
       ],
       "hair": "show"
     },
@@ -1716,6 +3289,14 @@
       "hair": "hide",
       "group": "iron_plate"
     },
+    "topaz_hide": {
+      "slot": "armor",
+      "group": "cloak",
+      "sheets": [
+        "topaz_hide"
+      ],
+      "hair": "show"
+    },
     "topaz_hide_hood": {
       "slot": "head",
       "sheets": [
@@ -1724,11 +3305,27 @@
       "hair": "hide",
       "group": "hide_hood"
     },
+    "topaz_hide_leggings": {
+      "slot": "legs",
+      "group": "hide",
+      "sheets": [
+        "topaz_hide_leggings"
+      ],
+      "hair": "show"
+    },
     "topaz_legplates": {
       "slot": "legs",
       "group": "plate",
       "sheets": [
         "topaz_legplates"
+      ],
+      "hair": "show"
+    },
+    "topaz_pantaloons": {
+      "slot": "legs",
+      "group": "robe",
+      "sheets": [
+        "topaz_pantaloons"
       ],
       "hair": "show"
     },
@@ -1740,12 +3337,55 @@
       ],
       "hair": "show"
     },
+    "topaz_robe": {
+      "slot": "armor",
+      "group": "mage_robe",
+      "sheets": [
+        "topaz_robe"
+      ],
+      "hair": "show"
+    },
+    "traveler_boots": {
+      "slot": "boots",
+      "group": "boots",
+      "sheets": [
+        "traveler_boots"
+      ],
+      "hair": "show"
+    },
+    "tungsten_dragonslayer": {
+      "slot": "weapon",
+      "group": "sword",
+      "sheets": [
+        "tungsten_dragonslayer_back",
+        "tungsten_dragonslayer_front"
+      ],
+      "hair": "show"
+    },
+    "tungsten_skybreaker": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "tungsten_skybreaker_back",
+        "tungsten_skybreaker_front"
+      ],
+      "hair": "show"
+    },
     "twilight_woods_cape": {
       "slot": "cape",
       "group": "cape",
       "sheets": [
         "twilight_woods_cape_back",
         "twilight_woods_cape_front"
+      ],
+      "hair": "show"
+    },
+    "twin_blade_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "twin_blade_axe_back",
+        "twin_blade_axe_front"
       ],
       "hair": "show"
     },
@@ -1774,6 +3414,22 @@
       ],
       "hair": "hide",
       "group": "dragon_mail"
+    },
+    "wavecrest_scale_legguards": {
+      "slot": "legs",
+      "group": "scale",
+      "sheets": [
+        "wavecrest_scale_legguards"
+      ],
+      "hair": "show"
+    },
+    "wavecrest_scale_mail": {
+      "slot": "armor",
+      "group": "dragon_mail",
+      "sheets": [
+        "wavecrest_scale_mail"
+      ],
+      "hair": "show"
     },
     "wayfarer_beret": {
       "slot": "head",
@@ -1826,6 +3482,23 @@
       ],
       "hair": "show"
     },
+    "windchaser_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "windchaser_axe_back",
+        "windchaser_axe_front"
+      ],
+      "hair": "show"
+    },
+    "windstep_sandals": {
+      "slot": "boots",
+      "group": "sandals",
+      "sheets": [
+        "windstep_sandals"
+      ],
+      "hair": "show"
+    },
     "wisp_light_pendant": {
       "slot": "necklace",
       "group": "pendant",
@@ -1843,11 +3516,28 @@
       ],
       "hair": "show"
     },
+    "wood_axe": {
+      "slot": "weapon",
+      "group": "axe",
+      "sheets": [
+        "wood_axe_back",
+        "wood_axe_front"
+      ],
+      "hair": "show"
+    },
     "woodcutters_breeches": {
       "slot": "legs",
       "group": "leather",
       "sheets": [
         "woodcutters_breeches"
+      ],
+      "hair": "show"
+    },
+    "woodcutters_coat": {
+      "slot": "armor",
+      "group": "vest",
+      "sheets": [
+        "woodcutters_coat"
       ],
       "hair": "show"
     },
@@ -1857,6 +3547,15 @@
       "sheets": [
         "wooden_sword_back",
         "wooden_sword_front"
+      ],
+      "hair": "show"
+    },
+    "yew_staff": {
+      "slot": "weapon",
+      "group": "staff",
+      "sheets": [
+        "yew_staff_back",
+        "yew_staff_front"
       ],
       "hair": "show"
     }

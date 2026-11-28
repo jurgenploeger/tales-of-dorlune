@@ -101,3 +101,11 @@ schemes:
         - TalesOfDorluneTests
     archive:
       config: Release
+  TalesOfDorlune-Chibi:
+    build:
+      targets:
+        TalesOfDorlune: [run]
+    run:
+      config: Debug
+      environmentVariables:
+        TALES_OF_DORLUNE_DEBUG: chibi
