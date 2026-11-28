@@ -25,6 +25,9 @@ nonisolated struct GearLook: Sendable, Hashable {
     /// A festive hat (items.json type head): how it's drawn (`ItemDef.hat`: crown | santa | ears |
     /// mask), its colour and its trim (a bunny's ears' pink), "#RRGGBB".
     var hat: String? = nil
+    /// A painted, item-specific open helmet strip. Its form supplies a separate material
+    /// mask only when a dye is equipped.
+    var helmetItem: String? = nil
     var hatColor: String? = nil
     var hatTrim: String? = nil
     /// The wearer's actual head proportions when a fitted torso uses a different body mask.
@@ -62,11 +65,17 @@ nonisolated struct GearLook: Sendable, Hashable {
 enum GearOverlay {
     nonisolated static let openHats: Set<String> = ["waywatch_sallet", "reedguard_helm", "wayfarer_beret"]
 
+    nonisolated static let metalForms: Set<String> = ["bevel_plate", "dragon_keel", "mail_coif"]
+
+    nonisolated static func isOpenHat(_ kind: String) -> Bool {
+        openHats.contains(kind) || metalForms.contains(kind)
+    }
+
     /// `piece` is a festive hat's (GearLook.hat), `capePiece` a status cape's and `scarfPiece` a scarf's,
     /// as tools/wear_art.py cut them out: a frame a row, one row for each of `directions`.
     /// `marks` is where gloves and boots go on the plain body, frame by frame (tools/worn_marks.py).
     nonisolated static func apply(_ gear: GearLook, original: CGImage, dressed: CGImage, skeleton: CGImage? = nil,
-                                  marks: CGImage? = nil, piece: CGImage? = nil, openHatSkeleton: CGImage? = nil,
+                                  marks: CGImage? = nil, piece: CGImage? = nil, helmetMask: CGImage? = nil, openHatSkeleton: CGImage? = nil,
                                   capePiece: CGImage? = nil, scarfPiece: CGImage? = nil,
                                   accessoryHair: CGImage? = nil, frame: Int = 48, directions: [String] = ["up", "right", "down", "left"]) -> CGImage? {
         guard !gear.isPlain, original.width == dressed.width, original.height == dressed.height,
@@ -80,11 +89,13 @@ enum GearOverlay {
         }
         let accent = color(hex: gear.accent) ?? RGB(0.95, 0.78, 0.25)
         var pieces: [Piece] = []
-        let open = gear.hat.map(openHats.contains) ?? false
+        let open = gear.hat.map(isOpenHat) ?? false
         let hatBody = openHatSkeleton.flatMap(Bitmap.init) ?? body
         if let piece, let sheet = Bitmap(piece), sheet.width == frame, sheet.height >= frame * directions.count {
             if open {
-                pieces = directions.indices.map { Self.hatPixels(sheet, row: $0, size: frame) }
+                let mask = helmetMask.flatMap(Bitmap.init)
+                let metal = color(hex: gear.hatColor), trim = color(hex: gear.hatTrim)
+                pieces = directions.indices.map { Self.hatPixels(sheet, row: $0, size: frame, mask: mask, metal: metal, trim: trim) }
             } else if let colour = color(hex: gear.hatColor) {
                 pieces = directions.indices.map { Self.painted(sheet, row: $0, size: frame, colour: color(hex: gear.hatTrim) ?? colour) }
             }
@@ -145,9 +156,10 @@ enum GearOverlay {
                 }
                 if gear.hat != nil, row < pieces.count {
                     if open {
-                        openHat(&out, body: hatBody, origin: origin, size: frame, piece: pieces[row])
+                        openHat(&out, body: hatBody, origin: origin, size: frame, piece: pieces[row],
+                                shellFacing: gear.hat == "wayfarer_beret" ? nil : facing)
                     } else {
-                        hat(&out, body: body, base: base, origin: origin, size: frame, facing: facing,
+                        hat(&out, body: hatBody, base: base, origin: origin, size: frame, facing: facing,
                             kind: gear.hat ?? "", piece: pieces[row])
                     }
                 }
@@ -1244,11 +1256,26 @@ enum GearOverlay {
         }
     }
 
-    nonisolated private static func hatPixels(_ sheet: Bitmap, row: Int, size: Int) -> Piece {
+    nonisolated private static func hatPixels(_ sheet: Bitmap, row: Int, size: Int, mask: Bitmap?, metal: RGB?, trim: RGB?) -> Piece {
         var pixels = [RGB?](repeating: nil, count: size * size)
         for y in 0..<size {
             for x in 0..<size where sheet.alpha(x, row * size + y) > 0.5 {
-                pixels[y * size + x] = sheet.rgb(x, row * size + y)
+                var c = sheet.rgb(x, row * size + y)
+                if let mask, mask.width == sheet.width, mask.height == sheet.height,
+                   mask.alpha(x, row * size + y) > 0.5 {
+                    // Grey marks the metal, red marks the fasteners, blue marks the horns.
+                    // The full-colour painting supplies every material the player did not dye.
+                    let region = mask.rgb(x, row * size + y)
+                    if let metal, region.r == region.g && region.r == region.b {
+                        let base = 0.49
+                        c = region.r < base
+                            ? metal.mixed(with: RGB(0.065, 0.055, 0.10), 1 - region.r / base)
+                            : metal.mixed(with: RGB(1.0, 0.98, 0.90), (region.r - base) / (1 - base))
+                    } else if let trim, region.g == 0, region.b == 0 {
+                        c = shade(trim, region.r / 0.56)
+                    }
+                }
+                pixels[y * size + x] = c
             }
         }
         return Piece(size: size, pixels: pixels)
@@ -1257,21 +1284,35 @@ enum GearOverlay {
     /// Fit a brim to the scalp. Below the brim, only place pixels in empty space. This lets the
     /// side and back edges of a helmet show without replacing a brow, eye, cheek or ear.
     nonisolated private static func openHat(_ out: inout Bitmap, body: Bitmap, origin: (x: Int, y: Int),
-                                            size: Int, piece: Piece) {
+                                            size: Int, piece: Piece, shellFacing: String?) {
         guard let scalp = head(body, origin: origin, size: size), let box = piece.box else { return }
         let forehead = scalp.cells.filter { $0.y == scalp.top + 3 }.map(\.x)
         let width = forehead.isEmpty ? scalp.cells.map(\.x) : forehead
         guard let left = width.min(), let right = width.max() else { return }
-        let faceRow = face(body, origin: origin, size: size, found: scalp)?.eyeTop ?? scalp.top + 5
-        let belowBrim = min(scalp.top + 2, faceRow - 2)
-        let brim = min(scalp.top + 3, faceRow - 2)
+        let brim: Int
+        let belowBrim: Int
+        if shellFacing == "up" {
+            // The rear scalp has bright facets but no eyes. The rear plate ends four pixels
+            // below its anchor, at the nape where the bare skull gives way to the collar.
+            brim = max(scalp.top + 2, scalp.chin - 4)
+            belowBrim = brim
+        } else {
+            // Search near the eye line of the native head. A scalp glint above that band can
+            // otherwise lift one body's face-forward shell as well.
+            let nearEyes = shellFacing == nil ? nil : scalp.chin - 2
+            let eyeRow = face(body, origin: origin, size: size, found: scalp, eyesAt: nearEyes)?.eyeTop ?? scalp.top + 5
+            belowBrim = shellFacing == nil ? min(scalp.top + 2, eyeRow - 2) : min(scalp.top + 5, eyeRow - 3)
+            brim = shellFacing == nil ? min(scalp.top + 3, eyeRow - 2) : belowBrim
+        }
         let dx = (left + right + 1) / 2 - anchorX
-        let dy = brim - hatBrim
+        // The rigid pieces put their band higher on the source strip to leave room
+        // for the cheek guards and mail skirt. The beret retains its original anchor.
+        let dy = brim - (shellFacing == nil ? hatBrim : 32)
         for y in box.top...box.bottom where (0..<size).contains(y + dy) {
             for x in box.left...box.right where (0..<size).contains(x + dx) {
                 guard let pixel = piece[x: x, y: y] else { continue }
                 let px = origin.x + x + dx, py = origin.y + y + dy
-                guard y + dy < belowBrim || out.alpha(px, py) == 0 else { continue }
+                guard shellFacing == "up" || y + dy < belowBrim || out.alpha(px, py) == 0 else { continue }
                 out.set(px, py, pixel)
             }
         }
@@ -1374,6 +1415,37 @@ enum GearOverlay {
             while l - 1 >= max(0, left - 6), isDrawn(l - 1, y) { l -= 1 }
             while r + 1 < min(size, right + 7), isDrawn(r + 1, y) { r += 1 }
             return (min(l, left - 1), max(r, right + 1))
+        }
+        if kind == "santa" || kind == "crown", let box = piece.box {
+            // Seat the actual bottom of the band above the brows. The cutouts finish on
+            // different rows, and rear scalp highlights are not eye landmarks.
+            let bottom: Int
+            if facing == "up" {
+                bottom = chin - max(3, (chin - top) / 3)
+            } else {
+                let eye = face(body, origin: origin, size: size, found: found, eyesAt: chin - 2)
+                bottom = min(top + 5, (eye?.eyeTop ?? chin - 2) - 3)
+            }
+            let bandSpan = around(bottom - 1)
+            let targetWidth = min(right - left + 5, bandSpan.r - bandSpan.l + 1)
+            let keep = (box.top...box.bottom).first { piece.width($0) >= (box.right - box.left + 1) / 2 } ?? box.top
+            let fitted = piece.widened(by: max(-4, min(5, targetWidth - piece.width(hatBrim))), keepTop: keep)
+            let band = (0..<size).filter { fitted[x: $0, y: hatBrim] != nil }
+            guard let first = band.first, let last = band.last else { return }
+            let dx = (left + right + 1) / 2 - (first + last + 1) / 2
+            let dy = bottom - box.bottom
+
+            // Flatten high locks under the hat, but keep the bare scalp between the
+            // points of a paper crown and side locks below the band.
+            for x in max(0, first + dx - 1)..<min(size, last + dx + 2) {
+                for y in 0..<max(0, bottom - 1) where isDrawn(x, y) {
+                    if body.alpha(origin.x + x, origin.y + y) == 0 && fitted[x: x - dx, y: y - dy] == nil {
+                        out.clear(origin.x + x, origin.y + y)
+                    }
+                }
+            }
+            stamp(fitted, dy: dy, dx: dx)
+            return
         }
         // The eyes: gaps in the face's skin, a pixel or two wide (none from behind). The band sits on
         // the widest row of the head as drawn over them: worn round the head, not perched on top of it.

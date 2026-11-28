@@ -335,7 +335,11 @@ final class ArtLibrary {
             let marks = gear.body.flatMap { $0.hasPrefix("body_") ? pngURL("marks_" + String($0.dropFirst("body_".count))) : nil }
                 .flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
             // A festive hat's piece, cut out by tools/wear_art.py (art/sprites/wear_<hat>.png).
-            let piece = gear.hat.flatMap { pngURL("wear_\($0)") }.flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
+            let piece = (gear.helmetItem ?? gear.hat).flatMap { pngURL("wear_\($0)") }.flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
+            let helmetMask: CGImage? = if gear.helmetItem != nil, gear.hatColor != nil || gear.hatTrim != nil,
+                                            let form = gear.hat, let url = pngURL("wear_\(form)") {
+                UIImage(contentsOfFile: url.path)?.cgImage
+            } else { nil }
             let openHatSkeleton = gear.openHatBody.flatMap(pngURL).flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
             let cape = gear.cape == nil && gear.cloak == nil ? nil : pngURL("wear_cape").flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
             let scarf = gear.scarf == nil ? nil : pngURL("wear_scarf").flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
@@ -345,7 +349,7 @@ final class ArtLibrary {
                     ["hair_", "locks_", "napeback_"].contains { layer.id.hasPrefix($0) }
                 })
             }
-            return GearOverlay.apply(gear, original: base, dressed: recolored, skeleton: skeleton, marks: marks, piece: piece, openHatSkeleton: openHatSkeleton,
+            return GearOverlay.apply(gear, original: base, dressed: recolored, skeleton: skeleton, marks: marks, piece: piece, helmetMask: helmetMask, openHatSkeleton: openHatSkeleton,
                                      capePiece: cape, scarfPiece: scarf, accessoryHair: hair,
                                      frame: from.frame ?? 48, directions: directions)
         }

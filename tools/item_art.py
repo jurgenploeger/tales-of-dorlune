@@ -3860,6 +3860,13 @@ def main(argv):
     ids = argv or sorted(DRAWINGS)
     weapons = {item["id"] for item in json.loads((ROOT / "content" / "items.json").read_text())["items"]
                if item["type"] == "weapon"}
+    # The approved open helmet paintings are fitted to their worn crown silhouettes.
+    from helmet_icon_art import items as helmet_items, make as make_helmet_icon
+    helmets = helmet_items()
+    for item_id in ids:
+        if item_id in helmets:
+            make_helmet_icon(helmets[item_id], helmets).save(SPRITES / f"item_{item_id}.png")
+    ids = [item_id for item_id in ids if item_id not in helmets]
     # Weapons drawn by Retro Diffusion instead (tools/weapon_art.py PICKED) are made there.
     from weapon_art import PICKED
     ids = [i for i in ids if i not in PICKED]

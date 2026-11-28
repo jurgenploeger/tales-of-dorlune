@@ -392,7 +392,13 @@ final class GameSession {
         var under: [ArtLayer] = []
         var back: [ArtLayer] = []
         var top = [locks, ArtLayer(id: "hair_\(style)_\(body)", recolor: hair)]
-        if let kind = hat?.headgear {
+        if hat?.helmetForm != nil || hat?.hat == "waywatch_sallet" || hat?.hat == "reedguard_helm" {
+            // A rigid open shell replaces the hair above the brim. The nape and beard
+            // belong to the selected body and its real face stays available for blinking.
+            under = [ArtLayer(id: "nape_\(style)_\(body)", recolor: hair)]
+            back = [ArtLayer(id: "napeback_\(style)_\(body)", recolor: hair)]
+            top = [locks]
+        } else if let kind = hat?.headgear {
             if kind == "hood" {
                 top = [locks, ArtLayer(id: "hood_\(body)", recolor: [])]
             } else {
@@ -470,20 +476,25 @@ final class GameSession {
         let pendant = scarf == nil ? necklace : nil
         let hat = worn.first { $0.type == .head }
         // A festive hat is fitted to the head; a hood that goes with a hide cloak is painted in its colour.
-        let fittedHat = hat?.headgear == nil ? hat : nil
+        let fittedHat = hat?.headgear == nil || hat?.helmetForm != nil ? hat : nil
         let hood = hat?.headgear == "hood" ? hat : nil
         let legs = worn.first { $0.type == .legs }
         var gear = GearLook(wear: armor?.wear, accent: armor?.accent, pattern: armor?.pattern,
                             cape: cape?.color, capeTrim: cape?.accent, cloak: armor?.wear == "cloak" ? armor?.color : nil,
                             gloves: worn.first { $0.type == .gloves }?.color, boots: worn.first { $0.type == .boots }?.color,
                             necklace: pendant?.color, chain: pendant?.accent,
-                            hat: fittedHat?.hat, hatColor: fittedHat?.color, hatTrim: fittedHat?.accent,
+                            hat: fittedHat?.helmetForm ?? fittedHat?.hat, hatColor: fittedHat?.color, hatTrim: fittedHat?.accent,
                             scarf: scarf?.color, hood: hood?.color, hoodTrim: hood?.accent, hoodFur: hood?.pattern == "fur",
                             body: "body_\(Self.body(race: race, look: look))",
                             legStyle: legs?.legStyle, legPalette: legs?.legPalette,
                             replaceTunic: isHero && armor?.wear != nil,
                             accessory: worn.first { $0.type == .accessory }.flatMap { AccessoryArt.byItem[$0.baseID] })
-        if let kind = fittedHat?.hat, GearOverlay.openHats.contains(kind) {
+        if fittedHat?.helmetForm != nil {
+            gear.helmetItem = fittedHat?.baseID
+            gear.hatColor = fittedHat?.mainDye?.color
+            gear.hatTrim = fittedHat?.trimDye?.color
+        }
+        if let kind = gear.hat, GearOverlay.isOpenHat(kind) || kind == "santa" || kind == "crown" {
             gear.openHatBody = gear.body
         }
         var rules = Self.rules(for: look, armor: armor)

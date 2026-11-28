@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Export the native bow motion, eight flight headings, open hat pieces and 64px item icons."""
 import argparse
+import json
 from math import atan, cos, pi, sin
 from pathlib import Path
 from PIL import Image, ImageDraw
+from helmet_art import REFERENCE, piece as helmet_piece
 from pixel_kit import limit_palette, restyle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -180,7 +182,11 @@ def inventory_icon(name, image):
         styled = restyle(source, clean=True, fill=.94, round_corners=.4, texture=.015).render(outline="deep")
         return limit_palette(styled, 32)
     material = "wood" if name in BOWS else "cloth" if name == "wayfarer_beret" else "plate"
-    return restyle(source, clean=True, fill=.9, preset=material).render(outline="deep")
+    result = restyle(source, clean=True, fill=.9, preset=material).render(outline="deep")
+    if name == "waywatch_sallet":
+        from helmet_icon_art import fit_crown, ink_edge
+        return ink_edge(fit_crown(result, "sallet"))
+    return result
 
 
 def exports():
@@ -192,10 +198,22 @@ def exports():
             yield f"held_{name}_{pose}_side", bow(name, pose)
     for name in HATS:
         yield f"item_{name}", inventory_icon(name, hat(name, 1, icon=True))
+    drawings = [(name, name, False) for name in HATS]
+    # A full-colour strip per inventory item, plus one material mask per dyed family.
+    items = json.loads((ROOT / "content/items.json").read_text())["items"]
+    for item in items:
+        form = {"iron_plate": "bevel_plate", "dragon_mail": "dragon_keel"}.get(item.get("headgear"))
+        if item["id"] in ("chain_coif", "gilded_chain_coif"):
+            form = "mail_coif"
+        if form:
+            drawings.append((form, item["id"], False))
+    drawings.extend((form, base, True) for form, base in REFERENCE.items())
+    for form, item, mask in drawings:
         sheet = canvas(48, 192)
         for row in range(4):
-            sheet.paste(hat(name, row), (0, row*48))
-        yield f"wear_{name}", sheet
+            frame = hat(item, row) if item == "wayfarer_beret" else helmet_piece(form, item, row, mask)
+            sheet.paste(frame, (0, row * 48))
+        yield f"wear_{form if mask else item}", sheet
     sheet = canvas(24*10, 24)
     for heading in range(8):
         sheet.paste(arrow(heading), (heading*24, 0))

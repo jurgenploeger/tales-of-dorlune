@@ -360,6 +360,17 @@ nonisolated struct ItemDef: Decodable, Identifiable, Sendable {
     /// (art/sprites/hat_<kind>_<race>.png, tools/wear_art.py) recoloured by `tint`; or `hood`, a hide
     /// cloak's (art/sprites/hood_<body>.png) in `color` and `accent`, lined with fur for `pattern` fur.
     let headgear: String?
+
+    /// Native four-direction shells. Cloth cowls that share a mail sheet retain their cloth cut.
+    var helmetForm: String? {
+        switch headgear {
+        case "iron_plate": return "bevel_plate"
+        case "dragon_mail": return "dragon_keel"
+        case "chain_mail" where baseID == "chain_coif" || baseID == "gilded_chain_coif": return "mail_coif"
+        default: return nil
+        }
+    }
+
     /// Trim colour on the sprite (buttons, clasps, hems), or a necklace's chain, "#RRGGBB".
     var accent: String?
     /// A cape's colour, or how gloves, boots and a necklace look worn (a necklace's chain is its

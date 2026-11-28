@@ -837,6 +837,31 @@ def hat(body, out, kind, colour, trim=None, base=None):
             # the head as drawn, hair and all, at least two rows over them: worn round the head, not
             # perched on top of it. Never lower than three fifths of the way from the scalp's top to
             # the eyes: a cowl or a helmet round the face is wide all the way down.
+            if kind in ('santa', 'crown'):
+                skull = body[oy:oy + FRAME, ox:ox + FRAME]
+                if facing == 'up':
+                    bottom = chin - max(3, (chin - top) // 3)
+                else:
+                    seen = face(skull, cells, top, chin, eyes_at=chin - 2)
+                    bottom = min(top + 5, (seen[0] if seen else chin - 2) - 3)
+                lo, hi = around(bottom - 1)
+                target = min(right - left + 5, hi - lo + 1)
+                t0, t1, tl, tr = bbox(piece)
+                keep = next((y for y in range(t0, t1+1) if (piece[y,:,3] > .5).sum() >= (tr-tl+1)//2), t0)
+                width = int((piece[HAT_BRIM,:,3] > .5).sum())
+                fitted = widen(piece, max(-4, min(5, target-width)), keep)
+                band = np.flatnonzero(fitted[HAT_BRIM,:,3] > .5)
+                if not len(band):
+                    continue
+                dx = (left+right+1)//2 - (int(band[0])+int(band[-1])+1)//2
+                dy = bottom-t1
+                for x in range(max(0, band[0]+dx-1), min(FRAME, band[-1]+dx+2)):
+                    for y in range(max(0, bottom-1)):
+                        ty, tx = y-dy, x-dx
+                        if drawn[y,x] and skull[y,x,3] == 0 and not (0 <= ty < FRAME and 0 <= tx < FRAME and fitted[ty,tx,3] > .5):
+                            f[y,x] = 0
+                stamp(fitted, dy, dx)
+                continue
             skin = {(y, x) for y, x in cells}
             eyes = [y for y, x in cells if y > top + 2 and (y, x + 1) not in skin
                     and ((y, x + 2) in skin or (y, x + 3) in skin)]

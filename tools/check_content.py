@@ -923,6 +923,9 @@ for item in items.values():
 # `color` (bunny ears pink inside, their `accent`); no one buys or sells one (the seasons give them).
 HATS = {"crown", "santa", "ears", "mask"}
 OPEN_HATS = {"waywatch_sallet", "reedguard_helm", "wayfarer_beret"}
+for form in ("bevel_plate", "dragon_keel", "mail_coif"):
+    check((ROOT / "art" / "sprites" / f"wear_{form}.png").is_file(),
+          f"open helmet {form} → missing native direction strip (tools/ranger_gear_art.py)")
 # The hats that go with an armour (items.json `headgear`: what that armour drew on the head before it
 # went to the hat slot, playtesting 2026-10-21): the cut-off head of its sheets (art/sprites/
 # hat_<kind>_<race>.png, tools/wear_art.py BARE_HEADED) or a hide cloak's hood (hood_<body>.png, in the
@@ -936,6 +939,9 @@ races_ids = [r["id"] for r in classes["races"]]
 for item in items.values():
     if item["type"] == "head" and "headgear" in item:
         kind = item["headgear"]
+        if kind in ("iron_plate", "dragon_mail") or item["id"] in ("chain_coif", "gilded_chain_coif"):
+            check((ROOT / "art" / "sprites" / f"wear_{item['id']}.png").is_file(),
+                  f"item {item['id']} → missing its painted helmet strip (tools/ranger_gear_art.py)")
         check(kind in HEADGEAR | CLOAK_HEADGEAR | {"hood"}, f"item {item['id']} → headgear must be one of {sorted(HEADGEAR | CLOAK_HEADGEAR | {'hood'})}")
         if kind in HEADGEAR | CLOAK_HEADGEAR:
             for race_id in races_ids:
