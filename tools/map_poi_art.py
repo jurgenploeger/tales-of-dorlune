@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Draw Dorlune's static world map and minimap signs. Run from any directory."""
+"""Export Dorlune's picked map signs and reproduce signs awaiting replacement."""
 import argparse
+import io
+import json
 from pathlib import Path
 
 import numpy as np
@@ -9,6 +11,7 @@ from pixel_kit import outline_deep
 
 ROOT = Path(__file__).resolve().parents[1]
 SPRITES = ROOT / 'art' / 'sprites'
+PICKS = ROOT / 'art-variants' / 'map_poi_chatgpt'
 # Shared enamel, wood and metal ramps taken from the small HUD and world props.
 GOLD = dict(w='#fff3bf', h='#ffdb68', m='#f5aa35', s='#b86929', d='#75422c')
 LAPIS = dict(w='#e2fbf5', h='#a2e2ff', m='#579df5', s='#3967b4', d='#323f72')
@@ -292,7 +295,7 @@ def other_signs():
             'cave':painted(12,cave_geometry,rock),'cave_selected':selected_cave}
 
 
-def drawings():
+def legacy_drawings():
     from map_poi_services import drawings as service_drawings
     sprites = service_drawings()
     for key,(palette,large,small) in PRIMARY.items():
@@ -305,19 +308,59 @@ def drawings():
     return sprites
 
 
-if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check',action='store_true',help='Verify exact saved RGBA pixels')
-    parser.add_argument('--out',type=Path,default=SPRITES)
-    args=parser.parse_args()
-    images = drawings()
-    for name,image in sorted(images.items()):
-        path=args.out/(name+'.png')
+def exports():
+    entries = json.loads((ROOT / 'art/assets.json').read_text())['assets']
+    names = {entry['id'] for entry in entries if entry['id'].startswith('map_poi_')}
+    picks = {path.stem: path for path in PICKS.glob('*.png')}
+    unknown = picks.keys() - names
+    if unknown:
+        raise ValueError(f'Unregistered map signs: {sorted(unknown)}')
+    data = {}
+    special = {'map_poi_cave': 12, 'map_poi_cave_selected': 12, 'map_poi_cluster': 26}
+    for name, path in picks.items():
+        blob = path.read_bytes()
+        size = special.get(name, 13 if name.endswith('_small') else 20)
+        with Image.open(io.BytesIO(blob)) as image:
+            alpha_values = set(image.convert('RGBA').getchannel('A').getdata())
+            if image.format != 'PNG' or image.size != (size, size) or alpha_values != {0, 255}:
+                raise ValueError(f'Expected a transparent, hard-edged {size}px map sign: {path}')
+        data[name] = blob
+    pending = names - picks.keys()
+    if pending:
+        legacy = legacy_drawings()
+        for name in pending:
+            # A sparse working tree can omit art-variants. Never overwrite a
+            # selected export with its previous drawing when its source is absent.
+            native = SPRITES / (name + '.png')
+            if native.is_file():
+                data[name] = native.read_bytes()
+                with Image.open(io.BytesIO(data[name])) as image:
+                    if image.size != legacy[name].size or image.convert('RGBA').tobytes() != legacy[name].tobytes():
+                        raise ValueError(f'Missing picked source for changed export: {PICKS / native.name}')
+            else:
+                buffer = io.BytesIO()
+                legacy[name].save(buffer, format='PNG', optimize=True)
+                data[name] = buffer.getvalue()
+    return data
+
+
+def drawings():
+    return {name: Image.open(io.BytesIO(data)).convert('RGBA') for name, data in exports().items()}
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='Verify the native export for each map sign')
+    parser.add_argument('--out', type=Path, default=SPRITES)
+    args = parser.parse_args()
+    images = exports()
+    if not args.check:
+        args.out.mkdir(parents=True, exist_ok=True)
+    for name, data in sorted(images.items()):
+        path = args.out / (name + '.png')
         if args.check:
-            with Image.open(path) as existing:
-                if image.size!=existing.size or image.tobytes()!=existing.convert('RGBA').tobytes():
-                    raise SystemExit(f'Art differs: {path}')
-        else:
-            args.out.mkdir(parents=True,exist_ok=True)
-            image.save(path,optimize=True)
-    print('Verified' if args.check else 'Drew',len(images),'map and filter icons.')
+            if not path.is_file() or path.read_bytes() != data:
+                raise SystemExit(f'Art differs: {path}')
+        elif not path.is_file() or path.read_bytes() != data:
+            path.write_bytes(data)
+    print('Verified' if args.check else 'Exported', len(images), 'map and filter icons.')

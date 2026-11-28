@@ -4,8 +4,8 @@ import ImageIO
 /// Draws the bridges where roads cross a map's river, and the footbridges and jetties out into its
 /// lakes (`WorldMap.Bridge`): a deck of planks lying on the water in the ground's own layer
 /// (`deck`), and posts and rails standing along its sides (`rails`), the near side sorted in front
-/// of whoever walks the deck and the far side behind, so you walk between them. Wood, drawn in
-/// code a pixel at a time like the tiles, in the map's palette.
+/// of whoever walks the deck and the far side behind. Native PNGs supply the material colours,
+/// graded with the rest of the map, while the bridge model supplies placement and geometry.
 enum BridgeArt {
     /// How far a deck reaches on over the land at an end that meets it, in cells: well onto the bank
     /// (`WorldMap.bank`), its end posts standing on land. A third of a cell only touched the shore.
@@ -57,6 +57,29 @@ enum BridgeArt {
 
     private static let woodDeck = DeckSwatch("wood"), stoneDeck = DeckSwatch("stone")
     private static let lacquerDeck = DeckSwatch("lacquer"), ropeDeck = DeckSwatch("rope")
+
+    // The fitting sheet shares the deck PNG dimensions. Each material has a 16-row band:
+    // post at x:0, pile at x:6, rail/parapet at x:10 and fascia at x:60. Two 12-row
+    // bands at the bottom supply the stone and lacquer arch faces.
+    private static let fittings = DeckSwatch("fittings")
+
+    private static func fittingRow(_ material: WorldMap.Bridge.Material) -> Int {
+        switch material {
+        case .wood: 0
+        case .stone: 16
+        case .lacquer: 32
+        case .rope: 48
+        }
+    }
+
+    /// Keep both end fittings attached to the posts; repeat only the interior of long rails.
+    private static func stripColumn(_ x: Int, width: Int) -> Int {
+        if width < 16 { return x * 47 / max(1, width - 1) }
+        if x < 8 { return x }
+        let fromEnd = width - 1 - x
+        if fromEnd < 8 { return 47 - fromEnd }
+        return 8 + (x - 8) % 32
+    }
 
     private static func swatch(_ material: WorldMap.Bridge.Material) -> DeckSwatch? {
         switch material {
@@ -323,7 +346,7 @@ enum BridgeArt {
         // A jetty out into a lake too, on its own legs (the user, 2026-11-17: "because this bridge
         // ends in the water, it should have wooden stands in the water"), and a harbor's pier out
         // over the sea (`railed` false; without, it lay flat on the sea: the user, 2026-11-20).
-        if !bridge.bowed, let pile = pileTexture(paint, palette: palette) {
+        if !bridge.bowed, let pile = pileTexture(bridge.material, paint: paint, palette: palette) {
             let thick = 5 * scale
             let edge = CGFloat(bridge.lane)
             // Only over the water (its cells from `start` to `end`), a little in from each bank:
@@ -458,6 +481,11 @@ enum BridgeArt {
     /// The visible fittings are forged straps, a cut-stone cap, a brass ferrule, or hemp lashings.
     private static func postTexture(_ material: WorldMap.Bridge.Material, paint: RailPaint,
                                     palette: MapPalette?) -> SKTexture? {
+        if let fittings {
+            let row = fittingRow(material)
+            return pieceTexture(width: material == .stone ? 5 : 3, height: material == .stone ? 12 : 10,
+                                palette: palette) { x, y in fittings.tone(x, row: row + y) }
+        }
         let rows: [String]
         switch material {
         case .wood:    rows = ["443", "321", "210", "650", "550", "321", "321", "311", "210", "110"]
@@ -480,8 +508,13 @@ enum BridgeArt {
 
     private static func railTexture(_ span: RailSpan, material: WorldMap.Bridge.Material,
                                     paint: RailPaint, palette: MapPalette?) -> SKTexture? {
-        pieceTexture(width: span.width, height: span.height, palette: palette) { x, row in
+        let base = fittingRow(material)
+        return pieceTexture(width: span.width, height: span.height, palette: palette) { x, row in
             let y = span.reversed ? span.height - 1 - row : row
+            if let fittings {
+                let col = material == .rope ? (x + span.twist) % 5 : stripColumn(x, width: span.width)
+                return fittings.tone(10 + col, row: base + y)
+            }
             let edge = min(x, span.width - 1 - x)
             if material == .rope {
                 // A twisting strand crosses from the upper to the lower row every five pixels.
@@ -509,6 +542,7 @@ enum BridgeArt {
         pieceTexture(width: max(4, wide), height: 10, palette: palette) { x, row in
             let y = reversed ? 9 - row : row
             let phase = (seed & 7)
+            if let fittings { return fittings.tone(10 + (x + phase) % 48, row: fittingRow(.stone) + y) }
             if y <= 1 {
                 let joint = (x + phase) % 13
                 if joint == 0 { return y == 0 ? paint.light : paint.shade }
@@ -526,8 +560,10 @@ enum BridgeArt {
         }
     }
 
-    private static func pileTexture(_ paint: RailPaint, palette: MapPalette?) -> SKTexture? {
-        pieceTexture(width: 3, height: 8, palette: palette) { x, y in
+    private static func pileTexture(_ material: WorldMap.Bridge.Material, paint: RailPaint, palette: MapPalette?) -> SKTexture? {
+        let row = fittingRow(material)
+        return pieceTexture(width: 3, height: 8, palette: palette) { x, y in
+            if let fittings { return fittings.tone(6 + x, row: row + y) }
             if y < 2 || x == 2 { return paint.ink }
             if y == 3 { return x == 0 ? paint.binding : paint.shade }
             if y > 5 { return x == 0 ? paint.shade : paint.ink }
@@ -538,8 +574,13 @@ enum BridgeArt {
     /// A side beam or a row of masonry under the deck. Its edge reads against the water at 1×.
     private static func fasciaTexture(_ material: WorldMap.Bridge.Material, paint: RailPaint,
                                       wide: Int, reversed: Bool, palette: MapPalette?) -> SKTexture? {
-        pieceTexture(width: wide, height: 5, palette: palette) { x, row in
+        let base = fittingRow(material)
+        return pieceTexture(width: wide, height: 5, palette: palette) { x, row in
             let y = reversed ? 4 - row : row
+            if let fittings {
+                let col = material == .stone ? x % 48 : stripColumn(x, width: wide)
+                return fittings.tone(60 + col, row: base + y)
+            }
             let end = min(x, wide - 1 - x)
             if y == 4 { return paint.ink }
             if material == .stone {
@@ -676,16 +717,22 @@ enum BridgeArt {
         let wetMiddle = (wet.from + wet.to) / 2
         let halfOpening = max(0.01, (wet.to - wet.from) * 0.42)
         let archHeight = max(1, rise - 5)
+        let face = style.slabs || bridge.material == .lacquer ? fittings : nil
+        let faceRow = style.slabs ? 64 : 76
         for along in stride(from: low, to: high, by: step) {
             let top = Int(lift(along).rounded()), open = Int(arch(along))
             guard top >= open else { continue }
             let u = Int(((along - low) * per).rounded(.down))
             let relativeX = (along - wetMiddle) / halfOpening
+            let faceColumn = min(139, max(0, Int(140 * (along - low) / (high - low))))
             for z in open...top {
                 let distanceFromTop = top - z
                 let ringHeight = abs(relativeX) < 0.12 ? 5 : 4
                 let color: Tone
-                if distanceFromTop == 0 {
+                if let face {
+                    let row = distanceFromTop * 11 / max(1, top - open)
+                    color = face.tone(faceColumn, row: faceRow + row)
+                } else if distanceFromTop == 0 {
                     color = style.slabs ? paint.rim : paint.light
                 } else if distanceFromTop == 1 {
                     color = style.slabs ? paint.mid : paint.shade

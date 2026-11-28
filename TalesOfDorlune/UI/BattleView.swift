@@ -2412,16 +2412,20 @@ struct LevelUpBanner: View {
                 let turn = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 20) / 20
                 // A soft glow, not a stark one: faint where it leaves the medal, mostly gone halfway
                 // out, its wedges' edges blurred into the window's blue.
-                Sunburst(rays: 14)
-                    .fill(RadialGradient(stops: [
-                        .init(color: HUDStyle.gold.opacity(0.38), location: 0.4),
-                        .init(color: HUDStyle.gold.opacity(0.14), location: 0.65),
-                        .init(color: HUDStyle.gold.opacity(0.04), location: 0.85),
-                        .init(color: HUDStyle.gold.opacity(0), location: 1),
-                    ], center: .center, startRadius: 0, endRadius: size * 1.2))
-                    .frame(width: size * 2.4, height: size * 2.4)
-                    .blur(radius: size * 0.04)
-                    .rotationEffect(.degrees(turn * 360))
+                if let rays = ArtLibrary.shared.artImage("level_up_rays") {
+                    Image(uiImage: rays)
+                        .resizable()
+                        .renderingMode(.template)
+                        .foregroundStyle(RadialGradient(stops: [
+                            .init(color: HUDStyle.gold.opacity(0.38), location: 0.4),
+                            .init(color: HUDStyle.gold.opacity(0.14), location: 0.65),
+                            .init(color: HUDStyle.gold.opacity(0.04), location: 0.85),
+                            .init(color: HUDStyle.gold.opacity(0), location: 1),
+                        ], center: .center, startRadius: 0, endRadius: size * 1.2))
+                        .frame(width: size * 2.4, height: size * 2.4)
+                        .blur(radius: size * 0.04)
+                        .rotationEffect(.degrees(turn * 360))
+                }
             }
             // Stars fly off from behind the medal as it lands.
             ForEach(0..<8, id: \.self) { index in
@@ -2430,12 +2434,14 @@ struct LevelUpBanner: View {
                     .offset(burst ? Self.flight(of: index, radius: size) : .zero)
                     .opacity(burst ? 0 : 1)
             }
-            Circle()
-                .fill(RadialGradient(colors: [Color(red: 1, green: 0.97, blue: 0.75), HUDStyle.gold, HUDStyle.orange],
-                                     center: UnitPoint(x: 0.35, y: 0.3), startRadius: 1, endRadius: size * 0.75))
-                .overlay(Circle().strokeBorder(HUDStyle.cream, lineWidth: 2.5))
-                .shadow(color: HUDStyle.gold.opacity(0.9), radius: 10)
-                .frame(width: size, height: size)
+            if let face = ArtLibrary.shared.artImage("level_up_medal") {
+                Image(uiImage: face)
+                    .resizable()
+                    .interpolation(.none)
+                    .accessibilityHidden(true)
+                    .shadow(color: HUDStyle.gold.opacity(0.9), radius: 10)
+                    .frame(width: size, height: size)
+            }
             VStack(spacing: -4) {
                 Text(L("LV")).font(HUDStyle.title(size * 0.19))
                 Text("\(level)")
@@ -2474,26 +2480,6 @@ struct LevelUpBanner: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(Capsule().fill(HUDStyle.ink.opacity(0.7)))
-    }
-}
-
-/// Wedges of light round the middle, like a sunburst.
-private nonisolated struct Sunburst: Shape {
-    var rays = 12
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let radius = max(rect.width, rect.height) / 2
-        let step = 2 * CGFloat.pi / CGFloat(rays)
-        for index in 0..<rays {
-            let angle = step * CGFloat(index)
-            path.move(to: center)
-            path.addArc(center: center, radius: radius, startAngle: Angle(radians: Double(angle - step / 4)),
-                        endAngle: Angle(radians: Double(angle + step / 4)), clockwise: false)
-            path.closeSubpath()
-        }
-        return path
     }
 }
 

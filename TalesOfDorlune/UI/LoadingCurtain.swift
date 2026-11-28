@@ -251,11 +251,12 @@ struct MapLoadingCard: View {
     private var card: some View {
         ZStack {
             VStack(spacing: 18) {
-                ZStack {
-                    // Outlined like the logo's letters: midnight under, the logo's gold on top.
-                    SwirlShape().stroke(Brand.midnight, style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
-                    SwirlShape().stroke(LinearGradient(colors: [Brand.goldLight, Brand.gold, Brand.goldDeep], startPoint: .top, endPoint: .bottom),
-                                        style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                Group {
+                    if let swirl = ArtLibrary.shared.artImage("travel_swirl")?.cgImage {
+                        Image(decorative: swirl, scale: 1)
+                            .interpolation(.none)
+                            .fixedSize()
+                    }
                 }
                 .frame(width: 70, height: 70)
                 // The sky's soft light sits behind the swirl (its centre stays put as it turns).
@@ -337,23 +338,5 @@ struct LoadingBar: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
         .accessibilityValue(L("{percent} percent", ["percent": percent]))
-    }
-}
-
-/// An Archimedean spiral, like Fairyland Online's swirl.
-nonisolated struct SwirlShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let turns = 2.6
-        let steps = 90
-        for step in 0...steps {
-            let t = Double(step) / Double(steps)
-            let angle = t * turns * 2 * .pi
-            let radius = t * min(rect.width, rect.height) / 2
-            let point = CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius)
-            step == 0 ? path.move(to: point) : path.addLine(to: point)
-        }
-        return path
     }
 }

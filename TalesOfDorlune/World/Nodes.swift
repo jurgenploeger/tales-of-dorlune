@@ -57,6 +57,25 @@ enum Nodes {
         return node
     }
 
+    /// The fitted plain ChatGPT balloon, split through its solid center so text may grow in
+    /// both dimensions without scaling its five-point tail or cutting through its outline.
+    private static let balloonPieces: [UIImage]? = {
+        guard let sheet = ArtLibrary.shared.artImage("emote_balloon_skin")?.cgImage,
+              sheet.width == 28, sheet.height == 22 else { return nil }
+        let xs = [0, 12, 24, 28]
+        let ys = [0, 4, 14, 22]
+        var pieces: [UIImage] = []
+        for row in 0..<3 {
+            for col in 0..<3 {
+                let crop = CGRect(x: xs[col], y: ys[row],
+                                  width: xs[col + 1] - xs[col], height: ys[row + 1] - ys[row])
+                guard let piece = sheet.cropping(to: crop) else { return nil }
+                pieces.append(UIImage(cgImage: piece))
+            }
+        }
+        return pieces
+    }()
+
     /// The bubble speech and emotes share: cream, a dark line round it, and a tail that curves down
     /// and away to the left from near its bottom left corner (the user, 2026-11-17: "more on the
     /// bottom left instead of the middle"), as a message bubble's does. `draw` fills what's in it,
@@ -74,29 +93,45 @@ enum Nodes {
         let root = min(bubble.midX, bubble.minX + radius + half + 1)
         let tip = CGPoint(x: root - half - 2.5, y: bubble.maxY + tail)
         let image = UIGraphicsImageRenderer(size: canvas).image { _ in
-            // One outline, clockwise from the top-left, that dips into the tail along the bottom
-            // edge: the tail is part of the bubble, with no line drawn across where it joins.
-            let shape = UIBezierPath()
-            shape.move(to: CGPoint(x: bubble.minX + radius, y: bubble.minY))
-            shape.addLine(to: CGPoint(x: bubble.maxX - radius, y: bubble.minY))
-            shape.addArc(withCenter: CGPoint(x: bubble.maxX - radius, y: bubble.minY + radius), radius: radius, startAngle: -.pi / 2, endAngle: 0, clockwise: true)
-            shape.addLine(to: CGPoint(x: bubble.maxX, y: bubble.maxY - radius))
-            shape.addArc(withCenter: CGPoint(x: bubble.maxX - radius, y: bubble.maxY - radius), radius: radius, startAngle: 0, endAngle: .pi / 2, clockwise: true)
-            shape.addLine(to: CGPoint(x: root + half, y: bubble.maxY))
-            shape.addQuadCurve(to: tip, controlPoint: CGPoint(x: root + 1, y: bubble.maxY + tail * 0.9))
-            shape.addQuadCurve(to: CGPoint(x: root - half, y: bubble.maxY),
-                               controlPoint: CGPoint(x: root - half - 1, y: bubble.maxY + tail * 0.35))
-            shape.addLine(to: CGPoint(x: bubble.minX + radius, y: bubble.maxY))
-            shape.addArc(withCenter: CGPoint(x: bubble.minX + radius, y: bubble.maxY - radius), radius: radius, startAngle: .pi / 2, endAngle: .pi, clockwise: true)
-            shape.addLine(to: CGPoint(x: bubble.minX, y: bubble.minY + radius))
-            shape.addArc(withCenter: CGPoint(x: bubble.minX + radius, y: bubble.minY + radius), radius: radius, startAngle: .pi, endAngle: 3 * .pi / 2, clockwise: true)
-            shape.close()
-            shape.lineJoinStyle = .round
-            UIColor(red: 1, green: 0.98, blue: 0.9, alpha: 0.96).setFill()
-            shape.fill()
-            ink.withAlphaComponent(0.8).setStroke()
-            shape.lineWidth = 1.5
-            shape.stroke()
+            if let pieces = balloonPieces {
+                // Keep the original pointer tip at the same x for short reactions and wide text.
+                // In the 28×22 master its bottom three pixels are centered at x=4.5.
+                let leftWidth = min(bubble.width - 5, (tip.x - bubble.minX) * 12 / 4.5)
+                let xs = [bubble.minX, bubble.minX + leftWidth, bubble.maxX - 4, bubble.maxX]
+                let ys = [bubble.minY, bubble.minY + 4, bubble.maxY - 3, bubble.maxY + tail]
+                UIGraphicsGetCurrentContext()?.interpolationQuality = .none
+                for row in 0..<3 {
+                    for col in 0..<3 {
+                        pieces[row * 3 + col].draw(in: CGRect(x: xs[col], y: ys[row],
+                            width: xs[col + 1] - xs[col], height: ys[row + 1] - ys[row]))
+                    }
+                }
+            } else {
+                // Keep text legible if this installation is missing its balloon resource.
+                // One outline, clockwise from the top-left, that dips into the tail along the bottom
+                // edge: the tail is part of the bubble, with no line drawn across where it joins.
+                let shape = UIBezierPath()
+                shape.move(to: CGPoint(x: bubble.minX + radius, y: bubble.minY))
+                shape.addLine(to: CGPoint(x: bubble.maxX - radius, y: bubble.minY))
+                shape.addArc(withCenter: CGPoint(x: bubble.maxX - radius, y: bubble.minY + radius), radius: radius, startAngle: -.pi / 2, endAngle: 0, clockwise: true)
+                shape.addLine(to: CGPoint(x: bubble.maxX, y: bubble.maxY - radius))
+                shape.addArc(withCenter: CGPoint(x: bubble.maxX - radius, y: bubble.maxY - radius), radius: radius, startAngle: 0, endAngle: .pi / 2, clockwise: true)
+                shape.addLine(to: CGPoint(x: root + half, y: bubble.maxY))
+                shape.addQuadCurve(to: tip, controlPoint: CGPoint(x: root + 1, y: bubble.maxY + tail * 0.9))
+                shape.addQuadCurve(to: CGPoint(x: root - half, y: bubble.maxY),
+                                   controlPoint: CGPoint(x: root - half - 1, y: bubble.maxY + tail * 0.35))
+                shape.addLine(to: CGPoint(x: bubble.minX + radius, y: bubble.maxY))
+                shape.addArc(withCenter: CGPoint(x: bubble.minX + radius, y: bubble.maxY - radius), radius: radius, startAngle: .pi / 2, endAngle: .pi, clockwise: true)
+                shape.addLine(to: CGPoint(x: bubble.minX, y: bubble.minY + radius))
+                shape.addArc(withCenter: CGPoint(x: bubble.minX + radius, y: bubble.minY + radius), radius: radius, startAngle: .pi, endAngle: 3 * .pi / 2, clockwise: true)
+                shape.close()
+                shape.lineJoinStyle = .round
+                UIColor(red: 1, green: 0.98, blue: 0.9, alpha: 0.96).setFill()
+                shape.fill()
+                ink.withAlphaComponent(0.8).setStroke()
+                shape.lineWidth = 1.5
+                shape.stroke()
+            }
             draw(CGRect(x: bubble.minX + padding.width, y: bubble.minY + padding.height, width: content.width, height: content.height))
         }
         return (image, tip.x / canvas.width)

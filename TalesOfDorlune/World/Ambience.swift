@@ -438,18 +438,9 @@ enum SoftTextures {
         return SKTexture(image: image)
     }()
 
-    static let petal: SKTexture = pixel(width: 3, height: 3) { c in
-        c.fill(0, 0, 3, 3, PixelColor(0xF8BBD0))
-        c[1, 1] = PixelColor(0xFFE4EE)
-        c[0, 0] = .clear
-    }
+    static let petal = ArtLibrary.shared.generatedTexture("fx_ambient_petal")
 
-    static let leaf: SKTexture = pixel(width: 4, height: 3) { c in
-        c.fill(0, 0, 4, 3, PixelColor(0xFFB74D))
-        c[0, 0] = .clear
-        c[3, 2] = .clear
-        c.fill(0, 1, 4, 1, PixelColor(0xF57C00))
-    }
+    static let leaf = ArtLibrary.shared.generatedTexture("fx_ambient_leaf")
 
     /// A thin ray of light, bright in the middle and fading to nothing at both ends (a glint's flare).
     static let ray: SKTexture = {
@@ -465,56 +456,22 @@ enum SoftTextures {
         return SKTexture(image: image)
     }()
 
-    static let star: SKTexture = pixel(width: 5, height: 5) { c in
-        c.fill(2, 0, 1, 5, .white)
-        c.fill(0, 2, 5, 1, .white)
-    }
+    static let star = ArtLibrary.shared.generatedTexture("fx_ambient_star")
 
     /// A soap bubble: a pale rim and a glint.
-    static let bubble: SKTexture = pixel(width: 7, height: 7) { c in
-        let rim = PixelColor(0xC9F1FF)
-        c.fill(2, 0, 3, 1, rim)
-        c.fill(2, 6, 3, 1, rim)
-        c.fill(0, 2, 1, 3, rim)
-        c.fill(6, 2, 1, 3, rim)
-        c[1, 1] = rim
-        c[5, 1] = rim
-        c[1, 5] = rim
-        c[5, 5] = rim
-        c[2, 2] = .white
-    }
+    static let bubble = ArtLibrary.shared.generatedTexture("fx_ambient_bubble")
 
     /// A dandelion seed: a white puff on a little stem.
-    static let fluff: SKTexture = pixel(width: 7, height: 7) { c in
-        for (x, y) in [(1, 0), (3, 0), (5, 0), (0, 1), (2, 1), (3, 1), (4, 1), (6, 1), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2)] {
-            c[x, y] = .white
-        }
-        c.fill(3, 3, 1, 3, PixelColor(0xD9D2C3))
-        c[3, 6] = PixelColor(0x8D6E52)
-    }
+    static let fluff = ArtLibrary.shared.generatedTexture("fx_ambient_fluff")
 
     /// A candy sprinkle, tinted by its emitter.
-    static let sprinkle: SKTexture = pixel(width: 2, height: 4) { c in
-        c.fill(0, 0, 2, 4, .white)
-    }
+    static let sprinkle = ArtLibrary.shared.generatedTexture("fx_ambient_sprinkle")
 
     /// A "Z" for sleepy places, tinted by its emitter.
-    static let zee: SKTexture = pixel(width: 5, height: 5) { c in
-        c.fill(0, 0, 5, 1, .white)
-        c[3, 1] = .white
-        c[2, 2] = .white
-        c[1, 3] = .white
-        c.fill(0, 4, 5, 1, .white)
-    }
+    static let zee = ArtLibrary.shared.generatedTexture("fx_ambient_zee")
 
     /// A music note, tinted by its emitter.
-    static let note: SKTexture = pixel(width: 5, height: 7) { c in
-        c.fill(3, 0, 1, 6, .white)
-        c[4, 1] = .white
-        c[4, 2] = .white
-        c.fill(0, 5, 3, 2, .white)
-        c[0, 5] = .clear
-    }
+    static let note = ArtLibrary.shared.generatedTexture("fx_ambient_note")
 
     static func butterfly(color: PixelColor, open: Bool) -> SKTexture {
         pixel(width: 7, height: 5) { c in
