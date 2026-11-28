@@ -357,15 +357,19 @@ private struct HeroPlateRow: View {
     private static let plateHeight: CGFloat = 60
 
     var body: some View {
-        let plateWidth = TopLeft.width - Self.plateX
-        let plateY = (HeroRing.side - Self.plateHeight) / 2
+        let plateWidth: CGFloat = TopLeft.width - Self.plateX
+        let plateY: CGFloat = (HeroRing.side - Self.plateHeight) / 2
         // The plate's pixels to points (its drawing is 376 tall, from row 452, its caps fixed).
-        let k = Self.plateHeight / 376
-        let grooveX = Self.plateX + (462 - 76) * k
-        let grooveWidth = Self.plateX + plateWidth - (1204 - 1066) * k - grooveX
-        let nameX = Self.plateX + (480 - 76) * k
-        let nameWidth = Self.plateX + plateWidth - (1204 - 1035) * k - nameX
-        let grooveHeight = (614 - 561) * k
+        let k: CGFloat = Self.plateHeight / 376
+        let grooveX: CGFloat = Self.plateX + 386 * k
+        let grooveWidth: CGFloat = Self.plateX + plateWidth - 138 * k - grooveX
+        let nameX: CGFloat = Self.plateX + 404 * k
+        let nameWidth: CGFloat = Self.plateX + plateWidth - 169 * k - nameX
+        let grooveHeight: CGFloat = 53 * k
+        let nameY: CGFloat = plateY + 65 * k - 6
+        let hpY: CGFloat = plateY + 109 * k
+        let mpY: CGFloat = plateY + 190 * k
+        let xpY: CGFloat = plateY + 269 * k
         ZStack(alignment: .topLeading) {
             WoodThreeSlice.heroPlate
                 .frame(width: plateWidth, height: Self.plateHeight)
@@ -377,16 +381,16 @@ private struct HeroPlateRow: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .frame(width: nameWidth, height: 12, alignment: .leading)
-            .offset(x: nameX, y: plateY + (517 - 452) * k - 6)
+            .offset(x: nameX, y: nameY)
             GrooveBar(tag: L("HP"), value: hp.0, maximum: hp.1, color: HUDStyle.hp)
                 .frame(width: grooveWidth, height: grooveHeight)
-                .offset(x: grooveX, y: plateY + (561 - 452) * k)
+                .offset(x: grooveX, y: hpY)
             GrooveBar(tag: L("MP"), value: mp.0, maximum: mp.1, color: HUDStyle.mp)
                 .frame(width: grooveWidth, height: grooveHeight)
-                .offset(x: grooveX, y: plateY + (642 - 452) * k)
+                .offset(x: grooveX, y: mpY)
             GrooveBar(tag: L("XP"), value: exp.0, maximum: exp.1, color: HUDStyle.exp, showsNumbers: false)
                 .frame(width: grooveWidth, height: grooveHeight)
-                .offset(x: grooveX, y: plateY + (721 - 452) * k)
+                .offset(x: grooveX, y: xpY)
             HeroRing(face: face, level: level, glowing: glowing)
         }
         .frame(width: TopLeft.width, height: HeroRing.side, alignment: .topLeading)
@@ -403,7 +407,7 @@ private struct GrooveBar: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let share = maximum > 0 ? min(1, max(0, CGFloat(value) / CGFloat(maximum))) : 0
+            let share: CGFloat = maximum > 0 ? min(1, max(0, CGFloat(value) / CGFloat(maximum))) : 0
             ZStack(alignment: .leading) {
                 Capsule().fill(HUDStyle.barTrack.opacity(0.5))
                 if share > 0 {
@@ -442,11 +446,18 @@ private struct HeroRing: View {
     static let side: CGFloat = 72
 
     var body: some View {
-        let k = Self.side / 1122
-        let canvas = 1280 * k
+        let k: CGFloat = Self.side / 1122
+        let canvas: CGFloat = 1280 * k
         // The ring's middle (the canvas's) from the middle of its drawing's box, which sits in the square's.
-        let centre = CGSize(width: (640 - 599.5) * k, height: (640 - 657.5) * k)
-        let window = 779 * k
+        let centre = CGSize(width: 40.5 * k, height: -17.5 * k)
+        let window: CGFloat = 779 * k
+        // The socket's middle, (184, 1053) on the canvas, in the square, and the badge's offset from its
+        // bottom-left corner (the badge 17 by 15 at least, centred on it, never past the square's left).
+        let socketX: CGFloat = (184 - 640) * k + centre.width + Self.side / 2
+        let socketY: CGFloat = (1053 - 640) * k + centre.height + Self.side / 2
+        let badgeX: CGFloat = max(0, socketX - 8.5)
+        let badgeY: CGFloat = socketY + 7.5 - Self.side
+        let badgeFill = Color.adaptive(light: Color(red: 0.97, green: 0.9, blue: 0.76), dark: Color(red: 0.2, green: 0.13, blue: 0.09))
         ZStack {
             Image(uiImage: face)
                 .interpolation(.none)
@@ -465,7 +476,6 @@ private struct HeroRing: View {
         }
         .frame(width: Self.side, height: Self.side)
         .overlay(alignment: .bottomLeading) {
-            // The socket's middle: (184, 1053) on the canvas.
             Text("\(level)")
                 .font(HUDStyle.mono(9))
                 .foregroundStyle(HUDStyle.woodText)
@@ -473,10 +483,9 @@ private struct HeroRing: View {
                 .fixedSize()
                 .padding(.horizontal, 3)
                 .frame(minWidth: 17, minHeight: 15)
-                .background(Capsule().fill(Color.adaptive(light: Color(red: 0.97, green: 0.9, blue: 0.76), dark: Color(red: 0.2, green: 0.13, blue: 0.09)))
-                    .overlay(Capsule().strokeBorder(HUDStyle.ink.opacity(0.8), lineWidth: 1.2)))
-                .offset(x: max(0, (184 - 640) * k + centre.width + Self.side / 2 - 8.5),
-                        y: -(Self.side - ((1053 - 640) * k + centre.height + Self.side / 2) - 7.5))
+                .background(Capsule().fill(badgeFill))
+                .overlay(Capsule().strokeBorder(HUDStyle.ink.opacity(0.8), lineWidth: 1.2))
+                .offset(x: badgeX, y: badgeY)
         }
         .shadow(color: glowing ? HUDStyle.gold.opacity(pulse ? 1 : 0.3) : .black.opacity(0.35), radius: glowing ? 8 : 2, y: glowing ? 0 : 2)
         .onAppear {
