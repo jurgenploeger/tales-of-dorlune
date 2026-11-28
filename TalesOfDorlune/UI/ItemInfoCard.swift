@@ -53,6 +53,12 @@ struct ItemInfoCard: View {
                 FitOrScroll {
                     VStack(alignment: .leading, spacing: 12) {
                         header
+                        if let armor = item.matchingArmor.flatMap(session.content.item) {
+                            Text(L("Matches {item}.", ["item": armor.name]))
+                                .font(HUDStyle.body(12))
+                                .foregroundStyle(HUDStyle.cream)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         if let text = item.description, !text.isEmpty {
                             Text(text)
                                 .font(HUDStyle.body(12))
@@ -205,6 +211,13 @@ struct ItemInfoCard: View {
             }
             if fromBag, let kept = keptBack {
                 Text(kept).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+            }
+            if (fromBag || onUnequip != nil || onEquip != nil),
+               let legs = session.claimableLegwear(for: item) {
+                button(for: Action(title: L("Claim {item}", ["item": legs.name]),
+                                   icon: .gift, enabled: session.bagSlotsFree > 0) {
+                    if session.claimLegwear(for: item) { onClose() }
+                })
             }
             if let banking {
                 BankControls(session: session, item: item, side: banking, onClose: onClose)

@@ -399,7 +399,7 @@ check(all(item.get("level", 1) <= LEVEL_CAP for item in items.values()), f"items
 # colour its own, so the colour tells the level.
 tiers = {}
 for item in items.values():
-    if "tier" in item:
+    if "tier" in item and item["type"] != "legs":
         tiers.setdefault(item["tier"], []).append(item)
 for tier, set_ in tiers.items():
     kinds = sorted((i["type"], tuple(i.get("classes", []))) for i in set_)
@@ -837,12 +837,38 @@ for item in items.values():
         check((ROOT / "art" / "sprites" / f"{item['art']}.png").exists() or "derive" in art.get(item["art"], {}),
               f"item {item['id']} → art/sprites/{item['art']}.png is missing (python3 tools/item_art.py)")
 
-ITEM_TYPES = {"consumable", "weapon", "armor", "head", "gloves", "necklace", "boots", "accessory", "material", "cape"}
+ITEM_TYPES = {"consumable", "weapon", "armor", "legs", "head", "gloves", "necklace", "boots", "accessory", "material", "cape"}
 for item in items.values():
     check(item["type"] in ITEM_TYPES, f"item {item['id']} → unknown type {item['type']!r} ({sorted(ITEM_TYPES)})")
 # Gloves, boots and necklaces show on the hero (GearOverlay.trinkets) in their `color`; a necklace's
 # chain is its `accent`.
 HEX = re.compile(r"#[0-9A-Fa-f]{6}")
+leg_sources = {}
+for item in items.values():
+    if item["type"] != "legs":
+        continue
+    source = item.get("matchingArmor")
+    armor = items.get(source, {})
+    where = f"item {item['id']} →"
+    check(armor.get("type") == "armor", f"{where} must match an existing body armour")
+    check(source not in leg_sources, f"{where} {source} already has matching legwear")
+    leg_sources[source] = item["id"]
+    check(all(item.get(key) == armor.get(key) for key in ("classes", "level", "tier")),
+          f"{where} class, level and tier must match {source}")
+    check(item.get("price") == 0 and "stats" not in item and "recipe" not in item,
+          f"{where} cosmetic legwear has no price, stats or recipe")
+    check(item["id"] not in in_shops | monster_drops | chest_gifts | quest_drops,
+          f"{where} comes from its matching armour")
+    check(item.get("legStyle") in {"cloth", "leather", "hide", "mail", "plate", "robe", "scale"},
+          f"{where} unrecognised legwear style")
+    palette = item.get("legPalette", [])
+    check(isinstance(palette, list) and len(palette) == 6
+          and all(isinstance(c, str) and HEX.fullmatch(c) for c in palette),
+          f"{where} requires six RGB palette colours")
+    check(art.get(item.get("art"), {}).get("kind") == "item", f"{where} needs an inventory icon")
+check(set(leg_sources) == {i["id"] for i in items.values() if i["type"] == "armor"},
+      "each body armour must have one matching leg item")
+
 for item in items.values():
     if item["type"] in ("gloves", "boots", "necklace"):
         check(isinstance(item.get("color"), str) and HEX.fullmatch(item["color"]) is not None,

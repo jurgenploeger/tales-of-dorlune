@@ -1,5 +1,5 @@
 {
-  "_about": "Items. `art` is the item's sprite (art/sprites/item_<id>.png, drawn by tools/item_art.py); `icon` is a GameIcon name (TalesOfDorlune/UI/GameIcon.swift) used when there's no art; weapons are drawn in the hero's hand from their art (or icon). Armour `sheets` (per race) swaps in a whole walk sheet while it's worn (Retro Diffusion art in art/sprites; only the skin colour applies), recoloured by `tint` for the rare colour variants bosses drop. `bareHead` (true) marks sheets with their head cut off (tools/wear_art.py BARE_HEADED): the hero's own head, beard and hair are drawn over them, as the hat slot is what goes on the head. What an armour drew on the head (a helmet, hood, coif or wizard's hat) is a hat of its own, the armour's `headpiece`: type head with `headgear` (the kind of sheet whose cut-off head it is, art/sprites/hat_<kind>_<race>.png, recoloured by its `tint`; or `hood`, a hide cloak's hood, art/sprites/hood_<body>.png, painted in its `color` and `accent`, lined with fur for `pattern` fur), of the armour's level, classes and tier, a quarter of its stats and price, and had wherever the armour is (tools/check_content.py checks). Armour `pattern` adds finer detail to the sprite (engraved | scales | fur | runes | pockets). Armour `recolor` changes the outfit colours while worn and `wear` its cut on the hero's sprite (vest | mail | plate | robe | cloak), drawn by TalesOfDorlune/Art/GearOverlay.swift. `accent` (#RRGGBB) is the trim colour on the sprite, or a necklace's chain. `color` (#RRGGBB) is how gloves, boots and a necklace look worn (on the hands, the feet and under the chin), or a cape's colour. `tier` puts armour in a RuneScape-style tier: one level and one colour for a whole set (a fighter's plate, a mage's robe, a tamer's hide cloak, gauntlets and boots), so the colour tells the level; tools/item_art.py draws their icons from `color`. `glow` (#RRGGBB) gives a magic weapon a soft light at `glowAt` ([x, y] in its 32×32 art): a halo in the icon (tools/item_art.py) and a gentle pulse while held. type: consumable | weapon | armor | head (hats: festive ones with `hat`, an armour's with `headgear`) | gloves | necklace | boots | accessory (rings, charms and bands) | material | cape. A hat's `hat` is which piece it is on the hero's head (art/sprites/wear_<hat>.png, cut out of Retro Diffusion art by tools/wear_art.py and fitted by GearOverlay.hat): crown (a party crown), santa, ears (a bunny's, its band in `accent`) or mask, in its `color`. A necklace with `wear` scarf is a festive scarf instead (art/sprites/wear_scarf.png in its `color`, under the chin); only the festive seasons give them (content/rewards.json `seasons`). `classes` limits who can equip it (omit = everyone); `level` is the level needed. Materials (type material; `material` is wood | metal | gem | hide, or dye) drop from monsters of at least their `level`; a quest's pieces are `material: quest` (none for sale, never dropped but by the quests that want them, content/quests.json `drops`). `recipe` is what a blacksmith needs to forge the item; one with `make` (carve | join) is made by hand from the bag instead, for a quest that asks you to bring it. Dyes (`material: dye`, never dropped) are made by hand too (`make` mix), each from one gem and a Sheepskin, from the gem's card in the Bag; their `dye` is the colour they give one piece of armour, a hat, gloves, boots or a weapon, at a weaver or a barber, or its trim (GameSession.dye; a dyed piece is \"<item id>~<dye id>\", with its trim's \"<item id>~<dye id>~<trim dye id>\" or \"<item id>~~<trim dye id>\", Content.item): `name` the colour word shown on it, `color` (#RRGGBB) for gloves, boots, hide cloaks and drawn-on armour's trim, and `hue`, `saturation` and `value` the same colour in HSV (degrees, 0 to 1), which DyeDef.rule(onto:) lays on each armour sheet's and hat's main material and trim layer (tools/dye_art.py). Companion toys (`toy`, Fairyland Online's Pet Toys) are consumables given to a companion from the bag: they raise its `stats` for good, up to ten toys a companion (GameSession.giveToy). Seal Stones (`capture`) are thrown in battle to befriend a monster and used up whether they hold or not: `sealPower` is how many times likelier than a plain one a stone is to hold (1 unless set), and a `sure` one (the Wishing Seal) never fails (BattleEngine.captureStatus).",
+  "_about": "Items. `art` is the item's sprite (art/sprites/item_<id>.png, drawn by tools/item_art.py); `icon` is a GameIcon name (TalesOfDorlune/UI/GameIcon.swift) used when there's no art; weapons are drawn in the hero's hand from their art (or icon). Armour `sheets` (per race) swaps in a whole walk sheet while it's worn (Retro Diffusion art in art/sprites; only the skin colour applies), recoloured by `tint` for the rare colour variants bosses drop. `bareHead` (true) marks sheets with their head cut off (tools/wear_art.py BARE_HEADED): the hero's own head, beard and hair are drawn over them, as the hat slot is what goes on the head. What an armour drew on the head (a helmet, hood, coif or wizard's hat) is a hat of its own, the armour's `headpiece`: type head with `headgear` (the kind of sheet whose cut-off head it is, art/sprites/hat_<kind>_<race>.png, recoloured by its `tint`; or `hood`, a hide cloak's hood, art/sprites/hood_<body>.png, painted in its `color` and `accent`, lined with fur for `pattern` fur), of the armour's level, classes and tier, a quarter of its stats and price, and had wherever the armour is (tools/check_content.py checks). Armour `pattern` adds finer detail to the sprite (engraved | scales | fur | runes | pockets). Armour `recolor` changes the outfit colours while worn and `wear` its cut on the hero's sprite (vest | mail | plate | robe | cloak), drawn by TalesOfDorlune/Art/GearOverlay.swift. `accent` (#RRGGBB) is the trim colour on the sprite, or a necklace's chain. `color` (#RRGGBB) is how gloves, boots and a necklace look worn (on the hands, the feet and under the chin), or a cape's colour. `tier` puts armour in a RuneScape-style tier: one level and one colour for a whole set (a fighter's plate, a mage's robe, a tamer's hide cloak, gauntlets and boots), so the colour tells the level; tools/item_art.py draws their icons from `color`. `glow` (#RRGGBB) gives a magic weapon a soft light at `glowAt` ([x, y] in its 32×32 art): a halo in the icon (tools/item_art.py) and a gentle pulse while held. type: consumable | weapon | armor | head (hats: festive ones with `hat`, an armour's with `headgear`) | gloves | necklace | boots | accessory (rings, charms and bands) | material | cape. A hat's `hat` is which piece it is on the hero's head (art/sprites/wear_<hat>.png, cut out of Retro Diffusion art by tools/wear_art.py and fitted by GearOverlay.hat): crown (a party crown), santa, ears (a bunny's, its band in `accent`) or mask, in its `color`. A necklace with `wear` scarf is a festive scarf instead (art/sprites/wear_scarf.png in its `color`, under the chin); only the festive seasons give them (content/rewards.json `seasons`). `classes` limits who can equip it (omit = everyone); `level` is the level needed. Materials (type material; `material` is wood | metal | gem | hide, or dye) drop from monsters of at least their `level`; a quest's pieces are `material: quest` (none for sale, never dropped but by the quests that want them, content/quests.json `drops`). `recipe` is what a blacksmith needs to forge the item; one with `make` (carve | join) is made by hand from the bag instead, for a quest that asks you to bring it. Dyes (`material: dye`, never dropped) are made by hand too (`make` mix), each from one gem and a Sheepskin, from the gem's card in the Bag; their `dye` is the colour they give one piece of armour, a hat, gloves, boots or a weapon, at a weaver or a barber, or its trim (GameSession.dye; a dyed piece is \"<item id>~<dye id>\", with its trim's \"<item id>~<dye id>~<trim dye id>\" or \"<item id>~~<trim dye id>\", Content.item): `name` the colour word shown on it, `color` (#RRGGBB) for gloves, boots, hide cloaks and drawn-on armour's trim, and `hue`, `saturation` and `value` the same colour in HSV (degrees, 0 to 1), which DyeDef.rule(onto:) lays on each armour sheet's and hat's main material and trim layer (tools/dye_art.py). Companion toys (`toy`, Fairyland Online's Pet Toys) are consumables given to a companion from the bag: they raise its `stats` for good, up to ten toys a companion (GameSession.giveToy). Seal Stones (`capture`) are thrown in battle to befriend a monster and used up whether they hold or not: `sealPower` is how many times likelier than a plain one a stone is to hold (1 unless set), and a `sure` one (the Wishing Seal) never fails (BattleEngine.captureStatus). Legwear (type legs) is cosmetic and earned free from its matchingArmor. legStyle and the six legPalette tones dress the native hero sprite; the item art is the inventory icon.",
   "items": [
     {
       "id": "potion",
@@ -11870,6 +11870,1324 @@
       "heal": 100,
       "mp": 30,
       "description": "Easter's treat, wrapped in coloured foil. Restores 100 HP and 30 MP."
+    },
+    {
+      "id": "cloth_trousers",
+      "name": "Cloth Trousers",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_cloth_trousers",
+      "matchingArmor": "cloth_tunic",
+      "legStyle": "cloth",
+      "legPalette": [
+        "#3f3633",
+        "#716556",
+        "#988a77",
+        "#c6b7a0",
+        "#dcccae",
+        "#f5e8c8"
+      ]
+    },
+    {
+      "id": "leather_breeches",
+      "name": "Leather Breeches",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_leather_breeches",
+      "matchingArmor": "leather_vest",
+      "legStyle": "leather",
+      "legPalette": [
+        "#130a06",
+        "#4b2f26",
+        "#744b38",
+        "#85573f",
+        "#895d46",
+        "#a27558"
+      ]
+    },
+    {
+      "id": "mail_chausses",
+      "name": "Mail Chausses",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_mail_chausses",
+      "matchingArmor": "chain_mail",
+      "legStyle": "mail",
+      "legPalette": [
+        "#0b0c10",
+        "#3b3d49",
+        "#495157",
+        "#505b66",
+        "#5f7077",
+        "#6b8084"
+      ],
+      "level": 14,
+      "classes": [
+        "fighter"
+      ]
+    },
+    {
+      "id": "silk_pantaloons",
+      "name": "Silk Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_silk_pantaloons",
+      "matchingArmor": "silk_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#10051d",
+        "#502979",
+        "#5b308f",
+        "#603398",
+        "#5e349c",
+        "#ae9155"
+      ],
+      "level": 14,
+      "classes": [
+        "mage"
+      ]
+    },
+    {
+      "id": "ranger_breeches",
+      "name": "Ranger Breeches",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_ranger_breeches",
+      "matchingArmor": "ranger_cloak",
+      "legStyle": "leather",
+      "legPalette": [
+        "#081205",
+        "#234621",
+        "#3d652d",
+        "#588437",
+        "#5c873a",
+        "#77a545"
+      ],
+      "level": 14,
+      "classes": [
+        "tamer"
+      ]
+    },
+    {
+      "id": "iron_legplates",
+      "name": "Iron Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_iron_legplates",
+      "matchingArmor": "iron_plate",
+      "legStyle": "plate",
+      "legPalette": [
+        "#5b6d79",
+        "#61727d",
+        "#73848d",
+        "#98a8ae",
+        "#bec9cb",
+        "#f1f5f3"
+      ],
+      "level": 38,
+      "classes": [
+        "fighter"
+      ]
+    },
+    {
+      "id": "mage_pantaloons",
+      "name": "Mage Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_mage_pantaloons",
+      "matchingArmor": "mage_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#000317",
+        "#141d63",
+        "#162572",
+        "#19287d",
+        "#192d80",
+        "#ae9155"
+      ],
+      "level": 38,
+      "classes": [
+        "mage"
+      ]
+    },
+    {
+      "id": "tamer_trousers",
+      "name": "Tamer Trousers",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_tamer_trousers",
+      "matchingArmor": "tamer_jacket",
+      "legStyle": "cloth",
+      "legPalette": [
+        "#210c00",
+        "#aa3818",
+        "#d26920",
+        "#d26b21",
+        "#e28d21",
+        "#f3b860"
+      ],
+      "level": 38,
+      "classes": [
+        "tamer"
+      ]
+    },
+    {
+      "id": "dragon_scale_legguards",
+      "name": "Dragon Scale Legguards",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_dragon_scale_legguards",
+      "matchingArmor": "dragon_mail",
+      "legStyle": "scale",
+      "legPalette": [
+        "#210308",
+        "#1e1b21",
+        "#be304b",
+        "#ed2b1a",
+        "#f86225",
+        "#f69c6f"
+      ],
+      "level": 65
+    },
+    {
+      "id": "snow_leggings",
+      "name": "Snow Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_snow_leggings",
+      "matchingArmor": "snow_cloak",
+      "legStyle": "hide",
+      "legPalette": [
+        "#181e21",
+        "#364d61",
+        "#5a7890",
+        "#9bb8c6",
+        "#bbd8e1",
+        "#f7f7f2"
+      ],
+      "level": 78
+    },
+    {
+      "id": "crimson_ranger_breeches",
+      "name": "Crimson Ranger Breeches",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_crimson_ranger_breeches",
+      "matchingArmor": "crimson_ranger_cloak",
+      "legStyle": "leather",
+      "legPalette": [
+        "#1a0708",
+        "#3e1d1e",
+        "#652d2f",
+        "#84373a",
+        "#a54548",
+        "#a47e5e"
+      ],
+      "level": 14,
+      "classes": [
+        "tamer"
+      ]
+    },
+    {
+      "id": "golden_legplates",
+      "name": "Golden Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_golden_legplates",
+      "matchingArmor": "golden_plate",
+      "legStyle": "plate",
+      "legPalette": [
+        "#100c00",
+        "#705814",
+        "#95814c",
+        "#b7a77b",
+        "#c0b289",
+        "#cbbf9d"
+      ],
+      "level": 38,
+      "classes": [
+        "fighter"
+      ]
+    },
+    {
+      "id": "golden_dragon_legguards",
+      "name": "Golden Dragon Legguards",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_golden_dragon_legguards",
+      "matchingArmor": "golden_dragon_mail",
+      "legStyle": "scale",
+      "legPalette": [
+        "#1a1405",
+        "#8d6f1f",
+        "#bf992e",
+        "#f1ba22",
+        "#ffc526",
+        "#fceeab"
+      ],
+      "level": 65
+    },
+    {
+      "id": "azure_dragon_legguards",
+      "name": "Azure Dragon Legguards",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_azure_dragon_legguards",
+      "matchingArmor": "azure_dragon_mail",
+      "legStyle": "scale",
+      "legPalette": [
+        "#031121",
+        "#1c4b80",
+        "#2a68ae",
+        "#1a7ded",
+        "#1d81f4",
+        "#2588f8"
+      ],
+      "level": 65
+    },
+    {
+      "id": "rose_snow_leggings",
+      "name": "Rose Snow Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_rose_snow_leggings",
+      "matchingArmor": "rose_snow_cloak",
+      "legStyle": "hide",
+      "legPalette": [
+        "#211a1d",
+        "#613648",
+        "#905a71",
+        "#c69bad",
+        "#e1bbcb",
+        "#f7f7f2"
+      ],
+      "level": 78
+    },
+    {
+      "id": "shadow_snow_leggings",
+      "name": "Shadow Snow Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_shadow_snow_leggings",
+      "matchingArmor": "shadow_snow_cloak",
+      "legStyle": "hide",
+      "legPalette": [
+        "#1d1d21",
+        "#393743",
+        "#514f59",
+        "#b0b0b2",
+        "#dcdbd8",
+        "#f7f7f2"
+      ],
+      "level": 78
+    },
+    {
+      "id": "mossy_leather_breeches",
+      "name": "Mossy Leather Breeches",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_mossy_leather_breeches",
+      "matchingArmor": "mossy_leather_vest",
+      "legStyle": "leather",
+      "legPalette": [
+        "#0a0f06",
+        "#354b26",
+        "#4e6f36",
+        "#5c853f",
+        "#628946",
+        "#77a258"
+      ]
+    },
+    {
+      "id": "autumn_leather_breeches",
+      "name": "Autumn Leather Breeches",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_autumn_leather_breeches",
+      "matchingArmor": "autumn_leather_vest",
+      "legStyle": "leather",
+      "legPalette": [
+        "#130605",
+        "#46201d",
+        "#6f2f2b",
+        "#853731",
+        "#893e39",
+        "#a24f49"
+      ]
+    },
+    {
+      "id": "gilded_mail_chausses",
+      "name": "Gilded Mail Chausses",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_gilded_mail_chausses",
+      "matchingArmor": "gilded_chain_mail",
+      "legStyle": "mail",
+      "legPalette": [
+        "#171200",
+        "#6a5000",
+        "#7e6415",
+        "#ad8100",
+        "#c09106",
+        "#dea701"
+      ],
+      "level": 14,
+      "classes": [
+        "fighter"
+      ]
+    },
+    {
+      "id": "dawn_silk_pantaloons",
+      "name": "Dawn Silk Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_dawn_silk_pantaloons",
+      "matchingArmor": "dawn_silk_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#180d07",
+        "#553934",
+        "#965a38",
+        "#a35c3d",
+        "#b36947",
+        "#ae9155"
+      ],
+      "level": 14,
+      "classes": [
+        "mage"
+      ]
+    },
+    {
+      "id": "moonlight_pantaloons",
+      "name": "Moonlight Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_moonlight_pantaloons",
+      "matchingArmor": "moonlight_mage_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#18101f",
+        "#6f5684",
+        "#82659c",
+        "#896ba6",
+        "#8a6eaa",
+        "#ae9155"
+      ],
+      "level": 38,
+      "classes": [
+        "mage"
+      ]
+    },
+    {
+      "id": "bunny_tamer_trousers",
+      "name": "Bunny Tamer Trousers",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_bunny_tamer_trousers",
+      "matchingArmor": "bunny_tamer_jacket",
+      "legStyle": "cloth",
+      "legPalette": [
+        "#1d060f",
+        "#8c2f56",
+        "#dc4282",
+        "#e74a8c",
+        "#e74b8c",
+        "#f94f96"
+      ],
+      "level": 38,
+      "classes": [
+        "tamer"
+      ]
+    },
+    {
+      "id": "flame_fleece_leggings",
+      "name": "Flame-Fleece Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_flame_fleece_leggings",
+      "matchingArmor": "flame_fleece_vest",
+      "legStyle": "hide",
+      "legPalette": [
+        "#140903",
+        "#62361e",
+        "#905029",
+        "#ad602e",
+        "#b26938",
+        "#d3854c"
+      ],
+      "level": 21
+    },
+    {
+      "id": "howlmasters_leggings",
+      "name": "Howlmaster's Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_howlmasters_leggings",
+      "matchingArmor": "howlmaster_mantle",
+      "legStyle": "hide",
+      "legPalette": [
+        "#0b0c0e",
+        "#373a40",
+        "#535760",
+        "#6b717d",
+        "#868e9d",
+        "#ffffff"
+      ],
+      "level": 32
+    },
+    {
+      "id": "puppeteers_breeches",
+      "name": "Puppeteer's Breeches",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_puppeteers_breeches",
+      "matchingArmor": "puppeteers_coat",
+      "legStyle": "cloth",
+      "legPalette": [
+        "#1b021a",
+        "#581a56",
+        "#7a1d77",
+        "#682b66",
+        "#8f2a8b",
+        "#b838b3"
+      ],
+      "level": 56
+    },
+    {
+      "id": "briar_rose_pantaloons",
+      "name": "Briar Rose Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_briar_rose_pantaloons",
+      "matchingArmor": "briar_rose_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#1b060c",
+        "#742c43",
+        "#893351",
+        "#923757",
+        "#95385c",
+        "#ae9155"
+      ],
+      "level": 72
+    },
+    {
+      "id": "woodcutters_breeches",
+      "name": "Woodcutter's Breeches",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_woodcutters_breeches",
+      "matchingArmor": "woodcutters_coat",
+      "legStyle": "leather",
+      "legPalette": [
+        "#110304",
+        "#37151a",
+        "#571f25",
+        "#68232a",
+        "#6b2a30",
+        "#7e363c"
+      ],
+      "level": 82
+    },
+    {
+      "id": "oxhide_legplates",
+      "name": "Oxhide Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_oxhide_legplates",
+      "matchingArmor": "oxhide_mail",
+      "legStyle": "plate",
+      "legPalette": [
+        "#1a120c",
+        "#5e3b21",
+        "#785c47",
+        "#947d6b",
+        "#9c8676",
+        "#a49285"
+      ],
+      "level": 100
+    },
+    {
+      "id": "lioras_pantaloons",
+      "name": "Liora's Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_lioras_pantaloons",
+      "matchingArmor": "lioras_veil",
+      "legStyle": "robe",
+      "legPalette": [
+        "#1a140d",
+        "#75563f",
+        "#9f936d",
+        "#ada177",
+        "#b1a37a",
+        "#c2b488"
+      ],
+      "level": 110
+    },
+    {
+      "id": "wavecrest_scale_legguards",
+      "name": "Wavecrest Scale Legguards",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_wavecrest_scale_legguards",
+      "matchingArmor": "wavecrest_scale_mail",
+      "legStyle": "scale",
+      "legPalette": [
+        "#03191b",
+        "#1d7f86",
+        "#2cadb7",
+        "#1ee0ee",
+        "#1ceaf9",
+        "#26f1ff"
+      ],
+      "level": 155
+    },
+    {
+      "id": "emerald_dragon_legguards",
+      "name": "Emerald Dragon Legguards",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_emerald_dragon_legguards",
+      "matchingArmor": "emerald_dragon_mail",
+      "legStyle": "scale",
+      "legPalette": [
+        "#05180c",
+        "#1c803d",
+        "#2aae56",
+        "#1de25f",
+        "#1aed61",
+        "#25f86c"
+      ],
+      "level": 190
+    },
+    {
+      "id": "starweave_pantaloons",
+      "name": "Starweave Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_starweave_pantaloons",
+      "matchingArmor": "starweave_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#030415",
+        "#1e1f58",
+        "#222666",
+        "#25296f",
+        "#262d71",
+        "#ae9155"
+      ],
+      "level": 140
+    },
+    {
+      "id": "prismscale_legguards",
+      "name": "Prismscale Legguards",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_prismscale_legguards",
+      "matchingArmor": "prismscale_mail",
+      "legStyle": "scale",
+      "legPalette": [
+        "#0d1a1d",
+        "#4d7b86",
+        "#6aa7b7",
+        "#79d0e6",
+        "#7bd7ee",
+        "#88e7ff"
+      ],
+      "level": 158
+    },
+    {
+      "id": "goldleaf_legplates",
+      "name": "Goldleaf Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_goldleaf_legplates",
+      "matchingArmor": "goldleaf_plate",
+      "legStyle": "plate",
+      "legPalette": [
+        "#120d00",
+        "#7d5c11",
+        "#b1841c",
+        "#bf9022",
+        "#c89e3b",
+        "#dab55f"
+      ],
+      "level": 200
+    },
+    {
+      "id": "goldleaf_pantaloons",
+      "name": "Goldleaf Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_goldleaf_pantaloons",
+      "matchingArmor": "goldleaf_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#1c1611",
+        "#75563f",
+        "#9b9580",
+        "#c2b9a0",
+        "#c7bca4",
+        "#dacfb5"
+      ],
+      "level": 200
+    },
+    {
+      "id": "copper_legplates",
+      "name": "Copper Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_copper_legplates",
+      "matchingArmor": "copper_plate",
+      "legStyle": "plate",
+      "legPalette": [
+        "#120b06",
+        "#543b27",
+        "#7f5e42",
+        "#9d704b",
+        "#b5967d",
+        "#c9b5a4"
+      ],
+      "level": 10,
+      "classes": [
+        "fighter"
+      ],
+      "tier": "copper"
+    },
+    {
+      "id": "copper_pantaloons",
+      "name": "Copper Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_copper_pantaloons",
+      "matchingArmor": "copper_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#160c06",
+        "#553934",
+        "#814e26",
+        "#8c5029",
+        "#9a5b31",
+        "#ae9155"
+      ],
+      "level": 10,
+      "classes": [
+        "mage"
+      ],
+      "tier": "copper"
+    },
+    {
+      "id": "copper_hide_leggings",
+      "name": "Copper Hide Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_copper_hide_leggings",
+      "matchingArmor": "copper_hide",
+      "legStyle": "hide",
+      "legPalette": [
+        "#210e04",
+        "#95522b",
+        "#a76131",
+        "#b86e3a",
+        "#b17360",
+        "#f9f0d4"
+      ],
+      "level": 10,
+      "classes": [
+        "tamer"
+      ],
+      "tier": "copper"
+    },
+    {
+      "id": "silver_legplates",
+      "name": "Silver Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_silver_legplates",
+      "matchingArmor": "silver_plate",
+      "legStyle": "plate",
+      "legPalette": [
+        "#0d0e10",
+        "#52555a",
+        "#7e8289",
+        "#9aa0a9",
+        "#c0c4ca",
+        "#f1f5f3"
+      ],
+      "level": 25,
+      "classes": [
+        "fighter"
+      ],
+      "tier": "silver"
+    },
+    {
+      "id": "silver_pantaloons",
+      "name": "Silver Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_silver_pantaloons",
+      "matchingArmor": "silver_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#16191c",
+        "#6d7178",
+        "#80868e",
+        "#888e97",
+        "#8b929a",
+        "#99a0a9"
+      ],
+      "level": 25,
+      "classes": [
+        "mage"
+      ],
+      "tier": "silver"
+    },
+    {
+      "id": "silver_hide_leggings",
+      "name": "Silver Hide Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_silver_hide_leggings",
+      "matchingArmor": "silver_hide",
+      "legStyle": "hide",
+      "legPalette": [
+        "#0f0b0f",
+        "#6e747a",
+        "#9fa7af",
+        "#c5cdd8",
+        "#d9ccb1",
+        "#e9f4ff"
+      ],
+      "level": 25,
+      "classes": [
+        "tamer"
+      ],
+      "tier": "silver"
+    },
+    {
+      "id": "onyx_legplates",
+      "name": "Onyx Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_onyx_legplates",
+      "matchingArmor": "onyx_plate",
+      "legStyle": "plate",
+      "legPalette": [
+        "#0d0c10",
+        "#36343e",
+        "#53515f",
+        "#666375",
+        "#96959b",
+        "#f1f5f3"
+      ],
+      "level": 45,
+      "classes": [
+        "fighter"
+      ],
+      "tier": "onyx"
+    },
+    {
+      "id": "onyx_pantaloons",
+      "name": "Onyx Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_onyx_pantaloons",
+      "matchingArmor": "onyx_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#0c0b11",
+        "#3c3948",
+        "#464456",
+        "#4b485b",
+        "#4b4a5d",
+        "#ae9155"
+      ],
+      "level": 45,
+      "classes": [
+        "mage"
+      ],
+      "tier": "onyx"
+    },
+    {
+      "id": "onyx_hide_leggings",
+      "name": "Onyx Hide Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_onyx_hide_leggings",
+      "matchingArmor": "onyx_hide",
+      "legStyle": "hide",
+      "legPalette": [
+        "#0a0a0e",
+        "#1f1f28",
+        "#3a3846",
+        "#444454",
+        "#b6a191",
+        "#f9f0d4"
+      ],
+      "level": 45,
+      "classes": [
+        "tamer"
+      ],
+      "tier": "onyx"
+    },
+    {
+      "id": "sapphire_legplates",
+      "name": "Sapphire Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_sapphire_legplates",
+      "matchingArmor": "sapphire_plate",
+      "legStyle": "plate",
+      "legPalette": [
+        "#070914",
+        "#2c365d",
+        "#48568a",
+        "#546295",
+        "#7d8bbd",
+        "#a8b1d2"
+      ],
+      "level": 60,
+      "classes": [
+        "fighter"
+      ],
+      "tier": "sapphire"
+    },
+    {
+      "id": "sapphire_pantaloons",
+      "name": "Sapphire Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_sapphire_pantaloons",
+      "matchingArmor": "sapphire_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#02071b",
+        "#1d2e73",
+        "#223988",
+        "#243d90",
+        "#244394",
+        "#ae9155"
+      ],
+      "level": 60,
+      "classes": [
+        "mage"
+      ],
+      "tier": "sapphire"
+    },
+    {
+      "id": "sapphire_hide_leggings",
+      "name": "Sapphire Hide Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_sapphire_hide_leggings",
+      "matchingArmor": "sapphire_hide",
+      "legStyle": "hide",
+      "legPalette": [
+        "#020b21",
+        "#264ba3",
+        "#355bc9",
+        "#437cf0",
+        "#bea997",
+        "#f9f0d4"
+      ],
+      "level": 60,
+      "classes": [
+        "tamer"
+      ],
+      "tier": "sapphire"
+    },
+    {
+      "id": "jade_legplates",
+      "name": "Jade Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_jade_legplates",
+      "matchingArmor": "jade_plate",
+      "legStyle": "plate",
+      "legPalette": [
+        "#08140d",
+        "#234e33",
+        "#3c7753",
+        "#449262",
+        "#74aa89",
+        "#9abda7"
+      ],
+      "level": 80,
+      "classes": [
+        "fighter"
+      ],
+      "tier": "jade"
+    },
+    {
+      "id": "jade_pantaloons",
+      "name": "Jade Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_jade_pantaloons",
+      "matchingArmor": "jade_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#02170b",
+        "#1c6339",
+        "#217540",
+        "#237d44",
+        "#238041",
+        "#ae9155"
+      ],
+      "level": 80,
+      "classes": [
+        "mage"
+      ],
+      "tier": "jade"
+    },
+    {
+      "id": "jade_hide_leggings",
+      "name": "Jade Hide Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_jade_hide_leggings",
+      "matchingArmor": "jade_hide",
+      "legStyle": "hide",
+      "legPalette": [
+        "#031b0a",
+        "#227d3d",
+        "#2e9a53",
+        "#3ab95d",
+        "#d9ccb1",
+        "#f9f0d4"
+      ],
+      "level": 80,
+      "classes": [
+        "tamer"
+      ],
+      "tier": "jade"
+    },
+    {
+      "id": "aquamarine_legplates",
+      "name": "Aquamarine Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_aquamarine_legplates",
+      "matchingArmor": "aquamarine_plate",
+      "legStyle": "plate",
+      "legPalette": [
+        "#071315",
+        "#265058",
+        "#427b86",
+        "#4b97a6",
+        "#81b6c0",
+        "#accfd6"
+      ],
+      "level": 100,
+      "classes": [
+        "fighter"
+      ],
+      "tier": "aquamarine"
+    },
+    {
+      "id": "aquamarine_pantaloons",
+      "name": "Aquamarine Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_aquamarine_pantaloons",
+      "matchingArmor": "aquamarine_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#0a1213",
+        "#206575",
+        "#247b8a",
+        "#278393",
+        "#278b96",
+        "#ae9155"
+      ],
+      "level": 100,
+      "classes": [
+        "mage"
+      ],
+      "tier": "aquamarine"
+    },
+    {
+      "id": "aquamarine_hide_leggings",
+      "name": "Aquamarine Hide Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_aquamarine_hide_leggings",
+      "matchingArmor": "aquamarine_hide",
+      "legStyle": "hide",
+      "legPalette": [
+        "#031d21",
+        "#176d75",
+        "#3abdd0",
+        "#4aeff9",
+        "#d9ccb1",
+        "#f9f0d4"
+      ],
+      "level": 100,
+      "classes": [
+        "tamer"
+      ],
+      "tier": "aquamarine"
+    },
+    {
+      "id": "ruby_legplates",
+      "name": "Ruby Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_ruby_legplates",
+      "matchingArmor": "ruby_plate",
+      "legStyle": "plate",
+      "legPalette": [
+        "#140607",
+        "#5c282d",
+        "#8c4048",
+        "#934f56",
+        "#b9767d",
+        "#cda2a6"
+      ],
+      "level": 125,
+      "classes": [
+        "fighter"
+      ],
+      "tier": "ruby"
+    },
+    {
+      "id": "ruby_pantaloons",
+      "name": "Ruby Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_ruby_pantaloons",
+      "matchingArmor": "ruby_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#130a09",
+        "#3a222e",
+        "#8f1b2d",
+        "#553934",
+        "#9c2235",
+        "#ae9155"
+      ],
+      "level": 125,
+      "classes": [
+        "mage"
+      ],
+      "tier": "ruby"
+    },
+    {
+      "id": "ruby_hide_leggings",
+      "name": "Ruby Hide Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_ruby_hide_leggings",
+      "matchingArmor": "ruby_hide",
+      "legStyle": "hide",
+      "legPalette": [
+        "#210006",
+        "#9c1b32",
+        "#af2035",
+        "#c0283d",
+        "#e63459",
+        "#f9f0d4"
+      ],
+      "level": 125,
+      "classes": [
+        "tamer"
+      ],
+      "tier": "ruby"
+    },
+    {
+      "id": "amethyst_legplates",
+      "name": "Amethyst Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_amethyst_legplates",
+      "matchingArmor": "amethyst_plate",
+      "legStyle": "plate",
+      "legPalette": [
+        "#0e0814",
+        "#48325d",
+        "#674984",
+        "#7a5d95",
+        "#a286bd",
+        "#c0aed2"
+      ],
+      "level": 150,
+      "classes": [
+        "fighter"
+      ],
+      "tier": "amethyst"
+    },
+    {
+      "id": "amethyst_pantaloons",
+      "name": "Amethyst Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_amethyst_pantaloons",
+      "matchingArmor": "amethyst_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#11051b",
+        "#502873",
+        "#5c2f88",
+        "#5f3294",
+        "#613290",
+        "#ae9155"
+      ],
+      "level": 150,
+      "classes": [
+        "mage"
+      ],
+      "tier": "amethyst"
+    },
+    {
+      "id": "amethyst_hide_leggings",
+      "name": "Amethyst Hide Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_amethyst_hide_leggings",
+      "matchingArmor": "amethyst_hide",
+      "legStyle": "hide",
+      "legPalette": [
+        "#130621",
+        "#432071",
+        "#6636a3",
+        "#773eb7",
+        "#8548c9",
+        "#f9f0d4"
+      ],
+      "level": 150,
+      "classes": [
+        "tamer"
+      ],
+      "tier": "amethyst"
+    },
+    {
+      "id": "topaz_legplates",
+      "name": "Topaz Legplates",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_topaz_legplates",
+      "matchingArmor": "topaz_plate",
+      "legStyle": "plate",
+      "legPalette": [
+        "#161006",
+        "#5b4923",
+        "#8b723e",
+        "#ab8b45",
+        "#c6af7f",
+        "#dccdad"
+      ],
+      "level": 175,
+      "classes": [
+        "fighter"
+      ],
+      "tier": "topaz"
+    },
+    {
+      "id": "topaz_pantaloons",
+      "name": "Topaz Pantaloons",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_topaz_pantaloons",
+      "matchingArmor": "topaz_robe",
+      "legStyle": "robe",
+      "legPalette": [
+        "#181005",
+        "#553934",
+        "#906a1d",
+        "#9d6d1f",
+        "#ac7b27",
+        "#ae9155"
+      ],
+      "level": 175,
+      "classes": [
+        "mage"
+      ],
+      "tier": "topaz"
+    },
+    {
+      "id": "topaz_hide_leggings",
+      "name": "Topaz Hide Leggings",
+      "type": "legs",
+      "icon": "shield",
+      "price": 0,
+      "art": "item_topaz_hide_leggings",
+      "matchingArmor": "topaz_hide",
+      "legStyle": "hide",
+      "legPalette": [
+        "#211400",
+        "#7f520f",
+        "#b67b21",
+        "#cc9027",
+        "#e0a130",
+        "#f9f0d4"
+      ],
+      "level": 175,
+      "classes": [
+        "tamer"
+      ],
+      "tier": "topaz"
     }
   ]
 }

@@ -454,8 +454,8 @@ final class GameSession {
         let content = Content.shared
         registerArt(id, race: content.race(hero.raceID), look: hero.look ?? .standard,
                     armor: hero.equipment[.armor].flatMap(content.item),
-                    worn: [ItemType.gloves, .boots, .necklace, .head].compactMap { hero.equipment[$0].flatMap(content.item) },
-                    cape: hero.equipment[.cape].flatMap(content.item), key: Self.lookKey(for: hero))
+                    worn: [ItemType.gloves, .boots, .necklace, .head, .legs].compactMap { hero.equipment[$0].flatMap(content.item) },
+                    cape: hero.equipment[.cape].flatMap(content.item), isHero: true, key: Self.lookKey(for: hero))
     }
 
     /// Draws someone of `race` in `look` under the art id `id`: the hero, or another adventurer. Worn
@@ -463,7 +463,7 @@ final class GameSession {
     /// boots and a necklace (`worn`) show in their colours. A status cape hangs on their back, and a
     /// festive hat (`worn` too) sits on their head, over everything.
     private static func registerArt(_ id: String, race: RaceDef, look: Look, armor: ItemDef?, worn: [ItemDef] = [],
-                                    cape: ItemDef? = nil, key: String) {
+                                    cape: ItemDef? = nil, isHero: Bool = false, key: String) {
         let necklace = worn.first { $0.type == .necklace }
         // A festive scarf is worn as a necklace, drawn round the neck instead of a pendant.
         let scarf = necklace?.wear == "scarf" ? necklace : nil
@@ -472,18 +472,26 @@ final class GameSession {
         // A festive hat is fitted to the head; a hood that goes with a hide cloak is painted in its colour.
         let festive = hat?.headgear == nil ? hat : nil
         let hood = hat?.headgear == "hood" ? hat : nil
+        let legs = worn.first { $0.type == .legs }
         var gear = GearLook(wear: armor?.wear, accent: armor?.accent, pattern: armor?.pattern,
                             cape: cape?.color, capeTrim: cape?.accent, cloak: armor?.wear == "cloak" ? armor?.color : nil,
                             gloves: worn.first { $0.type == .gloves }?.color, boots: worn.first { $0.type == .boots }?.color,
                             necklace: pendant?.color, chain: pendant?.accent,
                             hat: festive?.hat, hatColor: festive?.color, hatTrim: festive?.accent,
                             scarf: scarf?.color, hood: hood?.color, hoodTrim: hood?.accent, hoodFur: hood?.pattern == "fur",
-                            body: "body_\(Self.body(race: race, look: look))")
+                            body: "body_\(Self.body(race: race, look: look))",
+                            legStyle: legs?.legStyle, legPalette: legs?.legPalette,
+                            replaceTunic: isHero && armor?.wear != nil)
         var rules = Self.rules(for: look, armor: armor)
         if let armor, let sheet = armor.sheets?[race.id] {
             // The armour's own sheet is already drawn and coloured: only the skin tone applies, plus a
             // rare colour variant's tint. It's drawn on the race's own body, poses and all.
             gear.wear = nil
+            gear.replaceTunic = false
+            gear.legArmorSheet = true
+            // The 48px full sheets have no separate hem or exposed-leg mask. Keep the opaque
+            // garments and their trim intact, including on fitted bodies.
+            gear.coversLegwear = armor.wear == "robe" || armor.wear == "cloak"
             gear.accent = nil
             gear.pattern = nil
             gear.cloak = nil
@@ -1821,7 +1829,7 @@ final class GameSession {
     /// Whether `item` (in the bag) would be an upgrade: the hero can wear it now, and it's worth
     /// more to them than what they have on in its slot, or the slot is empty.
     func isUpgrade(_ item: ItemDef) -> Bool {
-        guard ItemType.equipmentSlots.contains(item.type), equipIssue(item) == nil else { return false }
+        guard item.type != .legs, ItemType.equipmentSlots.contains(item.type), equipIssue(item) == nil else { return false }
         guard let worn = equipped(item.type) else { return true }
         return gearValue(item) > gearValue(worn) + 0.001
     }
@@ -1850,6 +1858,22 @@ final class GameSession {
         data.hero.equipment[slot] = nil
         clampHero()
         applyLook()
+    }
+
+    /// A body armour in the bag or on the hero supplies its matching cosmetic piece.
+    func claimableLegwear(for armor: ItemDef) -> ItemDef? {
+        guard armor.type == .armor,
+              count(of: armor.id) > 0 || data.hero.equipment.armor == armor.id,
+              let legs = content.items.first(where: { $0.matchingArmor == armor.baseID }),
+              !owns(legs.id),
+              !lostPiles.contains(where: { ($0.items[legs.id] ?? 0) > 0 }) else { return nil }
+        return legs
+    }
+
+    func claimLegwear(for armor: ItemDef) -> Bool {
+        guard let legs = claimableLegwear(for: armor), addItem(legs.id) else { return false }
+        save()
+        return true
     }
 
     /// Buys `amount` of a thing from a shop, if the coins pay for them all and the bag has room.
@@ -2118,7 +2142,7 @@ final class GameSession {
         let kept = Set(content.monsters.flatMap { $0.drops ?? [] }.map(\.item)).union(content.items.map(\.id).filter(content.isTreasure))
         // Past the best gear a monster can drop, it drops from the top (quest treasures go higher).
         // Gear only: a quest's pieces have levels too, past any gear's.
-        let gear = content.items.filter { ItemType.equipmentSlots.contains($0.type) && !kept.contains($0.id) }
+        let gear = content.items.filter { ItemType.equipmentSlots.contains($0.type) && $0.type != .legs && !kept.contains($0.id) }
         let top = min(level, gear.compactMap(\.level).max() ?? level)
         let accessories = content.items.filter {
             $0.type.isTrinket && !kept.contains($0.id) && ($0.level ?? 1) <= top && !content.isFestive($0.id)

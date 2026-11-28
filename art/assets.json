@@ -19193,6 +19193,254 @@
           }
         ]
       }
+    },
+    {
+      "id": "item_cloth_trousers",
+      "kind": "item"
+    },
+    {
+      "id": "item_leather_breeches",
+      "kind": "item"
+    },
+    {
+      "id": "item_mail_chausses",
+      "kind": "item"
+    },
+    {
+      "id": "item_silk_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_ranger_breeches",
+      "kind": "item"
+    },
+    {
+      "id": "item_iron_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_mage_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_tamer_trousers",
+      "kind": "item"
+    },
+    {
+      "id": "item_dragon_scale_legguards",
+      "kind": "item"
+    },
+    {
+      "id": "item_snow_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_crimson_ranger_breeches",
+      "kind": "item"
+    },
+    {
+      "id": "item_golden_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_golden_dragon_legguards",
+      "kind": "item"
+    },
+    {
+      "id": "item_azure_dragon_legguards",
+      "kind": "item"
+    },
+    {
+      "id": "item_rose_snow_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_shadow_snow_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_mossy_leather_breeches",
+      "kind": "item"
+    },
+    {
+      "id": "item_autumn_leather_breeches",
+      "kind": "item"
+    },
+    {
+      "id": "item_gilded_mail_chausses",
+      "kind": "item"
+    },
+    {
+      "id": "item_dawn_silk_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_moonlight_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_bunny_tamer_trousers",
+      "kind": "item"
+    },
+    {
+      "id": "item_flame_fleece_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_howlmasters_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_puppeteers_breeches",
+      "kind": "item"
+    },
+    {
+      "id": "item_briar_rose_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_woodcutters_breeches",
+      "kind": "item"
+    },
+    {
+      "id": "item_oxhide_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_lioras_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_wavecrest_scale_legguards",
+      "kind": "item"
+    },
+    {
+      "id": "item_emerald_dragon_legguards",
+      "kind": "item"
+    },
+    {
+      "id": "item_starweave_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_prismscale_legguards",
+      "kind": "item"
+    },
+    {
+      "id": "item_goldleaf_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_goldleaf_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_copper_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_copper_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_copper_hide_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_silver_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_silver_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_silver_hide_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_onyx_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_onyx_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_onyx_hide_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_sapphire_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_sapphire_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_sapphire_hide_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_jade_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_jade_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_jade_hide_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_aquamarine_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_aquamarine_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_aquamarine_hide_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_ruby_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_ruby_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_ruby_hide_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_amethyst_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_amethyst_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_amethyst_hide_leggings",
+      "kind": "item"
+    },
+    {
+      "id": "item_topaz_legplates",
+      "kind": "item"
+    },
+    {
+      "id": "item_topaz_pantaloons",
+      "kind": "item"
+    },
+    {
+      "id": "item_topaz_hide_leggings",
+      "kind": "item"
     }
   ]
 }

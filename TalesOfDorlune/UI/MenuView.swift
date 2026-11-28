@@ -1002,12 +1002,10 @@ private struct PaperDoll: View {
     let session: GameSession
     let change: (ItemType) -> Void
 
-    /// Each slot and where it sits on the ring, in degrees clockwise from the right: an eighth of
-    /// the way round apart (playtesting 2026-10-18: no wider gap under the hero's feet), the hat
-    /// and cape either side of the top, the boots and accessory either side of the bottom.
+    /// Each slot sits 40 degrees from the next, with the boots below the hero.
     static let ring: [(slot: ItemType, angle: Double)] = [
-        (.head, 247.5), (.cape, 292.5), (.weapon, 337.5), (.gloves, 22.5), (.accessory, 67.5),
-        (.boots, 112.5), (.armor, 157.5), (.necklace, 202.5),
+        (.head, 250), (.cape, 290), (.weapon, 330), (.gloves, 10), (.accessory, 50),
+        (.boots, 90), (.legs, 130), (.armor, 170), (.necklace, 210),
     ]
     /// The ring's radius (to each slot's middle), and the room a slot takes.
     static let radius: CGFloat = 112
@@ -1055,7 +1053,7 @@ private struct DollSlot: View {
     static let silhouettes: [ItemType: String] = [
         .weapon: "wooden_sword", .armor: "cloth_tunic", .gloves: "leather_gloves",
         .necklace: "shell_pendant", .boots: "straw_sandals", .accessory: "novice_ring", .cape: "wayfarer_cape",
-        .head: "white_party_hat",
+        .head: "white_party_hat", .legs: "cloth_trousers",
     ]
 
     var body: some View {

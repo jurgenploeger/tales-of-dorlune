@@ -39,9 +39,14 @@ nonisolated struct GearLook: Sendable, Hashable {
     /// on: the hero's own, or their race's under armour with a walk sheet of its own, which is drawn
     /// on the same poses.
     var body: String? = nil
+    var legStyle: String? = nil
+    var legPalette: [String]? = nil
+    var legArmorSheet = false
+    var coversLegwear = false
+    var replaceTunic = false
 
     var isPlain: Bool {
-        wear == nil && cape == nil && cloak == nil && gloves == nil && boots == nil && necklace == nil && hat == nil && scarf == nil && hood == nil
+        wear == nil && cape == nil && cloak == nil && gloves == nil && boots == nil && necklace == nil && hat == nil && scarf == nil && hood == nil && (legPalette == nil || coversLegwear) && !replaceTunic
     }
 }
 
@@ -90,13 +95,22 @@ enum GearOverlay {
            let colour = color(hex: gear.cloak) {
             cloaks = directions.indices.map { Self.cape(sheet, row: $0, size: frame, colour: colour, trim: accent) }
         }
+        let legColors = gear.legPalette?.compactMap { color(hex: $0) } ?? []
+        let plainLegs = [RGB(0.12, 0.09, 0.08), RGB(0.22, 0.17, 0.14), RGB(0.32, 0.25, 0.20),
+                         RGB(0.42, 0.33, 0.26), RGB(0.51, 0.42, 0.34), RGB(0.63, 0.53, 0.43)]
         for (row, facing) in directions.enumerated() {
             // A cape's span, as wide as the body gets across the walk this way and round its middle
             // across them, measured on the plain body (`drape`).
             let figures = (0..<(base.width / frame)).compactMap { Self.figure(body, origin: ($0 * frame, row * frame), size: frame) }
             let span = figures.isEmpty ? nil : (left: figures.map { $0.left }.min() ?? 0, right: figures.map { $0.right }.max() ?? 0)
             for column in 0..<(base.width / frame) {
-                dress(&out, base: base, origin: (column * frame, row * frame), size: frame, facing: facing, gear: gear, accent: accent)
+                let origin = (column * frame, row * frame)
+                dress(&out, base: base, origin: origin, size: frame, facing: facing, gear: gear, accent: accent)
+                if !gear.coversLegwear && (legColors.count == 6 || gear.replaceTunic) {
+                    dressLegs(&out, base: base, body: body, marks: marked, origin: origin, size: frame, facing: facing,
+                              palette: legColors.count == 6 ? legColors : plainLegs,
+                              style: gear.legStyle, armorSheet: gear.legArmorSheet)
+                }
                 if gear.hood != nil { hood(&out, base: base, origin: (column * frame, row * frame), size: frame, gear: gear) }
                 trinkets(&out, body: body, marks: marked, origin: (column * frame, row * frame), size: frame, facing: facing, gear: gear)
                 if let colour = color(hex: gear.cloak), row < cloaks.count {
@@ -296,6 +310,70 @@ enum GearOverlay {
 
     // MARK: One frame
 
+    /// Replace lower tunic fabric or the exposed part of sheet armour. Keep the original
+    /// footprint and boot rows. Full robes and cloaks keep their own hemlines above this layer.
+    nonisolated private static func dressLegs(_ out: inout Bitmap, base: Bitmap, body: Bitmap, marks: Bitmap?,
+                                              origin: (x: Int, y: Int), size: Int, facing: String,
+                                              palette: [RGB], style: String?, armorSheet: Bool) {
+        let rows = (0..<size).filter { y in
+            (0..<size).contains { x in body.alpha(origin.x + x, origin.y + y) > 0.5 }
+        }
+        guard let top = rows.first, let feet = rows.last, feet - top >= 12 else { return }
+
+        let start = max(feet - 9, top + 2 * (feet - top) / 3)
+        let cuff = feet - 3
+        func fabric(_ x: Int, _ y: Int) -> Bool {
+            guard body.alpha(x, y) > 0.5 else { return false }
+            let (hue, saturation, _) = hsv(body.rgb(x, y))
+            return (85...170).contains(hue) && saturation >= 0.3
+        }
+        for y in start...cuff {
+            var cells: [(x: Int, value: Double)] = []
+            for x in 0..<size {
+                let px = origin.x + x, py = origin.y + y
+                guard base.alpha(px, py) > 0.5, body.alpha(px, py) > 0.5,
+                      (marks?.alpha(px, py) ?? 0) < 0.5 else { continue }
+                let (hue, saturation, value) = hsv(base.rgb(px, py))
+                let skin = ((0...48).contains(hue) || hue >= 342) && (0.07...0.70).contains(saturation) && value >= 0.43
+                guard !skin else { continue }
+
+                let cloth = fabric(px, py)
+                if armorSheet {
+                    let boot = (7...43).contains(hue) && saturation >= 0.35 && y >= feet - 5
+                    guard cloth, !boot, value >= 0.15 else { continue }
+                } else {
+                    let green = (85...170).contains(hue) && saturation >= 0.3
+                    // The starter tunic's pale hem is joined to its fabric directly above.
+                    // Replace it along with the fabric when this part of the sprite becomes trousers.
+                    let hem = y >= cuff - 4 && saturation < 0.24 && value >= 0.53
+                        && (fabric(px, py - 1) || fabric(px, py - 2))
+                    guard (cloth && green) || hem else { continue }
+                }
+                cells.append((x, value))
+            }
+            guard let left = cells.first?.x, let right = cells.last?.x else { continue }
+            let seam = (left + right) / 2
+            let divide = (facing == "up" || facing == "down") && right - left >= 5
+            for cell in cells {
+                var tone = min(4, 1 + Int(cell.value * 4))
+                if cell.x == seam && divide && y >= start + 3 {
+                    tone = 0
+                } else {
+                    switch style {
+                    case "plate" where y == start + 3: tone = cell.x <= seam ? 5 : 3
+                    case "mail" where (cell.x + y) % 2 == 0: tone = min(5, tone + 1)
+                    case "scale" where (cell.x + 2 * (y % 2)) % 4 == 0: tone = min(5, tone + 1)
+                    case "robe" where y == cuff: tone = 4
+                    case "hide" where (cell.x == left || cell.x == right) && y % 2 == 0: tone = 4
+                    case "leather" where y == cuff: tone = 1
+                    default: break
+                    }
+                }
+                out.set(origin.x + cell.x, origin.y + y, palette[tone])
+            }
+        }
+    }
+
     nonisolated private static func dress(_ out: inout Bitmap, base: Bitmap, origin: (x: Int, y: Int), size: Int,
                                           facing: String, gear: GearLook, accent: RGB) {
         // Frame-local helpers. `opaque` and `outfit` read the original sheet.
@@ -309,6 +387,7 @@ enum GearOverlay {
         }
         func put(_ x: Int, _ y: Int, _ c: RGB, onlyEmpty: Bool = false) {
             guard x >= 0, y >= 0, x < size, y < size, !onlyEmpty || !opaque(x, y) else { return }
+            if gear.replaceTunic && opaque(x, y) && !outfit(x, y) { return }
             out.set(origin.x + x, origin.y + y, c)
         }
 
@@ -338,6 +417,11 @@ enum GearOverlay {
             }
         case "vest":
             // Worn open over a light shirt, with two buttons.
+            if gear.replaceTunic {
+                for cell in cells where cell.y < y1 - 3 && !outfit(cell.x - 1, cell.y) {
+                    put(cell.x, cell.y, dark)
+                }
+            }
             guard facing == "down" else { break }
             for cell in cells where abs(cell.x - cx) <= 1 && cell.y < y1 - 1 {
                 out.set(origin.x + cell.x, origin.y + cell.y, cell.x == cx ? RGB(0.8, 0.74, 0.62) : RGB(0.93, 0.88, 0.76))
