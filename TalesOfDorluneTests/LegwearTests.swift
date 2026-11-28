@@ -40,17 +40,39 @@ struct LegwearTests {
         var hero = session.data.hero
         hero.equipment.armor = "mage_robe"
 
-        func pixels(for hero: Hero) throws -> [UInt8] {
-            let id = "legwear-robe-test-" + UUID().uuidString
-            GameSession.registerHero(hero, as: id)
-            let image = try #require(ArtLibrary.shared.artImage(id)?.cgImage)
-            return try #require(PixelImage.pixels(of: image, width: image.width, height: image.height))
-        }
-
-        let before = try pixels(for: hero)
+        let before = try heroPixels(hero)
         hero.equipment.legs = "mage_pantaloons"
-        let after = try pixels(for: hero)
+        let after = try heroPixels(hero)
         #expect(after == before)
+    }
+
+    @Test func swappingPantsPreservesEveryEquippedBootPixel() throws {
+        let session = GameSession.newGame(name: "Test", raceID: "human")
+        var hero = session.data.hero
+        hero.equipment.armor = "leather_vest"
+        hero.equipment.legs = nil
+        hero.equipment.boots = nil
+        let bare = try heroPixels(hero)
+        hero.equipment.boots = "traveler_boots"
+        let boots = try heroPixels(hero)
+        hero.equipment.legs = "sapphire_legplates"
+        let both = try heroPixels(hero)
+        hero.equipment.boots = nil
+        let pants = try heroPixels(hero)
+
+        let pixels = stride(from: 0, to: bare.count, by: 4).map { $0..<($0 + 4) }
+        let footwear = pixels.filter { boots[$0] != bare[$0] }
+        #expect(!footwear.isEmpty)
+        #expect(boots != both)
+        #expect(footwear == pixels.filter { both[$0] != pants[$0] })
+        #expect(footwear.allSatisfy { boots[$0] == both[$0] && bare[$0] == pants[$0] })
+    }
+
+    private func heroPixels(_ hero: Hero) throws -> [UInt8] {
+        let id = "legwear-test-" + UUID().uuidString
+        GameSession.registerHero(hero, as: id)
+        let image = try #require(ArtLibrary.shared.artImage(id)?.cgImage)
+        return try #require(PixelImage.pixels(of: image, width: image.width, height: image.height))
     }
 
     @Test func claimedLegwearCanBeSwappedWithoutOwningItsArmor() throws {

@@ -123,6 +123,7 @@ enum GearOverlay {
         let legColors = gear.legPalette?.compactMap { color(hex: $0) } ?? []
         let plainLegs = [RGB(0.12, 0.09, 0.08), RGB(0.22, 0.17, 0.14), RGB(0.32, 0.25, 0.20),
                          RGB(0.42, 0.33, 0.26), RGB(0.51, 0.42, 0.34), RGB(0.63, 0.53, 0.43)]
+        let hasLegwear = !gear.coversLegwear && (legColors.count == 6 || gear.replaceTunic)
         for (row, facing) in directions.enumerated() {
             // A cape's span, as wide as the body gets across the walk this way and round its middle
             // across them, measured on the plain body (`drape`).
@@ -131,13 +132,16 @@ enum GearOverlay {
             for column in 0..<(base.width / frame) {
                 let origin = (column * frame, row * frame)
                 dress(&out, base: base, origin: origin, size: frame, facing: facing, gear: gear, accent: accent)
-                if !gear.coversLegwear && (legColors.count == 6 || gear.replaceTunic) {
+                // Both items use the same boot edge, including a raised foot on a stride.
+                let boots = hasLegwear || gear.boots != nil
+                    ? bootFootprint(out, body: body, marks: marked, origin: origin, size: frame) : []
+                if hasLegwear {
                     dressLegs(&out, base: base, body: body, marks: marked, origin: origin, size: frame, facing: facing,
-                              palette: legColors.count == 6 ? legColors : plainLegs,
+                              boots: boots, palette: legColors.count == 6 ? legColors : plainLegs,
                               style: gear.legStyle, armorSheet: gear.legArmorSheet)
                 }
                 if gear.hood != nil { hood(&out, base: base, origin: (column * frame, row * frame), size: frame, gear: gear) }
-                trinkets(&out, body: body, marks: marked, origin: (column * frame, row * frame), size: frame, facing: facing, gear: gear)
+                trinkets(&out, body: body, marks: marked, origin: origin, size: frame, facing: facing, gear: gear, wornBoots: boots)
                 if let accessory = gear.accessory {
                     adorn(&out, base: base, body: body, marks: marked, hair: hair, origin: origin,
                           size: frame, facing: facing, art: accessory)
@@ -446,7 +450,7 @@ enum GearOverlay {
     /// footprint and boot rows. Full robes and cloaks keep their own hemlines above this layer.
     nonisolated private static func dressLegs(_ out: inout Bitmap, base: Bitmap, body: Bitmap, marks: Bitmap?,
                                               origin: (x: Int, y: Int), size: Int, facing: String,
-                                              palette: [RGB], style: String?, armorSheet: Bool) {
+                                              boots: [Bool], palette: [RGB], style: String?, armorSheet: Bool) {
         let rows = (0..<size).filter { y in
             (0..<size).contains { x in body.alpha(origin.x + x, origin.y + y) > 0.5 }
         }
@@ -464,7 +468,7 @@ enum GearOverlay {
             for x in 0..<size {
                 let px = origin.x + x, py = origin.y + y
                 guard base.alpha(px, py) > 0.5, body.alpha(px, py) > 0.5,
-                      (marks?.alpha(px, py) ?? 0) < 0.5 else { continue }
+                      (marks?.alpha(px, py) ?? 0) < 0.5, !boots[y * size + x] else { continue }
                 let (hue, saturation, value) = hsv(base.rgb(px, py))
                 let skin = ((0...48).contains(hue) || hue >= 342) && (0.07...0.70).contains(saturation) && value >= 0.43
                 guard !skin else { continue }
@@ -760,12 +764,67 @@ enum GearOverlay {
     nonisolated private static let bootReach = 1
     nonisolated private static let bootSpan = 9
 
+    /// Fit the foot on the torso-dressed frame before the legwear is painted. A boot's original
+    /// band and its shading must come from the same pixels with or without trousers.
+    nonisolated private static func bootFootprint(_ dressed: Bitmap, body: Bitmap, marks: Bitmap?,
+                                                  origin: (x: Int, y: Int), size: Int) -> [Bool] {
+        var worn = [Bool](repeating: false, count: size * size)
+        guard let feet = (0..<size).last(where: { y in
+            (0..<size).contains { x in body.alpha(origin.x + x, origin.y + y) > 0.5 }
+        }) else { return worn }
+        let rows = max(0, feet - bootRows)...feet
+        guard let marks else {
+            for y in rows {
+                for x in 0..<size where body.alpha(origin.x + x, origin.y + y) > 0.5 {
+                    let (h, s, v) = hsv(body.rgb(origin.x + x, origin.y + y))
+                    worn[y * size + x] = (7...43).contains(h) && s > 0.35 && v < 0.75
+                }
+            }
+            return worn
+        }
+        func markedBoot(_ x: Int, _ y: Int) -> Bool {
+            guard x >= 0, y >= 0, x < size, y < size, marks.alpha(origin.x + x, origin.y + y) > 0.5 else { return false }
+            let mark = marks.rgb(origin.x + x, origin.y + y)
+            return mark.b > mark.r
+        }
+        for y in 0..<size {
+            for x in 0..<size where markedBoot(x, y) { worn[y * size + x] = true }
+        }
+        // A fitted armour sheet can extend a foot around the plain body's marks.
+        for y in rows {
+            var x = 0
+            while x < size {
+                guard dressed.alpha(origin.x + x, origin.y + y) > 0.5 else {
+                    x += 1
+                    continue
+                }
+                var end = x
+                while end + 1 < size, dressed.alpha(origin.x + end + 1, origin.y + y) > 0.5 { end += 1 }
+                if end - x + 1 <= bootSpan {
+                    for at in x...end {
+                        let near = (-bootReach...bootReach).contains { dy in
+                            (-bootReach...bootReach).contains { dx in markedBoot(at + dx, y + dy) }
+                        }
+                        guard near else { continue }
+                        let px = origin.x + at, py = origin.y + y
+                        let drawn = dressed.rgb(px, py), plain = body.rgb(px, py)
+                        let differs = body.alpha(px, py) <= 0.5
+                            || max(abs(drawn.r - plain.r), abs(drawn.g - plain.g), abs(drawn.b - plain.b)) > 0.02
+                        if differs, hsv(drawn).2 >= 0.25 { worn[y * size + at] = true }
+                    }
+                }
+                x = end + 1
+            }
+        }
+        return worn
+    }
+
     /// `marks`: the body's hands and boots marked frame by frame (tools/worn_marks.py: red a glove, blue
     /// a boot, the paler of each its band, painted a shade lighter). Found here frame by frame (until
     /// 0.9.73, and still where a body has no marks) the hands were the patches of skin under the chin:
     /// none on a body whose hands are white cuffs, a neck or a buckle on others.
     nonisolated private static func trinkets(_ out: inout Bitmap, body: Bitmap, marks: Bitmap? = nil, origin: (x: Int, y: Int), size: Int,
-                                             facing: String, gear: GearLook) {
+                                             facing: String, gear: GearLook, wornBoots: [Bool]) {
         let gloves = color(hex: gear.gloves), boots = color(hex: gear.boots), necklace = color(hex: gear.necklace)
         guard gloves != nil || boots != nil || necklace != nil else { return }
         func opaque(_ x: Int, _ y: Int) -> Bool {
@@ -783,51 +842,11 @@ enum GearOverlay {
                 guard x >= 0, y >= 0, x < size, y < size, marks.alpha(origin.x + x, origin.y + y) > 0.5 else { return nil }
                 return marks.rgb(origin.x + x, origin.y + y)
             }
-            func isBoot(_ x: Int, _ y: Int) -> Bool {
-                guard let m = mark(x, y) else { return false }
-                return m.b > m.r
-            }
-            var worn = [Bool](repeating: false, count: size * size)
-            if boots != nil {
-                for y in 0..<size {
-                    for x in 0..<size where isBoot(x, y) { worn[y * size + x] = true }
-                }
-                // Over armour on a sheet of its own: what it drew over the boots and a pixel round them,
-                // where the figure is two legs across, not a robe's hem; never its outline.
-                for y in Swift.max(0, feet - Self.bootRows)...feet {
-                    var x = 0
-                    while x < size {
-                        guard out.alpha(origin.x + x, origin.y + y) > 0.5 else {
-                            x += 1
-                            continue
-                        }
-                        var end = x
-                        while end + 1 < size, out.alpha(origin.x + end + 1, origin.y + y) > 0.5 { end += 1 }
-                        if end - x + 1 <= Self.bootSpan {
-                            for at in x...end {
-                                var near = false
-                                for dy in -Self.bootReach...Self.bootReach {
-                                    for dx in -Self.bootReach...Self.bootReach where isBoot(at + dx, y + dy) { near = true }
-                                }
-                                guard near else { continue }
-                                let drawn = out.rgb(origin.x + at, origin.y + y)
-                                var differs = !opaque(at, y)
-                                if !differs {
-                                    let own = body.rgb(origin.x + at, origin.y + y)
-                                    differs = Swift.max(abs(drawn.r - own.r), abs(drawn.g - own.g), abs(drawn.b - own.b)) > 0.02
-                                }
-                                if differs, hsv(drawn).2 >= 0.25 { worn[y * size + at] = true }
-                            }
-                        }
-                        x = end + 1
-                    }
-                }
-            }
             for y in 0..<size {
                 for x in 0..<size {
-                    if worn[y * size + x], let boots {
+                    if let boots, wornBoots[y * size + x] {
                         // Its top row a band, a shade lighter.
-                        let band = y == 0 || !worn[(y - 1) * size + x]
+                        let band = y == 0 || !wornBoots[(y - 1) * size + x]
                         paint(x, y, boots, lift: band ? 0.8 : 0.55, gain: 0.9)
                     } else if let gloves, let m = mark(x, y), m.r >= m.b,
                               out.alpha(origin.x + x, origin.y + y) > 0.5, hsv(out.rgb(origin.x + x, origin.y + y)).2 >= 0.25 {
@@ -836,11 +855,8 @@ enum GearOverlay {
                 }
             }
         } else if let boots {
-            for y in max(0, feet - 5)...feet {
-                for x in 0..<size where opaque(x, y) {
-                    let (h, s, v) = hsv(body.rgb(origin.x + x, origin.y + y))
-                    if h >= 7, h <= 43, s > 0.35, v < 0.75 { paint(x, y, boots, lift: 0.55, gain: 0.9) }
-                }
+            for i in wornBoots.indices where wornBoots[i] {
+                paint(i % size, i / size, boots, lift: 0.55, gain: 0.9)
             }
         }
         // (With marks the gloves are on: only a necklace is left to find a place for.)
