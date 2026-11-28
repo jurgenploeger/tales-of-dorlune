@@ -1731,7 +1731,7 @@ final class LandStage {
     /// there's news for you); they stand and idle for now.
     private func placeNPCs(_ planned: [(npc: NPCDef, cell: GridPoint)]) {
         for (npc, cell) in planned {
-            let node = Walker(cycle: art.walkCycle(npc.art), label: npc.name)
+            let node = Walker(cycle: art.npcWalkCycle(npc, mapID: def.id), label: npc.name)
             node.idles = !npc.role.isObject
             node.tagMode = .onDemand
             if npc.role == .boss { node.motion = IdleMotion.of(art: npc.art) }

@@ -29,136 +29,164 @@
   },
   "use": "Assign explicitly by art ID. Use the original portrait and interaction ID. Preserve every unlisted lookup, Dwarf and generated crowd appearance. Use shut sheet only at the existing blink cadence.",
   "sprites": {
-    "npc_mayor": {
-      "art": "npc_mayor",
+    "npc_banker": {
+      "art": "npc_banker",
       "placements": [
         {
+          "map": "meadowbrook",
+          "id": "meadow_banker",
+          "name": "Banker Penny",
+          "role": "bank",
+          "art": "npc_banker"
+        },
+        {
           "map": "rainbow_city",
-          "id": "mayor",
-          "name": "Mayor Poppy",
-          "role": "quests",
-          "art": "npc_mayor"
+          "id": "rainbow_banker",
+          "name": "Banker Opal",
+          "role": "bank",
+          "art": "npc_banker"
+        },
+        {
+          "map": "goldburg",
+          "id": "goldburg_banker",
+          "name": "Banker Gunnar",
+          "role": "bank",
+          "art": "npc_banker"
+        },
+        {
+          "map": "bluebird",
+          "id": "bluebird_banker",
+          "name": "Banker Wren",
+          "role": "bank",
+          "art": "npc_banker"
+        },
+        {
+          "map": "starfall_isle",
+          "id": "glimmer_banker",
+          "name": "Clover",
+          "role": "bank",
+          "art": "npc_banker"
         }
       ],
-      "original": "references/world/npc_mayor.png",
-      "originalWorldSHA256": "254f955cf10c4777b7d10deb0a3ea35077ed015022eb6b0b74c8796222f3bd40",
-      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_mayor_neutral.png",
-      "speakingPortraitSHA256": "9da7db27dfdf7e42587debd1b3491bccbf4b590f71d3f94cd7a880d77e05c127",
-      "generatedOriginal": "originals/npc_mayor.png",
-      "generatedSHA256": "369b8f01819f61b350344adceb478b3acf1d0d7cfc04550d1065b15654c70c54",
-      "reference": "references/npc_mayor.png",
+      "original": "references/world/npc_banker.png",
+      "originalWorldSHA256": "a684d916f909627114b8318030e63527a2e028ba6182d8710314008e39ae9040",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_banker_neutral.png",
+      "speakingPortraitSHA256": "33cc4f05bc5167e334a3c915c37677f2280df207c6e0b868610237c721e9b73d",
+      "generatedOriginal": "originals/npc_banker.png",
+      "generatedSHA256": "e767024070e6dbf794a5378d27601e30145a2f640277f2add08e769bbf62767d",
+      "reference": "references/npc_banker.png",
       "sourceBoxes": {
         "N_0": [
-          116,
-          30,
-          253,
-          302
+          97,
+          34,
+          257,
+          303
         ],
         "N_1": [
-          420,
-          30,
-          555,
-          302
+          405,
+          34,
+          565,
+          307
         ],
         "N_2": [
-          723,
-          30,
-          857,
-          302
+          713,
+          34,
+          874,
+          306
         ],
         "NE_0": [
-          112,
-          347,
-          254,
-          610
+          101,
+          348,
+          257,
+          608
         ],
         "NE_1": [
-          416,
-          347,
-          556,
-          610
+          407,
+          348,
+          563,
+          608
         ],
         "NE_2": [
-          721,
-          346,
-          861,
-          610
+          712,
+          348,
+          866,
+          608
         ],
         "E_0": [
-          100,
-          654,
-          252,
-          917
+          98,
+          649,
+          243,
+          906
         ],
         "E_1": [
-          404,
-          654,
-          554,
-          916
+          403,
+          649,
+          546,
+          903
         ],
         "E_2": [
-          707,
-          653,
-          857,
-          916
+          713,
+          648,
+          853,
+          903
         ],
         "SE_0": [
-          106,
-          958,
-          263,
-          1229
+          97,
+          944,
+          251,
+          1213
         ],
         "SE_1": [
-          411,
-          958,
-          564,
-          1229
+          394,
+          945,
+          552,
+          1210
         ],
         "SE_2": [
-          713,
-          958,
-          869,
-          1229
+          704,
+          945,
+          862,
+          1212
         ],
         "S_0": [
-          112,
-          1274,
-          255,
-          1553
+          89,
+          1258,
+          266,
+          1536
         ],
         "S_1": [
-          413,
-          1274,
-          557,
-          1553
+          392,
+          1258,
+          568,
+          1542
         ],
         "S_2": [
-          716,
-          1273,
-          861,
-          1553
+          703,
+          1257,
+          880,
+          1539
         ]
       },
       "sheets": {
         "idle": {
-          "file": "npc/npc_mayor_idle.png",
-          "sha256": "a80845e4159985430fcd22ab881f6d1e74c6b5b313bf4b0d75cdd2ddfef67c4e",
+          "file": "npc/npc_banker_idle.png",
+          "sha256": "23d9bd635ad8f9b1200198f1fcb03a56b0e5abce860aaac9392a97dd189633ba",
           "size": [
             256,
             512
           ]
         },
         "idle_shut": {
-          "file": "npc/npc_mayor_idle_shut.png",
-          "sha256": "4567d4c4a322c1c09972dfc41653c34baea23d1ad49bba5ec62dd467dfeb630b",
+          "file": "npc/npc_banker_idle_shut.png",
+          "sha256": "159ec267a05ea7f3333a487e393d5e56cd22e62037853710990e9e4d0d5e391e",
           "size": [
             256,
             512
           ]
         },
         "walk": {
-          "file": "npc/npc_mayor_walk.png",
-          "sha256": "33a34768e0e5bab6244562921dfbcd652559bd989fdd671ce15d35edc1bea09b",
+          "file": "npc/npc_banker_walk.png",
+          "sha256": "7b44f785d1770f22e1962462d89d3954f6cb642b33da9211a762999f22093f00",
           "size": [
             512,
             512
@@ -171,75 +199,1818 @@
         "E": [
           [
             39,
-            28,
-            3,
+            27,
             4,
-            40,
+            4,
+            39,
             32
           ]
         ],
         "SE": [
           [
             33,
-            29,
-            5,
+            27,
+            4,
             3,
             37,
-            33
+            31
           ],
           [
             40,
-            29,
+            27,
             2,
             3,
             37,
-            33
+            31
           ]
         ],
         "S": [
           [
-            25,
-            30,
+            26,
+            28,
             5,
             3,
             32,
-            33
+            32
           ],
           [
             34,
-            30,
+            28,
             5,
             3,
             32,
-            33
+            32
           ]
         ],
         "SW": [
           [
-            26,
-            29,
-            5,
+            27,
+            27,
+            4,
             3,
             26,
-            33
+            31
           ],
           [
             22,
-            29,
+            27,
             2,
             3,
             26,
-            33
+            31
           ]
         ],
         "W": [
+          [
+            21,
+            27,
+            4,
+            4,
+            24,
+            32
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
+    "npc_barber": {
+      "art": "npc_barber",
+      "placements": [
+        {
+          "map": "meadowbrook",
+          "id": "barber",
+          "name": "Barber Wick",
+          "role": "barber",
+          "art": "npc_barber"
+        },
+        {
+          "map": "rainbow_city",
+          "id": "rainbow_barber",
+          "name": "Barber Juno",
+          "role": "barber",
+          "art": "npc_barber"
+        },
+        {
+          "map": "goldburg",
+          "id": "goldburg_barber",
+          "name": "Barber Thorne",
+          "role": "barber",
+          "art": "npc_barber"
+        },
+        {
+          "map": "bluebird",
+          "id": "bluebird_barber",
+          "name": "Barber Fen",
+          "role": "barber",
+          "art": "npc_barber"
+        }
+      ],
+      "original": "references/world/npc_barber.png",
+      "originalWorldSHA256": "0f1281eb28791b1dde18fd425d56566057eed341206e2bd12823eb335af4c7d7",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_barber_neutral.png",
+      "speakingPortraitSHA256": "8bc2a940ab0f5381dd44ebb2a31ca13a516bf63f1cd96c3c12bd1dc6954dd1a4",
+      "generatedOriginal": "originals/npc_barber.png",
+      "generatedSHA256": "b0888504d1fd3c0b956e8f31a7c3ad1418feed25cabe628c5c69d0fd7b301eb4",
+      "reference": "references/npc_barber.png",
+      "sourceBoxes": {
+        "N_0": [
+          111,
+          31,
+          257,
+          282
+        ],
+        "N_1": [
+          439,
+          31,
+          584,
+          282
+        ],
+        "N_2": [
+          765,
+          31,
+          909,
+          282
+        ],
+        "NE_0": [
+          110,
+          329,
+          257,
+          579
+        ],
+        "NE_1": [
+          435,
+          329,
+          583,
+          579
+        ],
+        "NE_2": [
+          764,
+          329,
+          911,
+          579
+        ],
+        "E_0": [
+          111,
+          632,
+          256,
+          876
+        ],
+        "E_1": [
+          434,
+          632,
+          580,
+          876
+        ],
+        "E_2": [
+          765,
+          632,
+          909,
+          876
+        ],
+        "SE_0": [
+          100,
+          926,
+          255,
+          1178
+        ],
+        "SE_1": [
+          425,
+          926,
+          581,
+          1178
+        ],
+        "SE_2": [
+          752,
+          926,
+          908,
+          1178
+        ],
+        "S_0": [
+          100,
+          1225,
+          269,
+          1494
+        ],
+        "S_1": [
+          425,
+          1225,
+          595,
+          1494
+        ],
+        "S_2": [
+          753,
+          1225,
+          922,
+          1494
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_barber_idle.png",
+          "sha256": "391397d1997f22cff3dd037feb1ccfcdae1b609d457390ad8e8bbafcdb4fa661",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_barber_idle_shut.png",
+          "sha256": "c35a9899fc19b9ed00db4ddfa3b7a70a3a08e30c50b4a5dc4ffc014c49aa5d11",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_barber_walk.png",
+          "sha256": "278842c29e45010c85d5373d70fedcfbe37dfc99f9107149865d33c0dac16c02",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            39,
+            27,
+            3,
+            4,
+            38,
+            32
+          ]
+        ],
+        "SE": [
+          [
+            32,
+            28,
+            4,
+            4,
+            37,
+            32
+          ],
+          [
+            39,
+            28,
+            3,
+            4,
+            37,
+            32
+          ]
+        ],
+        "S": [
+          [
+            26,
+            28,
+            5,
+            3,
+            32,
+            32
+          ],
+          [
+            34,
+            28,
+            5,
+            3,
+            32,
+            32
+          ]
+        ],
+        "SW": [
+          [
+            28,
+            28,
+            4,
+            4,
+            26,
+            32
+          ],
           [
             22,
             28,
             3,
             4,
-            23,
+            26,
             32
+          ]
+        ],
+        "W": [
+          [
+            22,
+            27,
+            3,
+            4,
+            25,
+            32
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
+    "npc_confectioner_clementine": {
+      "art": "npc_confectioner_clementine",
+      "placements": [
+        {
+          "map": "candy_mountain",
+          "id": "confectioner_clementine",
+          "name": "Confectioner Clementine",
+          "role": "quests",
+          "art": "npc_confectioner_clementine"
+        }
+      ],
+      "original": "references/world/npc_confectioner_clementine.png",
+      "originalWorldSHA256": "b3c8faabf39fe78bed210e0dc84b78a73b05707df2e763365cf4eb720b3f66e3",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_confectioner_clementine_neutral.png",
+      "speakingPortraitSHA256": "1cc498f3ff8e2c14db58b5fabb46e53efb536812ddb0214a80d6bf78324178ba",
+      "generatedOriginal": "originals/npc_confectioner_clementine.png",
+      "generatedSHA256": "3688d6cbb2640cb8b57e7e3704773f9b6c76d09d873ee41b6db0c19d2c9e8edc",
+      "reference": "references/npc_confectioner_clementine.png",
+      "sourceBoxes": {
+        "N_0": [
+          116,
+          51,
+          256,
+          295
+        ],
+        "N_1": [
+          414,
+          50,
+          556,
+          295
+        ],
+        "N_2": [
+          714,
+          50,
+          851,
+          295
+        ],
+        "NE_0": [
+          125,
+          352,
+          256,
+          599
+        ],
+        "NE_1": [
+          428,
+          352,
+          557,
+          601
+        ],
+        "NE_2": [
+          728,
+          352,
+          856,
+          600
+        ],
+        "E_0": [
+          115,
+          659,
+          247,
+          902
+        ],
+        "E_1": [
+          414,
+          659,
+          545,
+          901
+        ],
+        "E_2": [
+          712,
+          659,
+          843,
+          901
+        ],
+        "SE_0": [
+          127,
+          960,
+          256,
+          1209
+        ],
+        "SE_1": [
+          426,
+          959,
+          557,
+          1206
+        ],
+        "SE_2": [
+          727,
+          959,
+          855,
+          1206
+        ],
+        "S_0": [
+          114,
+          1267,
+          258,
+          1515
+        ],
+        "S_1": [
+          414,
+          1267,
+          557,
+          1515
+        ],
+        "S_2": [
+          713,
+          1267,
+          854,
+          1515
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_confectioner_clementine_idle.png",
+          "sha256": "433f3762c114a3e5976379739cca5a2357eb263cadbd772ef6adcb791246e421",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_confectioner_clementine_idle_shut.png",
+          "sha256": "43e8aa7b7076f62308b0f6fe70135be4524fbc570f0717aa92271d060726ecf8",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_confectioner_clementine_walk.png",
+          "sha256": "ef648cf4d7d7856080d4ef9313fd7a1c53b4fe7e6c68702e0a5f8fd2b8dc9319",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            37,
+            27,
+            4,
+            3,
+            40,
+            31
+          ]
+        ],
+        "SE": [
+          [
+            32,
+            28,
+            5,
+            4,
+            38,
+            32
+          ],
+          [
+            39,
+            28,
+            2,
+            3,
+            38,
+            32
+          ]
+        ],
+        "S": [
+          [
+            25,
+            28,
+            5,
+            4,
+            32,
+            32
+          ],
+          [
+            34,
+            28,
+            5,
+            4,
+            32,
+            32
+          ]
+        ],
+        "SW": [
+          [
+            27,
+            28,
+            5,
+            4,
+            25,
+            32
+          ],
+          [
+            23,
+            28,
+            2,
+            3,
+            25,
+            32
+          ]
+        ],
+        "W": [
+          [
+            23,
+            27,
+            4,
+            3,
+            23,
+            31
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
+    "npc_diviner": {
+      "art": "npc_diviner",
+      "placements": [
+        {
+          "map": "meadowbrook",
+          "id": "guild_diviner",
+          "name": "Sage Lumi",
+          "role": "guild",
+          "art": "npc_diviner"
+        }
+      ],
+      "original": "references/world/npc_diviner.png",
+      "originalWorldSHA256": "3cd47df4ae3ccaac2c89ef93d8c70c3c076ab340c7ebf8d8e4af4b2896f1e565",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_diviner_neutral.png",
+      "speakingPortraitSHA256": "56c3cce8de1877e7d4dacfe691f70e869fda73eace62c08909e89948e03519d7",
+      "generatedOriginal": "originals/npc_diviner.png",
+      "generatedSHA256": "39c9cf43523c5ca008b0727e545a576ad4791fbfa76415395daabbfe18027867",
+      "reference": "references/npc_diviner.png",
+      "sourceBoxes": {
+        "N_0": [
+          127,
+          83,
+          283,
+          316
+        ],
+        "N_1": [
+          405,
+          82,
+          561,
+          321
+        ],
+        "N_2": [
+          687,
+          82,
+          841,
+          321
+        ],
+        "NE_0": [
+          126,
+          376,
+          270,
+          610
+        ],
+        "NE_1": [
+          403,
+          376,
+          553,
+          610
+        ],
+        "NE_2": [
+          687,
+          376,
+          832,
+          610
+        ],
+        "E_0": [
+          127,
+          666,
+          264,
+          902
+        ],
+        "E_1": [
+          404,
+          666,
+          539,
+          902
+        ],
+        "E_2": [
+          689,
+          666,
+          824,
+          901
+        ],
+        "SE_0": [
+          126,
+          954,
+          270,
+          1194
+        ],
+        "SE_1": [
+          403,
+          954,
+          549,
+          1194
+        ],
+        "SE_2": [
+          682,
+          954,
+          829,
+          1193
+        ],
+        "S_0": [
+          126,
+          1253,
+          285,
+          1489
+        ],
+        "S_1": [
+          403,
+          1253,
+          565,
+          1489
+        ],
+        "S_2": [
+          685,
+          1253,
+          846,
+          1489
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_diviner_idle.png",
+          "sha256": "07ab40dbc8496dece2f8a5e70b90334840ec791cc6a371c7a416ca1bf41c9203",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_diviner_idle_shut.png",
+          "sha256": "c4e4e2d441c46e8c8a852b92e01e92d2215aec3655e519e2429755bc5663c661",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_diviner_walk.png",
+          "sha256": "052927f27a49570e17a83820a8e38b597b8a5153bc10d7b14ece9cd5153808d7",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            40,
+            24,
+            3,
+            4,
+            39,
+            30
+          ]
+        ],
+        "SE": [
+          [
+            34,
+            26,
+            4,
+            3,
+            38,
+            30
+          ],
+          [
+            41,
+            26,
+            2,
+            3,
+            38,
+            30
+          ]
+        ],
+        "S": [
+          [
+            26,
+            26,
+            5,
+            4,
+            32,
+            31
+          ],
+          [
+            34,
+            26,
+            5,
+            4,
+            32,
+            31
+          ]
+        ],
+        "SW": [
+          [
+            26,
+            26,
+            4,
+            3,
+            25,
+            30
+          ],
+          [
+            21,
+            26,
+            2,
+            3,
+            25,
+            30
+          ]
+        ],
+        "W": [
+          [
+            21,
+            24,
+            3,
+            4,
+            24,
+            30
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
+    "npc_elder": {
+      "art": "npc_elder",
+      "placements": [
+        {
+          "map": "meadowbrook",
+          "id": "elder",
+          "name": "Elder Oak",
+          "role": "quests",
+          "art": "npc_elder"
+        },
+        {
+          "map": "swan_lake",
+          "id": "swan_keeper",
+          "name": "Old Swan Keeper",
+          "role": "quests",
+          "art": "npc_elder"
+        }
+      ],
+      "original": "references/world/npc_elder.png",
+      "originalWorldSHA256": "cd109d945756bacafdc23a7cf9c2c9ec79e5b933fa0d971e66879473c0458127",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_elder_neutral.png",
+      "speakingPortraitSHA256": "694b3b75dc944060e959d5deaeefebb3bb06c4c052e0b7dd637ddcb34b6c469c",
+      "generatedOriginal": "originals/npc_elder.png",
+      "generatedSHA256": "323993197e411a220a73ab8e76f377a97e7d324ade68f9820fa087f52e2a8a4d",
+      "reference": "references/npc_elder.png",
+      "sourceBoxes": {
+        "N_0": [
+          94,
+          32,
+          255,
+          276
+        ],
+        "N_1": [
+          405,
+          32,
+          566,
+          280
+        ],
+        "N_2": [
+          717,
+          32,
+          878,
+          282
+        ],
+        "NE_0": [
+          96,
+          353,
+          247,
+          589
+        ],
+        "NE_1": [
+          403,
+          353,
+          559,
+          596
+        ],
+        "NE_2": [
+          713,
+          353,
+          868,
+          592
+        ],
+        "E_0": [
+          87,
+          666,
+          235,
+          903
+        ],
+        "E_1": [
+          403,
+          666,
+          548,
+          909
+        ],
+        "E_2": [
+          718,
+          666,
+          866,
+          905
+        ],
+        "SE_0": [
+          85,
+          979,
+          241,
+          1221
+        ],
+        "SE_1": [
+          393,
+          979,
+          547,
+          1229
+        ],
+        "SE_2": [
+          710,
+          979,
+          864,
+          1227
+        ],
+        "S_0": [
+          88,
+          1299,
+          255,
+          1544
+        ],
+        "S_1": [
+          399,
+          1299,
+          571,
+          1546
+        ],
+        "S_2": [
+          707,
+          1299,
+          883,
+          1546
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_elder_idle.png",
+          "sha256": "068baf5eb7ee228b9a8a7deaf33a2596bebe06622344b2522eaf11011f3ff030",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_elder_idle_shut.png",
+          "sha256": "2ebd807b9f6570ca8561a773fb85fe1d9ae328302aba972941a56d67eced0707",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_elder_walk.png",
+          "sha256": "24a1e8c3a964ae88b8087678533b5f14baef1a24ed68999d2ba93d38d047226a",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            40,
+            26,
+            2,
+            3,
+            40,
+            31
+          ]
+        ],
+        "SE": [
+          [
+            35,
+            26,
+            4,
+            3,
+            38,
+            31
+          ],
+          [
+            41,
+            26,
+            2,
+            3,
+            38,
+            31
+          ]
+        ],
+        "S": [
+          [
+            28,
+            27,
+            4,
+            3,
+            32,
+            31
+          ],
+          [
+            35,
+            27,
+            4,
+            3,
+            32,
+            31
+          ]
+        ],
+        "SW": [
+          [
+            25,
+            26,
+            4,
+            3,
+            25,
+            31
+          ],
+          [
+            21,
+            26,
+            2,
+            3,
+            25,
+            31
+          ]
+        ],
+        "W": [
+          [
+            22,
+            26,
+            2,
+            3,
+            23,
+            31
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
+    "npc_hamini": {
+      "art": "npc_hamini",
+      "placements": [
+        {
+          "map": "goldburg_lake",
+          "id": "hamini",
+          "name": "Ambrose the Wise",
+          "role": "quests",
+          "art": "npc_hamini"
+        }
+      ],
+      "original": "references/world/npc_hamini.png",
+      "originalWorldSHA256": "bd22abde4aabd5f0b7c9ea382ed70b5dba75fa11623f58a7977960bc83a152bf",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_hamini_neutral.png",
+      "speakingPortraitSHA256": "13bba4f5ccc0ec5993f93163553fe0a0d78f54f88a50864f6eaa64a9dbd7d7d1",
+      "generatedOriginal": "originals/npc_hamini.png",
+      "generatedSHA256": "6d36ae15ec5e4c3fa3546bbd766a683458de098a688c90bc734d34206f8a1f3f",
+      "reference": "references/npc_hamini.png",
+      "sourceBoxes": {
+        "N_0": [
+          119,
+          19,
+          266,
+          301
+        ],
+        "N_1": [
+          408,
+          18,
+          556,
+          299
+        ],
+        "N_2": [
+          698,
+          18,
+          844,
+          299
+        ],
+        "NE_0": [
+          119,
+          336,
+          259,
+          603
+        ],
+        "NE_1": [
+          407,
+          336,
+          548,
+          602
+        ],
+        "NE_2": [
+          698,
+          336,
+          836,
+          602
+        ],
+        "E_0": [
+          120,
+          641,
+          253,
+          907
+        ],
+        "E_1": [
+          412,
+          638,
+          542,
+          902
+        ],
+        "E_2": [
+          699,
+          640,
+          831,
+          904
+        ],
+        "SE_0": [
+          118,
+          943,
+          258,
+          1217
+        ],
+        "SE_1": [
+          407,
+          942,
+          548,
+          1216
+        ],
+        "SE_2": [
+          698,
+          943,
+          837,
+          1216
+        ],
+        "S_0": [
+          118,
+          1253,
+          267,
+          1532
+        ],
+        "S_1": [
+          406,
+          1252,
+          556,
+          1532
+        ],
+        "S_2": [
+          697,
+          1253,
+          848,
+          1532
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_hamini_idle.png",
+          "sha256": "38a934d2e4c2c8aca055c3eb22b58be609dcb7effc2515396e24db86ee50e389",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_hamini_idle_shut.png",
+          "sha256": "59e9c01d3bac8f85945bbe2dbdb410cad67c0f8c4c3727598a1151a298c72cf2",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_hamini_walk.png",
+          "sha256": "616ed8c47e46f60e5edaed78ee6a2e7873c8798d6dd199963f3354b973755ae8",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            40,
+            25,
+            2,
+            2,
+            39,
+            27
+          ]
+        ],
+        "SE": [
+          [
+            34,
+            25,
+            4,
+            3,
+            38,
+            28
+          ],
+          [
+            40,
+            25,
+            2,
+            3,
+            38,
+            28
+          ]
+        ],
+        "S": [
+          [
+            28,
+            26,
+            4,
+            3,
+            33,
+            28
+          ],
+          [
+            35,
+            26,
+            4,
+            3,
+            33,
+            28
+          ]
+        ],
+        "SW": [
+          [
+            26,
+            25,
+            4,
+            3,
+            25,
+            28
+          ],
+          [
+            22,
+            25,
+            2,
+            3,
+            25,
+            28
+          ]
+        ],
+        "W": [
+          [
+            22,
+            25,
+            2,
+            2,
+            24,
+            27
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
+    "npc_healer": {
+      "art": "npc_healer",
+      "placements": [
+        {
+          "map": "meadowbrook",
+          "id": "healer",
+          "name": "Nurse Mira",
+          "role": "healer",
+          "art": "npc_healer"
+        },
+        {
+          "map": "rainbow_city",
+          "id": "rainbow_healer",
+          "name": "Healer Lily",
+          "role": "healer",
+          "art": "npc_healer"
+        },
+        {
+          "map": "goldburg",
+          "id": "goldburg_healer",
+          "name": "Healer Brunhild",
+          "role": "healer",
+          "art": "npc_healer"
+        },
+        {
+          "map": "bluebird",
+          "id": "bluebird_healer",
+          "name": "Healer Mei",
+          "role": "healer",
+          "art": "npc_healer"
+        }
+      ],
+      "original": "references/world/npc_healer.png",
+      "originalWorldSHA256": "75f4c1188cd314bc0040565fc3016cc54a8bfea5e46b7eb06642c486a646aaf8",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_healer_neutral.png",
+      "speakingPortraitSHA256": "ee634c9f3d18597167b87a57c3450f86ffb50fc89c5010baa1ddecbcbd48205e",
+      "generatedOriginal": "originals/npc_healer.png",
+      "generatedSHA256": "c94e3b93359ebe40d8f861e9ea92914bdeb87c36f3f7a13279c3e025f171b07a",
+      "reference": "references/npc_healer.png",
+      "sourceBoxes": {
+        "N_0": [
+          115,
+          45,
+          268,
+          285
+        ],
+        "N_1": [
+          410,
+          45,
+          561,
+          285
+        ],
+        "N_2": [
+          703,
+          45,
+          855,
+          286
+        ],
+        "NE_0": [
+          116,
+          355,
+          259,
+          597
+        ],
+        "NE_1": [
+          411,
+          355,
+          552,
+          597
+        ],
+        "NE_2": [
+          707,
+          355,
+          847,
+          597
+        ],
+        "E_0": [
+          115,
+          666,
+          259,
+          902
+        ],
+        "E_1": [
+          408,
+          666,
+          550,
+          902
+        ],
+        "E_2": [
+          697,
+          666,
+          842,
+          902
+        ],
+        "SE_0": [
+          112,
+          971,
+          257,
+          1221
+        ],
+        "SE_1": [
+          403,
+          971,
+          548,
+          1221
+        ],
+        "SE_2": [
+          696,
+          971,
+          842,
+          1221
+        ],
+        "S_0": [
+          116,
+          1294,
+          266,
+          1532
+        ],
+        "S_1": [
+          409,
+          1294,
+          559,
+          1532
+        ],
+        "S_2": [
+          698,
+          1294,
+          850,
+          1532
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_healer_idle.png",
+          "sha256": "b48e9c5cf1c7713bb204a55fa15c60186f58f997b5f1fa30201e1ef9af87e053",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_healer_idle_shut.png",
+          "sha256": "109dd51790801fd54413e41d44ede3c4fe0073ff1037e0ddc92f91a89154c8ae",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_healer_walk.png",
+          "sha256": "0248c20ccfa964e0076181a3ca6154c2f2f93614ffb4e2bf32787e2af6f2da6e",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            38,
+            26,
+            4,
+            4,
+            39,
+            31
+          ]
+        ],
+        "SE": [
+          [
+            34,
+            27,
+            4,
+            3,
+            39,
+            31
+          ],
+          [
+            41,
+            27,
+            2,
+            3,
+            39,
+            31
+          ]
+        ],
+        "S": [
+          [
+            26,
+            26,
+            5,
+            4,
+            32,
+            30
+          ],
+          [
+            34,
+            26,
+            5,
+            4,
+            32,
+            30
+          ]
+        ],
+        "SW": [
+          [
+            26,
+            27,
+            4,
+            3,
+            24,
+            31
+          ],
+          [
+            21,
+            27,
+            2,
+            3,
+            24,
+            31
+          ]
+        ],
+        "W": [
+          [
+            22,
+            26,
+            4,
+            4,
+            24,
+            31
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
+    "npc_journeyman": {
+      "art": "npc_journeyman",
+      "placements": [
+        {
+          "map": "meadowbrook",
+          "id": "guild_journeyman",
+          "name": "Ranger Pip",
+          "role": "guild",
+          "art": "npc_journeyman"
+        }
+      ],
+      "original": "references/world/npc_journeyman.png",
+      "originalWorldSHA256": "f8ab11f42359d4f94eda65392b9643c040008fc39551f2ab6bd532022a0f2017",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_journeyman_neutral.png",
+      "speakingPortraitSHA256": "1d1f4e5ed2f60e40bf97b507c0f5984ad79e54d907239eaca134db87922204ae",
+      "generatedOriginal": "originals/npc_journeyman.png",
+      "generatedSHA256": "cabac883bdda026d4557fb4a5c2b85a21aecf62a57d51e617e832a3161f082c3",
+      "reference": "references/npc_journeyman.png",
+      "sourceBoxes": {
+        "N_0": [
+          93,
+          67,
+          229,
+          295
+        ],
+        "N_1": [
+          407,
+          70,
+          542,
+          295
+        ],
+        "N_2": [
+          728,
+          70,
+          861,
+          295
+        ],
+        "NE_0": [
+          93,
+          368,
+          222,
+          593
+        ],
+        "NE_1": [
+          412,
+          368,
+          540,
+          593
+        ],
+        "NE_2": [
+          731,
+          368,
+          858,
+          593
+        ],
+        "E_0": [
+          97,
+          667,
+          222,
+          895
+        ],
+        "E_1": [
+          420,
+          670,
+          543,
+          895
+        ],
+        "E_2": [
+          731,
+          669,
+          858,
+          895
+        ],
+        "SE_0": [
+          95,
+          977,
+          229,
+          1205
+        ],
+        "SE_1": [
+          407,
+          977,
+          542,
+          1205
+        ],
+        "SE_2": [
+          729,
+          977,
+          864,
+          1205
+        ],
+        "S_0": [
+          93,
+          1284,
+          235,
+          1519
+        ],
+        "S_1": [
+          407,
+          1289,
+          549,
+          1524
+        ],
+        "S_2": [
+          727,
+          1285,
+          869,
+          1524
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_journeyman_idle.png",
+          "sha256": "a3e87cdfb8b571d9d97842c05c3095529e383cdbac9ff452f073e028102b2fbb",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_journeyman_idle_shut.png",
+          "sha256": "6b4bc172fb044655024e1cafc2c030b08ee95d363ec46cc1ed9a7719bed83950",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_journeyman_walk.png",
+          "sha256": "8b3123358435cca1caa5d672e69772d3af6ff0a075e4134d446a89f362f900ff",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            39,
+            27,
+            3,
+            3,
+            39,
+            31
+          ]
+        ],
+        "SE": [
+          [
+            33,
+            27,
+            4,
+            4,
+            38,
+            31
+          ],
+          [
+            40,
+            27,
+            2,
+            4,
+            38,
+            31
+          ]
+        ],
+        "S": [
+          [
+            26,
+            29,
+            5,
+            3,
+            32,
+            32
+          ],
+          [
+            34,
+            29,
+            5,
+            3,
+            32,
+            32
+          ]
+        ],
+        "SW": [
+          [
+            27,
+            27,
+            4,
+            4,
+            25,
+            31
+          ],
+          [
+            22,
+            27,
+            2,
+            4,
+            25,
+            31
+          ]
+        ],
+        "W": [
+          [
+            22,
+            27,
+            3,
+            3,
+            24,
+            31
           ]
         ],
         "NW": []
@@ -513,6 +2284,1216 @@
         "checksAgainstPrivateBuild": false
       }
     },
+    "npc_little_red": {
+      "art": "npc_little_red",
+      "placements": [
+        {
+          "map": "wolf_lair",
+          "id": "little_red",
+          "name": "Little Red",
+          "role": "quests",
+          "art": "npc_little_red"
+        }
+      ],
+      "original": "references/world/npc_little_red.png",
+      "originalWorldSHA256": "ecc670d0d864312318430b35457481be38803df4e1c7273f78496e7a382ca9c7",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_little_red_neutral.png",
+      "speakingPortraitSHA256": "93b056f0f3258ed0c6ff37458aa0d492432e43421bc1d71353bd9ff460353207",
+      "generatedOriginal": "originals/npc_little_red.png",
+      "generatedSHA256": "3bde3d2bbcd70520d6ebe4ce540e0a812f3cde45befd1839ae3d6c1f6e0160be",
+      "reference": "references/npc_little_red.png",
+      "sourceBoxes": {
+        "N_0": [
+          128,
+          51,
+          286,
+          295
+        ],
+        "N_1": [
+          403,
+          48,
+          563,
+          294
+        ],
+        "N_2": [
+          681,
+          50,
+          839,
+          297
+        ],
+        "NE_0": [
+          129,
+          356,
+          276,
+          601
+        ],
+        "NE_1": [
+          402,
+          356,
+          543,
+          600
+        ],
+        "NE_2": [
+          684,
+          356,
+          823,
+          601
+        ],
+        "E_0": [
+          127,
+          659,
+          276,
+          906
+        ],
+        "E_1": [
+          400,
+          659,
+          547,
+          905
+        ],
+        "E_2": [
+          677,
+          659,
+          824,
+          905
+        ],
+        "SE_0": [
+          123,
+          963,
+          279,
+          1214
+        ],
+        "SE_1": [
+          394,
+          963,
+          548,
+          1211
+        ],
+        "SE_2": [
+          678,
+          963,
+          833,
+          1214
+        ],
+        "S_0": [
+          117,
+          1274,
+          294,
+          1528
+        ],
+        "S_1": [
+          391,
+          1275,
+          563,
+          1529
+        ],
+        "S_2": [
+          669,
+          1275,
+          848,
+          1529
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_little_red_idle.png",
+          "sha256": "619552282d8252ab79283cb7781e51d9fe1cbebfdad8e11fd9a3d11cb72d9297",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_little_red_idle_shut.png",
+          "sha256": "42d419ff19b69b50a19f51aff60d1ed37fa99c2f94ba5f3261fc42226e66dcd2",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_little_red_walk.png",
+          "sha256": "9a10b78495ae4d37cff66465e22299efca2e3887c97964d85a0614de0c8e0178",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            40,
+            27,
+            2,
+            4,
+            41,
+            31
+          ]
+        ],
+        "SE": [
+          [
+            35,
+            27,
+            5,
+            3,
+            39,
+            31
+          ],
+          [
+            42,
+            27,
+            1,
+            3,
+            39,
+            31
+          ]
+        ],
+        "S": [
+          [
+            26,
+            27,
+            4,
+            4,
+            32,
+            31
+          ],
+          [
+            35,
+            27,
+            4,
+            4,
+            32,
+            31
+          ]
+        ],
+        "SW": [
+          [
+            24,
+            27,
+            5,
+            3,
+            24,
+            31
+          ],
+          [
+            21,
+            27,
+            1,
+            3,
+            24,
+            31
+          ]
+        ],
+        "W": [
+          [
+            22,
+            27,
+            2,
+            4,
+            22,
+            31
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
+    "npc_mayor": {
+      "art": "npc_mayor",
+      "placements": [
+        {
+          "map": "rainbow_city",
+          "id": "mayor",
+          "name": "Mayor Poppy",
+          "role": "quests",
+          "art": "npc_mayor"
+        }
+      ],
+      "original": "references/world/npc_mayor.png",
+      "originalWorldSHA256": "254f955cf10c4777b7d10deb0a3ea35077ed015022eb6b0b74c8796222f3bd40",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_mayor_neutral.png",
+      "speakingPortraitSHA256": "9da7db27dfdf7e42587debd1b3491bccbf4b590f71d3f94cd7a880d77e05c127",
+      "generatedOriginal": "originals/npc_mayor.png",
+      "generatedSHA256": "369b8f01819f61b350344adceb478b3acf1d0d7cfc04550d1065b15654c70c54",
+      "reference": "references/npc_mayor.png",
+      "sourceBoxes": {
+        "N_0": [
+          116,
+          30,
+          253,
+          302
+        ],
+        "N_1": [
+          420,
+          30,
+          555,
+          302
+        ],
+        "N_2": [
+          723,
+          30,
+          857,
+          302
+        ],
+        "NE_0": [
+          112,
+          347,
+          254,
+          610
+        ],
+        "NE_1": [
+          416,
+          347,
+          556,
+          610
+        ],
+        "NE_2": [
+          721,
+          346,
+          861,
+          610
+        ],
+        "E_0": [
+          100,
+          654,
+          252,
+          917
+        ],
+        "E_1": [
+          404,
+          654,
+          554,
+          916
+        ],
+        "E_2": [
+          707,
+          653,
+          857,
+          916
+        ],
+        "SE_0": [
+          106,
+          958,
+          263,
+          1229
+        ],
+        "SE_1": [
+          411,
+          958,
+          564,
+          1229
+        ],
+        "SE_2": [
+          713,
+          958,
+          869,
+          1229
+        ],
+        "S_0": [
+          112,
+          1274,
+          255,
+          1553
+        ],
+        "S_1": [
+          413,
+          1274,
+          557,
+          1553
+        ],
+        "S_2": [
+          716,
+          1273,
+          861,
+          1553
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_mayor_idle.png",
+          "sha256": "a80845e4159985430fcd22ab881f6d1e74c6b5b313bf4b0d75cdd2ddfef67c4e",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_mayor_idle_shut.png",
+          "sha256": "4567d4c4a322c1c09972dfc41653c34baea23d1ad49bba5ec62dd467dfeb630b",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_mayor_walk.png",
+          "sha256": "33a34768e0e5bab6244562921dfbcd652559bd989fdd671ce15d35edc1bea09b",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            39,
+            28,
+            3,
+            4,
+            40,
+            32
+          ]
+        ],
+        "SE": [
+          [
+            33,
+            29,
+            5,
+            3,
+            37,
+            33
+          ],
+          [
+            40,
+            29,
+            2,
+            3,
+            37,
+            33
+          ]
+        ],
+        "S": [
+          [
+            25,
+            30,
+            5,
+            3,
+            32,
+            33
+          ],
+          [
+            34,
+            30,
+            5,
+            3,
+            32,
+            33
+          ]
+        ],
+        "SW": [
+          [
+            26,
+            29,
+            5,
+            3,
+            26,
+            33
+          ],
+          [
+            22,
+            29,
+            2,
+            3,
+            26,
+            33
+          ]
+        ],
+        "W": [
+          [
+            22,
+            28,
+            3,
+            4,
+            23,
+            32
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
+    "npc_miller_rosie": {
+      "art": "npc_miller_rosie",
+      "placements": [
+        {
+          "map": "sunny_meadow",
+          "id": "miller_rosie",
+          "name": "Miller Rosie",
+          "role": "quests",
+          "art": "npc_miller_rosie"
+        }
+      ],
+      "original": "references/world/npc_miller_rosie.png",
+      "originalWorldSHA256": "9b4c26abfba129b0db43db55f651906e7226dc749807d5a25c0e22c1ff08674d",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_miller_rosie_neutral.png",
+      "speakingPortraitSHA256": "fec57e9d52a4b8379ffe7c28cd1f0cf3596537d9f0f4e98da4f329107d505abd",
+      "generatedOriginal": "originals/npc_miller_rosie.png",
+      "generatedSHA256": "b302fb0f87ee84fcd8faf5ba6990ea3232cc438692789e5aadf5c83e6988258f",
+      "reference": "references/npc_miller_rosie.png",
+      "sourceBoxes": {
+        "N_0": [
+          128,
+          28,
+          257,
+          293
+        ],
+        "N_1": [
+          430,
+          28,
+          560,
+          293
+        ],
+        "N_2": [
+          739,
+          28,
+          869,
+          293
+        ],
+        "NE_0": [
+          107,
+          332,
+          247,
+          590
+        ],
+        "NE_1": [
+          421,
+          334,
+          561,
+          590
+        ],
+        "NE_2": [
+          740,
+          334,
+          876,
+          590
+        ],
+        "E_0": [
+          113,
+          635,
+          247,
+          885
+        ],
+        "E_1": [
+          420,
+          635,
+          554,
+          883
+        ],
+        "E_2": [
+          730,
+          636,
+          870,
+          885
+        ],
+        "SE_0": [
+          98,
+          926,
+          246,
+          1182
+        ],
+        "SE_1": [
+          413,
+          927,
+          553,
+          1179
+        ],
+        "SE_2": [
+          730,
+          926,
+          869,
+          1181
+        ],
+        "S_0": [
+          114,
+          1222,
+          252,
+          1486
+        ],
+        "S_1": [
+          422,
+          1224,
+          558,
+          1486
+        ],
+        "S_2": [
+          738,
+          1224,
+          871,
+          1484
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_miller_rosie_idle.png",
+          "sha256": "b5f2c0e272f205fe30a94fe03dad7475400145b039e73fa7e4ec950923433557",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_miller_rosie_idle_shut.png",
+          "sha256": "14a7d3332c45860ca281dd65421550107e67a5b12bb98e9c0e0b5174a33bee68",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_miller_rosie_walk.png",
+          "sha256": "838bb9af3ad05443a8ffe3bc6dd8b45c7c237bc187d3a1fe0f3055e73b01d544",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            39,
+            28,
+            4,
+            3,
+            40,
+            33
+          ]
+        ],
+        "SE": [
+          [
+            35,
+            29,
+            4,
+            3,
+            38,
+            32
+          ],
+          [
+            41,
+            29,
+            2,
+            3,
+            38,
+            32
+          ]
+        ],
+        "S": [
+          [
+            26,
+            30,
+            4,
+            4,
+            32,
+            33
+          ],
+          [
+            34,
+            30,
+            4,
+            4,
+            32,
+            33
+          ]
+        ],
+        "SW": [
+          [
+            25,
+            29,
+            4,
+            3,
+            25,
+            32
+          ],
+          [
+            21,
+            29,
+            2,
+            3,
+            25,
+            32
+          ]
+        ],
+        "W": [
+          [
+            21,
+            28,
+            4,
+            3,
+            23,
+            33
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
+    "npc_orchard_moss": {
+      "art": "npc_orchard_moss",
+      "placements": [
+        {
+          "map": "smiling_forest",
+          "id": "orchard_moss",
+          "name": "Orchard-Keeper Moss",
+          "role": "quests",
+          "art": "npc_orchard_moss"
+        }
+      ],
+      "original": "references/world/npc_orchard_moss.png",
+      "originalWorldSHA256": "9aa65a7f3e201a871c433ad18da2ffcad51a21ee225febb31081ec7ebc6f4f54",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_orchard_moss_neutral.png",
+      "speakingPortraitSHA256": "8881e941aabe82bb6da9eba42305880398bbc7fb79a781b43c38a6d439572eae",
+      "generatedOriginal": "originals/npc_orchard_moss.png",
+      "generatedSHA256": "163bee7ae27f091bceb1b0d702a620eba73b8f82dd3df969f31323cc8182daa6",
+      "reference": "references/npc_orchard_moss.png",
+      "sourceBoxes": {
+        "N_0": [
+          99,
+          40,
+          254,
+          302
+        ],
+        "N_1": [
+          407,
+          40,
+          562,
+          302
+        ],
+        "N_2": [
+          714,
+          40,
+          870,
+          302
+        ],
+        "NE_0": [
+          99,
+          358,
+          241,
+          615
+        ],
+        "NE_1": [
+          406,
+          358,
+          552,
+          615
+        ],
+        "NE_2": [
+          714,
+          358,
+          856,
+          615
+        ],
+        "E_0": [
+          103,
+          673,
+          234,
+          929
+        ],
+        "E_1": [
+          410,
+          673,
+          540,
+          929
+        ],
+        "E_2": [
+          718,
+          673,
+          848,
+          929
+        ],
+        "SE_0": [
+          98,
+          984,
+          241,
+          1243
+        ],
+        "SE_1": [
+          405,
+          984,
+          547,
+          1240
+        ],
+        "SE_2": [
+          713,
+          984,
+          855,
+          1243
+        ],
+        "S_0": [
+          97,
+          1301,
+          255,
+          1566
+        ],
+        "S_1": [
+          405,
+          1301,
+          563,
+          1566
+        ],
+        "S_2": [
+          712,
+          1301,
+          870,
+          1566
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_orchard_moss_idle.png",
+          "sha256": "a76f6598aede2a52b4b1db947501725ba02a9181c570af43183496a41ee8c913",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_orchard_moss_idle_shut.png",
+          "sha256": "4f9cd65fdc61fe8093ccc0aeb0db35453fd6d9126f17036e622e55bb7dc7d8c4",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_orchard_moss_walk.png",
+          "sha256": "6e6bbe3eeaa8e471e01935b7e227d3a0c30669fa365bd95e28652d389b914ccc",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            38,
+            25,
+            4,
+            3,
+            40,
+            29
+          ]
+        ],
+        "SE": [
+          [
+            33,
+            26,
+            4,
+            2,
+            38,
+            30
+          ],
+          [
+            40,
+            26,
+            2,
+            2,
+            38,
+            30
+          ]
+        ],
+        "S": [
+          [
+            26,
+            26,
+            4,
+            3,
+            32,
+            30
+          ],
+          [
+            35,
+            26,
+            4,
+            3,
+            32,
+            30
+          ]
+        ],
+        "SW": [
+          [
+            27,
+            26,
+            4,
+            2,
+            25,
+            30
+          ],
+          [
+            22,
+            26,
+            2,
+            2,
+            25,
+            30
+          ]
+        ],
+        "W": [
+          [
+            22,
+            25,
+            4,
+            3,
+            23,
+            29
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
+    "npc_poppyfarmer_dell": {
+      "art": "npc_poppyfarmer_dell",
+      "placements": [
+        {
+          "map": "emerald_road",
+          "id": "poppyfarmer_dell",
+          "name": "Poppy-Farmer Dell",
+          "role": "quests",
+          "art": "npc_poppyfarmer_dell"
+        }
+      ],
+      "original": "references/world/npc_poppyfarmer_dell.png",
+      "originalWorldSHA256": "c2856b6972adca3ce5eb71114681339612db2519a67487865c15cd667c5ef4ec",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_poppyfarmer_dell_neutral.png",
+      "speakingPortraitSHA256": "96b4830f3ab2956feffb5d9490a1738cbd289118099a712d09535ddfb9388ac0",
+      "generatedOriginal": "originals/npc_poppyfarmer_dell.png",
+      "generatedSHA256": "7c4a4e4ad453f03ff4a83ff9fdd4fbed0db53e464b9f2121e5db8efca2013a5d",
+      "reference": "references/npc_poppyfarmer_dell.png",
+      "sourceBoxes": {
+        "N_0": [
+          102,
+          35,
+          247,
+          297
+        ],
+        "N_1": [
+          408,
+          35,
+          552,
+          298
+        ],
+        "N_2": [
+          715,
+          35,
+          859,
+          298
+        ],
+        "NE_0": [
+          95,
+          348,
+          247,
+          605
+        ],
+        "NE_1": [
+          401,
+          348,
+          555,
+          605
+        ],
+        "NE_2": [
+          710,
+          348,
+          864,
+          605
+        ],
+        "E_0": [
+          98,
+          654,
+          251,
+          912
+        ],
+        "E_1": [
+          404,
+          654,
+          555,
+          907
+        ],
+        "E_2": [
+          711,
+          654,
+          863,
+          907
+        ],
+        "SE_0": [
+          94,
+          954,
+          251,
+          1213
+        ],
+        "SE_1": [
+          399,
+          953,
+          552,
+          1213
+        ],
+        "SE_2": [
+          705,
+          953,
+          861,
+          1212
+        ],
+        "S_0": [
+          97,
+          1263,
+          255,
+          1518
+        ],
+        "S_1": [
+          399,
+          1263,
+          555,
+          1518
+        ],
+        "S_2": [
+          704,
+          1263,
+          862,
+          1517
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_poppyfarmer_dell_idle.png",
+          "sha256": "e793dcdae42c78e1395aef1d6756126c3be71412f755ef7ba53b494fbbfc3355",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_poppyfarmer_dell_idle_shut.png",
+          "sha256": "92ec3dee392ac8b0c8723561607f3568a8f6c1557ba4a7ccf962e43553b2dc57",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_poppyfarmer_dell_walk.png",
+          "sha256": "53a1cd14792c810ab8568b4c35e95dbf0faab9f4c9612d25609fb06b77d302a3",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            37,
+            26,
+            4,
+            3,
+            40,
+            31
+          ]
+        ],
+        "SE": [
+          [
+            35,
+            26,
+            4,
+            3,
+            38,
+            30
+          ],
+          [
+            41,
+            26,
+            1,
+            3,
+            38,
+            30
+          ]
+        ],
+        "S": [
+          [
+            26,
+            26,
+            4,
+            3,
+            32,
+            31
+          ],
+          [
+            34,
+            26,
+            4,
+            3,
+            32,
+            31
+          ]
+        ],
+        "SW": [
+          [
+            25,
+            26,
+            4,
+            3,
+            25,
+            30
+          ],
+          [
+            22,
+            26,
+            1,
+            3,
+            25,
+            30
+          ]
+        ],
+        "W": [
+          [
+            23,
+            26,
+            4,
+            3,
+            23,
+            31
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
     "npc_puppeteer_gianna": {
       "art": "npc_puppeteer_gianna",
       "placements": [
@@ -724,6 +3705,248 @@
             4,
             23,
             30
+          ]
+        ],
+        "NW": []
+      },
+      "walkingSourceOrder": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        2,
+        2,
+        0
+      ],
+      "walkBreathFrames": [
+        2,
+        6
+      ],
+      "idleBreathFrames": [
+        2
+      ],
+      "passed": {
+        "rgbaVerifiedFrameCount": 128,
+        "directionCount": 8,
+        "standingAndWalkingBottomRow": 60,
+        "frontBackSidesReviewedAgainstNative": true,
+        "idleFeetFixed": true,
+        "bothFrontEyesShut": true,
+        "checksAgainstPrivateBuild": false
+      }
+    },
+    "npc_temple_keeper": {
+      "art": "npc_temple_keeper",
+      "placements": [
+        {
+          "map": "rosen_lake",
+          "id": "temple_keeper",
+          "name": "Temple Keeper",
+          "role": "quests",
+          "art": "npc_temple_keeper"
+        }
+      ],
+      "original": "references/world/npc_temple_keeper.png",
+      "originalWorldSHA256": "829669ed2da32e0832205db9c08c301669555b4c38634a8f41b880655dd72579",
+      "speakingPortrait": "doll-studio/work/npc-art/game/art/sprites/portrait_npc_temple_keeper_neutral.png",
+      "speakingPortraitSHA256": "de01117cbae34a93bdec0c9aabc029176268b3af526271be947b03667bb1104d",
+      "generatedOriginal": "originals/npc_temple_keeper.png",
+      "generatedSHA256": "9cbd44c229719f6145e88855a96ca1a6a44695ae234c6f1326a687e8ca07e7fe",
+      "reference": "references/npc_temple_keeper.png",
+      "sourceBoxes": {
+        "N_0": [
+          115,
+          43,
+          257,
+          312
+        ],
+        "N_1": [
+          414,
+          43,
+          555,
+          311
+        ],
+        "N_2": [
+          712,
+          43,
+          852,
+          311
+        ],
+        "NE_0": [
+          122,
+          350,
+          253,
+          618
+        ],
+        "NE_1": [
+          415,
+          350,
+          549,
+          616
+        ],
+        "NE_2": [
+          710,
+          350,
+          843,
+          616
+        ],
+        "E_0": [
+          120,
+          655,
+          255,
+          919
+        ],
+        "E_1": [
+          413,
+          655,
+          548,
+          919
+        ],
+        "E_2": [
+          717,
+          655,
+          849,
+          919
+        ],
+        "SE_0": [
+          111,
+          955,
+          252,
+          1228
+        ],
+        "SE_1": [
+          404,
+          955,
+          542,
+          1226
+        ],
+        "SE_2": [
+          699,
+          954,
+          839,
+          1228
+        ],
+        "S_0": [
+          116,
+          1264,
+          258,
+          1542
+        ],
+        "S_1": [
+          412,
+          1264,
+          551,
+          1543
+        ],
+        "S_2": [
+          710,
+          1264,
+          849,
+          1543
+        ]
+      },
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_temple_keeper_idle.png",
+          "sha256": "7b44e7faa3b6f50fb5c99f3c26775234be4a0824edc115a9b05df8c597ed73b7",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "idle_shut": {
+          "file": "npc/npc_temple_keeper_idle_shut.png",
+          "sha256": "baf30660656747d5ca6930fe78525539c2ab5bd1cc1a6f235986ed8e5a55051f",
+          "size": [
+            256,
+            512
+          ]
+        },
+        "walk": {
+          "file": "npc/npc_temple_keeper_walk.png",
+          "sha256": "dc7d56728885b2bf99f4d9a1a7ae7cb2925d0c58066396070029d7193733b976",
+          "size": [
+            512,
+            512
+          ]
+        }
+      },
+      "eyeBoxesTopLeft": {
+        "N": [],
+        "NE": [],
+        "E": [
+          [
+            38,
+            29,
+            3,
+            4,
+            39,
+            34
+          ]
+        ],
+        "SE": [
+          [
+            35,
+            29,
+            3,
+            4,
+            38,
+            33
+          ],
+          [
+            40,
+            29,
+            3,
+            4,
+            38,
+            33
+          ]
+        ],
+        "S": [
+          [
+            27,
+            29,
+            4,
+            3,
+            32,
+            33
+          ],
+          [
+            34,
+            29,
+            4,
+            3,
+            32,
+            33
+          ]
+        ],
+        "SW": [
+          [
+            26,
+            29,
+            3,
+            4,
+            25,
+            33
+          ],
+          [
+            21,
+            29,
+            3,
+            4,
+            25,
+            33
+          ]
+        ],
+        "W": [
+          [
+            23,
+            29,
+            3,
+            4,
+            24,
+            34
           ]
         ],
         "NW": []

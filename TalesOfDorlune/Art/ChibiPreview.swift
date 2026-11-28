@@ -80,7 +80,6 @@ final class ChibiPreview {
             let saturation: Double?
             let value: Double?
         }
-        let reviewedRaces: [String]
         let items: [String: Piece]
         let hair: [String: Swatch]
         let tunic: [String: Swatch]
@@ -97,6 +96,8 @@ final class ChibiPreview {
     private struct NPCs: Decodable {
         struct Entry: Decodable {
             struct Sheet: Decodable { let file: String }
+            struct Placement: Decodable { let map: String; let id: String }
+            let placements: [Placement]
             let sheets: [String: Sheet]
         }
         let sprites: [String: Entry]
@@ -113,7 +114,7 @@ final class ChibiPreview {
     }
 
     func supports(_ fitting: Fitting) -> Bool {
-        guard let wardrobe, wardrobe.reviewedRaces.contains(fitting.race),
+        guard let wardrobe, ["human", "elf"].contains(fitting.race),
               ["tousled", "swept"].contains(fitting.style),
               wardrobe.hair[fitting.look.hair] != nil,
               wardrobe.tunic[fitting.look.outfit] != nil,
@@ -124,7 +125,9 @@ final class ChibiPreview {
         }
     }
 
-    func hasNPC(_ id: String) -> Bool { npcs?.sprites[id] != nil }
+    func hasNPC(_ artID: String, mapID: String, npcID: String) -> Bool {
+        npcs?.sprites[artID]?.placements.contains { $0.map == mapID && $0.id == npcID } == true
+    }
 
     func npc(_ id: String) -> ChibiMotion? {
         guard let entry = npcs?.sprites[id] else { return nil }
@@ -210,23 +213,22 @@ final class ChibiPreview {
         }
 
         let capeFront = items[.cape]?.sheets.last.flatMap { layer("wear", $0) }
-        func paint(_ image: CGImage?, behindCape: Bool = false, lift: Int = 0) {
+        func paint(_ image: CGImage?, behindCape: Bool = false) {
             guard let image else { return }
-            let rect = bounds.offsetBy(dx: 0, dy: CGFloat(lift))
             if behindCape, let capeFront, let top = canvas() {
-                top.draw(image, in: rect)
+                top.draw(image, in: bounds)
                 top.clip(to: rearCapeRows)
                 top.setBlendMode(.destinationOut)
                 top.draw(capeFront, in: bounds)
                 guard let masked = top.makeImage() else { valid = false; return }
                 context.draw(masked, in: bounds)
             } else {
-                context.draw(image, in: rect)
+                context.draw(image, in: bounds)
             }
         }
-        func wear(_ slot: ItemType, back: Bool = false, behindCape: Bool = false, lift: Int = 0) {
+        func wear(_ slot: ItemType, back: Bool = false, behindCape: Bool = false) {
             guard let piece = items[slot], let sheet = back ? piece.sheets.first : piece.sheets.last else { return }
-            paint(layer("wear", sheet), behindCape: behindCape, lift: lift)
+            paint(layer("wear", sheet), behindCape: behindCape)
         }
         func core(_ stem: String, skinSource: [String]) {
             guard let base = layer("core", stem),
@@ -276,8 +278,8 @@ final class ChibiPreview {
             if items[.legs] == nil, items[.boots] == nil {
                 tinted("outfit", hair: false)
             } else {
-                tinted("outfit_upper", hair: false)
                 if items[.legs] == nil { tinted("outfit_pants", hair: false) }
+                tinted("outfit_upper", hair: false)
                 if items[.boots] == nil { tinted("outfit_shoes", hair: false) }
             }
         }
@@ -287,8 +289,7 @@ final class ChibiPreview {
         paint(capeFront)
         wear(.necklace, behindCape: true)
         if hairShown { tinted(hairPrefix + fitting.style + "_" + fitting.race, hair: true) }
-        let lift = hat?.group == "crown" ? (fitting.style == "tousled" ? 2 : 1) : 0
-        wear(.head, lift: lift)
+        wear(.head)
         wear(.weapon, behindCape: true)
         wear(.gloves, behindCape: true)
         if hand { wear(.accessory, behindCape: true) }

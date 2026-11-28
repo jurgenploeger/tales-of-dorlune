@@ -82,6 +82,7 @@ final class ArtLibrary {
     private let manifest: ArtManifest
     private var textures: [String: SKTexture] = [:]
     private var cycles: [String: WalkCycle] = [:]
+    private var chibiNPCCycles: [String: WalkCycle] = [:]
     private var images: [String: UIImage] = [:]
     /// Sprites made at runtime (the customised hero, recoloured companions), keyed by id.
     private var runtime: [String: (asset: ArtAsset, key: String)] = [:]
@@ -1929,14 +1930,26 @@ final class ArtLibrary {
         return cycle
     }
 
+    /// The named preview placements use their new world sheets. The shared art ID still
+    /// resolves through the regular cache for portraits, crowds and custom-map placements.
+    func npcWalkCycle(_ npc: NPCDef, mapID: String) -> WalkCycle {
+        guard DebugLaunch.previewsChibi,
+              ChibiPreview.shared.hasNPC(npc.art, mapID: mapID, npcID: npc.id) else {
+            return walkCycle(npc.art)
+        }
+        if let cached = chibiNPCCycles[npc.art] { return cached }
+        guard let cycle = ChibiPreview.shared.npc(npc.art)?.cycle else { return walkCycle(npc.art) }
+        chibiNPCCycles[npc.art] = cycle
+        return cycle
+    }
+
     private func hasChibiFitting(_ id: String) -> Bool {
-        DebugLaunch.previewsChibi && (chibiFittings[id] != nil || ChibiPreview.shared.hasNPC(id))
+        DebugLaunch.previewsChibi && chibiFittings[id] != nil
     }
 
     private func makeWalkCycle(_ id: String) -> WalkCycle {
-        if hasChibiFitting(id) {
-            let chibi = chibiFittings[id].flatMap(ChibiPreview.shared.hero) ?? ChibiPreview.shared.npc(id)
-            if let chibi { return chibi.cycle }
+        if hasChibiFitting(id), let chibi = chibiFittings[id].flatMap(ChibiPreview.shared.hero) {
+            return chibi.cycle
         }
         let asset = asset(id)
         let kind = kind(of: id)
