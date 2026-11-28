@@ -399,7 +399,7 @@ final class BattleScene: SKScene {
     /// Which way fighters look: across at the other side in profile, as in Fairyland Online's battles. In
     /// portrait the two lines face off up and down the screen, but people still turn sideways, your
     /// party to the left toward the monsters up on the left and those to the right, instead of
-    /// showing their backs. Battle cycles choose the suitable pose for each horizontal direction.
+    /// showing their backs. Directional monster sheets also supply both drawn side poses.
     private static func profile(_ facing: Direction) -> Direction {
         switch facing {
         case .up: .left
@@ -1769,7 +1769,7 @@ final class BattleActor: SKNode {
 
     init(fighter: Combatant, art: ArtLibrary) {
         fighterID = fighter.id
-        cycle = art.battleCycle(fighter.art)
+        cycle = art.walkCycle(fighter.art)
         // A boss towers over its wave at 3× (a whole number, so its pixels stay square).
         isBoss = BattleController.isBoss(fighter)
         let size = cycle.size * (isBoss ? 3 : 2)
