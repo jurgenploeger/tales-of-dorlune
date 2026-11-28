@@ -147,49 +147,6 @@ struct GoldPill: View {
     }
 }
 
-/// An amount of gold as Pixel Heroes shows it (playtesting 2026-10-26: "just a coin with numbers in a
-/// pill"): the bag's coin (`item_coins_1`) over the left end of a dark pill, the amount in it in light
-/// figures, the same on any backdrop. `size` is the figures' point size; `short` puts a big amount in
-/// a few characters (`HUDStyle.short`), and `sign` goes before it ("+" for gold just won).
-struct GoldPill: View {
-    let amount: Int
-    var size: CGFloat = 13
-    var short = false
-    var sign = ""
-
-    var body: some View {
-        let coin = (size * 1.75).rounded()
-        Text(sign + (short ? HUDStyle.short(amount) : amount.formatted()))
-            .font(HUDStyle.mono(size))
-            .monospacedDigit()
-            .foregroundStyle(HUDStyle.cream)
-            .lineLimit(1)
-            .fixedSize()
-            // Past the coin's right edge (it reaches 0.62 of itself into the pill), a gap so the
-            // figures don't touch it (playtesting 2026-11-03: "sits too close together").
-            .padding(.leading, coin * 0.62 + size * 0.4)
-            .padding(.trailing, size * 0.75)
-            .frame(height: (size * 1.6).rounded())
-            // No outline (playtesting 2026-10-30: the gold rim can go).
-            .background(Capsule().fill(Color.black.opacity(0.55)))
-            // The coin hangs over the pill's left end, its middle on the end's.
-            .padding(.leading, coin * 0.38)
-            .overlay(alignment: .leading) {
-                Group {
-                    if let picture = ArtLibrary.shared.artImage(CoinsTile.art(for: 1)) {
-                        Image(uiImage: picture).resizable().interpolation(.none)
-                    } else {
-                        IconImage(.coins, size: coin * 0.8).foregroundStyle(HUDStyle.gold)
-                    }
-                }
-                .frame(width: coin, height: coin)
-                .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 1)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(L("{gold} gold", ["gold": amount]))
-    }
-}
-
 /// Gold won, as a reward card shows it beside its EXP: the bag's coin and the amount in the card's
 /// own lettering, with no pill round it (the user, 2026-11-18: "The coin doesn't need to show in
 /// the label"). `coin`: the coin's size, a little smaller than EXP's star (`RewardStar`).
