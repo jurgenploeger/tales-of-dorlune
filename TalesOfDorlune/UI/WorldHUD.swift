@@ -201,7 +201,6 @@ struct WorldHUD: View {
                                 .fill(HUDStyle.gold)
                                 .padding(3)
                                 .background { Circle().fill(HUDStyle.ink) }
-                                .overlay(Circle().strokeBorder(HUDStyle.cream, lineWidth: 1))
                                 .frame(width: 16, height: 16)
                                 .allowsHitTesting(false)
                                 .accessibilityHidden(true)
@@ -378,23 +377,24 @@ private struct HeroPlateRow: View {
         let grooveX: CGFloat = Self.plateX + 386 * k
         let grooveWidth: CGFloat = Self.plateX + plateWidth - 138 * k - grooveX
         let nameX: CGFloat = grooveX + GrooveBar.labelInset
-        let nameWidth: CGFloat = Self.plateX + plateWidth - 169 * k - nameX
+        let nameWidth: CGFloat = grooveWidth - 2 * GrooveBar.labelInset
         let grooveHeight: CGFloat = 53 * k
-        let nameY: CGFloat = plateY + 65 * k - 6
         let hpY: CGFloat = plateY + 109 * k
+        let nameHeight: CGFloat = 16
+        let nameY: CGFloat = hpY - nameHeight - 1
         let mpY: CGFloat = plateY + 190 * k
         let xpY: CGFloat = plateY + 269 * k
         ZStack(alignment: .topLeading) {
             WoodThreeSlice.heroPlate
                 .frame(width: plateWidth, height: Self.plateHeight)
                 .offset(x: Self.plateX, y: plateY)
-            let heroName = Text(name).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.woodText)
-            let heroClass = Text(detail).font(HUDStyle.font(8)).foregroundStyle(HUDStyle.woodText.opacity(0.75))
-            Text("\(heroName)  \(heroClass)")
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(width: nameWidth, height: 12, alignment: .leading)
-                .offset(x: nameX, y: nameY)
+            ViewThatFits(in: .horizontal) {
+                identity(nameFont: HUDStyle.title(14)).fixedSize()
+                identity(nameFont: HUDStyle.title(12)).fixedSize()
+                identity(nameFont: HUDStyle.font(10)).minimumScaleFactor(0.7)
+            }
+            .frame(width: nameWidth, height: nameHeight, alignment: .leading)
+            .offset(x: nameX, y: nameY)
             GrooveBar(tag: L("HP"), value: hp.0, maximum: hp.1, color: HUDStyle.hp)
                 .frame(width: grooveWidth, height: grooveHeight)
                 .offset(x: grooveX, y: hpY)
@@ -407,6 +407,15 @@ private struct HeroPlateRow: View {
             HeroRing(face: face, level: level, glowing: glowing)
         }
         .frame(width: TopLeft.width, height: HeroRing.side, alignment: .topLeading)
+    }
+
+    /// Fit the whole name and class at the largest size the plate can hold.
+    private func identity(nameFont: Font) -> some View {
+        let heroName = Text(name).font(nameFont)
+        let heroClass = Text(detail).font(HUDStyle.font(8)).foregroundStyle(HUDStyle.woodText.opacity(0.85))
+        return Text("\(heroName)  \(heroClass)")
+            .foregroundStyle(HUDStyle.woodText)
+            .lineLimit(1)
     }
 }
 
