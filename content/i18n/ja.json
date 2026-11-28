@@ -1,6 +1,10 @@
 {
   "_about": "ja translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Bows and gear": "弓と装備",
+    "Beast Tamers can fire bows, and body armor has matching legwear.": "ビーストテイマーが弓を使えるようになり、胴の防具に合う脚装備がそろいました。",
+    "Battle, capture and teleport effects use pixel art.": "戦闘、捕獲、テレポートの演出がドット絵になりました。",
+    "The world map has new markers, and carved controls have more room for labels.": "ワールドマップに新しいマーカーが加わり、木彫りのボタンや表示欄の文字に余白ができました。",
     "Ash Shortbow": "トネリコの短弓",
     "A light ash bow with a linen string.": "麻の弦を張った軽いトネリコの弓。",
     "Yew Longbow": "イチイの長弓",

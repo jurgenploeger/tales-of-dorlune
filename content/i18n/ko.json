@@ -1,6 +1,10 @@
 {
   "_about": "ko translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Bows and gear": "활과 장비",
+    "Beast Tamers can fire bows, and body armor has matching legwear.": "조련사가 활을 쏠 수 있고, 몸통 방어구마다 어울리는 다리 장비가 있습니다.",
+    "Battle, capture and teleport effects use pixel art.": "전투, 포획, 순간이동 효과가 픽셀 아트로 표시됩니다.",
+    "The world map has new markers, and carved controls have more room for labels.": "월드맵에 새 표시가 추가됐고, 나무를 깎아 만든 조작부의 글자에 여백이 생겼습니다.",
     "Ash Shortbow": "물푸레나무 단궁",
     "A light ash bow with a linen string.": "리넨 시위를 맨 가벼운 물푸레나무 활.",
     "Yew Longbow": "주목 장궁",

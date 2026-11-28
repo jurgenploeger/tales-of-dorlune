@@ -1,6 +1,10 @@
 {
   "_about": "pt-BR translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Bows and gear": "Arcos e equipamento",
+    "Beast Tamers can fire bows, and body armor has matching legwear.": "Domadores podem atirar com arcos, e cada armadura tem uma peça para as pernas que combina com ela.",
+    "Battle, capture and teleport effects use pixel art.": "Os efeitos de combate, captura e teletransporte usam arte em pixel.",
+    "The world map has new markers, and carved controls have more room for labels.": "O mapa-múndi tem novos marcadores, e os controles entalhados têm mais espaço para os rótulos.",
     "Ash Shortbow": "Arco curto de freixo",
     "A light ash bow with a linen string.": "Um arco leve de freixo com corda de linho.",
     "Yew Longbow": "Arco longo de teixo",

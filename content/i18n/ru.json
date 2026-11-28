@@ -1,6 +1,10 @@
 {
   "_about": "ru translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Bows and gear": "Луки и снаряжение",
+    "Beast Tamers can fire bows, and body armor has matching legwear.": "Укротители могут стрелять из лука, а к каждому доспеху есть подходящая экипировка для ног.",
+    "Battle, capture and teleport effects use pixel art.": "Эффекты боя, поимки и телепортации выполнены в пиксельной графике.",
+    "The world map has new markers, and carved controls have more room for labels.": "На карте мира появились новые метки, а в резных элементах управления стало больше места для подписей.",
     "Ash Shortbow": "Короткий ясеневый лук",
     "A light ash bow with a linen string.": "Лёгкий лук из ясеня с льняной тетивой.",
     "Yew Longbow": "Длинный тисовый лук",

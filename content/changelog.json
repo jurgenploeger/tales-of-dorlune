@@ -2,6 +2,16 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
+      "version": "0.9.268",
+      "date": "2026-11-28",
+      "title": "Bows and gear",
+      "notes": [
+        "Beast Tamers can fire bows, and body armor has matching legwear.",
+        "Battle, capture and teleport effects use pixel art.",
+        "The world map has new markers, and carved controls have more room for labels."
+      ]
+    },
+    {
       "version": "0.9.267",
       "date": "2026-11-28",
       "title": "Carved wood",

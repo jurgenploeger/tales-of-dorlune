@@ -1,6 +1,10 @@
 {
   "_about": "zh-Hans translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Bows and gear": "弓与装备",
+    "Beast Tamers can fire bows, and body armor has matching legwear.": "驯兽师可以用弓射箭，每件躯干护甲都有配套的腿部装备。",
+    "Battle, capture and teleport effects use pixel art.": "战斗、捕捉和传送效果采用像素美术。",
+    "The world map has new markers, and carved controls have more room for labels.": "世界地图新增标记，雕木控件也为文字留出了更多空间。",
     "Ash Shortbow": "白蜡木短弓",
     "A light ash bow with a linen string.": "一把配有亚麻弓弦的轻便白蜡木弓。",
     "Yew Longbow": "紫杉长弓",

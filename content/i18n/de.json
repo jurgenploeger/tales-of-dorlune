@@ -1,6 +1,10 @@
 {
   "_about": "de translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "Bows and gear": "Bögen und Ausrüstung",
+    "Beast Tamers can fire bows, and body armor has matching legwear.": "Bändiger können mit Bögen schießen, und zu jeder Rüstung gibt es passende Beinbekleidung.",
+    "Battle, capture and teleport effects use pixel art.": "Kampf-, Fang- und Teleporteffekte sind in Pixelgrafik gestaltet.",
+    "The world map has new markers, and carved controls have more room for labels.": "Die Weltkarte hat neue Markierungen, und geschnitzte Bedienelemente bieten mehr Platz für Beschriftungen.",
     "Ash Shortbow": "Eschenkurzbogen",
     "A light ash bow with a linen string.": "Ein leichter Eschenbogen mit Leinensehne.",
     "Yew Longbow": "Eibenlangbogen",
