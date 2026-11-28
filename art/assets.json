@@ -4,6 +4,9 @@
     "num_images": 1
   },
   "assets": [
+    {"id": "pill_sun", "kind": "hud"},
+    {"id": "pill_moon", "kind": "hud"},
+    {"id": "pill_pin", "kind": "hud"},
     {
       "id": "player_walk",
       "kind": "walk_sheet",

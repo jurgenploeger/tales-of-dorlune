@@ -199,6 +199,7 @@ struct ArtPill: View {
         WoodPillBody(text: text, size: size) {
             if let image = ArtLibrary.shared.artImage(art) {
                 Image(uiImage: image).resizable().interpolation(.none).scaledToFit()
+                    .frame(maxWidth: image.size.width, maxHeight: image.size.height)
             } else {
                 IconImage(fallback, size: size * 1.4).foregroundStyle(HUDStyle.gold)
             }
