@@ -111,7 +111,8 @@ enum FeatherMagic {
     }
 
     private static func gust(around feet: CGPoint, backwards: Bool, in parent: SKNode) {
-        let texture = ArtLibrary.shared.sprite("item_homeward_feather").texture
+        let texture = BattlePixels.frames("travel_feather_mote", width: 18, height: 18, count: 1).first
+            ?? BattlePixels.spark[1]
         let scale = 18 / max(1, texture.size().width)
         for index in 0..<count {
             let feather = BattlePixels.sprite(texture, scale: scale, in: parent)

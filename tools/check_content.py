@@ -129,6 +129,7 @@ for name, width, height, count in [
 
 for style in ("waystone", "feather"):
     check_effect_strip("travel_" + style, 48, 96, 6)
+check_effect_strip("travel_feather_mote", 18, 18, 1)
 
 for skill in skills.values():
     check(skill.get("icon") in icon_names, f"skill {skill['id']} → unknown icon {skill.get('icon')}")

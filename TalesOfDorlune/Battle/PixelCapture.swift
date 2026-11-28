@@ -12,11 +12,12 @@ enum PixelCapture {
         stage.addChild(dim)
         if !still { dim.run(opacity([0.24, 0.35], step: 0.20), withKey: "dim") }
 
-        let texture = ArtLibrary.shared.sprite(art ?? "item_seal_stone").texture
+        let texture = sealTexture(art ?? "item_seal_stone")
         let stone = BattlePixels.sprite(texture, scale: 34 / max(1, texture.size().width), in: stage)
         stone.zPosition = 15_000
         let lifted = thrower.center + CGVector(dx: 0, dy: 22)
-        let hover = target.center + CGVector(dx: 0, dy: target.height * 0.5 + 30)
+        let preferred = target.center.y + target.height * 0.5 + 30
+        let hover = CGPoint(x: target.center.x, y: min(preferred, max(target.position.y + 22, field.height - 78)))
         BattlePixels.position(stone, at: still ? hover : thrower.center, in: stage)
         stage.addChild(stone)
         let lift = snapped(stone, from: thrower.center, to: lifted, duration: 0.25, in: stage)
@@ -92,7 +93,8 @@ enum PixelCapture {
             target.sprite.colorBlendFactor = 0
             BattlePixels.play(outcome, at: hover, scale: 2.2, z: 15_001, in: stage)
             if success {
-                Effects.floatingText(L("Sealed!"), color: Nodes.gold, at: hover + CGVector(dx: 0, dy: 36), in: stage, size: 24)
+                let titlePoint = CGPoint(x: hover.x, y: min(hover.y + 36, field.height - 47))
+                Effects.floatingText(L("Sealed!"), color: Nodes.gold, at: titlePoint, in: stage, size: 24)
             } else {
                 stone?.isHidden = true
                 if !still { spiral(from: feet, to: hover, reverse: true, in: stage) }
@@ -124,6 +126,26 @@ enum PixelCapture {
             }
         }, .wait(forDuration: 0.3)]
         return .sequence(steps)
+    }
+
+    /// Downsample enlarged inventory art once onto a small native grid before displaying it.
+    private static func sealTexture(_ art: String) -> SKTexture {
+        let original = ArtLibrary.shared.sprite(art).texture
+        let source = original.cgImage()
+        let side = min(34, max(source.width, source.height))
+        guard side > 0, max(source.width, source.height) > side else { return original }
+        let ratio = CGFloat(side) / CGFloat(max(source.width, source.height))
+        let width = max(1, Int((CGFloat(source.width) * ratio).rounded()))
+        let height = max(1, Int((CGFloat(source.height) * ratio).rounded()))
+        guard let canvas = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                     space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return original }
+        canvas.interpolationQuality = .none
+        canvas.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
+        guard let image = canvas.makeImage() else { return original }
+        let texture = SKTexture(cgImage: image)
+        texture.filteringMode = .nearest
+        return texture
     }
 
     private static func opacity(_ levels: [CGFloat], step: TimeInterval) -> SKAction {

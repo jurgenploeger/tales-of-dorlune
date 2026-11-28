@@ -67,6 +67,17 @@ def main():
                 assert saved.size == sheet.size and saved.tobytes() == sheet.tobytes(), path
         else:
             sheet.save(path)
+    # Keep the recognizable item silhouette on a small, fixed grid before sampling it in the trail.
+    with Image.open(OUT / "item_homeward_feather.png") as icon:
+        mote = icon.convert("RGBA").resize((18, 18), Image.Resampling.NEAREST)
+        alpha = mote.getchannel("A").point([0]*128 + [255]*128)
+        mote.putalpha(alpha)
+    path = OUT / "travel_feather_mote.png"
+    if args.check:
+        with Image.open(path) as saved:
+            assert saved.size == mote.size and saved.tobytes() == mote.tobytes(), path
+    else:
+        mote.save(path)
     print("Two native teleport strips verified." if args.check else "Two native teleport strips generated.")
 
 
