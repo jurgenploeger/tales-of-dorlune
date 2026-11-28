@@ -454,7 +454,7 @@ final class GameSession {
         let content = Content.shared
         registerArt(id, race: content.race(hero.raceID), look: hero.look ?? .standard,
                     armor: hero.equipment[.armor].flatMap(content.item),
-                    worn: [ItemType.gloves, .boots, .necklace, .head, .legs].compactMap { hero.equipment[$0].flatMap(content.item) },
+                    worn: [ItemType.gloves, .boots, .necklace, .head, .legs, .accessory].compactMap { hero.equipment[$0].flatMap(content.item) },
                     cape: hero.equipment[.cape].flatMap(content.item), isHero: true, key: Self.lookKey(for: hero))
     }
 
@@ -481,7 +481,8 @@ final class GameSession {
                             scarf: scarf?.color, hood: hood?.color, hoodTrim: hood?.accent, hoodFur: hood?.pattern == "fur",
                             body: "body_\(Self.body(race: race, look: look))",
                             legStyle: legs?.legStyle, legPalette: legs?.legPalette,
-                            replaceTunic: isHero && armor?.wear != nil)
+                            replaceTunic: isHero && armor?.wear != nil,
+                            accessory: worn.first { $0.type == .accessory }.flatMap { AccessoryArt.byItem[$0.baseID] })
         var rules = Self.rules(for: look, armor: armor)
         if let armor, let sheet = armor.sheets?[race.id] {
             // The armour's own sheet is already drawn and coloured: only the skin tone applies, plus a

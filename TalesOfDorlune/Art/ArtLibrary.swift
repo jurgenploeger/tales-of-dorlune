@@ -334,8 +334,15 @@ final class ArtLibrary {
             let piece = gear.hat.flatMap { pngURL("wear_\($0)") }.flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
             let cape = gear.cape == nil && gear.cloak == nil ? nil : pngURL("wear_cape").flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
             let scarf = gear.scarf == nil ? nil : pngURL("wear_scarf").flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
+            // The visible hair stays in front of jewellery on the shoulder or waist.
+            let hair = gear.accessory == nil ? nil : layers.flatMap { layers in
+                stacked(layers.filter { layer in
+                    ["hair_", "locks_", "napeback_"].contains { layer.id.hasPrefix($0) }
+                })
+            }
             return GearOverlay.apply(gear, original: base, dressed: recolored, skeleton: skeleton, marks: marks, piece: piece,
-                                     capePiece: cape, scarfPiece: scarf, frame: from.frame ?? 48, directions: directions)
+                                     capePiece: cape, scarfPiece: scarf, accessoryHair: hair,
+                                     frame: from.frame ?? 48, directions: directions)
         }
         return recolored
     }

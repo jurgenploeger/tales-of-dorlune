@@ -44,9 +44,10 @@ nonisolated struct GearLook: Sendable, Hashable {
     var legArmorSheet = false
     var coversLegwear = false
     var replaceTunic = false
+    var accessory: AccessoryArt? = nil
 
     var isPlain: Bool {
-        wear == nil && cape == nil && cloak == nil && gloves == nil && boots == nil && necklace == nil && hat == nil && scarf == nil && hood == nil && (legPalette == nil || coversLegwear) && !replaceTunic
+        wear == nil && cape == nil && cloak == nil && gloves == nil && boots == nil && necklace == nil && hat == nil && scarf == nil && hood == nil && (legPalette == nil || coversLegwear) && !replaceTunic && accessory == nil
     }
 }
 
@@ -61,14 +62,17 @@ enum GearOverlay {
     /// as tools/wear_art.py cut them out: a frame a row, one row for each of `directions`.
     /// `marks` is where gloves and boots go on the plain body, frame by frame (tools/worn_marks.py).
     nonisolated static func apply(_ gear: GearLook, original: CGImage, dressed: CGImage, skeleton: CGImage? = nil,
-                                  marks: CGImage? = nil, piece: CGImage? = nil, capePiece: CGImage? = nil, scarfPiece: CGImage? = nil, frame: Int = 48,
-                                  directions: [String] = ["up", "right", "down", "left"]) -> CGImage? {
+                                  marks: CGImage? = nil, piece: CGImage? = nil, capePiece: CGImage? = nil, scarfPiece: CGImage? = nil,
+                                  accessoryHair: CGImage? = nil, frame: Int = 48, directions: [String] = ["up", "right", "down", "left"]) -> CGImage? {
         guard !gear.isPlain, original.width == dressed.width, original.height == dressed.height,
               let base = Bitmap(original), var out = Bitmap(dressed) else { return dressed }
         var body = base
         if let skeleton, let plain = Bitmap(skeleton), plain.width == base.width, plain.height == base.height { body = plain }
         var marked: Bitmap? = nil
         if let marks, let sheet = Bitmap(marks), sheet.width == base.width, sheet.height == base.height { marked = sheet }
+        let hair = accessoryHair.flatMap { image in
+            image.width == base.width && image.height == base.height ? Bitmap(image) : nil
+        }
         let accent = color(hex: gear.accent) ?? RGB(0.95, 0.78, 0.25)
         var pieces: [Piece] = []
         if let piece, let sheet = Bitmap(piece), sheet.width == frame, sheet.height >= frame * directions.count,
@@ -113,6 +117,10 @@ enum GearOverlay {
                 }
                 if gear.hood != nil { hood(&out, base: base, origin: (column * frame, row * frame), size: frame, gear: gear) }
                 trinkets(&out, body: body, marks: marked, origin: (column * frame, row * frame), size: frame, facing: facing, gear: gear)
+                if let accessory = gear.accessory {
+                    adorn(&out, base: base, body: body, marks: marked, hair: hair, origin: origin,
+                          size: frame, facing: facing, art: accessory)
+                }
                 if let colour = color(hex: gear.cloak), row < cloaks.count {
                     drape(&out, base: base, body: body, span: span, origin: (column * frame, row * frame), size: frame,
                           facing: facing, piece: cloaks[row], colour: colour, trim: accent, emblem: false)
@@ -309,6 +317,104 @@ enum GearOverlay {
     }
 
     // MARK: One frame
+
+    /// Fit a tiny ornament to the same silhouette and hand marks used by the other worn layers.
+    /// Paint below the neck, before the cape and scarf so either can cover it.
+    nonisolated private static func adorn(_ out: inout Bitmap, base: Bitmap, body: Bitmap, marks: Bitmap?, hair: Bitmap?,
+                                          origin: (x: Int, y: Int), size: Int, facing: String, art: AccessoryArt) {
+        guard let figure = figure(body, origin: origin, size: size) else { return }
+        let height = figure.feet - figure.top
+        let middle = (figure.left + figure.right) / 2
+        let side = facing == "right" || facing == "up" ? 1 : -1
+
+        func drawn(_ image: Bitmap, _ x: Int, _ y: Int) -> Bool {
+            image.alpha(origin.x + x, origin.y + y) > 0.5
+        }
+        func isSkin(_ image: Bitmap, _ x: Int, _ y: Int) -> Bool {
+            guard drawn(image, x, y) else { return false }
+            let (h, s, v) = hsv(image.rgb(origin.x + x, origin.y + y))
+            // Use the original sheet so this mask holds after the hero's chosen skin tone is applied.
+            return (h <= 52 || h >= 340) && (0.07...0.70).contains(s) && v >= 0.43
+        }
+
+        let anchor: (x: Int, y: Int)
+        switch art.position {
+        case .hand:
+            // The ring goes on the weapon-free hand. It's on the far side when facing right.
+            guard facing != "right" else { return }
+            let wrist = figure.top + (height * 2) / 3
+            let edges = side < 0 ? Array(0..<middle) : Array(((middle + 1)..<size).reversed())
+            let rows = wrist + 1 < figure.feet ? [wrist + 1, wrist, wrist + 2, wrist - 1] : [wrist]
+            var hand: (Int, Int)?
+            if let marks {
+                for y in rows {
+                    if let edge = edges.first(where: { x in
+                        guard drawn(marks, x, y) else { return false }
+                        let mark = marks.rgb(origin.x + x, origin.y + y)
+                        return mark.r > mark.b && drawn(out, x, y)
+                    }) {
+                        hand = (edge, y)
+                        break
+                    }
+                }
+            }
+            let edge = hand?.0 ?? edges.first { drawn(out, $0, wrist) }
+            guard let edge else { return }
+            anchor = (edge + side, hand?.1 ?? wrist)
+        case .belt:
+            anchor = (middle + side * 2, figure.top + (height * 3) / 4)
+        case .shoulder:
+            guard facing != "up" else { return }
+            anchor = (middle + side * 3, figure.top + (height * 11) / 20)
+        }
+
+        let width = art.rows.map(\.count).max() ?? 0
+        let pixels = art.rows.enumerated().flatMap { y, row in
+            row.enumerated().compactMap { x, mark -> (x: Int, y: Int, color: UInt32)? in
+                guard let index = mark.wholeNumberValue, art.palette.indices.contains(index) else { return nil }
+                let column = facing == "left" ? width - 1 - x : x
+                return (column - width / 2, y - art.rows.count / 2, art.palette[index])
+            }
+        }
+
+        // Search the closest few pixels on that part of the figure. An ornament can extend over
+        // the hand's outline, but a brooch or charm belongs on cloth, away from hands and skin.
+        let xOffsets = [0, -side, side, -2 * side, 2 * side, -3 * side]
+        let yOffsets = [0, -1, 1, -2, 2]
+        var best: [(x: Int, y: Int, color: UInt32)] = []
+        var bestScore = 0
+        for dy in yOffsets {
+            for dx in xOffsets {
+                var trial: [(x: Int, y: Int, color: UInt32)] = []
+                var attached = false
+                for pixel in pixels {
+                    let x = anchor.x + dx + pixel.x, y = anchor.y + dy + pixel.y
+                    guard x > 0, x < size - 1, y >= figure.shoulder + 1, y < figure.feet - 3,
+                          !isSkin(body, x, y), !isSkin(base, x, y) else { continue }
+                    if let hair, drawn(hair, x, y) { continue }
+                    let onCloth = drawn(out, x, y)
+                    if art.position != .hand {
+                        if !onCloth { continue }
+                        if let marks, drawn(marks, x, y) { continue }
+                    }
+                    attached = attached || onCloth
+                    trial.append((x, y, pixel.color))
+                }
+                guard attached else { continue }
+                let score = trial.count * 10 - abs(dx) - abs(dy)
+                if score > bestScore {
+                    bestScore = score
+                    best = trial
+                }
+            }
+        }
+
+        for pixel in best {
+            let hex = pixel.color
+            let colour = RGB(Double(hex >> 16) / 255, Double((hex >> 8) & 255) / 255, Double(hex & 255) / 255)
+            out.set(origin.x + pixel.x, origin.y + pixel.y, colour)
+        }
+    }
 
     /// Replace lower tunic fabric or the exposed part of sheet armour. Keep the original
     /// footprint and boot rows. Full robes and cloaks keep their own hemlines above this layer.
