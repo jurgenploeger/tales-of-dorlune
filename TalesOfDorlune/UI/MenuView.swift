@@ -139,37 +139,42 @@ extension MenuView {
         VStack(spacing: 0) {
             tabs
 
-            ScrollView {
-                Group {
-                    switch window {
-                    case .character:
-                        CharacterTab(session: session, page: $characterPage) { slot in
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { changing = slot }
+            if window == .character && characterPage == .titles {
+                TitlesSection(session: session)
+                    .pageSlide(shownPage)
+            } else {
+                ScrollView {
+                    Group {
+                        switch window {
+                        case .character:
+                            CharacterTab(session: session, page: $characterPage) { slot in
+                                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { changing = slot }
+                            }
+                        case .companions:
+                            CompanionsTab(session: session, page: $companionsPage, onExplain: explain)
+                        case .friends:
+                            FriendsTab(session: session, onOpen: { friend in
+                                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { openFriend = friend }
+                            }, onExplain: explain)
+                        case .bag:
+                            BagTab(session: session, note: $bagNote, hatchRequest: $hatchRequest,
+                                   onInspect: { item in withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { inspecting = item } },
+                                   quickAction: { quickAction(for: $0) })
+                        case .quests:
+                            QuestsTab(session: session, page: $questsPage) { quest in
+                                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { openQuest = quest }
+                            }
+                        case .settings: SettingsView(session: session, onQuitToTitle: onQuitToTitle, page: settingsPage)
                         }
-                    case .companions:
-                        CompanionsTab(session: session, page: $companionsPage, onExplain: explain)
-                    case .friends:
-                        FriendsTab(session: session, onOpen: { friend in
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { openFriend = friend }
-                        }, onExplain: explain)
-                    case .bag:
-                        BagTab(session: session, note: $bagNote, hatchRequest: $hatchRequest,
-                               onInspect: { item in withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { inspecting = item } },
-                               quickAction: { quickAction(for: $0) })
-                    case .quests:
-                        QuestsTab(session: session, page: $questsPage) { quest in
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { openQuest = quest }
-                        }
-                    case .settings: SettingsView(session: session, onQuitToTitle: onQuitToTitle, page: settingsPage)
                     }
+                    .padding(HUDStyle.windowInset)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // A page of its own for each tab, sliding in from its tab's side.
+                    .pageSlide(shownPage)
                 }
-                .padding(HUDStyle.windowInset)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // A page of its own for each tab, sliding in from its tab's side.
-                .pageSlide(shownPage)
+                // Debug `bottom`: opens at the end of the page (screenshots of the skills).
+                .defaultScrollAnchor(DebugLaunch.opensMenuAtBottom ? .bottom : nil)
             }
-            // Debug `bottom`: opens at the end of the page (screenshots of the skills).
-            .defaultScrollAnchor(DebugLaunch.opensMenuAtBottom ? .bottom : nil)
         }
         .id(localizer.language)
     }
@@ -799,7 +804,8 @@ private struct CharacterTab: View {
             switch page {
             case .hero: overview(hero: hero, stats: stats)
             case .skills: skills(hero: hero)
-            case .titles: TitlesSection(session: session)
+            // The Titles page owns its scroll areas so landscape can keep both columns reachable.
+            case .titles: EmptyView()
             }
         }
     }

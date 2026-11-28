@@ -414,74 +414,143 @@ private struct BountyRow: View {
 
 // MARK: - Titles
 
-/// The Character tab's titles: those earned, to wear over your name (tap one; tap it again to take
-/// it off), and the next few to earn with how far along each is.
+/// The Character tab's titles: an earned collection, the seal you wear and the next titles to earn.
 struct TitlesSection: View {
     let session: GameSession
     @State private var showsAll = false
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var labelSize = 11.0
 
     var body: some View {
         let titles = session.content.titles
         let earned = titles.filter { session.hasEarned($0) }
         let ahead = titles.filter { !session.hasEarned($0) }.sorted { fraction($0) > fraction($1) }
-        VStack(alignment: .leading, spacing: 8) {
-            // Earned: the badges, to wear one over your name, on a plate of their own under how
-            // many of all there are (the user, 2026-11-11: "Make improvements to the skills and titles").
-            SectionTitle(text: L("Earned"), detail: L("{count} of {total}", ["count": earned.count, "total": titles.count]))
-            VStack(alignment: .leading, spacing: 8) {
-                GlossyBar(fraction: CGFloat(earned.count) / CGFloat(max(1, titles.count)), color: HUDStyle.gold, height: GlossyBar.progress)
-                if earned.isEmpty {
-                    Text(L("Earn titles as you go: levels, lands, monsters, bosses and more. Wear one over your name."))
-                        .font(HUDStyle.font(11))
-                        .foregroundStyle(HUDStyle.dim)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    WrapRows(spacing: 6) {
-                        ForEach(earned) { title in
-                            let worn = session.data.title == title.id
-                            Button {
-                                session.wear(worn ? nil : title)
-                            } label: {
-                                // Each in its badge; the one you wear ringed in cream, with a tick.
-                                TitleBadge(title: title, size: 11)
-                                    .padding(4)
-                                    .overlay(Capsule().strokeBorder(HUDStyle.cream.opacity(worn ? 0.9 : 0), lineWidth: 2))
-                                    .overlay(alignment: .topTrailing) {
-                                        if worn {
-                                            IconImage(.check, size: 9)
-                                                .foregroundStyle(HUDStyle.ink)
-                                                .padding(3)
-                                                .background(Circle().fill(HUDStyle.cream))
-                                                .offset(x: 2, y: -2)
-                                        }
-                                    }
-                            }
-                            .buttonStyle(PressScaleStyle())
-                            .accessibilityAddTraits(worn ? .isSelected : [])
-                            .accessibilityHint(worn ? L("Takes it off") : L("Wears it over your name"))
-                        }
+        GeometryReader { space in
+            let inset = HUDStyle.windowInset
+            let width = max(1, space.size.width - 2 * inset)
+            if verticalSizeClass == .compact && width >= 504 && !typeSize.isAccessibilitySize {
+                let gap: CGFloat = 16
+                let side = min(300, max(208, width * 0.36))
+                HStack(alignment: .top, spacing: gap) {
+                    ScrollView {
+                        collection(earned, total: titles.count, width: max(1, width - gap - side))
+                            .padding(.vertical, inset)
                     }
-                    Text(L("Tap a title to wear it over your name."))
-                        .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            equipped
+                            goals(ahead)
+                        }
+                        .padding(.vertical, inset)
+                    }
+                    .frame(width: side)
+                }
+                .padding(.horizontal, inset)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        equipped
+                        collection(earned, total: titles.count, width: width)
+                        goals(ahead)
+                    }
+                    .padding(inset)
                 }
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(GlassCard())
-            if !ahead.isEmpty {
-                // Still to earn, the closest first: one group (`GroupedRows`), as every list is.
-                SectionTitle(text: L("To earn"), detail: "\(ahead.count)")
-                GroupedRows(showsAll ? ahead : Array(ahead.prefix(4))) { title in
-                    TitleGoalRow(session: session, title: title)
+        }
+    }
+
+    @ViewBuilder
+    private var equipped: some View {
+        if let title = session.wornTitle {
+            HStack(spacing: 10) {
+                GuildSealArt.medal(title.tier)
+                    .resizable().interpolation(.none)
+                    .frame(width: 46, height: 50)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("Equipped"))
+                        .font(HUDStyle.font(labelSize))
+                        .foregroundStyle(HUDStyle.dim)
+                    Text(title.name)
+                        .font(HUDStyle.title(labelSize + 5))
+                        .foregroundStyle(HUDStyle.cream)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                Spacer(minLength: 0)
+                GuildSealArt.check
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 7)
+            .background(GuildSealArt.wood(banner: true))
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func collection(_ earned: [TitleDef], total: Int, width: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            SectionTitle(text: L("Earned"), detail: L("{count} of {total}", ["count": earned.count, "total": total]))
+            GlossyBar(fraction: CGFloat(earned.count) / CGFloat(max(1, total)), color: HUDStyle.gold, height: GlossyBar.progress)
+            if earned.isEmpty {
+                Text(L("Earn titles as you go: levels, lands, monsters, bosses and more. Wear one over your name."))
+                    .font(HUDStyle.font(labelSize))
+                    .foregroundStyle(HUDStyle.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                WrapRows(spacing: 6) {
+                    ForEach(earned) { title in
+                        let worn = session.data.title == title.id
+                        Button {
+                            session.wear(worn ? nil : title)
+                        } label: {
+                            HStack(spacing: 6) {
+                                GuildSealArt.medal(title.tier)
+                                Text(title.name)
+                                    .font(HUDStyle.font(labelSize))
+                                    .foregroundStyle(HUDStyle.cream)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if worn { GuildSealArt.check }
+                            }
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(GuildSealArt.wood(banner: false))
+                            .overlay {
+                                if worn {
+                                    RoundedRectangle(cornerRadius: 5)
+                                        .strokeBorder(HUDStyle.cream, lineWidth: 1.5)
+                                }
+                            }
+                            .frame(minWidth: 44, maxWidth: max(44, width), minHeight: 44)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressScaleStyle())
+                        .accessibilityLabel(L("Title: {title}", ["title": title.name]))
+                        .accessibilityAddTraits(worn ? .isSelected : [])
+                        .accessibilityHint(worn ? L("Takes it off") : L("Wears it over your name"))
+                    }
+                }
+                Text(L("Tap a title to wear it over your name."))
+                    .font(HUDStyle.font(max(10, labelSize - 1)))
+                    .foregroundStyle(HUDStyle.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func goals(_ ahead: [TitleDef]) -> some View {
+        if !ahead.isEmpty {
+            SectionTitle(text: L("To earn"), detail: "\(ahead.count)")
+            GroupedRows(showsAll ? ahead : Array(ahead.prefix(4))) { title in
+                TitleGoalRow(session: session, title: title, size: labelSize)
             }
             if ahead.count > 4 {
                 Button(showsAll ? L("Show fewer") : L("Show all {count} to earn", ["count": ahead.count])) {
                     withAnimation(.easeOut(duration: 0.2)) { showsAll.toggle() }
                 }
-                .font(HUDStyle.font(11))
+                .font(HUDStyle.font(labelSize))
                 .foregroundStyle(HUDStyle.gold)
+                .frame(minHeight: 44)
             }
         }
     }
@@ -492,33 +561,64 @@ struct TitlesSection: View {
     }
 }
 
-/// A title still to earn: its name, what it takes, and how far along you are.
+private enum GuildSealArt {
+    static func medal(_ tier: Int) -> Image {
+        Image(decorative: "GuildSealRank\(tier)").interpolation(.none)
+    }
+
+    static var check: Image { Image(decorative: "GuildSealCheck").interpolation(.none) }
+
+    static func wood(banner: Bool) -> some View {
+        let end: CGFloat = banner ? 17 : 8
+        let edge: CGFloat = banner ? 9 : 5
+        return Image(decorative: banner ? "WoodGuildSealBanner" : "WoodGuildSealBadge")
+            .resizable(capInsets: EdgeInsets(top: edge, leading: end, bottom: edge, trailing: end))
+            .interpolation(.none)
+            .allowsHitTesting(false)
+    }
+}
+
+/// A title still to earn with its localized requirement and a live progress count.
 private struct TitleGoalRow: View {
     let session: GameSession
     let title: TitleDef
+    let size: CGFloat
 
     var body: some View {
         let progress = session.titleProgress(title)
-        HStack(spacing: 10) {
-            IconImage(.lock, size: 14)
-                .foregroundStyle(HUDStyle.dim)
-                .frame(width: 20)
+        HStack(spacing: 8) {
+            Image(decorative: "GuildSealLock").interpolation(.none)
             VStack(alignment: .leading, spacing: 3) {
-                HStack {
-                    Text(title.name)
-                        .font(HUDStyle.font(12))
-                    Spacer()
-                    Text("\(min(progress.have, progress.need))/\(progress.need)")
-                        .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.gold)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline) {
+                        name.lineLimit(1).fixedSize()
+                        Spacer(minLength: 8)
+                        count(progress)
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
+                        name.fixedSize(horizontal: false, vertical: true)
+                        count(progress)
+                    }
                 }
                 Text(session.titleRequirement(title))
-                    .font(HUDStyle.font(10))
+                    .font(HUDStyle.font(max(10, size - 1)))
                     .foregroundStyle(HUDStyle.dim)
-                GlossyBar(fraction: CGFloat(min(progress.have, progress.need)) / CGFloat(max(1, progress.need)), color: HUDStyle.gold, height: GlossyBar.progress)
+                    .fixedSize(horizontal: false, vertical: true)
+                GlossyBar(fraction: CGFloat(min(progress.have, progress.need)) / CGFloat(max(1, progress.need)),
+                          color: HUDStyle.gold, height: GlossyBar.progress)
             }
         }
         .groupRow()
         .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View { Text(title.name).font(HUDStyle.font(size + 1)) }
+
+    private func count(_ progress: (have: Int, need: Int)) -> some View {
+        Text("\(min(progress.have, progress.need))/\(progress.need)")
+            .font(HUDStyle.font(max(10, size - 1)))
+            .monospacedDigit()
+            .foregroundStyle(HUDStyle.gold)
+            .fixedSize()
     }
 }
