@@ -1,5 +1,5 @@
 import SpriteKit
-import UIKit
+import ImageIO
 
 /// The water moving on a land's own lakes and rivers (after SpriteCook's "Pixel art pond water: reflections
 /// and ripples", its moving layers; the user, 2026-11-17: "Start on the moving water parts"): light dashes
@@ -12,33 +12,13 @@ enum PondMotion {
     /// ground is (about half again a walker's).
     static let pixel: CGFloat = 1.4
 
-    static let light = UIColor(red: 0.86, green: 0.97, blue: 0.95, alpha: 1)
-    static let mid = UIColor(red: 0.6, green: 0.86, blue: 0.88, alpha: 1)
-    static let dark = UIColor(red: 0.1, green: 0.24, blue: 0.28, alpha: 1)
-
-    /// A glint's five shapes as it lives (a 0.6-second life): a pixel, three, five, four with a gap in the
-    /// middle, then two at the ends; light in the middle, the paler mid tone at the ends.
-    static let glint: [(texture: SKTexture, time: TimeInterval)] = [
-        (picture(5, 1, [(2, 0, light)]), 0.09),
-        (picture(5, 1, [(1, 0, mid), (2, 0, light), (3, 0, mid)]), 0.09),
-        (picture(5, 1, [(0, 0, mid), (1, 0, light), (2, 0, light), (3, 0, light), (4, 0, mid)]), 0.21),
-        (picture(5, 1, [(0, 0, mid), (1, 0, light), (3, 0, light), (4, 0, mid)]), 0.12),
-        (picture(5, 1, [(0, 0, mid), (4, 0, mid)]), 0.09),
-    ]
-
-    /// A drop's rings, spreading in five steps of 0.2 seconds: ellipses (1, 0) to (8, 4) pixels, only
-    /// their edge; the last two broken, only their tops and bottoms, as they fade.
-    static let ripple: [SKTexture] = [(1, 0), (2, 1), (4, 2), (6, 3), (8, 4)].enumerated().map { step, radius in
-        var cells: [(Int, Int, UIColor)] = []
-        let (rx, ry) = (radius.0, radius.1)
-        for y in -4...4 {
-            for x in -8...8 where ring(x, y, rx, ry) {
-                if step >= 3, abs(Double(y)) < Double(ry) / 2 { continue }
-                cells.append((x + 8, y + 4, step < 3 ? light : mid))
-            }
+    /// Five fixed glint exposures, drawn at the same anchor in each frame.
+    static let glint: [(texture: SKTexture, time: TimeInterval)] =
+        [0.09, 0.09, 0.21, 0.12, 0.09].enumerated().map { index, time in
+            (WaterArtwork.texture("glint_\(index + 1)"), time)
         }
-        return picture(17, 9, cells)
-    }
+
+    static let ripple: [SKTexture] = (1...5).map { WaterArtwork.texture("ripple_\($0)") }
 
     /// Whether it's raining where you are (`ContinentScene.updateAir`): drops ring the open water many
     /// times a second (`LandStage.placePondMotion`; the user, 2026-11-18: "Add the rain rings").
@@ -47,41 +27,66 @@ enum PondMotion {
     /// A raindrop's rings: the drop's first four, quicker (`LandStage.placePondMotion`).
     static var rainRipple: [SKTexture] { Array(ripple.prefix(4)) }
 
-    /// A dash lapping at the shore: three pixels, light in the middle.
-    static let lap = picture(3, 1, [(0, 0, mid), (1, 0, light), (2, 0, mid)])
-    /// The far shore's waterline creeping up a pixel: two of its dark pixels.
-    static let creep = picture(2, 1, [(0, 0, dark), (1, 0, dark)])
-
-    /// Whether pixel (x, y) from an ellipse's middle lies on its edge.
-    private static func ring(_ x: Int, _ y: Int, _ rx: Int, _ ry: Int) -> Bool {
-        func inside(_ a: Int, _ b: Int) -> Bool {
-            guard a > 0 else { return x == 0 && y == 0 }
-            let fx = Double(x) / Double(a), fy = Double(y) / max(0.5, Double(b))
-            return fx * fx + fy * fy <= 1
-        }
-        return inside(rx, ry) && !inside(rx - 1, ry - 1)
-    }
-
-    /// A picture `width` × `height` pixels with `cells` filled (x, y from the top left, a colour each),
-    /// shown with its pixels hard.
-    static func picture(_ width: Int, _ height: Int, _ cells: [(Int, Int, UIColor)]) -> SKTexture {
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        format.opaque = false
-        let image = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { context in
-            for (x, y, colour) in cells {
-                colour.setFill()
-                context.fill(CGRect(x: x, y: y, width: 1, height: 1))
-            }
-        }
-        let texture = SKTexture(image: image)
-        texture.filteringMode = .nearest
-        return texture
-    }
+    static let lap = WaterArtwork.texture("lap")
+    static let creep = WaterArtwork.texture("creep")
 
     /// A node showing `texture` at the water's pixel size.
     static func sprite(_ texture: SKTexture) -> SKSpriteNode {
         let size = texture.size()
         return SKSpriteNode(texture: texture, size: CGSize(width: size.width * pixel, height: size.height * pixel))
+    }
+}
+
+/// Raster sources for the pond, weather emitters and shoreline material.
+nonisolated enum WaterArtwork {
+    private static func image(_ name: String) -> CGImage? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "art/water"),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil)
+        else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
+    }
+
+    static func texture(_ name: String, filtering: SKTextureFilteringMode = .nearest) -> SKTexture {
+        guard let image = image(name) else { return SKTexture() }
+        let texture = SKTexture(cgImage: image)
+        texture.filteringMode = filtering
+        return texture
+    }
+
+    /// Red stores deposited frost, green the reflective ice flecks, blue the shore's stone/foam rank.
+    private static let side = 128
+    private static let brushes: [UInt8] = {
+        guard let source = image("water_surface_brushes"), source.width == side, source.height == side,
+              let space = CGColorSpace(name: CGColorSpace.sRGB) else { return [] }
+        var bytes = [UInt8](repeating: 0, count: side * side * 4)
+        let decoded = bytes.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: side, height: side,
+                bitsPerComponent: 8, bytesPerRow: side * 4, space: space,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue)
+            else { return false }
+            context.setBlendMode(.copy)
+            context.draw(source, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        return decoded ? bytes : []
+    }()
+
+    private static func offset(_ u: Int, _ v: Int) -> Int {
+        // The swatch repeats every 128 art pixels, including across the negative world axes.
+        ((v & (side - 1)) * side + (u & (side - 1))) * 4
+    }
+
+    static func ice(_ u: Int, _ v: Int) -> (frost: Double, glare: Bool) {
+        guard !brushes.isEmpty else { return (0.35, false) }
+        let i = offset(u, v)
+        return (Double(brushes[i]) / 255, brushes[i + 1] > 127)
+    }
+
+    static func bank(cell: GridPoint, x: Int, y: Int, size: Int) -> Double {
+        guard !brushes.isEmpty else { return 0.5 }
+        let tile = WorldMap.tilePixels
+        let u = cell.col * tile + (2 * x + 1) * tile / (2 * size)
+        let v = cell.row * tile + (2 * (size - 1 - y) + 1) * tile / (2 * size)
+        return Double(brushes[offset(u, v) + 2]) / 255
     }
 }

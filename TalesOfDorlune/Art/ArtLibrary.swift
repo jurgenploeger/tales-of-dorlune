@@ -667,11 +667,12 @@ final class ArtLibrary {
         let u = Int(((Double(ice.origin.col) + x) * Double(size)).rounded(.down))
         let v = Int(((Double(ice.origin.row) + y) * Double(size)).rounded(.down))
         let shore = ice.shore(x, y)
-        let drift = 0.6 * iceNoise(u, v, every: 9) + 0.4 * max(0, 1 - shore / 0.3) + 0.1 * iceHash(u, v)
+        let brush = WaterArtwork.ice(Int(((Double(ice.origin.col) + x) * Double(WorldMap.tilePixels)).rounded(.down)),
+                                     Int(((Double(ice.origin.row) + y) * Double(WorldMap.tilePixels)).rounded(.down)))
+        let drift = brush.frost + 0.4 * max(0, 1 - shore / 0.3)
         if drift > 0.66 { tone += 1 }
         tone = min(4, tone)
-        let lane = u + Int((0.35 * Double(v)).rounded(.down))
-        if shore > 0.12, ((lane % 64) + 64) % 64 < 2 || (((lane + 5) % 64) + 64) % 64 < 1 { tone = 4 }
+        if shore > 0.12, brush.glare { tone = 4 }
         if ice.cracks.contains(iceKey(u, v)) { tone = 0 }
         let colour = iceTones[tone]
         out[index] = UInt8(max(0, min(255, (colour.0 * 255).rounded())))
@@ -1374,7 +1375,7 @@ final class ArtLibrary {
                         // where the land had stopped dead at a flat blue (playtesting 2026-10-23).
                         // Chocolate too (the user, 2026-11-25), but not the blue shallows.
                         let natural = Self.isPondWater(layer.tile)
-                        let speck = Self.speck(px, py, cell)
+                        let speck = WaterArtwork.bank(cell: cell, x: px, y: py, size: size)
                         // Grass in the outline (the user, 2026-11-16): the land's own grass grows out over
                         // the waterline in blades, each its own height (`bladeReach`, along the screen's
                         // width across the world, so they meet from tile to tile), its tip a little lighter,
@@ -1662,6 +1663,10 @@ final class ArtLibrary {
     /// past the waterline, in cells: a blade every 1/13 of a cell (2 or 3 of a tile's pixels), most of
     /// them 1 to 6 pixels over the water, a few in between short of it, where the bank's earth shows.
     nonisolated static func bladeReach(_ across: Double) -> Double {
+        if let blades = roadBlades, let heights = roadBladeHeights {
+            let height = heights[blades.column(at: across)]
+            return height < 3 ? -0.16 : min(0.19, 0.02 + Double(height - 3) * 0.028)
+        }
         let blade = Int((across * 13).rounded(.down))
         var h = UInt32(truncatingIfNeeded: blade &* 668_265_263) ^ 0x9E37_79B9
         h = (h ^ (h >> 15)) &* 2_246_822_519
@@ -1773,6 +1778,13 @@ final class ArtLibrary {
     /// A pebble along a path's edge (`organicTile`) where `(gx, gy)`, in cells, falls on one: how it's
     /// lit there (from the top left, a dark rim at its lower right), else nil. A few to a cell, on a
     /// jittered grid, each its own size.
+    nonisolated private static let roadStones = GroundMaterial("road_cobbles", width: 176, height: 176)
+    nonisolated private static let roadPebbles = GroundMaterial("road_pebbles", width: 32, height: 8)
+    nonisolated private static let roadBlades = GroundMaterial("road_grass_blades", width: 176, height: 10)
+    nonisolated private static let roadTurf = GroundMaterial("road_turf_clumps", width: 176, height: 12)
+    nonisolated private static let roadBladeHeights = roadBlades?.silhouette
+    nonisolated private static let roadTurfHeights = roadTurf?.silhouette
+
     nonisolated static func edgePebble(_ gx: Double, _ gy: Double) -> Double? {
         let size = 0.24
         let cx = Int((gx / size).rounded(.down)), cy = Int((gy / size).rounded(.down))
@@ -1784,6 +1796,15 @@ final class ArtLibrary {
                 let py = (Double(cy + dy) + 0.25 + 0.5 * hash(kx, ky, 43)) * size
                 let radius = 0.05 + 0.045 * hash(kx, ky, 44)
                 let ox = (gx - px) / radius, oy = (gy - py) / (radius * 0.8)
+                if let pebbles = roadPebbles {
+                    guard ox >= -1, ox < 1, oy > -1, oy <= 1 else { continue }
+                    let pick = min(3, Int(hash(kx, ky, 45) * 4))
+                    let u = 8 * pick + min(7, Int((ox + 1) * 4))
+                    let v = min(7, Int((1 - oy) * 4))
+                    let index = (v * pebbles.width + u) * 4
+                    guard pebbles.rgba[index + 3] >= 128 else { continue }
+                    return Double(pebbles.rgba[index]) / 174
+                }
                 let d = ox * ox + oy * oy
                 guard d < 1 else { continue }
                 if d > 0.6, ox - oy > 0.2 { return 0.55 }
@@ -1803,6 +1824,9 @@ final class ArtLibrary {
     /// How far the grass reaches out over a town road's edge (in cells), along the edge: rounded
     /// clumps, each its own width and reach, repeating every four cells (`cobblePhase`).
     nonisolated private static func clumpReach(_ along: Double) -> Double {
+        if let turf = roadTurf, let heights = roadTurfHeights {
+            return 0.04 + 0.25 * Double(heights[turf.column(at: along)] - 2) / 10
+        }
         let k = Int(along.rounded(.down))
         let t = along - Double(k)
         let clump = (k % 4 + 4) % 4
@@ -1869,7 +1893,14 @@ final class ArtLibrary {
         let edge = second - best
         // Down the middle, past its sand; a stone at the edge in or out by a roll of its own.
         let core = depth + 0.1 * (hash(at.0, at.1, 21) - 0.5) > 0.2
-        if core, edge >= 0.05 {
+        if core, let stones = roadStones {
+            // Retain the source texture's relief while grading the paving for this town.
+            let tx = stones.column(at: wx), ty = stones.column(at: -wy)
+            let index = (ty * stones.width + tx) * 4
+            let light = (0.30 * Double(stones.rgba[index]) + 0.59 * Double(stones.rgba[index + 1])
+                         + 0.11 * Double(stones.rgba[index + 2])) / 173
+            colour = (stone.0 * light, stone.1 * light, stone.2 * light)
+        } else if core, edge >= 0.05 {
             if edge < 0.1 {
                 colour = (stone.0 * 0.5, stone.1 * 0.46, stone.2 * 0.44)   // the stone's dark outline
             } else {
