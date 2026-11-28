@@ -1,6 +1,7 @@
 {
   "reviewedRaces": [
-    "human"
+    "human",
+    "elf"
   ],
   "items": {
     "iron_helm": {
