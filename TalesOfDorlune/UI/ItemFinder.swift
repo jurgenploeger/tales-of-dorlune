@@ -312,6 +312,7 @@ struct ItemSlotGrid<Tile: View>: View {
     /// reads at a glance (the Bag, unfiltered; the user's UI review, 2026-11-19). Plain shapes, so
     /// a hundred of them cost next to nothing.
     var emptySlots = 0
+    var inventoryStyle = false
     /// A long press on a slot: its main action without its card (the Bag: Equip, or Use), for the
     /// items that have one (`holdLabel` says what it is, for VoiceOver); nil, none.
     var onHold: ((ItemDef) -> Void)?
@@ -319,7 +320,7 @@ struct ItemSlotGrid<Tile: View>: View {
 
     init(items: [ItemDef],
          label: @escaping (ItemDef) -> String, hint: String? = nil,
-         emptySlots: Int = 0,
+         emptySlots: Int = 0, inventoryStyle: Bool = false,
          onTap: @escaping (ItemDef) -> Void, onMove: @escaping (_ id: String, _ target: String) -> Void,
          onHold: ((ItemDef) -> Void)? = nil, holdLabel: @escaping (ItemDef) -> String? = { _ in nil },
          @ViewBuilder tile: @escaping (_ item: ItemDef, _ size: CGFloat) -> Tile) {
@@ -327,6 +328,7 @@ struct ItemSlotGrid<Tile: View>: View {
         self.label = label
         self.hint = hint
         self.emptySlots = max(0, emptySlots)
+        self.inventoryStyle = inventoryStyle
         self.onTap = onTap
         self.onMove = onMove
         self.onHold = onHold
@@ -336,6 +338,7 @@ struct ItemSlotGrid<Tile: View>: View {
 
     /// The room width the grid has, measured.
     @State private var width: CGFloat = 0
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     /// What a dragged slot carries besides its item: this grid's own mark, so a slot dropped on
     /// another grid (the bag's on the bank's) moves nothing there.
     @State private var scope = UUID().uuidString
@@ -344,23 +347,28 @@ struct ItemSlotGrid<Tile: View>: View {
     @State private var held: (id: String, at: Date)?
 
     /// Between slots, and the most a slot grows to before another fits in the row.
-    private static var spacing: CGFloat { 6 }
-    private static var widest: CGFloat { 66 }
+    private var spacing: CGFloat { inventoryStyle && verticalSizeClass != .compact ? 4 : 6 }
+    private var widest: CGFloat { inventoryStyle ? 72 : 66 }
     private static var settle: Animation { .spring(response: 0.3, dampingFraction: 0.8) }
 
     private var columns: Int {
         guard width > 0 else { return 6 }
-        return max(6, Int((width + Self.spacing) / (Self.widest + Self.spacing)))
+        if !inventoryStyle {
+            return max(6, Int((width + spacing) / (widest + spacing)))
+        }
+        let planned = verticalSizeClass == .compact ? max(6, Int((width + spacing) / (widest + spacing))) : 6
+        // On very narrow split views a tap still needs 44 points.
+        return min(planned, max(1, Int((width + spacing) / (44 + spacing))))
     }
 
     private var slot: CGFloat {
         guard width > 0 else { return 52 }
-        return floor((width - Self.spacing * CGFloat(columns - 1)) / CGFloat(columns))
+        return floor((width - spacing * CGFloat(columns - 1)) / CGFloat(columns))
     }
 
     /// The top-left corner of a cell.
     private func corner(_ cell: Int) -> CGPoint {
-        let step = slot + Self.spacing
+        let step = slot + spacing
         return CGPoint(x: CGFloat(cell % columns) * step, y: CGFloat(cell / columns) * step)
     }
 
@@ -368,7 +376,7 @@ struct ItemSlotGrid<Tile: View>: View {
         let slot = self.slot
         let cells = items.count + emptySlots
         let rows = max(1, (cells + columns - 1) / columns)
-        let height = CGFloat(rows) * slot + CGFloat(rows - 1) * Self.spacing
+        let height = CGFloat(rows) * slot + CGFloat(rows - 1) * spacing
         ZStack(alignment: .topLeading) {
             // The room left, under the items so a lifted slot passes over it.
             if emptySlots > 0 {
@@ -388,7 +396,18 @@ struct ItemSlotGrid<Tile: View>: View {
 
     /// An empty slot: a faint sunk tile where an item's would be, inset as the Bag's tiles are (5
     /// points from the top and the right, for their count and arrow badges).
+    @ViewBuilder
     private func emptySlot(_ slot: CGFloat) -> some View {
+        if inventoryStyle {
+            PaddedItemTile(size: inventoryTileSide(slot), empty: true)
+                .frame(width: slot, height: slot)
+                .allowsHitTesting(false)
+        } else {
+            bankEmptySlot(slot)
+        }
+    }
+
+    private func bankEmptySlot(_ slot: CGFloat) -> some View {
         let size = max(1, slot - 5)
         // The carved empty slot (tools/hud_game_art.py).
         return Image("WoodSlotEmpty")

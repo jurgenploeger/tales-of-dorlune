@@ -223,6 +223,17 @@ final class ArtLibrary {
         return image
     }
 
+    /// An item's visible pixels, fitted inside its padded Inventory or Hero tile.
+    func itemTileImage(_ id: String) -> UIImage? {
+        let key = "item-tile:" + id
+        if let cached = images[key] { return cached }
+        guard let full = artImage(id), let image = full.cgImage else { return nil }
+        let trimmed = Self.visibleBounds(of: image).flatMap { image.cropping(to: $0) }
+            .map { UIImage(cgImage: $0) } ?? full
+        images[key] = trimmed
+        return trimmed
+    }
+
     /// A one-off recoloured portrait for pickers and previews (cached by `key`).
     func preview(from base: String, recolor rules: [RecolorRule], key: String, facing direction: Direction = .down,
                  layers: [ArtLayer]? = nil) -> UIImage {

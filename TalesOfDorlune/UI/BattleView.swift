@@ -30,7 +30,7 @@ struct BattleView: View {
             commands
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .padding(.trailing, 14)
-                .padding(.bottom, 14)
+                .padding(.bottom, controller.phase == .command ? CommandRow.captionRoom : 14)
                 // While a round plays nothing here takes a tap, but Auto's button, to take over.
                 .allowsHitTesting(controller.phase != .animating || controller.isAuto)
 
@@ -765,31 +765,13 @@ private struct MoreMenu: View {
             SoundEffects.shared.play(.tap, volume: 0.7)
             open = true
         }, onHold: onHold) {
-            IconImage(.more, size: size * 0.56)
-                .shadow(color: HUDStyle.frameDark, radius: 0, x: 1, y: 1)
-                .foregroundStyle(.white)
+            MoreButtonFace(size: min(size, size >= 60 ? 46 : 44))
                 .frame(width: size, height: size)
         }
         .accessibilityLabel(L("More"))
-        .background(
-            Circle()
-                .fill(LinearGradient(colors: HUDStyle.tile, startPoint: .top, endPoint: .bottom))
-                .overlay(Circle().strokeBorder(HUDStyle.bevel, lineWidth: 2.5))
-                .overlay(
-                    // The button's gloss.
-                    Ellipse().fill(.white.opacity(0.35))
-                        .frame(width: size * 0.5, height: size * 0.2)
-                        .offset(y: -size * 0.3)
-                )
-        )
-        .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 4)
+        .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 3)
         .overlay(alignment: .bottom) {
-            Text(L("More"))
-                .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.cream)
-                .shadow(color: .black, radius: 0, x: 1, y: 1)
-                .fixedSize()
-                .offset(y: 15)
+            CommandCaption(title: L("More"), size: size)
         }
     }
 
@@ -1043,11 +1025,11 @@ private struct CompanionPad: View {
 /// The commands' row along the bottom (`CommandPad`, `CompanionPad`): every button the same size,
 /// evenly spaced; the labels hang below the buttons, outside the layout.
 nonisolated enum CommandRow {
-    static let size: CGFloat = 56
-    static let spacing: CGFloat = 14
-    /// Closed up, for a row too long for a narrow phone upright.
-    static let narrowSize: CGFloat = 42
-    static let narrowSpacing: CGFloat = 8
+    static let size: CGFloat = 62
+    static let spacing: CGFloat = 8
+    static let narrowSize: CGFloat = 44
+    static let narrowSpacing: CGFloat = 6
+    static let captionRoom: CGFloat = 24
 }
 
 /// A row of commands with your skills in it (the user, 2026-10-26: skills as buttons in the row,
@@ -1087,7 +1069,7 @@ private struct SkillRow<Lead: View, Tail: View>: View {
 
     /// Room under the sliding skills for their names, which hang below the buttons and would be cut
     /// off there, and above them for their MP badges. Computed: a generic type can't store a static.
-    private static var nameRoom: CGFloat { 18 }
+    private static var nameRoom: CGFloat { CommandRow.captionRoom }
     private static var badgeRoom: CGFloat { 6 }
     /// The biggest a button grows to, filling a row of few.
     private static var largest: CGFloat { 64 }
@@ -1145,7 +1127,8 @@ private struct SkillRow<Lead: View, Tail: View>: View {
         func fitted(_ count: Int) -> CGFloat { (width - CGFloat(count - 1) * gap) / CGFloat(count) }
         var shown = skills.count
         if overflowsToLead {
-            while shown > 0, fitted(1 + shown + others) < CommandRow.narrowSize { shown -= 1 }
+            let preferred: CGFloat = width < 340 ? 52 : 56
+            while shown > 0, fitted(1 + shown + others) < preferred { shown -= 1 }
         }
         let count = 1 + shown + others
         guard fitted(count) >= CommandRow.narrowSize else { return (CommandRow.narrowSize, gap, shown, true, 0) }
@@ -1172,14 +1155,14 @@ private struct SkillRow<Lead: View, Tail: View>: View {
             }
             row(size: CommandRow.size, spacing: CommandRow.spacing, shown: skills.count, slides: false)
                 .onAppear { onSize?(CommandRow.size) }
-            row(size: CommandRow.narrowSize, spacing: CommandRow.narrowSpacing, shown: skills.count, slides: false)
-                .onAppear { onSize?(CommandRow.narrowSize) }
             if overflowsToLead {
-                // One skill fewer at a time, the rest behind More, till the row fits.
+                // Keep full-sized commands when moving the last spells into More.
                 ForEach(Array((0..<skills.count).reversed()), id: \.self) { shown in
-                    row(size: CommandRow.narrowSize, spacing: CommandRow.narrowSpacing, shown: shown, slides: false)
-                        .onAppear { onSize?(CommandRow.narrowSize) }
+                    row(size: CommandRow.size, spacing: CommandRow.spacing, shown: shown, slides: false)
+                        .onAppear { onSize?(CommandRow.size) }
                 }
+                row(size: CommandRow.narrowSize, spacing: CommandRow.narrowSpacing, shown: 0, slides: false)
+                    .onAppear { onSize?(CommandRow.narrowSize) }
             } else {
                 row(size: CommandRow.narrowSize, spacing: CommandRow.narrowSpacing, shown: skills.count, slides: true)
             }
@@ -1263,10 +1246,29 @@ private struct SkillRow<Lead: View, Tail: View>: View {
     }
 }
 
-/// A skill as a round button in the battle's row (`SkillRow`), as big as the commands beside it:
-/// its icon (art/sprites/skill_<id>.png, drawn as light on its tile's colour) cut round in a rim
-/// of that colour, its MP in a badge on the rim and its name under it. Faded and grey when it
-/// can't be used now. Holding it calls `onHold` (its card) instead of `action`.
+/// The same caption sits below skills, ordinary commands and More. Long names can wrap.
+private struct CommandCaption: View {
+    let title: String
+    let size: CGFloat
+    var dimmed = false
+
+    var body: some View {
+        Text(title)
+            .font(HUDStyle.font(10))
+            .foregroundStyle(HUDStyle.cream.opacity(dimmed ? 0.65 : 1))
+            .shadow(color: .black, radius: 1, x: 0, y: 1)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.85)
+            .frame(width: size + 2)
+            .fixedSize(horizontal: false, vertical: true)
+            .alignmentGuide(.bottom) { $0[.top] - 1 }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A freestanding skill pictogram with its MP badge. Holding it opens its details.
 struct SkillCommandButton: View {
     let skill: SkillDef
     let cost: Int
@@ -1285,7 +1287,7 @@ struct SkillCommandButton: View {
         face
             .saturation(usable ? 1 : 0)
             .opacity(usable ? 1 : 0.45)
-            .contentShape(Circle())
+            .contentShape(Rectangle())
             .scaleEffect(pressed ? 0.9 : 1)
             .animation(.spring(response: 0.2, dampingFraction: 0.6), value: pressed)
             .onTapGesture {
@@ -1301,17 +1303,7 @@ struct SkillCommandButton: View {
                 if pressing { held = false }
             }
             .overlay(alignment: .bottom) {
-                // Its name, as the commands have theirs; a long one cut short (the card has it whole).
-                Text(skill.name)
-                    .font(HUDStyle.font(10))
-                    .foregroundStyle(HUDStyle.cream.opacity(usable ? 1 : 0.6))
-                    .shadow(color: .black, radius: 0, x: 1, y: 1)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .minimumScaleFactor(0.8)
-                    .frame(width: size * 1.15)
-                    .offset(y: 15)
-                    .allowsHitTesting(false)
+                CommandCaption(title: skill.name, size: size, dimmed: !usable)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(skill.name)
@@ -1322,29 +1314,24 @@ struct SkillCommandButton: View {
     }
 
     private var face: some View {
-        ZStack {
-            Circle().fill(Color(uiColor: skill.tileColor))
-            if let picture = skill.art.flatMap(ArtLibrary.shared.artImage) {
+        Group {
+            if let picture = skill.art.flatMap(ArtLibrary.shared.itemTileImage) {
                 Image(uiImage: picture)
                     .interpolation(picture.size.width > 64 ? .high : .none)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: size * 0.78, height: size * 0.78)
+                    .frame(width: size * 0.70, height: size * 0.70)
+                    .shadow(color: .black.opacity(0.85), radius: 1, x: 0, y: 2)
             } else {
-                IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: size * 0.56)
-                    .foregroundStyle(.white)
-                    .shadow(color: HUDStyle.ink.opacity(0.7), radius: 0, x: 0, y: 1)
+                GameControlArt(icon: skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: size * 0.75, inBattle: true)
             }
-            // The commands' gloss.
-            Ellipse().fill(.white.opacity(0.28))
-                .frame(width: size * 0.5, height: size * 0.18)
-                .offset(y: -size * 0.3)
-            // The carved skill socket round it (tools/hud_game_art.py), gold inside it while its card shows.
-            Image("WoodSkillSocket").resizable().padding(-size * 0.06)
-            if picked { Circle().strokeBorder(HUDStyle.gold, lineWidth: 3).padding(size * 0.1) }
         }
         .frame(width: size, height: size)
-        .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 4)
+        .overlay(alignment: .bottom) {
+            if picked {
+                Capsule().fill(HUDStyle.gold).frame(width: size * 0.45, height: 2)
+            }
+        }
         .overlay(alignment: .topTrailing) {
             if cost > 0 {
                 Text(verbatim: String(cost))
@@ -1518,117 +1505,37 @@ struct RoundCommandButton: View {
 
     @State private var pulse = false
 
-    private var colors: [Color] {
-        switch tint {
-        case .primary: [Color(red: 1, green: 0.62, blue: 0.45), Color(red: 0.9, green: 0.3, blue: 0.3)]
-        case .lit: [Color(red: 1, green: 0.92, blue: 0.55), Color(red: 0.98, green: 0.68, blue: 0.2)]
-        case .heal: [Color(red: 0.8, green: 1, blue: 0.75), Color(red: 0.3, green: 0.78, blue: 0.4)]
-        case .normal, .quiet: HUDStyle.tile
-        }
-    }
-
-    /// The HUD's own glossy blue, top to bottom, in its bevel (`FLIconButton`): the everyday
-    /// commands and More, not cream (playtesting 2026-10-24: "the light yellow doesn't work").
-    private var isBlue: Bool { tint == .normal || tint == .quiet }
-
-    /// Buttons that want attention pulse with a coloured glow.
-    private var glow: Color? {
-        switch tint {
-        case .heal: HUDStyle.green
-        default: nil
-        }
-    }
-
-    /// A light button (gold, green), its icon on a pale ground.
-    private var isLight: Bool {
-        switch tint {
-        case .heal, .lit: true
-        case .primary, .normal, .quiet: false
-        }
-    }
-
-    private var foreground: Color {
-        switch tint {
-        case .primary, .normal, .quiet: .white
-        case .heal, .lit: HUDStyle.ink
-        }
-    }
-
-    /// Under an icon: on the blue, the HUD buttons' hard dark blue edge; on a light button a crisp
-    /// warm shadow (a soft dark rim round it looked muddy there).
-    private var iconShadow: (color: Color, radius: CGFloat) {
-        if isBlue { return (HUDStyle.frameDark, 0) }
-        if isLight { return (Color(red: 0.43, green: 0.28, blue: 0.16).opacity(0.4), 0.4) }
-        return (.clear, 0)
-    }
-
-    /// The carved button with its picture (Attack, Items, Run: `WoodArt.button`), for an everyday command.
-    private var wood: String? {
-        text == nil && !isLight ? WoodArt.button(for: icon, inBattle: true) : nil
-    }
-
-    /// An everyday command with no picture of its own (More, Guard): its pixel icon on the plain carved round.
-    private var plainWood: Bool { wood == nil && text == nil && !isLight && tint != .primary }
-
     var body: some View {
         PressButton(action: action, onHold: onHold) {
-            VStack(spacing: 1) {
-                if wood != nil {
-                    EmptyView()
+            Group {
+                if icon == .more {
+                    MoreButtonFace(size: min(size, size >= 60 ? 46 : 44))
                 } else if let text {
                     Text(text)
                         .font(HUDStyle.font(size * 0.27))
+                        .foregroundStyle(tint == .lit ? HUDStyle.gold : HUDStyle.cream)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .padding(.horizontal, 4)
                 } else {
-                    // Big: drawn as light, the icons washed out on the cream buttons at two fifths
-                    // of them (playtesting 2026-10-24).
-                    IconImage(icon, size: size * 0.56)
-                        .shadow(color: iconShadow.color, radius: iconShadow.radius, x: isBlue ? 1 : 0, y: 1)
-                }
-                if size >= 80, wood == nil {
-                    Text(title).font(HUDStyle.font(12))
+                    GameControlArt(icon: icon, size: size * (tint == .primary ? 0.82 : 0.74), inBattle: true)
                 }
             }
-            .foregroundStyle(plainWood ? HUDStyle.woodText : foreground)
             .frame(width: size, height: size)
-            .background {
-                if let wood {
-                    Image(wood).resizable()
-                } else if plainWood {
-                    Image("WoodButtonRound").resizable()
-                } else {
-                    Circle()
-                        .fill(isBlue ? AnyShapeStyle(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))
-                                     : AnyShapeStyle(RadialGradient(colors: colors, center: UnitPoint(x: 0.35, y: 0.3), startRadius: 1, endRadius: size * 0.75)))
-                        .overlay(Circle().strokeBorder(isBlue ? AnyShapeStyle(HUDStyle.bevel) : AnyShapeStyle(Color.white.opacity(0.75)),
-                                                       lineWidth: isBlue ? 2.5 : 2))
-                        .overlay(
-                            Ellipse().fill(.white.opacity(0.35))
-                                .frame(width: size * 0.5, height: size * 0.2)
-                                .offset(y: -size * 0.3)
-                        )
-                }
-            }
-            .shadow(color: glow?.opacity(pulse ? 0.9 : 0.3) ?? .black.opacity(0.4),
-                    radius: glow == nil ? 4 : (pulse ? 12 : 5), x: 0, y: glow == nil ? 4 : 0)
+            .shadow(color: tint == .heal ? HUDStyle.green.opacity(pulse ? 0.9 : 0.4) : .clear,
+                    radius: pulse ? 8 : 3)
         }
         .overlay(alignment: .bottom) {
-            if size < 80 || wood != nil {
-                Text(title)
-                    .font(HUDStyle.font(10))
-                    .foregroundStyle(HUDStyle.cream)
-                    .shadow(color: .black, radius: 0, x: 1, y: 1)
-                    .fixedSize()
-                    .offset(y: 15)
-            }
+            CommandCaption(title: title, size: size)
         }
-        .onAppear {
-            guard glow != nil else { return }
-            withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { pulse = true }
-        }
+        .onAppear { updatePulse() }
+        .onChange(of: tint == .heal) { updatePulse() }
         .accessibilityLabel(title)
+    }
+
+    private func updatePulse() {
+        guard tint == .heal else { pulse = false; return }
+        withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { pulse = true }
     }
 }
 

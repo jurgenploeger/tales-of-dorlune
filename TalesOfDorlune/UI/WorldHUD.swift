@@ -191,7 +191,7 @@ struct WorldHUD: View {
                 // 2026-10-24: a row of four buttons, Chat and Settings up by the minimap), each a window
                 // of its own (2026-10-25), Friends too.
                 HStack(alignment: .bottom, spacing: 7) {
-                    FLIconButton(icon: .talk, label: L("Chat"), size: 56) {
+                    FLIconButton(icon: .talk, label: L("Chat"), size: 56, freestanding: true) {
                         menuOpen = false
                         coordinator.open(.chat)
                     }
@@ -212,7 +212,7 @@ struct WorldHUD: View {
                     // The Bag a tap away beside Chat (playtesting 2026-10-26: "Put an inventory button
                     // on the left of chat, so it's easier accessable"; 2026-10-30: right of it, by the
                     // menu): its window opens as from the menu.
-                    FLIconButton(icon: MenuTab.bag.icon, label: MenuTab.bag.menuTitle, size: 56, badge: badge(for: .bag)) {
+                    FLIconButton(icon: MenuTab.bag.icon, label: MenuTab.bag.menuTitle, size: 56, badge: badge(for: .bag), freestanding: true) {
                         menuOpen = false
                         coordinator.open(.menu(.bag))
                     }
@@ -903,16 +903,16 @@ private struct GameMenu: View {
             SoundEffects.shared.play(.tap, volume: 0.7)
             open.toggle()
         } label: {
-            // The carved menu button (tools/hud_game_art.py); open, pressed in.
-            Image(open ? "WoodButtonMenuPressed" : "WoodButtonMenu")
-                .resizable()
+            MoreButtonFace(size: 46, pressed: open)
                 .frame(width: Self.button, height: Self.button)
                 .overlay(alignment: .topTrailing) {
                     if !open, items.contains(where: badge) {
                         Image("WoodNoticeDot").resizable().frame(width: 14, height: 14)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
                     }
                 }
-                .contentShape(Circle())
+                .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityLabel(open ? L("Close menu") : L("Open menu"))

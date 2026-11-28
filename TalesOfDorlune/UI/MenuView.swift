@@ -147,7 +147,7 @@ extension MenuView {
                     Group {
                         switch window {
                         case .character:
-                            CharacterTab(session: session, page: $characterPage) { slot in
+                            CharacterTab(session: session, page: $characterPage, selectedSlot: changing) { slot in
                                 withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { changing = slot }
                             }
                         case .companions:
@@ -157,7 +157,7 @@ extension MenuView {
                                 withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { openFriend = friend }
                             }, onExplain: explain)
                         case .bag:
-                            BagTab(session: session, note: $bagNote, hatchRequest: $hatchRequest,
+                            BagTab(session: session, note: $bagNote, hatchRequest: $hatchRequest, selectedID: inspecting?.id,
                                    onInspect: { item in withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { inspecting = item } },
                                    quickAction: { quickAction(for: $0) })
                         case .quests:
@@ -791,6 +791,7 @@ private nonisolated enum CharacterPage: String, CaseIterable {
 private struct CharacterTab: View {
     let session: GameSession
     @Binding var page: CharacterPage
+    let selectedSlot: ItemType?
     /// Change on an equipment row: MenuView opens the grid of gear for that slot.
     let onChange: (ItemType) -> Void
     /// The skills your class unlocks later: the next two, or all of them.
@@ -815,7 +816,7 @@ private struct CharacterTab: View {
         AdaptiveStack(spacing: 18) {
             VStack(spacing: 6) {
                 // The hero in the middle, what they wear in the slots around them.
-                PaperDoll(session: session, change: onChange)
+                PaperDoll(session: session, selectedSlot: selectedSlot, change: onChange)
                 // The name is chosen when the hero is made and stays.
                 Text(hero.name).font(HUDStyle.title(18))
                 if let title = session.wornTitle {
@@ -1006,6 +1007,7 @@ struct StatCell: View {
 /// have for it (EquipmentPicker).
 private struct PaperDoll: View {
     let session: GameSession
+    let selectedSlot: ItemType?
     let change: (ItemType) -> Void
 
     /// Each slot sits 40 degrees from the next, with the boots below the hero.
@@ -1033,7 +1035,7 @@ private struct PaperDoll: View {
                 .background(Circle().fill(.white.opacity(0.06)))
             ForEach(Self.ring, id: \.slot) { place in
                 let angle = place.angle * Double.pi / 180
-                DollSlot(session: session, slot: place.slot) { change(place.slot) }
+                DollSlot(session: session, slot: place.slot, selected: selectedSlot == place.slot) { change(place.slot) }
                     .frame(width: Self.slot.width, height: Self.slot.height)
                     .offset(x: Self.radius * CGFloat(cos(angle)), y: Self.radius * CGFloat(sin(angle)))
             }
@@ -1051,9 +1053,10 @@ private struct PaperDoll: View {
 private struct DollSlot: View {
     let session: GameSession
     let slot: ItemType
+    let selected: Bool
     let change: () -> Void
 
-    private static let size: CGFloat = 44
+    private static let size: CGFloat = 58
 
     /// What an empty slot shows, faded: the plainest piece for it (on someone else's doll too, `WornDoll`).
     static let silhouettes: [ItemType: String] = [
@@ -1066,26 +1069,21 @@ private struct DollSlot: View {
         let worn = session.equipped(slot)
         let better = session.upgrade(for: slot)
         Button(action: change) {
-            VStack(spacing: 3) {
-                Group {
-                    if let worn {
-                        ItemIcon(item: worn, size: Self.size)
-                    } else if let shape = Self.silhouettes[slot].flatMap(session.content.item) {
-                        ItemIcon(item: shape, size: Self.size)
-                            .saturation(0)
-                            .opacity(0.3)
-                    }
+            PaddedItemTile(item: worn ?? Self.silhouettes[slot].flatMap(session.content.item),
+                           size: Self.size, artSize: 34, empty: worn == nil,
+                           selected: selected, upgrade: better != nil)
+                .frame(width: Self.size, height: 62, alignment: .top)
+                .contentShape(Rectangle())
+                .overlay(alignment: .bottom) {
+                    Text(slot.displayName)
+                        .font(HUDStyle.font(10))
+                        .foregroundStyle(HUDStyle.cream)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(width: 62)
+                        .offset(y: 9)
+                        .allowsHitTesting(false)
                 }
-                .overlay(alignment: .topTrailing) {
-                    if better != nil { UpgradeBadge().offset(x: 6, y: -6) }
-                }
-                Text(slot.displayName)
-                    .font(HUDStyle.font(9))
-                    .foregroundStyle(HUDStyle.dim)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(width: Self.size + 14)
-            }
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityLabel(slot.displayName)
@@ -2048,6 +2046,7 @@ private struct BagTab: View {
     @Binding var note: String?
     /// An egg chosen on its card: it hatches here.
     @Binding var hatchRequest: ItemDef?
+    let selectedID: String?
     /// A tap on an item: MenuView shows its card.
     let onInspect: (ItemDef) -> Void
     /// A long press on an item: its main action, if it has one there and then (`MenuView.quickAction`).
@@ -2162,24 +2161,16 @@ private struct BagTab: View {
                          return session.isForTrade(item.id) ? name + ", " + L("For trade") : name
                      },
                      hint: L("Shows what it does and who can use it"),
-                     emptySlots: room,
+                     emptySlots: room, inventoryStyle: true,
                      onTap: onInspect,
                      onMove: { move($0, onto: $1) },
                      onHold: { item in quickAction(item)?.run() },
                      holdLabel: { quickAction($0)?.title },
                      tile: { item, size in
                          let wearable = !ItemType.equipmentSlots.contains(item.type) || session.equipIssue(item) == nil
-                         ItemIcon(item: item, size: size - 5, count: session.count(of: item.id), upgrade: session.isUpgrade(item))
-                             .opacity(wearable ? 1 : 0.45)
-                             .overlay(alignment: .bottomLeading) {
-                                 if session.isForTrade(item.id) {
-                                     IconImage(.coins, size: 11)
-                                         .padding(2)
-                                         .background(Circle().fill(HUDStyle.ink.opacity(0.75)))
-                                 }
-                             }
-                             .padding(.top, 5)
-                             .padding(.trailing, 5)
+                         PaddedItemTile(item: item, size: inventoryTileSide(size), selected: selectedID == item.id,
+                                        dimmed: !wearable, count: session.count(of: item.id),
+                                        upgrade: session.isUpgrade(item), forTrade: session.isForTrade(item.id))
                      })
     }
 }

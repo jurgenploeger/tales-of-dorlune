@@ -62,6 +62,51 @@ struct WoodButtonFace: View {
     }
 }
 
+/// More keeps the same carved face and ellipsis on the map and in battle.
+struct MoreButtonFace: View {
+    let size: CGFloat
+    var pressed = false
+
+    var body: some View {
+        WoodButtonFace(icon: .more, size: size, pressed: pressed)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Controls that use their pictogram directly on the play field.
+struct GameControlArt: View {
+    let icon: GameIcon
+    let size: CGFloat
+    var inBattle = false
+
+    private var art: String? {
+        switch icon {
+        case .talk: "control_chat"
+        case .backpack: inBattle ? "control_items" : "control_inventory"
+        case .sword: "control_attack"
+        case .wind: inBattle ? "control_run_away" : nil
+        default: nil
+        }
+    }
+
+    var body: some View {
+        Group {
+            if let picture = art.flatMap(ArtLibrary.shared.artImage) {
+                Image(uiImage: picture)
+                    .interpolation(.none)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+            } else {
+                IconImage(icon, size: size * 0.82)
+                    .foregroundStyle(HUDStyle.cream)
+            }
+        }
+        .shadow(color: .black.opacity(0.85), radius: 1, x: 0, y: 2)
+        .accessibilityHidden(true)
+    }
+}
+
 /// A carved button pressed: its pressed drawing over it, a touch smaller.
 struct WoodPressStyle: ButtonStyle {
     let pressed: String

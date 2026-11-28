@@ -650,9 +650,21 @@ struct FLIconButton: View {
     var badge: Bool = false
     /// Writes the label under the button, so it's clear what it opens.
     var showsLabel = false
+    var freestanding = false
     let action: () -> Void
 
     var body: some View {
+        Group {
+            if freestanding {
+                button.buttonStyle(PressScaleStyle())
+            } else {
+                button.buttonStyle(WoodRoundButtonStyle(icon: icon, size: size))
+            }
+        }
+        .accessibilityLabel(label)
+    }
+
+    private var button: some View {
         Button {
             SoundEffects.shared.play(.tap, volume: 0.7)
             action()
@@ -670,20 +682,27 @@ struct FLIconButton: View {
                 }
             }
         }
-        .buttonStyle(WoodRoundButtonStyle(icon: icon, size: size))
-        .accessibilityLabel(label)
     }
 
     private var tile: some View {
-        // The carved round with its enamel picture (`WoodButtonFace`, the user's pick, 2026-11-27).
-        WoodButtonFace(icon: icon, size: size)
+        Group {
+            if freestanding {
+                GameControlArt(icon: icon, size: size - 8)
+                    .frame(width: size, height: size)
+                    .contentShape(Rectangle())
+            } else {
+                WoodButtonFace(icon: icon, size: size)
+                    .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2)
+            }
+        }
             .overlay(alignment: .topTrailing) {
                 // On the rim, where the round's corner would be.
                 if badge {
                     Image("WoodNoticeDot").resizable().frame(width: 14, height: 14)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
             }
-            .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2)
     }
 }
 

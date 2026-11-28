@@ -99,6 +99,95 @@ struct ItemIcon: View {
     }
 }
 
+func inventoryTileSide(_ slot: CGFloat) -> CGFloat {
+    max(1, slot - (slot >= 66 ? 4 : 2))
+}
+
+/// The light padded tile shared by the Inventory grid and the Hero's equipment ring.
+struct PaddedItemTile: View {
+    var item: ItemDef? = nil
+    let size: CGFloat
+    var artSize: CGFloat? = nil
+    var empty = false
+    var selected = false
+    var dimmed = false
+    var count = 1
+    var upgrade = false
+    var forTrade = false
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 8, style: .continuous) }
+    private var topBadge: Bool { count > 1 || upgrade }
+    private var pictureSize: CGFloat {
+        // With a badge, leave the top strip free so counts never cover a tall item.
+        min(artSize ?? size - 18, size - (topBadge ? 30 : 18))
+    }
+
+    var body: some View {
+        shape
+            .fill(empty ? HUDStyle.frameMid.opacity(0.36) : selected ? HUDStyle.plateLight : HUDStyle.plate)
+            .overlay { shape.strokeBorder(selected ? HUDStyle.gold : HUDStyle.plateDark, lineWidth: 1) }
+            .frame(width: size, height: size)
+            .overlay {
+                if let item {
+                    picture(item)
+                        .saturation(empty ? 0 : 1)
+                        .opacity(empty ? 0.5 : dimmed ? 0.5 : 1)
+                        .offset(y: topBadge ? 7 : 1)
+                } else if empty {
+                    Capsule().fill(HUDStyle.cream.opacity(0.26)).frame(width: 6, height: 1)
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                if count > 1 {
+                    Text(count > 99 ? 99.formatted() + "+" : count.formatted())
+                        .font(HUDStyle.font(10))
+                        .monospacedDigit()
+                        .foregroundStyle(HUDStyle.cream)
+                        .padding(.horizontal, 3)
+                        .frame(minWidth: 19, minHeight: 18)
+                        .background(Capsule().fill(HUDStyle.ink))
+                        .overlay { Capsule().strokeBorder(HUDStyle.cream.opacity(0.8)) }
+                        .padding(3)
+                }
+            }
+            .overlay(alignment: .topLeading) {
+                if upgrade { UpgradeBadge(size: 16).padding(3) }
+            }
+            .overlay(alignment: .bottomLeading) {
+                if forTrade {
+                    IconImage(.coins, size: 11)
+                        .padding(2)
+                        .background(Circle().fill(HUDStyle.ink.opacity(0.85)))
+                        .padding(3)
+                } else if let item, !empty, Content.shared.isTreasure(item.id) {
+                    TreasureBadge(size: 14).padding(3)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if selected {
+                    Capsule().fill(HUDStyle.ink.opacity(0.8))
+                        .frame(width: 22, height: 2)
+                        .padding(.bottom, 4)
+                }
+            }
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func picture(_ item: ItemDef) -> some View {
+        if let art = item.art.flatMap(ArtLibrary.shared.itemTileImage) {
+            Image(uiImage: art)
+                .interpolation(.none)
+                .resizable()
+                .scaledToFit()
+                .frame(width: max(1, pictureSize), height: max(1, pictureSize))
+        } else {
+            IconImage(item.icon.flatMap(GameIcon.init) ?? .gift, size: max(1, pictureSize * 0.75))
+                .foregroundStyle(HUDStyle.ink)
+        }
+    }
+}
+
 /// The coins you carry, in their slot of the bag as RuneScape's pack shows them (playtesting
 /// 2026-10-25): a pile that grows with the amount (`item_coins_1` to `_4`, tools/coin_art.py), the amount
 /// in its top-left corner, yellow under 100,000, white under 10 million, green from there.

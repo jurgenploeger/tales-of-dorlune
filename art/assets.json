@@ -4,6 +4,11 @@
     "num_images": 1
   },
   "assets": [
+    {"id": "control_attack", "kind": "hud"},
+    {"id": "control_chat", "kind": "hud"},
+    {"id": "control_inventory", "kind": "hud"},
+    {"id": "control_items", "kind": "hud"},
+    {"id": "control_run_away", "kind": "hud"},
     {"id": "map_poi_all", "kind": "hud"},
     {"id": "map_poi_bank", "kind": "hud"},
     {"id": "map_poi_bank_small", "kind": "hud"},
