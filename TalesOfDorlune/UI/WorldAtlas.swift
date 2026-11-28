@@ -571,6 +571,18 @@ struct WorldAtlas: View {
     }
 
     private var filterPanel: some View {
+        FitOrScroll { filterRows }
+            .frame(width: max(1, min(196, viewSize.width - 28)))
+            .frame(maxHeight: max(1, viewSize.height - 72))
+            .fixedSize()
+            .background(HUDStyle.panelSurface(RoundedRectangle(cornerRadius: 14)))
+            .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
+            .accessibilityAction(.escape) { closeFilter() }
+    }
+
+    private var filterRows: some View {
         VStack(alignment: .leading, spacing: 2) {
             ForEach(MapFilter.allCases, id: \.self) { kind in
                 let selected = kind == filter
@@ -599,13 +611,6 @@ struct WorldAtlas: View {
         // As far in all round, so the plate under the one in use is as far from the foot as from the
         // sides (the user, 2026-11-16).
         .padding(6)
-        .frame(minWidth: 170, alignment: .leading)
-        .background(HUDStyle.panelSurface(RoundedRectangle(cornerRadius: 14)))
-        .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
-        .fixedSize()
-        .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isModal)
-        .accessibilityAction(.escape) { closeFilter() }
     }
 
     private func tap(at location: CGPoint, in size: CGSize) {
