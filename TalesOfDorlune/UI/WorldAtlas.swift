@@ -584,9 +584,9 @@ struct WorldAtlas: View {
                     DropdownRow(title: kind.title, selected: selected) {
                         Group {
                             if let badge = kind.badge {
-                                MinimapIcon(kind: badge, size: 20)
+                                MinimapIcon(kind: badge, compact: false)
                             } else {
-                                IconImage(.map, size: 16).foregroundStyle(.white)
+                                MapPOIArt("all")
                             }
                         }
                         .frame(width: 22, height: 22)
@@ -835,33 +835,31 @@ struct WorldAtlas: View {
             HereMarker()
         case .badge:
             if mark.count > 1 {
-                // A group: how many, in the brand's midnight ringed in gold.
+                // The count stays live and fits within the drawn rim as groups merge or split.
                 Text(verbatim: "\(mark.count)")
                     .font(HUDStyle.font(12))
                     .monospacedDigit()
                     .foregroundStyle(HUDStyle.cream)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .frame(width: 20)
                     .frame(width: Self.badgeSize + 4, height: Self.badgeSize + 4)
-                    .background(Circle().fill(Brand.midnight))
-                    .overlay(Circle().strokeBorder(HUDStyle.gold, lineWidth: 2))
+                    .background { MapPOIArt("cluster") }
                     .allowsHitTesting(false)
                     .accessibilityLabel(L("{count} places", ["count": mark.count]))
             } else if let kind = mark.badge {
-                MinimapIcon(kind: kind, size: Self.badgeSize)
+                MinimapIcon(kind: kind, compact: false)
+                    .frame(width: Self.badgeSize, height: Self.badgeSize)
                     .allowsHitTesting(false)
             }
         case .lock:
-            IconImage(.lock, size: 12)
-                .foregroundStyle(HUDStyle.ink)
+            MapPOIArt("lock")
                 .frame(width: Self.badgeSize, height: Self.badgeSize)
-                .background(Circle().fill(HUDStyle.gold))
                 .allowsHitTesting(false)
         case .cave:
             let known = session.hasVisited(mark.place)
             VStack(spacing: 1) {
-                Circle()
-                    .fill(HUDStyle.ink)
-                    .frame(width: 12, height: 12)
-                    .overlay(Circle().strokeBorder(selected == mark.place ? HUDStyle.gold : HUDStyle.cream.opacity(0.8), lineWidth: 1.5))
+                MapPOIArt(selected == mark.place ? "cave_selected" : "cave")
                 if framing.scale >= 1.2 || selected == mark.place {
                     label(known ? Content.shared.map(mark.place)?.name ?? "" : "???", size: 11, color: .white.opacity(known ? 1 : 0.6))
                 }

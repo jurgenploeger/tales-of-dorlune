@@ -1137,72 +1137,52 @@ private struct WoodCompass: View {
     }
 }
 
-/// One of the minimap's icons for who does what (`GameSession.MinimapMark`), RuneScape-style: a
-/// small round in its own colour with a white sign, outlined like the dots. A quest giver shows the
-/// "!" or "?" floating over their head in gold, else a book.
-struct MinimapIcon: View {
-    let kind: GameSession.MinimapMark.Kind
-    /// Across, in points: 13 on the minimap, bigger on the world map.
-    var size: CGFloat = 13
+/// Map artwork is authored in points. One source pixel spans one point on every display scale.
+struct MapPOIArt: View {
+    let key: String
+
+    init(_ key: String) {
+        self.key = key
+    }
 
     var body: some View {
-        ZStack {
-            Circle().fill(fill)
-            sign
-        }
-        .frame(width: size, height: size)
-        .overlay(Circle().stroke(HUDStyle.ink, lineWidth: size > 16 ? 1.5 : 1))
-    }
-
-    @ViewBuilder private var sign: some View {
-        switch kind {
-        case .questNew: mark("!")
-        case .questReady: mark("?")
-        case .quest: glyph(.star)
-        case .healer: glyph(.heart)
-        case .shop: glyph(.coins)
-        case .smith: glyph(.hammer)
-        case .weaver: glyph(.shieldStar)
-        case .barber: glyph(.palette)
-        // RuneScape's bank: coins on gold.
-        case .bank: glyph(.coins)
-        case .guild: glyph(.shield)
-        case .chest: glyph(.gift)
-        case .stairsDown: glyph(.arrowDown)
-        case .stairsUp: glyph(.arrowUp)
-        case .waystone: glyph(.sparkles)
-        // What you lost when you fell: a bag, on red.
-        case .lost: glyph(.backpack)
+        if let image = ArtLibrary.shared.artImage("map_poi_" + key)?.cgImage {
+            Image(decorative: image, scale: 1)
+                .interpolation(.none)
+                .fixedSize()
         }
     }
+}
 
-    private func mark(_ text: String) -> some View {
-        Text(verbatim: text)
-            .font(.system(size: 10 * size / 13, weight: .black, design: .rounded))
-            .foregroundStyle(HUDStyle.ink)
+/// The minimap and cave map use the small drawing. The atlas and its menu use the full drawing.
+struct MinimapIcon: View {
+    let kind: GameSession.MinimapMark.Kind
+    var compact = true
+
+    var body: some View {
+        MapPOIArt(key + (compact ? "_small" : ""))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: kind == .questNew ? "!" : "?"))
+            .accessibilityHidden(kind != .questNew && kind != .questReady)
     }
 
-    private func glyph(_ icon: GameIcon) -> some View {
-        IconImage(icon, size: 8 * size / 13).foregroundStyle(.white)
-    }
-
-    private var fill: Color {
+    private var key: String {
         switch kind {
-        case .questNew, .questReady: HUDStyle.gold
-        case .quest: Color(red: 0.3, green: 0.55, blue: 0.95)
-        case .healer: Color(red: 0.92, green: 0.32, blue: 0.42)
-        case .shop: Color(red: 0.25, green: 0.68, blue: 0.36)
-        case .smith: Color(red: 0.5, green: 0.52, blue: 0.6)
-        case .weaver: Color(red: 0.78, green: 0.36, blue: 0.62)
-        case .barber: Color(red: 0.2, green: 0.62, blue: 0.66)
-        case .bank: Color(red: 0.86, green: 0.62, blue: 0.1)
-        case .guild: Color(red: 0.58, green: 0.4, blue: 0.86)
-        case .chest: Color(red: 0.74, green: 0.47, blue: 0.2)
-        case .stairsDown, .stairsUp: Color(red: 0.42, green: 0.42, blue: 0.5)
-        // A portal's own bright cyan: in the quest givers' blue it read as one of them (playtesting
-        // 2026-10-23).
-        case .waystone: Color(red: 0.05, green: 0.8, blue: 0.95)
-        case .lost: Color(red: 0.9, green: 0.3, blue: 0.14)
+        case .quest: "quest"
+        case .questNew: "quest_new"
+        case .questReady: "quest_ready"
+        case .healer: "healer"
+        case .shop: "shop"
+        case .smith: "smith"
+        case .weaver: "weaver"
+        case .barber: "barber"
+        case .bank: "bank"
+        case .guild: "guild"
+        case .chest: "chest"
+        case .stairsDown: "stairs_down"
+        case .stairsUp: "stairs_up"
+        case .waystone: "waystone"
+        case .lost: "lost"
         }
     }
 }
