@@ -156,6 +156,7 @@ import SpriteKit
 ///   titlepage=<p>  the title screen opens on settings | news (What's new) | languages | create
 ///   saves=n        the title screen lists n made-up games (up to 3, in a folder of their own), with
 ///                  What's new not read yet
+///   chibi          opt into the private 64 px sprite fittings
 ///   use=<item>     with menu=bag: the window for who gets that item is open (a potion, or a toy)
 enum DebugLaunch {
     private static var flags: [String: String] {
@@ -171,6 +172,8 @@ enum DebugLaunch {
         return [:]
         #endif
     }
+
+    static let previewsChibi = flags["chibi"] != nil
 
     static var forcesLandscape: Bool { flags["landscape"] != nil }
     /// `dark` or `light`: the app in that look, whatever Settings say (GameSettings.appearanceChoices).

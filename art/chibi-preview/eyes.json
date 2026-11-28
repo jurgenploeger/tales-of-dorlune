@@ -1,0 +1,252 @@
+{
+  "coordinateSpace": "64px frame, top-left origin; keys use direction and zero-based idle frame",
+  "visibleEyeBounds": {
+    "N0": [],
+    "N1": [],
+    "N2": [],
+    "N3": [],
+    "NE0": [],
+    "NE1": [],
+    "NE2": [],
+    "NE3": [],
+    "E0": [
+      [
+        34,
+        26,
+        5,
+        6
+      ]
+    ],
+    "E1": [
+      [
+        34,
+        27,
+        5,
+        6
+      ]
+    ],
+    "E2": [
+      [
+        34,
+        27,
+        5,
+        6
+      ]
+    ],
+    "E3": [
+      [
+        34,
+        26,
+        5,
+        6
+      ]
+    ],
+    "SE0": [
+      [
+        31,
+        26,
+        5,
+        6
+      ],
+      [
+        38,
+        26,
+        3,
+        6
+      ]
+    ],
+    "SE1": [
+      [
+        31,
+        27,
+        5,
+        6
+      ],
+      [
+        38,
+        27,
+        3,
+        6
+      ]
+    ],
+    "SE2": [
+      [
+        31,
+        27,
+        5,
+        6
+      ],
+      [
+        38,
+        27,
+        3,
+        6
+      ]
+    ],
+    "SE3": [
+      [
+        31,
+        26,
+        5,
+        6
+      ],
+      [
+        38,
+        26,
+        3,
+        6
+      ]
+    ],
+    "S0": [
+      [
+        26,
+        26,
+        5,
+        6
+      ],
+      [
+        34,
+        26,
+        5,
+        6
+      ]
+    ],
+    "S1": [
+      [
+        26,
+        27,
+        5,
+        6
+      ],
+      [
+        34,
+        27,
+        5,
+        6
+      ]
+    ],
+    "S2": [
+      [
+        26,
+        27,
+        5,
+        6
+      ],
+      [
+        34,
+        27,
+        5,
+        6
+      ]
+    ],
+    "S3": [
+      [
+        26,
+        26,
+        5,
+        6
+      ],
+      [
+        34,
+        26,
+        5,
+        6
+      ]
+    ],
+    "SW0": [
+      [
+        28,
+        26,
+        5,
+        6
+      ],
+      [
+        23,
+        26,
+        3,
+        6
+      ]
+    ],
+    "SW1": [
+      [
+        28,
+        27,
+        5,
+        6
+      ],
+      [
+        23,
+        27,
+        3,
+        6
+      ]
+    ],
+    "SW2": [
+      [
+        28,
+        27,
+        5,
+        6
+      ],
+      [
+        23,
+        27,
+        3,
+        6
+      ]
+    ],
+    "SW3": [
+      [
+        28,
+        26,
+        5,
+        6
+      ],
+      [
+        23,
+        26,
+        3,
+        6
+      ]
+    ],
+    "W0": [
+      [
+        25,
+        26,
+        5,
+        6
+      ]
+    ],
+    "W1": [
+      [
+        25,
+        27,
+        5,
+        6
+      ]
+    ],
+    "W2": [
+      [
+        25,
+        27,
+        5,
+        6
+      ]
+    ],
+    "W3": [
+      [
+        25,
+        26,
+        5,
+        6
+      ]
+    ],
+    "NW0": [],
+    "NW1": [],
+    "NW2": [],
+    "NW3": []
+  },
+  "compose": "Apply after the matching base and current face, before hair or clothes. Apply the same skin dye to the blink fill as the body. Enable only when each visible eye changes on the final dressed sprite. Use the existing game blink timing and accessibility policy independently of the four idle frames.",
+  "skinFill": "#f9b597",
+  "lash": "#473036"
+}

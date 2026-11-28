@@ -308,7 +308,7 @@ final class LandStage {
             // Townsfolk at their posts turn to watch you pass, and glance around otherwise.
             if !npc.def.role.isObject, npc.def.role != .boss {
                 if distance < 130 {
-                    npc.node.face(Direction(you - npc.node.position, current: npc.node.facing))
+                    npc.node.face(toward: you - npc.node.position)
                 } else if Int.random(in: 0..<12) == 0 {
                     npc.node.face(Direction.allCases.randomElement() ?? .down)
                 }

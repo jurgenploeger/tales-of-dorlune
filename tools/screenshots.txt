@@ -1136,3 +1136,10 @@ trees_snow   | newgame,level=163,map=snow_white_forest,landscape,weather=clear,h
 trees_swamp  | newgame,level=60,map=frog_swamp,landscape,weather=clear,hour=12 | 8
 trees_candy  | newgame,level=60,map=candy_mountain,landscape,weather=clear,hour=12 | 8
 trees_twilight | newgame,level=30,map=twilight_woods,landscape,weather=clear,hour=12 | 8
+
+# Private Debug sprite fittings. Use only on a local checkout.
+chibi_human_gear    | newgame,chibi,map=meadowbrook,level=22,class=fighter,equip=iron_longsword+leather_vest+leather_boots,menu=character | 8
+chibi_elf_battle    | newgame,chibi,level=22,race=elf,skin=deep,class=mage,battle=1 | 10
+chibi_mayor         | newgame,chibi,map=rainbow_city,at=3_-4,npc=mayor | 8
+chibi_fenwick       | newgame,chibi,map=twilight_woods,at=37_41,npc=lampwright_fenwick | 8
+chibi_gianna        | newgame,chibi,map=puppet_hill,at=-31_-10,npc=puppeteer_gianna | 8

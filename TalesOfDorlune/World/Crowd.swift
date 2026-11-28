@@ -291,7 +291,8 @@ final class Crowd {
         // In the hat that goes with their armour too, as they looked when it was part of it.
         let armor = def.wear.flatMap(content.item)
         let art = GameSession.registerPerson(race: def.race ?? race ?? "human", look: look, armor: armor,
-                                             worn: [armor?.headpiece.flatMap(content.item)].compactMap { $0 })
+                                             worn: [armor?.headpiece.flatMap(content.item)].compactMap { $0 },
+                                             weapon: DebugLaunch.previewsChibi ? def.hold.flatMap(content.item) : nil)
         let walker = Self.person(def.name, art: art, color: .white)
         walker.setWeapon(def.hold.flatMap(content.item))
         walker.walkSpeed = .random(in: 44...56, using: &draw)
@@ -454,14 +455,14 @@ final class Crowd {
             let hosting = host != nil && head === host
             if !hosting, member.profile?.hostile == false || member.story, together < 90 {
                 walker.path = []
-                walker.face(Direction(player - walker.position, current: walker.facing))
+                walker.face(toward: player - walker.position)
                 member.wait = max(member.wait, 1.5)
             }
             walker.markFootstep()
             if let ahead = member.ahead {
                 // In line behind the one ahead, on the trail of whoever leads.
                 walker.follow(ahead.walker, dt: dt, footstep: head.walker.footstep(behind: CGFloat(member.place) * 36), canStand: standable)
-                if !hosting, together < 90 { walker.face(Direction(player - walker.position, current: walker.facing)) }
+                if !hosting, together < 90 { walker.face(toward: player - walker.position) }
             } else if !walker.path.isEmpty {
                 walker.followPath(dt: dt)
                 walker.setWalking(true)
@@ -503,7 +504,7 @@ final class Crowd {
                     member.calm = 25
                     walker.path = []
                     walker.setWalking(false)
-                    walker.face(Direction(player - walker.position, current: walker.facing))
+                    walker.face(toward: player - walker.position)
                     speak([L("Hey! You there!"), L("Fight me!"), L("This is my turf!"), L("Let's see what you've got!")].randomElement() ?? L("Fight me!"),
                           by: member, bubble: true)
                     onChallenge?(profile)
@@ -542,7 +543,7 @@ final class Crowd {
                 // Beside you (adventurers stop on their own once they're this near): the offer.
                 walker.path = []
                 walker.setWalking(false)
-                walker.face(Direction(player - walker.position, current: walker.facing))
+                walker.face(toward: player - walker.position)
                 member.wait = 6
                 buyer = nil
                 nextBuyer = .random(in: 30...90, using: &rng)
@@ -819,7 +820,7 @@ final class Crowd {
         member.wait = 600
         member.chat = 600
         member.noticed = true
-        member.walker.face(Direction(point - member.walker.position, current: member.walker.facing))
+        member.walker.face(toward: point - member.walker.position)
         member.walker.say(line, for: 600)
         onChat?(member.name, line, member.kind, member.art, member.profile)
     }
@@ -912,7 +913,7 @@ final class Crowd {
         member.walker.setWalking(false)
         let head = Self.head(of: member)
         for mate in members where Self.head(of: mate) === head { mate.walker.revealTag() }
-        member.walker.face(Direction(player - member.walker.position, current: member.walker.facing))
+        member.walker.face(toward: player - member.walker.position)
         member.wait = 3
         member.chat = member.story ? .random(in: 9...14) : .random(in: 20...45)
         member.noticed = true

@@ -10,12 +10,14 @@ final class Walker: SKNode {
     var path: [CGPoint] = []
     /// How fast its legs go: 1 walking, more running (`InputState.pace`).
     var pace: CGFloat = 1 {
-        didSet { if pace != oldValue { sprite.action(forKey: "walk")?.speed = pace } }
+        didSet { if pace != oldValue { sprite.action(forKey: "walk")?.speed = strideSpeed } }
     }
 
     private(set) var facing: Direction = .down
     private(set) var isWalking = false
     private var cycle: WalkCycle
+    private var heading: ChibiHeading = .south
+    private var idleFrame = 0
     private var tag: NameTag?
     private var titleTag: NameTag?
     private var shownTitle: String?
@@ -278,8 +280,9 @@ final class Walker: SKNode {
     /// `badge`: BOT after the name.
     init(cycle: WalkCycle, label: String?, labelColor: UIColor = .white, badge: PlayerBadge? = nil) {
         self.cycle = cycle
-        sprite = SKSpriteNode(texture: cycle.frames(.down).first, size: cycle.size)
-        sprite.anchorPoint = CGPoint(x: 0.5, y: 0.08)
+        let first = cycle.chibi == nil ? cycle.frames(.down).first : cycle.standing(.down)
+        sprite = SKSpriteNode(texture: first, size: cycle.size)
+        sprite.anchorPoint = cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.08) : ChibiMotion.anchor
         super.init()
         super.addChild(body)
         // The trees' shade's colour, multiplied over the ground as the figure is.
@@ -321,6 +324,7 @@ final class Walker: SKNode {
     func setCycle(_ cycle: WalkCycle) {
         self.cycle = cycle
         sprite.size = cycle.size
+        sprite.anchorPoint = cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.08) : ChibiMotion.anchor
         figure.size = cycle.size
         standFigure()
         cast(from: Self.sun)
@@ -333,7 +337,7 @@ final class Walker: SKNode {
     private func blink() {
         removeAction(forKey: "blink")
         eyesShut = false
-        guard cycle.poses.values.contains(where: { $0.shut != nil }) else { return }
+        guard cycle.chibi != nil || cycle.poses.values.contains(where: { $0.shut != nil }) else { return }
         run(EyeBlink.blinking(shut: .run { [weak self] in self?.setEyes(shut: true) },
                               open: .run { [weak self] in self?.setEyes(shut: false) }), withKey: "blink")
     }
@@ -346,7 +350,13 @@ final class Walker: SKNode {
 
     /// Standing still, the pose it's in: its first frame, breathing out or not, its eyes open or shut.
     private func showPose() {
-        guard !isWalking, let open = cycle.frames(facing).first else { return }
+        guard !isWalking else { return }
+        if let chibi = cycle.chibi {
+            let frames = eyesShut ? chibi.blink : chibi.idle
+            sprite.texture = frames[heading.rawValue][idleFrame]
+            return
+        }
+        guard let open = cycle.frames(facing).first else { return }
         let pose = cycle.poses[facing]
         let texture = switch (breathingOut, eyesShut) {
         case (false, false): open
@@ -428,7 +438,7 @@ final class Walker: SKNode {
     /// Shows the weapon in hand.
     func setWeapon(_ weapon: ItemDef?) {
         sprite.childNode(withName: "weapon")?.removeFromParent()
-        if let weapon, let node = GearArt.weapon(weapon, height: cycle.size.height) {
+        if cycle.chibi == nil, let weapon, let node = GearArt.weapon(weapon, height: cycle.size.height) {
             Self.lit(node)
             sprite.addChild(node)
         }
@@ -676,7 +686,7 @@ final class Walker: SKNode {
                 next = canStand(alongX) ? alongX : canStand(alongY) ? alongY : position
             }
             position = next
-            face(Direction(offset, current: facing))
+            face(toward: offset)
             lean(offset.dx, of: distance)
             setWalking(true)
         } else {
@@ -706,7 +716,7 @@ final class Walker: SKNode {
         }
         let moved = next != position
         position = next
-        face(Direction(offset, current: facing))
+        face(toward: offset)
         setWalking(moved)
     }
 
@@ -744,17 +754,31 @@ final class Walker: SKNode {
             path.removeFirst()
         } else {
             position = position + offset * (step / distance)
-            face(Direction(offset, current: facing))
+            face(toward: offset)
             lean(offset.dx, of: distance)
         }
         return !path.isEmpty
     }
 
+    func face(toward vector: CGVector, keepingBias: Bool = true) {
+        let direction = Direction(vector, current: keepingBias ? facing : nil)
+        if cycle.chibi != nil {
+            turnTo(direction, heading: ChibiHeading(vector, keeping: heading))
+        } else {
+            face(direction)
+        }
+    }
+
     func face(_ direction: Direction) {
+        turnTo(direction, heading: ChibiHeading(direction))
+    }
+
+    private func turnTo(_ direction: Direction, heading next: ChibiHeading) {
         if direction == .left || direction == .right { lean(direction == .right ? 1 : -1, of: 1) }
-        guard direction != facing else { return }
+        let turned = cycle.chibi == nil ? direction != facing : next != heading
         facing = direction
-        animate()
+        heading = next
+        if turned { animate() }
     }
 
     func setWalking(_ walking: Bool) {
@@ -771,6 +795,7 @@ final class Walker: SKNode {
     }
 
     private func startFidgeting() {
+        guard cycle.chibi == nil else { return }
         let fidget = SKAction.sequence([.wait(forDuration: 5, withRange: 4), .run { [weak self] in self?.fidget() }])
         run(.repeatForever(fidget), withKey: "fidget")
     }
@@ -793,6 +818,12 @@ final class Walker: SKNode {
         }
     }
 
+    private var strideSpeed: CGFloat {
+        guard cycle.chibi != nil else { return pace }
+        let running = (pace - 1) / (InputState.runPace - 1)
+        return 1 + running * (ChibiMotion.walkTime / ChibiMotion.runTime - 1)
+    }
+
     private func animate() {
         sprite.removeAction(forKey: "walk")
         sprite.removeAction(forKey: "idle")
@@ -801,15 +832,18 @@ final class Walker: SKNode {
         sprite.yScale = 1
         sprite.zRotation = 0
         breathingOut = false
-        let frames = cycle.frames(facing)
+        let frames = cycle.chibi?.walk[heading.rawValue] ?? cycle.frames(facing)
+        idleFrame = 0
         sprite.texture = frames.first
+        if !isWalking, cycle.chibi != nil { showPose() }
         poseGear()
         guard isWalking else {
             breathe()
             return
         }
         if frames.count > 1 {
-            sprite.run(.repeatForever(.animate(with: frames, timePerFrame: 0.16)), withKey: "walk")
+            let interval = cycle.chibi == nil ? 0.16 : ChibiMotion.walkTime
+            sprite.run(.repeatForever(.animate(with: frames, timePerFrame: interval)), withKey: "walk")
         } else {
             let up = SKAction.moveBy(x: 0, y: 5, duration: 0.13)
             up.timingMode = .easeOut
@@ -817,13 +851,22 @@ final class Walker: SKNode {
             down.timingMode = .easeIn
             sprite.run(.repeatForever(.sequence([up, down])), withKey: "walk")
         }
-        sprite.action(forKey: "walk")?.speed = pace
+        sprite.action(forKey: "walk")?.speed = strideSpeed
     }
 
     /// Standing still: breathing for people, a squish, hop or sway for monsters. A walk sheet
     /// breathes in whole pixels (`IdlePose.out`), where stretching the sprite smeared them.
     private func breathe() {
         guard idles else { return }
+        if cycle.chibi != nil {
+            let step = SKAction.sequence([.wait(forDuration: ChibiMotion.idleTime), .run { [weak self] in
+                guard let self else { return }
+                idleFrame = (idleFrame + 1) % 4
+                showPose()
+            }])
+            sprite.run(.sequence([.wait(forDuration: breathOffset), .repeatForever(step)]), withKey: "idle")
+            return
+        }
         // A monster with a drawn idle plays it (its ChatGPT sheet, `WalkCycle.idle`).
         if let idle = cycle.idle?[facing], idle.count > 1 {
             sprite.run(.sequence([.wait(forDuration: breathOffset), .repeatForever(.animate(with: idle, timePerFrame: 0.45))]), withKey: "idle")

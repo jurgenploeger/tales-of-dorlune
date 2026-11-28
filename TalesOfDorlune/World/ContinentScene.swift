@@ -625,7 +625,7 @@ final class ContinentScene: SKScene {
             if canStand(at: alongY) { next = alongY }
             player.position = next
             player.zPosition = depth(at: next)
-            player.face(Direction(stick, current: player.facing))
+            player.face(toward: stick)
             player.setWalking(true)
         } else if player.path.isEmpty, let place = yourPlace() {
             // In a party you've joined: along at the back of its line, never off into a cave or aboard.
@@ -661,7 +661,7 @@ final class ContinentScene: SKScene {
                 leader = ally.node
                 place += 1
             } else if ally.node.position.distance(to: player.position) < Walker.nameRange {
-                ally.node.face(Direction(player.position - ally.node.position, current: ally.node.facing))
+                ally.node.face(toward: player.position - ally.node.position)
             }
             ally.node.zPosition = depth(at: ally.node.position)
             ally.node.settle()
@@ -826,7 +826,7 @@ final class ContinentScene: SKScene {
             talkTarget = nil
             player.path = []
             player.setWalking(false)
-            player.face(Direction(at - player.position))
+            player.face(toward: at - player.position, keepingBias: false)
             onTalk?(npc.def)
         } else if player.path.isEmpty {
             talkTarget = nil
@@ -966,7 +966,7 @@ final class ContinentScene: SKScene {
         talkTarget = nil
         player.path = []
         player.setWalking(false)
-        player.face(Direction(npc.node.position + stage.shift - player.position))
+        player.face(toward: npc.node.position + stage.shift - player.position, keepingBias: false)
         onTalk?(npc.def)
     }
 

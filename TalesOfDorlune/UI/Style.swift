@@ -737,30 +737,39 @@ struct WalkingSprite: View {
     private static let order: [Direction] = [.down, .right, .up, .left]
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: Self.frameTime)) { context in
-            let tick = Int(context.date.timeIntervalSinceReferenceDate / Self.frameTime)
-            let facing = Self.order[(tick / 4) % Self.order.count]
-            let frames = ArtLibrary.shared.walkCycle(art).frames(facing)
-            ZStack {
-                if frames.isEmpty {
-                    SpriteImage(art: art, size: size)
-                } else {
-                    Image(uiImage: UIImage(cgImage: frames[tick % frames.count].cgImage()))
-                        .interpolation(.none)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: size, height: size)
+        let cycle = ArtLibrary.shared.walkCycle(art)
+        let interval = cycle.chibi == nil ? Self.frameTime : ChibiMotion.walkTime
+        TimelineView(.periodic(from: .now, by: interval)) { context in
+            let tick = Int(context.date.timeIntervalSinceReferenceDate / interval)
+            if let chibi = cycle.chibi {
+                let row = (tick / 8 + ChibiHeading.south.rawValue) % ChibiHeading.allCases.count
+                picture(chibi.walk[row][tick % 8])
+            } else {
+                let facing = Self.order[(tick / 4) % Self.order.count]
+                let frames = cycle.frames(facing)
+                ZStack {
+                    if frames.isEmpty {
+                        SpriteImage(art: art, size: size)
+                    } else {
+                        picture(frames[tick % frames.count])
+                    }
+                    if let weapon, let held = GearArt.heldImage(weapon, facing: facing) {
+                        let hand = frames.isEmpty ? nil : GearArt.hand(in: frames[tick % frames.count], facing: facing)
+                        HeldWeapon(image: held.image, grip: held.grip, scale: held.scale, facing: facing, size: size, hand: hand)
+                            .zIndex(facing == .down || facing == .right ? 1 : -1)
+                    }
                 }
-                if let weapon, let held = GearArt.heldImage(weapon, facing: facing) {
-                    let hand = frames.isEmpty ? nil : GearArt.hand(in: frames[tick % frames.count], facing: facing)
-                    HeldWeapon(image: held.image, grip: held.grip, scale: held.scale, facing: facing, size: size, hand: hand)
-                        // In front of the body where the hand holding it is nearer you, behind it where
-                        // it's farther, as on the map (GearArt.pose).
-                        .zIndex(facing == .down || facing == .right ? 1 : -1)
-                }
+                .frame(width: size, height: size)
             }
-            .frame(width: size, height: size)
         }
+    }
+
+    private func picture(_ texture: SKTexture) -> some View {
+        Image(uiImage: UIImage(cgImage: ArtLibrary.shared.picture(of: texture)))
+            .interpolation(.none)
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
     }
 }
 

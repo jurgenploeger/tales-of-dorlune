@@ -461,7 +461,7 @@ final class GameSession {
         registerArt(id, race: content.race(hero.raceID), look: hero.look ?? .standard,
                     armor: hero.equipment[.armor].flatMap(content.item),
                     worn: [ItemType.gloves, .boots, .necklace, .head, .legs, .accessory].compactMap { hero.equipment[$0].flatMap(content.item) },
-                    cape: hero.equipment[.cape].flatMap(content.item), isHero: true, key: Self.lookKey(for: hero))
+                    cape: hero.equipment[.cape].flatMap(content.item), weapon: hero.equipment[.weapon].flatMap(content.item), isHero: true, key: Self.lookKey(for: hero))
     }
 
     /// Draws someone of `race` in `look` under the art id `id`: the hero, or another adventurer. Worn
@@ -469,7 +469,7 @@ final class GameSession {
     /// boots and a necklace (`worn`) show in their colours. A status cape hangs on their back, and a
     /// festive hat (`worn` too) sits on their head, over everything.
     private static func registerArt(_ id: String, race: RaceDef, look: Look, armor: ItemDef?, worn: [ItemDef] = [],
-                                    cape: ItemDef? = nil, isHero: Bool = false, key: String) {
+                                    cape: ItemDef? = nil, weapon: ItemDef? = nil, isHero: Bool = false, key: String) {
         let necklace = worn.first { $0.type == .necklace }
         // A festive scarf is worn as a necklace, drawn round the neck instead of a pendant.
         let scarf = necklace?.wear == "scarf" ? necklace : nil
@@ -513,8 +513,20 @@ final class GameSession {
             gear.body = "body_\(race.id)"
             rules = (Content.shared.appearance.skin.first { $0.id == look.skin }?.recolor ?? []) + armor.sheetTint(over: sheet)
         }
+        var chibi: ChibiPreview.Fitting?
+        // Preview only the body variants and hairstyle families with supplied fittings.
+        if DebugLaunch.previewsChibi, ["human", "elf"].contains(race.id), body(race: race, look: look) == race.id {
+            let hair = switch style(for: look, race: race) {
+            case "spiky": "tousled"
+            case "swept", "long": "swept"
+            default: ""
+            }
+            let fitting = ChibiPreview.Fitting(race: race.id, style: hair, look: look,
+                                               items: worn + [armor, cape, weapon].compactMap { $0 })
+            if ChibiPreview.shared.supports(fitting) { chibi = fitting }
+        }
         ArtLibrary.shared.register(id, from: race.sheet(for: look.gender), recolor: rules, key: key,
-                                   gear: gear, layers: Self.layers(race: race, look: look, armor: armor, hat: hat))
+                                   gear: gear, layers: Self.layers(race: race, look: look, armor: armor, hat: hat), chibi: chibi)
     }
 
     /// A companion looks like its species; colourful ones are rarer variants you catch.
@@ -1349,15 +1361,18 @@ final class GameSession {
         // The hat that goes with their armour, unless a festive one is on their head.
         let headpiece = festive?.type == .head ? nil : Self.headpiece(of: armor)
         return registerPerson(race: adventurer.raceID, look: adventurer.look, armor: armor,
-                              worn: Self.trinkets(for: adventurer).filter { $0.type != festive?.type } + [festive, headpiece].compactMap { $0 })
+                              worn: Self.trinkets(for: adventurer).filter { $0.type != festive?.type } + [festive, headpiece].compactMap { $0 },
+                              weapon: DebugLaunch.previewsChibi ? Self.weapon(for: adventurer) : nil)
     }
 
     /// Someone of a race and look (a villager in plain clothes without `armor`), drawn from the same
     /// paper-doll layers as a hero, so their hair takes its colour on every shade too (a whole-sheet
     /// recolour leaves the ginger's deep reds and pale tips).
-    static func registerPerson(race raceID: String, look: Look, armor: ItemDef? = nil, worn: [ItemDef] = []) -> String {
-        let id = "adv:\(raceID):\(look.key):\(armor?.id ?? "-")" + worn.map { ":" + $0.id }.joined()
-        registerArt(id, race: Content.shared.race(raceID), look: look, armor: armor, worn: worn, key: id)
+    static func registerPerson(race raceID: String, look: Look, armor: ItemDef? = nil, worn: [ItemDef] = [],
+                               weapon: ItemDef? = nil) -> String {
+        let held = weapon.map { ":held:" + $0.id } ?? ""
+        let id = "adv:\(raceID):\(look.key):\(armor?.id ?? "-")" + worn.map { ":" + $0.id }.joined() + held
+        registerArt(id, race: Content.shared.race(raceID), look: look, armor: armor, worn: worn, weapon: weapon, key: id)
         return id
     }
 

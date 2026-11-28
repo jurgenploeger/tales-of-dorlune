@@ -1032,7 +1032,7 @@ final class BattleScene: SKScene {
         let step = offset.normalized * min(offset.length * 0.6, 150)
         // The weapon drawn back as they set off, brought down as they arrive.
         actor.swing(windUp: 0.09 * speed, strike: 0.07 * speed)
-        actor.attackFrames(windUp: 0.09 * speed, strike: 0.07 * speed)
+        actor.attackFrames(windUp: 0.09 * speed, strike: 0.07 * speed, toward: offset)
         let out = SKAction.move(to: actor.home + step, duration: 0.16 * speed)
         out.timingMode = .easeIn
         await actor.run(out)
@@ -1411,7 +1411,7 @@ final class BattleActor: SKNode {
         isBoss = BattleController.isBoss(fighter)
         let size = cycle.size * (isBoss ? 3 : 2)
         sprite = SKSpriteNode(texture: cycle.standing(.down), size: size)
-        sprite.anchorPoint = CGPoint(x: 0.5, y: 0.05)
+        sprite.anchorPoint = cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.05) : ChibiMotion.anchor
         // Everyone with MP shows it in a blue bar under their HP.
         bar = HealthBar(width: 44, level: fighter.level, mana: fighter.stats.mp > 0)
         // Every ground circle is seen from the same angle: its height keeps to its width, so a
@@ -1445,7 +1445,7 @@ final class BattleActor: SKNode {
         startIdle()
         // It blinks now and then, if it has eyes to shut: on the sprite, so the actor's own
         // actions (`hasActions`) still say whether it's moving.
-        if cycle.poses.values.contains(where: { $0.shut != nil }) {
+        if cycle.chibi != nil || cycle.poses.values.contains(where: { $0.shut != nil }) {
             sprite.run(EyeBlink.blinking(shut: .run { [weak self] in self?.setEyes(shut: true) },
                                          open: .run { [weak self] in self?.setEyes(shut: false) }), withKey: "blink")
         }
@@ -1453,6 +1453,11 @@ final class BattleActor: SKNode {
 
     /// Shuts or opens its eyes while it stands facing the way it was placed (not mid-turn).
     private func setEyes(shut: Bool) {
+        if cycle.chibi != nil {
+            chibiEyesShut = shut
+            showChibiIdle()
+            return
+        }
         guard let open = cycle.frames(facing).first, let closed = cycle.poses[facing]?.shut else { return }
         if shut, sprite.texture === open {
             sprite.texture = closed
@@ -1571,20 +1576,38 @@ final class BattleActor: SKNode {
         sprite.texture = cycle.standing(direction)
         let turned = facing != direction
         facing = direction
-        if turned, cycle.idle != nil { startIdle() }
+        if turned, cycle.idle != nil || cycle.chibi != nil { startIdle() }
         if let weapon = sprite.childNode(withName: "weapon") as? SKSpriteNode {
             GearArt.pose(weapon, facing: direction, height: sprite.size.height)
         }
     }
 
     private var facing: Direction = .down
+    private var chibiIdleFrame = 0
+    private var chibiEyesShut = false
+
+    private func showChibiIdle() {
+        guard let chibi = cycle.chibi, sprite.action(forKey: "attack") == nil else { return }
+        let frames = chibiEyesShut ? chibi.blink : chibi.idle
+        sprite.texture = frames[ChibiHeading(facing).rawValue][chibiIdleFrame]
+    }
+
     private var idleMotion: IdleMotion?
     private var idleDelay = TimeInterval.random(in: 0..<0.8)
 
     /// Stands idle facing the way it was placed: a monster's drawn idle (`WalkCycle.idle`), else its `motion`.
     private func startIdle() {
         sprite.removeAction(forKey: "idle")
-        if let idle = cycle.idle?[facing], idle.count > 1 {
+        if cycle.chibi != nil {
+            chibiIdleFrame = 0
+            showChibiIdle()
+            let step = SKAction.sequence([.wait(forDuration: ChibiMotion.idleTime), .run { [weak self] in
+                guard let self else { return }
+                chibiIdleFrame = (chibiIdleFrame + 1) % 4
+                showChibiIdle()
+            }])
+            sprite.run(.sequence([.wait(forDuration: idleDelay), .repeatForever(step)]), withKey: "idle")
+        } else if let idle = cycle.idle?[facing], idle.count > 1 {
             sprite.run(.sequence([.wait(forDuration: idleDelay), .repeatForever(.animate(with: idle, timePerFrame: 0.45))]), withKey: "idle")
         } else if let idleMotion {
             sprite.run(idleMotion.action(height: sprite.size.height, delay: idleDelay), withKey: "idle")
@@ -1593,7 +1616,24 @@ final class BattleActor: SKNode {
 
     /// A monster's drawn attack (wind-up, strike, recover: `WalkCycle.attack`) over `windUp` and
     /// `strike`, the blow landing as the strike frame shows; then its idle again. Nothing without one.
-    func attackFrames(windUp: TimeInterval, strike: TimeInterval) {
+    func attackFrames(windUp: TimeInterval, strike: TimeInterval, toward: CGVector? = nil) {
+        if let art = cycle.chibi?.attack {
+            let atRest = ChibiHeading(facing)
+            let heading = toward.map { ChibiHeading($0, keeping: atRest) } ?? atRest
+            let frames = art[heading.rawValue]
+            // Anticipation and strike fit the existing combat clock. The drawn recovery
+            // follows the hit while the actor returns to its original position.
+            let durations = [windUp / 2, windUp / 2, strike, 0.073, 0.073, 0.074]
+            let poses = zip(frames, durations).flatMap { texture, duration -> [SKAction] in
+                [.setTexture(texture), .wait(forDuration: duration)]
+            }
+            sprite.removeAction(forKey: "idle")
+            sprite.run(.sequence(poses + [
+                .setTexture(cycle.standing(facing) ?? frames[0]),
+                .run { [weak self] in self?.startIdle() },
+            ]), withKey: "attack")
+            return
+        }
         guard let frames = cycle.attack?[facing], frames.count == 3 else { return }
         sprite.removeAction(forKey: "idle")
         sprite.run(.sequence([
@@ -1636,7 +1676,7 @@ final class BattleActor: SKNode {
 
     /// The weapon in hand (drawn at the sprite's own scale).
     func setWeapon(_ weapon: ItemDef?) {
-        if let weapon, let node = GearArt.weapon(weapon, height: sprite.size.height) {
+        if cycle.chibi == nil, let weapon, let node = GearArt.weapon(weapon, height: sprite.size.height) {
             sprite.addChild(node)
             GearArt.pose(node, facing: facing, height: sprite.size.height)
         }
@@ -1714,6 +1754,10 @@ final class BattleActor: SKNode {
     /// A staff (or any weapon) pointed at the foe as a bolt flies (a mage's plain attack): raised a
     /// little, thrust forward over `reach`, held for `hold`, then lowered.
     func thrust(reach: TimeInterval, hold: TimeInterval) {
+        if cycle.chibi != nil {
+            attackFrames(windUp: reach * 0.4, strike: reach * 0.6)
+            return
+        }
         guard let held = weaponAtRest() else { return }
         let (weapon, way, rest, unit) = held
         let raise = SKAction.group([.rotate(toAngle: 0.3 * way, duration: reach * 0.4),

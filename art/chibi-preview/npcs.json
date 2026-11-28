@@ -1,0 +1,96 @@
+{
+  "status": "Private design review",
+  "cell": [
+    64,
+    64
+  ],
+  "topLeftOrigin": true,
+  "rows": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW"
+  ],
+  "frames": {
+    "idle": 4,
+    "walk": 8,
+    "idle_shut": 4
+  },
+  "frameMs": {
+    "idle": 300,
+    "walk": 83
+  },
+  "anchor": {
+    "coordinate": [
+      32,
+      60
+    ],
+    "meaning": "Source standing ground pixel, top-left coordinates. Keep attached to the same tile foot point."
+  },
+  "sprites": {
+    "npc_mayor": {
+      "name": "Mayor Poppy",
+      "mapNpcID": "mayor",
+      "sheets": {
+        "idle": {
+          "file": "native/npc_mayor_idle.png",
+          "sha256": "1bbd5a5e46c680e3c9ea50318f6a9aaece2b9f1d76744041a3ab2e16cdb1f810"
+        },
+        "walk": {
+          "file": "native/npc_mayor_walk.png",
+          "sha256": "595ddc1aaa3555f49d7f24b645172ed6ac4ddc9450f1d42719703516a08c5322"
+        },
+        "idle_shut": {
+          "file": "native/npc_mayor_idle_shut.png",
+          "sha256": "187a891ce87a1a355ddeee7ff0a21c42f00e43304f7f2e08d4d5152b404ba565"
+        }
+      },
+      "original": "work/npc-art/native/npc_mayor.png",
+      "originalSHA256": "254f955cf10c4777b7d10deb0a3ea35077ed015022eb6b0b74c8796222f3bd40"
+    },
+    "npc_lampwright_fenwick": {
+      "name": "Lampwright Fenwick",
+      "mapNpcID": "lampwright_fenwick",
+      "sheets": {
+        "idle": {
+          "file": "native/npc_lampwright_fenwick_idle.png",
+          "sha256": "fe0d55f52f9ce2fa19b64abbab03c9987ba365f8bfdc9077170a4831f03fef46"
+        },
+        "walk": {
+          "file": "native/npc_lampwright_fenwick_walk.png",
+          "sha256": "941c8cd8fc483f2d9d4c9a7e4fdf9ed83da524045560811686aa2dd2f90f7632"
+        },
+        "idle_shut": {
+          "file": "native/npc_lampwright_fenwick_idle_shut.png",
+          "sha256": "deaf4eb10caffb112e381044b5000640aad293f44490784bcd35070cb70b0190"
+        }
+      },
+      "original": "work/npc-art/native/npc_lampwright_fenwick.png",
+      "originalSHA256": "f2a1b4365f43595d1ccf9bc79bb4d2c19eab714f5b66841ebf5214b8655808d9"
+    },
+    "npc_puppeteer_gianna": {
+      "name": "Puppeteer Gianna",
+      "mapNpcID": "puppeteer_gianna",
+      "sheets": {
+        "idle": {
+          "file": "native/npc_puppeteer_gianna_idle.png",
+          "sha256": "f19bc87371dae43034049b11f1a96ca3fe6442d20c36e59c65309202303781e5"
+        },
+        "walk": {
+          "file": "native/npc_puppeteer_gianna_walk.png",
+          "sha256": "1ee00bd76fa268927df89f33e279eb39b408854e799553ad57410992bb827131"
+        },
+        "idle_shut": {
+          "file": "native/npc_puppeteer_gianna_idle_shut.png",
+          "sha256": "86765049ae448c4986445cf32b94ec8a2030de533a7060e1cfba44a1f3f80c54"
+        }
+      },
+      "original": "work/npc-art/native/npc_puppeteer_gianna.png",
+      "originalSHA256": "2bb5df1310390602e0e0101f8b54e1d48227e24b26eb499ecd83a659748fcb20"
+    }
+  }
+}

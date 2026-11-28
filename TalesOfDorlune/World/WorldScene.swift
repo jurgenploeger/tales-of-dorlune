@@ -2454,7 +2454,7 @@ final class WorldScene: SKScene {
                 place += 1
             } else if ally.node.position.distance(to: player.position) < Walker.nameRange {
                 // Waiting for you: they stay put, and turn to watch you come.
-                ally.node.face(Direction(player.position - ally.node.position, current: ally.node.facing))
+                ally.node.face(toward: player.position - ally.node.position)
             }
             ally.node.zPosition = -ally.node.position.y
             if let pet = ally.pet { pet.zPosition = -pet.position.y }
@@ -2549,7 +2549,7 @@ final class WorldScene: SKScene {
             let alongY = CGPoint(x: next.x, y: next.y + step.dy)
             if canStand(at: alongY) { next = alongY }
             player.position = next
-            player.face(Direction(stick, current: player.facing))
+            player.face(toward: stick)
             player.setWalking(true)
         } else if player.path.isEmpty, let place = crowd?.yourPlace {
             // In a party you've joined: along at the back of its line, never off the map.
@@ -2607,7 +2607,7 @@ final class WorldScene: SKScene {
         talkTarget = nil
         player.path = []
         player.setWalking(false)
-        player.face(Direction(node.position - player.position))
+        player.face(toward: node.position - player.position, keepingBias: false)
         onTalk?(npc)
     }
 
@@ -2756,7 +2756,7 @@ final class WorldScene: SKScene {
             // Townsfolk at their posts turn to watch you pass, and glance around otherwise.
             if !npc.def.role.isObject, npc.def.role != .boss {
                 if distance < 130 {
-                    npc.node.face(Direction(player.position - npc.node.position, current: npc.node.facing))
+                    npc.node.face(toward: player.position - npc.node.position)
                 } else if Int.random(in: 0..<12) == 0 {
                     npc.node.face(Direction.allCases.randomElement() ?? .down)
                 }
