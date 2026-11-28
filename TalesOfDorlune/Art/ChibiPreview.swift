@@ -103,10 +103,31 @@ final class ChibiPreview {
         let sprites: [String: Entry]
     }
 
+    private struct LocalRoutes: Decodable {
+        struct Entry: Decodable {
+            struct Appearance: Decodable, Equatable {
+                let race: String
+                let gender: String?
+                let hair: String
+                let outfit: String
+                let skin: String
+                let style: String?
+            }
+            let route: String
+            let look: Appearance
+            let baseSheet: String
+            let fittedStyle: String?
+            let wear: String?
+            let hold: String?
+        }
+        let localCases: [String: Entry]
+    }
+
     private let root = Bundle.main.resourceURL?.appendingPathComponent("art/chibi-preview", isDirectory: true)
     private lazy var wardrobe = read("wardrobe", as: Wardrobe.self)
     private lazy var skins = read("skin", as: Skins.self)
     private lazy var npcs = read("npcs", as: NPCs.self)
+    private lazy var localRoutes = read("appearance-routes", as: LocalRoutes.self)
     private let images = NSCache<NSString, CGImage>()
 
     private init() {
@@ -139,6 +160,21 @@ final class ChibiPreview {
         guard let idle = frames("idle", columns: 4), let walk = frames("walk", columns: 8),
               let blink = frames("idle_shut", columns: 4) else { return nil }
         return ChibiMotion(walk: walk, idle: idle, blink: blink, attack: nil)
+    }
+
+    /// Match the seed and the complete resolved look before replacing a local's world art.
+    /// A fitted held item travels in the motion frames. Walker still handles the weapon
+    /// attachment for the full existing appearance when the fitting does not apply.
+    func authoredLocalCycle(seed: String, race: String, look: Look, baseSheet: String,
+                            wearID: String?, holdID: String?, held: ItemDef?) -> WalkCycle? {
+        let appearance = LocalRoutes.Entry.Appearance(race: race, gender: look.gender, hair: look.hair,
+                                                      outfit: look.outfit, skin: look.skin, style: look.style)
+        guard let route = localRoutes?.localCases[seed], route.route == "exact fitted look",
+              route.look == appearance, route.baseSheet == baseSheet,
+              route.wear == wearID, wearID == nil, route.hold == holdID, held?.id == holdID,
+              let style = route.fittedStyle else { return nil }
+        let fitting = Fitting(race: race, style: style, look: look, items: [held].compactMap { $0 })
+        return hero(fitting)?.cycle
     }
 
     func hero(_ fitting: Fitting) -> ChibiMotion? {

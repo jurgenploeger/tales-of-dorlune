@@ -278,7 +278,8 @@ final class Crowd {
         let content = Content.shared
         let def = local.def
         // Every part drawn whether it's given or not, so giving one leaves the others as they were.
-        var draw = SeededRandom(text: "\(mapID)/local/\(local.index)")
+        let seed = "\(mapID)/local/\(local.index)"
+        var draw = SeededRandom(text: seed)
         let options = content.appearance
         let race = content.races.randomElement(using: &draw)?.id
         let gender = options.genders.randomElement(using: &draw)?.id
@@ -290,10 +291,17 @@ final class Crowd {
                         skin: def.skin ?? skin ?? Look.standard.skin, gender: def.gender ?? gender, style: def.style ?? style)
         // In the hat that goes with their armour too, as they looked when it was part of it.
         let armor = def.wear.flatMap(content.item)
-        let art = GameSession.registerPerson(race: def.race ?? race ?? "human", look: look, armor: armor,
+        let raceID = def.race ?? race ?? "human"
+        let art = GameSession.registerPerson(race: raceID, look: look, armor: armor,
                                              worn: [armor?.headpiece.flatMap(content.item)].compactMap { $0 })
-        let walker = Self.person(def.name, art: art, color: .white)
-        walker.setWeapon(def.hold.flatMap(content.item))
+        let held = def.hold.flatMap(content.item)
+        let preview = DebugLaunch.previewsChibi
+            ? ChibiPreview.shared.authoredLocalCycle(seed: seed, race: raceID, look: look,
+                                                     baseSheet: content.race(raceID).sheet(for: look.gender),
+                                                     wearID: def.wear, holdID: def.hold, held: held)
+            : nil
+        let walker = Self.person(def.name, art: art, color: .white, cycle: preview)
+        walker.setWeapon(held)
         walker.walkSpeed = .random(in: 44...56, using: &draw)
         let facing = def.face.flatMap(Direction.init(rawValue:))
         let member = Member(name: def.name, kind: .villager, walker: walker, pet: Self.pet(def.pet), home: local.home,
@@ -407,8 +415,9 @@ final class Crowd {
     }
 
     /// A walker for someone drawn like a customised hero (art from `GameSession.registerPerson`).
-    private static func person(_ name: String, art id: String, color: UIColor, badge: PlayerBadge? = nil) -> Walker {
-        let walker = Walker(cycle: ArtLibrary.shared.walkCycle(id), label: name, labelColor: color, badge: badge)
+    private static func person(_ name: String, art id: String, color: UIColor,
+                               badge: PlayerBadge? = nil, cycle: WalkCycle? = nil) -> Walker {
+        let walker = Walker(cycle: cycle ?? ArtLibrary.shared.walkCycle(id), label: name, labelColor: color, badge: badge)
         walker.tagMode = .onDemand
         return walker
     }
