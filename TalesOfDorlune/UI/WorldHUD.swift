@@ -30,7 +30,11 @@ struct WorldHUD: View {
     /// The menu button opened into its list of pages (`GameMenu`).
     @State private var menuOpen = DebugLaunch.opensHUDMenu
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    private var bottomGap: (joystick: CGFloat, buttons: CGFloat) { (joystick: onItsSide ? 8 : 10, buttons: HUDMargins.bottom(onItsSide: onItsSide)) }
+    /// The joystick and the buttons opposite it as far up from the screen's foot (the user, 2026-11-28:
+    /// "equal margins from the screen edge").
+    private var bottomGap: (joystick: CGFloat, buttons: CGFloat) {
+        (joystick: HUDMargins.bottom(onItsSide: onItsSide), buttons: HUDMargins.bottom(onItsSide: onItsSide))
+    }
     /// On a phone on its side the bottom controls sit down in the home indicator's strip, a few
     /// points off the screen's edge (playtesting 2026-10-16: "should sit lower"): the indicator hides
     /// itself and a swipe there moves the joystick first (`GameView`). Upright, they keep over it.
@@ -258,46 +262,22 @@ private struct StatusCluster: View {
     var body: some View {
         let hero = session.data.hero
         let stats = session.heroStats
-        // A companion that has fainted isn't shown on your face (playtesting 2026-10-26).
-        let pet = session.activePet.flatMap { $0.hp > 0 ? $0 : nil }
         let friends = session.partyMembers
         let crowded = friends.count >= 2
         let layout = beside ? AnyLayout(HStackLayout(alignment: .top, spacing: 8))
                             : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
         layout {
             Button { onInspect(.hero) } label: {
-                PortraitRow(face: ArtLibrary.shared.face(GameSession.heroArt), level: hero.level, name: hero.name,
-                            detail: session.heroClass.name, size: HeroFace.size,
-                            glowing: session.canChooseClass || session.canSpendSkillPoint || session.hasNewSkills) {
-                    // A little taller and further apart than a friend's, so name and bars fill your
-                    // face's height with no gap opening between them (playtesting 2026-10-26).
-                    VStack(alignment: .leading, spacing: 4) {
-                        TaggedBar(tag: L("HP"), value: hero.hp, maximum: stats.hp, color: HUDStyle.hp, height: HeroFace.bar)
-                        TaggedBar(tag: L("MP"), value: hero.mp, maximum: stats.mp, color: HUDStyle.mp, height: HeroFace.bar)
-                        // XP to the next level under the bars, as tall as they are (playtesting 2026-10-24:
-                        // it had a row of its own under the calendar; 2026-10-26: no thinner).
-                        // At the level cap, the mastery bar (`GameSession.masteryBar`): a skill point when full.
-                        ExpBar(value: hero.exp,
-                               maximum: hero.level >= GameSession.levelCap ? GameSession.masteryBar : GameSession.expToNext(level: hero.level), height: HeroFace.bar)
-                    }
-                    .padding(.top, 2)
-                }
+                // Your face in its carved ring, your name and bars on the carved plate behind it (the
+                // user, 2026-11-28: the companion's small face on its corner is gone).
+                HeroPlateRow(face: ArtLibrary.shared.face(GameSession.heroArt), level: hero.level, name: hero.name,
+                             detail: session.heroClass.name,
+                             hp: (hero.hp, stats.hp), mp: (hero.mp, stats.mp),
+                             exp: (hero.exp, hero.level >= GameSession.levelCap ? GameSession.masteryBar : GameSession.expToNext(level: hero.level)),
+                             glowing: session.canChooseClass || session.canSpendSkillPoint || session.hasNewSkills)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(L("{name}, level {level}: stats", ["name": hero.name, "level": hero.level]))
-            // Your companion's face over the corner of yours, a button of its own laid over your row so
-            // it takes its taps first. Your portrait is a square as tall as the row (`PortraitBeside`).
-            .overlay(alignment: .topLeading) {
-                if let pet {
-                    GeometryReader { proxy in
-                        let side = proxy.size.height
-                        CompanionBadgeButton(session: session, pet: pet) { onInspect(.pet(pet.id)) }
-                            .position(x: side - CompanionBadge.inset, y: side - CompanionBadge.inset)
-                    }
-                }
-            }
-            // Room under your row for the rest of the badge's tap area, clear of whatever comes next.
-            .padding(.bottom, pet == nil ? 0 : CompanionBadge.overhang)
             if !friends.isEmpty {
                 party(friends, crowded: crowded)
             }
@@ -357,6 +337,162 @@ private enum HeroFace {
     static let size: CGFloat = 72
     /// Your bars' height, beside it.
     static let bar: CGFloat = 11
+}
+
+/// Your face and bars, carved (tools/hud_game_art.py, the user's pick, 2026-11-27): the plate (`WoodHeroPlate`)
+/// behind, its name strip along the top and its three grooves holding HP, MP and XP, laid where the plate's
+/// own drawing has them (its 1280-pixel canvas, `asset_checks.json`), and your face in the carved ring over
+/// its left end (`HeroRing`). As wide as the top-left column, as tall as the ring.
+private struct HeroPlateRow: View {
+    let face: UIImage
+    let level: Int
+    let name: String
+    let detail: String
+    let hp: (Int, Int)
+    let mp: (Int, Int)
+    let exp: (Int, Int)
+    let glowing: Bool
+
+    private static let plateX: CGFloat = 40
+    private static let plateHeight: CGFloat = 60
+
+    var body: some View {
+        let plateWidth: CGFloat = TopLeft.width - Self.plateX
+        let plateY: CGFloat = (HeroRing.side - Self.plateHeight) / 2
+        // The plate's pixels to points (its drawing is 376 tall, from row 452, its caps fixed).
+        let k: CGFloat = Self.plateHeight / 376
+        let grooveX: CGFloat = Self.plateX + 386 * k
+        let grooveWidth: CGFloat = Self.plateX + plateWidth - 138 * k - grooveX
+        let nameX: CGFloat = Self.plateX + 404 * k
+        let nameWidth: CGFloat = Self.plateX + plateWidth - 169 * k - nameX
+        let grooveHeight: CGFloat = 53 * k
+        let nameY: CGFloat = plateY + 65 * k - 6
+        let hpY: CGFloat = plateY + 109 * k
+        let mpY: CGFloat = plateY + 190 * k
+        let xpY: CGFloat = plateY + 269 * k
+        ZStack(alignment: .topLeading) {
+            WoodThreeSlice.heroPlate
+                .frame(width: plateWidth, height: Self.plateHeight)
+                .offset(x: Self.plateX, y: plateY)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(name).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.woodText)
+                Text(detail).font(HUDStyle.font(8)).foregroundStyle(HUDStyle.woodText.opacity(0.75))
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(width: nameWidth, height: 12, alignment: .leading)
+            .offset(x: nameX, y: nameY)
+            GrooveBar(tag: L("HP"), value: hp.0, maximum: hp.1, color: HUDStyle.hp)
+                .frame(width: grooveWidth, height: grooveHeight)
+                .offset(x: grooveX, y: hpY)
+            GrooveBar(tag: L("MP"), value: mp.0, maximum: mp.1, color: HUDStyle.mp)
+                .frame(width: grooveWidth, height: grooveHeight)
+                .offset(x: grooveX, y: mpY)
+            GrooveBar(tag: L("XP"), value: exp.0, maximum: exp.1, color: HUDStyle.exp, showsNumbers: false)
+                .frame(width: grooveWidth, height: grooveHeight)
+                .offset(x: grooveX, y: xpY)
+            HeroRing(face: face, level: level, glowing: glowing)
+        }
+        .frame(width: TopLeft.width, height: HeroRing.side, alignment: .topLeading)
+    }
+}
+
+/// A bar in one of the hero plate's grooves: its tag at the left and the figures at the right, inside it.
+private struct GrooveBar: View {
+    let tag: String
+    let value: Int
+    let maximum: Int
+    let color: Color
+    var showsNumbers = true
+
+    var body: some View {
+        GeometryReader { proxy in
+            let share: CGFloat = maximum > 0 ? min(1, max(0, CGFloat(value) / CGFloat(maximum))) : 0
+            ZStack(alignment: .leading) {
+                Capsule().fill(HUDStyle.barTrack.opacity(0.5))
+                if share > 0 {
+                    Capsule()
+                        .fill(LinearGradient(colors: [color.opacity(0.8), color], startPoint: .top, endPoint: .bottom))
+                        .frame(width: max(proxy.size.height, proxy.size.width * share))
+                }
+                HStack(spacing: 2) {
+                    Text(tag)
+                    Spacer(minLength: 0)
+                    if showsNumbers { Text("\(value)/\(maximum)").monospacedDigit() }
+                }
+                .font(HUDStyle.mono(7))
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.8), radius: 0, x: 0.5, y: 0.5)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 4)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(tag)
+        .accessibilityValue("\(value) / \(maximum)")
+    }
+}
+
+/// Your face in the carved ring (`WoodPortraitRing`, its window 779 of the ring's 1041 pixels), the
+/// whole ring inside `side` square (its drawing, socket and all, is 1122 by 1083), and your level on a
+/// badge over the socket carved at its lower left, growing with its digits.
+private struct HeroRing: View {
+    let face: UIImage
+    let level: Int
+    let glowing: Bool
+    @State private var pulse = false
+
+    static let side: CGFloat = 72
+
+    var body: some View {
+        let k: CGFloat = Self.side / 1122
+        let canvas: CGFloat = 1280 * k
+        // The ring's middle (the canvas's) from the middle of its drawing's box, which sits in the square's.
+        let centre = CGSize(width: 40.5 * k, height: -17.5 * k)
+        let window: CGFloat = 779 * k
+        // The socket's middle, (184, 1053) on the canvas, in the square, and the badge's offset from its
+        // bottom-left corner (the badge 17 by 15 at least, centred on it, never past the square's left).
+        let socketX: CGFloat = (184 - 640) * k + centre.width + Self.side / 2
+        let socketY: CGFloat = (1053 - 640) * k + centre.height + Self.side / 2
+        let badgeX: CGFloat = max(0, socketX - 8.5)
+        let badgeY: CGFloat = socketY + 7.5 - Self.side
+        let badgeFill = Color.adaptive(light: Color(red: 0.97, green: 0.9, blue: 0.76), dark: Color(red: 0.2, green: 0.13, blue: 0.09))
+        ZStack {
+            Image(uiImage: face)
+                .interpolation(.none)
+                .resizable()
+                .scaledToFit()
+                .padding(window * 0.06)
+                .frame(width: window, height: window)
+                .background(Circle().fill(RadialGradient(colors: [HUDStyle.portrait, HUDStyle.portraitRim],
+                                                         center: UnitPoint(x: 0.4, y: 0.35), startRadius: 1, endRadius: window * 0.7)))
+                .clipShape(Circle())
+                .offset(centre)
+            Image("WoodPortraitRing")
+                .resizable()
+                .frame(width: canvas, height: canvas)
+                .offset(centre)
+        }
+        .frame(width: Self.side, height: Self.side)
+        .overlay(alignment: .bottomLeading) {
+            Text("\(level)")
+                .font(HUDStyle.mono(9))
+                .foregroundStyle(HUDStyle.woodText)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, 3)
+                .frame(minWidth: 17, minHeight: 15)
+                .background(Capsule().fill(badgeFill))
+                .overlay(Capsule().strokeBorder(HUDStyle.ink.opacity(0.8), lineWidth: 1.2))
+                .offset(x: badgeX, y: badgeY)
+        }
+        .shadow(color: glowing ? HUDStyle.gold.opacity(pulse ? 1 : 0.3) : .black.opacity(0.35), radius: glowing ? 8 : 2, y: glowing ? 0 : 2)
+        .onAppear {
+            guard glowing else { return }
+            withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
+        }
+    }
 }
 
 /// Your companion's face as a button on the corner of yours: its name, level and HP read out, and a
@@ -478,7 +614,10 @@ private struct PortraitRow<Bars: View>: View {
         // A little air between the face and the panel (playtesting 2026-10-26).
         PortraitBeside(width: width, least: size, spacing: 9) {
             GeometryReader { proxy in
-                Portrait(face: face, level: level, size: min(proxy.size.width, proxy.size.height), glowing: glowing)
+                let side = min(proxy.size.width, proxy.size.height)
+                // A friend's face inside the party frame's carved ring.
+                Portrait(face: face, level: level, size: Self.nameOnly ? side * 0.76 : side, glowing: glowing)
+                    .frame(width: side, height: side)
             }
             VStack(alignment: .leading, spacing: 2) {
                 // Names and words in the game's rounded letters; only numbers are monospaced
@@ -501,8 +640,10 @@ private struct PortraitRow<Bars: View>: View {
             // against it); a friend's, a name alone, is in the middle anyway.
             .padding(.top, Self.nameOnly ? 2 : 6)
             .padding(.bottom, 5)
-            .background(HUDStyle.panel(shape: HUDStyle.hudPanelShape))
+            .background { if !Self.nameOnly { HUDStyle.panel(shape: HUDStyle.hudPanelShape) } }
         }
+        // A friend's row on the carved party frame (tools/hud_game_art.py), its ring round the face.
+        .background { if Self.nameOnly { WoodThreeSlice(name: "WoodPartyFrame", left: 1.0795, right: 0.304) } }
     }
 }
 
@@ -790,8 +931,7 @@ private struct GameMenu: View {
                 .frame(width: Self.button, height: Self.button)
                 .overlay(alignment: .topTrailing) {
                     if !open, items.contains(where: badge) {
-                        Circle().fill(HUDStyle.gold).frame(width: 12, height: 12)
-                            .overlay(Circle().stroke(HUDStyle.ink, lineWidth: 1.5))
+                        Image("WoodNoticeDot").resizable().frame(width: 14, height: 14)
                     }
                 }
                 .contentShape(Circle())
@@ -853,8 +993,7 @@ private struct GameMenu: View {
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 if badge(tab) {
-                    Circle().fill(HUDStyle.gold).frame(width: 10, height: 10)
-                        .overlay(Circle().stroke(HUDStyle.ink, lineWidth: 1.5))
+                    Image("WoodNoticeDot").resizable().frame(width: 12, height: 12)
                 }
             }
             .padding(.horizontal, 8)
@@ -979,8 +1118,8 @@ private struct MinimapWindow: View {
         // Which way north lies as you see the land (playtesting 2026-11-01): up and to the left, as
         // the map under it is turned. Top right (playtesting 2026-11-01), over the minimap's rim.
         .overlay(alignment: .topTrailing) {
+            // Inside the minimap's square, so it keeps the HUD's margin from the screen's edge.
             WoodCompass(size: 42)
-                .offset(x: 2, y: -2)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }

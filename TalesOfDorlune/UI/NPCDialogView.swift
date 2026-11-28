@@ -153,7 +153,7 @@ struct NPCDialogView: View {
         // about as tall as the window already was, so it didn't grow (0.9.76, the user's call). Held on
         // its side, no more than most of the room it has.
         return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: min(speakerRoom * 2, maxHeight * 0.8)) {
-            WindowTitle(npc.name, trailingRoom: speakerRoom)
+            SpeakerPlaque(name: npc.name)
             if npc.role == .quests {
                 QuestConversation(session: session, giver: npc, reply: $reply, finished: $finished,
                                   room: min(260, max(120, maxHeight - 110)))
@@ -1366,5 +1366,26 @@ enum NPCPortrait {
     static func image(for art: String, mood: Mood = .neutral) -> UIImage? {
         ArtLibrary.shared.artImage("portrait_\(art)_\(mood.rawValue)")
             ?? ArtLibrary.shared.artImage("portrait_\(art)_neutral")
+    }
+}
+
+/// The speaker's name on the carved plaque (`WoodPlaque`, tools/hud_game_art.py), at the speech window's top left.
+private struct SpeakerPlaque: View {
+    let name: String
+
+    var body: some View {
+        Text(name)
+            .font(HUDStyle.title(16))
+            .foregroundStyle(HUDStyle.woodText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 7)
+            .background(WoodThreeSlice.plaque)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 12)
+            .padding(.top, 12)
+            .padding(.bottom, 4)
+            .accessibilityAddTraits(.isHeader)
     }
 }

@@ -1027,12 +1027,12 @@
     "{name}, level {level}: stats": "{name}，{level}級：能力值",
     "{name}, level {level}, waiting at {map}: stats": "{name}，{level}級，在{map}等待中：能力值",
     "Fold your party into one row": "將隊伍收合成一列",
+    "XP": "XP",
     "Show your whole party": "顯示整個隊伍",
     "Tracked quest: {quest}": "追蹤的任務：{quest}",
     "In {name}'s party": "在{name}的隊伍裡",
     "{count} of them, and you": "他們{count}人，加上你",
     "Leave party": "退出隊伍",
-    "XP": "XP",
     "Close menu": "關閉選單",
     "Open menu": "開啟選單",
     "Open map": "打開地圖",
@@ -1139,7 +1139,7 @@
     "Tan": "小麥",
     "Deep": "深色",
     "Carved wood": "木雕裝飾",
-    "The windows, buttons, minimap and joystick are carved from pale birch, walnut in Dark Mode.": "視窗、按鈕、小地圖和搖桿都以淺色樺木雕成，深色模式下則是胡桃木。",
+    "The windows, tabs, buttons, pills, minimap, joystick and your hero's plate are carved from pale birch, walnut in Dark Mode.": "視窗、分頁、按鈕、資訊條、小地圖、搖桿和英雄名牌都以淺色樺木雕成，深色模式下則是胡桃木。",
     "Monsters walk, idle and strike in every direction, in battle and at your side.": "怪物會朝各個方向行走、待機和攻擊，無論在戰鬥中還是在你身邊。",
     "Every skill has new pixel-art icons and battle effects.": "每個技能都有全新的像素風圖示和戰鬥特效。",
     "Townsfolk show their portrait when you talk to them.": "與居民交談時會顯示他們的肖像。",
@@ -3958,9 +3958,6 @@
     "Bounty Hunter": "賞金獵人",
     "Town Favourite": "小鎮紅人",
     "Faithful": "常客",
-    "Old Friend": "老朋友",
-    "Lakes and rivers have grassy edges and rocks in the shallows, and waterfalls where the rivers spring.": "湖泊和河流有了長滿青草的岸邊和淺水中的岩石，河流源頭還有瀑布。",
-    "Your bag holds 50 things now, every one a slot: {count} went to the bank.": "背包現在最多裝50件物品，每件佔一格：{count}件已存入銀行。",
-    "with a {pet}": "帶著{pet}"
+    "Old Friend": "老朋友"
   }
 }

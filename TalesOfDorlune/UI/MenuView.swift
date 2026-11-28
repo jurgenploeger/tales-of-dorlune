@@ -349,9 +349,10 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
                             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.row)) } action: { places[item] = $0 }
                             .overlay(alignment: .trailing) {
                                 if index + 1 < pages.count, item != page, pages[index + 1] != page {
-                                    HUDStyle.frameDark.opacity(0.4).frame(width: 1, height: 16)
-                                        .padding(.bottom, 3)
-                                        .offset(x: 0.5)
+                                    // The carved divider between two closed tabs.
+                                    Image("WoodTabDivider").resizable().frame(width: 3, height: 20)
+                                        .padding(.bottom, 4)
+                                        .offset(x: 1.5)
                                 }
                             }
                     }
@@ -412,11 +413,9 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
     @ViewBuilder
     private var highlight: some View {
         if let place = places[page] {
-            ZStack {
-                FlaredTab().fill(HUDStyle.glassTop)
-                FlaredTab(open: true).stroke(HUDStyle.frameLight.opacity(0.8), lineWidth: 1.5)
-            }
-            .frame(width: place.width + 2 * FlaredTab.flare, height: place.height)
+            // The carved open tab (tools/hud_game_art.py), walnut as the page it opens onto.
+            WoodThreeSlice.tab
+                .frame(width: place.width + 2 * FlaredTab.flare, height: place.height)
             .offset(x: place.minX - FlaredTab.flare, y: place.minY)
             .allowsHitTesting(false)
         }
@@ -481,8 +480,7 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
                 }
                 .overlay(alignment: .topTrailing) {
                     if marked {
-                        Circle().fill(HUDStyle.gold).frame(width: 10, height: 10)
-                            .overlay(Circle().stroke(HUDStyle.ink, lineWidth: 1.5))
+                        Image("WoodNoticeDot").resizable().frame(width: 12, height: 12)
                             .offset(x: 2, y: -2)
                     }
                 }
@@ -756,7 +754,8 @@ struct SectionTitle: View {
                 .foregroundStyle(HUDStyle.gold)
                 .monospacedDigit()
                 .fixedSize()
-            HUDStyle.gold.opacity(0.3).frame(height: 1)
+            // The carved rule (tools/hud_game_art.py), its star by the name.
+            WoodThreeSlice(name: "WoodSectionRule", left: 1.484, right: 0.39).frame(height: 9)
         }
         .padding(.top, 4)
         .accessibilityElement(children: .combine)

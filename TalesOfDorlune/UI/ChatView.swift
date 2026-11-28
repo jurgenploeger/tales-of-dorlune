@@ -117,25 +117,28 @@ struct ChatView: View {
                     }
                 }
                 .frame(width: 38, height: 38)
-                .background(Circle().fill(showsEmotes ? HUDStyle.gold : HUDStyle.cream)
-                    .overlay(Circle().strokeBorder(.white.opacity(0.8), lineWidth: 1.5)))
+                // The carved round button (tools/hud_game_art.py), pressed in while the emotes are open.
+                .background(Image(showsEmotes ? "WoodButtonRoundPressed" : "WoodButtonRound").resizable())
             }
             .buttonStyle(PressScaleStyle())
             .accessibilityLabel(L("Emotes"))
             TextField(L("Say something…"), text: $draft)
                 .font(HUDStyle.font(13))
-                .foregroundStyle(HUDStyle.ink)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(Capsule().fill(HUDStyle.cream))
+                .foregroundStyle(HUDStyle.cream)
+                .tint(HUDStyle.gold)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+                // The carved text field (tools/hud_game_art.py), walnut for cream lettering.
+                .background(WoodThreeSlice(name: "WoodTextField", left: 0.709, right: 0.709))
                 .focused($typing)
                 .submitLabel(.send)
                 .onSubmit(send)
             Button(action: send) {
                 IconImage(.arrowRight, size: 18)
-                    .foregroundStyle(HUDStyle.ink)
+                    .foregroundStyle(HUDStyle.woodText)
                     .frame(width: 38, height: 38)
-                    .background(Circle().fill(HUDStyle.gold).overlay(Circle().strokeBorder(.white.opacity(0.8), lineWidth: 1.5)))
+                    // The carved square button (tools/hud_game_art.py).
+                    .background(Image("WoodSquareButton").resizable())
             }
             .buttonStyle(PressScaleStyle())
             .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)

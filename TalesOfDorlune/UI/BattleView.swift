@@ -394,8 +394,8 @@ private struct TurnRing: View {
             let share = CGFloat(min(1, shown / max(window, 1)))
             let urgent = deadline != nil && left <= TurnClockPill.urgentSeconds
             ZStack {
-                Circle()
-                    .stroke(HUDStyle.ink.opacity(0.6), lineWidth: Self.lineWidth)
+                // The carved timer ring (tools/hud_game_art.py), the time left a line along it.
+                Image("WoodTimerRing").resizable().padding(-Self.lineWidth)
                 Circle()
                     .trim(from: 0, to: share)
                     .stroke(urgent ? TurnClockPill.urgentRed : HUDStyle.gold,
@@ -1339,8 +1339,9 @@ struct SkillCommandButton: View {
             Ellipse().fill(.white.opacity(0.28))
                 .frame(width: size * 0.5, height: size * 0.18)
                 .offset(y: -size * 0.3)
-            Circle().strokeBorder(picked ? AnyShapeStyle(HUDStyle.gold) : AnyShapeStyle(Color.white.opacity(0.75)),
-                                  lineWidth: picked ? 3 : 2)
+            // The carved skill socket round it (tools/hud_game_art.py), gold inside it while its card shows.
+            Image("WoodSkillSocket").resizable().padding(-size * 0.06)
+            if picked { Circle().strokeBorder(HUDStyle.gold, lineWidth: 3).padding(size * 0.1) }
         }
         .frame(width: size, height: size)
         .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 4)
@@ -1568,6 +1569,9 @@ struct RoundCommandButton: View {
         text == nil && !isLight ? WoodArt.button(for: icon, inBattle: true) : nil
     }
 
+    /// An everyday command with no picture of its own (More, Guard): its pixel icon on the plain carved round.
+    private var plainWood: Bool { wood == nil && text == nil && !isLight && tint != .primary }
+
     var body: some View {
         PressButton(action: action, onHold: onHold) {
             VStack(spacing: 1) {
@@ -1589,11 +1593,13 @@ struct RoundCommandButton: View {
                     Text(title).font(HUDStyle.font(12))
                 }
             }
-            .foregroundStyle(foreground)
+            .foregroundStyle(plainWood ? HUDStyle.woodText : foreground)
             .frame(width: size, height: size)
             .background {
                 if let wood {
                     Image(wood).resizable()
+                } else if plainWood {
+                    Image("WoodButtonRound").resizable()
                 } else {
                     Circle()
                         .fill(isBlue ? AnyShapeStyle(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))

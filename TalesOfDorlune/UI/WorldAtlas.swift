@@ -506,13 +506,11 @@ struct WorldAtlas: View {
     private func mapButton(_ face: some View, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             face
-                .foregroundStyle(HUDStyle.ink)
+                .foregroundStyle(HUDStyle.woodText)
                 // 40 points across, 44 to tap (Apple's least: they were 30).
                 .frame(width: 40, height: 40)
-                // Gold, as the filter's button is ("Those three controls should have the same color
-                // as the filter dropdown button").
-                .background(Circle().fill(HUDStyle.gold))
-                .overlay(Circle().strokeBorder(HUDStyle.ink.opacity(0.6), lineWidth: 1.5))
+                // The carved round button (tools/hud_game_art.py), as the HUD's.
+                .background(Image("WoodButtonRound").resizable().frame(width: 44, height: 44))
                 .shadow(color: .black.opacity(0.3), radius: 2, x: 0, y: 1)
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
@@ -536,11 +534,10 @@ struct WorldAtlas: View {
             }
             .font(HUDStyle.font(12))
             .foregroundStyle(HUDStyle.ink)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 24)
             .frame(minHeight: 40)
-            // Gold, as the map's buttons are; which filter is on is its face.
-            .background(Capsule().fill(HUDStyle.gold))
-            .overlay(Capsule().strokeBorder(HUDStyle.ink.opacity(0.6), lineWidth: 1.5))
+            // The carved gold capsule, as the windows' main buttons; which filter is on is its face.
+            .background(WoodThreeSlice.capsule(gold: true, pressed: filtering))
             .shadow(color: .black.opacity(0.3), radius: 2, x: 0, y: 1)
             .fixedSize()
             // 44 to tap, its face 2 in all round as the round buttons' is, so the row's edges line up.
@@ -1086,25 +1083,18 @@ struct MapCompass: View {
             (L("N"), north, true), (L("E"), angle(col: 1, row: 0), false),
             (L("S"), angle(col: 0, row: -1), false), (L("W"), angle(col: -1, row: 0), false),
         ]
+        // The carved compass (tools/hud_game_art.py `WoodCompass`, `WoodNeedle`; the user, 2026-11-28), its
+        // needle's red half to the north. Their pictures are 1280 across for the medallion's 1033.
+        let canvas = size * 1280 / 1033
         ZStack {
-            Circle()
-                // White, shading only a little toward the rim (playtesting 2026-11-01: it read light grey).
-                .fill(RadialGradient(colors: [.white, .white, Color(white: 0.9)], center: UnitPoint(x: 0.35, y: 0.3),
-                                     startRadius: 1, endRadius: size / 2))
-                .overlay(Circle().strokeBorder(HUDStyle.ink.opacity(0.55), lineWidth: max(1.5, size / 28)))
-            // The needle: red to the north, slate to the south.
-            VStack(spacing: 0) {
-                CompassTriangle().fill(Self.needleRed).frame(width: size * 0.16, height: size * needle)
-                CompassTriangle().fill(Color(white: 0.42)).frame(width: size * 0.16, height: size * needle).rotationEffect(.degrees(180))
-            }
-            .shadow(color: .black.opacity(0.25), radius: 0, x: 1, y: 1)
-            .rotationEffect(.degrees(north))
-            Circle().fill(HUDStyle.ink).frame(width: size * 0.07, height: size * 0.07)
+            Image("WoodCompass").resizable().frame(width: canvas, height: canvas)
+            Image("WoodNeedle").resizable().frame(width: canvas, height: canvas)
+                .rotationEffect(.degrees(north))
             ForEach(points, id: \.label) { point in
                 let radians = point.angle * Double.pi / 180
                 Text(point.label)
                     .font(HUDStyle.title(size * (compact ? 0.22 : point.main ? 0.2 : 0.15)))
-                    .foregroundStyle(point.main ? Self.needleRed : HUDStyle.ink)
+                    .foregroundStyle(point.main ? Self.needleRed : HUDStyle.woodText)
                     .offset(x: CGFloat(sin(radians)) * size * reach, y: -CGFloat(cos(radians)) * size * reach)
             }
         }

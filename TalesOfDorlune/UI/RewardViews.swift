@@ -195,7 +195,16 @@ private struct GiftDayCard: View {
         .padding(.top, 6)
         .padding(.bottom, 3)
         .frame(width: best ? 52 : 38)
-        .background(GlassCard(radius: 8, lit: today, gold: today))
+        // The carved reward card (tools/hud_game_art.py), today's ringed in gold.
+        .background {
+            Image("WoodRewardCard")
+                .resizable(capInsets: EdgeInsets(top: 40.0 / 3, leading: 40.0 / 3, bottom: 40.0 / 3, trailing: 40.0 / 3))
+                .overlay {
+                    if today {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(HUDStyle.gold, lineWidth: 2)
+                    }
+                }
+        }
         .shadow(color: today ? HUDStyle.gold.opacity(0.45) : .clear, radius: today ? 5 : 0)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L("Day {day}: {gift}", ["day": day, "gift": describe(gold: gold, entries: entries)]))

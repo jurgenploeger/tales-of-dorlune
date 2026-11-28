@@ -1027,12 +1027,12 @@
     "{name}, level {level}: stats": "{name}, niveau {level} : stats",
     "{name}, level {level}, waiting at {map}: stats": "{name}, niveau {level}, attend à {map} : stats",
     "Fold your party into one row": "Replier le groupe sur une ligne",
+    "XP": "XP",
     "Show your whole party": "Afficher tout le groupe",
     "Tracked quest: {quest}": "Quête suivie : {quest}",
     "In {name}'s party": "Dans le groupe de {name}",
     "{count} of them, and you": "{count} d'entre eux, et toi",
     "Leave party": "Quitter le groupe",
-    "XP": "XP",
     "Close menu": "Fermer le menu",
     "Open menu": "Ouvrir le menu",
     "Open map": "Ouvrir la carte",
@@ -1139,7 +1139,7 @@
     "Tan": "Hâlée",
     "Deep": "Foncée",
     "Carved wood": "Bois sculpté",
-    "The windows, buttons, minimap and joystick are carved from pale birch, walnut in Dark Mode.": "Les fenêtres, les boutons, la minicarte et le joystick sont sculptés dans du bouleau clair, et du noyer en mode sombre.",
+    "The windows, tabs, buttons, pills, minimap, joystick and your hero's plate are carved from pale birch, walnut in Dark Mode.": "Les fenêtres, onglets, boutons, pastilles, la minicarte, le joystick et la plaque de votre héros sont sculptés dans du bouleau clair, et du noyer en mode sombre.",
     "Monsters walk, idle and strike in every direction, in battle and at your side.": "Les monstres marchent, attendent et frappent dans toutes les directions, en combat comme à vos côtés.",
     "Every skill has new pixel-art icons and battle effects.": "Chaque compétence a de nouvelles icônes et de nouveaux effets de combat en pixel art.",
     "Townsfolk show their portrait when you talk to them.": "Les habitants montrent leur portrait quand vous leur parlez.",
@@ -3958,9 +3958,6 @@
     "Bounty Hunter": "Chasseur de primes",
     "Town Favourite": "Chouchou du village",
     "Faithful": "Fidèle",
-    "Old Friend": "Vieil ami",
-    "Lakes and rivers have grassy edges and rocks in the shallows, and waterfalls where the rivers spring.": "Les lacs et les rivières ont des rives herbeuses et des rochers dans les hauts-fonds, et des cascades là où naissent les rivières.",
-    "Your bag holds 50 things now, every one a slot: {count} went to the bank.": "Ton sac contient désormais 50 objets, chacun prend une place : {count} sont allés à la banque.",
-    "with a {pet}": "avec : {pet}"
+    "Old Friend": "Vieil ami"
   }
 }

@@ -9,11 +9,49 @@ struct IconTile: View {
     var picture: UIImage? = nil
     /// Its light rim in a colour of its own (an item's rarity, `Rarity.color`), a little bolder.
     var rim: Color? = nil
+    /// In the carved item slot (`WoodSlot`, tools/hud_game_art.py; the user, 2026-11-28) instead of a
+    /// tinted tile: an item's, in the Bag, a shop or on the hero.
+    var wood = false
 
     /// The dark edge round it, thicker on a bigger tile.
     private var edge: CGFloat { max(1, (size * 0.035).rounded()) }
 
     var body: some View {
+        if wood {
+            woodSlot
+        } else {
+            tile
+        }
+    }
+
+    private var woodSlot: some View {
+        Image("WoodSlot")
+            .resizable()
+            .frame(width: size, height: size)
+            .overlay {
+                // Its rarity a rim inside the carving.
+                if let rim {
+                    RoundedRectangle(cornerRadius: size * 0.14)
+                        .strokeBorder(rim, lineWidth: max(1.5, size * 0.045))
+                        .padding(size * 0.17)
+                }
+            }
+            .overlay {
+                if let picture {
+                    Image(uiImage: picture)
+                        .interpolation(picture.size.width > 64 ? .high : .none)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: size * 0.62, height: size * 0.62)
+                } else {
+                    IconImage(icon, size: size * 0.5)
+                        .foregroundStyle(HUDStyle.woodText)
+                }
+            }
+            .accessibilityHidden(true)
+    }
+
+    private var tile: some View {
         RoundedRectangle(cornerRadius: size * 0.26)
             .fill(tint)
             .overlay(RoundedRectangle(cornerRadius: size * 0.26)
@@ -63,7 +101,7 @@ struct ItemIcon: View {
         let treasure = Content.shared.isTreasure(item.id)
         let rarity = Content.shared.rarity(of: item.id)
         IconTile(icon: item.icon.flatMap(GameIcon.init) ?? .gift, tint: tint, size: size,
-                 picture: item.art.flatMap(ArtLibrary.shared.artImage), rim: rarity.color)
+                 picture: item.art.flatMap(ArtLibrary.shared.artImage), rim: rarity.color, wood: true)
             .shadow(color: rarity == .legendary ? Rarity.legendaryGlow : .clear, radius: rarity == .legendary ? size * 0.18 : 0)
             .overlay(alignment: .bottomLeading) {
                 if treasure && size >= 28 { TreasureBadge(size: min(17, size * 0.36)).offset(x: -4, y: 4) }
@@ -134,33 +172,14 @@ struct GoldPill: View {
     var sign = ""
 
     var body: some View {
-        let coin = (size * 1.75).rounded()
-        Text(sign + (short ? HUDStyle.short(amount) : amount.formatted()))
-            .font(HUDStyle.mono(size))
-            .monospacedDigit()
-            .foregroundStyle(HUDStyle.cream)
-            .lineLimit(1)
-            .fixedSize()
-            // Past the coin's right edge (it reaches 0.62 of itself into the pill), a gap so the
-            // figures don't touch it (playtesting 2026-11-03: "sits too close together").
-            .padding(.leading, coin * 0.62 + size * 0.4)
-            .padding(.trailing, size * 0.75)
-            .frame(height: (size * 1.6).rounded())
-            // No outline (playtesting 2026-10-30: the gold rim can go).
-            .background(Capsule().fill(Color.black.opacity(0.55)))
-            // The coin hangs over the pill's left end, its middle on the end's.
-            .padding(.leading, coin * 0.38)
-            .overlay(alignment: .leading) {
-                Group {
-                    if let picture = ArtLibrary.shared.artImage(CoinsTile.art(for: 1)) {
-                        Image(uiImage: picture).resizable().interpolation(.none)
-                    } else {
-                        IconImage(.coins, size: coin * 0.8).foregroundStyle(HUDStyle.gold)
-                    }
-                }
-                .frame(width: coin, height: coin)
-                .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 1)
+        // The carved pill (`WoodPill`): the bag's coin in its round socket, the amount in its groove.
+        WoodPillBody(text: sign + (short ? HUDStyle.short(amount) : amount.formatted()), size: size) {
+            if let picture = ArtLibrary.shared.artImage(CoinsTile.art(for: 1)) {
+                Image(uiImage: picture).resizable().interpolation(.none)
+            } else {
+                IconImage(.coins, size: size * 1.4).foregroundStyle(HUDStyle.gold)
             }
+        }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(L("{gold} gold", ["gold": amount]))
     }
@@ -211,29 +230,41 @@ struct ArtPill: View {
     var fallback: GameIcon = .star
 
     var body: some View {
-        let picture = (size * 1.75).rounded()
-        Text(text)
-            .font(HUDStyle.mono(size))
-            .monospacedDigit()
-            .foregroundStyle(HUDStyle.cream)
-            .lineLimit(1)
-            .fixedSize()
-            .padding(.leading, picture * 0.62 + size * 0.4)
-            .padding(.trailing, size * 0.75)
-            .frame(height: (size * 1.6).rounded())
-            .background(Capsule().fill(Color.black.opacity(0.55)))
-            .padding(.leading, picture * 0.38)
-            .overlay(alignment: .leading) {
-                Group {
-                    if let image = ArtLibrary.shared.artImage(art) {
-                        Image(uiImage: image).resizable().interpolation(.none)
-                    } else {
-                        IconImage(fallback, size: picture * 0.8).foregroundStyle(HUDStyle.gold)
-                    }
-                }
-                .frame(width: picture, height: picture)
-                .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 1)
+        WoodPillBody(text: text, size: size) {
+            if let image = ArtLibrary.shared.artImage(art) {
+                Image(uiImage: image).resizable().interpolation(.none)
+            } else {
+                IconImage(fallback, size: size * 1.4).foregroundStyle(HUDStyle.gold)
             }
+        }
+    }
+}
+
+/// A carved pill (`WoodThreeSlice.pill`, tools/hud_game_art.py; the user's pick, 2026-11-27): `picture` in
+/// the round socket at its left, `text` in the groove after it, in the wood's lettering. `size` is the
+/// figures' point size; the pill is about 2.3 times as tall.
+struct WoodPillBody<Picture: View>: View {
+    let text: String
+    let size: CGFloat
+    @ViewBuilder let picture: () -> Picture
+
+    var body: some View {
+        let height = (size * 2.3).rounded()
+        HStack(spacing: 0) {
+            picture()
+                .frame(width: height * 0.62, height: height * 0.62)
+                .frame(width: height * 0.98, height: height)
+            Text(text)
+                .font(HUDStyle.mono(size))
+                .monospacedDigit()
+                .foregroundStyle(HUDStyle.woodText)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.leading, height * 0.06)
+                .padding(.trailing, height * 0.42)
+        }
+        .frame(height: height)
+        .background(WoodThreeSlice.pill)
     }
 }
 
@@ -318,11 +349,11 @@ struct CountBadge: View {
         Text("\(count)")
             .font(HUDStyle.font(10))
             .monospacedDigit()
-            .foregroundStyle(.white)
-            .padding(.horizontal, 4)
-            .frame(minWidth: 17, minHeight: 17)
-            .background(Capsule().fill(Color(red: 0.16, green: 0.47, blue: 0.95)))
-            .overlay(Capsule().strokeBorder(.white, lineWidth: 1.5))
+            .foregroundStyle(HUDStyle.woodText)
+            .padding(.horizontal, 5)
+            .frame(minWidth: 20, minHeight: 20)
+            // The carved round badge (tools/hud_game_art.py).
+            .background(Image("WoodCountBadge").resizable())
             .shadow(color: .black.opacity(0.35), radius: 1, x: 0, y: 1)
             .fixedSize()
     }

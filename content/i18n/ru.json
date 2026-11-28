@@ -1027,12 +1027,12 @@
     "{name}, level {level}: stats": "{name}, уровень {level}: характеристики",
     "{name}, level {level}, waiting at {map}: stats": "{name}, уровень {level}, ждёт здесь: {map}. Характеристики",
     "Fold your party into one row": "Свернуть команду в один ряд",
+    "XP": "XP",
     "Show your whole party": "Показать всю команду",
     "Tracked quest: {quest}": "Отслеживаемый квест: {quest}",
     "In {name}'s party": "В команде {name}",
     "{count} of them, and you": "Их {count}, и ты",
     "Leave party": "Выйти из команды",
-    "XP": "XP",
     "Close menu": "Закрыть меню",
     "Open menu": "Открыть меню",
     "Open map": "Открыть карту",
@@ -1139,7 +1139,7 @@
     "Tan": "Смуглая",
     "Deep": "Тёмная",
     "Carved wood": "Резное дерево",
-    "The windows, buttons, minimap and joystick are carved from pale birch, walnut in Dark Mode.": "Окна, кнопки, мини-карта и джойстик вырезаны из светлой берёзы, а в тёмной теме из ореха.",
+    "The windows, tabs, buttons, pills, minimap, joystick and your hero's plate are carved from pale birch, walnut in Dark Mode.": "Окна, вкладки, кнопки, плашки, мини-карта, джойстик и табличка героя вырезаны из светлой берёзы, а в тёмной теме из ореха.",
     "Monsters walk, idle and strike in every direction, in battle and at your side.": "Монстры ходят, стоят и атакуют во всех направлениях, в бою и рядом с вами.",
     "Every skill has new pixel-art icons and battle effects.": "У каждого умения новые пиксельные иконки и боевые эффекты.",
     "Townsfolk show their portrait when you talk to them.": "Жители показывают свой портрет, когда вы с ними говорите.",
@@ -3958,9 +3958,6 @@
     "Bounty Hunter": "Охотник за наградами",
     "Town Favourite": "Любимец города",
     "Faithful": "Верный",
-    "Old Friend": "Старый друг",
-    "Lakes and rivers have grassy edges and rocks in the shallows, and waterfalls where the rivers spring.": "У озёр и рек теперь травянистые берега и камни на мелководье, а там, где берут начало реки, — водопады.",
-    "Your bag holds 50 things now, every one a slot: {count} went to the bank.": "Теперь в сумке помещается 50 вещей, каждая занимает ячейку: {count} отправлено в банк.",
-    "with a {pet}": "питомец: {pet}"
+    "Old Friend": "Старый друг"
   }
 }
