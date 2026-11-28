@@ -8,9 +8,9 @@ enum PixelCapture {
         let dim = SKSpriteNode(color: .black, size: CGSize(width: field.width * 3, height: field.height * 3))
         dim.position = CGPoint(x: field.width / 2, y: field.height / 2)
         dim.zPosition = 14_000
-        dim.alpha = 0
+        dim.alpha = still ? 0.18 : 0.12
         stage.addChild(dim)
-        dim.run(.fadeAlpha(to: still ? 0.18 : 0.35, duration: 0.4))
+        if !still { dim.run(opacity([0.24, 0.35], step: 0.20), withKey: "dim") }
 
         let texture = ArtLibrary.shared.sprite(art ?? "item_seal_stone").texture
         let stone = BattlePixels.sprite(texture, scale: 34 / max(1, texture.size().width), in: stage)
@@ -58,25 +58,16 @@ enum PixelCapture {
                 marks.forEach { stage.addChild($0) }
                 if !still { spiral(from: feet, to: hover, in: stage) }
                 // Retain the source silhouette and contact point throughout the transfer.
-                target.sprite.color = light
                 if still {
-                    target.run(.sequence([.wait(forDuration: 0.6), .hide()]), withKey: "sealed")
+                    target.run(.sequence([.wait(forDuration: 0.6), .fadeAlpha(to: 0, duration: 0)]), withKey: "sealed")
                 } else {
+                    target.sprite.color = light
                     target.sprite.colorBlendFactor = 0.55
-                    target.run(.sequence([.wait(forDuration: 0.15), .fadeAlpha(to: 0.65, duration: 0),
-                                          .wait(forDuration: 0.15), .fadeAlpha(to: 0.3, duration: 0),
-                                          .wait(forDuration: 0.15), .fadeAlpha(to: 0, duration: 0)]), withKey: "sealed")
+                    target.run(opacity([0.65, 0.3, 0], step: 0.15), withKey: "sealed")
                 }
             },
             .wait(forDuration: 0.9),
-            .run { [weak beam, weak target] in
-                beam?.removeFromParent()
-                // Match the battle's ordinary hidden-fighter state instead of leaving isHidden set.
-                if let target, still {
-                    target.alpha = 0
-                    target.isHidden = false
-                }
-            },
+            .run { [weak beam] in beam?.removeFromParent() },
         ]
         for index in 0..<wobbles {
             let nudge = CGVector(dx: index.isMultiple(of: 2) ? 3 : -3, dy: 2)
@@ -87,8 +78,10 @@ enum PixelCapture {
             steps += [.wait(forDuration: 0.32), .run { [weak stage, weak stone] in
                 guard let stage else { return }
                 marks[index].texture = markFrames[1]
-                BattlePixels.play(BattlePixels.spark, at: hover, scale: 1.2, tint: light, z: 14_999, in: stage)
-                if !still { stone?.run(wobble, withKey: "wobble") }
+                if !still {
+                    BattlePixels.play(BattlePixels.spark, at: hover, scale: 1.2, tint: light, z: 14_999, in: stage)
+                    stone?.run(wobble, withKey: "wobble")
+                }
             }, .wait(forDuration: 0.3)]
         }
         let outcome = BattlePixels.art(success ? "seal_close" : "seal_break", 32, 32, 5)
@@ -112,7 +105,11 @@ enum PixelCapture {
             steps += [.wait(forDuration: 0.45), .run { [weak target] in
                 guard let target else { return }
                 target.position = target.home
-                target.run(.fadeIn(withDuration: still ? 0 : 0.15), withKey: "freed")
+                if still {
+                    target.alpha = 1
+                } else {
+                    target.run(opacity([0.35, 0.7, 1], step: 0.05), withKey: "freed")
+                }
             }, .wait(forDuration: 0.22), .run { [weak stage, weak target] in
                 guard let stage, let target else { return }
                 Effects.floatingText(L("Broke free!"), color: .white, at: target.top, in: stage, size: 18)
@@ -120,9 +117,17 @@ enum PixelCapture {
         }
         steps += [.run { [weak stone, weak dim] in
             stone?.removeFromParent()
-            dim?.run(.sequence([.fadeOut(withDuration: 0.3), .removeFromParent()]), withKey: "dim")
+            if still {
+                dim?.removeFromParent()
+            } else {
+                dim?.run(.sequence([opacity([0.23, 0.12, 0], step: 0.1), .removeFromParent()]), withKey: "dim")
+            }
         }, .wait(forDuration: 0.3)]
         return .sequence(steps)
+    }
+
+    private static func opacity(_ levels: [CGFloat], step: TimeInterval) -> SKAction {
+        .sequence(levels.flatMap { [.wait(forDuration: step), .fadeAlpha(to: $0, duration: 0)] })
     }
 
     private static func snapped(_ sprite: SKSpriteNode, from: CGPoint, to: CGPoint, duration: TimeInterval,
