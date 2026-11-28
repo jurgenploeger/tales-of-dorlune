@@ -145,17 +145,17 @@ struct WorldHUD: View {
                         coordinator.talkToNearby()
                     } label: {
                         if npc.role == .chest {
-                            Label(L("Open {name}", ["name": npc.name]), icon: .gift)
+                            Text(L("Open {name}", ["name": npc.name]))
                         } else if npc.role == .waystone {
-                            Label(L("Touch the waystone"), icon: .sparkles)
+                            Text(L("Touch the waystone"))
                         } else if npc.role == .stairs {
                             if Content.shared.leadsDown(npc) {
-                                Label(L("Go down"), icon: .arrowDown)
+                                Text(L("Go down"))
                             } else {
-                                Label(L("Go up"), icon: .arrowUp)
+                                Text(L("Go up"))
                             }
                         } else {
-                            Label(L("Talk to {name}", ["name": npc.name]), icon: .talk)
+                            Text(L("Talk to {name}", ["name": npc.name]))
                         }
                     }
                     .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
@@ -166,7 +166,7 @@ struct WorldHUD: View {
                     Button {
                         coordinator.pickUpPile()
                     } label: {
-                        Label(L("Pick up your things"), icon: .backpack)
+                        Text(L("Pick up your things"))
                     }
                     .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
                     .transition(.scale(scale: 0.7, anchor: .bottomTrailing).combined(with: .opacity))
@@ -177,7 +177,7 @@ struct WorldHUD: View {
                     Button {
                         withAnimation(.easeOut(duration: 0.2)) { session.bidOpen = true }
                     } label: {
-                        Label(L("Trade with {name}", ["name": bid.buyer.name]), icon: .coins)
+                        Text(L("Trade with {name}", ["name": bid.buyer.name]))
                     }
                     .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
                     .transition(.scale(scale: 0.7, anchor: .bottomTrailing).combined(with: .opacity))
@@ -191,10 +191,23 @@ struct WorldHUD: View {
                 // 2026-10-24: a row of four buttons, Chat and Settings up by the minimap), each a window
                 // of its own (2026-10-25), Friends too.
                 HStack(alignment: .bottom, spacing: 7) {
-                    FLIconButton(icon: .talk, label: L("Chat"), size: 56, badge: session.unreadChat > 0) {
+                    FLIconButton(icon: .talk, label: L("Chat"), size: 56) {
                         menuOpen = false
                         coordinator.open(.chat)
                     }
+                    .overlay(alignment: .topTrailing) {
+                        if session.unreadChat > 0 {
+                            Circle()
+                                .fill(HUDStyle.gold)
+                                .padding(3)
+                                .background { Circle().fill(HUDStyle.ink) }
+                                .overlay(Circle().strokeBorder(HUDStyle.cream, lineWidth: 1))
+                                .frame(width: 16, height: 16)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .accessibilityValue(session.unreadChat > 0 ? session.unreadChat.formatted() : "")
                     .coachTarget(.chat)
                     .stepsAside(controlsHidden)
                     // The Bag a tap away beside Chat (playtesting 2026-10-26: "Put an inventory button
@@ -295,19 +308,19 @@ private struct StatusCluster: View {
                     // A friend waiting somewhere for you to come back for them is greyed out.
                     let away = session.whereabouts(of: friend)
                     let statsLabel = away.map { L("{name}, level {level}, waiting at {map}: stats", ["name": friend.name, "level": friend.level, "map": $0]) } ?? L("{name}, level {level}: stats", ["name": friend.name, "level": friend.level])
+                    let detail = away == nil ? session.content.classDef(friend.classID).name : L("Waiting")
+                    let hasFoldArrow = crowded && friend.id == friends.last?.id
                     HStack(spacing: 4) {
                         Button { onInspect(.adventurer(friend)) } label: {
-                            // With the fold arrow beside it (4 apart, 28 wide), together as wide as the rest.
-                            PortraitRow(face: ArtLibrary.shared.face(session.artID(for: friend)), level: friend.level, name: friend.name,
-                                        detail: away == nil ? session.content.classDef(friend.classID).name : L("Waiting"), size: 30,
-                                        width: TopLeft.width - (crowded && friend.id == friends.last?.id ? 32 : 0)) {
-                                EmptyView()
-                            }
+                            PartyMemberRow(face: ArtLibrary.shared.face(session.artID(for: friend)), level: friend.level,
+                                           name: friend.name, detail: detail,
+                                           width: TopLeft.width - (hasFoldArrow ? 32 : 0))
                             .saturation(away == nil ? 1 : 0)
                             .opacity(away == nil ? 1 : 0.75)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(statsLabel)
+                        .accessibilityValue(detail)
                         // Held down: send them on their way (also on their card, `ProfileWindow`).
                         .contextMenu {
                             Button(role: .destructive) { session.leaveParty(friend.id) } label: {
@@ -315,7 +328,7 @@ private struct StatusCluster: View {
                             }
                         }
                         .accessibilityAction(named: L("Remove from party")) { session.leaveParty(friend.id) }
-                        if crowded && friend.id == friends.last?.id {
+                        if hasFoldArrow {
                             Button { setFolded(true) } label: { FoldArrow(up: true) }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel(L("Fold your party into one row"))
@@ -591,86 +604,40 @@ private struct FoldArrow: View {
     }
 }
 
-/// One face in the top-left: a round portrait with a level chip, then a name and bars on a panel,
-/// the portrait as tall as the panel (2026-10-26: "the same height as the block on the right").
-private struct PortraitRow<Bars: View>: View {
+/// A friend's portrait and labels, on the carved party plate.
+private struct PartyMemberRow: View {
     let face: UIImage
     let level: Int
     let name: String
-    var detail: String? = nil
-    /// The portrait's least size: it grows to the panel's height (`PortraitBeside`).
-    let size: CGFloat
-    var glowing = false
-    /// The whole row's width, portrait and panel.
-    var width: CGFloat = TopLeft.width
-    @ViewBuilder let bars: () -> Bars
+    let detail: String
+    let width: CGFloat
 
-    /// A row with no bars, only a name (a friend's).
-    private static var nameOnly: Bool { Bars.self == EmptyView.self }
+    private static let height: CGFloat = 36
+    // The left cap contains the portrait, and the upper strip ends above the first groove.
+    private static let leftCap: CGFloat = 1.0795
+    private static let rightCap: CGFloat = 0.304
 
     var body: some View {
-        // Top-aligned: the panel's top edge lines up with the portrait's, and so with the
-        // minimap's across the screen.
-        // A little air between the face and the panel (playtesting 2026-10-26).
-        PortraitBeside(width: width, least: size, spacing: 9) {
-            GeometryReader { proxy in
-                let side = min(proxy.size.width, proxy.size.height)
-                // A friend's face inside the party frame's carved ring.
-                Portrait(face: face, level: level, size: Self.nameOnly ? side * 0.76 : side, glowing: glowing)
-                    .frame(width: side, height: side)
+        let nameStart = Self.height * Self.leftCap + 4
+        let nameWidth = width - nameStart - Self.height * Self.rightCap - 4
+        let nameText = Text(verbatim: name).foregroundStyle(HUDStyle.nameYellow)
+        let detailText = Text(verbatim: detail).foregroundStyle(HUDStyle.cream)
+        return WoodThreeSlice(name: "WoodPartyFrame", left: Self.leftCap, right: Self.rightCap)
+            .frame(width: width, height: Self.height)
+            .overlay(alignment: .leading) {
+                Portrait(face: face, level: level, size: Self.height * 0.76)
+                    .frame(width: Self.height, height: Self.height)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                // Names and words in the game's rounded letters; only numbers are monospaced
-                // (2026-10-26).
-                HStack(spacing: 4) {
-                    Text(name).font(HUDStyle.font(size > 40 ? 11 : 10)).foregroundStyle(HUDStyle.nameYellow).lineLimit(1)
-                    if let detail {
-                        Text(detail).font(HUDStyle.font(9)).foregroundStyle(HUDStyle.dim).lineLimit(1)
-                    }
-                }
-                .shadow(color: .black, radius: 0, x: 1, y: 1)
-                // The name up at the top and the bars right under it (playtesting 2026-10-26: the
-                // name sat low, room above it; pushed apart, the gap between them was too big). A
-                // friend's row, a name alone, keeps it in the middle.
-                bars()
+            .overlay(alignment: .topLeading) {
+                Text("\(nameText)  \(detailText)")
+                    .font(HUDStyle.font(10))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .shadow(color: .black.opacity(0.7), radius: 0, x: 0, y: 1)
+                    .frame(width: nameWidth, height: 10, alignment: .leading)
+                    .offset(x: nameStart, y: Self.height * 0.32 - 5)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: Self.nameOnly ? .leading : .topLeading)
-            .padding(.horizontal, 7)
-            // Your name a little down from the panel's top edge (playtesting 2026-10-30: it sat
-            // against it); a friend's, a name alone, is in the middle anyway.
-            .padding(.top, Self.nameOnly ? 2 : 6)
-            .padding(.bottom, 5)
-            .background { if !Self.nameOnly { HUDStyle.panel(shape: HUDStyle.hudPanelShape) } }
-        }
-        // A friend's row on the carved party frame (tools/hud_game_art.py), its ring round the face.
-        .background { if Self.nameOnly { WoodThreeSlice(name: "WoodPartyFrame", left: 1.0795, right: 0.304) } }
-    }
-}
-
-/// A portrait beside its panel: the panel as tall as its name and bars, the portrait a square as
-/// tall as that (at least `least`), the panel taking the rest of `width`. The panel's height doesn't
-/// hang on its width (one line of name, bars of fixed height), so it's measured first.
-private struct PortraitBeside: Layout {
-    let width: CGFloat
-    let least: CGFloat
-    let spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        CGSize(width: width, height: side(subviews))
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard subviews.count == 2 else { return }
-        let length = side(subviews)
-        subviews[0].place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: length, height: length))
-        subviews[1].place(at: CGPoint(x: bounds.minX + length + spacing, y: bounds.minY), anchor: .topLeading,
-                          proposal: ProposedViewSize(width: max(0, width - length - spacing), height: length))
-    }
-
-    private func side(_ subviews: Subviews) -> CGFloat {
-        guard subviews.count == 2 else { return least }
-        let panel = subviews[1].sizeThatFits(ProposedViewSize(width: max(0, width - least - spacing), height: nil)).height
-        return max(least, panel.rounded(.up))
+            .contentShape(Rectangle())
     }
 }
 

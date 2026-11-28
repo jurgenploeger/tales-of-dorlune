@@ -36,7 +36,7 @@ struct SpriteArt {
     let size: CGSize
 }
 
-/// A directional walk cycle. The first frame of each direction doubles as the idle pose.
+/// A directional walk cycle, with separate idle and attack frames where drawn.
 struct WalkCycle {
     let frames: [Direction: [SKTexture]]
     let size: CGSize
@@ -52,6 +52,10 @@ struct WalkCycle {
 
     func frames(_ direction: Direction) -> [SKTexture] {
         frames[direction] ?? frames[.down] ?? []
+    }
+
+    func standing(_ direction: Direction) -> SKTexture? {
+        idle?[direction]?.first ?? frames(direction).first
     }
 
     /// The same picture whichever way it goes (a single image, or a sheet with no side views): it's
@@ -77,6 +81,7 @@ final class ArtLibrary {
     private let manifest: ArtManifest
     private var textures: [String: SKTexture] = [:]
     private var cycles: [String: WalkCycle] = [:]
+    private var battleCycles: [String: WalkCycle] = [:]
     private var images: [String: UIImage] = [:]
     /// Sprites made at runtime (the customised hero, recoloured companions), keyed by id.
     private var runtime: [String: (asset: ArtAsset, key: String)] = [:]
@@ -202,6 +207,7 @@ final class ArtLibrary {
         textures[id] = nil
         gradedTextures[id] = nil
         cycles[id] = nil
+        battleCycles[id] = nil
         images = images.filter { $0.key != id && !$0.key.hasPrefix(id + "#") }
     }
 
@@ -1909,6 +1915,20 @@ final class ArtLibrary {
         return cycle
     }
 
+    /// Battle faces opponents across the field. For sheets with distorted side art, use the
+    /// existing front three-quarter frames in both directions for every battle animation.
+    func battleCycle(_ id: String) -> WalkCycle {
+        if let cached = battleCycles[id] { return cached }
+        let scale = CGFloat(asset(id)?.scale ?? 1)
+        let cycle = motionCycle(id, scale: scale, battle: true) ?? walkCycle(id)
+        battleCycles[id] = cycle
+        return cycle
+    }
+
+    private static let battleThreeQuarterArt: Set<String> = [
+        "monster_black_kong", "monster_dream_phantom", "monster_phantom", "monster_snowman", "monster_wood_monkey",
+    ]
+
     private func makeWalkCycle(_ id: String) -> WalkCycle {
         let asset = asset(id)
         let kind = kind(of: id)
@@ -1961,11 +1981,12 @@ final class ArtLibrary {
 
     /// A monster's ChatGPT sheet (`art/sprites/motion_<id>.png`, or a recolour of its base's in
     /// art/assets.json; tools/monster_motion_art.py): square frames, 9 columns (idle 2, walk 4, attack 3)
-    /// by 8 rows (down, right, up, left, then the four diagonals, not used yet). Nil when it has none.
-    private func motionCycle(_ id: String, scale: CGFloat) -> WalkCycle? {
-        guard let image = motionImage(id) else { return nil }
+    /// by 8 rows (down, right, up, left, then the four diagonals). Nil when the needed rows are missing.
+    private func motionCycle(_ id: String, scale: CGFloat, battle: Bool = false) -> WalkCycle? {
+        guard let motion = motionImage(id), !battle || Self.battleThreeQuarterArt.contains(motion.source) else { return nil }
+        let image = motion.image
         let frame = image.width / 9
-        guard frame > 0, image.height >= frame * 4 else { return nil }
+        guard frame > 0, image.width == frame * 9, image.height >= frame * (battle ? 6 : 4) else { return nil }
         let sheet = SKTexture(cgImage: image)
         sheet.filteringMode = .nearest
         let width = CGFloat(image.width), height = CGFloat(image.height), side = CGFloat(frame)
@@ -1977,7 +1998,7 @@ final class ArtLibrary {
             texture.filteringMode = .nearest
             return texture
         }
-        let rows: [Direction: Int] = [.down: 0, .right: 1, .up: 2, .left: 3]
+        let rows: [Direction: Int] = [.down: 0, .right: battle ? 4 : 1, .up: 2, .left: battle ? 5 : 3]
         var walk: [Direction: [SKTexture]] = [:], idle: [Direction: [SKTexture]] = [:], attack: [Direction: [SKTexture]] = [:]
         for (direction, row) in rows {
             idle[direction] = (0..<2).map { cell($0, row) }
@@ -1991,11 +2012,12 @@ final class ArtLibrary {
     }
 
     /// Its own motion sheet, else its base's recoloured as it is (a variant, a recoloured companion).
-    private func motionImage(_ id: String, depth: Int = 0) -> CGImage? {
-        if let own = sourceImage("motion_" + id) { return own }
+    private func motionImage(_ id: String, depth: Int = 0) -> (image: CGImage, source: String)? {
+        if let own = sourceImage("motion_" + id) { return (own, id) }
         guard depth < 3, layerSets[id] == nil, let derive = asset(id)?.derive, derive.layers == nil,
-              let base = motionImage(derive.from, depth: depth + 1) else { return nil }
-        return Recolor.apply(derive.recolor, to: base)
+              let base = motionImage(derive.from, depth: depth + 1),
+              let recolored = Recolor.apply(derive.recolor, to: base.image) else { return nil }
+        return (recolored, base.source)
     }
 
     /// Where a sheet's frames lie, to find each direction's first.

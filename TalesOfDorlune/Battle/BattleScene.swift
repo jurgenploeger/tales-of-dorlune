@@ -399,7 +399,7 @@ final class BattleScene: SKScene {
     /// Which way fighters look: across at the other side in profile, as in Fairyland Online's battles. In
     /// portrait the two lines face off up and down the screen, but people still turn sideways, your
     /// party to the left toward the monsters up on the left and those to the right, instead of
-    /// showing their backs. (Monsters have only a front view, so they look the same either way.)
+    /// showing their backs. Battle cycles choose the suitable pose for each horizontal direction.
     private static func profile(_ facing: Direction) -> Direction {
         switch facing {
         case .up: .left
@@ -1769,11 +1769,11 @@ final class BattleActor: SKNode {
 
     init(fighter: Combatant, art: ArtLibrary) {
         fighterID = fighter.id
-        cycle = art.walkCycle(fighter.art)
+        cycle = art.battleCycle(fighter.art)
         // A boss towers over its wave at 3× (a whole number, so its pixels stay square).
         isBoss = BattleController.isBoss(fighter)
         let size = cycle.size * (isBoss ? 3 : 2)
-        sprite = SKSpriteNode(texture: cycle.frames(.down).first, size: size)
+        sprite = SKSpriteNode(texture: cycle.standing(.down), size: size)
         sprite.anchorPoint = CGPoint(x: 0.5, y: 0.05)
         // Everyone with MP shows it in a blue bar under their HP.
         bar = HealthBar(width: 44, level: fighter.level, mana: fighter.stats.mp > 0)
@@ -1931,7 +1931,7 @@ final class BattleActor: SKNode {
         setScale(scale)
         if !hasActions() { position = point }
         zPosition = -point.y
-        sprite.texture = cycle.frames(direction).first
+        sprite.texture = cycle.standing(direction)
         let turned = facing != direction
         facing = direction
         if turned, cycle.idle != nil { startIdle() }
@@ -1963,7 +1963,7 @@ final class BattleActor: SKNode {
             .setTexture(frames[0]), .wait(forDuration: windUp),
             .setTexture(frames[1]), .wait(forDuration: strike + 0.12),
             .setTexture(frames[2]), .wait(forDuration: 0.14),
-            .setTexture(cycle.frames(facing).first ?? frames[2]),
+            .setTexture(cycle.standing(facing) ?? frames[2]),
             .run { [weak self] in self?.startIdle() },
         ]), withKey: "attack")
     }
@@ -1989,7 +1989,7 @@ final class BattleActor: SKNode {
 
     /// The fighter, and the weapon in hand, turned to `direction` for a moment (`facing` stays).
     private func show(facing direction: Direction) {
-        let texture = cycle.frames(direction).first
+        let texture = cycle.standing(direction)
         guard sprite.texture !== texture else { return }
         sprite.texture = texture
         if let weapon = sprite.childNode(withName: "weapon") as? SKSpriteNode {

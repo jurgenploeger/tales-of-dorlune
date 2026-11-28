@@ -701,7 +701,7 @@ private struct CommandPad: View {
     }
 
     private func tint(for id: String, main: Bool) -> RoundCommandButton.Tint {
-        if id == "capture" { return controller.canCapture ? .special : main ? .primary : .normal }
+        if id == "capture" { return .normal }
         if id == "items", controller.needsHealing { return .heal }
         return main ? .primary : .normal
     }
@@ -1503,9 +1503,8 @@ private struct RightToLeftRows: Layout {
 
 struct RoundCommandButton: View {
     enum Tint {
-        /// special glows gold (Capture); heal glows green (Items when HP is low); lit is a switch
-        /// that's on (Auto, double pace), gold without the glow.
-        case primary, normal, special, heal, quiet, lit
+        /// Heal highlights Items when HP is low. Lit shows an active switch (Auto, double pace).
+        case primary, normal, heal, quiet, lit
     }
 
     let title: String
@@ -1522,7 +1521,7 @@ struct RoundCommandButton: View {
     private var colors: [Color] {
         switch tint {
         case .primary: [Color(red: 1, green: 0.62, blue: 0.45), Color(red: 0.9, green: 0.3, blue: 0.3)]
-        case .special, .lit: [Color(red: 1, green: 0.92, blue: 0.55), Color(red: 0.98, green: 0.68, blue: 0.2)]
+        case .lit: [Color(red: 1, green: 0.92, blue: 0.55), Color(red: 0.98, green: 0.68, blue: 0.2)]
         case .heal: [Color(red: 0.8, green: 1, blue: 0.75), Color(red: 0.3, green: 0.78, blue: 0.4)]
         case .normal, .quiet: HUDStyle.tile
         }
@@ -1535,7 +1534,6 @@ struct RoundCommandButton: View {
     /// Buttons that want attention pulse with a coloured glow.
     private var glow: Color? {
         switch tint {
-        case .special: HUDStyle.gold
         case .heal: HUDStyle.green
         default: nil
         }
@@ -1544,7 +1542,7 @@ struct RoundCommandButton: View {
     /// A light button (gold, green), its icon on a pale ground.
     private var isLight: Bool {
         switch tint {
-        case .special, .heal, .lit: true
+        case .heal, .lit: true
         case .primary, .normal, .quiet: false
         }
     }
@@ -1552,7 +1550,7 @@ struct RoundCommandButton: View {
     private var foreground: Color {
         switch tint {
         case .primary, .normal, .quiet: .white
-        case .special, .heal, .lit: HUDStyle.ink
+        case .heal, .lit: HUDStyle.ink
         }
     }
 
@@ -2075,9 +2073,7 @@ private struct BossStoryCard: View {
 }
 
 /// What a win (or a quest) turned up, as little item tiles with how many and the name underneath,
-/// each slot filling in turn with a pop (after SpriteCook's inventory article; the user picked it from
-/// a mock-up, 2026-11-13): a rare find flashes sparkles in its rarity's colour and chimes, a
-/// legendary one lights a warm glow behind the card. All at once with Reduce Motion.
+/// each slot filling in turn with a pop and a chime. All at once with Reduce Motion.
 struct LootGrid: View {
     let loot: [(id: String, count: Int)]
     var title = L("Found")
@@ -2086,10 +2082,7 @@ struct LootGrid: View {
     var sources: [String: String] = [:]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// How many slots have filled so far, the one whose sparkles are flying, and the legendary glow.
     @State private var shown = 0
-    @State private var burst: Int?
-    @State private var glow = 0.0
 
     var body: some View {
         VStack(spacing: 6) {
@@ -2108,9 +2101,6 @@ struct LootGrid: View {
                                 if index < shown {
                                     ItemIcon(item: item, size: 40, count: entry.count)
                                         .transition(.scale(scale: 0.4).combined(with: .opacity))
-                                }
-                                if burst == index, let color = rarity.color {
-                                    SparkleBurst(color: color)
                                 }
                             }
                             .frame(width: 40, height: 40)
@@ -2140,13 +2130,6 @@ struct LootGrid: View {
         .padding(10)
         .frame(maxWidth: .infinity)
         .background(GlassCard(radius: 12))
-        .background {
-            // A legendary find's warm glow behind the card.
-            RadialGradient(colors: [Rarity.legendaryGlow, .clear], center: .center, startRadius: 10, endRadius: 190)
-                .padding(-40)
-                .opacity(glow)
-                .allowsHitTesting(false)
-        }
         .task { await reveal() }
     }
 
@@ -2162,35 +2145,8 @@ struct LootGrid: View {
             let rarity = Content.shared.rarity(of: loot[index].id)
             withAnimation(.spring(response: 0.28, dampingFraction: 0.55)) { shown = index + 1 }
             SoundEffects.shared.play(rarity == .legendary ? .lootLegend : rarity >= .rare ? .lootRare : .lootPop)
-            if rarity >= .rare { burst = index }
-            if rarity == .legendary {
-                withAnimation(.easeOut(duration: 0.3)) { glow = 1 }
-                withAnimation(.easeIn(duration: 1.6).delay(0.6)) { glow = 0.3 }
-            }
             try? await Task.sleep(for: .milliseconds(rarity >= .rare ? 320 : 120))
         }
-    }
-}
-
-/// Sparkles flying out of a slot as a rare find fills it (`LootGrid`), in its rarity's colour and white.
-private struct SparkleBurst: View {
-    let color: Color
-    @State private var out = false
-
-    var body: some View {
-        ZStack {
-            ForEach(0..<6, id: \.self) { k in
-                let angle = Double(k) / 6 * 2 * Double.pi - Double.pi / 2
-                IconImage(.sparkles, size: k % 2 == 0 ? 12 : 9)
-                    .foregroundStyle(k % 2 == 0 ? color : Color.white)
-                    .offset(x: out ? CGFloat(cos(angle) * 30) : 0, y: out ? CGFloat(sin(angle) * 30) : 0)
-                    .scaleEffect(out ? 1 : 0.4)
-                    .opacity(out ? 0 : 1)
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .onAppear { withAnimation(.easeOut(duration: 0.7)) { out = true } }
     }
 }
 

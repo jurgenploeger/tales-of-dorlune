@@ -3,12 +3,10 @@ import SwiftUI
 /// A little square badge with an icon on a tinted tile, like an inventory slot.
 struct IconTile: View {
     let icon: GameIcon
-    let tint: Color
+    var tint: Color = .clear
     var size: CGFloat = 32
     /// Pixel art shown instead of the icon when there is some.
     var picture: UIImage? = nil
-    /// Its light rim in a colour of its own (an item's rarity, `Rarity.color`), a little bolder.
-    var rim: Color? = nil
     /// In the carved item slot (`WoodSlot`, tools/hud_game_art.py; the user, 2026-11-28) instead of a
     /// tinted tile: an item's, in the Bag, a shop or on the hero.
     var wood = false
@@ -28,14 +26,6 @@ struct IconTile: View {
         Image("WoodSlot")
             .resizable()
             .frame(width: size, height: size)
-            .overlay {
-                // Its rarity a rim inside the carving.
-                if let rim {
-                    RoundedRectangle(cornerRadius: size * 0.14)
-                        .strokeBorder(rim, lineWidth: max(1.5, size * 0.045))
-                        .padding(size * 0.17)
-                }
-            }
             .overlay {
                 if let picture {
                     Image(uiImage: picture)
@@ -60,7 +50,7 @@ struct IconTile: View {
             // should have a bit more border contrast"): on the windows' blue a pale rim alone washed out.
             .overlay(RoundedRectangle(cornerRadius: size * 0.26).strokeBorder(HUDStyle.ink.opacity(0.9), lineWidth: edge))
             .overlay(RoundedRectangle(cornerRadius: size * 0.26).inset(by: edge)
-                .strokeBorder(rim ?? .white.opacity(0.85), lineWidth: rim == nil ? 1.5 : max(2, size * 0.055)))
+                .strokeBorder(.white.opacity(0.85), lineWidth: 1.5))
             .overlay(alignment: .top) {
                 // Glossy top, like Fairyland Online's inventory icons.
                 Capsule().fill(.white.opacity(0.28)).frame(height: size * 0.22).padding(.horizontal, size * 0.14).padding(.top, size * 0.08)
@@ -94,20 +84,11 @@ struct ItemIcon: View {
     var upgrade = false
 
     var body: some View {
-        // Its rarity on its rim (the user picked it from a mock-up, 2026-11-13, after SpriteCook's
-        // inventory article): none for a common one, a sparkle in the corner from rare up, a warm glow
-        // round a legendary one. A quest treasure (`Content.questGiving`) is epic, and keeps its badge
-        // once there's room.
         let treasure = Content.shared.isTreasure(item.id)
-        let rarity = Content.shared.rarity(of: item.id)
-        IconTile(icon: item.icon.flatMap(GameIcon.init) ?? .gift, tint: tint, size: size,
-                 picture: item.art.flatMap(ArtLibrary.shared.artImage), rim: rarity.color, wood: true)
-            .shadow(color: rarity == .legendary ? Rarity.legendaryGlow : .clear, radius: rarity == .legendary ? size * 0.18 : 0)
+        IconTile(icon: item.icon.flatMap(GameIcon.init) ?? .gift, size: size,
+                 picture: item.art.flatMap(ArtLibrary.shared.artImage), wood: true)
             .overlay(alignment: .bottomLeading) {
                 if treasure && size >= 28 { TreasureBadge(size: min(17, size * 0.36)).offset(x: -4, y: 4) }
-            }
-            .overlay(alignment: .bottomTrailing) {
-                if rarity >= .rare, !treasure, size >= 28, let color = rarity.color { RaritySparkle(color: color, size: min(16, size * 0.34)) }
             }
             .overlay(alignment: .topTrailing) {
                 if count > 1 { CountBadge(count: count).offset(x: 5, y: -5) }
@@ -115,21 +96,6 @@ struct ItemIcon: View {
             .overlay(alignment: .topLeading) {
                 if upgrade { UpgradeBadge().offset(x: -5, y: -5) }
             }
-    }
-
-    private var tint: Color {
-        switch item.type {
-        case .consumable: item.mp != nil ? Color(red: 0.3, green: 0.55, blue: 0.95) : item.hatches != nil ? Color(red: 0.95, green: 0.7, blue: 0.3) : Color(red: 0.92, green: 0.35, blue: 0.45)
-        case .weapon: Color(red: 0.5, green: 0.56, blue: 0.68)
-        case .armor: Color(red: 0.62, green: 0.45, blue: 0.3)
-        case .gloves: Color(red: 0.78, green: 0.5, blue: 0.32)
-        case .necklace: Color(red: 0.85, green: 0.62, blue: 0.3)
-        case .boots: Color(red: 0.4, green: 0.6, blue: 0.85)
-        case .accessory: Color(red: 0.62, green: 0.4, blue: 0.85)
-        case .cape: Color(red: 0.78, green: 0.36, blue: 0.62)
-        case .head: Color(red: 0.92, green: 0.5, blue: 0.28)
-        case .material: Color(red: 0.55, green: 0.6, blue: 0.4)
-        }
     }
 }
 
@@ -232,7 +198,7 @@ struct ArtPill: View {
     var body: some View {
         WoodPillBody(text: text, size: size) {
             if let image = ArtLibrary.shared.artImage(art) {
-                Image(uiImage: image).resizable().interpolation(.none)
+                Image(uiImage: image).resizable().interpolation(.none).scaledToFit()
             } else {
                 IconImage(fallback, size: size * 1.4).foregroundStyle(HUDStyle.gold)
             }
@@ -241,8 +207,8 @@ struct ArtPill: View {
 }
 
 /// A carved pill (`WoodThreeSlice.pill`, tools/hud_game_art.py; the user's pick, 2026-11-27): `picture` in
-/// the round socket at its left, `text` in the groove after it, in the wood's lettering. `size` is the
-/// figures' point size; the pill is about 2.3 times as tall.
+/// the round socket at its left and `text` in the groove after it. `size` controls the pill's
+/// height and icon socket, with the figures set a point smaller.
 struct WoodPillBody<Picture: View>: View {
     let text: String
     let size: CGFloat
@@ -255,7 +221,7 @@ struct WoodPillBody<Picture: View>: View {
                 .frame(width: height * 0.62, height: height * 0.62)
                 .frame(width: height * 0.98, height: height)
             Text(text)
-                .font(HUDStyle.mono(size))
+                .font(HUDStyle.mono(max(10, size - 1)))
                 .monospacedDigit()
                 .foregroundStyle(HUDStyle.woodText)
                 .lineLimit(1)
@@ -280,8 +246,7 @@ extension Rarity {
         }
     }
 
-    /// Its slot's rim and its name's colour, light enough to read on the glass: none for a common
-    /// one, which looks as every slot did.
+    /// The rarity label's colour on the item card.
     var color: Color? {
         switch self {
         case .common: nil
@@ -292,23 +257,6 @@ extension Rarity {
         }
     }
 
-    /// The warm glow round a legendary slot.
-    static let legendaryGlow = Color(red: 1, green: 0.75, blue: 0.25).opacity(0.75)
-}
-
-/// A rare find's sparkle in the corner of its slot (`ItemIcon`), in its rarity's colour.
-struct RaritySparkle: View {
-    let color: Color
-    var size: CGFloat = 14
-
-    var body: some View {
-        IconImage(.sparkles, size: size)
-            .foregroundStyle(color)
-            .shadow(color: .white.opacity(0.9), radius: 1.5)
-            .shadow(color: HUDStyle.ink.opacity(0.6), radius: 0, x: 0, y: 1)
-            .offset(x: 4, y: 4)
-            .accessibilityHidden(true)
-    }
 }
 
 /// Something better to wear: a gold arrow pointing up, on a badge like `CountBadge`.

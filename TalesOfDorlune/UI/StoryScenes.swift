@@ -154,7 +154,7 @@ private struct VignetteHUDView: View {
                                             .brightness(hud.pressed == skill.id ? 0.08 : 0)
                                     }
                                     if hud.capture {
-                                        command("capture", title: L("Capture"), icon: .sealStone, size: CommandRow.size, tint: .special)
+                                        command("capture", title: L("Capture"), icon: .sealStone, size: CommandRow.size, tint: .normal)
                                             .transition(.scale(scale: 0.2).combined(with: .opacity))
                                     }
                                     command("attack", title: L("Attack"), icon: .sword, size: CommandRow.size, tint: .primary)

@@ -54,7 +54,8 @@ struct WoodButtonFace: View {
                 .resizable()
                 .frame(width: size, height: size)
                 .overlay {
-                    IconImage(icon, size: (size * 0.5).rounded())
+                    // The plain down arrow means scrolling. Its pixel-art counterpart depicts a tray.
+                    IconImage(icon, size: icon == .arrowDown ? 17 : (size * 0.5).rounded())
                         .foregroundStyle(HUDStyle.woodText)
                 }
         }
