@@ -194,7 +194,7 @@ struct WorldAtlas: View {
             HStack(alignment: .center, spacing: 8) {
                 filterMenu
                 Spacer(minLength: 8)
-                controls
+                controls.fixedSize(horizontal: true, vertical: false)
             }
             // 14 round the row and each button's 2-point tap margin: every edge you see 16 from the
             // window's, foot and sides alike (the user, 2026-11-11: "The margins around the dropdown
@@ -526,20 +526,20 @@ struct WorldAtlas: View {
             SoundEffects.shared.play(.tap, volume: 0.7)
             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { filtering.toggle() }
         } label: {
-            HStack(spacing: 6) {
-                Text(filter == .all ? L("Show all") : filter.title)
-                    .lineLimit(1)
-                IconImage(.chevronUp, size: 14)
-                    .rotationEffect(.degrees(filtering ? 180 : 0))
+            WoodCapsuleContent {
+                HStack(spacing: 6) {
+                    Text(filter == .all ? L("Show all") : filter.title)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    IconImage(.chevronUp, size: 14)
+                        .rotationEffect(.degrees(filtering ? 180 : 0))
+                }
+                .font(HUDStyle.font(12))
+                .foregroundStyle(HUDStyle.ink)
+                .frame(minHeight: 40)
             }
-            .font(HUDStyle.font(12))
-            .foregroundStyle(HUDStyle.ink)
-            .padding(.horizontal, 24)
-            .frame(minHeight: 40)
-            // The carved gold capsule, as the windows' main buttons; which filter is on is its face.
             .background(WoodThreeSlice.capsule(gold: true, pressed: filtering))
             .shadow(color: .black.opacity(0.3), radius: 2, x: 0, y: 1)
-            .fixedSize()
             // 44 to tap, its face 2 in all round as the round buttons' is, so the row's edges line up.
             .padding(2)
             .contentShape(Capsule())

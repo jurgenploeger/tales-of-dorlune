@@ -131,6 +131,32 @@ struct WoodThreeSlice: View {
     static var heroPlate: WoodThreeSlice { WoodThreeSlice(name: "WoodHeroPlate", left: 1.117, right: 0.452) }
 }
 
+/// Space measured inside the carved rims at the rendered height. A wrapped label has a taller
+/// capsule and wider end caps, so size it again using the wrapped height.
+struct WoodCapsuleContent: Layout {
+    private func contentWidth(_ width: CGFloat, height: CGFloat) -> CGFloat {
+        max(0, width - 2 * min(max(0, (width - 16) / 2), inset(height)))
+    }
+
+    private func inset(_ height: CGFloat) -> CGFloat {
+        (height * 0.55).rounded(.up) + 3
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let label = subviews.first else { return .zero }
+        let ideal = label.sizeThatFits(.unspecified)
+        let width = min(proposal.width ?? .infinity, ideal.width + 2 * inset(ideal.height))
+        let first = label.sizeThatFits(ProposedViewSize(width: contentWidth(width, height: ideal.height), height: nil))
+        let fitted = label.sizeThatFits(ProposedViewSize(width: contentWidth(width, height: first.height), height: nil))
+        return CGSize(width: width, height: fitted.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                              proposal: ProposedViewSize(width: contentWidth(bounds.width, height: bounds.height), height: nil))
+    }
+}
+
 /// A HUD panel's carved frame, half the windows' (`WoodPanelFrame`: corners 11 points).
 struct WoodPanelFrame: View {
     var body: some View {

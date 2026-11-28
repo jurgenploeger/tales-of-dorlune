@@ -1868,11 +1868,9 @@ private struct ResultPanel: View {
             // As tall as the rewards, scrolling only when they can't all fit (a big win, or a
             // phone on its side), with its scroll bar along the window's right edge.
             FittedScroll(edge: Self.inset) { details }
-            Button(action: advance) {
-                Text(L("Continue")).padding(.horizontal, 5)
-            }
-            .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
-            .padding(.top, 6)
+            Button(L("Continue"), action: advance)
+                .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
+                .padding(.top, 6)
         }
         .padding(Self.inset)
         .frame(maxWidth: 420)

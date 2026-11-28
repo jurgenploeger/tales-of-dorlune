@@ -227,8 +227,9 @@ struct WoodPillBody<Picture: View>: View {
                 .foregroundStyle(HUDStyle.woodText)
                 .lineLimit(1)
                 .fixedSize()
-                .padding(.leading, height * 0.06)
-                .padding(.trailing, height * 0.42)
+                // Leave clearance beyond the icon socket and before the right cap's leaf.
+                .padding(.leading, (height * 0.19).rounded())
+                .padding(.trailing, (height * 0.50).rounded())
         }
         .frame(height: height)
         .background(WoodThreeSlice.pill)

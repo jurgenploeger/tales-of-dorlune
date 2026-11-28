@@ -577,6 +577,7 @@ private struct ShopPanel: View {
                     ShopPriceLabel(title: L("{gold}g", ["gold": item.price]))
                 }
                 .buttonStyle(PixelButtonStyle(tint: short <= 0 ? HUDStyle.gold : HUDStyle.dim, compact: true))
+                .fixedSize(horizontal: true, vertical: false)
                 .accessibilityHint(short > 0 ? L("Need {gold} more gold", ["gold": short]) : "")
                 // Why its price is grey, short and quiet under it (0.9.74's orange line under the
                 // name, on nearly every row at low gold, doubled the rows and turned the shop orange).
@@ -632,6 +633,7 @@ private struct ShopPanel: View {
                     ShopPriceLabel(title: L("Sell {gold}g", ["gold": GameSession.sellPrice(of: item)]))
                 }
                 .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
+                .fixedSize(horizontal: true, vertical: false)
             }
             .font(HUDStyle.font(12))
             .groupRow()
@@ -639,15 +641,12 @@ private struct ShopPanel: View {
     }
 }
 
-/// Reserve the full translated price and keep its text clear of the carved end caps.
+/// Reserve the full translated price on one line, even in a tight shop row.
 private struct ShopPriceLabel: View {
     let title: String
 
     var body: some View {
-        Text(title)
-            .lineLimit(1)
-            .fixedSize(horizontal: true, vertical: false)
-            .padding(.horizontal, 4)
+        Text(title).lineLimit(1)
     }
 }
 

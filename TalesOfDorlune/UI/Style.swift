@@ -860,17 +860,26 @@ struct PixelButtonStyle: ButtonStyle {
     }
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let label = configuration.label
             .labelStyle(ButtonLabelStyle())
             .font(HUDStyle.font(primary ? 18 : compact ? 11 : 13))
             .foregroundStyle(wood == false ? HUDStyle.woodText : HUDStyle.ink)
-            .padding(.horizontal, primary ? 24 : compact ? 12 : 16)
             .padding(.vertical, primary ? 15 : compact ? 6 : 9)
-            .background { face(pressed: configuration.isPressed) }
-            .offset(y: configuration.isPressed ? 2 : 0)
-            .onChange(of: configuration.isPressed) { _, pressed in
-                if pressed { SoundEffects.shared.play(.tap, volume: 0.7) }
+        return Group {
+            if wood != nil {
+                WoodCapsuleContent {
+                    label.multilineTextAlignment(.center)
+                }
+            } else {
+                label.padding(.horizontal, primary ? 24 : compact ? 12 : 16)
             }
+        }
+        .contentShape(Rectangle())
+        .background { face(pressed: configuration.isPressed) }
+        .offset(y: configuration.isPressed ? 2 : 0)
+        .onChange(of: configuration.isPressed) { _, pressed in
+            if pressed { SoundEffects.shared.play(.tap, volume: 0.7) }
+        }
     }
 }
 
