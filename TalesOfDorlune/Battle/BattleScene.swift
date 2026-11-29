@@ -2,7 +2,7 @@ import CoreImage
 import SpriteKit
 
 /// The battle stage, Fairyland Online-style: the fight happens right where you were walking (a
-/// snapshot of the map), fighters stand on ground circles in two diagonal lines, and every
+/// snapshot of the map), fighters stand in two diagonal lines, and every
 /// skill has its own effect that grows with the skill's level.
 final class BattleScene: SKScene {
     private let controller: BattleController
@@ -42,7 +42,7 @@ final class BattleScene: SKScene {
             addChild(skyHolder)
         }
         for fighter in controller.combatants {
-            let actor = BattleActor(fighter: fighter, art: art)
+            let actor = BattleActor(fighter: fighter, art: art, showsPartyRings: false)
             if fighter.isHero {
                 actor.setWeapon(controller.session.equipped(.weapon))
             } else if let person = controller.person(behind: fighter) {
@@ -67,6 +67,13 @@ final class BattleScene: SKScene {
 
     /// Whose move you're choosing, its ring lit: your hero, then your companion.
     private var chooserID: Int?
+    private lazy var choosingRing = {
+        let texture = BattlePixels.art("rune", 64, 32, 4)[2]
+        let ring = SKSpriteNode(texture: texture)
+        ring.name = "choosingRing"
+        ring.zPosition = -2
+        return ring
+    }()
 
     override func update(_ currentTime: TimeInterval) {
         let dt = lastUpdate == 0 ? 0 : min(0.1, currentTime - lastUpdate)
@@ -75,11 +82,14 @@ final class BattleScene: SKScene {
         // Checked each frame: the controller decides whose choice it is, and when.
         let deciding: [BattleController.Phase] = [.command, .items, .stones, .target]
         let chooser = controller.choosingForCompanion ? controller.companion : controller.hero
-        let choosing = controller.hasBegun && deciding.contains(controller.phase) && chooser?.isAlive == true ? chooser?.id : nil
+        let choosing = controller.hasBegun && !controller.isAuto && deciding.contains(controller.phase) && chooser?.isAlive == true ? chooser?.id : nil
         guard choosing != chooserID else { return }
-        if let old = chooserID { actors[old]?.setChoosing(false) }
+        choosingRing.removeFromParent()
         chooserID = choosing
-        if let choosing { actors[choosing]?.setChoosing(true) }
+        if let choosing, let actor = actors[choosing] {
+            choosingRing.setScale(max(1, (actor.sprite.size.width / 64).rounded()))
+            actor.addChild(choosingRing)
+        }
     }
 
     /// How fast everything on the field plays (BattleController.speed: 1, or 2 with the 2× button).
@@ -807,7 +817,7 @@ final class BattleScene: SKScene {
             }
             var arriving: [BattleActor] = []
             for fighter in arrivals {
-                let actor = BattleActor(fighter: fighter, art: art)
+                let actor = BattleActor(fighter: fighter, art: art, showsPartyRings: false)
                 actors[fighter.id] = actor
                 stage.addChild(actor)
                 arriving.append(actor)
@@ -1402,9 +1412,9 @@ final class BattleActor: SKNode {
     private(set) var home: CGPoint = .zero
     private let cycle: WalkCycle
     private let bar: HealthBar
-    private let ring: SKShapeNode
+    private let ring: SKShapeNode?
 
-    init(fighter: Combatant, art: ArtLibrary) {
+    init(fighter: Combatant, art: ArtLibrary, showsPartyRings: Bool = true) {
         fighterID = fighter.id
         cycle = art.walkCycle(fighter.art)
         // A boss towers over its wave at 3× (a whole number, so its pixels stay square).
@@ -1417,16 +1427,19 @@ final class BattleActor: SKNode {
         // Every ground circle is seen from the same angle: its height keeps to its width, so a
         // wide hero's circle isn't flatter than a monster's.
         let ringWidth = max(64, size.width * 0.85)
-        ring = SKShapeNode(ellipseOf: CGSize(width: ringWidth, height: ringWidth * Self.ringAspect))
+        ring = fighter.side == .party && !showsPartyRings
+            ? nil : SKShapeNode(ellipseOf: CGSize(width: ringWidth, height: ringWidth * Self.ringAspect))
         // Your side stands on blue, so it reads apart from the monsters in a crowd.
         restStroke = fighter.side == .party ? UIColor(red: 0.45, green: 0.75, blue: 1, alpha: 0.85) : UIColor(white: 1, alpha: 0.55)
         nameTag = NameTag(fighter.name, size: 9)
         super.init()
-        ring.strokeColor = restStroke
-        ring.lineWidth = 2
-        ring.fillColor = fighter.side == .party ? UIColor(red: 0.15, green: 0.4, blue: 0.9, alpha: 0.22) : UIColor(white: 0, alpha: 0.18)
-        ring.zPosition = -2
-        addChild(ring)
+        if let ring {
+            ring.strokeColor = restStroke
+            ring.lineWidth = 2
+            ring.fillColor = fighter.side == .party ? UIColor(red: 0.15, green: 0.4, blue: 0.9, alpha: 0.22) : UIColor(white: 0, alpha: 0.18)
+            ring.zPosition = -2
+            addChild(ring)
+        }
         addChild(sprite)
         // Name, level and HP on one compact plate under the feet: the name in small letters
         // right on top of the bar, so nothing floats over the fighters' heads.
@@ -1856,34 +1869,11 @@ final class BattleActor: SKNode {
     }
 
     /// A target you can pick: an orange ring.
-    private var targeted = false
-    /// Whose move you're choosing (your hero, then your companion): a steady white ring.
-    private var choosing = false
-
     func setHighlighted(_ highlighted: Bool) {
-        guard highlighted != targeted else { return }
-        targeted = highlighted
-        styleRing()
-    }
-
-    func setChoosing(_ choosing: Bool) {
-        guard choosing != self.choosing else { return }
-        self.choosing = choosing
-        styleRing()
-    }
-
-    private func styleRing() {
-        ring.isAntialiased = !(choosing || targeted)
-        if targeted {
-            ring.strokeColor = UIColor(red: 1, green: 0.6, blue: 0.2, alpha: 0.95)
-            ring.lineWidth = 3
-        } else if choosing {
-            ring.strokeColor = .white
-            ring.lineWidth = 3
-        } else {
-            ring.strokeColor = restStroke
-            ring.lineWidth = 2
-        }
+        guard let ring else { return }
+        ring.isAntialiased = !highlighted
+        ring.strokeColor = highlighted ? UIColor(red: 1, green: 0.6, blue: 0.2, alpha: 0.95) : restStroke
+        ring.lineWidth = highlighted ? 3 : 2
     }
 }
 
