@@ -1422,8 +1422,9 @@ final class BattleActor: SKNode {
     /// Counter the vertical lift while leaving horizontal travel and fighter opacity intact.
     static func groundContact(from: CGFloat, to: CGFloat, duration: TimeInterval) -> SKAction {
         .customAction(withDuration: duration) { node, elapsed in
+            guard let actor = node as? BattleActor else { return }
             let progress = min(1, elapsed / CGFloat(duration))
-            (node as? BattleActor)?.setContactOffset(from + (to - from) * progress)
+            actor.setContactOffset((from + (to - from) * progress) / max(abs(actor.yScale), 0.001))
         }
     }
 
