@@ -373,15 +373,24 @@ final class BattleController {
         let high = max(low, encounters.groupSize.last ?? low)
         let minLevel = encounters.levels.first ?? 1
         let maxLevel = max(minLevel, encounters.levels.last ?? minLevel)
+        #if DEBUG
+        let lineup: [(String, Int)] = DebugLaunch.checksCaptureCrowd
+            ? [("dark_beetle", 48), ("fire_rat", 48), ("fire_rat", 53), ("dark_beetle", 47),
+               ("mud_slime", 46), ("dark_beetle", 48)]
+            : []
+        #else
+        let lineup: [(String, Int)] = []
+        #endif
         // Small groups are common, the biggest rare (squaring the roll leans it low). Over
         // `maxEnemies`, that many come, each standing for its share of the group (`Combatant.share`).
-        let group = min(high, low + Int(pow(Double.random(in: 0..<1), 2) * Double(high - low + 1)))
+        let group = lineup.isEmpty ? min(high, low + Int(pow(Double.random(in: 0..<1), 2) * Double(high - low + 1))) : lineup.count
         let count = min(group, maxEnemies)
         let share = Double(group) / Double(max(1, count))
         var enemies: [Combatant] = []
         for index in 0..<count {
-            guard let id = pick(from: weights), let species = content.monster(id) else { continue }
-            let level = Int.random(in: minLevel...maxLevel)
+            let fixed = lineup.isEmpty ? nil : lineup[index]
+            guard let id = fixed?.0 ?? pick(from: weights), let species = content.monster(id) else { continue }
+            let level = fixed?.1 ?? Int.random(in: minLevel...maxLevel)
             let stats = stronger(species.stats(at: level), share: share)
             var enemy = Combatant(
                 id: 10 + index, side: .enemies, source: .wild(id), name: species.name, art: species.art,
@@ -395,7 +404,7 @@ final class BattleController {
         let engine = BattleEngine(party: party, enemies: enemies, content: content, captureBonus: session.heroClass.captureBonus ?? 1)
         let controller = BattleController(engine: engine, session: session)
         controller.isWild = true
-        controller.isAuto = GameSettings.autoBattle && controller.canAuto
+        controller.isAuto = lineup.isEmpty && GameSettings.autoBattle && controller.canAuto
         return controller
     }
 

@@ -177,6 +177,17 @@ enum DebugLaunch {
     static let usesGreenHUD = flags["greenhud"] != nil
     static let previewsChibi = flags["chibi"] != nil
     static var reducesBattleMotion: Bool { flags["stillfx"] != nil }
+    /// Fixed Rat Cavern lineup and a local geometry/action receipt for a new synthetic game.
+    static var checksCaptureCrowd: Bool { isActive && flags["capturecrowd"] != nil }
+
+    #if DEBUG
+    static func writeCaptureCheck(_ name: String, _ values: [String: Any]) {
+        guard checksCaptureCrowd,
+              let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
+              let data = try? JSONSerialization.data(withJSONObject: values, options: [.sortedKeys]) else { return }
+        try? data.write(to: folder.appending(path: "capture-check-\(name).json"), options: .atomic)
+    }
+    #endif
 
     static var forcesLandscape: Bool { flags["landscape"] != nil }
     /// `dark` or `light`: the app in that look, whatever Settings say (GameSettings.appearanceChoices).

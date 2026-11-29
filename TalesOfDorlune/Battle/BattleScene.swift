@@ -15,6 +15,7 @@ final class BattleScene: SKScene {
     private var ground: SKNode?
     private var actors: [Int: BattleActor] = [:]
     private var markers: [SKNode] = []
+    private var targetLabels: [Int: String] = [:]
     /// Fainted friends shown faintly while you choose who to revive.
     private var ghosts: Set<Int> = []
     /// The land's time of day and weather, as over the map you left (`Sky`, on the same clock, so the
@@ -263,7 +264,48 @@ final class BattleScene: SKScene {
             if actor.home.y > ceiling { actor.nudge(by: CGVector(dx: 0, dy: ceiling - actor.home.y)) }
         }
         separateBars(in: area)
-        showTargets(controller.validTargets)
+        separatePortraitOpponents(in: area)
+        showTargets(controller.validTargets, labels: targetLabels)
+    }
+
+    /// In a second portrait row, a clear plate can still leave one fighter's body behind another.
+    /// Move only a fighter whose visible body overlaps, and keep the existing plate clearances.
+    private func separatePortraitOpponents(in area: CGRect) {
+        let opponents = controller.enemiesOnField.compactMap { actors[$0.id] }
+        guard isPortrait, opponents.count > 5 else { return }
+        let all = opponents + controller.party.compactMap { actors[$0.id] }
+        for actor in opponents where !actor.isBoss {
+            let art = actor.artFrame.insetBy(dx: -2, dy: -2)
+            let bar = actor.barFrame.insetBy(dx: -2, dy: -2)
+            let extent = actor.horizontalExtent
+            let neighbors = all.filter { $0 !== actor }.map { ($0.artFrame, $0.barFrame) }
+            guard neighbors.contains(where: { art.intersects($0.0) }) else { continue }
+            func overlap(_ frame: CGRect, _ obstacle: CGRect) -> CGFloat {
+                let intersection = frame.intersection(obstacle)
+                return intersection.isNull ? 0 : intersection.width * intersection.height
+            }
+            func conflicts(_ art: CGRect, _ bar: CGRect) -> CGFloat {
+                neighbors.reduce(0) { result, neighbor in
+                    result + overlap(art, neighbor.0) + overlap(art, neighbor.1)
+                        + overlap(bar, neighbor.0) + overlap(bar, neighbor.1)
+                }
+            }
+            var best = conflicts(art, bar)
+            var step = CGVector.zero
+            for offset in Self.targetMarkerOffsets {
+                let body = art.offsetBy(dx: offset.dx, dy: offset.dy)
+                let plate = bar.offsetBy(dx: offset.dx, dy: offset.dy)
+                guard extent.lowerBound + offset.dx >= 4, extent.upperBound + offset.dx <= size.width - 4,
+                      body.maxY <= area.maxY, plate.minY >= area.minY else { continue }
+                let score = conflicts(body, plate)
+                if score < best {
+                    best = score
+                    step = offset
+                    if best == 0 { break }
+                }
+            }
+            if step != .zero { actor.nudge(by: step) }
+        }
     }
 
     /// Everyone's bars (the level chip, HP and MP under the feet) clear of everyone else's art and
@@ -547,34 +589,51 @@ final class BattleScene: SKScene {
     // MARK: - Targeting
 
     private static let targetBob: CGFloat = 5
-    private static let targetMarkerOffsets: [CGVector] = stride(from: -48, through: 48, by: 8).flatMap { x in
-        stride(from: -32, through: 48, by: 8).map { y in
-            CGVector(dx: CGFloat(x), dy: CGFloat(y))
+    private static let targetMarkerOffsets = markerOffsets(horizontal: 48, down: 32, up: 48)
+
+    private static func markerOffsets(horizontal: Int, down: Int, up: Int) -> [CGVector] {
+        stride(from: -horizontal, through: horizontal, by: 8).flatMap { x in
+            stride(from: -down, through: up, by: 8).map { y in
+                CGVector(dx: CGFloat(x), dy: CGFloat(y))
+            }
+        }.sorted {
+            let first = $0.dx * $0.dx + $0.dy * $0.dy
+            let second = $1.dx * $1.dx + $1.dy * $1.dy
+            if first != second { return first < second }
+            if $0.dy != $1.dy { return $0.dy > $1.dy }
+            return $0.dx < $1.dx
         }
-    }.sorted {
-        let first = $0.dx * $0.dx + $0.dy * $0.dy
-        let second = $1.dx * $1.dx + $1.dy * $1.dy
-        if first != second { return first < second }
-        if $0.dy != $1.dy { return $0.dy > $1.dy }
-        return $0.dx < $1.dx
     }
 
     /// Keep the full arrow travel and any odds label clear while staying near the same fighter.
     static func targetMarkerPosition(near preferred: CGPoint, envelope: CGRect, inside field: CGRect,
                                      plates: [CGRect], bodies: [CGRect]) -> CGPoint {
-        let points = targetMarkerOffsets.map { preferred + $0 }
+        targetMarkerPosition(near: preferred, footprints: [envelope], inside: field, plates: plates, bodies: bodies)
+    }
+
+    static func targetMarkerPosition(near preferred: CGPoint, footprints: [CGRect], inside field: CGRect,
+                                     plates: [CGRect], bodies: [CGRect]) -> CGPoint {
+        let offsets = footprints.count > 1 ? captureMarkerOffsets : targetMarkerOffsets
+        let points = offsets.map { preferred + $0 }
         func available(_ point: CGPoint, avoiding obstacles: [CGRect]) -> Bool {
-            let frame = envelope.offsetBy(dx: point.x, dy: point.y)
-            return field.contains(frame) && !obstacles.contains { $0.intersects(frame) }
+            footprints.allSatisfy { footprint in
+                let frame = footprint.offsetBy(dx: point.x, dy: point.y)
+                return field.contains(frame) && !obstacles.contains { $0.intersects(frame) }
+            }
         }
-        if let clear = points.first(where: { available($0, avoiding: plates + bodies) }) {
+        let allObstacles = plates + bodies
+        if let clear = points.first(where: { available($0, avoiding: allObstacles) }) {
             return clear
         }
         return points.first(where: { available($0, avoiding: plates) }) ?? preferred
     }
 
+    /// A Seal Stone has a second line of text, so give it room to pass a neighboring plate.
+    private static let captureMarkerOffsets = markerOffsets(horizontal: 72, down: 56, up: 64)
+
     /// `labels`: a word over some of them, above the arrow (a Seal Stone's odds on each monster).
     func showTargets(_ ids: [Int], labels: [Int: String] = [:]) {
+        targetLabels = labels
         markers.forEach { $0.removeFromParent() }
         markers = []
         for id in ghosts where !ids.contains(id) { actors[id]?.alpha = 0 }
@@ -589,6 +648,9 @@ final class BattleScene: SKScene {
                            width: size.width - safe.left - safe.right - 8,
                            height: size.height - safe.top - safe.bottom - 52 - waveRoom)
         let bob = BattlePixels.reduceMotion ? 0 : Self.targetBob
+        #if DEBUG
+        var captureMarkers: [[String: Any]] = []
+        #endif
         for id in ids {
             guard let actor = actors[id] else { continue }
             // A fainted friend (for Revive) has faded away: show it as a ghost to tap.
@@ -604,12 +666,17 @@ final class BattleScene: SKScene {
                 node.attributedText = Nodes.outlined(text, size: 14, color: UIColor(red: 0.62, green: 1, blue: 0.9, alpha: 1))
                 return node
             }
-            var occupied = arrow.frame.union(arrow.frame.offsetBy(dx: 0, dy: bob))
-            if let odds { occupied = occupied.union(odds.frame.offsetBy(dx: 0, dy: 22)) }
-            let envelope = occupied.insetBy(dx: -2, dy: -2)
-            arrow.position = Self.targetMarkerPosition(near: preferred, envelope: envelope, inside: field,
+            var footprints = [arrow.frame.union(arrow.frame.offsetBy(dx: 0, dy: bob)).insetBy(dx: -2, dy: -2)]
+            if let odds { footprints.append(odds.frame.offsetBy(dx: 0, dy: 22).insetBy(dx: -2, dy: -2)) }
+            arrow.position = Self.targetMarkerPosition(near: preferred, footprints: footprints, inside: field,
                                                        plates: plates, bodies: bodies)
-            plates.append(envelope.offsetBy(dx: arrow.position.x, dy: arrow.position.y))
+            let placed = footprints.map { $0.offsetBy(dx: arrow.position.x, dy: arrow.position.y) }
+            plates += placed
+            #if DEBUG
+            if DebugLaunch.checksCaptureCrowd, let value = labels[id] {
+                captureMarkers.append(["id": id, "odds": value, "footprints": placed.map(Self.captureRect)])
+            }
+            #endif
             arrow.zPosition = 20_000
             if bob > 0 {
                 arrow.run(.repeatForever(.sequence([.moveBy(x: 0, y: bob, duration: 0.3), .moveBy(x: 0, y: -bob, duration: 0.3)])))
@@ -627,6 +694,21 @@ final class BattleScene: SKScene {
         for (id, actor) in actors where !ids.contains(id) {
             actor.setHighlighted(false)
         }
+        #if DEBUG
+        if DebugLaunch.checksCaptureCrowd, let view, !captureMarkers.isEmpty {
+            let fighters: [[String: Any]] = standing.map { actor in
+                let center = convertPoint(toView: actor.home + CGVector(dx: 0, dy: actor.height * 0.45))
+                return [
+                    "id": actor.fighterID, "name": controller.name(actor.fighterID),
+                    "hit": [center.x / view.bounds.width, center.y / view.bounds.height],
+                    "body": Self.captureRect(actor.artFrame), "plate": Self.captureRect(actor.barFrame),
+                    "rune": actor.runeFrame.map(Self.captureRect) ?? [],
+                ]
+            }
+            DebugLaunch.writeCaptureCheck("geometry", ["fighters": fighters, "markers": captureMarkers,
+                                                       "size": [size.width, size.height], "bob": bob])
+        }
+        #endif
     }
 
     /// The fighter under your finger: its name shows while you hold it, and letting go over a target
@@ -644,7 +726,12 @@ final class BattleScene: SKScene {
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         let picked = aimed
         aim(at: nil)
-        if let picked, controller.validTargets.contains(picked.fighterID) { controller.select(picked.fighterID) }
+        if let picked, controller.validTargets.contains(picked.fighterID) {
+            #if DEBUG
+            DebugLaunch.writeCaptureCheck("release", ["id": picked.fighterID, "name": controller.name(picked.fighterID)])
+            #endif
+            controller.select(picked.fighterID)
+        }
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -821,6 +908,12 @@ final class BattleScene: SKScene {
             await pause(0.45)
 
         case .capture(let actorID, let targetID, let success, let wobbles, let stoneID):
+            #if DEBUG
+            if controller.hero?.id == actorID {
+                DebugLaunch.writeCaptureCheck("impact", ["id": targetID, "name": controller.name(targetID),
+                                                        "stone": stoneID ?? "", "caught": success])
+            }
+            #endif
             let stone = stoneID.flatMap(controller.session.content.item)
             controller.announce(L("{name} throws a {stone}!", ["name": controller.name(actorID), "stone": stone?.name ?? L("Seal Stone")]))
             await captureAnimation(from: actorID, to: targetID, success: success, wobbles: wobbles, art: stone?.art)
@@ -1403,6 +1496,10 @@ final class BattleScene: SKScene {
     }
 
     #if DEBUG
+    private static func captureRect(_ rect: CGRect) -> [CGFloat] {
+        [rect.minX, rect.minY, rect.width, rect.height]
+    }
+
     /// Debug launches (`cast=`): the hero casts a skill at the monsters (all of them, or one: the
     /// `target`th on the field counting from 0, else the first) without playing a round. With
     /// `stopAt` the battle slows right down and freezes that many seconds into the cast, so a

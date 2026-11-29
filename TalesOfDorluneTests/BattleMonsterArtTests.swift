@@ -80,6 +80,24 @@ struct BattleMonsterArtTests {
 
 @MainActor
 struct BattleLightTests {
+    @Test func captureLabelAndBobbingArrowUseTheirOwnFootprints() {
+        let preferred = CGPoint(x: 140, y: 70)
+        let arrow = CGRect(x: -8, y: 0, width: 16, height: 18)
+        let label = CGRect(x: -13, y: 22, width: 26, height: 13)
+        let field = CGRect(x: 0, y: 0, width: 300, height: 180)
+        let gapObstacle = CGRect(x: 138, y: 89, width: 4, height: 2)
+        let labelObstacle = CGRect(x: 132, y: 96, width: 22, height: 16)
+        #expect(BattleScene.targetMarkerPosition(near: preferred, footprints: [arrow, label],
+                                                inside: field, plates: [gapObstacle], bodies: []) == preferred)
+        let point = BattleScene.targetMarkerPosition(near: preferred, footprints: [arrow, label],
+                                                     inside: field, plates: [labelObstacle], bodies: [])
+        #expect(point != preferred)
+        for element in [arrow, label] {
+            let frame = element.offsetBy(dx: point.x, dy: point.y)
+            #expect(field.contains(frame) && !frame.intersects(labelObstacle))
+        }
+    }
+
     @Test func targetMarkersClearNeighborPlatesAndTheWholeBob() {
         let field = CGRect(x: 0, y: 0, width: 240, height: 140)
         let preferred = CGPoint(x: 110, y: 90)
