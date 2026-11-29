@@ -1550,6 +1550,7 @@ private struct PressButton<Label: View>: View {
 
     var body: some View {
         label()
+            .environment(\.greenHUDPressed, GreenHUDTrial.enabled && pressed)
             .contentShape(Rectangle())
             .scaleEffect(pressed ? 0.9 : 1)
             .animation(.spring(response: 0.2, dampingFraction: 0.6), value: pressed)

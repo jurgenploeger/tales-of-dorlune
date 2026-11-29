@@ -655,7 +655,9 @@ struct FLIconButton: View {
 
     var body: some View {
         Group {
-            if freestanding {
+            if freestanding && icon == .talk && GreenHUDTrial.enabled {
+                button.buttonStyle(GreenHUDUtilityStyle(size: size))
+            } else if freestanding {
                 button.buttonStyle(PressScaleStyle())
             } else {
                 button.buttonStyle(WoodRoundButtonStyle(icon: icon, size: size))
@@ -736,9 +738,25 @@ struct PixelSwitchStyle: ToggleStyle {
     }
 }
 
+private struct GreenHUDUtilityStyle: ButtonStyle {
+    let size: CGFloat
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(alignment: .top) {
+                GreenHUDTrial.Backdrop(face: .utility, pressed: configuration.isPressed)
+                    .frame(width: size, height: size)
+            }
+            .contentShape(Rectangle())
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .animation(.spring(response: 0.2, dampingFraction: 0.6), value: configuration.isPressed)
+    }
+}
+
 struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .environment(\.greenHUDPressed, GreenHUDTrial.enabled && configuration.isPressed)
             .scaleEffect(configuration.isPressed ? 0.9 : 1)
             .animation(.spring(response: 0.2, dampingFraction: 0.6), value: configuration.isPressed)
     }
@@ -891,10 +909,11 @@ struct PixelButtonStyle: ButtonStyle {
     }
 
     func makeBody(configuration: Configuration) -> some View {
+        let trial = GreenHUDTrial.enabled && (primary || wood == true)
         let label = configuration.label
             .labelStyle(ButtonLabelStyle())
             .font(HUDStyle.font(primary ? 18 : compact ? 11 : 13))
-            .foregroundStyle(wood == false ? HUDStyle.woodText : HUDStyle.ink)
+            .foregroundStyle(trial ? GreenHUDTrial.ink : wood == false ? HUDStyle.woodText : HUDStyle.ink)
             .padding(.vertical, primary ? 15 : compact ? 6 : 9)
         return Group {
             if wood != nil {
@@ -909,8 +928,15 @@ struct PixelButtonStyle: ButtonStyle {
                 label.padding(.horizontal, primary ? 24 : compact ? 12 : 16)
             }
         }
+        .frame(minWidth: trial ? 44 : nil, minHeight: trial ? 44 : nil)
         .contentShape(Rectangle())
-        .background { face(pressed: configuration.isPressed) }
+        .background {
+            if trial {
+                GreenHUDTrial.Backdrop(face: .primary, pressed: configuration.isPressed)
+            } else {
+                face(pressed: configuration.isPressed)
+            }
+        }
         .offset(y: configuration.isPressed ? 2 : 0)
         .onChange(of: configuration.isPressed) { _, pressed in
             if pressed { SoundEffects.shared.play(.tap, volume: 0.7) }
