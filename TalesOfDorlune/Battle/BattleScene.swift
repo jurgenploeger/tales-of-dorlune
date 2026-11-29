@@ -68,7 +68,7 @@ final class BattleScene: SKScene {
     /// Whose move you're choosing, its ring lit: your hero, then your companion.
     private var chooserID: Int?
     private lazy var choosingRing = {
-        let texture = BattlePixels.art("rune", 64, 32, 4)[2]
+        let texture = BattlePixels.choosingRune
         let ring = SKSpriteNode(texture: texture)
         ring.name = "choosingRing"
         ring.zPosition = -2
@@ -550,7 +550,9 @@ final class BattleScene: SKScene {
             // (or a fighter stepping back from a blow) would leave it hanging where they were.
             arrow.position = CGPoint(x: actor.home.x, y: actor.home.y + actor.nameHeight * actor.fieldScale + 8)
             arrow.zPosition = 20_000
-            arrow.run(.repeatForever(.sequence([.moveBy(x: 0, y: 5, duration: 0.3), .moveBy(x: 0, y: -5, duration: 0.3)])))
+            if !BattlePixels.reduceMotion {
+                arrow.run(.repeatForever(.sequence([.moveBy(x: 0, y: 5, duration: 0.3), .moveBy(x: 0, y: -5, duration: 0.3)])))
+            }
             stage.addChild(arrow)
             markers.append(arrow)
             if let text = labels[id] {
@@ -739,7 +741,6 @@ final class BattleScene: SKScene {
 
         case .skill(let actorID, let skill, let level, let hits):
             controller.apply(event)
-            shout(skill.name + "!", over: actorID, color: skill.element?.color, skill: skill)
             await castSkill(skill, level: level, from: actorID, hits: hits)
             await pause(0.35)
 
@@ -923,11 +924,18 @@ final class BattleScene: SKScene {
         // Each milestone past mastery opens the show wider: bigger circles and more light, the
         // ground shaking from Epic, the finale twice from Mythic, in every colour at Legendary.
         let rank = mastered ? GameSession.skillRank(level) : 0
+        let rankTitle = rank >= 2 ? GameSession.skillRankName(rank) : nil
+        let notice = controller.showCast(skill, caster: fighter?.name, rank: rankTitle)
+        defer {
+            // Keep the art readable after a short cast. The HUD lifetime never delays the round.
+            Task { [weak controller = self.controller] in
+                try? await Task.sleep(for: .milliseconds(550))
+                controller?.dismissCast(notice)
+            }
+        }
         var dimmer: SKNode?
         if mastered {
-            // A grand chord as its name goes up in gold.
             SoundEffects.shared.play(.ultimate)
-            SkillEffects.masterBanner(skill.name, level: level, rank: rank, size: size, in: self)
             dimmer = BattlePixels.masteryStart(caster: actors[actorID], color: color, field: size, rank: rank, in: stage)
             if rank >= 3 { shake(strength: 6 + 3 * CGFloat(rank - 3)) }
             await pause(0.75 + 0.1 * Double(rank - 1))
@@ -1087,45 +1095,6 @@ final class BattleScene: SKScene {
 
     /// The move's name over whoever made it, with the skill's icon tile in front when there is one,
     /// so every cast (yours, a companion's, a monster's) shows what it was.
-    private func shout(_ text: String, over actorID: Int, color: UIColor?, skill: SkillDef? = nil) {
-        guard let actor = actors[actorID] else { return }
-        let label = SKLabelNode()
-        label.attributedText = Nodes.outlined(text, size: 15, color: Nodes.gold)
-        label.verticalAlignmentMode = .center
-        let group = SKNode()
-        group.position = actor.top + CGVector(dx: 0, dy: 36)
-        group.zPosition = 22_000
-        group.addChild(label)
-        if let skill, let tile = Self.skillTile(skill, size: 24) {
-            let gap: CGFloat = 4
-            let total = tile.frame.width + gap + label.frame.width
-            tile.position = CGPoint(x: -total / 2 + tile.frame.width / 2, y: 0)
-            label.position.x = tile.position.x + tile.frame.width / 2 + gap + label.frame.width / 2
-            group.addChild(tile)
-        }
-        group.setScale(0.4)
-        stage.addChild(group)
-        group.run(.sequence([
-            .scale(to: 1.1, duration: 0.12), .scale(to: 1, duration: 0.08),
-            .wait(forDuration: 0.7), .group([.fadeOut(withDuration: 0.3), .moveBy(x: 0, y: 12, duration: 0.3)]),
-            .removeFromParent(),
-        ]))
-    }
-
-    /// A skill's icon on its coloured tile, like `SkillIcon` in the menus.
-    private static func skillTile(_ skill: SkillDef, size: CGFloat) -> SKNode? {
-        guard let id = skill.art, let image = ArtLibrary.shared.artImage(id) else { return nil }
-        let tile = SKShapeNode(rectOf: CGSize(width: size, height: size), cornerRadius: size * 0.26)
-        tile.fillColor = skill.tileColor
-        tile.strokeColor = UIColor(white: 1, alpha: 0.75)
-        tile.lineWidth = 1.5
-        let texture = SKTexture(image: image)
-        texture.filteringMode = image.size.width > 64 ? .linear : .nearest
-        let picture = SKSpriteNode(texture: texture, size: CGSize(width: size * 0.84, height: size * 0.84))
-        tile.addChild(picture)
-        return tile
-    }
-
     private func impactAll(_ hits: [Hit], heal: Bool) {
         var numbersShown: [Int: Int] = [:]
         for hit in hits {
@@ -1387,7 +1356,6 @@ final class BattleScene: SKScene {
             speed = 0.03
             run(.sequence([.wait(forDuration: stopAt), .run { [weak self] in self?.isPaused = true }]))
         }
-        shout(skill.name + "!", over: hero.id, color: skill.element?.color, skill: skill)
         Task { await castSkill(skill, level: level, from: hero.id, hits: hits) }
     }
 
@@ -1423,6 +1391,7 @@ final class BattleActor: SKNode {
     private let cycle: WalkCycle
     private let bar: HealthBar
     private let ring: SKShapeNode?
+    private let opposingTargetRune: SKSpriteNode?
 
     init(fighter: Combatant, art: ArtLibrary, showsPartyRings: Bool = true) {
         fighterID = fighter.id
@@ -1440,6 +1409,11 @@ final class BattleActor: SKNode {
         let ringWidth = max(64, ringReferenceWidth * 0.85)
         ring = fighter.side == .party && !showsPartyRings
             ? nil : SKShapeNode(ellipseOf: CGSize(width: ringWidth, height: ringWidth * Self.ringAspect))
+        opposingTargetRune = fighter.side == .enemies ? BattlePixels.targetRune.map {
+            // Keep the old footprint for large monsters. There are clear margins in the 64 px cell.
+            let width = (ringWidth * 64 / 58).rounded()
+            return SKSpriteNode(texture: $0, size: CGSize(width: width, height: width / 2))
+        } : nil
         // Your side stands on blue, so it reads apart from the monsters in a crowd.
         restStroke = fighter.side == .party ? UIColor(red: 0.45, green: 0.75, blue: 1, alpha: 0.85) : UIColor(white: 1, alpha: 0.55)
         nameTag = NameTag(fighter.name, size: 9)
@@ -1450,6 +1424,12 @@ final class BattleActor: SKNode {
             ring.fillColor = fighter.side == .party ? UIColor(red: 0.15, green: 0.4, blue: 0.9, alpha: 0.22) : UIColor(white: 0, alpha: 0.18)
             ring.zPosition = -2
             addChild(ring)
+        }
+        if let opposingTargetRune {
+            opposingTargetRune.name = "opposingTargetRune"
+            opposingTargetRune.zPosition = -2
+            opposingTargetRune.isHidden = true
+            addChild(opposingTargetRune)
         }
         addChild(sprite)
         // Name, level and HP on one compact plate under the feet: the name in small letters
@@ -1893,9 +1873,14 @@ final class BattleActor: SKNode {
         }
     }
 
-    /// A target you can pick: an orange ring.
+    /// Eligible opponents show the warm rune. Ineligible fighters retain their resting marker.
     func setHighlighted(_ highlighted: Bool) {
         guard let ring else { return }
+        if let opposingTargetRune {
+            opposingTargetRune.isHidden = !highlighted
+            ring.isHidden = highlighted
+            return
+        }
         ring.isAntialiased = !highlighted
         ring.strokeColor = highlighted ? UIColor(red: 1, green: 0.6, blue: 0.2, alpha: 0.95) : restStroke
         ring.lineWidth = highlighted ? 3 : 2

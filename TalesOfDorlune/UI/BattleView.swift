@@ -72,9 +72,17 @@ struct BattleView: View {
         VStack(spacing: 6) {
             // As tall as the top row at least, so the field below doesn't shift with the message; on
             // its side the line can run wider.
-            logLine
-                .frame(minHeight: Self.topRowHeight)
-                .frame(maxWidth: verticalSizeClass == .compact ? 520 : 360)
+            Group {
+                if let cast = controller.castNotice, controller.phase != .finished {
+                    BattleCastCard(cast: cast, compact: verticalSizeClass == .compact)
+                } else {
+                    logLine
+                }
+            }
+            .frame(minHeight: Self.topRowHeight)
+            .frame(maxWidth: verticalSizeClass == .compact ? 520 : 360)
+            // Casts replace one another immediately, including when a round changes phase.
+            .transaction { $0.animation = nil }
             if controller.waveCount > 1 {
                 WaveTracker(wave: controller.wave, total: controller.waveCount)
             }
@@ -161,6 +169,40 @@ struct BattleView: View {
         case .animating, .finished:
             EmptyView()
         }
+    }
+}
+
+private struct BattleCastCard: View {
+    let cast: BattleController.CastNotice
+    let compact: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            SkillIcon(skill: cast.skill, size: compact ? 48 : 64)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(cast.skill.name)
+                    .font(HUDStyle.title(compact ? 17 : 19))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                let detail = [cast.caster, cast.rank].compactMap { $0 }.joined(separator: " · ")
+                if !detail.isEmpty {
+                    Text(detail)
+                        .font(HUDStyle.font(11))
+                        .foregroundStyle(HUDStyle.cream)
+                        .lineLimit(1)
+                }
+            }
+        }
+        .foregroundStyle(HUDStyle.gold)
+        .padding(.horizontal, 9)
+        .padding(.vertical, compact ? 2 : 4)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 13)
+            shape.fill(HUDStyle.ink.opacity(0.94))
+                .overlay { shape.strokeBorder(HUDStyle.frameDark, lineWidth: 1) }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

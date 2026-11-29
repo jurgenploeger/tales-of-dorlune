@@ -59,6 +59,26 @@ final class BattleController {
 
     private(set) var phase: Phase = .command
     private(set) var message: String
+    struct CastNotice: Identifiable {
+        let id = UUID()
+        let skill: SkillDef
+        let caster: String?
+        let rank: String?
+    }
+
+    private(set) var castNotice: CastNotice?
+
+    @discardableResult
+    func showCast(_ skill: SkillDef, caster: String?, rank: String?) -> UUID {
+        let notice = CastNotice(skill: skill, caster: caster, rank: rank)
+        castNotice = notice
+        return notice.id
+    }
+
+    func dismissCast(_ id: UUID) {
+        if castNotice?.id == id { castNotice = nil }
+    }
+
     /// Display copy of the fighters; updates event by event as the scene animates.
     private(set) var combatants: [Combatant]
     private(set) var prompt = ""
