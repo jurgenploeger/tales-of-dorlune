@@ -307,7 +307,7 @@ struct ChatLineView: View {
             // Their face, then their name, BOT after it and the time at the right, and what they said
             // under it (the user, 2026-11-16). An adventurer's face and name open their profile.
             HStack(alignment: .top, spacing: 8) {
-                who { ChatFace(art: line.art, size: 30) }
+                who { ChatFace(art: line.art, namedNPC: line.kind == .npc, size: 30) }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
                         who {
@@ -370,12 +370,14 @@ struct ChatLineView: View {
 /// giver's is (`GiverFace`); a plain round for someone with no picture.
 private struct ChatFace: View {
     let art: String?
+    let namedNPC: Bool
     let size: CGFloat
 
     var body: some View {
         Group {
             if let art {
-                AvatarImage(image: ArtLibrary.shared.avatar(art), size: size, inset: size * 0.08)
+                let library = ArtLibrary.shared
+                AvatarImage(image: namedNPC ? library.npcAvatar(art) : library.avatar(art), size: size, inset: size * 0.08)
             } else {
                 Color.clear
             }

@@ -2356,6 +2356,20 @@ final class ArtLibrary {
         botAvatar(id) ?? face(id)
     }
 
+    /// The dialog's neutral illustration, framed as a face for chat and quest rows.
+    func npcAvatar(_ id: String) -> UIImage {
+        let key = id + "#neutral-avatar"
+        if let cached = images[key] { return cached }
+        guard let bust = artImage("portrait_\(id)_neutral")?.cgImage else { return face(id) }
+        let side = BotPortraits.side
+        let crop = CGRect(x: (bust.width - side) / 2, y: 0, width: side, height: side)
+        guard CGRect(x: 0, y: 0, width: bust.width, height: bust.height).contains(crop),
+              let tile = bust.cropping(to: crop) else { return face(id) }
+        let avatar = UIImage(cgImage: tile)
+        images[key] = avatar
+        return avatar
+    }
+
     private static func portraitDigest(_ image: CGImage) -> String? {
         let width = image.width, height = image.height
         var rgba = Data(count: width * height * 4)

@@ -64,6 +64,18 @@ struct BotPortraitTests {
         #expect(art.botAvatar("jelly") == nil)
     }
 
+    @Test func namedSpeakersUseTheirOwnNeutralArtWhenAvailable() throws {
+        let art = ArtLibrary.shared
+        let elder = try #require(Content.shared.npc("elder"))
+        let source = try #require(NPCPortrait.image(for: elder.art)?.cgImage)
+        let crop = try #require(source.cropping(to: CGRect(x: (source.width - 112) / 2, y: 0,
+                                                         width: 112, height: 112)))
+        let avatar = try #require(art.npcAvatar(elder.art).cgImage)
+        #expect(PixelImage.pixels(of: avatar, width: 112, height: 112) == PixelImage.pixels(of: crop, width: 112, height: 112))
+        #expect(art.npcAvatar("waystone") === art.face("waystone"))
+        #expect(art.avatar("jelly") === art.face("jelly"))
+    }
+
     private func pixels(_ id: String) throws -> [UInt8] {
         let portrait = try #require(ArtLibrary.shared.botAvatar(id)?.cgImage)
         #expect(portrait.width == 112 && portrait.height == 112)

@@ -20,14 +20,14 @@ struct AdventurerCard: View {
             HStack(spacing: 10) {
                 // Their picture opens their stats.
                 Button { coordinator.open(.profile(.adventurer(adventurer))) } label: {
-                    SpriteImage(art: session.artID(for: adventurer), size: 46)
-                        .background(Circle().fill(.white.opacity(0.08)))
-                        // Their companion at their feet, as in the Friends window (the user, 2026-11-16).
+                    avatar
+                        // Keep their companion on the corner, shown as its own species sprite.
                         .overlay(alignment: .bottomTrailing) {
                             if let pet = adventurer.petSpecies.flatMap(content.monster) {
                                 SpriteImage(art: pet.art, size: 24).offset(x: 10, y: 4)
                             }
                         }
+
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("{name}'s stats", ["name": adventurer.name]))
@@ -98,6 +98,20 @@ struct AdventurerCard: View {
         .frame(minWidth: width, alignment: .leading)
         .fixedSize()
         .background(HUDStyle.panel)
+    }
+
+    @ViewBuilder
+    private var avatar: some View {
+        let id = session.artID(for: adventurer)
+        if let portrait = ArtLibrary.shared.botAvatar(id) {
+            AvatarImage(image: portrait, size: 46, inset: 0)
+                .background(Circle().fill(HUDStyle.portrait))
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(HUDStyle.bevel, lineWidth: 1.5))
+        } else {
+            SpriteImage(art: id, size: 46)
+                .background(Circle().fill(.white.opacity(0.08)))
+        }
     }
 
     /// A button's word, without an icon so three fit side by side: on one line, shrinking a little

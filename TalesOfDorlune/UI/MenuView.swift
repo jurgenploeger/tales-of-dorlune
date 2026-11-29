@@ -2924,11 +2924,7 @@ struct GiverFace: View {
     var body: some View {
         Group {
             if let npc = Content.shared.npc(npcID) {
-                Image(uiImage: ArtLibrary.shared.face(npc.art))
-                    .interpolation(.none)
-                    .resizable()
-                    .scaledToFit()
-                    .padding(size * 0.08)
+                AvatarImage(image: ArtLibrary.shared.npcAvatar(npc.art), size: size, inset: size * 0.08)
             } else {
                 Color.clear
             }
