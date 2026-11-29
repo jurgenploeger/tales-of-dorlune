@@ -15,63 +15,89 @@
         "spiky": {
           "front": "hair_tousled_human",
           "trimmedFront": "hat_hair_tousled_human",
-          "santaFront": "hat_hair_tousled_human"
+          "santaFront": "softfront_spiky_human",
+          "shellFront": "closedfront_spiky_human",
+          "softFront": "softfront_spiky_human"
         },
         "swept": {
           "front": "hair_swept_human",
           "back": "hair_swept_back_human",
           "trimmedFront": "hat_hair_swept_human",
           "trimmedBack": "hat_hair_swept_back_human",
-          "santaFront": "hat_hair_swept_human"
+          "santaFront": "softfront_swept_human",
+          "shellFront": "closedfront_swept_human",
+          "softFront": "softfront_swept_human",
+          "shellBack": "closedback_swept_human"
         },
         "long": {
           "front": "hair_long_human",
           "back": "hair_long_back_human",
           "trimmedFront": "hat_hair_long_human",
           "trimmedBack": "hat_hair_long_back_human",
-          "santaFront": "santa_hair_long_human"
+          "santaFront": "santa_hair_long_human",
+          "shellFront": "closedfront_long_human",
+          "softFront": "softfront_long_human",
+          "shellBack": "closedback_long_human"
         },
         "crop": {
           "front": "hair_crop_human",
           "back": "hair_crop_back_human",
           "trimmedFront": "hat_hair_crop_human",
           "trimmedBack": "hat_hair_crop_back_human",
-          "santaFront": "santa_hair_crop_human"
+          "santaFront": "santa_hair_crop_human",
+          "shellFront": "closedfront_crop_human",
+          "softFront": "softfront_crop_human",
+          "shellBack": "closedback_crop_human"
         },
         "ponytail": {
           "front": "hair_ponytail_human",
           "back": "hair_ponytail_back_human",
           "trimmedFront": "hat_hair_ponytail_human",
           "trimmedBack": "hat_hair_ponytail_back_human",
-          "santaFront": "santa_hair_ponytail_human"
+          "santaFront": "santa_hair_ponytail_human",
+          "shellFront": "closedfront_ponytail_human",
+          "softFront": "softfront_ponytail_human",
+          "shellBack": "closedback_ponytail_human"
         },
         "bob": {
           "front": "hair_bob_human",
           "back": "hair_bob_back_human",
           "trimmedFront": "hat_hair_bob_human",
           "trimmedBack": "hat_hair_bob_back_human",
-          "santaFront": "santa_hair_bob_human"
+          "santaFront": "santa_hair_bob_human",
+          "shellFront": "closedfront_bob_human",
+          "softFront": "softfront_bob_human",
+          "shellBack": "closedback_bob_human"
         },
         "shoulder": {
           "front": "hair_shoulder_human",
           "back": "hair_shoulder_back_human",
           "trimmedFront": "hat_hair_shoulder_human",
           "trimmedBack": "hat_hair_shoulder_back_human",
-          "santaFront": "santa_hair_shoulder_human"
+          "santaFront": "santa_hair_shoulder_human",
+          "shellFront": "closedfront_shoulder_human",
+          "softFront": "softfront_shoulder_human",
+          "shellBack": "closedback_shoulder_human"
         },
         "braids": {
           "front": "hair_braids_human",
           "back": "hair_braids_back_human",
           "trimmedFront": "hat_hair_braids_human",
           "trimmedBack": "hat_hair_braids_back_human",
-          "santaFront": "santa_hair_braids_human"
+          "santaFront": "santa_hair_braids_human",
+          "shellFront": "closedfront_braids_human",
+          "softFront": "softfront_braids_human",
+          "shellBack": "closedback_braids_human"
         },
         "messy": {
           "front": "hair_messy_human",
           "back": "hair_messy_back_human",
           "trimmedFront": "hat_hair_messy_human",
           "trimmedBack": "hat_hair_messy_back_human",
-          "santaFront": "santa_hair_messy_human"
+          "santaFront": "santa_hair_messy_human",
+          "shellFront": "closedfront_messy_human",
+          "softFront": "softfront_messy_human",
+          "shellBack": "closedback_messy_human"
         }
       }
     },
@@ -89,63 +115,89 @@
         "spiky": {
           "front": "hair_tousled_human",
           "trimmedFront": "hat_hair_tousled_human",
-          "santaFront": "hat_hair_tousled_human"
+          "santaFront": "softfront_spiky_human",
+          "shellFront": "closedfront_spiky_human",
+          "softFront": "softfront_spiky_human"
         },
         "swept": {
           "front": "hair_swept_human",
           "back": "hair_swept_back_human",
           "trimmedFront": "hat_hair_swept_human",
           "trimmedBack": "hat_hair_swept_back_human",
-          "santaFront": "hat_hair_swept_human"
+          "santaFront": "softfront_swept_human",
+          "shellFront": "closedfront_swept_human",
+          "softFront": "softfront_swept_human",
+          "shellBack": "closedback_swept_human"
         },
         "long": {
           "front": "hair_long_human",
           "back": "hair_long_back_human",
           "trimmedFront": "hat_hair_long_human",
           "trimmedBack": "hat_hair_long_back_human",
-          "santaFront": "santa_hair_long_human"
+          "santaFront": "santa_hair_long_human",
+          "shellFront": "closedfront_long_human",
+          "softFront": "softfront_long_human",
+          "shellBack": "closedback_long_human"
         },
         "crop": {
           "front": "hair_crop_human",
           "back": "hair_crop_back_human",
           "trimmedFront": "hat_hair_crop_human",
           "trimmedBack": "hat_hair_crop_back_human",
-          "santaFront": "santa_hair_crop_human"
+          "santaFront": "santa_hair_crop_human",
+          "shellFront": "closedfront_crop_human",
+          "softFront": "softfront_crop_human",
+          "shellBack": "closedback_crop_human"
         },
         "ponytail": {
           "front": "hair_ponytail_human",
           "back": "hair_ponytail_back_human",
           "trimmedFront": "hat_hair_ponytail_human",
           "trimmedBack": "hat_hair_ponytail_back_human",
-          "santaFront": "santa_hair_ponytail_human"
+          "santaFront": "santa_hair_ponytail_human",
+          "shellFront": "closedfront_ponytail_human",
+          "softFront": "softfront_ponytail_human",
+          "shellBack": "closedback_ponytail_human"
         },
         "bob": {
           "front": "hair_bob_human",
           "back": "hair_bob_back_human",
           "trimmedFront": "hat_hair_bob_human",
           "trimmedBack": "hat_hair_bob_back_human",
-          "santaFront": "santa_hair_bob_human"
+          "santaFront": "santa_hair_bob_human",
+          "shellFront": "closedfront_bob_human",
+          "softFront": "softfront_bob_human",
+          "shellBack": "closedback_bob_human"
         },
         "shoulder": {
           "front": "hair_shoulder_human",
           "back": "hair_shoulder_back_human",
           "trimmedFront": "hat_hair_shoulder_human",
           "trimmedBack": "hat_hair_shoulder_back_human",
-          "santaFront": "santa_hair_shoulder_human"
+          "santaFront": "santa_hair_shoulder_human",
+          "shellFront": "closedfront_shoulder_human",
+          "softFront": "softfront_shoulder_human",
+          "shellBack": "closedback_shoulder_human"
         },
         "braids": {
           "front": "hair_braids_human",
           "back": "hair_braids_back_human",
           "trimmedFront": "hat_hair_braids_human",
           "trimmedBack": "hat_hair_braids_back_human",
-          "santaFront": "santa_hair_braids_human"
+          "santaFront": "santa_hair_braids_human",
+          "shellFront": "closedfront_braids_human",
+          "softFront": "softfront_braids_human",
+          "shellBack": "closedback_braids_human"
         },
         "messy": {
           "front": "hair_messy_human",
           "back": "hair_messy_back_human",
           "trimmedFront": "hat_hair_messy_human",
           "trimmedBack": "hat_hair_messy_back_human",
-          "santaFront": "santa_hair_messy_human"
+          "santaFront": "santa_hair_messy_human",
+          "shellFront": "closedfront_messy_human",
+          "softFront": "softfront_messy_human",
+          "shellBack": "closedback_messy_human"
         }
       }
     },
@@ -163,63 +215,89 @@
         "spiky": {
           "front": "hair_tousled_human",
           "trimmedFront": "hat_hair_tousled_human",
-          "santaFront": "hat_hair_tousled_human"
+          "santaFront": "softfront_spiky_human",
+          "shellFront": "closedfront_spiky_human",
+          "softFront": "softfront_spiky_human"
         },
         "swept": {
           "front": "hair_swept_human",
           "back": "hair_swept_back_human",
           "trimmedFront": "hat_hair_swept_human",
           "trimmedBack": "hat_hair_swept_back_human",
-          "santaFront": "hat_hair_swept_human"
+          "santaFront": "softfront_swept_human",
+          "shellFront": "closedfront_swept_human",
+          "softFront": "softfront_swept_human",
+          "shellBack": "closedback_swept_human"
         },
         "long": {
           "front": "hair_long_human",
           "back": "hair_long_back_human",
           "trimmedFront": "hat_hair_long_human",
           "trimmedBack": "hat_hair_long_back_human",
-          "santaFront": "santa_hair_long_human"
+          "santaFront": "santa_hair_long_human",
+          "shellFront": "closedfront_long_human",
+          "softFront": "softfront_long_human",
+          "shellBack": "closedback_long_human"
         },
         "crop": {
           "front": "hair_crop_human",
           "back": "hair_crop_back_human",
           "trimmedFront": "hat_hair_crop_human",
           "trimmedBack": "hat_hair_crop_back_human",
-          "santaFront": "santa_hair_crop_human"
+          "santaFront": "santa_hair_crop_human",
+          "shellFront": "closedfront_crop_human",
+          "softFront": "softfront_crop_human",
+          "shellBack": "closedback_crop_human"
         },
         "ponytail": {
           "front": "hair_ponytail_human",
           "back": "hair_ponytail_back_human",
           "trimmedFront": "hat_hair_ponytail_human",
           "trimmedBack": "hat_hair_ponytail_back_human",
-          "santaFront": "santa_hair_ponytail_human"
+          "santaFront": "santa_hair_ponytail_human",
+          "shellFront": "closedfront_ponytail_human",
+          "softFront": "softfront_ponytail_human",
+          "shellBack": "closedback_ponytail_human"
         },
         "bob": {
           "front": "hair_bob_human",
           "back": "hair_bob_back_human",
           "trimmedFront": "hat_hair_bob_human",
           "trimmedBack": "hat_hair_bob_back_human",
-          "santaFront": "santa_hair_bob_human"
+          "santaFront": "santa_hair_bob_human",
+          "shellFront": "closedfront_bob_human",
+          "softFront": "softfront_bob_human",
+          "shellBack": "closedback_bob_human"
         },
         "shoulder": {
           "front": "hair_shoulder_human",
           "back": "hair_shoulder_back_human",
           "trimmedFront": "hat_hair_shoulder_human",
           "trimmedBack": "hat_hair_shoulder_back_human",
-          "santaFront": "santa_hair_shoulder_human"
+          "santaFront": "santa_hair_shoulder_human",
+          "shellFront": "closedfront_shoulder_human",
+          "softFront": "softfront_shoulder_human",
+          "shellBack": "closedback_shoulder_human"
         },
         "braids": {
           "front": "hair_braids_human",
           "back": "hair_braids_back_human",
           "trimmedFront": "hat_hair_braids_human",
           "trimmedBack": "hat_hair_braids_back_human",
-          "santaFront": "santa_hair_braids_human"
+          "santaFront": "santa_hair_braids_human",
+          "shellFront": "closedfront_braids_human",
+          "softFront": "softfront_braids_human",
+          "shellBack": "closedback_braids_human"
         },
         "messy": {
           "front": "hair_messy_human",
           "back": "hair_messy_back_human",
           "trimmedFront": "hat_hair_messy_human",
           "trimmedBack": "hat_hair_messy_back_human",
-          "santaFront": "santa_hair_messy_human"
+          "santaFront": "santa_hair_messy_human",
+          "shellFront": "closedfront_messy_human",
+          "softFront": "softfront_messy_human",
+          "shellBack": "closedback_messy_human"
         }
       }
     },
@@ -237,65 +315,92 @@
         "spiky": {
           "front": "hair_tousled_elf",
           "trimmedFront": "hat_hair_tousled_elf",
-          "santaFront": "hat_hair_tousled_elf"
+          "santaFront": "softfront_spiky_elf",
+          "shellFront": "closedfront_spiky_elf",
+          "softFront": "softfront_spiky_elf"
         },
         "swept": {
           "front": "hair_swept_elf",
           "back": "hair_swept_back_elf",
           "trimmedFront": "hat_hair_swept_elf",
           "trimmedBack": "hat_hair_swept_back_elf",
-          "santaFront": "hat_hair_swept_elf"
+          "santaFront": "softfront_swept_elf",
+          "shellFront": "closedfront_swept_elf",
+          "softFront": "softfront_swept_elf",
+          "shellBack": "closedback_swept_elf"
         },
         "long": {
           "front": "hair_long_elf",
           "back": "hair_long_back_elf",
           "trimmedFront": "hat_hair_long_elf",
           "trimmedBack": "hat_hair_long_back_elf",
-          "santaFront": "santa_hair_long_elf"
+          "santaFront": "santa_hair_long_elf",
+          "shellFront": "closedfront_long_elf",
+          "softFront": "softfront_long_elf",
+          "shellBack": "closedback_long_elf"
         },
         "crop": {
           "front": "hair_crop_elf",
           "back": "hair_crop_back_elf",
           "trimmedFront": "hat_hair_crop_elf",
           "trimmedBack": "hat_hair_crop_back_elf",
-          "santaFront": "santa_hair_crop_elf"
+          "santaFront": "santa_hair_crop_elf",
+          "shellFront": "closedfront_crop_elf",
+          "softFront": "softfront_crop_elf",
+          "shellBack": "closedback_crop_elf"
         },
         "ponytail": {
           "front": "hair_ponytail_elf",
           "back": "hair_ponytail_back_elf",
           "trimmedFront": "hat_hair_ponytail_elf",
           "trimmedBack": "hat_hair_ponytail_back_elf",
-          "santaFront": "santa_hair_ponytail_elf"
+          "santaFront": "santa_hair_ponytail_elf",
+          "shellFront": "closedfront_ponytail_elf",
+          "softFront": "softfront_ponytail_elf",
+          "shellBack": "closedback_ponytail_elf"
         },
         "bob": {
           "front": "hair_bob_elf",
           "back": "hair_bob_back_elf",
           "trimmedFront": "hat_hair_bob_elf",
           "trimmedBack": "hat_hair_bob_back_elf",
-          "santaFront": "santa_hair_bob_elf"
+          "santaFront": "santa_hair_bob_elf",
+          "shellFront": "closedfront_bob_elf",
+          "softFront": "softfront_bob_elf",
+          "shellBack": "closedback_bob_elf"
         },
         "shoulder": {
           "front": "hair_shoulder_elf",
           "back": "hair_shoulder_back_elf",
           "trimmedFront": "hat_hair_shoulder_elf",
           "trimmedBack": "hat_hair_shoulder_back_elf",
-          "santaFront": "santa_hair_shoulder_elf"
+          "santaFront": "santa_hair_shoulder_elf",
+          "shellFront": "closedfront_shoulder_elf",
+          "softFront": "softfront_shoulder_elf",
+          "shellBack": "closedback_shoulder_elf"
         },
         "braids": {
           "front": "hair_braids_elf",
           "back": "hair_braids_back_elf",
           "trimmedFront": "hat_hair_braids_elf",
           "trimmedBack": "hat_hair_braids_back_elf",
-          "santaFront": "santa_hair_braids_elf"
+          "santaFront": "santa_hair_braids_elf",
+          "shellFront": "closedfront_braids_elf",
+          "softFront": "softfront_braids_elf",
+          "shellBack": "closedback_braids_elf"
         },
         "messy": {
           "front": "hair_messy_elf",
           "back": "hair_messy_back_elf",
           "trimmedFront": "hat_hair_messy_elf",
           "trimmedBack": "hat_hair_messy_back_elf",
-          "santaFront": "santa_hair_messy_elf"
+          "santaFront": "santa_hair_messy_elf",
+          "shellFront": "closedfront_messy_elf",
+          "softFront": "softfront_messy_elf",
+          "shellBack": "closedback_messy_elf"
         }
-      }
+      },
+      "shellEar": "shell_ear_elf"
     },
     "elf_male_walk": {
       "body": "elf",
@@ -311,65 +416,92 @@
         "spiky": {
           "front": "hair_tousled_elf",
           "trimmedFront": "hat_hair_tousled_elf",
-          "santaFront": "hat_hair_tousled_elf"
+          "santaFront": "softfront_spiky_elf",
+          "shellFront": "closedfront_spiky_elf",
+          "softFront": "softfront_spiky_elf"
         },
         "swept": {
           "front": "hair_swept_elf",
           "back": "hair_swept_back_elf",
           "trimmedFront": "hat_hair_swept_elf",
           "trimmedBack": "hat_hair_swept_back_elf",
-          "santaFront": "hat_hair_swept_elf"
+          "santaFront": "softfront_swept_elf",
+          "shellFront": "closedfront_swept_elf",
+          "softFront": "softfront_swept_elf",
+          "shellBack": "closedback_swept_elf"
         },
         "long": {
           "front": "hair_long_elf",
           "back": "hair_long_back_elf",
           "trimmedFront": "hat_hair_long_elf",
           "trimmedBack": "hat_hair_long_back_elf",
-          "santaFront": "santa_hair_long_elf"
+          "santaFront": "santa_hair_long_elf",
+          "shellFront": "closedfront_long_elf",
+          "softFront": "softfront_long_elf",
+          "shellBack": "closedback_long_elf"
         },
         "crop": {
           "front": "hair_crop_elf",
           "back": "hair_crop_back_elf",
           "trimmedFront": "hat_hair_crop_elf",
           "trimmedBack": "hat_hair_crop_back_elf",
-          "santaFront": "santa_hair_crop_elf"
+          "santaFront": "santa_hair_crop_elf",
+          "shellFront": "closedfront_crop_elf",
+          "softFront": "softfront_crop_elf",
+          "shellBack": "closedback_crop_elf"
         },
         "ponytail": {
           "front": "hair_ponytail_elf",
           "back": "hair_ponytail_back_elf",
           "trimmedFront": "hat_hair_ponytail_elf",
           "trimmedBack": "hat_hair_ponytail_back_elf",
-          "santaFront": "santa_hair_ponytail_elf"
+          "santaFront": "santa_hair_ponytail_elf",
+          "shellFront": "closedfront_ponytail_elf",
+          "softFront": "softfront_ponytail_elf",
+          "shellBack": "closedback_ponytail_elf"
         },
         "bob": {
           "front": "hair_bob_elf",
           "back": "hair_bob_back_elf",
           "trimmedFront": "hat_hair_bob_elf",
           "trimmedBack": "hat_hair_bob_back_elf",
-          "santaFront": "santa_hair_bob_elf"
+          "santaFront": "santa_hair_bob_elf",
+          "shellFront": "closedfront_bob_elf",
+          "softFront": "softfront_bob_elf",
+          "shellBack": "closedback_bob_elf"
         },
         "shoulder": {
           "front": "hair_shoulder_elf",
           "back": "hair_shoulder_back_elf",
           "trimmedFront": "hat_hair_shoulder_elf",
           "trimmedBack": "hat_hair_shoulder_back_elf",
-          "santaFront": "santa_hair_shoulder_elf"
+          "santaFront": "santa_hair_shoulder_elf",
+          "shellFront": "closedfront_shoulder_elf",
+          "softFront": "softfront_shoulder_elf",
+          "shellBack": "closedback_shoulder_elf"
         },
         "braids": {
           "front": "hair_braids_elf",
           "back": "hair_braids_back_elf",
           "trimmedFront": "hat_hair_braids_elf",
           "trimmedBack": "hat_hair_braids_back_elf",
-          "santaFront": "santa_hair_braids_elf"
+          "santaFront": "santa_hair_braids_elf",
+          "shellFront": "closedfront_braids_elf",
+          "softFront": "softfront_braids_elf",
+          "shellBack": "closedback_braids_elf"
         },
         "messy": {
           "front": "hair_messy_elf",
           "back": "hair_messy_back_elf",
           "trimmedFront": "hat_hair_messy_elf",
           "trimmedBack": "hat_hair_messy_back_elf",
-          "santaFront": "santa_hair_messy_elf"
+          "santaFront": "santa_hair_messy_elf",
+          "shellFront": "closedfront_messy_elf",
+          "softFront": "softfront_messy_elf",
+          "shellBack": "closedback_messy_elf"
         }
-      }
+      },
+      "shellEar": "shell_ear_elf"
     },
     "elf_other_walk": {
       "body": "elf",
@@ -385,65 +517,92 @@
         "spiky": {
           "front": "hair_tousled_elf",
           "trimmedFront": "hat_hair_tousled_elf",
-          "santaFront": "hat_hair_tousled_elf"
+          "santaFront": "softfront_spiky_elf",
+          "shellFront": "closedfront_spiky_elf",
+          "softFront": "softfront_spiky_elf"
         },
         "swept": {
           "front": "hair_swept_elf",
           "back": "hair_swept_back_elf",
           "trimmedFront": "hat_hair_swept_elf",
           "trimmedBack": "hat_hair_swept_back_elf",
-          "santaFront": "hat_hair_swept_elf"
+          "santaFront": "softfront_swept_elf",
+          "shellFront": "closedfront_swept_elf",
+          "softFront": "softfront_swept_elf",
+          "shellBack": "closedback_swept_elf"
         },
         "long": {
           "front": "hair_long_elf",
           "back": "hair_long_back_elf",
           "trimmedFront": "hat_hair_long_elf",
           "trimmedBack": "hat_hair_long_back_elf",
-          "santaFront": "santa_hair_long_elf"
+          "santaFront": "santa_hair_long_elf",
+          "shellFront": "closedfront_long_elf",
+          "softFront": "softfront_long_elf",
+          "shellBack": "closedback_long_elf"
         },
         "crop": {
           "front": "hair_crop_elf",
           "back": "hair_crop_back_elf",
           "trimmedFront": "hat_hair_crop_elf",
           "trimmedBack": "hat_hair_crop_back_elf",
-          "santaFront": "santa_hair_crop_elf"
+          "santaFront": "santa_hair_crop_elf",
+          "shellFront": "closedfront_crop_elf",
+          "softFront": "softfront_crop_elf",
+          "shellBack": "closedback_crop_elf"
         },
         "ponytail": {
           "front": "hair_ponytail_elf",
           "back": "hair_ponytail_back_elf",
           "trimmedFront": "hat_hair_ponytail_elf",
           "trimmedBack": "hat_hair_ponytail_back_elf",
-          "santaFront": "santa_hair_ponytail_elf"
+          "santaFront": "santa_hair_ponytail_elf",
+          "shellFront": "closedfront_ponytail_elf",
+          "softFront": "softfront_ponytail_elf",
+          "shellBack": "closedback_ponytail_elf"
         },
         "bob": {
           "front": "hair_bob_elf",
           "back": "hair_bob_back_elf",
           "trimmedFront": "hat_hair_bob_elf",
           "trimmedBack": "hat_hair_bob_back_elf",
-          "santaFront": "santa_hair_bob_elf"
+          "santaFront": "santa_hair_bob_elf",
+          "shellFront": "closedfront_bob_elf",
+          "softFront": "softfront_bob_elf",
+          "shellBack": "closedback_bob_elf"
         },
         "shoulder": {
           "front": "hair_shoulder_elf",
           "back": "hair_shoulder_back_elf",
           "trimmedFront": "hat_hair_shoulder_elf",
           "trimmedBack": "hat_hair_shoulder_back_elf",
-          "santaFront": "santa_hair_shoulder_elf"
+          "santaFront": "santa_hair_shoulder_elf",
+          "shellFront": "closedfront_shoulder_elf",
+          "softFront": "softfront_shoulder_elf",
+          "shellBack": "closedback_shoulder_elf"
         },
         "braids": {
           "front": "hair_braids_elf",
           "back": "hair_braids_back_elf",
           "trimmedFront": "hat_hair_braids_elf",
           "trimmedBack": "hat_hair_braids_back_elf",
-          "santaFront": "santa_hair_braids_elf"
+          "santaFront": "santa_hair_braids_elf",
+          "shellFront": "closedfront_braids_elf",
+          "softFront": "softfront_braids_elf",
+          "shellBack": "closedback_braids_elf"
         },
         "messy": {
           "front": "hair_messy_elf",
           "back": "hair_messy_back_elf",
           "trimmedFront": "hat_hair_messy_elf",
           "trimmedBack": "hat_hair_messy_back_elf",
-          "santaFront": "santa_hair_messy_elf"
+          "santaFront": "santa_hair_messy_elf",
+          "shellFront": "closedfront_messy_elf",
+          "softFront": "softfront_messy_elf",
+          "shellBack": "closedback_messy_elf"
         }
-      }
+      },
+      "shellEar": "shell_ear_elf"
     }
   }
 }

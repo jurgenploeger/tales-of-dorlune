@@ -2316,7 +2316,9 @@ final class ArtLibrary {
         let id = GameSession.heroArt
         if runtime[id]?.key != GameSession.lookKey(for: hero) { GameSession.registerHero(hero, as: id) }
         let live = face(id)
-        guard let recipe = heroPortraitRecipes.first(where: { $0.matches(hero) }) else { return live }
+        guard let recipe = heroPortraitRecipes.first(where: { $0.matches(hero) }) else {
+            return botPortraits.maskedHeroImage(hero) ?? live
+        }
         let key = id + "#portrait:" + recipe.art
         if let cached = images[key] { return cached }
         let usesChibi = walkCycle(id).chibi != nil
@@ -2585,6 +2587,27 @@ private final class BotPortraits {
 
     func image(_ id: String) -> UIImage? {
         guard let person = people[id] else { return nil }
+        return image(id, of: person)
+    }
+
+    private static let halloweenMasks: Set<String> = ["green_halloween_mask", "red_halloween_mask", "blue_halloween_mask"]
+
+    func maskedHeroImage(_ hero: Hero) -> UIImage? {
+        let content = Content.shared
+        guard hero.raceID == "human" || hero.raceID == "elf",
+              let head = hero.equipment[.head].flatMap(content.item),
+              Self.halloweenMasks.contains(head.baseID) else { return nil }
+        var items: [ItemType: ItemDef] = [:]
+        for slot in ItemType.equipmentSlots {
+            guard let itemID = hero.equipment[slot] else { continue }
+            guard let item = content.item(itemID), item.type == slot else { return nil }
+            items[slot] = item
+        }
+        let person = Appearance(race: content.race(hero.raceID), look: hero.look ?? .standard, items: items)
+        return image("masked-hero:" + GameSession.lookKey(for: hero), of: person)
+    }
+
+    private func image(_ id: String, of person: Appearance) -> UIImage? {
         if let cached = images.object(forKey: id as NSString) { return cached }
         guard let portrait = compose(person) else { return nil }
         let image = UIImage(cgImage: portrait)
@@ -2630,6 +2653,10 @@ private final class BotPortraits {
         if let armor = wear[.armor] { context.draw(armor, in: bounds) }
         if let necklace = wear[.necklace] { context.draw(necklace, in: bounds) }
 
+        // A Halloween face plate sits beneath loose fringe and braids.
+        let maskUnderHair = (race.id == "human" || race.id == "elf")
+            && Self.halloweenMasks.contains(person.items[.head]?.baseID ?? "")
+        if maskUnderHair, let mask = wear[.head] { context.draw(mask, in: bounds) }
         if head?.hair != .hide {
             guard var hair = tile("native/" + profile + "-hair.png", column: color, row: haircut) else { return nil }
             if let head, head.hair == .trim {
@@ -2644,7 +2671,7 @@ private final class BotPortraits {
             }
             context.draw(hair, in: bounds)
         }
-        if let hat = wear[.head] {
+        if !maskUnderHair, let hat = wear[.head] {
             context.draw(hat, in: bounds.offsetBy(dx: 0, dy: CGFloat(lift)))
         }
         return context.makeImage()

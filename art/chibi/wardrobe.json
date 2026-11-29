@@ -382,7 +382,8 @@
         "blue_halloween_mask"
       ],
       "hair": "show",
-      "group": "mask"
+      "group": "mask",
+      "elfFrontSheet": "blue_halloween_mask_elf"
     },
     "blue_party_hat": {
       "slot": "head",
@@ -1337,7 +1338,8 @@
         "green_halloween_mask"
       ],
       "hair": "show",
-      "group": "mask"
+      "group": "mask",
+      "elfFrontSheet": "green_halloween_mask_elf"
     },
     "green_party_hat": {
       "slot": "head",
@@ -2388,7 +2390,8 @@
         "red_halloween_mask"
       ],
       "hair": "show",
-      "group": "mask"
+      "group": "mask",
+      "elfFrontSheet": "red_halloween_mask_elf"
     },
     "red_hood_ribbon": {
       "slot": "accessory",

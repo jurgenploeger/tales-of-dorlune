@@ -64,6 +64,9 @@ final class ChibiPreview {
                 let trimmedFront: String?
                 let trimmedBack: String?
                 let santaFront: String?
+                let shellFront: String?
+                let shellBack: String?
+                let softFront: String?
             }
 
             let body: String
@@ -72,6 +75,7 @@ final class ChibiPreview {
             let outfit: String
             let portrait: [Int]
             let styles: [String: Hair]
+            let shellEar: String?
 
             var portraitRect: CGRect? {
                 guard portrait.count == 3 else { return nil }
@@ -113,8 +117,10 @@ final class ChibiPreview {
         struct Piece: Decodable {
             let slot: ItemType
             let sheets: [String]
+            let elfFrontSheet: String?
             let group: String?
             let hair: String?
+            let shellFit: Bool?
         }
         struct Swatch: Decodable {
             let hue: Double?
@@ -393,20 +399,28 @@ final class ChibiPreview {
             }
         }
         let hat = items[.head]
-        let hairShown = hat?.hair != "hide"
+        let style = fitting.model?.styles[fitting.style]
+        let shellFit = fitting.larger && hat?.hair == "hide" && hat?.shellFit == true && style?.shellFront != nil
+        let hairShown = shellFit || hat?.hair != "hide"
         let trimmed = hat?.hair == "trim"
         let hairPrefix = trimmed ? "hat_hair_" : "hair_"
         let outfit = fitting.model?.outfit ?? "outfit"
         let frontHair: String?
         let backHair: String?
-        if let model = fitting.model {
-            let style = model.styles[fitting.style]
-            if fitting.larger && hat?.group == "santa" {
-                frontHair = style?.santaFront
+        if fitting.model != nil {
+            if shellFit {
+                frontHair = style?.shellFront
+                backHair = style?.shellBack
             } else {
-                frontHair = trimmed ? style?.trimmedFront : style?.front
+                if fitting.larger && hat?.group == "santa" {
+                    frontHair = style?.santaFront
+                } else if fitting.larger && trimmed && (hat?.group == "mage_robe" || hat?.group == "wayfarer_beret") {
+                    frontHair = style?.softFront ?? style?.trimmedFront
+                } else {
+                    frontHair = trimmed ? style?.trimmedFront : style?.front
+                }
+                backHair = trimmed ? style?.trimmedBack : style?.back
             }
-            backHair = trimmed ? style?.trimmedBack : style?.back
             if hairShown && (frontHair == nil || (trimmed && style?.back != nil && backHair == nil)) { return nil }
         } else {
             frontHair = hairPrefix + fitting.style + "_" + fitting.race
@@ -449,7 +463,8 @@ final class ChibiPreview {
             }
         }
         func wear(_ slot: ItemType, back: Bool = false, behindCape: Bool = false) {
-            guard let piece = items[slot], let sheet = back ? piece.sheets.first : piece.sheets.last else { return }
+            guard let piece = items[slot], let standardSheet = back ? piece.sheets.first : piece.sheets.last else { return }
+            let sheet = !back && fitting.race == "elf" ? (piece.elfFrontSheet ?? standardSheet) : standardSheet
             guard var image = layer("wear", sheet) else { return }
             if let colors = dyes[slot] {
                 guard let mask = layer("masks", sheet), let dyed = Self.recoloredGear(image, mask: mask, colors: colors) else {
@@ -554,6 +569,9 @@ final class ChibiPreview {
         wear(.necklace, behindCape: true)
         if hairShown, let frontHair { tinted(frontHair, hair: true) }
         wear(.head)
+        if shellFit, let ear = fitting.model?.shellEar {
+            core(ear, skinSource: skins.bodySourceRGB)
+        }
         wear(.weapon, behindCape: true)
         wear(.gloves, behindCape: true)
         if hand { wear(.accessory, behindCape: true) }

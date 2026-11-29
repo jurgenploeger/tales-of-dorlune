@@ -29,7 +29,7 @@
     "sourceSize": 20,
     "sourceRGBA": "c290c298fd989b2c814da8e0b2cd69f970f2d6df9663f4a6c2fdad56b577b962",
     "art": "elf-long-bare",
-    "pngSHA256": "b318f91025bc2be2647f1af183dd054b289d58050c968506713d8e5a4a4e2997"
+    "pngSHA256": "9cbc29671c1811bfa15e0f0adf7a5627295055211cffd01a31a6a9e2d57203d1"
   },
   {
     "raceID": "elf",
@@ -45,7 +45,7 @@
     "sourceSize": 20,
     "sourceRGBA": "fd8df324e8bb26ff71298ab09eb257949d5791e5d679164dc45fb49c18cec321",
     "art": "elf-reedguard",
-    "pngSHA256": "13ff224bf19dfbb16a224d5352305543b7957cbc19e3e3d572c3fee05bae62cb"
+    "pngSHA256": "7d17f4690794f215c3afcb25fbc240fdd4d23590d60f8273b5fde26c621d222d"
   },
   {
     "raceID": "elf",
@@ -65,7 +65,7 @@
     "sourceSize": 30,
     "sourceRGBA": "f1c50cd12ce69c5376c8187e4308c987e9685a308ebba75eec9b545bc8bdbf33",
     "art": "elf-town-sky",
-    "pngSHA256": "45b2bf5696244507791b2dce46fced0987cce1c42c23053cffd3e12a49a8688c"
+    "pngSHA256": "b1f8517f00fb70c69c37f3f968fc3f688b48743a1c1f63b1ce6f1f7685ebac80"
   },
   {
     "raceID": "elf",
@@ -83,7 +83,7 @@
     "sourceSize": 30,
     "sourceRGBA": "1521229be4ecf727bd54a172a2aa1c07699e5348adc22e14cebb7f97075a7dac",
     "art": "elf-town-ginger",
-    "pngSHA256": "99ab70309de9d29585674011c5e26ff8266c9d60272ca5eb975f9893ef41f8dc"
+    "pngSHA256": "a42a0c4f61182dd7a1148ab62a0bb14f5b148c874e94497b38a8e9835f089ac2"
   },
   {
     "raceID": "elf",
@@ -101,7 +101,7 @@
     "sourceSize": 30,
     "sourceRGBA": "f1c50cd12ce69c5376c8187e4308c987e9685a308ebba75eec9b545bc8bdbf33",
     "art": "elf-town-sky",
-    "pngSHA256": "45b2bf5696244507791b2dce46fced0987cce1c42c23053cffd3e12a49a8688c"
+    "pngSHA256": "b1f8517f00fb70c69c37f3f968fc3f688b48743a1c1f63b1ce6f1f7685ebac80"
   },
   {
     "raceID": "human",
