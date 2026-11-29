@@ -311,11 +311,11 @@ final class BattleScene: SKScene {
         let escorted = Set(leaders.indices.filter { index in followers.contains { $0.ownerID == leaders[index].id } })
         let points = linePoints(count: leaders.count, around: center + front, facing: facing, trailing: behind, escorted: escorted)
         for (fighter, point) in zip(leaders, points) {
-            actors[fighter.id]?.place(at: point, facing: Self.profile(facing), scale: fieldScale)
+            place(fighter, at: point, facing: facing)
         }
         for follower in followers {
             guard let index = leaders.firstIndex(where: { $0.id == follower.ownerID }) else { continue }
-            actors[follower.id]?.place(at: points[index] + behind, facing: Self.profile(facing), scale: fieldScale)
+            place(follower, at: points[index] + behind, facing: facing)
         }
     }
 
@@ -405,21 +405,17 @@ final class BattleScene: SKScene {
             : CGVector(dx: depth * 70 * toward, dy: -depth * 20)
     }
 
-    /// Which way fighters look: across at the other side in profile, as in Fairyland Online's battles. In
-    /// portrait the two lines face off up and down the screen, but people still turn sideways, your
-    /// party to the left toward the monsters up on the left and those to the right, instead of
-    /// showing their backs. Directional monster sheets also supply both drawn side poses.
-    private static func profile(_ facing: Direction) -> Direction {
-        switch facing {
-        case .up: .left
-        case .down: .right
-        default: facing
-        }
+    /// Formation and visible poses agree in portrait. Older party sheets use their left view
+    /// when they have no up-left artwork. Landscape retains its two side views.
+    private func place(_ fighter: Combatant, at point: CGPoint, facing: Direction) {
+        let northwest = isPortrait && fighter.side == .party
+        actors[fighter.id]?.place(at: point, facing: northwest ? .left : facing,
+                                  northwest: northwest, scale: fieldScale)
     }
 
     private func arrangeLine(_ group: [Combatant], around center: CGPoint, facing: Direction) {
         for (fighter, point) in zip(group, linePoints(count: group.count, around: center, facing: facing)) {
-            actors[fighter.id]?.place(at: point, facing: Self.profile(facing), scale: fieldScale)
+            place(fighter, at: point, facing: facing)
         }
     }
 
@@ -1579,29 +1575,41 @@ final class BattleActor: SKNode {
         return 0
     }
 
-    func place(at point: CGPoint, facing direction: Direction, scale: CGFloat = 1) {
+    func place(at point: CGPoint, facing direction: Direction, northwest: Bool = false, scale: CGFloat = 1) {
         home = point
         fieldScale = scale
         setScale(scale)
         if !hasActions() { position = point }
         zPosition = -point.y
-        sprite.texture = cycle.standing(direction)
-        let turned = facing != direction
+        let turned = facing != direction || facesNorthwest != northwest
         facing = direction
-        if turned, cycle.idle != nil || cycle.chibi != nil { startIdle() }
+        facesNorthwest = northwest
+        if turned, sprite.action(forKey: "attack") == nil { restoreFacing() }
         if let weapon = sprite.childNode(withName: "weapon") as? SKSpriteNode {
             GearArt.pose(weapon, facing: direction, height: sprite.size.height)
         }
     }
 
     private var facing: Direction = .down
+    private var facesNorthwest = false
+    private var chibiHeading: ChibiHeading { facesNorthwest ? .northwest : ChibiHeading(facing) }
+    private var standingIdle: [SKTexture]? { (facesNorthwest ? cycle.northwest?.idle : nil) ?? cycle.idle?[facing] }
+
+    private var standingTexture: SKTexture? {
+        cycle.chibi?.idle[chibiHeading.rawValue].first ?? standingIdle?.first ?? cycle.standing(facing)
+    }
+
+    private func restoreFacing() {
+        sprite.texture = standingTexture
+        startIdle()
+    }
     private var chibiIdleFrame = 0
     private var chibiEyesShut = false
 
     private func showChibiIdle() {
         guard let chibi = cycle.chibi, sprite.action(forKey: "attack") == nil else { return }
         let frames = chibiEyesShut ? chibi.blink : chibi.idle
-        sprite.texture = frames[ChibiHeading(facing).rawValue][chibiIdleFrame]
+        sprite.texture = frames[chibiHeading.rawValue][chibiIdleFrame]
     }
 
     private var idleMotion: IdleMotion?
@@ -1619,7 +1627,7 @@ final class BattleActor: SKNode {
                 showChibiIdle()
             }])
             sprite.run(.sequence([.wait(forDuration: idleDelay), .repeatForever(step)]), withKey: "idle")
-        } else if let idle = cycle.idle?[facing], idle.count > 1 {
+        } else if let idle = standingIdle, idle.count > 1 {
             sprite.run(.sequence([.wait(forDuration: idleDelay), .repeatForever(.animate(with: idle, timePerFrame: 0.45))]), withKey: "idle")
         } else if let idleMotion {
             sprite.run(idleMotion.action(height: sprite.size.height, delay: idleDelay), withKey: "idle")
@@ -1630,7 +1638,7 @@ final class BattleActor: SKNode {
     /// `strike`, the blow landing as the strike frame shows; then its idle again. Nothing without one.
     func attackFrames(windUp: TimeInterval, strike: TimeInterval, toward: CGVector? = nil) {
         if let art = cycle.chibi?.attack {
-            let atRest = ChibiHeading(facing)
+            let atRest = chibiHeading
             let heading = toward.map { ChibiHeading($0, keeping: atRest) } ?? atRest
             let frames = art[heading.rawValue]
             // Anticipation and strike fit the existing combat clock. The drawn recovery
@@ -1641,19 +1649,18 @@ final class BattleActor: SKNode {
             }
             sprite.removeAction(forKey: "idle")
             sprite.run(.sequence(poses + [
-                .setTexture(cycle.standing(facing) ?? frames[0]),
-                .run { [weak self] in self?.startIdle() },
+                .run { [weak self] in self?.restoreFacing() },
             ]), withKey: "attack")
             return
         }
-        guard let frames = cycle.attack?[facing], frames.count == 3 else { return }
+        guard let frames = (facesNorthwest ? cycle.northwest?.attack : nil) ?? cycle.attack?[facing],
+              frames.count == 3 else { return }
         sprite.removeAction(forKey: "idle")
         sprite.run(.sequence([
             .setTexture(frames[0]), .wait(forDuration: windUp),
             .setTexture(frames[1]), .wait(forDuration: strike + 0.12),
             .setTexture(frames[2]), .wait(forDuration: 0.14),
-            .setTexture(cycle.standing(facing) ?? frames[2]),
-            .run { [weak self] in self?.startIdle() },
+            .run { [weak self] in self?.restoreFacing() },
         ]), withKey: "attack")
     }
 
@@ -1671,7 +1678,10 @@ final class BattleActor: SKNode {
             },
             .run { [weak self] in
                 guard let self else { return }
-                self.show(facing: self.facing)
+                self.restoreFacing()
+                if let weapon = self.sprite.childNode(withName: "weapon") as? SKSpriteNode {
+                    GearArt.pose(weapon, facing: self.facing, height: self.sprite.size.height)
+                }
             },
         ])
     }
@@ -1739,7 +1749,7 @@ final class BattleActor: SKNode {
         }
         weapon.run(.sequence([snap, .run { [weak self, weak weapon] in
             guard let self, let weapon else { return }
-            self.show(facing: self.facing)
+            self.restoreFacing()
             GearArt.pose(weapon, facing: self.facing, height: self.sprite.size.height)
         }]), withKey: "blow")
     }

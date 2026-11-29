@@ -52,6 +52,8 @@ struct WalkCycle {
     var idle: [Direction: [SKTexture]]? = nil
     var attack: [Direction: [SKTexture]]? = nil
     var chibi: ChibiMotion? = nil
+    /// The companion can use the authored up-left row in portrait battles.
+    var northwest: (idle: [SKTexture], attack: [SKTexture])? = nil
 
     func frames(_ direction: Direction) -> [SKTexture] {
         frames[direction] ?? frames[.down] ?? []
@@ -2080,6 +2082,9 @@ final class ArtLibrary {
         var cycle = WalkCycle(frames: walk, size: CGSize(width: side, height: side) * scale)
         cycle.idle = idle
         cycle.attack = attack
+        if image.height >= frame * 8 {
+            cycle.northwest = (idle: (0..<2).map { cell($0, 7) }, attack: (6..<9).map { cell($0, 7) })
+        }
         return cycle
     }
 
