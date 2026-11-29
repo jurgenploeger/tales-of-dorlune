@@ -86,10 +86,9 @@ final class BattleScene: SKScene {
         guard choosing != chooserID else { return }
         choosingRing.removeFromParent()
         chooserID = choosing
-        if let choosing, let actor = actors[choosing] {
-            choosingRing.setScale(max(1, (actor.sprite.size.width / 64).rounded()))
-            actor.addChild(choosingRing)
-        }
+        // The native ring follows the actor's field scale. A transparent 64 px character
+        // canvas can be much wider than its painted feet, so keep the ring's native footprint.
+        if let choosing { actors[choosing]?.addChild(choosingRing) }
     }
 
     /// How fast everything on the field plays (BattleController.speed: 1, or 2 with the 2× button).
