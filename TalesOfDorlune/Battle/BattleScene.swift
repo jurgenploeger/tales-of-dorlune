@@ -1407,13 +1407,13 @@ final class BattleActor: SKNode {
         // wide hero's circle isn't flatter than a monster's.
         let ringReferenceWidth = cycle.chibi == nil ? size.width : ChibiMotion.size.width * (isBoss ? 3 : 2)
         let ringWidth = max(64, ringReferenceWidth * 0.85)
-        ring = fighter.side == .party && !showsPartyRings
-            ? nil : SKShapeNode(ellipseOf: CGSize(width: ringWidth, height: ringWidth * Self.ringAspect))
         opposingTargetRune = fighter.side == .enemies ? BattlePixels.targetRune.map {
             // Keep the old footprint for large monsters. There are clear margins in the 64 px cell.
             let width = (ringWidth * 64 / 58).rounded()
             return SKSpriteNode(texture: $0, size: CGSize(width: width, height: width / 2))
         } : nil
+        let showsEllipse = opposingTargetRune == nil && (fighter.side != .party || showsPartyRings)
+        ring = showsEllipse ? SKShapeNode(ellipseOf: CGSize(width: ringWidth, height: ringWidth * Self.ringAspect)) : nil
         // Your side stands on blue, so it reads apart from the monsters in a crowd.
         restStroke = fighter.side == .party ? UIColor(red: 0.45, green: 0.75, blue: 1, alpha: 0.85) : UIColor(white: 1, alpha: 0.55)
         nameTag = NameTag(fighter.name, size: 9)
@@ -1428,8 +1428,9 @@ final class BattleActor: SKNode {
         if let opposingTargetRune {
             opposingTargetRune.name = "opposingTargetRune"
             opposingTargetRune.zPosition = -2
-            opposingTargetRune.isHidden = true
+            opposingTargetRune.color = .lightGray
             addChild(opposingTargetRune)
+            setHighlighted(false)
         }
         addChild(sprite)
         // Name, level and HP on one compact plate under the feet: the name in small letters
@@ -1875,12 +1876,12 @@ final class BattleActor: SKNode {
 
     /// Eligible opponents show the warm rune. Ineligible fighters retain their resting marker.
     func setHighlighted(_ highlighted: Bool) {
-        guard let ring else { return }
         if let opposingTargetRune {
-            opposingTargetRune.isHidden = !highlighted
-            ring.isHidden = highlighted
+            opposingTargetRune.colorBlendFactor = highlighted ? 0 : 0.85
+            opposingTargetRune.alpha = highlighted ? 1 : 0.55
             return
         }
+        guard let ring else { return }
         ring.isAntialiased = !highlighted
         ring.strokeColor = highlighted ? UIColor(red: 1, green: 0.6, blue: 0.2, alpha: 0.95) : restStroke
         ring.lineWidth = highlighted ? 3 : 2

@@ -53,23 +53,7 @@ enum BattlePixels {
     static let violet = UIColor(red: 0.75, green: 0.5, blue: 1, alpha: 1)
     static var choosingRune: SKTexture { art("rune", 64, 32, 4)[2] }
 
-    // Recolor the native chooser cell, retaining both its shading and its transparent opening.
-    static let targetRune: SKTexture? = {
-        let source = ArtLibrary.shared.picture(of: choosingRune)
-        guard source.width == 64, source.height == 32,
-              var rgba = PixelImage.pixels(of: source, width: source.width, height: source.height) else { return nil }
-        for pixel in stride(from: 0, to: rgba.count, by: 4) where rgba[pixel + 3] > 0 {
-            let alpha = Double(rgba[pixel + 3])
-            let value = Double(max(rgba[pixel], rgba[pixel + 1], rgba[pixel + 2])) / alpha
-            rgba[pixel] = UInt8((alpha * (0.35 + value * 0.65)).rounded())
-            rgba[pixel + 1] = UInt8((alpha * (0.08 + value * 0.58)).rounded())
-            rgba[pixel + 2] = UInt8((alpha * (0.04 + value * 0.24)).rounded())
-        }
-        guard let image = PixelImage.make(rgba, width: source.width, height: source.height) else { return nil }
-        let texture = SKTexture(cgImage: image)
-        texture.filteringMode = .nearest
-        return texture
-    }()
+    static var targetRune: SKTexture? { frames("battle_fx_opponent_rune", width: 64, height: 32, count: 1).first }
     private static var cache: [String: [SKTexture]] = [:]
     private static let fallback: SKTexture = {
         let format = UIGraphicsImageRendererFormat()
