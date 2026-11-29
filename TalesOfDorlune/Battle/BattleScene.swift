@@ -278,8 +278,8 @@ final class BattleScene: SKScene {
         let left = safe.left + 4
         let right = size.width - safe.right - 4
         let offsets = isPortrait ? Self.portraitCrowdOffsets : Self.landscapeCrowdOffsets
-        // A portrait front row needs room for the Seal Stone arrow and odds above its heads.
-        let reservesOdds = isPortrait && !controller.enemiesOnField.contains(where: { actors[$0.id]?.isBoss == true })
+        // Keep each Seal Stone arrow and its odds close enough to read with the fighter below.
+        let reservesOdds = !opponents.contains(where: \.isBoss)
         func oddsRoom(above body: CGRect) -> CGRect {
             CGRect(x: body.midX - 19, y: body.maxY, width: 38, height: 58)
         }
@@ -307,6 +307,7 @@ final class BattleScene: SKScene {
                 }
             }
             var best = conflicts(art, bar)
+            guard best > 0 else { continue }
             var step = CGVector.zero
             for offset in offsets {
                 let body = art.offsetBy(dx: offset.dx, dy: offset.dy)
