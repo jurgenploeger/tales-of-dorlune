@@ -720,6 +720,32 @@ def recolour_to(layer, source, target):
     return out
 
 
+# Swept leaves the face and the ear tips visible. On these other two Elf heads, small
+# openings in the transferred locks instead uncover scalp. Restore those exact covered
+# positions from each receiving body's native hair, which is already in its dye palette.
+# Keys use sprite-sheet (direction row, walk column); positions are cell-local (x, y).
+SWEPT_SCALP_FIT = {
+    "elf_walk": {
+        (0, 1): [(17, 20)], (0, 3): [(16, 18), (17, 20), (18, 20), (17, 21)],
+        (1, 0): [(24, 17), (20, 20)], (1, 1): [(24, 17)],
+        (3, 0): [(22, 17)], (3, 3): [(22, 16)],
+    },
+    "elf_other_walk": {
+        (0, 0): [(17, 18), (18, 20)],
+        (0, 1): [(28, 19), (25, 21), (22, 22), (20, 23)],
+        (0, 2): [(17, 17), (17, 18), (17, 19), (17, 20), (18, 20)],
+        (0, 3): [(29, 18), (28, 19), (29, 19), (28, 20), (25, 21), (28, 21),
+                 (22, 22), (20, 23), (21, 23)],
+        (1, 0): [(26, 16)], (2, 1): [(26, 14)], (2, 3): [(26, 14)],
+        (3, 0): [(21, 16)], (3, 3): [(21, 15)],
+    },
+}
+
+# Three light pixels high inside this Elf's crown are classified as ear by colour.
+# At those points the Swept master has opaque hair, so keep it when fitting that style.
+SWEPT_CROWN_FIT = {(1, 3): [(21, 11), (21, 12)], (3, 0): [(19, 13)]}
+
+
 def fit_hair(layer, source, target):
     """A style (`layer`, the source race's hair from style_source) moved frame by frame onto the
     target's head: lined up by the skull's middle and the brow, kept off the face from the eyes
@@ -732,13 +758,22 @@ def fit_hair(layer, source, target):
         clear = target.faces[row, col].copy()
         clear[:head.brow + 2] = False
         clear |= target.ears[row, col]
+        if source.sheet_id == "elf_male_walk" and target.sheet_id == "elf_other_walk":
+            for x, y in SWEPT_CROWN_FIT.get((row, col), ()):
+                clear[y, x] = False
         s = frame(layer, row, col)
         o = frame(out, row, col)
         for y, x in zip(*np.nonzero(s[:, :, 3] > 0.5)):
             ty, tx = y + dy, x + dx
             if 0 <= ty < F and 0 <= tx < F and not clear[ty, tx]:
                 o[ty, tx] = s[y, x]
-    return recolour_to(out, source, target)
+    fitted = recolour_to(out, source, target)
+    if source.sheet_id == "elf_male_walk":
+        for (row, col), points in SWEPT_SCALP_FIT.get(target.sheet_id, {}).items():
+            native, worn = frame(target.hair, row, col), frame(fitted, row, col)
+            for x, y in points:
+                worn[y, x] = native[y, x]
+    return fitted
 
 
 def marker(v, s=0.6):
