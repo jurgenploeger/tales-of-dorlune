@@ -5643,3 +5643,13 @@ struct StudioPromotionTests {
         #expect(try walk(race: "dwarf", look: .standard, items: [], id: "studio-fallback-dwarf").chibi == nil)
     }
 }
+
+@MainActor
+struct FontRegistrationTests {
+    @Test(arguments: ["AlloDorlune-Body", "AlloDorlune-Bold"])
+    func registersEachBundledFaceAtLaunch(_ name: String) throws {
+        #expect(Bundle.main.url(forResource: name, withExtension: "ttf") != nil)
+        let font = try #require(UIFont(name: name, size: 14))
+        #expect(font.fontName == name)
+    }
+}
