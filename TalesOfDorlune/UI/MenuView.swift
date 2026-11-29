@@ -1056,7 +1056,8 @@ private struct DollSlot: View {
     let selected: Bool
     let change: () -> Void
 
-    private static let size: CGFloat = 58
+    private static let size: CGFloat = 46
+    private static let touchSize: CGFloat = 50
 
     /// What an empty slot shows, faded: the plainest piece for it (on someone else's doll too, `WornDoll`).
     static let silhouettes: [ItemType: String] = [
@@ -1068,29 +1069,30 @@ private struct DollSlot: View {
     var body: some View {
         let worn = session.equipped(slot)
         let better = session.upgrade(for: slot)
-        Button(action: change) {
-            PaddedItemTile(item: worn ?? Self.silhouettes[slot].flatMap(session.content.item),
-                           size: Self.size, artSize: 34, empty: worn == nil,
-                           selected: selected, upgrade: better != nil)
-                .frame(width: Self.size, height: 62, alignment: .top)
-                .contentShape(Rectangle())
-                .overlay(alignment: .bottom) {
-                    Text(slot.displayName)
-                        .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.cream)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(width: 62)
-                        .offset(y: 9)
-                        .allowsHitTesting(false)
-                }
+        VStack(spacing: 1) {
+            Button(action: change) {
+                PaddedItemTile(item: worn ?? Self.silhouettes[slot].flatMap(session.content.item),
+                               size: Self.size, artSize: 28, empty: worn == nil,
+                               selected: selected, upgrade: better != nil, compactUpgradeBadge: true)
+                    .frame(width: Self.touchSize, height: Self.touchSize)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressScaleStyle())
+            .accessibilityLabel(slot.displayName)
+            .accessibilityValue([worn.map { [$0.name, $0.stats?.bonusSummary ?? ""].filter { !$0.isEmpty }.joined(separator: ", ") } ?? L("Empty"),
+                                 better.map { L("{item} in your bag is better", ["item": $0.name]) } ?? ""]
+                                .filter { !$0.isEmpty }.joined(separator: ". "))
+            .accessibilityHint(L("Change"))
+
+            Text(slot.displayName)
+                .font(HUDStyle.font(10))
+                .foregroundStyle(HUDStyle.cream)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: PaperDoll.slot.width)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
-        .buttonStyle(PressScaleStyle())
-        .accessibilityLabel(slot.displayName)
-        .accessibilityValue([worn.map { [$0.name, $0.stats?.bonusSummary ?? ""].filter { !$0.isEmpty }.joined(separator: ", ") } ?? L("Empty"),
-                             better.map { L("{item} in your bag is better", ["item": $0.name]) } ?? ""]
-                            .filter { !$0.isEmpty }.joined(separator: ". "))
-        .accessibilityHint(L("Change"))
     }
 }
 

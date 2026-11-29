@@ -114,12 +114,14 @@ struct PaddedItemTile: View {
     var count = 1
     var upgrade = false
     var forTrade = false
+    var compactUpgradeBadge = false
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 8, style: .continuous) }
     private var topBadge: Bool { count > 1 || upgrade }
     private var pictureSize: CGFloat {
         // With a badge, leave the top strip free so counts never cover a tall item.
-        min(artSize ?? size - 18, size - (topBadge ? 30 : 18))
+        let clearance: CGFloat = count > 1 ? 30 : upgrade ? (compactUpgradeBadge ? 22 : 30) : 18
+        return min(artSize ?? size - 18, size - clearance)
     }
 
     var body: some View {
@@ -151,7 +153,7 @@ struct PaddedItemTile: View {
                 }
             }
             .overlay(alignment: .topLeading) {
-                if upgrade { UpgradeBadge(size: 16).padding(3) }
+                if upgrade { UpgradeBadge(size: compactUpgradeBadge ? 12 : 16).padding(3) }
             }
             .overlay(alignment: .bottomLeading) {
                 if forTrade {
