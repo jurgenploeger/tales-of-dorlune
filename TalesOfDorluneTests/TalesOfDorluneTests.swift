@@ -5463,6 +5463,8 @@ struct HeroPortraitTests {
         let initial = art.heroPortrait(session.data.hero)
         #expect(initial.cgImage?.width == 112)
         #expect(art.heroPortrait(session.data.hero) === initial)
+        session.data.hero.look?.gender = "male"
+        #expect(art.heroPortrait(session.data.hero).cgImage?.width == 112)
 
         let hat = "white_party_hat"
         #expect(session.addItem(hat))
@@ -5487,6 +5489,38 @@ struct HeroPortraitTests {
         let changedHair = art.heroPortrait(session.data.hero)
         #expect(changedHair === art.face(GameSession.heroArt))
         #expect(changedHair !== dyed)
+    }
+
+    @Test func goldleafPortraitMatchesTheVisibleGearAndKeepsUnsupportedLooksLive() throws {
+        let session = GameSession.newGame(name: "Goldleaf fixture", raceID: "human",
+                                          look: Look(hair: "ginger", outfit: "green", skin: "tan"))
+        session.data.hero.classID = "fighter"
+        session.data.hero.level = 200
+        let armor: [(ItemType, String)] = [
+            (.head, "goldleaf_helm~snow_white_dye"), (.armor, "goldleaf_plate~snow_white_dye"),
+            (.weapon, "goldleaf_blade~snow_white_dye"), (.gloves, "goldleaf_gauntlets"),
+            (.boots, "goldleaf_boots"), (.cape, "legend_cape"), (.necklace, "goldleaf_pendant"),
+        ]
+        for (slot, id) in armor { session.data.hero.equipment[slot] = id }
+        let art = ArtLibrary.shared
+        #expect(art.heroPortrait(session.data.hero).cgImage?.width == 112)
+
+        session.data.hero.look?.gender = "female"
+        session.data.hero.look?.hair = "blue"
+        session.data.hero.look?.style = "bob"
+        session.data.hero.equipment[.legs] = "goldleaf_legplates"
+        session.data.hero.equipment[.accessory] = "goldleaf_ring"
+        #expect(art.heroPortrait(session.data.hero).cgImage?.width == 112)
+
+        session.data.hero.look?.gender = "other"
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
+        session.data.hero.look?.gender = "female"
+        #expect(art.heroPortrait(session.data.hero).cgImage?.width == 112)
+
+        #expect(session.addItem("golden_dye"))
+        let helmet = GameSession.DyePiece(itemID: "goldleaf_helm~snow_white_dye", worn: true)
+        try #require(session.dye(helmet, with: "golden_dye", trim: true))
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
     }
 
     @Test func dwarfAndUnknownEquipmentKeepTheRegisteredFace() {

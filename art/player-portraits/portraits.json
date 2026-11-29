@@ -102,5 +102,35 @@
     "sourceRGBA": "f1c50cd12ce69c5376c8187e4308c987e9685a308ebba75eec9b545bc8bdbf33",
     "art": "elf-town-sky",
     "pngSHA256": "45b2bf5696244507791b2dce46fced0987cce1c42c23053cffd3e12a49a8688c"
+  },
+  {
+    "raceID": "human",
+    "classID": "fighter",
+    "look": {
+      "hair": "ginger",
+      "outfit": "green",
+      "skin": "tan"
+    },
+    "equipment": {
+      "head": "goldleaf_helm~snow_white_dye",
+      "armor": "goldleaf_plate~snow_white_dye",
+      "weapon": "goldleaf_blade~snow_white_dye",
+      "gloves": "goldleaf_gauntlets",
+      "boots": "goldleaf_boots",
+      "cape": "legend_cape",
+      "necklace": "goldleaf_pendant",
+      "legs": "goldleaf_legplates",
+      "accessory": "goldleaf_ring"
+    },
+    "optionalEquipment": [
+      "legs",
+      "accessory"
+    ],
+    "hairCovered": true,
+    "town": true,
+    "sourceSize": 30,
+    "sourceRGBA": "22be44d9bbc6b529b41f2459eb3085e2dba3761d1df31ae99c68d414acaada8e",
+    "art": "goldleaf-fighter-hud",
+    "pngSHA256": "e09de076875d4476607ac2ca2a94e4ca0002b90983efa887a6210122b9244983"
   }
 ]

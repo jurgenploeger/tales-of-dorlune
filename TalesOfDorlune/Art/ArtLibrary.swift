@@ -2258,6 +2258,8 @@ final class ArtLibrary {
         let classID: String
         let look: Look?
         let equipment: [String: String]
+        let optionalEquipment: [ItemType]?
+        let hairCovered: Bool?
         let town: Bool
         let sourceSize: Int
         let sourceRGBA: String
@@ -2266,16 +2268,25 @@ final class ArtLibrary {
 
         func matches(_ hero: Hero) -> Bool {
             guard hero.raceID == raceID, hero.classID == classID,
-                  ItemType.equipmentSlots.allSatisfy({ hero.equipment[$0] == equipment[$0.rawValue] }) else { return false }
+                  ItemType.equipmentSlots.allSatisfy({ matchesEquipment($0, hero: hero) }) else { return false }
             let race = Content.shared.race(raceID)
             let current = hero.look ?? .standard
             let planned = look ?? .standard
-            guard current.gender == nil || race.sheets?[current.gender ?? ""] != nil,
-                  current.style == nil || Content.shared.appearance.styles(for: race.sheet(for: current.gender))
+            let appearance = Content.shared.appearance
+            guard current.gender == nil || appearance.genders.contains(where: { $0.id == current.gender }),
+                  current.style == nil || appearance.styles(for: race.sheet(for: current.gender))
                     .contains(where: { $0.id == current.style }) else { return false }
+            guard current.skin == planned.skin, current.outfit == planned.outfit else { return false }
+            // For a closed hairline, the registered crop still has to match across body and hair changes.
+            if hairCovered == true { return appearance.hair.contains { $0.id == current.hair } }
             return race.sheet(for: current.gender) == race.sheet(for: planned.gender)
                 && GameSession.style(for: current, race: race) == GameSession.style(for: planned, race: race)
-                && current.hair == planned.hair && current.skin == planned.skin && current.outfit == planned.outfit
+                && current.hair == planned.hair
+        }
+
+        private func matchesEquipment(_ slot: ItemType, hero: Hero) -> Bool {
+            let worn = hero.equipment[slot]
+            return worn == equipment[slot.rawValue] || worn == nil && optionalEquipment?.contains(slot) == true
         }
     }
 

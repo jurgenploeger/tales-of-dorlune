@@ -343,7 +343,9 @@ private struct LockInStrip: View {
     }
 
     private func face(_ fighter: Combatant, ready: Bool) -> some View {
-        Image(uiImage: ArtLibrary.shared.face(fighter.art))
+        let art = ArtLibrary.shared
+        let image = fighter.isHero ? art.heroPortrait(controller.session.data.hero) : art.face(fighter.art)
+        return Image(uiImage: image)
             .interpolation(.none)
             .resizable()
             .scaledToFit()
