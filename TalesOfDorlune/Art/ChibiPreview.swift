@@ -60,6 +60,7 @@ final class ChibiPreview {
                 let back: String?
                 let trimmedFront: String?
                 let trimmedBack: String?
+                let crownLift: Int?
             }
 
             let body: String
@@ -123,6 +124,12 @@ final class ChibiPreview {
         let hairProtectedRGB: [String]
     }
 
+    private struct BodyProfiles: Decodable {
+        let format: Int
+        let sourceColumns: [[Int]]
+        let profiles: [String: [[Int]]]
+    }
+
     private struct Skins: Decodable {
         let bodySourceRGB: [String]
         let faceSourceRGB: [String]
@@ -155,6 +162,7 @@ final class ChibiPreview {
             let baseSheet: String
             let fittedStyle: String?
             let wear: String?
+            let head: String?
             let hold: String?
         }
         let localCases: [String: Entry]
@@ -162,6 +170,8 @@ final class ChibiPreview {
 
     private let root: URL?
     private lazy var heroModels = read("hero-models", as: HeroModels.self)
+    private lazy var hairDyes = read("hair-dyes", as: [String: [String: String]].self)
+    private lazy var bodyProfiles = read("body-profiles", as: BodyProfiles.self)
     private lazy var wardrobe = read("wardrobe", as: Wardrobe.self)
     private lazy var skins = read("skin", as: Skins.self)
     private lazy var npcs = read("npcs", as: NPCs.self)
@@ -220,13 +230,14 @@ final class ChibiPreview {
     /// A fitted held item travels in the motion frames. Walker still handles the weapon
     /// attachment for the full existing appearance when the fitting does not apply.
     func authoredLocalCycle(seed: String, race: RaceDef, look: Look,
-                            wearID: String?, holdID: String?, held: ItemDef?) -> WalkCycle? {
+                            wearID: String?, holdID: String?, armor: ItemDef?, head: ItemDef?, held: ItemDef?) -> WalkCycle? {
         let appearance = LocalRoutes.Entry.Appearance(race: race.id, gender: look.gender, hair: look.hair,
                                                       outfit: look.outfit, skin: look.skin, style: look.style)
         guard let route = localRoutes?.localCases[seed], route.route == "exact fitted look",
               route.look == appearance, route.baseSheet == race.sheet(for: look.gender),
-              route.wear == wearID, wearID == nil, route.hold == holdID, held?.id == holdID else { return nil }
-        let items = [held].compactMap { $0 }
+              route.wear == wearID, armor?.id == wearID, route.head == head?.id,
+              route.hold == holdID, held?.id == holdID else { return nil }
+        let items = [armor, head, held].compactMap { $0 }
         if self === Self.town {
             guard let fitting = GameSession.townHeroFitting(race: race, look: look, items: items) else { return nil }
             return hero(fitting)?.cycle
@@ -236,6 +247,27 @@ final class ChibiPreview {
         return hero(fitting)?.cycle
     }
 
+    /// Alternate saved bodies use the verified per-row source columns on the completed pose.
+    private func applyBodyProfile(_ image: CGImage, fitting: Fitting) -> CGImage? {
+        guard let body = fitting.body, body != "player_walk", body != "elf_walk" else { return image }
+        guard let bodyProfiles, bodyProfiles.format == 1,
+              let rows = bodyProfiles.profiles[body], rows.count == 8,
+              rows.allSatisfy({ $0.count == 64 && $0.allSatisfy(bodyProfiles.sourceColumns.indices.contains) }),
+              bodyProfiles.sourceColumns.allSatisfy({ $0.count == 64 && $0.allSatisfy((0..<64).contains) }),
+              let source = PixelImage.pixels(of: image, width: image.width, height: image.height) else { return nil }
+        var result = source
+        for y in 0..<image.height {
+            let columns = bodyProfiles.sourceColumns[rows[y / 64][y % 64]]
+            if columns.enumerated().allSatisfy({ $0.offset == $0.element }) { continue }
+            for x in 0..<image.width {
+                let target = (y * image.width + x) * 4
+                let original = (y * image.width + x / 64 * 64 + columns[x % 64]) * 4
+                result[target..<(target + 4)] = source[original..<(original + 4)]
+            }
+        }
+        return PixelImage.make(result, width: image.width, height: image.height)
+    }
+
     func hero(_ fitting: Fitting) -> ChibiMotion? {
         guard supports(fitting),
               let idle = compose(fitting, pose: .idle, shut: false),
@@ -243,8 +275,13 @@ final class ChibiPreview {
               let blink = pairedBlink(open: idle, shut: shut, fitting: fitting),
               let walk = compose(fitting, pose: .walk, shut: false),
               let attack = compose(fitting, pose: .attack, shut: false),
-              let idleFrames = textures(idle, columns: 4), let blinkFrames = textures(blink, columns: 4),
-              let walkFrames = textures(walk, columns: 8), let attackFrames = textures(attack, columns: 6) else { return nil }
+              let profiledIdle = applyBodyProfile(idle, fitting: fitting),
+              let profiledBlink = applyBodyProfile(blink, fitting: fitting),
+              let profiledWalk = applyBodyProfile(walk, fitting: fitting),
+              let profiledAttack = applyBodyProfile(attack, fitting: fitting),
+              let idleFrames = textures(profiledIdle, columns: 4), let blinkFrames = textures(profiledBlink, columns: 4),
+              let walkFrames = textures(profiledWalk, columns: 8),
+              let attackFrames = textures(profiledAttack, columns: 6) else { return nil }
         return ChibiMotion(walk: walkFrames, idle: idleFrames, blink: blinkFrames, attack: attackFrames)
     }
 
@@ -336,7 +373,21 @@ final class ChibiPreview {
         }
         func wear(_ slot: ItemType, back: Bool = false, behindCape: Bool = false) {
             guard let piece = items[slot], let sheet = back ? piece.sheets.first : piece.sheets.last else { return }
-            paint(layer("wear", sheet), behindCape: behindCape)
+            guard let image = layer("wear", sheet) else { return }
+            if piece.group == "crown", let lift = fitting.model?.styles[fitting.style]?.crownLift, lift > 0 {
+                for row in 0..<8 {
+                    let cellRow = CGRect(x: 0, y: row * 64, width: width, height: 64)
+                    context.saveGState()
+                    context.clip(to: cellRow)
+                    let source = CGRect(x: 0, y: (7 - row) * 64, width: width, height: 64)
+                    if let stripe = image.cropping(to: source) {
+                        context.draw(stripe, in: cellRow.offsetBy(dx: 0, dy: CGFloat(lift)))
+                    }
+                    context.restoreGState()
+                }
+            } else {
+                paint(image, behindCape: behindCape)
+            }
         }
         func core(_ stem: String, skinSource: [String]) {
             guard let base = layer("core", stem),
@@ -348,9 +399,19 @@ final class ChibiPreview {
         }
         func tinted(_ stem: String, hair: Bool) {
             guard let base = layer("core", stem) else { return }
+            if hair, fitting.model != nil {
+                guard let dye = hairDyes?[fitting.look.hair],
+                      let colored = recoloredSkin(base, source: Array(dye.keys), target: dye) else {
+                    valid = false
+                    return
+                }
+                paint(colored)
+                return
+            }
             let dye = hair ? wardrobe.hair[fitting.look.hair] : wardrobe.tunic[fitting.look.outfit]
             guard let dye, let hue = dye.hue else { paint(base); return }
-            let rule = RecolorRule(hue: hair ? [340, 70] : [95, 140], minSaturation: hair ? 0.3 : 0.4,
+            let rule = RecolorRule(hue: hair ? [340, 70] : (fitting.model == nil ? [95, 140] : [85, 170]),
+                                  minSaturation: hair || fitting.model != nil ? 0.3 : 0.4,
                                   maxSaturation: nil, minValue: hair ? 0.12 : nil, maxValue: nil,
                                   to: hue, shift: nil, spread: nil, saturation: dye.saturation, value: dye.value)
             let painted = Recolor.apply([rule], to: base)

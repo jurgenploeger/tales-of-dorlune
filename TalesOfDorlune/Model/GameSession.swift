@@ -455,7 +455,7 @@ final class GameSession {
     }
 
     static func townHeroFitting(race: RaceDef, look: Look, items: [ItemDef] = []) -> ChibiPreview.Fitting? {
-        ChibiPreview.town.townFitting(race: race.id, body: body(race: race, look: look),
+        ChibiPreview.town.townFitting(race: race.id, body: race.sheet(for: look.gender),
                                       style: style(for: look, race: race), look: look, items: items)
     }
 
@@ -474,7 +474,7 @@ final class GameSession {
     /// boots and a necklace (`worn`) show in their colours. A status cape hangs on their back, and a
     /// festive hat (`worn` too) sits on their head, over everything.
     private static func registerArt(_ id: String, race: RaceDef, look: Look, armor: ItemDef?, worn: [ItemDef] = [],
-                                    cape: ItemDef? = nil, weapon: ItemDef? = nil, isHero: Bool = false, key: String) {
+                                    cape: ItemDef? = nil, weapon: ItemDef? = nil, isHero: Bool = false, allowsTownArt: Bool = true, key: String) {
         let necklace = worn.first { $0.type == .necklace }
         // A festive scarf is worn as a necklace, drawn round the neck instead of a pendant.
         let scarf = necklace?.wear == "scarf" ? necklace : nil
@@ -519,7 +519,7 @@ final class GameSession {
             rules = (Content.shared.appearance.skin.first { $0.id == look.skin }?.recolor ?? []) + armor.sheetTint(over: sheet)
         }
         let items = worn + [armor, cape, weapon].compactMap { $0 }
-        var chibi = isHero ? Self.townHeroFitting(race: race, look: look, items: items) : nil
+        var chibi = allowsTownArt ? Self.townHeroFitting(race: race, look: look, items: items) : nil
         // Explicit pilot launches continue to show the pilot's fittings.
         if DebugLaunch.previewsChibi, isHero, body(race: race, look: look) == race.id {
             let hair = switch style(for: look, race: race) {
@@ -1367,15 +1367,19 @@ final class GameSession {
         // The hat that goes with their armour, unless a festive one is on their head.
         let headpiece = festive?.type == .head ? nil : Self.headpiece(of: armor)
         return registerPerson(race: adventurer.raceID, look: adventurer.look, armor: armor,
-                              worn: Self.trinkets(for: adventurer).filter { $0.type != festive?.type } + [festive, headpiece].compactMap { $0 })
+                              worn: Self.trinkets(for: adventurer).filter { $0.type != festive?.type } + [festive, headpiece].compactMap { $0 },
+                              weapon: Self.weapon(for: adventurer))
     }
 
     /// Someone of a race and look (a villager in plain clothes without `armor`), drawn from the same
     /// paper-doll layers as a hero, so their hair takes its colour on every shade too (a whole-sheet
     /// recolour leaves the ginger's deep reds and pale tips).
-    static func registerPerson(race raceID: String, look: Look, armor: ItemDef? = nil, worn: [ItemDef] = []) -> String {
+    static func registerPerson(race raceID: String, look: Look, armor: ItemDef? = nil, worn: [ItemDef] = [],
+                               weapon: ItemDef? = nil, allowsTownArt: Bool = true) -> String {
         let id = "adv:\(raceID):\(look.key):\(armor?.id ?? "-")" + worn.map { ":" + $0.id }.joined()
-        registerArt(id, race: Content.shared.race(raceID), look: look, armor: armor, worn: worn, key: id)
+            + ":\(weapon?.id ?? "-"):\(allowsTownArt ? "town" : "classic")"
+        registerArt(id, race: Content.shared.race(raceID), look: look, armor: armor, worn: worn,
+                    weapon: weapon, allowsTownArt: allowsTownArt, key: id)
         return id
     }
 
