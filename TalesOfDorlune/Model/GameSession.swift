@@ -523,20 +523,29 @@ final class GameSession {
             rules = (Content.shared.appearance.skin.first { $0.id == look.skin }?.recolor ?? []) + armor.sheetTint(over: sheet)
         }
         let items = worn + [armor, cape, weapon].compactMap { $0 }
-        var chibi = allowsTownArt ? Self.townHeroFitting(race: race, look: look, items: items) : nil
-        // Explicit pilot launches continue to show the pilot's fittings.
-        if DebugLaunch.previewsChibi, isHero, body(race: race, look: look) == race.id {
-            let hair = switch style(for: look, race: race) {
-            case "spiky": "tousled"
-            case "swept", "long": "swept"
-            default: ""
-            }
-            let fitting = ChibiPreview.Fitting(race: race.id, style: hair, look: look,
-                                               items: items)
-            if ChibiPreview.shared.supports(fitting) { chibi = fitting }
-        }
+        let town = allowsTownArt ? Self.townHeroFitting(race: race, look: look, items: items) : nil
+        let larger = isHero && allowsTownArt ? Self.largerHeroFitting(race: race, look: look, items: items) : nil
         ArtLibrary.shared.register(id, from: race.sheet(for: look.gender), recolor: rules, key: key,
-                                   gear: gear, layers: Self.layers(race: race, look: look, armor: armor, hat: hat), chibi: chibi)
+                                   gear: gear, layers: Self.layers(race: race, look: look, armor: armor, hat: hat),
+                                   chibi: larger ?? town, fallbackChibi: larger == nil ? nil : town)
+    }
+
+    /// The larger drawings cover the original bodies and these two hairstyles. Other
+    /// appearances keep the complete town (or classic) fitting.
+    private static func largerHeroFitting(race: RaceDef, look: Look, items: [ItemDef]) -> ChibiPreview.Fitting? {
+        guard body(race: race, look: look) == race.id,
+              look.gender == nil || Content.shared.appearance.genders.contains(where: { $0.id == look.gender }) else { return nil }
+        let savedStyle = style(for: look, race: race)
+        guard look.style == nil || look.style == savedStyle else { return nil }
+        let hair = switch savedStyle {
+        case "spiky": "tousled"
+        case "swept": "swept"
+        case "long" where DebugLaunch.previewsChibi: "swept"
+        default: ""
+        }
+        let fitting = ChibiPreview.Fitting(race: race.id, style: hair, look: look, items: items,
+                                           usesOrdinaryWardrobeSlots: !DebugLaunch.previewsChibi)
+        return ChibiPreview.shared.supports(fitting) ? fitting : nil
     }
 
     /// A companion looks like its species; colourful ones are rarer variants you catch.

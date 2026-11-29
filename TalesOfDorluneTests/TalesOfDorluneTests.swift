@@ -5532,3 +5532,59 @@ struct HeroPortraitTests {
         #expect(art.heroPortrait(human.data.hero) === art.face(GameSession.heroArt))
     }
 }
+
+@MainActor
+struct StudioPromotionTests {
+    private func walk(race: String, look: Look, items: [String], id: String) throws -> WalkCycle {
+        var hero = GameSession.newGame(name: "Synthetic Studio fixture", raceID: race, look: look).data.hero
+        for itemID in items {
+            let item = try #require(Content.shared.item(itemID))
+            hero.equipment[item.type] = itemID
+        }
+        GameSession.registerHero(hero, as: id)
+        return ArtLibrary.shared.walkCycle(id)
+    }
+
+    private func pixels(_ texture: SKTexture) throws -> [UInt8] {
+        let image = texture.cgImage()
+        #expect(image.width == 64 && image.height == 64 && texture.filteringMode == .nearest)
+        return try #require(PixelImage.pixels(of: image, width: 64, height: 64))
+    }
+
+    @Test func ordinaryGoldleafUsesLargerFramesAndPreservesDyesAndBlink() throws {
+        let look = Look(hair: "ginger", outfit: "green", skin: "tan")
+        let fixed = ["goldleaf_gauntlets", "goldleaf_boots", "goldleaf_legplates", "legend_cape", "goldleaf_pendant", "goldleaf_ring"]
+        let natural = try #require(walk(race: "human", look: look,
+                                        items: fixed + ["goldleaf_helm", "goldleaf_plate", "goldleaf_blade"], id: "studio-natural").chibi)
+        let white = try #require(walk(race: "human", look: look,
+                                      items: fixed + ["goldleaf_helm~snow_white_dye", "goldleaf_plate~snow_white_dye", "goldleaf_blade~snow_white_dye"], id: "studio-white").chibi)
+        let redTrim = try #require(walk(race: "human", look: look,
+                                        items: fixed + ["goldleaf_helm~snow_white_dye~crimson_dye", "goldleaf_plate~snow_white_dye", "goldleaf_blade~snow_white_dye"], id: "studio-red-trim").chibi)
+        let front = ChibiHeading.south.rawValue
+        let a = try pixels(white.idle[front][0]); let b = try pixels(redTrim.idle[front][0])
+        let undyed = try pixels(natural.idle[front][0])
+        let shut = try pixels(white.blink[front][0])
+        let paintedRows = Set(stride(from: 3, to: a.count, by: 4).filter { a[$0] > 0 }.map { $0 / (4 * 64) })
+        #expect(paintedRows.count >= 48)
+        #expect(paintedRows.max() == 60)
+        #expect(ChibiMotion.anchor == CGPoint(x: 0.5, y: 3.0 / 64))
+        #expect(a != b && a != undyed && a != shut)
+        #expect(stride(from: 3, to: a.count, by: 4).allSatisfy { a[$0] == b[$0] && a[$0] == undyed[$0] && a[$0] == shut[$0] })
+        let northwest = ChibiHeading.northwest.rawValue
+        let strikes = try #require(white.attack?[northwest]); #expect(strikes.count == 6)
+        #expect(white.walk[northwest].count == 8 && white.idle[northwest].count == 4)
+        #expect(try pixels(strikes[2]) != pixels(strikes[0]))
+    }
+
+    @Test func incompleteLooksKeepTheirWholePreviousFitting() throws {
+        let look = Look(hair: "blue", outfit: "green", skin: "deep", gender: "other", style: "swept")
+        let smaller = try #require(walk(race: "elf", look: look, items: [], id: "studio-fallback").chibi)
+        let tunic = try #require(Content.shared.item("cloth_tunic"))
+        let originalFit = try #require(GameSession.townHeroFitting(race: Content.shared.race("elf"), look: look, items: [tunic]))
+        let original = try #require(originalFit.renderer.hero(originalFit))
+        let front = ChibiHeading.south.rawValue
+        #expect(try pixels(smaller.idle[front][0]) == pixels(original.idle[front][0]))
+        #expect(try walk(race: "elf", look: .standard, items: ["short_bow"], id: "studio-fallback-bow").chibi == nil)
+        #expect(try walk(race: "dwarf", look: .standard, items: [], id: "studio-fallback-dwarf").chibi == nil)
+    }
+}

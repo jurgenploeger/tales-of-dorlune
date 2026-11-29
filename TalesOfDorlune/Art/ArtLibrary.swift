@@ -96,6 +96,7 @@ final class ArtLibrary {
     /// Paper-doll layers stacked in place of a runtime sprite's base (body, locks, then hair or headgear).
     private var layerSets: [String: [ArtLayer]] = [:]
     private var chibiFittings: [String: ChibiPreview.Fitting] = [:]
+    private var fallbackChibiFittings: [String: ChibiPreview.Fitting] = [:]
 
     init() {
         do {
@@ -205,13 +206,15 @@ final class ArtLibrary {
     /// `layers` (art/sprites PNGs, bottom first) replace the base's own picture when they all exist;
     /// the base still supplies the frame size and directions.
     func register(_ id: String, from base: String, recolor rules: [RecolorRule], key: String, gear: GearLook? = nil,
-                  layers: [ArtLayer]? = nil, chibi: ChibiPreview.Fitting? = nil) {
+                  layers: [ArtLayer]? = nil, chibi: ChibiPreview.Fitting? = nil,
+                  fallbackChibi: ChibiPreview.Fitting? = nil) {
         guard runtime[id]?.key != key else { return }
         let kind = asset(base)?.kind ?? "monster"
         runtime[id] = (ArtAsset(id: id, kind: kind, frame: nil, directions: nil, scale: nil, derive: Derivation(from: base, recolor: rules), faces: nil), key)
         gearLooks[id] = gear
         layerSets[id] = layers
         chibiFittings[id] = chibi
+        fallbackChibiFittings[id] = fallbackChibi
         textures[id] = nil
         gradedTextures[id] = nil
         cycles[id] = nil
@@ -1982,21 +1985,19 @@ final class ArtLibrary {
     /// A new NPC sheet applies only to its named placements. Dialogue portraits, crowds and
     /// custom-map placements still resolve through the regular art cache.
     func npcWalkCycle(_ npc: NPCDef, mapID: String) -> WalkCycle {
-        let renderer: ChibiPreview
-        let isPilot = DebugLaunch.previewsChibi
-        if isPilot, ChibiPreview.shared.hasNPC(npc.art, mapID: mapID, npcID: npc.id) {
-            renderer = .shared
-        } else if ChibiPreview.town.hasNPC(npc.art, mapID: mapID, npcID: npc.id) {
-            renderer = .town
-        } else {
-            return walkCycle(npc.art)
-        }
-        let pilotSheet = renderer === ChibiPreview.shared
-        let key = (pilotSheet ? "pilot:" : "town:") + npc.art
+        let town = ChibiPreview.town.hasNPC(npc.art, mapID: mapID, npcID: npc.id)
+        let larger = ChibiPreview.shared.hasNPC(npc.art, mapID: mapID, npcID: npc.id)
+        if larger, town || DebugLaunch.previewsChibi, let cycle = fittedNPC(npc, using: .shared) { return cycle }
+        if town, let cycle = fittedNPC(npc, using: .town) { return cycle }
+        return walkCycle(npc.art)
+    }
+
+    private func fittedNPC(_ npc: NPCDef, using renderer: ChibiPreview) -> WalkCycle? {
+        let larger = renderer === ChibiPreview.shared
+        let key = (larger ? "pilot:" : "town:") + npc.art
         if let cached = chibiNPCCycles[key] { return cached }
-        guard let motion = renderer.npc(npc.art) else { return walkCycle(npc.art) }
-        // Retain authored small-townsperson scale in the ordinary route.
-        let scale = pilotSheet ? 1 : CGFloat(asset(npc.art)?.scale ?? 1)
+        guard let motion = renderer.npc(npc.art) else { return nil }
+        let scale = larger ? 1 : CGFloat(asset(npc.art)?.scale ?? 1)
         let cycle = motion.cycle(scale: scale)
         chibiNPCCycles[key] = cycle
         return cycle
@@ -2004,6 +2005,10 @@ final class ArtLibrary {
 
     private func makeWalkCycle(_ id: String) -> WalkCycle {
         if let fitting = chibiFittings[id], let chibi = fitting.renderer.hero(fitting) {
+            return chibi.cycle
+        }
+        if let fallback = fallbackChibiFittings.removeValue(forKey: id), let chibi = fallback.renderer.hero(fallback) {
+            chibiFittings[id] = fallback
             return chibi.cycle
         }
         let asset = asset(id)
@@ -2308,8 +2313,17 @@ final class ArtLibrary {
         if let cached = images[key] { return cached }
         let usesChibi = walkCycle(id).chibi != nil
         let usesTown = usesChibi && chibiFittings[id]?.model != nil
-        guard usesTown == recipe.town, !usesChibi || usesTown,
-              let source = live.cgImage, source.width == recipe.sourceSize, source.height == recipe.sourceSize,
+        let source: CGImage?
+        if recipe.town, usesChibi, !usesTown, let fallback = fallbackChibiFittings[id],
+           let crop = fallback.model?.portraitRect,
+           let front = fallback.renderer.hero(fallback)?.idle[ChibiHeading.south.rawValue].first {
+            // The established portrait is approved for this saved appearance. Keep its
+            // exact smaller reference while the larger walking art supplies the body.
+            source = picture(of: front).cropping(to: crop)
+        } else {
+            source = usesTown == recipe.town && (!usesChibi || usesTown) ? live.cgImage : nil
+        }
+        guard let source, source.width == recipe.sourceSize, source.height == recipe.sourceSize,
               Self.portraitDigest(source) == recipe.sourceRGBA,
               let url = Bundle.main.url(forResource: recipe.art, withExtension: "png", subdirectory: "art/player-portraits"),
               let data = try? Data(contentsOf: url), Self.sha256(data) == recipe.pngSHA256,

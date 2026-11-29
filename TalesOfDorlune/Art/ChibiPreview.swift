@@ -89,6 +89,7 @@ final class ChibiPreview {
         let items: [ItemDef]
         var body: String? = nil
         var model: HeroModels.Model? = nil
+        var usesOrdinaryWardrobeSlots = false
 
         var renderer: ChibiPreview { model == nil ? .shared : .town }
     }
@@ -221,8 +222,8 @@ final class ChibiPreview {
         return supports(fitting) ? fitting : nil
     }
 
-    private func piece(_ item: ItemDef, for fitting: Fitting) -> Wardrobe.Piece? {
-        wardrobe?.items[fitting.model == nil ? item.id : item.baseID]
+    private func piece(_ item: ItemDef) -> Wardrobe.Piece? {
+        wardrobe?.items[item.baseID]
     }
 
     func supports(_ fitting: Fitting) -> Bool {
@@ -237,8 +238,8 @@ final class ChibiPreview {
         }
         // The fallback preserves the whole existing look when an item is unavailable.
         return fitting.items.allSatisfy { item in
-            guard !item.isBow, let piece = piece(item, for: fitting), piece.slot == item.type else { return false }
-            return !item.isDyed || (fitting.model != nil && dyeColors(item, piece: piece) != nil)
+            guard !item.isBow, let piece = piece(item), piece.slot == item.type else { return false }
+            return !item.isDyed || dyeColors(item, piece: piece) != nil
         }
     }
 
@@ -396,7 +397,7 @@ final class ChibiPreview {
         var items: [ItemType: Wardrobe.Piece] = [:]
         var dyes: [ItemType: DyeColors] = [:]
         for item in fitting.items {
-            guard let piece = piece(item, for: fitting), items[item.type] == nil else { return nil }
+            guard let piece = piece(item), items[item.type] == nil else { return nil }
             items[item.type] = piece
             if item.isDyed {
                 guard let colors = dyeColors(item, piece: piece) else { return nil }
@@ -537,7 +538,7 @@ final class ChibiPreview {
             core(blinkStem(fitting), skinSource: skins.blinkSourceRGB)
         }
         wear(.legs)
-        if fitting.model != nil {
+        if fitting.model != nil || fitting.usesOrdinaryWardrobeSlots {
             if items[.armor] == nil, items[.legs] == nil, items[.boots] == nil {
                 tinted(outfit, hair: false)
             } else {
