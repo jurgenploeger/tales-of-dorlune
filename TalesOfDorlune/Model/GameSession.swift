@@ -530,22 +530,12 @@ final class GameSession {
                                    chibi: larger ?? town, fallbackChibi: larger == nil ? nil : town)
     }
 
-    /// The larger drawings cover the original bodies and these two hairstyles. Other
-    /// appearances keep the complete town (or classic) fitting.
     private static func largerHeroFitting(race: RaceDef, look: Look, items: [ItemDef]) -> ChibiPreview.Fitting? {
-        guard body(race: race, look: look) == race.id,
-              look.gender == nil || Content.shared.appearance.genders.contains(where: { $0.id == look.gender }) else { return nil }
+        guard look.gender == nil || Content.shared.appearance.genders.contains(where: { $0.id == look.gender }) else { return nil }
         let savedStyle = style(for: look, race: race)
         guard look.style == nil || look.style == savedStyle else { return nil }
-        let hair = switch savedStyle {
-        case "spiky": "tousled"
-        case "swept": "swept"
-        case "long" where DebugLaunch.previewsChibi: "swept"
-        default: ""
-        }
-        let fitting = ChibiPreview.Fitting(race: race.id, style: hair, look: look, items: items,
-                                           usesOrdinaryWardrobeSlots: !DebugLaunch.previewsChibi)
-        return ChibiPreview.shared.supports(fitting) ? fitting : nil
+        return ChibiPreview.shared.townFitting(race: race.id, body: race.sheet(for: look.gender),
+                                            style: savedStyle, look: look, items: items)
     }
 
     /// A companion looks like its species; colourful ones are rarer variants you catch.

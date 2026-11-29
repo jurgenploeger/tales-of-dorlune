@@ -5576,14 +5576,36 @@ struct StudioPromotionTests {
         #expect(try pixels(strikes[2]) != pixels(strikes[0]))
     }
 
+    @Test func eachSavedBodyRegistersNineDistinctLargerHairstyles() throws {
+        let styles = ["spiky", "swept", "long", "crop", "ponytail", "bob", "shoulder", "braids", "messy"]
+        for raceID in ["human", "elf"] {
+            let race = Content.shared.race(raceID)
+            for gender in ["male", "female", "other"] {
+                var fronts = Set<Data>()
+                for style in styles {
+                    let look = Look(hair: "blue", outfit: "white", skin: "deep", gender: gender, style: style)
+                    let fitting = try #require(ChibiPreview.shared.townFitting(race: raceID, body: race.sheet(for: gender),
+                                                                              style: style, look: look, items: []))
+                    let motion = try #require(fitting.renderer.hero(fitting))
+                    fronts.insert(Data(try pixels(motion.idle[ChibiHeading.south.rawValue][0])))
+                }
+                #expect(fronts.count == styles.count)
+            }
+        }
+    }
+
     @Test func incompleteLooksKeepTheirWholePreviousFitting() throws {
         let look = Look(hair: "blue", outfit: "green", skin: "deep", gender: "other", style: "swept")
-        let smaller = try #require(walk(race: "elf", look: look, items: [], id: "studio-fallback").chibi)
+        let smaller = try #require(walk(race: "elf", look: look, items: ["white_party_hat"], id: "studio-fallback-hat").chibi)
         let tunic = try #require(Content.shared.item("cloth_tunic"))
-        let originalFit = try #require(GameSession.townHeroFitting(race: Content.shared.race("elf"), look: look, items: [tunic]))
-        let original = try #require(originalFit.renderer.hero(originalFit))
+        let hat = try #require(Content.shared.item("white_party_hat"))
+        let otherStyle = Look(hair: "blue", outfit: "green", skin: "deep", gender: "other", style: "long")
+        let unreviewed = try #require(walk(race: "elf", look: otherStyle, items: ["white_party_hat"], id: "studio-fallback-long-hat").chibi)
+        let oldFitting = try #require(GameSession.townHeroFitting(race: Content.shared.race("elf"), look: otherStyle, items: [tunic, hat]))
+        let original = try #require(oldFitting.renderer.hero(oldFitting))
         let front = ChibiHeading.south.rawValue
-        #expect(try pixels(smaller.idle[front][0]) == pixels(original.idle[front][0]))
+        #expect(try pixels(unreviewed.idle[front][0]) == pixels(original.idle[front][0]))
+        #expect(try pixels(smaller.idle[front][0]) != pixels(original.idle[front][0]))
         #expect(try walk(race: "elf", look: .standard, items: ["short_bow"], id: "studio-fallback-bow").chibi == nil)
         #expect(try walk(race: "dwarf", look: .standard, items: [], id: "studio-fallback-dwarf").chibi == nil)
     }

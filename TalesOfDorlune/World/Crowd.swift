@@ -296,10 +296,12 @@ final class Crowd {
                                              worn: [armor?.headpiece.flatMap(content.item)].compactMap { $0 }, allowsTownArt: false)
         let held = def.hold.flatMap(content.item)
         let definition = content.race(raceID)
-        let renderer = DebugLaunch.previewsChibi ? ChibiPreview.shared : .town
-        let matchingCycle = renderer.authoredLocalCycle(seed: seed, race: definition, look: look,
-                                                        wearID: def.wear, holdID: def.hold, armor: armor,
-                                                        head: armor?.headpiece.flatMap(content.item), held: held)
+        func fittedCycle(using renderer: ChibiPreview) -> WalkCycle? {
+            renderer.authoredLocalCycle(seed: seed, race: definition, look: look,
+                                        wearID: def.wear, holdID: def.hold, armor: armor,
+                                        head: armor?.headpiece.flatMap(content.item), held: held)
+        }
+        let matchingCycle = fittedCycle(using: .shared) ?? fittedCycle(using: .town)
         let walker = Self.person(def.name, art: art, color: .white, cycle: matchingCycle)
         walker.setWeapon(held)
         walker.walkSpeed = .random(in: 44...56, using: &draw)

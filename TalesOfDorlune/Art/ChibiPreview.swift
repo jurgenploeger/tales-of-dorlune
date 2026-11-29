@@ -89,9 +89,9 @@ final class ChibiPreview {
         let items: [ItemDef]
         var body: String? = nil
         var model: HeroModels.Model? = nil
-        var usesOrdinaryWardrobeSlots = false
+        var larger = false
 
-        var renderer: ChibiPreview { model == nil ? .shared : .town }
+        var renderer: ChibiPreview { larger || model == nil ? .shared : .town }
     }
 
     private enum Pose: String, CaseIterable {
@@ -191,7 +191,6 @@ final class ChibiPreview {
             let route: String
             let look: Appearance
             let baseSheet: String
-            let fittedStyle: String?
             let wear: String?
             let head: String?
             let hold: String?
@@ -218,7 +217,8 @@ final class ChibiPreview {
 
     func townFitting(race: String, body: String, style: String, look: Look, items: [ItemDef]) -> Fitting? {
         guard heroModels?.version == 1, let model = heroModels?.bodies[body], model.portraitRect != nil else { return nil }
-        let fitting = Fitting(race: race, style: style, look: look, items: items, body: body, model: model)
+        let fitting = Fitting(race: race, style: style, look: look, items: items, body: body, model: model,
+                              larger: self === Self.shared)
         return supports(fitting) ? fitting : nil
     }
 
@@ -239,6 +239,10 @@ final class ChibiPreview {
         // The fallback preserves the whole existing look when an item is unavailable.
         return fitting.items.allSatisfy { item in
             guard !item.isBow, let piece = piece(item), piece.slot == item.type else { return false }
+            if fitting.larger, piece.group == "crown" || piece.group == "santa" {
+                // These headpieces are fitted against the two original large hairstyles.
+                guard fitting.style == "spiky" || fitting.style == "swept" else { return false }
+            }
             return !item.isDyed || dyeColors(item, piece: piece) != nil
         }
     }
@@ -314,12 +318,9 @@ final class ChibiPreview {
               route.wear == wearID, armor?.id == wearID, route.head == head?.id,
               route.hold == holdID, held?.id == holdID else { return nil }
         let items = [armor, head, held].compactMap { $0 }
-        if self === Self.town {
-            guard let fitting = GameSession.townHeroFitting(race: race, look: look, items: items) else { return nil }
-            return hero(fitting)?.cycle
-        }
-        guard let style = route.fittedStyle else { return nil }
-        let fitting = Fitting(race: race.id, style: style, look: look, items: items)
+        let style = GameSession.style(for: look, race: race)
+        guard let fitting = townFitting(race: race.id, body: race.sheet(for: look.gender),
+                                       style: style, look: look, items: items) else { return nil }
         return hero(fitting)?.cycle
     }
 
@@ -538,7 +539,7 @@ final class ChibiPreview {
             core(blinkStem(fitting), skinSource: skins.blinkSourceRGB)
         }
         wear(.legs)
-        if fitting.model != nil || fitting.usesOrdinaryWardrobeSlots {
+        if fitting.model != nil {
             if items[.armor] == nil, items[.legs] == nil, items[.boots] == nil {
                 tinted(outfit, hair: false)
             } else {

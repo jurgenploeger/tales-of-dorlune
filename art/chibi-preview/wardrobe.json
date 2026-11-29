@@ -3558,6 +3558,62 @@
         "yew_staff_front"
       ],
       "hair": "show"
+    },
+    "blue_party_hat": {
+      "slot": "head",
+      "sheets": [
+        "blue_party_hat"
+      ],
+      "hair": "show",
+      "group": "crown"
+    },
+    "green_party_hat": {
+      "slot": "head",
+      "sheets": [
+        "green_party_hat"
+      ],
+      "hair": "show",
+      "group": "crown"
+    },
+    "purple_party_hat": {
+      "slot": "head",
+      "sheets": [
+        "purple_party_hat"
+      ],
+      "hair": "show",
+      "group": "crown"
+    },
+    "red_party_hat": {
+      "slot": "head",
+      "sheets": [
+        "red_party_hat"
+      ],
+      "hair": "show",
+      "group": "crown"
+    },
+    "santa_hat": {
+      "slot": "head",
+      "sheets": [
+        "santa_hat"
+      ],
+      "hair": "trim",
+      "group": "santa"
+    },
+    "white_party_hat": {
+      "slot": "head",
+      "sheets": [
+        "white_party_hat"
+      ],
+      "hair": "show",
+      "group": "crown"
+    },
+    "yellow_party_hat": {
+      "slot": "head",
+      "sheets": [
+        "yellow_party_hat"
+      ],
+      "hair": "show",
+      "group": "crown"
     }
   },
   "hair": {
@@ -3634,6 +3690,21 @@
       "hue": 220,
       "saturation": 0.25,
       "value": 0.45
+    },
+    "pink": {
+      "hue": 332,
+      "saturation": 0.8,
+      "value": 1.1
+    },
+    "gold": {
+      "hue": 46,
+      "saturation": 1,
+      "value": 1.1
+    },
+    "white": {
+      "hue": 210,
+      "saturation": 0.08,
+      "value": 1.3
     }
   },
   "hairProtectedRGB": [
@@ -3650,34 +3721,14 @@
     "fcccb6"
   ],
   "headwearHair": {
-    "hideHeadgear": [
-      "chain_mail",
-      "dragon_mail",
-      "hide_hood",
-      "hood",
-      "iron_plate",
-      "ranger_cloak",
-      "snow_cloak"
-    ],
-    "trimHeadgear": [
-      "mage_robe"
-    ],
     "trimHat": [
       "santa"
     ],
     "paperCrownLiftPx": {
+      "none": 0,
       "tousled": 2,
-      "swept": 1,
-      "none": 0
-    },
-    "trimPrefix": "hat_hair_",
-    "hideItems": [
-      "waywatch_sallet",
-      "reedguard_helm"
-    ],
-    "trimItems": [
-      "wayfarer_beret"
-    ]
+      "swept": 1
+    }
   },
   "directionRows": [
     "N",
@@ -3714,5 +3765,16 @@
     "tousled": "Tousled crop",
     "swept": "Swept locks",
     "none": "None"
+  },
+  "saveStyleToLayer": {
+    "spiky": "tousled",
+    "long": "long",
+    "crop": "crop",
+    "ponytail": "ponytail",
+    "bob": "bob",
+    "swept": "swept",
+    "shoulder": "shoulder",
+    "braids": "braids",
+    "messy": "messy"
   }
 }

@@ -1997,7 +1997,7 @@ final class ArtLibrary {
         let key = (larger ? "pilot:" : "town:") + npc.art
         if let cached = chibiNPCCycles[key] { return cached }
         guard let motion = renderer.npc(npc.art) else { return nil }
-        let scale = larger ? 1 : CGFloat(asset(npc.art)?.scale ?? 1)
+        let scale = CGFloat(asset(npc.art)?.scale ?? 1)
         let cycle = motion.cycle(scale: scale)
         chibiNPCCycles[key] = cycle
         return cycle
@@ -2312,7 +2312,7 @@ final class ArtLibrary {
         let key = id + "#portrait:" + recipe.art
         if let cached = images[key] { return cached }
         let usesChibi = walkCycle(id).chibi != nil
-        let usesTown = usesChibi && chibiFittings[id]?.model != nil
+        let usesTown = usesChibi && chibiFittings[id]?.renderer === ChibiPreview.town
         let source: CGImage?
         if recipe.town, usesChibi, !usesTown, let fallback = fallbackChibiFittings[id],
            let crop = fallback.model?.portraitRect,
