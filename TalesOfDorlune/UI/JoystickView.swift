@@ -132,7 +132,7 @@ private struct JoystickBase: View {
         }
         .frame(width: radius * 2, height: radius * 2)
         .compositingGroup()
-        .shadow(color: .black.opacity(0.22), radius: 3, x: 0, y: 2)
+        .shadow(color: .black.opacity(0.22), radius: 0, x: 0, y: 2)
         .animation(.easeOut(duration: 0.12), value: direction)
         .animation(.easeOut(duration: 0.15), value: isPressed)
     }
@@ -178,7 +178,7 @@ private struct JoystickCap: View {
             perspective: 0.6
         )
         .scaleEffect(isPressed ? 0.94 : 1)
-        .shadow(color: .black.opacity(0.35), radius: isPressed ? 1.5 : 3, x: 0, y: isPressed ? 1 : 3)
+        .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: isPressed ? 1 : 3)
         .animation(.easeOut(duration: 0.12), value: isPressed)
     }
 }

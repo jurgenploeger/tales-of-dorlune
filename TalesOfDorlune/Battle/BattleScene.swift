@@ -1429,10 +1429,16 @@ final class BattleActor: SKNode {
         restStroke = fighter.side == .party ? UIColor(red: 0.45, green: 0.75, blue: 1, alpha: 0.85) : UIColor(white: 1, alpha: 0.55)
         nameTag = NameTag(fighter.name, size: 9)
         super.init()
+        let contact = SKSpriteNode(texture: PixelShadow.contact,
+                                   size: CGSize(width: ringWidth * 0.7, height: ringWidth * 0.25))
+        contact.color = .black
+        contact.colorBlendFactor = 1
+        contact.alpha = 0.4
+        contact.zPosition = -3
+        addChild(contact)
         if let ring {
             ring.strokeColor = restStroke
             ring.lineWidth = 2
-            ring.fillColor = fighter.side == .party ? UIColor(red: 0.15, green: 0.4, blue: 0.9, alpha: 0.22) : UIColor(white: 0, alpha: 0.18)
             ring.zPosition = -2
             addChild(ring)
         }

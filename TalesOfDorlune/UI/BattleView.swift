@@ -361,7 +361,7 @@ private struct LockInStrip: View {
                 }
             }
             .opacity(ready ? 1 : 0.75)
-            .shadow(color: .black.opacity(0.35), radius: 2, y: 2)
+            .shadow(color: .black.opacity(0.35), radius: 0, y: 2)
             .animation(.spring(response: 0.3, dampingFraction: 0.6), value: ready)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(ready ? "\(fighter.name), \(L("Ready"))" : fighter.name)
@@ -766,7 +766,7 @@ private struct MoreMenu: View {
                 .frame(width: size, height: size)
         }
         .accessibilityLabel(L("More"))
-        .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 3)
+        .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 3)
         .overlay(alignment: .bottom) {
             CommandCaption(title: L("More"), size: size)
         }
@@ -789,7 +789,7 @@ private struct MoreMenu: View {
                 .fill(LinearGradient(colors: HUDStyle.tile, startPoint: .top, endPoint: .bottom))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(HUDStyle.bevel, lineWidth: 2.5))
         )
-        .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 4)
+        .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 4)
         .overlay(alignment: .topTrailing) {
             OrangeCloseButton {
                 SoundEffects.shared.play(.tap, volume: 0.7)
@@ -1253,7 +1253,7 @@ private struct CommandCaption: View {
         Text(title)
             .font(HUDStyle.font(10))
             .foregroundStyle(HUDStyle.cream.opacity(dimmed ? 0.65 : 1))
-            .shadow(color: .black, radius: 1, x: 0, y: 1)
+            .shadow(color: .black, radius: 0, x: 0, y: 1)
             .multilineTextAlignment(.center)
             .lineLimit(2)
             .minimumScaleFactor(0.85)
@@ -1318,7 +1318,7 @@ struct SkillCommandButton: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: size * 0.70, height: size * 0.70)
-                    .shadow(color: .black.opacity(0.85), radius: 1, x: 0, y: 2)
+                    .shadow(color: .black.opacity(0.85), radius: 0, x: 0, y: 2)
             } else {
                 GameControlArt(icon: skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: size * 0.75, inBattle: true)
             }
@@ -1392,7 +1392,7 @@ private struct SkillCard: View {
                 .fill(HUDStyle.ink.opacity(0.92))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(HUDStyle.gold.opacity(0.6), lineWidth: 1.5))
         )
-        .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
+        .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 2)
         .accessibilityElement(children: .combine)
     }
 }

@@ -513,7 +513,7 @@ private struct HeroRing: View {
                 }
                 .offset(x: badgeX, y: badgeY)
         }
-        .shadow(color: glowing ? HUDStyle.gold.opacity(pulse ? 1 : 0.3) : .black.opacity(0.35), radius: glowing ? 8 : 2, y: glowing ? 0 : 2)
+        .shadow(color: glowing ? HUDStyle.gold.opacity(pulse ? 1 : 0.3) : .black.opacity(0.35), radius: glowing ? 8 : 0, y: glowing ? 0 : 2)
         .onAppear {
             guard glowing else { return }
             withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
@@ -568,7 +568,7 @@ private struct CompanionBadge: View {
             .saturation(fainted ? 0 : 1)
             .overlay(Circle().strokeBorder(HUDStyle.bevel, lineWidth: 2))
             .background(Circle().fill(HUDStyle.frameDark).padding(-1.5))
-            .shadow(color: .black.opacity(0.45), radius: 1.5, y: 1)
+            .shadow(color: .black.opacity(0.45), radius: 0, y: 1)
             .frame(width: Self.target, height: Self.target)
             .contentShape(Circle())
     }
@@ -611,7 +611,7 @@ private struct FoldArrow: View {
             .foregroundStyle(.white)
             .frame(width: 18, height: 18)
             .background(Circle().fill(HUDStyle.orange).overlay(Circle().strokeBorder(.white.opacity(0.8), lineWidth: 1)))
-            .shadow(color: .black.opacity(0.35), radius: 1, y: 1)
+            .shadow(color: .black.opacity(0.35), radius: 0, y: 1)
             .frame(width: 28, height: 28)
             .contentShape(Rectangle())
     }
@@ -703,7 +703,7 @@ private struct Portrait: View {
                     .offset(x: -2, y: 2)
                 }
             }
-            .shadow(color: glowing ? HUDStyle.gold.opacity(pulse ? 1 : 0.3) : .black.opacity(0.35), radius: glowing ? 8 : 2, y: glowing ? 0 : 2)
+            .shadow(color: glowing ? HUDStyle.gold.opacity(pulse ? 1 : 0.3) : .black.opacity(0.35), radius: glowing ? 8 : 0, y: glowing ? 0 : 2)
             .onAppear {
                 guard glowing else { return }
                 withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
@@ -921,7 +921,7 @@ private struct GameMenu: View {
                     .transition(.scale(scale: 0.4, anchor: .bottomTrailing).combined(with: .opacity))
             }
         }
-        .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2)
+        .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 2)
         .animation(Self.spring, value: open)
         .frame(width: Self.button, height: Self.button, alignment: .bottomTrailing)
     }
@@ -1090,7 +1090,7 @@ private struct MinimapWindow: View {
                 .allowsHitTesting(false)
         }
         .frame(width: ring, height: ring)
-        .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
+        .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 2)
         // Which way north lies as you see the land (playtesting 2026-11-01): up and to the left, as
         // the map under it is turned. Top right (playtesting 2026-11-01), over the minimap's rim.
         .overlay(alignment: .topTrailing) {

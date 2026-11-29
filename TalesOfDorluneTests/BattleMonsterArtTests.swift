@@ -76,3 +76,36 @@ struct BattleMonsterArtTests {
         }
     }
 }
+
+@MainActor
+struct PixelShadowTests {
+    @Test func contactAndCloudHaveThreeNearestSampledTones() throws {
+        for texture in [PixelShadow.contact, PixelShadow.cloud] {
+            let image = texture.cgImage()
+            let rgba = try #require(PixelImage.pixels(of: image, width: image.width, height: image.height))
+            let alpha = stride(from: 3, to: rgba.count, by: 4).map { rgba[$0] }
+            #expect(Set(alpha) == [0, 69, 143, 224])
+            #expect(texture.filteringMode == .nearest)
+            #expect(alpha[0] == 0)
+            #expect(alpha[(image.height / 2) * image.width + image.width / 2] == 224)
+        }
+    }
+
+    @Test func sceneryKeepsSunDirectionAndNightStrengthWithThreeTones() throws {
+        let caster = CanopyPainter.Caster(foot: CGPoint(x: 32, y: 32),
+                                        slices: [.init(dx: 0, up: 4, half: 10), .init(dx: 0, up: 16, half: 6)])
+        func shade(_ dx: CGFloat, strength: Double) throws -> [UInt8] {
+            let job = CanopyPainter.Job(left: 0, bottom: 0, side: 64, fall: CGVector(dx: dx, dy: 0),
+                                       strength: strength, casters: [caster], walls: [], map: nil)
+            return try #require(CanopyPainter.render(job))
+        }
+        let day = try shade(1, strength: 1)
+        let night = try shade(1, strength: 0.3)
+        let west = try shade(-1, strength: 1)
+        func red(at x: Int, in bytes: [UInt8]) -> UInt8 { bytes[(31 * 64 + x) * 4] }
+        #expect(red(at: 48, in: day) < red(at: 48, in: night))
+        #expect(red(at: 48, in: day) < red(at: 48, in: west))
+        #expect(red(at: 16, in: west) < red(at: 16, in: day))
+        #expect(Set(stride(from: 0, to: day.count, by: 4).map { day[$0] }).count <= 4)
+    }
+}

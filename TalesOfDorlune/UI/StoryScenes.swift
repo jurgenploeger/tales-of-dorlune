@@ -231,7 +231,7 @@ private struct TapMark: View {
                 .opacity(spread ? 0 : 0.95)
             IconImage(.tap, size: 20)
                 .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.6), radius: 1, x: 0, y: 1)
+                .shadow(color: .black.opacity(0.6), radius: 0, x: 0, y: 1)
                 .offset(x: 7, y: 12)
         }
         .opacity(gone ? 0 : 1)

@@ -1475,7 +1475,7 @@ final class LandStage {
         water.maskNode = mask
         water.zPosition = ship.zPosition - 0.5
         // Its shadow, down the screen and a little right of its hull.
-        let shadow = SKSpriteNode(texture: SoftTextures.glow, size: CGSize(width: ship.size.width * 0.85, height: 26))
+        let shadow = SKSpriteNode(texture: PixelShadow.contact, size: CGSize(width: ship.size.width * 0.85, height: 26))
         shadow.color = .black
         shadow.colorBlendFactor = 1
         shadow.alpha = 0.35

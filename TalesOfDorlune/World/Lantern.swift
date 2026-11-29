@@ -87,10 +87,10 @@ final class Lantern {
         veil.position = point
     }
 
-    /// The rock stops the light (after SpriteCook's shadowcasting article): a soft dark over each of
+    /// The rock stops the light (after SpriteCook's shadowcasting article): stepped shade over each of
     /// `cells` (world points of the middles of cells inside the light that it can't see,
     /// `WorldScene.castLight`), `size` a cell's diamond on screen. Blobs that overlap make the dark
-    /// solid, and their soft edges a penumbra along the rock's shadow. Each cell's dark stays where
+    /// solid, and their outer steps a penumbra along the rock's shadow. Each cell's dark stays where
     /// it is while the cell stays dark, and fades in or out as it comes or goes (`fade`). Reuses its
     /// sprites.
     func shade(_ cells: [CGPoint], size: CGSize) {
@@ -107,7 +107,7 @@ final class Lantern {
             if let free = spare.popLast() {
                 blob = free
             } else {
-                blob = SKSpriteNode(texture: SoftTextures.glow)
+                blob = SKSpriteNode(texture: PixelShadow.contact)
                 blob.color = shadeColor
                 blob.colorBlendFactor = 1
                 shadows.addChild(blob)
