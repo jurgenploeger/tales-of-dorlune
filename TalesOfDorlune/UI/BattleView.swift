@@ -762,7 +762,7 @@ private struct MoreMenu: View {
             SoundEffects.shared.play(.tap, volume: 0.7)
             open = true
         }, onHold: onHold) {
-            MoreButtonFace(size: min(size, size >= 60 ? 46 : 44))
+            MoreButtonFace(size: min(size, size >= 60 ? 46 : 44), inBattle: true)
                 .frame(width: size, height: size)
         }
         .accessibilityLabel(L("More"))
@@ -791,12 +791,18 @@ private struct MoreMenu: View {
         )
         .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 4)
         .overlay(alignment: .topTrailing) {
-            OrangeCloseButton {
+            Button {
                 SoundEffects.shared.play(.tap, volume: 0.7)
                 open = false
+            } label: {
+                GameControlArt(icon: .close, size: 30, inBattle: true)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(PressScaleStyle())
             .accessibilityLabel(L("Close"))
-            .offset(x: OrangeCloseButton.overhang, y: -OrangeCloseButton.overhang)
+            // Retain the glyph's corner position while its touch area grows from 34 to 44 pt.
+            .offset(x: OrangeCloseButton.overhang + 5, y: -OrangeCloseButton.overhang - 5)
         }
     }
 
@@ -828,17 +834,11 @@ private struct MoreMenu: View {
             controller.useSkill(skill)
         } label: {
             HStack(spacing: 9) {
-                ZStack {
-                    Circle().fill(Color(uiColor: skill.tileColor))
-                    if let picture = skill.art.flatMap(ArtLibrary.shared.artImage) {
-                        Image(uiImage: picture)
-                            .interpolation(picture.size.width > 64 ? .high : .none)
-                            .resizable()
-                            .scaledToFit()
-                            .padding(2)
+                Group {
+                    if let picture = GameControlArt.approvedImage(skill.id, inBattle: true) {
+                        Image(uiImage: picture).interpolation(.none).resizable().scaledToFit()
                     } else {
-                        IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: 14)
-                            .foregroundStyle(.white)
+                        legacySkillIcon(skill)
                     }
                 }
                 .frame(width: 24, height: 24)
@@ -869,6 +869,22 @@ private struct MoreMenu: View {
         .accessibilityValue(L("{cost} MP", ["cost": cost]))
     }
 
+    private func legacySkillIcon(_ skill: SkillDef) -> some View {
+        ZStack {
+            Circle().fill(Color(uiColor: skill.tileColor))
+            if let picture = skill.art.flatMap(ArtLibrary.shared.artImage) {
+                Image(uiImage: picture)
+                    .interpolation(picture.size.width > 64 ? .high : .none)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(2)
+            } else {
+                IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: 14)
+                    .foregroundStyle(.white)
+            }
+        }
+    }
+
     private func row(_ id: String) -> some View {
         let isAuto = id == "auto", isPace = id == "pace"
         let fast = controller.speed > 1
@@ -885,7 +901,8 @@ private struct MoreMenu: View {
             }
         } label: {
             HStack(spacing: 9) {
-                IconImage(isAuto ? .paw : isPace ? .wind : healing ? .heartPlus : info.icon, size: 24)
+                GameControlArt(icon: isAuto ? .paw : isPace ? .wind : healing ? .heartPlus : info.icon,
+                               size: 24, inBattle: true, command: id)
                 Text(isAuto ? L("Auto") : isPace ? L("Pace") : info.title)
                     .font(HUDStyle.font(13))
                     .foregroundStyle(healing ? HUDStyle.green : id == "capture" ? HUDStyle.gold : .white)
@@ -1312,7 +1329,8 @@ struct SkillCommandButton: View {
 
     private var face: some View {
         Group {
-            if let picture = skill.art.flatMap(ArtLibrary.shared.itemTileImage) {
+            if let picture = GameControlArt.approvedImage(skill.id, inBattle: true)
+                ?? skill.art.flatMap(ArtLibrary.shared.itemTileImage) {
                 Image(uiImage: picture)
                     .interpolation(picture.size.width > 64 ? .high : .none)
                     .resizable()
@@ -1506,7 +1524,7 @@ struct RoundCommandButton: View {
         PressButton(action: action, onHold: onHold) {
             Group {
                 if icon == .more {
-                    MoreButtonFace(size: min(size, size >= 60 ? 46 : 44))
+                    MoreButtonFace(size: min(size, size >= 60 ? 46 : 44), inBattle: true)
                 } else if let text {
                     Text(text)
                         .font(HUDStyle.font(size * 0.27))
