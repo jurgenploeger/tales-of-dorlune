@@ -282,7 +282,7 @@ private struct StatusCluster: View {
             Button { onInspect(.hero) } label: {
                 // Your face in its carved ring, your name and bars on the carved plate behind it (the
                 // user, 2026-11-28: the companion's small face on its corner is gone).
-                HeroPlateRow(face: ArtLibrary.shared.face(GameSession.heroArt), level: hero.level, name: hero.name,
+                HeroPlateRow(face: ArtLibrary.shared.heroPortrait(hero), level: hero.level, name: hero.name,
                              detail: session.heroClass.name,
                              hp: (hero.hp, stats.hp), mp: (hero.mp, stats.mp),
                              exp: (hero.exp, hero.level >= GameSession.levelCap ? GameSession.masteryBar : GameSession.expToNext(level: hero.level)),

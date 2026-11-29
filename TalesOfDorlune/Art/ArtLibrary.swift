@@ -1,3 +1,4 @@
+import CryptoKit
 import SpriteKit
 import UIKit
 
@@ -2250,6 +2251,82 @@ final class ArtLibrary {
         let face = cgImage.cropping(to: rect).map { UIImage(cgImage: $0) } ?? whole
         images[cacheKey] = face
         return face
+    }
+
+    private struct HeroPortraitRecipe: Decodable {
+        let raceID: String
+        let classID: String
+        let look: Look?
+        let equipment: [String: String]
+        let town: Bool
+        let sourceSize: Int
+        let sourceRGBA: String
+        let art: String
+        let pngSHA256: String
+
+        func matches(_ hero: Hero) -> Bool {
+            guard hero.raceID == raceID, hero.classID == classID,
+                  ItemType.equipmentSlots.allSatisfy({ hero.equipment[$0] == equipment[$0.rawValue] }) else { return false }
+            let race = Content.shared.race(raceID)
+            let current = hero.look ?? .standard
+            let planned = look ?? .standard
+            guard current.gender == nil || race.sheets?[current.gender ?? ""] != nil,
+                  current.style == nil || Content.shared.appearance.styles(for: race.sheet(for: current.gender))
+                    .contains(where: { $0.id == current.style }) else { return false }
+            return race.sheet(for: current.gender) == race.sheet(for: planned.gender)
+                && GameSession.style(for: current, race: race) == GameSession.style(for: planned, race: race)
+                && current.hair == planned.hair && current.skin == planned.skin && current.outfit == planned.outfit
+        }
+    }
+
+    private lazy var heroPortraitRecipes: [HeroPortraitRecipe] = {
+        guard let url = Bundle.main.url(forResource: "portraits", withExtension: "json", subdirectory: "art/player-portraits"),
+              let data = try? Data(contentsOf: url),
+              let recipes = try? JSONDecoder().decode([HeroPortraitRecipe].self, from: data) else { return [] }
+        return recipes
+    }()
+
+    /// An authored HUD portrait is tied to an exact appearance and to its registered sprite pixels.
+    /// Re-registering that hero clears the cached result along with their other images.
+    func heroPortrait(_ hero: Hero) -> UIImage {
+        let id = GameSession.heroArt
+        if runtime[id]?.key != GameSession.lookKey(for: hero) { GameSession.registerHero(hero, as: id) }
+        let live = face(id)
+        guard let recipe = heroPortraitRecipes.first(where: { $0.matches(hero) }) else { return live }
+        let key = id + "#portrait:" + recipe.art
+        if let cached = images[key] { return cached }
+        let usesChibi = walkCycle(id).chibi != nil
+        let usesTown = usesChibi && chibiFittings[id]?.model != nil
+        guard usesTown == recipe.town, !usesChibi || usesTown,
+              let source = live.cgImage, source.width == recipe.sourceSize, source.height == recipe.sourceSize,
+              Self.portraitDigest(source) == recipe.sourceRGBA,
+              let url = Bundle.main.url(forResource: recipe.art, withExtension: "png", subdirectory: "art/player-portraits"),
+              let data = try? Data(contentsOf: url), Self.sha256(data) == recipe.pngSHA256,
+              let portrait = UIImage(data: data), portrait.cgImage?.width == 112, portrait.cgImage?.height == 112 else {
+            images[key] = live
+            return live
+        }
+        images[key] = portrait
+        return portrait
+    }
+
+    private static func portraitDigest(_ image: CGImage) -> String? {
+        let width = image.width, height = image.height
+        var rgba = Data(count: width * height * 4)
+        let hasHardEdges = rgba.withUnsafeMutableBytes { bytes in
+            guard let context = CGContext(data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                          bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            // Straight and premultiplied RGBA agree for opaque pixels and cleared transparent pixels.
+            return stride(from: 3, to: bytes.count, by: 4).allSatisfy { bytes[$0] == 0 || bytes[$0] == 255 }
+        }
+        return hasHardEdges ? sha256(rgba) : nil
+    }
+
+    private static func sha256(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
     /// The plain body (`GearLook.body`) a hero's sprite `id` is drawn on, facing you, cut from its

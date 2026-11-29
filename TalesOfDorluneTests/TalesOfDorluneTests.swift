@@ -5454,3 +5454,47 @@ struct LayoutStepTests {
     }
 }
 
+
+@MainActor
+struct HeroPortraitTests {
+    @Test func livePortraitRefreshesAfterEquippingDyeingAndRestyling() throws {
+        let session = GameSession.newGame(name: "Portrait fixture", raceID: "human")
+        let art = ArtLibrary.shared
+        let initial = art.heroPortrait(session.data.hero)
+        #expect(initial.cgImage?.width == 112)
+        #expect(art.heroPortrait(session.data.hero) === initial)
+
+        let hat = "white_party_hat"
+        #expect(session.addItem(hat))
+        session.equip(hat)
+        #expect(session.data.hero.equipment[.head] == hat)
+        let equipped = art.heroPortrait(session.data.hero)
+        #expect(equipped === art.face(GameSession.heroArt))
+        #expect(equipped !== initial)
+        session.unequip(.head)
+        #expect(art.heroPortrait(session.data.hero).cgImage?.width == 112)
+
+        #expect(session.addItem("snow_white_dye"))
+        let cloth = GameSession.DyePiece(itemID: "cloth_tunic", worn: true)
+        try #require(session.dye(cloth, with: "snow_white_dye"))
+        let dyed = art.heroPortrait(session.data.hero)
+        #expect(dyed === art.face(GameSession.heroArt))
+        #expect(dyed !== equipped)
+
+        // Exercise the new look registration without writing a save.
+        session.data.hero.look?.hair = "blue"
+        session.applyLook()
+        let changedHair = art.heroPortrait(session.data.hero)
+        #expect(changedHair === art.face(GameSession.heroArt))
+        #expect(changedHair !== dyed)
+    }
+
+    @Test func dwarfAndUnknownEquipmentKeepTheRegisteredFace() {
+        let art = ArtLibrary.shared
+        let dwarf = GameSession.newGame(name: "Dwarf fixture", raceID: "dwarf")
+        #expect(art.heroPortrait(dwarf.data.hero) === art.face(GameSession.heroArt))
+        let human = GameSession.newGame(name: "Unknown item fixture", raceID: "human")
+        human.data.hero.equipment[.head] = "unknown_fixture_helm"
+        #expect(art.heroPortrait(human.data.hero) === art.face(GameSession.heroArt))
+    }
+}
