@@ -183,10 +183,12 @@ private struct BattleCastAnnouncement: View {
 
     @Environment(\.displayScale) private var displayScale
 
+    private var compact2x: Bool { compact && displayScale == 2 }
+
     private var artSize: CGFloat {
         guard compact else { return 76 }
         // A 46-point box forces many paintings down to one screen pixel per texel at 2×.
-        return displayScale == 2 ? 54 : 46
+        return compact2x ? 54 : 46
     }
 
     var body: some View {
@@ -198,27 +200,45 @@ private struct BattleCastAnnouncement: View {
                 .font(HUDStyle.title(compact ? 15 : 20))
                 .foregroundStyle(HUDStyle.cream)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
+                .lineLimit(compact2x ? 1 : 2)
                 .minimumScaleFactor(0.75)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: compact ? 226 : 276)
         .background {
-            Rectangle()
-                .fill(.black.opacity(0.73))
-                .mask {
-                    EllipticalGradient(stops: [
-                        .init(color: .white, location: 0),
-                        .init(color: .white, location: 0.38),
-                        .init(color: .clear, location: 1),
-                    ])
+            if compact2x {
+                // Keep the upper fade close to the painting so adjacent targets retain their contrast.
+                ZStack {
+                    castShade
+                        .frame(width: artSize + 32, height: artSize + 16)
+                        .offset(y: -8)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                    castShade
+                        .frame(height: 34)
+                        .offset(y: 8)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
                 }
-                .padding(.horizontal, -18)
-                .padding(.vertical, -12)
+            } else {
+                castShade
+                    .padding(.horizontal, -18)
+                    .padding(.vertical, -12)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(cast.skill.name)
         .accessibilityValue([cast.caster, cast.rank].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    private var castShade: some View {
+        Rectangle()
+            .fill(.black.opacity(0.73))
+            .mask {
+                EllipticalGradient(stops: [
+                    .init(color: .white, location: 0),
+                    .init(color: .white, location: 0.38),
+                    .init(color: .clear, location: 1),
+                ])
+            }
     }
 
     @ViewBuilder
