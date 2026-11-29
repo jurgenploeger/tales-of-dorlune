@@ -1962,8 +1962,11 @@ final class LandStage {
         let family = cave == "mysterious_cave" ? "cave_mouth_hollow" : original
         let id = family + (rightHigh ? "-right" : "-left")
         let node: SKSpriteNode
+        let castShadow: SKTexture
         let lift = hill.height(atCells: mouth.x, mouth.y)
         if let anchor = art.asset(id)?.groundAnchor, let texture = art.generatedTexture(id) {
+            // The ground-level apron receives shadows. Only the raised arch casts them.
+            castShadow = art.generatedTexture(id + "-shadow") ?? texture
             let size = texture.size()
             node = SKSpriteNode(texture: texture, size: size)
             node.anchorPoint = CGPoint(x: anchor.x / size.width, y: 1 - anchor.y / size.height)
@@ -1982,6 +1985,7 @@ final class LandStage {
             guard let (image, footUp) = Self.shear(picture, slope: slope, fade: opening) else { return }
             let texture = SKTexture(cgImage: image)
             texture.filteringMode = .nearest
+            castShadow = texture
             let size = CGSize(width: image.width, height: image.height)
             node = SKSpriteNode(texture: texture, size: size)
             node.anchorPoint = CGPoint(x: 0.5, y: footUp / size.height)
@@ -1992,7 +1996,7 @@ final class LandStage {
         // because it shows flat now while they are rocks"): its rocks cast a hard shadow on the rock behind,
         // down and to the right, away from the light, in two steps, a near one darker, a far one fainter.
         for (offset, darkness) in [(CGFloat(4), CGFloat(0.16)), (CGFloat(2), CGFloat(0.32))] {
-            let shadow = SKSpriteNode(texture: node.texture, size: node.size)
+            let shadow = SKSpriteNode(texture: castShadow, size: node.size)
             shadow.anchorPoint = node.anchorPoint
             shadow.color = .black
             shadow.colorBlendFactor = 1
