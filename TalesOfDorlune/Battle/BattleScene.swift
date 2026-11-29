@@ -713,7 +713,8 @@ final class BattleScene: SKScene {
         let fallen = ids.compactMap { actors[$0] }
         for actor in fallen {
             BattlePixels.puff(at: actor.center, in: stage)
-            actor.run(.group([.fadeOut(withDuration: 0.4), .moveBy(x: 0, y: 14, duration: 0.4)]), withKey: "defeat")
+            actor.run(.group([.fadeOut(withDuration: 0.4), .moveBy(x: 0, y: 14, duration: 0.4),
+                              BattleActor.groundContact(offset: -14, duration: 0.4)]), withKey: "defeat")
         }
         await pause(fallen.isEmpty ? 0.2 : 0.6)
     }
@@ -758,7 +759,10 @@ final class BattleScene: SKScene {
             if let actor = actors[id] {
                 // A panicked hop or two, then off it goes in a puff of dust.
                 let away: CGFloat = actor.position.x > size.width / 2 ? 1 : -1
-                let hop = SKAction.sequence([.moveBy(x: away * 14, y: 16, duration: 0.12), .moveBy(x: away * 14, y: -16, duration: 0.12)])
+                let hop = SKAction.sequence([
+                    .group([.moveBy(x: away * 14, y: 16, duration: 0.12), BattleActor.groundContact(offset: -16, duration: 0.12)]),
+                    .group([.moveBy(x: away * 14, y: -16, duration: 0.12), BattleActor.groundContact(offset: 0, duration: 0.12)]),
+                ])
                 await actor.run(.repeat(hop, count: 2))
                 BattlePixels.puff(at: actor.center, in: stage)
                 await actor.run(.group([.moveBy(x: away * size.width * 0.6, y: 0, duration: 0.35), .fadeOut(withDuration: 0.35)]))
@@ -1060,9 +1064,12 @@ final class BattleScene: SKScene {
             return
         }
         let landing = target.home + (actor.home - target.home).normalized * 40
-        let rise = SKAction.group([.move(to: CGPoint(x: (actor.home.x + landing.x) / 2, y: max(actor.home.y, landing.y) + 90), duration: 0.22)])
+        let ground = CGPoint(x: (actor.home.x + landing.x) / 2, y: (actor.home.y + landing.y) / 2)
+        let summit = CGPoint(x: ground.x, y: max(actor.home.y, landing.y) + 90)
+        let rise = SKAction.group([.move(to: summit, duration: 0.22),
+                                   BattleActor.groundContact(offset: ground.y - summit.y, duration: 0.22)])
         rise.timingMode = .easeOut
-        let fall = SKAction.move(to: landing, duration: 0.16)
+        let fall = SKAction.group([.move(to: landing, duration: 0.16), BattleActor.groundContact(offset: 0, duration: 0.16)])
         fall.timingMode = .easeIn
         await actor.run(.sequence([rise, fall]))
         atContact()
@@ -1408,6 +1415,12 @@ final class BattleActor: SKNode {
     private let cycle: WalkCycle
     private let bar: HealthBar
     private let ring: SKShapeNode?
+    private static let contactName = "groundContact"
+
+    /// Counter the vertical lift while leaving horizontal travel and fighter opacity intact.
+    static func groundContact(offset: CGFloat, duration: TimeInterval) -> SKAction {
+        .run(.moveTo(y: offset, duration: duration), onChildWithName: contactName)
+    }
 
     init(fighter: Combatant, art: ArtLibrary, showsPartyRings: Bool = true) {
         fighterID = fighter.id
@@ -1431,6 +1444,7 @@ final class BattleActor: SKNode {
         super.init()
         let contact = SKSpriteNode(texture: PixelShadow.contact,
                                    size: CGSize(width: ringWidth * 0.7, height: ringWidth * 0.25))
+        contact.name = Self.contactName
         contact.color = .black
         contact.colorBlendFactor = 1
         contact.alpha = 0.4
@@ -1831,6 +1845,7 @@ final class BattleActor: SKNode {
     }
 
     func setHealth(_ fraction: Double, mana: Double) {
+        if fraction > 0 { childNode(withName: Self.contactName)?.position.y = 0 }
         bar.fraction = CGFloat(fraction)
         bar.manaFraction = CGFloat(mana)
     }

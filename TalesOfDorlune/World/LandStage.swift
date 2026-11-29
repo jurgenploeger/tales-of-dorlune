@@ -67,6 +67,7 @@ final class LandStage {
     private var feet: [ObjectIdentifier: CGFloat] = [:]
     /// Shadows cast by its scenery on a hill or the sunk shore (`Lighting.Shadow`).
     private var shadows: [Lighting.Shadow] = []
+    private var shadowSun = Sun.noon
     /// Debug flag `off=crags+shade+lighting+ambience+sky+ground+variation+sea`: those layers left
     /// out, to see which one draws something on screen (it found the Valley of Fear's pale patch,
     /// 2026-11-19: the sea's shallows over the ground, `ContinentScene.shallows`).
@@ -300,6 +301,10 @@ final class LandStage {
     func follow(_ sun: Sun) {
         guard !Self.isOffForDebug("shade") else { return }
         canopy.follow(sun)
+        if sun != shadowSun {
+            shadowSun = sun
+            for shadow in shadows { shadow.fall(from: sun) }
+        }
     }
 
     /// Its people's quest marks (`!` news, `?` done), opened chests and beaten bosses, and its
@@ -1642,18 +1647,23 @@ final class LandStage {
     }
 
     private func roundShadow(under node: SKSpriteNode, at cell: GridPoint) {
+        let layers: [(from: CGFloat, z: CGFloat)]
         if map.hillIndex(at: cell) != nil {
             let strip = HillArt.strip(at: -node.zPosition)
-            let layers: [(from: CGFloat, z: CGFloat)] = (0..<3).map { step in
+            layers = (0..<3).map { step in
                 let start = strip.start - CGFloat(step) * HillArt.stripHeight
                 return (from: start + map.height(at: CGPoint(x: node.position.x, y: start)),
                         z: strip.z + CGFloat(step) * HillArt.stripHeight)
             }
-            shadows.append(Lighting.Shadow(under: node, in: chunk(at: node.position), layers: layers))
         } else if map.isSunken(cell) {
             let strip = HillArt.strip(at: -node.zPosition, depth: HillArt.sunkenDepth)
-            shadows.append(Lighting.Shadow(under: node, in: chunk(at: node.position), layers: [(from: strip.start, z: strip.z)]))
+            layers = [(from: strip.start, z: strip.z)]
+        } else {
+            return
         }
+        let shadow = Lighting.Shadow(under: node, in: chunk(at: node.position), layers: layers)
+        shadow.fall(from: shadowSun)
+        shadows.append(shadow)
     }
 
     /// The waterfalls where the rivers spring (`LandPlan.planWaterfalls`): their four frames in turn, the
