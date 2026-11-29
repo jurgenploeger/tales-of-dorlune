@@ -173,6 +173,7 @@ enum DebugLaunch {
         #endif
     }
 
+    static let usesGreenHUD = flags["greenhud"] != nil
     static let previewsChibi = flags["chibi"] != nil
 
     static var forcesLandscape: Bool { flags["landscape"] != nil }

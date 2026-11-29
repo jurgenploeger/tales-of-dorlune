@@ -68,8 +68,19 @@ struct MoreButtonFace: View {
     var pressed = false
 
     var body: some View {
-        WoodButtonFace(icon: .more, size: size, pressed: pressed)
-            .accessibilityHidden(true)
+        Group {
+            if GreenHUDTrial.enabled {
+                GreenHUDTrial.Backdrop(face: .more, pressed: pressed)
+                    .frame(width: size, height: size)
+                    .overlay {
+                        IconImage(.more, size: 30)
+                            .foregroundStyle(GreenHUDTrial.ink)
+                    }
+            } else {
+                WoodButtonFace(icon: .more, size: size, pressed: pressed)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
