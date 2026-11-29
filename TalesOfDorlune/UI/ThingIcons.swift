@@ -369,6 +369,7 @@ struct UpgradeBadge: View {
             .frame(width: size, height: size)
             .background(Circle().fill(HUDStyle.gold))
             .overlay(Circle().strokeBorder(.white, lineWidth: 1.5))
+            .compositingGroup()
             .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 1)
             .accessibilityLabel(L("Better than yours"))
     }
@@ -384,6 +385,7 @@ struct TreasureBadge: View {
             .frame(width: size, height: size)
             .background(Circle().fill(Color(red: 0.86, green: 0.36, blue: 0.62)))
             .overlay(Circle().strokeBorder(HUDStyle.gold, lineWidth: 1.5))
+            .compositingGroup()
             .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 1)
             .accessibilityLabel(L("Quest treasure"))
     }
@@ -402,6 +404,7 @@ struct CountBadge: View {
             .frame(minWidth: 20, minHeight: 20)
             // The carved round badge (tools/hud_game_art.py).
             .background(Image("WoodCountBadge").resizable())
+            .compositingGroup()
             .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 1)
             .fixedSize()
     }
