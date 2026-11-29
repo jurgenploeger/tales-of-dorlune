@@ -139,7 +139,7 @@ final class ChibiPreview {
         let items: [String: Item]
     }
 
-    private struct GearPalette: Decodable {
+    struct GearPalette: Decodable {
         let source: [String]
         let destinations: [String: [String]]
 
@@ -247,7 +247,7 @@ final class ChibiPreview {
         }
     }
 
-    private struct DyeColors {
+    struct DyeColors {
         var main: [UInt32: UInt32]?
         var trim: [UInt32: UInt32]?
     }
@@ -268,7 +268,7 @@ final class ChibiPreview {
         return result
     }
 
-    private func recoloredGear(_ image: CGImage, mask: CGImage, colors: DyeColors) -> CGImage? {
+    static func recoloredGear(_ image: CGImage, mask: CGImage, colors: DyeColors) -> CGImage? {
         let width = image.width, height = image.height
         guard let material = PixelImage.pixels(of: mask, width: width, height: height),
               var pixels = PixelImage.pixels(of: image, width: width, height: height) else { return nil }
@@ -461,7 +461,7 @@ final class ChibiPreview {
             guard let piece = items[slot], let sheet = back ? piece.sheets.first : piece.sheets.last else { return }
             guard var image = layer("wear", sheet) else { return }
             if let colors = dyes[slot] {
-                guard let mask = layer("masks", sheet), let dyed = recoloredGear(image, mask: mask, colors: colors) else {
+                guard let mask = layer("masks", sheet), let dyed = Self.recoloredGear(image, mask: mask, colors: colors) else {
                     valid = false
                     return
                 }

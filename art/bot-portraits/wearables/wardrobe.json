@@ -1,0 +1,903 @@
+{
+  "tileOrder": [
+    "human-male",
+    "human-female",
+    "human-other",
+    "elf-male",
+    "elf-female",
+    "elf-other",
+    "dwarf-male",
+    "dwarf-female",
+    "dwarf-other"
+  ],
+  "crownPortraitLiftPx": {
+    "spiky": 4,
+    "swept": 2
+  },
+  "trimMasks": {
+    "santa_hat": "hair-trim/santa_hat.png",
+    "mage_hat": "hair-trim/mage_hat.png"
+  },
+  "items": {
+    "amber_amulet": {
+      "slot": "necklace",
+      "hair": "show",
+      "itemGroup": "amulet",
+      "paintingFamily": "amber_amulet",
+      "atlas": "native/amber_amulet.png",
+      "mask": null
+    },
+    "amethyst_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/amethyst_hat.png",
+      "mask": "masks/amethyst_hat.png"
+    },
+    "amethyst_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_helm",
+      "atlas": "native/amethyst_helm.png",
+      "mask": "masks/amethyst_helm.png"
+    },
+    "amethyst_hide": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "cloak",
+      "paintingFamily": "copper_hide",
+      "atlas": "native/amethyst_hide.png",
+      "mask": "masks/amethyst_hide.png"
+    },
+    "amethyst_hide_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "hide_hood",
+      "paintingFamily": "copper_hide_hood",
+      "atlas": "native/amethyst_hide_hood.png",
+      "mask": "masks/amethyst_hide_hood.png"
+    },
+    "amethyst_plate": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_plate",
+      "atlas": "native/amethyst_plate.png",
+      "mask": "masks/amethyst_plate.png"
+    },
+    "amethyst_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/amethyst_robe.png",
+      "mask": "masks/amethyst_robe.png"
+    },
+    "aquamarine_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/aquamarine_hat.png",
+      "mask": "masks/aquamarine_hat.png"
+    },
+    "aquamarine_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_helm",
+      "atlas": "native/aquamarine_helm.png",
+      "mask": "masks/aquamarine_helm.png"
+    },
+    "aquamarine_hide": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "cloak",
+      "paintingFamily": "copper_hide",
+      "atlas": "native/aquamarine_hide.png",
+      "mask": "masks/aquamarine_hide.png"
+    },
+    "aquamarine_hide_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "hide_hood",
+      "paintingFamily": "copper_hide_hood",
+      "atlas": "native/aquamarine_hide_hood.png",
+      "mask": "masks/aquamarine_hide_hood.png"
+    },
+    "aquamarine_plate": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_plate",
+      "atlas": "native/aquamarine_plate.png",
+      "mask": "masks/aquamarine_plate.png"
+    },
+    "aquamarine_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/aquamarine_robe.png",
+      "mask": "masks/aquamarine_robe.png"
+    },
+    "autumn_leather_vest": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "vest",
+      "paintingFamily": "mossy_leather_vest",
+      "atlas": "native/autumn_leather_vest.png",
+      "mask": "masks/autumn_leather_vest.png"
+    },
+    "azure_dragon_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "dragon_mail",
+      "paintingFamily": "dragon_helm",
+      "atlas": "native/azure_dragon_helm.png",
+      "mask": "masks/azure_dragon_helm.png"
+    },
+    "azure_dragon_mail": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "dragon_mail",
+      "paintingFamily": "dragon_mail",
+      "atlas": "native/azure_dragon_mail.png",
+      "mask": "masks/azure_dragon_mail.png"
+    },
+    "blue_halloween_mask": {
+      "slot": "head",
+      "hair": "show",
+      "itemGroup": "mask",
+      "paintingFamily": "green_halloween_mask",
+      "atlas": "native/blue_halloween_mask.png",
+      "mask": null
+    },
+    "blue_party_hat": {
+      "slot": "head",
+      "hair": "show",
+      "itemGroup": "crown",
+      "paintingFamily": "red_party_hat",
+      "atlas": "native/blue_party_hat.png",
+      "mask": null
+    },
+    "bunny_ears": {
+      "slot": "head",
+      "hair": "show",
+      "itemGroup": "ears",
+      "paintingFamily": "bunny_ears",
+      "atlas": "native/bunny_ears.png",
+      "mask": null
+    },
+    "bunny_tamer_jacket": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "vest",
+      "paintingFamily": "tamer_jacket",
+      "atlas": "native/bunny_tamer_jacket.png",
+      "mask": "masks/bunny_tamer_jacket.png"
+    },
+    "chain_coif": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "chain_mail",
+      "paintingFamily": "chain_coif",
+      "atlas": "native/chain_coif.png",
+      "mask": "masks/chain_coif.png"
+    },
+    "chain_mail": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "chain_mail",
+      "paintingFamily": "chain_mail",
+      "atlas": "native/chain_mail.png",
+      "mask": "masks/chain_mail.png"
+    },
+    "cloth_tunic": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "tunic",
+      "paintingFamily": "cloth_tunic",
+      "atlas": "native/cloth_tunic.png",
+      "mask": "masks/cloth_tunic.png"
+    },
+    "copper_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/copper_hat.png",
+      "mask": "masks/copper_hat.png"
+    },
+    "copper_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_helm",
+      "atlas": "native/copper_helm.png",
+      "mask": "masks/copper_helm.png"
+    },
+    "copper_hide": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "cloak",
+      "paintingFamily": "copper_hide",
+      "atlas": "native/copper_hide.png",
+      "mask": "masks/copper_hide.png"
+    },
+    "copper_hide_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "hide_hood",
+      "paintingFamily": "copper_hide_hood",
+      "atlas": "native/copper_hide_hood.png",
+      "mask": "masks/copper_hide_hood.png"
+    },
+    "copper_plate": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_plate",
+      "atlas": "native/copper_plate.png",
+      "mask": "masks/copper_plate.png"
+    },
+    "copper_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/copper_robe.png",
+      "mask": "masks/copper_robe.png"
+    },
+    "crimson_ranger_cloak": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "ranger_cloak",
+      "paintingFamily": "ranger_cloak",
+      "atlas": "native/crimson_ranger_cloak.png",
+      "mask": "masks/crimson_ranger_cloak.png"
+    },
+    "crimson_ranger_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "ranger_cloak",
+      "paintingFamily": "ranger_hood",
+      "atlas": "native/crimson_ranger_hood.png",
+      "mask": "masks/crimson_ranger_hood.png"
+    },
+    "dawn_silk_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/dawn_silk_hat.png",
+      "mask": "masks/dawn_silk_hat.png"
+    },
+    "dawn_silk_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/dawn_silk_robe.png",
+      "mask": "masks/dawn_silk_robe.png"
+    },
+    "dragon_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "dragon_mail",
+      "paintingFamily": "dragon_helm",
+      "atlas": "native/dragon_helm.png",
+      "mask": "masks/dragon_helm.png"
+    },
+    "dragon_mail": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "dragon_mail",
+      "paintingFamily": "dragon_mail",
+      "atlas": "native/dragon_mail.png",
+      "mask": "masks/dragon_mail.png"
+    },
+    "gilded_chain_coif": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "chain_mail",
+      "paintingFamily": "chain_coif",
+      "atlas": "native/gilded_chain_coif.png",
+      "mask": "masks/gilded_chain_coif.png"
+    },
+    "gilded_chain_mail": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "chain_mail",
+      "paintingFamily": "gilded_chain_mail",
+      "atlas": "native/gilded_chain_mail.png",
+      "mask": "masks/gilded_chain_mail.png"
+    },
+    "golden_dragon_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "dragon_mail",
+      "paintingFamily": "dragon_helm",
+      "atlas": "native/golden_dragon_helm.png",
+      "mask": "masks/golden_dragon_helm.png"
+    },
+    "golden_dragon_mail": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "dragon_mail",
+      "paintingFamily": "dragon_mail",
+      "atlas": "native/golden_dragon_mail.png",
+      "mask": "masks/golden_dragon_mail.png"
+    },
+    "golden_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_helm",
+      "atlas": "native/golden_helm.png",
+      "mask": "masks/golden_helm.png"
+    },
+    "golden_plate": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_plate",
+      "atlas": "native/golden_plate.png",
+      "mask": "masks/golden_plate.png"
+    },
+    "green_christmas_scarf": {
+      "slot": "necklace",
+      "hair": "show",
+      "itemGroup": "scarf",
+      "paintingFamily": "green_christmas_scarf",
+      "atlas": "native/green_christmas_scarf.png",
+      "mask": null
+    },
+    "green_halloween_mask": {
+      "slot": "head",
+      "hair": "show",
+      "itemGroup": "mask",
+      "paintingFamily": "green_halloween_mask",
+      "atlas": "native/green_halloween_mask.png",
+      "mask": null
+    },
+    "green_party_hat": {
+      "slot": "head",
+      "hair": "show",
+      "itemGroup": "crown",
+      "paintingFamily": "red_party_hat",
+      "atlas": "native/green_party_hat.png",
+      "mask": null
+    },
+    "iron_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_helm",
+      "atlas": "native/iron_helm.png",
+      "mask": "masks/iron_helm.png"
+    },
+    "iron_plate": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_plate",
+      "atlas": "native/iron_plate.png",
+      "mask": "masks/iron_plate.png"
+    },
+    "jade_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/jade_hat.png",
+      "mask": "masks/jade_hat.png"
+    },
+    "jade_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_helm",
+      "atlas": "native/jade_helm.png",
+      "mask": "masks/jade_helm.png"
+    },
+    "jade_hide": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "cloak",
+      "paintingFamily": "copper_hide",
+      "atlas": "native/jade_hide.png",
+      "mask": "masks/jade_hide.png"
+    },
+    "jade_hide_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "hide_hood",
+      "paintingFamily": "copper_hide_hood",
+      "atlas": "native/jade_hide_hood.png",
+      "mask": "masks/jade_hide_hood.png"
+    },
+    "jade_plate": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_plate",
+      "atlas": "native/jade_plate.png",
+      "mask": "masks/jade_plate.png"
+    },
+    "jade_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/jade_robe.png",
+      "mask": "masks/jade_robe.png"
+    },
+    "leather_vest": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "vest",
+      "paintingFamily": "leather_vest",
+      "atlas": "native/leather_vest.png",
+      "mask": "masks/leather_vest.png"
+    },
+    "mage_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/mage_hat.png",
+      "mask": "masks/mage_hat.png"
+    },
+    "mage_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/mage_robe.png",
+      "mask": "masks/mage_robe.png"
+    },
+    "moonlight_mage_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/moonlight_mage_hat.png",
+      "mask": "masks/moonlight_mage_hat.png"
+    },
+    "moonlight_mage_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/moonlight_mage_robe.png",
+      "mask": "masks/moonlight_mage_robe.png"
+    },
+    "moonstone_pendant": {
+      "slot": "necklace",
+      "hair": "show",
+      "itemGroup": "pendant",
+      "paintingFamily": "moonstone_pendant",
+      "atlas": "native/moonstone_pendant.png",
+      "mask": null
+    },
+    "mossy_leather_vest": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "vest",
+      "paintingFamily": "mossy_leather_vest",
+      "atlas": "native/mossy_leather_vest.png",
+      "mask": "masks/mossy_leather_vest.png"
+    },
+    "onyx_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/onyx_hat.png",
+      "mask": "masks/onyx_hat.png"
+    },
+    "onyx_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_helm",
+      "atlas": "native/onyx_helm.png",
+      "mask": "masks/onyx_helm.png"
+    },
+    "onyx_hide": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "cloak",
+      "paintingFamily": "copper_hide",
+      "atlas": "native/onyx_hide.png",
+      "mask": "masks/onyx_hide.png"
+    },
+    "onyx_hide_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "hide_hood",
+      "paintingFamily": "copper_hide_hood",
+      "atlas": "native/onyx_hide_hood.png",
+      "mask": "masks/onyx_hide_hood.png"
+    },
+    "onyx_plate": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_plate",
+      "atlas": "native/onyx_plate.png",
+      "mask": "masks/onyx_plate.png"
+    },
+    "onyx_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/onyx_robe.png",
+      "mask": "masks/onyx_robe.png"
+    },
+    "phoenix_amulet": {
+      "slot": "necklace",
+      "hair": "show",
+      "itemGroup": "amulet",
+      "paintingFamily": "phoenix_amulet",
+      "atlas": "native/phoenix_amulet.png",
+      "mask": null
+    },
+    "purple_party_hat": {
+      "slot": "head",
+      "hair": "show",
+      "itemGroup": "crown",
+      "paintingFamily": "red_party_hat",
+      "atlas": "native/purple_party_hat.png",
+      "mask": null
+    },
+    "ranger_cloak": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "ranger_cloak",
+      "paintingFamily": "ranger_cloak",
+      "atlas": "native/ranger_cloak.png",
+      "mask": "masks/ranger_cloak.png"
+    },
+    "ranger_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "ranger_cloak",
+      "paintingFamily": "ranger_hood",
+      "atlas": "native/ranger_hood.png",
+      "mask": "masks/ranger_hood.png"
+    },
+    "red_christmas_scarf": {
+      "slot": "necklace",
+      "hair": "show",
+      "itemGroup": "scarf",
+      "paintingFamily": "red_christmas_scarf",
+      "atlas": "native/red_christmas_scarf.png",
+      "mask": null
+    },
+    "red_halloween_mask": {
+      "slot": "head",
+      "hair": "show",
+      "itemGroup": "mask",
+      "paintingFamily": "green_halloween_mask",
+      "atlas": "native/red_halloween_mask.png",
+      "mask": null
+    },
+    "red_party_hat": {
+      "slot": "head",
+      "hair": "show",
+      "itemGroup": "crown",
+      "paintingFamily": "red_party_hat",
+      "atlas": "native/red_party_hat.png",
+      "mask": null
+    },
+    "rose_snow_cloak": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "snow_cloak",
+      "paintingFamily": "snow_cloak",
+      "atlas": "native/rose_snow_cloak.png",
+      "mask": "masks/rose_snow_cloak.png"
+    },
+    "rose_snow_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "snow_cloak",
+      "paintingFamily": "snow_hood",
+      "atlas": "native/rose_snow_hood.png",
+      "mask": "masks/rose_snow_hood.png"
+    },
+    "ruby_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/ruby_hat.png",
+      "mask": "masks/ruby_hat.png"
+    },
+    "ruby_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_helm",
+      "atlas": "native/ruby_helm.png",
+      "mask": "masks/ruby_helm.png"
+    },
+    "ruby_hide": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "cloak",
+      "paintingFamily": "copper_hide",
+      "atlas": "native/ruby_hide.png",
+      "mask": "masks/ruby_hide.png"
+    },
+    "ruby_hide_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "hide_hood",
+      "paintingFamily": "copper_hide_hood",
+      "atlas": "native/ruby_hide_hood.png",
+      "mask": "masks/ruby_hide_hood.png"
+    },
+    "ruby_plate": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_plate",
+      "atlas": "native/ruby_plate.png",
+      "mask": "masks/ruby_plate.png"
+    },
+    "ruby_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/ruby_robe.png",
+      "mask": "masks/ruby_robe.png"
+    },
+    "santa_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "santa",
+      "paintingFamily": "santa_hat",
+      "atlas": "native/santa_hat.png",
+      "mask": null
+    },
+    "sapphire_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/sapphire_hat.png",
+      "mask": "masks/sapphire_hat.png"
+    },
+    "sapphire_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_helm",
+      "atlas": "native/sapphire_helm.png",
+      "mask": "masks/sapphire_helm.png"
+    },
+    "sapphire_hide": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "cloak",
+      "paintingFamily": "copper_hide",
+      "atlas": "native/sapphire_hide.png",
+      "mask": "masks/sapphire_hide.png"
+    },
+    "sapphire_hide_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "hide_hood",
+      "paintingFamily": "copper_hide_hood",
+      "atlas": "native/sapphire_hide_hood.png",
+      "mask": "masks/sapphire_hide_hood.png"
+    },
+    "sapphire_plate": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_plate",
+      "atlas": "native/sapphire_plate.png",
+      "mask": "masks/sapphire_plate.png"
+    },
+    "sapphire_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/sapphire_robe.png",
+      "mask": "masks/sapphire_robe.png"
+    },
+    "shadow_snow_cloak": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "snow_cloak",
+      "paintingFamily": "snow_cloak",
+      "atlas": "native/shadow_snow_cloak.png",
+      "mask": "masks/shadow_snow_cloak.png"
+    },
+    "shadow_snow_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "snow_cloak",
+      "paintingFamily": "snow_hood",
+      "atlas": "native/shadow_snow_hood.png",
+      "mask": "masks/shadow_snow_hood.png"
+    },
+    "shell_pendant": {
+      "slot": "necklace",
+      "hair": "show",
+      "itemGroup": "pendant",
+      "paintingFamily": "shell_pendant",
+      "atlas": "native/shell_pendant.png",
+      "mask": null
+    },
+    "silk_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/silk_hat.png",
+      "mask": "masks/silk_hat.png"
+    },
+    "silk_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/silk_robe.png",
+      "mask": "masks/silk_robe.png"
+    },
+    "silver_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/silver_hat.png",
+      "mask": "masks/silver_hat.png"
+    },
+    "silver_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_helm",
+      "atlas": "native/silver_helm.png",
+      "mask": "masks/silver_helm.png"
+    },
+    "silver_hide": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "cloak",
+      "paintingFamily": "copper_hide",
+      "atlas": "native/silver_hide.png",
+      "mask": "masks/silver_hide.png"
+    },
+    "silver_hide_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "hide_hood",
+      "paintingFamily": "copper_hide_hood",
+      "atlas": "native/silver_hide_hood.png",
+      "mask": "masks/silver_hide_hood.png"
+    },
+    "silver_plate": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_plate",
+      "atlas": "native/silver_plate.png",
+      "mask": "masks/silver_plate.png"
+    },
+    "silver_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/silver_robe.png",
+      "mask": "masks/silver_robe.png"
+    },
+    "snow_cloak": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "snow_cloak",
+      "paintingFamily": "snow_cloak",
+      "atlas": "native/snow_cloak.png",
+      "mask": "masks/snow_cloak.png"
+    },
+    "snow_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "snow_cloak",
+      "paintingFamily": "snow_hood",
+      "atlas": "native/snow_hood.png",
+      "mask": "masks/snow_hood.png"
+    },
+    "starlight_necklace": {
+      "slot": "necklace",
+      "hair": "show",
+      "itemGroup": "pendant",
+      "paintingFamily": "starlight_necklace",
+      "atlas": "native/starlight_necklace.png",
+      "mask": null
+    },
+    "tamer_jacket": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "vest",
+      "paintingFamily": "tamer_jacket",
+      "atlas": "native/tamer_jacket.png",
+      "mask": "masks/tamer_jacket.png"
+    },
+    "topaz_hat": {
+      "slot": "head",
+      "hair": "trim",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "mage_hat",
+      "atlas": "native/topaz_hat.png",
+      "mask": "masks/topaz_hat.png"
+    },
+    "topaz_helm": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_helm",
+      "atlas": "native/topaz_helm.png",
+      "mask": "masks/topaz_helm.png"
+    },
+    "topaz_hide": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "cloak",
+      "paintingFamily": "copper_hide",
+      "atlas": "native/topaz_hide.png",
+      "mask": "masks/topaz_hide.png"
+    },
+    "topaz_hide_hood": {
+      "slot": "head",
+      "hair": "hide",
+      "itemGroup": "hide_hood",
+      "paintingFamily": "copper_hide_hood",
+      "atlas": "native/topaz_hide_hood.png",
+      "mask": "masks/topaz_hide_hood.png"
+    },
+    "topaz_plate": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "iron_plate",
+      "paintingFamily": "iron_plate",
+      "atlas": "native/topaz_plate.png",
+      "mask": "masks/topaz_plate.png"
+    },
+    "topaz_robe": {
+      "slot": "armor",
+      "hair": "show",
+      "itemGroup": "mage_robe",
+      "paintingFamily": "silk_robe",
+      "atlas": "native/topaz_robe.png",
+      "mask": "masks/topaz_robe.png"
+    },
+    "white_party_hat": {
+      "slot": "head",
+      "hair": "show",
+      "itemGroup": "crown",
+      "paintingFamily": "red_party_hat",
+      "atlas": "native/white_party_hat.png",
+      "mask": null
+    },
+    "yellow_party_hat": {
+      "slot": "head",
+      "hair": "show",
+      "itemGroup": "crown",
+      "paintingFamily": "red_party_hat",
+      "atlas": "native/yellow_party_hat.png",
+      "mask": null
+    }
+  }
+}

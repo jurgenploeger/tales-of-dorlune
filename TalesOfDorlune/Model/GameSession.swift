@@ -1381,8 +1381,12 @@ final class GameSession {
                                weapon: ItemDef? = nil, allowsTownArt: Bool = true) -> String {
         let id = "adv:\(raceID):\(look.key):\(armor?.id ?? "-")" + worn.map { ":" + $0.id }.joined()
             + ":\(weapon?.id ?? "-"):\(allowsTownArt ? "town" : "classic")"
-        registerArt(id, race: Content.shared.race(raceID), look: look, armor: armor, worn: worn,
+        let race = Content.shared.race(raceID)
+        registerArt(id, race: race, look: look, armor: armor, worn: worn,
                     weapon: weapon, allowsTownArt: allowsTownArt, key: id)
+        if race.id == raceID {
+            ArtLibrary.shared.registerBotPortrait(id, race: race, look: look, armor: armor, worn: worn)
+        }
         return id
     }
 

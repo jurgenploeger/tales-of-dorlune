@@ -375,11 +375,7 @@ private struct ChatFace: View {
     var body: some View {
         Group {
             if let art {
-                Image(uiImage: ArtLibrary.shared.face(art))
-                    .interpolation(.none)
-                    .resizable()
-                    .scaledToFit()
-                    .padding(size * 0.08)
+                AvatarImage(image: ArtLibrary.shared.avatar(art), size: size, inset: size * 0.08)
             } else {
                 Color.clear
             }

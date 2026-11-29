@@ -311,7 +311,7 @@ private struct StatusCluster: View {
                     let hasFoldArrow = crowded && friend.id == friends.last?.id
                     HStack(spacing: 4) {
                         Button { onInspect(.adventurer(friend)) } label: {
-                            PartyMemberRow(face: ArtLibrary.shared.face(session.artID(for: friend)), level: friend.level,
+                            PartyMemberRow(face: ArtLibrary.shared.avatar(session.artID(for: friend)), level: friend.level,
                                            name: friend.name, detail: detail,
                                            width: TopLeft.width - (hasFoldArrow ? 32 : 0))
                             .saturation(away == nil ? 1 : 0)
@@ -483,12 +483,7 @@ private struct HeroRing: View {
         let badgeY: CGFloat = socketY + 7.5 - Self.side
         let badgeFill = Color.adaptive(light: Color(red: 0.97, green: 0.9, blue: 0.76), dark: Color(red: 0.2, green: 0.13, blue: 0.09))
         ZStack {
-            Image(uiImage: face)
-                .interpolation(.none)
-                .resizable()
-                .scaledToFit()
-                .padding(window * 0.06)
-                .frame(width: window, height: window)
+            AvatarImage(image: face, size: window, inset: window * 0.06)
                 .background(Circle().fill(RadialGradient(colors: [HUDStyle.portrait, HUDStyle.portraitRim],
                                                          center: UnitPoint(x: 0.4, y: 0.35), startRadius: 1, endRadius: window * 0.7)))
                 .clipShape(Circle())
@@ -590,7 +585,7 @@ private struct FoldedParty: View {
         Button(action: unfold) {
             HStack(spacing: 4) {
                 ForEach(friends) { friend in
-                    Portrait(face: ArtLibrary.shared.face(session.artID(for: friend)), level: friend.level, size: 30)
+                    Portrait(face: ArtLibrary.shared.avatar(session.artID(for: friend)), level: friend.level, size: 30)
                         .saturation(friend.waitingAt == nil ? 1 : 0)
                 }
                 FoldArrow(up: false)
@@ -670,12 +665,7 @@ private struct Portrait: View {
     @State private var pulse = false
 
     var body: some View {
-        Image(uiImage: face)
-            .interpolation(.none)
-            .resizable()
-            .scaledToFit()
-            .padding(size * 0.08)
-            .frame(width: size, height: size)
+        AvatarImage(image: face, size: size, inset: size * 0.08)
             .background(Circle().fill(RadialGradient(colors: [HUDStyle.portrait, HUDStyle.portraitRim],
                                                      center: UnitPoint(x: 0.4, y: 0.35), startRadius: 1, endRadius: size * 0.7)))
             .clipShape(Circle())
@@ -1240,5 +1230,25 @@ struct CompactLabelStyle: LabelStyle {
             configuration.icon.font(.system(size: 8))
             configuration.title
         }
+    }
+}
+
+/// Illustrated busts run to the bottom of their source cell. Bleed that edge
+/// under the circle while leaving the older, smaller sprite crops inset.
+struct AvatarImage: View {
+    let image: UIImage
+    let size: CGFloat
+    let inset: CGFloat
+
+    var body: some View {
+        let illustrated = image.cgImage?.width == 112 && image.cgImage?.height == 112
+        Image(uiImage: image)
+            .interpolation(.none)
+            .resizable()
+            .scaledToFit()
+            .frame(width: illustrated ? size * 1.06 : max(0, size - 2 * inset),
+                   height: illustrated ? size * 1.06 : max(0, size - 2 * inset))
+            .offset(y: illustrated ? size / 50 : 0)
+            .frame(width: size, height: size)
     }
 }

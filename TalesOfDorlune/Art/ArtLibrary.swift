@@ -1,4 +1,5 @@
 import CryptoKit
+import ImageIO
 import SpriteKit
 import UIKit
 
@@ -97,6 +98,7 @@ final class ArtLibrary {
     private var layerSets: [String: [ArtLayer]] = [:]
     private var chibiFittings: [String: ChibiPreview.Fitting] = [:]
     private var fallbackChibiFittings: [String: ChibiPreview.Fitting] = [:]
+    private lazy var botPortraits = BotPortraits()
 
     init() {
         do {
@@ -2335,6 +2337,20 @@ final class ArtLibrary {
         return portrait
     }
 
+    /// The art ID includes the exact look and wardrobe from when this person registered.
+    /// Chat and battle can keep that ID without reselecting gear after the season changes.
+    func registerBotPortrait(_ id: String, race: RaceDef, look: Look, armor: ItemDef?, worn: [ItemDef]) {
+        botPortraits.register(id, race: race, look: look, armor: armor, worn: worn)
+    }
+
+    func botAvatar(_ id: String) -> UIImage? {
+        botPortraits.image(id)
+    }
+
+    func avatar(_ id: String) -> UIImage {
+        botAvatar(id) ?? face(id)
+    }
+
     private static func portraitDigest(_ image: CGImage) -> String? {
         let width = image.width, height = image.height
         var rgba = Data(count: width * height * 4)
@@ -2488,5 +2504,177 @@ private struct SheetLayout {
         }
         let perDirection = max(1, columns / max(1, directions.count))
         return (0..<perDirection).map { (index * perDirection + $0, 0) }
+    }
+}
+
+/// Static illustrated busts for the people registered by the world and battle.
+private final class BotPortraits {
+    private struct Base: Decodable {
+        let version: Int
+        let cell: [Int]
+        let race, body, styles, hair, skin, outfits: [String]
+    }
+
+    private struct Wardrobe: Decodable {
+        struct Piece: Decodable {
+            enum Hair: String, Decodable { case show, hide, trim }
+
+            let slot: ItemType
+            let hair: Hair
+            let itemGroup, paintingFamily, atlas: String
+            let mask: String?
+        }
+
+        let tileOrder: [String]
+        let crownPortraitLiftPx: [String: Int]
+        let trimMasks: [String: String]
+        let items: [String: Piece]
+    }
+
+    private struct Appearance {
+        let race: RaceDef
+        let look: Look
+        let items: [ItemType: ItemDef]
+    }
+
+    static let side = 112
+    private let side = BotPortraits.side
+    private var people: [String: Appearance] = [:]
+    private let images = NSCache<NSString, UIImage>()
+    private let atlases = NSCache<NSString, CGImage>()
+    private lazy var base = read("native/bot-portraits", as: Base.self)
+    private lazy var wardrobe = read("wearables/wardrobe", as: Wardrobe.self)
+    private lazy var palettes = read("wearables/gear-dye-colors", as: [String: [String: ChibiPreview.GearPalette]].self)
+
+    init() {
+        atlases.totalCostLimit = 16 * 1024 * 1024
+        images.countLimit = 200
+        images.totalCostLimit = 10 * 1024 * 1024
+    }
+
+    func register(_ id: String, race: RaceDef, look: Look, armor: ItemDef?, worn: [ItemDef]) {
+        guard people[id] == nil else { return }
+        var items: [ItemType: ItemDef] = [:]
+        items[.armor] = armor
+        for item in worn {
+            items[item.type] = item
+        }
+        people[id] = Appearance(race: race, look: look, items: items)
+    }
+
+    func image(_ id: String) -> UIImage? {
+        guard let person = people[id] else { return nil }
+        if let cached = images.object(forKey: id as NSString) { return cached }
+        guard let portrait = compose(person) else { return nil }
+        let image = UIImage(cgImage: portrait)
+        images.setObject(image, forKey: id as NSString, cost: side * side * 4)
+        return image
+    }
+
+    private func compose(_ person: Appearance) -> CGImage? {
+        guard let base, base.version == 1, base.cell == [side, side], let wardrobe,
+              base.race.contains(person.race.id) else { return nil }
+        let look = person.look
+        let race = person.race
+        if let gender = look.gender, !base.body.contains(gender) { return nil }
+        let sheet = race.sheet(for: look.gender)
+        let style = GameSession.style(for: look, race: race)
+        guard let body = look.gender ?? base.body.first(where: { race.sheet(for: $0) == sheet }),
+              let skin = base.skin.firstIndex(of: look.skin), let outfit = base.outfits.firstIndex(of: look.outfit),
+              let color = base.hair.firstIndex(of: look.hair), let haircut = base.styles.firstIndex(of: style) else { return nil }
+        let profile = "\(race.id)-\(body)"
+        guard let bodyTile = wardrobe.tileOrder.firstIndex(of: profile),
+              let face = tile("native/" + profile + "-skin.png", column: skin),
+              let tunic = tile("native/" + profile + "-outfits.png", column: outfit),
+              let context = canvas() else { return nil }
+
+        var wear: [ItemType: CGImage] = [:]
+        var head: Wardrobe.Piece?
+        for (slot, item) in person.items {
+            // Hands and lower-body gear are outside a bust. Keep the sprite crop when
+            // a visible accessory has no illustrated fitting.
+            switch slot {
+            case .boots, .legs, .gloves, .accessory, .weapon: continue
+            default: break
+            }
+            guard let piece = wardrobe.items[item.baseID], piece.slot == slot,
+                  let painted = gear(item, piece: piece, body: bodyTile, columns: base.body.count) else { return nil }
+            wear[slot] = painted
+            if slot == .head { head = piece }
+        }
+        let lift = head?.itemGroup == "crown" ? wardrobe.crownPortraitLiftPx[style] ?? 0 : 0
+        let bounds = CGRect(x: 0, y: 0, width: side, height: side)
+        context.draw(face, in: bounds)
+        context.draw(tunic, in: bounds)
+        if let armor = wear[.armor] { context.draw(armor, in: bounds) }
+        if let necklace = wear[.necklace] { context.draw(necklace, in: bounds) }
+
+        if head?.hair != .hide {
+            guard var hair = tile("native/" + profile + "-hair.png", column: color, row: haircut) else { return nil }
+            if let head, head.hair == .trim {
+                guard let path = wardrobe.trimMasks[head.paintingFamily],
+                      let trim = tile("wearables/" + path, column: bodyTile % base.body.count, row: bodyTile / base.body.count),
+                      let masked = canvas() else { return nil }
+                masked.draw(hair, in: bounds)
+                masked.setBlendMode(.destinationIn)
+                masked.draw(trim, in: bounds.offsetBy(dx: 0, dy: CGFloat(lift)))
+                guard let trimmed = masked.makeImage() else { return nil }
+                hair = trimmed
+            }
+            context.draw(hair, in: bounds)
+        }
+        if let hat = wear[.head] {
+            context.draw(hat, in: bounds.offsetBy(dx: 0, dy: CGFloat(lift)))
+        }
+        return context.makeImage()
+    }
+
+    private func gear(_ item: ItemDef, piece: Wardrobe.Piece, body: Int, columns: Int) -> CGImage? {
+        let column = body % columns
+        let row = body / columns
+        guard let image = tile("wearables/" + piece.atlas, column: column, row: row) else { return nil }
+        guard item.isDyed else { return image }
+        guard let path = piece.mask, let mask = tile("wearables/" + path, column: column, row: row),
+              let channels = palettes?[item.baseID] else { return nil }
+        var colors = ChibiPreview.DyeColors()
+        if let dye = item.dyeID {
+            guard let main = channels["main"]?.colors(for: dye) else { return nil }
+            colors.main = main
+        }
+        if let dye = item.trimDyeID {
+            guard let trim = channels["trim"]?.colors(for: dye) else { return nil }
+            colors.trim = trim
+        }
+        return ChibiPreview.recoloredGear(image, mask: mask, colors: colors)
+    }
+
+    private func tile(_ path: String, column: Int, row: Int = 0) -> CGImage? {
+        let key = path as NSString
+        let atlas: CGImage
+        if let cached = atlases.object(forKey: key) {
+            atlas = cached
+        } else {
+            guard let url = Bundle.main.resourceURL?.appendingPathComponent("art/bot-portraits/" + path),
+                  let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+                  let loaded = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+            atlases.setObject(loaded, forKey: key, cost: loaded.bytesPerRow * loaded.height)
+            atlas = loaded
+        }
+        let area = CGRect(x: column * side, y: row * side, width: side, height: side)
+        guard CGRect(x: 0, y: 0, width: atlas.width, height: atlas.height).contains(area) else { return nil }
+        return atlas.cropping(to: area)
+    }
+
+    private func canvas() -> CGContext? {
+        let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        context?.interpolationQuality = .none
+        return context
+    }
+
+    private func read<T: Decodable>(_ name: String, as type: T.Type) -> T? {
+        guard let url = Bundle.main.resourceURL?.appendingPathComponent("art/bot-portraits/" + name + ".json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(type, from: data)
     }
 }

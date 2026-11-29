@@ -344,13 +344,8 @@ private struct LockInStrip: View {
 
     private func face(_ fighter: Combatant, ready: Bool) -> some View {
         let art = ArtLibrary.shared
-        let image = fighter.isHero ? art.heroPortrait(controller.session.data.hero) : art.face(fighter.art)
-        return Image(uiImage: image)
-            .interpolation(.none)
-            .resizable()
-            .scaledToFit()
-            .padding(3)
-            .frame(width: 32, height: 32)
+        let image = fighter.isHero ? art.heroPortrait(controller.session.data.hero) : art.avatar(fighter.art)
+        return AvatarImage(image: image, size: 32, inset: 3)
             .background(Circle().fill(RadialGradient(colors: [HUDStyle.portrait, HUDStyle.portraitRim],
                                                      center: UnitPoint(x: 0.4, y: 0.35), startRadius: 1, endRadius: 22)))
             .clipShape(Circle())

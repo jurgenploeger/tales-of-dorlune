@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "cell": [
+    112,
+    112
+  ],
+  "origin": "top-left",
+  "body": [
+    "male",
+    "female",
+    "other"
+  ],
+  "race": [
+    "human",
+    "elf",
+    "dwarf"
+  ],
+  "styles": [
+    "spiky",
+    "long",
+    "crop",
+    "ponytail",
+    "bob",
+    "swept",
+    "shoulder",
+    "braids",
+    "messy"
+  ],
+  "hair": [
+    "ginger",
+    "blonde",
+    "brown",
+    "black",
+    "white",
+    "pink",
+    "blue",
+    "green",
+    "purple"
+  ],
+  "skin": [
+    "fair",
+    "rosy",
+    "tan",
+    "brown",
+    "deep"
+  ],
+  "outfits": [
+    "green",
+    "red",
+    "blue",
+    "purple",
+    "pink",
+    "gold",
+    "teal",
+    "black",
+    "white"
+  ],
+  "files": {
+    "dwarf-female-hair.png": "ab5266ee105d715c00e324758da71118a760b82cc6f2d769796ff70cbb9f386f",
+    "dwarf-female-outfits.png": "035a14f925d16a1710891f0cd9f2539a1aa5ec016e4570d5292b04579c15d6a1",
+    "dwarf-female-skin.png": "5c50d610e37af65479babe053c86b3af2d72cf6a1a24f7d07f94d56c816d3aa3",
+    "dwarf-male-hair.png": "09a6a36ce3bfa7075bfdb2854a2c7509f809f07d41d531a296b8d2ff9c1bfb0b",
+    "dwarf-male-outfits.png": "5605e42965bb351cfb19b8b28ffd2a06cc18ad570f4d89dc9879a7a7af78ba62",
+    "dwarf-male-skin.png": "06cf88a3add0003e0425439c5b68a5bbc79c969f2d0e0c018cabcbb77e578849",
+    "dwarf-other-hair.png": "ad68218554825650dd5367b68409deec0779afbce3aeb61554f1807c2ca403a6",
+    "dwarf-other-outfits.png": "1883053ca6a9f8ec9d750f5f5fcf9547146856e4c832809f4ff192a530919d65",
+    "dwarf-other-skin.png": "3331c7ac6e26c24592d5b063ad33557fec748d5a3cbb59090b2cad65cadbcecb",
+    "elf-female-hair.png": "a843cea9adb8753526e95656ad2695de04ebb23f575cb11356508741dfe501ca",
+    "elf-female-outfits.png": "d5a467fccc95fd35cd01ae30fe38d23f6f756e24d94401528743380ab5e6cd43",
+    "elf-female-skin.png": "566f17f92e7e6a9b2a1146d6173b0228844fa5e51ddce0a51397f7618cb1e990",
+    "elf-male-hair.png": "725d613b0abdb7a941bb2b3a2f4ffb0cdbd9cbaa2c009b29bcf00fbdce3670f7",
+    "elf-male-outfits.png": "ecb9ce4a958d8c8d6e06527f15b3155248217ad16ad433433b9b4e6c2ee36752",
+    "elf-male-skin.png": "9c6aac4a5f62ee867ea02bc40364b0e39215822b5a98b921ac49dc4a1115a002",
+    "elf-other-hair.png": "cbdd115fe154b73c0b957c51aada1c803d2b5ecd7ff8228cb22ec41cb35d1229",
+    "elf-other-outfits.png": "613eea50852f2f74bf6a7429d9bc4150951008971f981cd72e345adad12f6056",
+    "elf-other-skin.png": "2e4c4795059d6512302df815b72e19fb583718f15dfebc3ce177ecddeece4b35",
+    "human-female-hair.png": "e4e76964ef0ccf1e64b2e6157c035d5a6fa983bd5b72a8d81c3d8f6c4ae6bd06",
+    "human-female-outfits.png": "7bb50a60e84edf440ff4f48ff5a2ec4704872c5b709eadc33548d940a1d78b91",
+    "human-female-skin.png": "d7b1e1aebf8cf63e61eef172051eb8e0d49d474ff1c133d5efe1b87ff6a1309a",
+    "human-male-hair.png": "ac940f1aca4a502390b941ab4117cda7e16b39bb7ea291608478cf510bac4371",
+    "human-male-outfits.png": "1f4bfed69e1dad420a88e333e3139d66bfae62a03f1753711a05199798ffb8b4",
+    "human-male-skin.png": "0f517994382ea36f2a47e054d89c2c2c876a15d9a738ba0d019d1ddb0881231d",
+    "human-other-hair.png": "3037b7e993f76cd9d0b0d5e4056365ce383428d01f0ff5db30d0a6f976d5f3fc",
+    "human-other-outfits.png": "b4ecdd34ed7ab212aa0ee64c5036ecb02864fe6b1db1422a192b61b811cc5fff",
+    "human-other-skin.png": "ffa0e9516f541307f14f173aa9af7e7c5fc1d4ad0ac454b6b601493cdeb1cbf5"
+  },
+  "anchors": {
+    "scalpTop": 15,
+    "irisRow": 51,
+    "bustBottomExclusive": 112
+  },
+  "looks": {
+    "human-male": {
+      "eyePixels": 36,
+      "baseAlpha": 7035,
+      "native": [
+        6,
+        15,
+        112,
+        112
+      ]
+    },
+    "human-female": {
+      "eyePixels": 45,
+      "baseAlpha": 6239,
+      "native": [
+        9,
+        15,
+        108,
+        112
+      ]
+    },
+    "human-other": {
+      "eyePixels": 41,
+      "baseAlpha": 6697,
+      "native": [
+        5,
+        15,
+        112,
+        112
+      ]
+    },
+    "elf-male": {
+      "eyePixels": 34,
+      "baseAlpha": 7158,
+      "native": [
+        7,
+        15,
+        112,
+        112
+      ]
+    },
+    "elf-female": {
+      "eyePixels": 46,
+      "baseAlpha": 6438,
+      "native": [
+        9,
+        15,
+        109,
+        112
+      ]
+    },
+    "elf-other": {
+      "eyePixels": 36,
+      "baseAlpha": 6723,
+      "native": [
+        4,
+        15,
+        112,
+        112
+      ]
+    },
+    "dwarf-male": {
+      "eyePixels": 32,
+      "baseAlpha": 7410,
+      "native": [
+        12,
+        15,
+        112,
+        112
+      ]
+    },
+    "dwarf-female": {
+      "eyePixels": 42,
+      "baseAlpha": 6901,
+      "native": [
+        10,
+        15,
+        108,
+        112
+      ]
+    },
+    "dwarf-other": {
+      "eyePixels": 35,
+      "baseAlpha": 7230,
+      "native": [
+        6,
+        15,
+        109,
+        112
+      ]
+    }
+  }
+}
