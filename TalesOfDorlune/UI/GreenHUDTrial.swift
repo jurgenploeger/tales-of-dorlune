@@ -1,12 +1,39 @@
 import ImageIO
 import SwiftUI
 
-/// Private launch option. An incomplete art set falls back to the normal appearance as a whole.
+/// The private game's optional control artwork. The original art is the default.
 enum GreenHUDTrial {
     enum Face: String, CaseIterable { case primary, utility, more, pill }
     enum State: String, CaseIterable { case normal, pressed, disabled }
 
-    static var enabled: Bool { DebugLaunch.usesGreenHUD && pictures.count == 24 }
+    enum Style: String, CaseIterable {
+        case original, meadowGreen
+
+        var title: String {
+            switch self {
+            case .original: L("Original")
+            case .meadowGreen: L("Meadow Green")
+            }
+        }
+    }
+
+    /// Settings and the mounted HUD read the same observed selection. It is a device
+    /// preference so switching styles also works from the title screen, before a save is open.
+    @Observable final class Preference {
+        static let shared = Preference()
+        private static let key = "dorlune.hudStyle"
+        var style: Style {
+            didSet { UserDefaults.standard.set(style.rawValue, forKey: Self.key) }
+        }
+
+        private init() {
+            style = UserDefaults.standard.string(forKey: Self.key).flatMap(Style.init(rawValue:))
+                ?? (DebugLaunch.usesGreenHUD ? .meadowGreen : .original)
+        }
+    }
+
+    static var available: Bool { pictures.count == 24 }
+    static var enabled: Bool { Preference.shared.style == .meadowGreen && available }
     static let ink = Color(red: 48.0 / 255, green: 36.0 / 255, blue: 21.0 / 255)
 
     private static let pictures: [String: CGImage] = {
