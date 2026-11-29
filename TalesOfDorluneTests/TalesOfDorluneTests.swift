@@ -5552,6 +5552,41 @@ struct StudioPromotionTests {
         return try #require(PixelImage.pixels(of: image, width: 64, height: 64))
     }
 
+    @Test func legendsCapeUsesTheFittedClaspAndRearFramesAtWorldScale() throws {
+        let look = Look(hair: "ginger", outfit: "green", skin: "tan")
+        let goldleaf = ["goldleaf_gauntlets", "goldleaf_boots", "goldleaf_legplates", "goldleaf_pendant",
+                        "goldleaf_helm~snow_white_dye", "goldleaf_plate~snow_white_dye", "goldleaf_blade~snow_white_dye"]
+        let caped = try walk(race: "human", look: look, items: goldleaf + ["legend_cape"], id: "cape-fitted")
+        let uncaped = try walk(race: "human", look: look, items: goldleaf, id: "cape-reference")
+        let fitted = try #require(caped.chibi)
+        let reference = try #require(uncaped.chibi)
+        #expect(caped.size == uncaped.size)
+        #expect(abs(caped.size.height * 51 / 64 - 35) < 0.001)
+        let headings: [(ChibiHeading, Int)] = [(.southeast, 2), (.southwest, 2), (.south, 5), (.south, 7)]
+        let strideFrames = headings.map { fitted.walk[$0.0.rawValue][$0.1] }
+        let referenceFrames = headings.map { reference.walk[$0.0.rawValue][$0.1] }
+        let rear = try #require(fitted.attack?[ChibiHeading.northwest.rawValue][2])
+        let referenceRear = try #require(reference.attack?[ChibiHeading.northwest.rawValue][2])
+        for (dressed, plain) in zip(strideFrames + [rear], referenceFrames + [referenceRear]) {
+            #expect(try pixels(dressed) != pixels(plain))
+        }
+
+        // Capture the exact registered textures read by the world and battle renderers.
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        let sheet = UIGraphicsImageRenderer(size: CGSize(width: 5 * 64, height: 64), format: format).image { context in
+            context.cgContext.interpolationQuality = .none
+            UIColor(red: 0.75, green: 0.77, blue: 0.70, alpha: 1).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 5 * 64, height: 64))
+            for (index, texture) in (strideFrames + [rear]).enumerated() {
+                UIImage(cgImage: ArtLibrary.shared.picture(of: texture))
+                    .draw(in: CGRect(x: index * 64, y: 0, width: 64, height: 64))
+            }
+        }
+        let png = try #require(sheet.pngData())
+        try png.write(to: URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("legends-cape-native-poses.png"))
+    }
+
     @Test func ordinaryGoldleafUsesLargerFramesAndPreservesDyesAndBlink() throws {
         let look = Look(hair: "ginger", outfit: "green", skin: "tan")
         let fixed = ["goldleaf_gauntlets", "goldleaf_boots", "goldleaf_legplates", "legend_cape", "goldleaf_pendant", "goldleaf_ring"]
