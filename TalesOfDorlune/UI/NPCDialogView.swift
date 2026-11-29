@@ -98,19 +98,19 @@ struct NPCDialogView: View {
                 if browsing, hasWares {
                     waresWindow(safeArea: screen.safeAreaInsets)
                         .frame(width: proxy.size.width, height: proxy.size.height)
-                        .transition(.opacity)
+                        .modalFade()
                 }
 
                 if let finished {
                     QuestCompleteCard(session: session, finished: finished) { self.finished = nil }
                         .frame(width: proxy.size.width, height: proxy.size.height)
-                        .transition(.opacity)
+                        .modalFade()
                 }
 
                 if let info {
                     ItemInfoCard(session: session, item: info) { self.info = nil }
                         .frame(width: proxy.size.width, height: proxy.size.height)
-                        .transition(.opacity)
+                        .modalFade()
                 }
 
                 if let deal {
@@ -124,7 +124,7 @@ struct NPCDialogView: View {
                                    },
                                    onClose: { self.deal = nil })
                         .frame(width: proxy.size.width, height: proxy.size.height)
-                        .transition(.opacity)
+                        .modalFade()
                 }
 
                 if dyeing {
@@ -138,15 +138,15 @@ struct NPCDialogView: View {
                         }
                     }
                     .frame(width: proxy.size.width, height: proxy.size.height)
-                    .transition(.opacity)
+                    .modalFade()
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
-            .animation(.easeOut(duration: 0.15), value: dyeing)
-            .animation(.easeOut(duration: 0.15), value: browsing)
-            .animation(.easeOut(duration: 0.2), value: finished?.quest.id)
-            .animation(.easeOut(duration: 0.15), value: info?.id)
-            .animation(.easeOut(duration: 0.15), value: deal?.id)
+            .animation(ModalMotion.fade, value: dyeing)
+            .animation(ModalMotion.fade, value: browsing)
+            .animation(ModalMotion.fade, value: finished?.quest.id)
+            .animation(ModalMotion.fade, value: info?.id)
+            .animation(ModalMotion.fade, value: deal?.id)
         }
         .ignoresSafeArea()
         }
@@ -335,6 +335,7 @@ struct NPCDialogView: View {
                     .padding(HUDStyle.windowInset)
                 }
             }
+            .pageSlideScope()
             .foregroundStyle(HUDStyle.cream)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .gameWindow()

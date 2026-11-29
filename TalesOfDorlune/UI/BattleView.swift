@@ -37,6 +37,7 @@ struct BattleView: View {
             if controller.phase == .finished, let result = controller.result {
                 ResultPanel(result: result, session: controller.session,
                             foes: controller.combatants.filter { $0.side == .enemies }.map(\.name), onContinue: controller.leave)
+                    .modalFade()
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.75), value: controller.phase)
@@ -133,7 +134,7 @@ struct BattleView: View {
                 }
             }
             // Fades in, its window popping in as every window does (`popIn`).
-            .transition(.opacity)
+            .modalFade()
         case .stones:
             // Capture with more than one kind of Seal Stone: which to throw, with what each brings.
             ChoiceCard(title: L("Seal Stones"), onBack: controller.back) {
@@ -149,7 +150,7 @@ struct BattleView: View {
                 }
             }
             // Fades in, its window popping in as every window does (`popIn`).
-            .transition(.opacity)
+            .modalFade()
         case .target:
             HStack(spacing: 10) {
                 IconImage(.tap, size: 18).foregroundStyle(HUDStyle.gold)

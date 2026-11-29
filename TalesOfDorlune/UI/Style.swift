@@ -1131,6 +1131,12 @@ extension View {
     }
 }
 
+/// Windows share one backdrop fade and one opening scale. Reduce Motion keeps just the fade.
+enum ModalMotion {
+    static let fade = Animation.easeInOut(duration: 0.24)
+    static let opening = Animation.spring(response: 0.3, dampingFraction: 0.86)
+}
+
 /// A modal window popping in: from a touch smaller to full size. Only the window scales; the
 /// modal's dimmed backdrop just fades (present the modal with `.transition(.opacity)`), so the
 /// backdrop covers the whole screen from the first frame instead of shrinking with the window.
@@ -1145,7 +1151,7 @@ private struct PopIn: ViewModifier {
         content
             .scaleEffect(shown || reduceMotion ? 1 : 0.94)
             .onAppear {
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { shown = true }
+                withAnimation(ModalMotion.opening) { shown = true }
             }
     }
 }
@@ -1153,6 +1159,9 @@ private struct PopIn: ViewModifier {
 extension View {
     /// See `PopIn`.
     func popIn() -> some View { modifier(PopIn()) }
+
+    /// Apply to the whole modal so the backdrop fades without scaling.
+    func modalFade() -> some View { transition(.opacity.animation(ModalMotion.fade)) }
 
     /// A modal window as big as a menu window (`HUDMargins`; playtesting 2026-10-25: "the modal should
     /// be bigger like the other modals"): out to 8 points from the screen's sides and top, and the

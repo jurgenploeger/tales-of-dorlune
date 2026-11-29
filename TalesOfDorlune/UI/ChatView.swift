@@ -37,7 +37,7 @@ struct ChatView: View {
                         LazyVStack(alignment: .leading, spacing: 6) {
                             ForEach(session.chat) { line in
                                 ChatLineView(line: line) { person in
-                                    withAnimation(.easeOut(duration: 0.2)) { profile = person }
+                                    withAnimation(ModalMotion.fade) { profile = person }
                                 }
                                 .id(line.id)
                             }
@@ -92,9 +92,9 @@ struct ChatView: View {
         .overlay {
             if let person = profile, let coordinator {
                 ProfileWindow(coordinator: coordinator, person: person) {
-                    withAnimation(.easeOut(duration: 0.2)) { profile = nil }
+                    withAnimation(ModalMotion.fade) { profile = nil }
                 }
-                .transition(.opacity)
+                .modalFade()
             }
         }
         .onAppear { session.unreadChat = 0 }

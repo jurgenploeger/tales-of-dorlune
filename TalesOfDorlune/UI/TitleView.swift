@@ -52,9 +52,6 @@ struct TitleView: View {
     /// whole screen).
     private var onMenu: Bool { !creating && !showingLanguages }
 
-    /// How What's new and Settings open and close: fading in over the sky as the story pages do.
-    private static let windowFade = Animation.easeInOut(duration: 0.25)
-
     var body: some View {
         ZStack {
             if let intro {
@@ -72,14 +69,14 @@ struct TitleView: View {
                 // full screen and no logo on the top"): one window over the sky, the logo and the
                 // round buttons out of the way.
                 ChangelogPanel(page: $changelogPage) {
-                    withAnimation(Self.windowFade) { showingChangelog = false }
+                    withAnimation(ModalMotion.fade) { showingChangelog = false }
                 }
                 .padding(16)
-                .transition(.opacity)
+                .modalFade()
             } else if showingSettings {
                 settingsWindow
                     .padding(16)
-                    .transition(.opacity)
+                    .modalFade()
             } else if wide {
                 // The logo on the left, with the round buttons under it on the menu (half the width
                 // there, a narrower strip beside anything else), and the rest on the right: in the
@@ -196,7 +193,9 @@ struct TitleView: View {
                 .pageSlide(settingsPage)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .clipped()
         }
+        .pageSlideScope()
         .frame(maxWidth: 720, maxHeight: .infinity)
         .gameWindow()
         .windowCloseButton(closeSettings)
@@ -206,7 +205,7 @@ struct TitleView: View {
     }
 
     private func closeSettings() {
-        withAnimation(Self.windowFade) { showingSettings = false }
+        withAnimation(ModalMotion.fade) { showingSettings = false }
     }
 
     /// The language button, top right of the menu: the first thing a player who can't read English
@@ -288,7 +287,7 @@ struct TitleView: View {
     private var roundButtons: some View {
         HStack(alignment: .top, spacing: 4) {
             Button(L("Settings")) {
-                withAnimation(Self.windowFade) { showingSettings = true }
+                withAnimation(ModalMotion.fade) { showingSettings = true }
             }
                 .buttonStyle(TitleRoundButtonStyle(icon: .settings))
             if saves.isEmpty {
@@ -304,7 +303,7 @@ struct TitleView: View {
                 Button(L("What's new")) {
                     seenRelease = newestRelease
                     changelogPage = 0
-                    withAnimation(Self.windowFade) { showingChangelog = true }
+                    withAnimation(ModalMotion.fade) { showingChangelog = true }
                 }
                 .buttonStyle(TitleRoundButtonStyle(icon: .star, marked: hasUnreadNotes))
                 .accessibilityValue(hasUnreadNotes ? L("Unread") : "")

@@ -1,4 +1,5 @@
 import SpriteKit
+import SwiftUI
 import Testing
 import UIKit
 @testable import TalesOfDorlune
@@ -140,5 +141,64 @@ struct BattleLightTests {
             #expect(GameControlArt.approvedImage(icon, inBattle: true)?.cgImage != nil)
         }
         #expect(GameControlArt.approvedImage("holy_light", inBattle: true) == nil)
+    }
+}
+
+@MainActor
+struct BattlePresentationTests {
+    @Test func opponentRuneKeepsNativeAlphaAndChangesOnlyTargetEmphasis() throws {
+        let core = BattlePixels.choosingRune
+        let warm = try #require(BattlePixels.targetRune)
+        let cyanPixels = try #require(PixelImage.pixels(of: core.cgImage(), width: 64, height: 32))
+        let warmPixels = try #require(PixelImage.pixels(of: warm.cgImage(), width: 64, height: 32))
+        let alpha = stride(from: 3, to: warmPixels.count, by: 4)
+        #expect(alpha.allSatisfy { cyanPixels[$0] == warmPixels[$0] })
+        #expect(alpha.filter { warmPixels[$0] == 255 }.count == 526)
+        #expect(warm.filteringMode == .nearest)
+        let foe = Combatant(id: 8, side: .enemies, source: .wild("jelly"), name: "Jelly", art: "monster_jelly",
+                            level: 1, element: .neutral, stats: Stats(hp: 40, attack: 10, defense: 8, speed: 10), hp: 40, mp: 0, skills: [], captureRate: 0)
+        let actor = BattleActor(fighter: foe, art: .shared)
+        let mark = try #require(actor.childNode(withName: "opposingTargetRune") as? SKSpriteNode)
+        #expect(mark.position == .zero && mark.alpha == 0.55)
+        actor.setHighlighted(true)
+        #expect(mark.alpha == 1 && mark.colorBlendFactor == 0)
+        actor.setHighlighted(false)
+        #expect(mark.alpha == 0.55 && mark.colorBlendFactor == 0.85)
+    }
+
+    @Test func newCastWinsOverAnOlderDismissal() throws {
+        let content = Content.shared
+        let session = GameSession.newGame(name: "Cast fixture", raceID: "human")
+        let hero = Combatant(id: 0, side: .party, source: .hero, name: "Hero", art: "player_walk",
+                             level: 1, element: .neutral, stats: Stats(hp: 40, attack: 10, defense: 8, speed: 10), hp: 40, mp: 0, skills: [], captureRate: 0)
+        let controller = BattleController(engine: BattleEngine(party: [hero], enemies: [], content: content), session: session)
+        let localizer = Localizer.shared
+        let original = localizer.language
+        defer { localizer.choose(original, remember: false) }
+        localizer.choose("it", remember: false)
+        let spell = try #require(content.skill("beast_impact"))
+        #expect(spell.name == "Dio dell'Impatto Bestiale")
+        let first = controller.showCast(spell, caster: "Hero", rank: nil)
+        let second = controller.showCast(spell, caster: "Companion", rank: nil)
+        let third = controller.showCast(spell, caster: "Enemy", rank: "Epic")
+        controller.dismissCast(first)
+        controller.dismissCast(second)
+        #expect(controller.castNotice?.id == third)
+        #expect(controller.castNotice?.caster == "Enemy")
+        #expect(controller.castNotice?.skill.name == spell.name)
+        #expect(controller.castNotice?.rank == "Epic")
+        controller.dismissCast(third)
+        #expect(controller.castNotice == nil)
+    }
+
+    @Test func tabsFollowTheirVisibleOrderAndReduceMotionIsImmediate() {
+        let order = ["Hero", "Skills", "Titles"]
+        #expect(PageSlide.isForward(from: "Hero", to: "Titles", in: order) == true)
+        #expect(PageSlide.isForward(from: "Titles", to: "Skills", in: order) == false)
+        #expect(PageSlide.isForward(from: "Titles", to: "Missing", in: order) == nil)
+        var selected = "Titles"
+        let binding = Binding(get: { selected }, set: { selected = $0 })
+        PageSlide().select("Hero", in: order, selection: binding, reduceMotion: true)
+        #expect(selected == "Hero")
     }
 }

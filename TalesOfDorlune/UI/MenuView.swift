@@ -67,14 +67,14 @@ struct MenuView: View {
             if let slot = changing {
                 // Fades in; only its window scales (popIn), so its backdrop always fills the screen.
                 EquipmentPicker(session: session, slot: slot) {
-                    withAnimation(.easeOut(duration: 0.2)) { changing = nil }
+                    withAnimation(ModalMotion.fade) { changing = nil }
                 }
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(1)
             }
 
             if let item = inspecting {
-                let close = { withAnimation(.easeOut(duration: 0.2)) { inspecting = nil } }
+                let close = { withAnimation(ModalMotion.fade) { inspecting = nil } }
                 // From the Bag: what you can do with it there, on its card.
                 let fromBag = window == .bag
                 let wearable = fromBag && ItemType.equipmentSlots.contains(item.type) && session.count(of: item.id) > 0
@@ -84,31 +84,31 @@ struct MenuView: View {
                              extraAction: fromBag ? dyeAction(for: item, close: close) : nil,
                              note: fromBag ? bagNote(for: item) : nil,
                              fromBag: fromBag)
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(1)
             }
 
             if let text = explaining {
                 ExplainWindow(text: text) {
-                    withAnimation(.easeOut(duration: 0.2)) { explaining = nil }
+                    withAnimation(ModalMotion.fade) { explaining = nil }
                 }
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(1)
             }
 
             if let friend = openFriend ?? (DebugLaunch.opensFriendMap ? session.friends.first : nil) {
                 FriendMapWindow(session: session, friend: friend) {
-                    withAnimation(.easeOut(duration: 0.2)) { openFriend = nil }
+                    withAnimation(ModalMotion.fade) { openFriend = nil }
                 }
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(1)
             }
 
             if let quest = openQuest {
                 QuestWindow(session: session, quest: quest) {
-                    withAnimation(.easeOut(duration: 0.2)) { openQuest = nil }
+                    withAnimation(ModalMotion.fade) { openQuest = nil }
                 }
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(1)
             }
 
@@ -122,7 +122,7 @@ struct MenuView: View {
                         if session.count(of: item.id) == 0 { inspecting = nil }
                     }
                 }
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(2)
             }
         }
@@ -139,43 +139,48 @@ extension MenuView {
         VStack(spacing: 0) {
             tabs
 
-            if window == .character && characterPage == .titles {
-                TitlesSection(session: session)
-                    .pageSlide(shownPage)
-            } else {
-                ScrollView {
-                    Group {
-                        switch window {
-                        case .character:
-                            CharacterTab(session: session, page: $characterPage, selectedSlot: changing) { slot in
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { changing = slot }
+            ZStack {
+                Group {
+                    if window == .character && characterPage == .titles {
+                        TitlesSection(session: session)
+                    } else {
+                        ScrollView {
+                            Group {
+                                switch window {
+                                case .character:
+                                    CharacterTab(session: session, page: $characterPage, selectedSlot: changing) { slot in
+                                        withAnimation(ModalMotion.fade) { changing = slot }
+                                    }
+                                case .companions:
+                                    CompanionsTab(session: session, page: $companionsPage, onExplain: explain)
+                                case .friends:
+                                    FriendsTab(session: session, onOpen: { friend in
+                                        withAnimation(ModalMotion.fade) { openFriend = friend }
+                                    }, onExplain: explain)
+                                case .bag:
+                                    BagTab(session: session, note: $bagNote, hatchRequest: $hatchRequest, selectedID: inspecting?.id,
+                                           onInspect: { item in withAnimation(ModalMotion.fade) { inspecting = item } },
+                                           quickAction: { quickAction(for: $0) })
+                                case .quests:
+                                    QuestsTab(session: session, page: $questsPage) { quest in
+                                        withAnimation(ModalMotion.fade) { openQuest = quest }
+                                    }
+                                case .settings: SettingsView(session: session, onQuitToTitle: onQuitToTitle, page: settingsPage)
+                                }
                             }
-                        case .companions:
-                            CompanionsTab(session: session, page: $companionsPage, onExplain: explain)
-                        case .friends:
-                            FriendsTab(session: session, onOpen: { friend in
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { openFriend = friend }
-                            }, onExplain: explain)
-                        case .bag:
-                            BagTab(session: session, note: $bagNote, hatchRequest: $hatchRequest, selectedID: inspecting?.id,
-                                   onInspect: { item in withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { inspecting = item } },
-                                   quickAction: { quickAction(for: $0) })
-                        case .quests:
-                            QuestsTab(session: session, page: $questsPage) { quest in
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { openQuest = quest }
-                            }
-                        case .settings: SettingsView(session: session, onQuitToTitle: onQuitToTitle, page: settingsPage)
+                            .padding(HUDStyle.windowInset)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
+                        // Debug `bottom`: opens at the end of the page (screenshots of the skills).
+                        .defaultScrollAnchor(DebugLaunch.opensMenuAtBottom ? .bottom : nil)
                     }
-                    .padding(HUDStyle.windowInset)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    // A page of its own for each tab, sliding in from its tab's side.
-                    .pageSlide(shownPage)
                 }
-                // Debug `bottom`: opens at the end of the page (screenshots of the skills).
-                .defaultScrollAnchor(DebugLaunch.opensMenuAtBottom ? .bottom : nil)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .pageSlide(shownPage)
             }
+            .clipped()
         }
+        .pageSlideScope()
         .id(localizer.language)
     }
 
@@ -196,7 +201,7 @@ extension MenuView {
 
     /// Opens an explanation (`HowItWorks`) in a small window over the menu.
     private func explain(_ text: String) {
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { explaining = text }
+        withAnimation(ModalMotion.fade) { explaining = text }
     }
 
     /// The window's tabs: its pages, or its own name alone when it has just the one.
@@ -245,7 +250,7 @@ extension MenuView {
     /// a companion, fly home on a feather, or hatch an egg.
     func bagAction(for item: ItemDef, close: @escaping () -> Void) -> ItemInfoCard.Action? {
         // Who gets it, in a window over the card (the card stays behind it).
-        let pick = { withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { picking = item } }
+        let pick = { withAnimation(ModalMotion.fade) { picking = item } }
         if item.hatches != nil {
             return ItemInfoCard.Action(title: L("Hatch"), icon: .egg) { close(); hatchRequest = item }
         }
@@ -332,6 +337,8 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
     /// (`highlight`).
     @State private var places: [Page: CGRect] = [:]
     @State private var shownWidth: CGFloat = 0
+    @Environment(\.pageMotion) private var motion
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The pages in order.
     private var pages: [Page] { shown ?? Array(Page.allCases) }
@@ -440,20 +447,11 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
         let selected = item == page
         let marked = !selected && waiting(item)
         return Button {
-            guard !selected else { return }
-            SoundEffects.shared.play(.tap, volume: 0.7)
-            // The pages slide across toward the side its tab is on (`pageSlide`): the way set first,
-            // so the page you leave has it too, then the page a moment later.
-            let order = pages
-            let forward = (order.firstIndex(of: item) ?? 0) > (order.firstIndex(of: page) ?? 0)
-            let turn = $page
-            if PageSlide.shared.forward == forward {
-                withAnimation(PageSlide.animation) { turn.wrappedValue = item }
+            if !selected { SoundEffects.shared.play(.tap, volume: 0.7) }
+            if let motion {
+                motion.select(item, in: pages, selection: $page, reduceMotion: reduceMotion)
             } else {
-                PageSlide.shared.forward = forward
-                DispatchQueue.main.async {
-                    withAnimation(PageSlide.animation) { turn.wrappedValue = item }
-                }
+                page = item
             }
         } label: {
             Text(title(item))
@@ -538,25 +536,73 @@ private nonisolated struct FlaredTab: Shape {
     }
 }
 
-/// Which way a window's pages slide as you switch tabs (the user, 2026-11-16: "When switching the
-/// modal window tabs, can we have them move horizontally?", then "the tabs should move across
-/// horizontally, instead of this fade"): `PageTabs` sets `forward` as you tap a tab right of the one
-/// you're on, and `pageSlide` pushes the pages across that way. Observed, so a window's pages take
-/// the new way before the page changes (`PageTabs` changes it a moment later): the page leaving goes
-/// out the side the way says, not the way the last switch went.
+/// Each set of tabs has its own direction and pending selection.
 @MainActor @Observable final class PageSlide {
-    static let shared = PageSlide()
-    var forward = true
+    private(set) var forward = true
+    @ObservationIgnored private var pending: UInt = 0
     static let animation = Animation.easeInOut(duration: 0.3)
+
+    static func isForward<Page: Equatable>(from: Page, to: Page, in order: [Page]) -> Bool? {
+        guard let old = order.firstIndex(of: from), let next = order.firstIndex(of: to), old != next else { return nil }
+        return next > old
+    }
+
+    func select<Page: Equatable>(_ item: Page, in order: [Page], selection: Binding<Page>, reduceMotion: Bool) {
+        pending &+= 1
+        let request = pending
+        guard let direction = Self.isForward(from: selection.wrappedValue, to: item, in: order) else { return }
+        if reduceMotion {
+            var transaction = Transaction(animation: nil)
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { selection.wrappedValue = item }
+        } else if direction == forward {
+            withAnimation(Self.animation) { selection.wrappedValue = item }
+        } else {
+            // Install the same transition on the leaving page before replacing it.
+            forward = direction
+            DispatchQueue.main.async { [weak self] in
+                guard self?.pending == request else { return }
+                withAnimation(Self.animation) { selection.wrappedValue = item }
+            }
+        }
+    }
+}
+
+private struct PageMotionKey: EnvironmentKey {
+    static let defaultValue: PageSlide? = nil
+}
+
+extension EnvironmentValues {
+    var pageMotion: PageSlide? {
+        get { self[PageMotionKey.self] }
+        set { self[PageMotionKey.self] = newValue }
+    }
+}
+
+private struct PageSlideScope: ViewModifier {
+    @State private var motion = PageSlide()
+
+    func body(content: Content) -> some View {
+        content.environment(\.pageMotion, motion)
+    }
+}
+
+private struct SlidingPage<Page: Hashable>: ViewModifier {
+    let page: Page
+    @Environment(\.pageMotion) private var motion
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.id(page)
+            .transition(reduceMotion ? .identity : .push(from: motion?.forward == false ? .leading : .trailing))
+    }
 }
 
 extension View {
-    /// What a window shows on its page `page` (`PageTabs`): a page of its own, pushed across as you
-    /// switch tabs, the new one in from the side of the tab you tapped and the old one out the other
-    /// (`PageSlide.forward`).
-    @MainActor func pageSlide(_ page: some Hashable) -> some View {
-        id(page)
-            .transition(.push(from: PageSlide.shared.forward ? .trailing : .leading))
+    func pageSlideScope() -> some View { modifier(PageSlideScope()) }
+
+    func pageSlide(_ page: some Hashable) -> some View {
+        modifier(SlidingPage(page: page))
     }
 }
 
