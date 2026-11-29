@@ -277,6 +277,17 @@ final class BattleScene: SKScene {
         let left = (isPortrait ? 0 : view?.safeAreaInsets.left ?? 0) + 30
         let right = size.width - (isPortrait ? 0 : view?.safeAreaInsets.right ?? 0) - 30
         let gap: CGFloat = 2
+        let edge: CGFloat = 4
+        if isPortrait {
+            for actor in fighters {
+                let extent = actor.horizontalExtent
+                if extent.lowerBound < edge {
+                    actor.nudge(by: CGVector(dx: edge - extent.lowerBound, dy: 0))
+                } else if extent.upperBound > size.width - edge {
+                    actor.nudge(by: CGVector(dx: size.width - edge - extent.upperBound, dy: 0))
+                }
+            }
+        }
         for _ in 0..<30 {
             var moved = false
             for actor in fighters where !actor.isBoss {
@@ -285,13 +296,17 @@ final class BattleScene: SKScene {
                     .flatMap({ [$0.artFrame, $0.barFrame] })
                     .first(where: { $0.intersects(bar) }) else { continue }
                 let ceiling = area.maxY - actor.height * 0.92
+                let extent = actor.horizontalExtent
                 let options: [CGVector] = [
                     CGVector(dx: 0, dy: cover.maxY - bar.minY + gap),
                     CGVector(dx: cover.minX - bar.maxX - gap, dy: 0),
                     CGVector(dx: cover.maxX - bar.minX + gap, dy: 0),
                 ].filter { step in
                     let spot = actor.home + step
-                    return spot.x >= left && spot.x <= right && spot.y <= ceiling && spot.y >= area.minY
+                    let fitsSides = isPortrait
+                        ? extent.lowerBound + step.dx >= edge && extent.upperBound + step.dx <= size.width - edge
+                        : spot.x >= left && spot.x <= right
+                    return fitsSides && spot.y <= ceiling && spot.y >= area.minY
                 }
                 guard let step = options.min(by: { abs($0.dx) + abs($0.dy) < abs($1.dx) + abs($1.dy) }) else { continue }
                 actor.nudge(by: step)
@@ -1512,6 +1527,13 @@ final class BattleActor: SKNode {
         let origin = CGPoint(x: home.x - width * sprite.anchorPoint.x, y: home.y - height * sprite.anchorPoint.y)
         return CGRect(x: origin.x + art.minX * width, y: origin.y + art.minY * height,
                       width: art.width * width, height: art.height * height)
+    }
+
+    /// The bar, painted fighter and optional opponent rune occupy different widths.
+    var horizontalExtent: ClosedRange<CGFloat> {
+        let body = artFrame.union(barFrame)
+        let ringHalf = (opposingTargetRune?.size.width ?? 0) * fieldScale * 0.5
+        return min(body.minX, home.x - ringHalf)...max(body.maxX, home.x + ringHalf)
     }
 
     /// The share of `texture`'s picture its art fills, from the bottom left (0...1 each way).
