@@ -582,7 +582,7 @@ extension EnvironmentValues {
 private struct PageSlideScope: ViewModifier {
     @State private var motion = PageSlide()
 
-    func body(content: Content) -> some View {
+    func body(content: Self.Content) -> some View {
         content.environment(\.pageMotion, motion)
     }
 }
@@ -592,7 +592,7 @@ private struct SlidingPage<Page: Hashable>: ViewModifier {
     @Environment(\.pageMotion) private var motion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    func body(content: Content) -> some View {
+    func body(content: Self.Content) -> some View {
         content.id(page)
             .transition(reduceMotion ? .identity : .push(from: motion?.forward == false ? .leading : .trailing))
     }
