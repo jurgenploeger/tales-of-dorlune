@@ -277,22 +277,33 @@ final class BattleScene: SKScene {
         let safe = view?.safeAreaInsets ?? .zero
         let left = safe.left + 4
         let right = size.width - safe.right - 4
-        let offsets = isPortrait ? Self.portraitCrowdOffsets : Self.targetMarkerOffsets
+        let offsets = isPortrait ? Self.portraitCrowdOffsets : Self.landscapeCrowdOffsets
+        // A portrait front row needs room for the Seal Stone arrow and odds above its heads.
+        let reservesOdds = isPortrait && !controller.enemiesOnField.contains(where: { actors[$0.id]?.isBoss == true })
+        func oddsRoom(above body: CGRect) -> CGRect {
+            CGRect(x: body.midX - 19, y: body.maxY, width: 38, height: 58)
+        }
         for actor in opponents where !actor.isBoss {
             let art = actor.artFrame.insetBy(dx: -2, dy: -2)
             let bar = actor.barFrame.insetBy(dx: -2, dy: -2)
             let extent = actor.horizontalExtent
-            let neighbors = all.filter { $0 !== actor }.map { ($0.artFrame, $0.barFrame) }
-            guard neighbors.contains(where: { art.intersects($0.0) || art.intersects($0.1) || bar.intersects($0.0) })
-            else { continue }
+            let neighbors = all.filter { $0 !== actor }.map { neighbor in
+                (body: neighbor.artFrame, bar: neighbor.barFrame, rune: neighbor.runeFrame)
+            }
             func overlap(_ frame: CGRect, _ obstacle: CGRect) -> CGFloat {
                 let intersection = frame.intersection(obstacle)
                 return intersection.isNull ? 0 : intersection.width * intersection.height
             }
             func conflicts(_ art: CGRect, _ bar: CGRect) -> CGFloat {
-                neighbors.reduce(0) { result, neighbor in
-                    result + overlap(art, neighbor.0) + overlap(art, neighbor.1)
-                        + overlap(bar, neighbor.0) + overlap(bar, neighbor.1)
+                let odds = oddsRoom(above: art)
+                return neighbors.reduce(0) { result, neighbor in
+                    let contact = overlap(art, neighbor.body) + overlap(art, neighbor.bar)
+                        + overlap(bar, neighbor.body) + overlap(bar, neighbor.bar)
+                    guard reservesOdds else { return result + contact }
+                    let nearbyOdds = oddsRoom(above: neighbor.body)
+                    // Keep genuine sprite and plate separation the first priority when space runs out.
+                    return result + contact * 4 + overlap(odds, neighbor.body) + overlap(odds, neighbor.bar)
+                        + overlap(odds, neighbor.rune ?? .null) + overlap(art, nearbyOdds) + overlap(bar, nearbyOdds)
                 }
             }
             var best = conflicts(art, bar)
@@ -635,7 +646,8 @@ final class BattleScene: SKScene {
 
     /// A Seal Stone has a second line of text, so give it room to pass a neighboring plate.
     private static let captureMarkerOffsets = markerOffsets(horizontal: 72, down: 56, up: 64, step: 4)
-    private static let portraitCrowdOffsets = markerOffsets(horizontal: 48, down: 96, up: 64, step: 4)
+    private static let portraitCrowdOffsets = markerOffsets(horizontal: 64, down: 120, up: 64, step: 4)
+    private static let landscapeCrowdOffsets = markerOffsets(horizontal: 72, down: 48, up: 48, step: 4)
 
     /// `labels`: a word over some of them, above the arrow (a Seal Stone's odds on each monster).
     func showTargets(_ ids: [Int], labels: [Int: String] = [:]) {

@@ -190,6 +190,9 @@ enum DebugLaunch {
     #endif
 
     static var forcesLandscape: Bool { flags["landscape"] != nil }
+    #if DEBUG
+    static var forcesPortraitForCaptureCheck: Bool { checksCaptureCrowd && flags["portrait"] != nil }
+    #endif
     /// `dark` or `light`: the app in that look, whatever Settings say (GameSettings.appearanceChoices).
     static var appearance: String? { flags["dark"] != nil ? "dark" : flags["light"] != nil ? "light" : nil }
     /// `curtain`: the loading screen, held at 41%, instead of the title.
