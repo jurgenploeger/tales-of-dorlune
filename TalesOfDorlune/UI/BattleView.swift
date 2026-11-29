@@ -464,18 +464,25 @@ private struct LockInStrip: View {
 
 /// The time left to choose as a ring round your face in the party's row, upright (`LockInStrip`;
 /// the user, 2026-11-25: "The timer at the top should be incorporated as a circle line around the
-/// little hero avatar in the bottom left corner"): gold on a dark track, emptying from the top as
-/// the time runs, red for the last three seconds, as the pill was. With Reduce Motion it steps a
+/// little hero avatar in the bottom left corner"): a high-contrast arc that empties from the top,
+/// with a distinct finish color for the last three seconds. With Reduce Motion it steps a
 /// whole second at a time instead of sweeping. Unseen while no clock ticks.
 private struct TurnRing: View {
     let deadline: Date?
     /// The whole time a turn gives, in seconds: the ring is full at it.
     let window: TimeInterval
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     /// How far the ring stands out round the 32-point face (its stroke clear of the face's rim).
     static let inset: CGFloat = 6
     private static let lineWidth: CGFloat = 3.5
+
+    private static let separatorWidth: CGFloat = lineWidth + 2
+    private static let lightProgress = Color(red: 69.0 / 255, green: 38.0 / 255, blue: 95.0 / 255)
+    private static let lightUrgent = Color(red: 1, green: 225.0 / 255, blue: 203.0 / 255)
+    private static let warmIvory = Color(red: 1, green: 241.0 / 255, blue: 226.0 / 255)
+    private static let deepPlum = Color(red: 51.0 / 255, green: 33.0 / 255, blue: 63.0 / 255)
 
     var body: some View {
         TimelineView(.animation(minimumInterval: reduceMotion ? 0.25 : nil, paused: deadline == nil)) { context in
@@ -487,11 +494,17 @@ private struct TurnRing: View {
             ZStack {
                 // The carved timer ring (tools/hud_game_art.py), the time left a line along it.
                 Image("WoodTimerRing").resizable().padding(-Self.lineWidth)
-                Circle()
-                    .trim(from: 0, to: share)
-                    .stroke(urgent ? TurnClockPill.urgentRed : HUDStyle.gold,
-                            style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
+                let arc = Circle().trim(from: 0, to: share)
+                let light = colorScheme == .light
+                let progress = light ? Self.lightProgress : HUDStyle.gold
+                let finalSeconds = light ? Self.lightUrgent : TurnClockPill.urgentRed
+                ZStack {
+                    arc.stroke(light && !urgent ? Self.warmIvory : Self.deepPlum,
+                               style: StrokeStyle(lineWidth: Self.separatorWidth, lineCap: .round))
+                    arc.stroke(urgent ? finalSeconds : progress,
+                               style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
+                }
+                .rotationEffect(.degrees(-90))
             }
             .padding(Self.lineWidth / 2)
             .accessibilityElement(children: .ignore)
