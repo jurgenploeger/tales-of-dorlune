@@ -2,6 +2,18 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
+      "version": "0.9.271",
+      "date": "2026-11-29",
+      "title": "Battle displays and fitted gear",
+      "notes": [
+        "Spells show their artwork and names above the battlefield.",
+        "Target arrows have more room, and the turn timer stands out against the wood.",
+        "Halloween masks cover the full face, and headwear and capes fit moving heroes more closely.",
+        "World and battle sprites cast crisp pixel shadows.",
+        "Map and battle controls have new artwork, and tabs slide in reading order."
+      ]
+    },
+    {
       "version": "0.9.270",
       "date": "2026-11-29",
       "title": "More detailed heroes and portraits",

@@ -5707,6 +5707,7 @@ struct OrdinaryCharacterAppearanceTests {
         saved.hero.level = 51
         saved.gold = 8765
         saved.hero.equipment[.armor] = "iron_plate~azure_dye"
+        saved.hero.equipment[.head] = "green_halloween_mask"
         let friend = Adventurer(name: "Legacy friend", raceID: "dwarf", classID: "fighter", level: 51,
                                  look: look, petSpecies: nil)
         saved.friends = [friend]
@@ -5720,6 +5721,7 @@ struct OrdinaryCharacterAppearanceTests {
         #expect(session.heroRace.base == content.race("dwarf").base)
         #expect(session.heroAppearanceRace.id == "human")
         let art = ArtLibrary.shared
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
         let hero = art.walkCycle(GameSession.heroArt)
         #expect(hero.chibi != nil && hero.size.width < 64)
         let registered = session.artID(for: friend)
@@ -5728,6 +5730,7 @@ struct OrdinaryCharacterAppearanceTests {
         let roundtrip = try JSONDecoder().decode(SaveData.self, from: JSONEncoder().encode(session.data))
         #expect(roundtrip.hero.look == look)
         #expect(roundtrip.hero.raceID == "dwarf")
+        #expect(roundtrip.hero.equipment[.head] == "green_halloween_mask")
         #expect(roundtrip.friends == [friend])
     }
 

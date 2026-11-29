@@ -80,6 +80,26 @@ struct BattleMonsterArtTests {
 
 @MainActor
 struct BattleLightTests {
+    @Test func targetMarkersClearNeighborPlatesAndTheWholeBob() {
+        let field = CGRect(x: 0, y: 0, width: 240, height: 140)
+        let preferred = CGPoint(x: 110, y: 90)
+        let resting = CGRect(x: -9, y: 0, width: 18, height: 14)
+        let envelope = resting.union(resting.offsetBy(dx: 0, dy: 5))
+        let neighboringPlate = CGRect(x: 101, y: 105, width: 24, height: 12)
+        let body = CGRect(x: 94, y: 55, width: 32, height: 32)
+        #expect(!resting.offsetBy(dx: preferred.x, dy: preferred.y).intersects(neighboringPlate))
+        let first = BattleScene.targetMarkerPosition(near: preferred, envelope: envelope, inside: field,
+                                                     plates: [neighboringPlate], bodies: [body])
+        let taken = envelope.offsetBy(dx: first.x, dy: first.y)
+        let second = BattleScene.targetMarkerPosition(near: preferred, envelope: envelope, inside: field,
+                                                      plates: [neighboringPlate, taken], bodies: [body])
+        let other = envelope.offsetBy(dx: second.x, dy: second.y)
+        #expect(field.contains(taken) && field.contains(other))
+        #expect(!taken.intersects(neighboringPlate) && !other.intersects(neighboringPlate))
+        #expect(!taken.intersects(body) && !other.intersects(body))
+        #expect(!taken.intersects(other))
+    }
+
     @Test func combatStripsKeepTheirFrameCountsAndClock() throws {
         let skills = Content.shared.skills.filter { $0.id != "bridge_of_light" }
         #expect(skills.count == 52)

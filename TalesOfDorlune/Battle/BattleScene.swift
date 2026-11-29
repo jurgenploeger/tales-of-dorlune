@@ -546,12 +546,49 @@ final class BattleScene: SKScene {
 
     // MARK: - Targeting
 
+    private static let targetBob: CGFloat = 5
+    private static let targetMarkerOffsets: [CGVector] = stride(from: -48, through: 48, by: 8).flatMap { x in
+        stride(from: -32, through: 48, by: 8).map { y in
+            CGVector(dx: CGFloat(x), dy: CGFloat(y))
+        }
+    }.sorted {
+        let first = $0.dx * $0.dx + $0.dy * $0.dy
+        let second = $1.dx * $1.dx + $1.dy * $1.dy
+        if first != second { return first < second }
+        if $0.dy != $1.dy { return $0.dy > $1.dy }
+        return $0.dx < $1.dx
+    }
+
+    /// Keep the full arrow travel and any odds label clear while staying near the same fighter.
+    static func targetMarkerPosition(near preferred: CGPoint, envelope: CGRect, inside field: CGRect,
+                                     plates: [CGRect], bodies: [CGRect]) -> CGPoint {
+        let points = targetMarkerOffsets.map { preferred + $0 }
+        func available(_ point: CGPoint, avoiding obstacles: [CGRect]) -> Bool {
+            let frame = envelope.offsetBy(dx: point.x, dy: point.y)
+            return field.contains(frame) && !obstacles.contains { $0.intersects(frame) }
+        }
+        if let clear = points.first(where: { available($0, avoiding: plates + bodies) }) {
+            return clear
+        }
+        return points.first(where: { available($0, avoiding: plates) }) ?? preferred
+    }
+
     /// `labels`: a word over some of them, above the arrow (a Seal Stone's odds on each monster).
     func showTargets(_ ids: [Int], labels: [Int: String] = [:]) {
         markers.forEach { $0.removeFromParent() }
         markers = []
         for id in ghosts where !ids.contains(id) { actors[id]?.alpha = 0 }
         ghosts = ghosts.filter { ids.contains($0) }
+        let standing = controller.combatants.filter { $0.isAlive || ids.contains($0.id) }.compactMap { actors[$0.id] }
+        var plates = standing.map { $0.barFrame.insetBy(dx: -2, dy: -2) }
+        let bodies = standing.flatMap { actor in
+            [actor.artFrame, actor.runeFrame].compactMap { $0?.insetBy(dx: -2, dy: -2) }
+        }
+        let safe = view?.safeAreaInsets ?? .zero
+        let field = CGRect(x: safe.left + 4, y: safe.bottom + 4,
+                           width: size.width - safe.left - safe.right - 8,
+                           height: size.height - safe.top - safe.bottom - 52 - waveRoom)
+        let bob = BattlePixels.reduceMotion ? 0 : Self.targetBob
         for id in ids {
             guard let actor = actors[id] else { continue }
             // A fainted friend (for Revive) has faded away: show it as a ghost to tap.
@@ -561,22 +598,29 @@ final class BattleScene: SKScene {
             }
             let arrow = SKLabelNode()
             arrow.attributedText = Nodes.outlined("▼", size: 20, color: UIColor(red: 1, green: 0.55, blue: 0.15, alpha: 1))
-            // Above the name over the fighter's head, where they stand: a wave still marching in
-            // (or a fighter stepping back from a blow) would leave it hanging where they were.
-            arrow.position = CGPoint(x: actor.home.x, y: actor.home.y + actor.nameHeight * actor.fieldScale + 8)
+            let preferred = CGPoint(x: actor.home.x, y: actor.home.y + actor.nameHeight * actor.fieldScale + 8)
+            let odds = labels[id].map { text in
+                let node = SKLabelNode()
+                node.attributedText = Nodes.outlined(text, size: 14, color: UIColor(red: 0.62, green: 1, blue: 0.9, alpha: 1))
+                return node
+            }
+            var occupied = arrow.frame.union(arrow.frame.offsetBy(dx: 0, dy: bob))
+            if let odds { occupied = occupied.union(odds.frame.offsetBy(dx: 0, dy: 22)) }
+            let envelope = occupied.insetBy(dx: -2, dy: -2)
+            arrow.position = Self.targetMarkerPosition(near: preferred, envelope: envelope, inside: field,
+                                                       plates: plates, bodies: bodies)
+            plates.append(envelope.offsetBy(dx: arrow.position.x, dy: arrow.position.y))
             arrow.zPosition = 20_000
-            if !BattlePixels.reduceMotion {
-                arrow.run(.repeatForever(.sequence([.moveBy(x: 0, y: 5, duration: 0.3), .moveBy(x: 0, y: -5, duration: 0.3)])))
+            if bob > 0 {
+                arrow.run(.repeatForever(.sequence([.moveBy(x: 0, y: bob, duration: 0.3), .moveBy(x: 0, y: -bob, duration: 0.3)])))
             }
             stage.addChild(arrow)
             markers.append(arrow)
-            if let text = labels[id] {
-                let label = SKLabelNode()
-                label.attributedText = Nodes.outlined(text, size: 14, color: UIColor(red: 0.62, green: 1, blue: 0.9, alpha: 1))
-                label.position = CGPoint(x: actor.home.x, y: arrow.position.y + 22)
-                label.zPosition = 20_000
-                stage.addChild(label)
-                markers.append(label)
+            if let odds {
+                odds.position = CGPoint(x: arrow.position.x, y: arrow.position.y + 22)
+                odds.zPosition = 20_000
+                stage.addChild(odds)
+                markers.append(odds)
             }
             actor.setHighlighted(true)
         }
@@ -1549,6 +1593,12 @@ final class BattleActor: SKNode {
     /// Where its bars stand on the field (the level chip, HP and MP), at its spot (`home`).
     var barFrame: CGRect {
         let frame = bar.calculateAccumulatedFrame()
+        return CGRect(x: home.x + frame.minX * fieldScale, y: home.y + frame.minY * fieldScale,
+                      width: frame.width * fieldScale, height: frame.height * fieldScale)
+    }
+
+    var runeFrame: CGRect? {
+        guard let frame = (opposingTargetRune as SKNode? ?? ring)?.frame else { return nil }
         return CGRect(x: home.x + frame.minX * fieldScale, y: home.y + frame.minY * fieldScale,
                       width: frame.width * fieldScale, height: frame.height * fieldScale)
     }
