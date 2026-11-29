@@ -86,6 +86,7 @@ import SpriteKit
 ///   cast=<skill>[:n[:t]]  with battle: once everyone is in, the hero casts that skill (at skill level n;
 ///                  a one-target skill at monster t on the field, counting from 0, else the first)
 ///   fxstop=<s>     with cast: the battle slows right down and freezes s seconds into the cast
+///   stillfx        exercise the battle renderer's Reduce Motion path on a synthetic launch
 ///   seal=ok|fail[:stone]  with battle: once everyone is in, the hero's Seal Stone flies at the first
 ///                  monster and holds or breaks (that kind of stone; with fxstop, frozen part-way)
 ///   turntimer=<s>  battles give you s seconds to choose before you attack (none otherwise in debug)
@@ -175,6 +176,7 @@ enum DebugLaunch {
 
     static let usesGreenHUD = flags["greenhud"] != nil
     static let previewsChibi = flags["chibi"] != nil
+    static var reducesBattleMotion: Bool { flags["stillfx"] != nil }
 
     static var forcesLandscape: Bool { flags["landscape"] != nil }
     /// `dark` or `light`: the app in that look, whatever Settings say (GameSettings.appearanceChoices).

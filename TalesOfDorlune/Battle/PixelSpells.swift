@@ -24,25 +24,32 @@ struct PixelSpell {
     }
 
     @discardableResult
-    static func play(_ frames: [SKTexture], at point: CGPoint, scale: CGFloat, in stage: SKNode) -> TimeInterval {
-        BattlePixels.play(frames, at: point, scale: scale, in: stage)
+    static func play(_ frames: [SKTexture], at point: CGPoint, scale: CGFloat, glow: UIColor? = nil,
+                     in stage: SKNode) -> TimeInterval {
+        BattlePixels.play(frames, at: point, scale: scale, glow: glow, in: stage)
     }
 
     /// Dominant-axis artwork keeps its original square pixels, including left and down travel.
     @discardableResult
-    func fly(from: CGPoint, to: CGPoint, scale: CGFloat, duration: TimeInterval? = nil, in stage: SKNode) -> TimeInterval {
+    func fly(from: CGPoint, to: CGPoint, scale: CGFloat, duration: TimeInterval? = nil, glow: UIColor? = nil,
+             in stage: SKNode) -> TimeInterval {
         let dx = to.x - from.x, dy = to.y - from.y
         let vertical = flyUp != nil && (fly == nil || abs(dy) > abs(dx))
         guard let frames = vertical ? flyUp : fly else { return 0 }
         let duration = duration ?? max(0.25, min(0.5, Double(hypot(dx, dy)) / 700))
         BattlePixels.travel(frames, from: from, to: to, scale: scale, duration: duration,
-                            flipX: !vertical && dx < 0, flipY: vertical && dy < 0, in: stage)
+                            flipX: !vertical && dx < 0, flipY: vertical && dy < 0, glow: glow, in: stage)
         return duration
     }
 }
 
 enum BattlePixels {
-    static var reduceMotion: Bool { UIAccessibility.isReduceMotionEnabled }
+    static var reduceMotion: Bool {
+        #if DEBUG
+        if DebugLaunch.reducesBattleMotion { return true }
+        #endif
+        return UIAccessibility.isReduceMotionEnabled
+    }
     static let violet = UIColor(red: 0.75, green: 0.5, blue: 1, alpha: 1)
     private static var cache: [String: [SKTexture]] = [:]
     private static let fallback: SKTexture = {
@@ -112,9 +119,30 @@ enum BattlePixels {
         return SKSpriteNode(texture: texture, size: CGSize(width: texture.size().width * pitch, height: texture.size().height * pitch))
     }
 
+    /// The soft layer lives in the same node as the sharp pixels, so movement
+    /// and removal give it the effect's existing lifetime with no extra actions.
+    private static func addSpellLight(to core: SKSpriteNode, color: UIColor, moving: Bool) {
+        let dimensions = core.size * (moving ? 0.64 : 0.87)
+        let size = CGSize(width: min(dimensions.width, moving ? 42 : 96),
+                          height: min(dimensions.height, moving ? 38 : 86))
+        let light = underlay(texture: SoftTextures.glow, size: size, color: color, opacity: moving ? 0.16 : 0.23)
+        light.name = "spellGlow"
+        core.addChild(light)
+    }
+
+    static func underlay(texture: SKTexture, size: CGSize, color: UIColor, opacity: CGFloat) -> SKSpriteNode {
+        let light = SKSpriteNode(texture: texture, size: size)
+        light.color = color
+        light.colorBlendFactor = 1
+        light.alpha = opacity
+        light.blendMode = .add
+        light.zPosition = -1
+        return light
+    }
+
     @discardableResult
     static func play(_ frames: [SKTexture], at point: CGPoint, scale: CGFloat, tint: UIColor? = nil,
-                     z: CGFloat = 20_000, in stage: SKNode) -> TimeInterval {
+                     z: CGFloat = 20_000, glow: UIColor? = nil, in stage: SKNode) -> TimeInterval {
         guard let first = frames.first else { return 0 }
         let duration = Double(frames.count) * PixelSpell.frameTime
         let node = sprite(first, scale: scale, in: stage)
@@ -124,6 +152,7 @@ enum BattlePixels {
             node.color = tint
             node.colorBlendFactor = 0.7
         }
+        if let glow { addSpellLight(to: node, color: glow, moving: false) }
         stage.addChild(node)
         if reduceMotion {
             node.texture = frames[min(2, frames.count - 1)]
@@ -135,13 +164,15 @@ enum BattlePixels {
     }
 
     static func travel(_ frames: [SKTexture], from start: CGPoint, to end: CGPoint, scale: CGFloat,
-                       duration: TimeInterval, flipX: Bool = false, flipY: Bool = false, in stage: SKNode) {
+                       duration: TimeInterval, flipX: Bool = false, flipY: Bool = false, glow: UIColor? = nil,
+                       in stage: SKNode) {
         guard !reduceMotion, let first = frames.first, duration > 0 else { return }
         let node = sprite(first, scale: scale, in: stage)
         node.xScale = flipX ? -1 : 1
         node.yScale = flipY ? -1 : 1
         position(node, at: start, in: stage)
         node.zPosition = 20_000
+        if let glow { addSpellLight(to: node, color: glow, moving: true) }
         stage.addChild(node)
         node.run(.repeatForever(.animate(with: frames, timePerFrame: PixelSpell.frameTime)))
         node.run(.sequence([.customAction(withDuration: duration) { [weak stage] node, time in

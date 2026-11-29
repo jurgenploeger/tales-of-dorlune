@@ -76,3 +76,69 @@ struct BattleMonsterArtTests {
         }
     }
 }
+
+@MainActor
+struct BattleLightTests {
+    @Test func combatStripsKeepTheirFrameCountsAndClock() throws {
+        let skills = Content.shared.skills.filter { $0.id != "bridge_of_light" }
+        #expect(skills.count == 52)
+        var flights = 0
+        for skill in skills {
+            let spell = try #require(PixelSpell.of(skill.id))
+            #expect(spell.cast.count == 6)
+            #expect(spell.impact.count == 8)
+            if let flight = spell.fly {
+                #expect(flight.count == 4 && spell.flyUp?.count == 4)
+                flights += 1
+            }
+            #expect((spell.cast + spell.impact).allSatisfy { $0.filteringMode == .nearest })
+        }
+        #expect(flights == 14)
+        #expect(PixelSpell.frameTime == 0.06)
+    }
+
+    @Test func staticLightKeepsTheThirdPoseAndDoesNotExtendTheEffect() throws {
+        let key = "TALES_OF_DORLUNE_DEBUG"
+        let previous = ProcessInfo.processInfo.environment[key]
+        defer {
+            if let previous { setenv(key, previous, 1) } else { unsetenv(key) }
+        }
+        let spell = try #require(PixelSpell.of("fire_bolt"))
+        let from = CGPoint(x: 18, y: 24)
+        let to = CGPoint(x: 190, y: 45)
+        for reduced in [false, true] {
+            setenv(key, reduced ? "stillfx" : "", 1)
+            #expect(BattlePixels.reduceMotion == reduced)
+            let stage = SKNode()
+            let duration = PixelSpell.play(spell.cast, at: from, scale: 2, glow: .orange, in: stage)
+            let core = try #require(stage.children.first as? SKSpriteNode)
+            let halo = try #require(core.childNode(withName: "spellGlow") as? SKSpriteNode)
+            #expect(duration == 0.36)
+            #expect(core.texture === spell.cast[reduced ? 2 : 0])
+            #expect(core.texture?.filteringMode == .nearest)
+            #expect(halo.zPosition < 0 && halo.blendMode == .add && !halo.hasActions())
+            #expect(halo.size.width <= 96 && halo.size.height <= 86)
+
+            let travel = SKNode()
+            #expect(spell.fly(from: from, to: to, scale: 2, duration: 0.3, glow: .orange, in: travel) == 0.3)
+            #expect(travel.children.count == (reduced ? 0 : 1))
+            if !reduced {
+                #expect(travel.children.first?.childNode(withName: "spellGlow") != nil)
+            }
+            let plain = SKNode()
+            #expect(BattlePixels.play(BattlePixels.spark, at: from, scale: 1, in: plain) == 0.24)
+            #expect(plain.children.first?.childNode(withName: "spellGlow") == nil)
+        }
+    }
+
+    @Test func approvedWorldAndBattleButtonArtResolvesFromTheBundle() {
+        for icon in ["chat", "inventory", "menu"] {
+            #expect(GameControlArt.approvedImage(icon, inBattle: false)?.cgImage?.width == 48)
+        }
+        for icon in ["attack", "auto", "bash", "capture", "close", "first_aid", "guard", "items", "more",
+                     "pace", "power_strike", "run", "whirlwind"] {
+            #expect(GameControlArt.approvedImage(icon, inBattle: true)?.cgImage != nil)
+        }
+        #expect(GameControlArt.approvedImage("holy_light", inBattle: true) == nil)
+    }
+}

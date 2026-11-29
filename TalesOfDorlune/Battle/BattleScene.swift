@@ -72,6 +72,19 @@ final class BattleScene: SKScene {
         let ring = SKSpriteNode(texture: texture)
         ring.name = "choosingRing"
         ring.zPosition = -2
+        // The light starts from the existing rune's own alpha. Keep the core,
+        // its foot anchor and the empty center of the rune as drawn.
+        let source = CIImage(cgImage: art.picture(of: texture))
+        let extent = source.extent.insetBy(dx: -6, dy: -6)
+        let blurred = source.applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 2.3])
+        if let image = Self.blurContext.createCGImage(blurred, from: extent) {
+            let lightTexture = SKTexture(cgImage: image)
+            lightTexture.filteringMode = .linear
+            let light = BattlePixels.underlay(texture: lightTexture, size: extent.size,
+                                             color: UIColor(red: 0.18, green: 0.83, blue: 1, alpha: 1), opacity: 0.38)
+            light.name = "choosingGlow"
+            ring.addChild(light)
+        }
         return ring
     }()
 
@@ -851,13 +864,13 @@ final class BattleScene: SKScene {
         if fighter?.classID == "mage" {
             let caster = actors[actorID]
             if let caster {
-                PixelSpell.play(BattlePixels.basicBolt.cast, at: caster.position, scale: 1, in: stage)
+                PixelSpell.play(BattlePixels.basicBolt.cast, at: caster.position, scale: 1, glow: BattlePixels.violet, in: stage)
                 if !BattlePixels.reduceMotion { caster.thrust(reach: 0.15, hold: 0.3) }
             }
             await pause(0.15)
             if let caster, let target {
                 await pause(BattlePixels.basicBolt.fly(from: caster.center, to: target.center, scale: 1.6,
-                                                         duration: 0.3, in: stage))
+                                                         duration: 0.3, glow: BattlePixels.violet, in: stage))
             }
             landed()
         } else {
@@ -937,7 +950,7 @@ final class BattleScene: SKScene {
         if skill.kind == .revive {
             await castRevive(pixel, level: level, from: actorID, targets: targets, hits: hits, color: color)
         } else {
-            await castPixel(pixel, style: style, from: actorID, targets: targets, hits: hits, heal: heal,
+            await castPixel(pixel, style: style, color: color, from: actorID, targets: targets, hits: hits, heal: heal,
                             lands: skill.kind.isAttack || heal)
         }
         if mastered {
@@ -951,7 +964,7 @@ final class BattleScene: SKScene {
     private func castRevive(_ pixel: PixelSpell, level: Int, from actorID: Int, targets: [BattleActor],
                             hits: [Hit], color: UIColor) async {
         if let caster = actors[actorID] {
-            PixelSpell.play(pixel.cast, at: caster.center, scale: spellScale(caster), in: stage)
+            PixelSpell.play(pixel.cast, at: caster.center, scale: spellScale(caster), glow: color, in: stage)
             if level >= 2 { await pause(0.25 + 0.06 * Double(level)) }
         }
         if targets.count > 1 {
@@ -966,7 +979,8 @@ final class BattleScene: SKScene {
                 : .move(to: target.home, duration: 0.5)
             target.run(.group([.fadeIn(withDuration: 0.5), move]), withKey: "revive")
             let scale = spellScale(target)
-            PixelSpell.play(pixel.impact, at: target.home + CGVector(dx: 0, dy: 20 * scale), scale: scale, in: stage)
+            PixelSpell.play(pixel.impact, at: target.home + CGVector(dx: 0, dy: 20 * scale),
+                            scale: scale, glow: color, in: stage)
         }
         await pause(0.4)
         impactAll(hits, heal: true)
@@ -978,12 +992,12 @@ final class BattleScene: SKScene {
 
     private func spellScale(_ actor: BattleActor) -> CGFloat { BattlePixels.actorScale(actor) }
 
-    private func castPixel(_ pixel: PixelSpell, style: String, from actorID: Int, targets: [BattleActor], hits: [Hit],
+    private func castPixel(_ pixel: PixelSpell, style: String, color: UIColor, from actorID: Int, targets: [BattleActor], hits: [Hit],
                            heal: Bool, lands: Bool) async {
         let caster = actors[actorID]
         if style == "slash", let caster, caster.hasBow, let target = targets.first {
             await fireArrow(from: caster, to: target)
-            for foe in targets { PixelSpell.play(pixel.impact, at: foe.center, scale: spellScale(foe), in: stage) }
+            for foe in targets { PixelSpell.play(pixel.impact, at: foe.center, scale: spellScale(foe), glow: color, in: stage) }
             if lands { impactAll(hits, heal: heal) }
             await pause(PixelSpell.frameTime * Double(max(0, pixel.impact.count - 3)))
             return
@@ -991,7 +1005,7 @@ final class BattleScene: SKScene {
         if Self.dashing.contains(style) || style == "bounce" {
             let target = hits.first?.target ?? actorID
             func contact() {
-                for foe in targets { PixelSpell.play(pixel.impact, at: foe.center, scale: spellScale(foe), in: stage) }
+                for foe in targets { PixelSpell.play(pixel.impact, at: foe.center, scale: spellScale(foe), glow: color, in: stage) }
                 if lands { impactAll(hits, heal: heal) }
             }
             if style == "bounce" {
@@ -1003,16 +1017,17 @@ final class BattleScene: SKScene {
             return
         }
         if let caster {
-            await pause(PixelSpell.play(pixel.cast, at: caster.center, scale: spellScale(caster), in: stage) * 0.8)
+            await pause(PixelSpell.play(pixel.cast, at: caster.center, scale: spellScale(caster), glow: color, in: stage) * 0.8)
         }
         if pixel.fly != nil || pixel.flyUp != nil, let caster {
             var longest: TimeInterval = 0
             for target in targets where target !== caster {
-                longest = max(longest, pixel.fly(from: caster.center, to: target.center, scale: spellScale(caster), in: stage))
+                longest = max(longest, pixel.fly(from: caster.center, to: target.center,
+                                                  scale: spellScale(caster), glow: color, in: stage))
             }
             await pause(longest)
         }
-        for target in targets { PixelSpell.play(pixel.impact, at: target.center, scale: spellScale(target), in: stage) }
+        for target in targets { PixelSpell.play(pixel.impact, at: target.center, scale: spellScale(target), glow: color, in: stage) }
         let hitFrame = min(3, pixel.impact.count)
         await pause(PixelSpell.frameTime * Double(hitFrame))
         if lands { impactAll(hits, heal: heal) }
