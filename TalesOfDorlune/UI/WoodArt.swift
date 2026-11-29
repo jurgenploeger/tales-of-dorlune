@@ -73,7 +73,7 @@ struct MoreButtonFace: View {
                 GreenHUDTrial.Backdrop(face: .more, pressed: pressed)
                     .frame(width: size, height: size)
                     .overlay {
-                        IconImage(.more, size: (size * 0.5).rounded())
+                        IconImage(.more, size: 30)
                             .foregroundStyle(GreenHUDTrial.ink)
                     }
             } else {

@@ -656,7 +656,7 @@ struct FLIconButton: View {
     var body: some View {
         Group {
             if freestanding && icon == .talk && GreenHUDTrial.enabled {
-                button.buttonStyle(GreenHUDUtilityStyle(size: size))
+                button.buttonStyle(GreenHUDUtilityStyle())
             } else if freestanding {
                 button.buttonStyle(PressScaleStyle())
             } else {
@@ -689,7 +689,7 @@ struct FLIconButton: View {
     private var tile: some View {
         Group {
             if freestanding {
-                GameControlArt(icon: icon, size: size - 8)
+                GameControlArt(icon: icon, size: icon == .talk && GreenHUDTrial.enabled ? 30 : size - 8)
                     .frame(width: size, height: size)
                     .contentShape(Rectangle())
             } else {
@@ -739,13 +739,13 @@ struct PixelSwitchStyle: ToggleStyle {
 }
 
 private struct GreenHUDUtilityStyle: ButtonStyle {
-    let size: CGFloat
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background(alignment: .top) {
                 GreenHUDTrial.Backdrop(face: .utility, pressed: configuration.isPressed)
-                    .frame(width: size, height: size)
+                    .frame(width: 42, height: 42)
+                    .frame(height: 56)
             }
             .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed ? 0.95 : 1)

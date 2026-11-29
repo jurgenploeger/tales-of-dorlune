@@ -506,15 +506,16 @@ private struct HeroRing: View {
                 .lineLimit(1)
                 .fixedSize()
                 .padding(.horizontal, 3)
-                .frame(minWidth: 17, minHeight: 15)
+                .frame(minWidth: GreenHUDTrial.enabled ? 24 : 17,
+                       minHeight: GreenHUDTrial.enabled ? 18 : 15)
                 .background {
                     if GreenHUDTrial.enabled {
                         GreenHUDTrial.Backdrop(face: .primary)
                     } else {
                         Capsule().fill(badgeFill)
+                            .overlay(Capsule().strokeBorder(HUDStyle.ink.opacity(0.8), lineWidth: 1.2))
                     }
                 }
-                .overlay(Capsule().strokeBorder(HUDStyle.ink.opacity(0.8), lineWidth: 1.2))
                 .offset(x: badgeX, y: badgeY)
         }
         .shadow(color: glowing ? HUDStyle.gold.opacity(pulse ? 1 : 0.3) : .black.opacity(0.35), radius: glowing ? 8 : 2, y: glowing ? 0 : 2)
