@@ -117,6 +117,7 @@ final class ChibiPreview {
         struct Piece: Decodable {
             let slot: ItemType
             let sheets: [String]
+            let elfFrontSheet: String?
             let group: String?
             let hair: String?
             let shellFit: Bool?
@@ -462,7 +463,8 @@ final class ChibiPreview {
             }
         }
         func wear(_ slot: ItemType, back: Bool = false, behindCape: Bool = false) {
-            guard let piece = items[slot], let sheet = back ? piece.sheets.first : piece.sheets.last else { return }
+            guard let piece = items[slot], let standardSheet = back ? piece.sheets.first : piece.sheets.last else { return }
+            let sheet = !back && fitting.race == "elf" ? (piece.elfFrontSheet ?? standardSheet) : standardSheet
             guard var image = layer("wear", sheet) else { return }
             if let colors = dyes[slot] {
                 guard let mask = layer("masks", sheet), let dyed = Self.recoloredGear(image, mask: mask, colors: colors) else {
