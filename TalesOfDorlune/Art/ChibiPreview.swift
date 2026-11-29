@@ -60,7 +60,6 @@ final class ChibiPreview {
                 let back: String?
                 let trimmedFront: String?
                 let trimmedBack: String?
-                let crownLift: Int?
             }
 
             let body: String
@@ -117,7 +116,12 @@ final class ChibiPreview {
             let saturation: Double?
             let value: Double?
         }
+        struct HeadwearHair: Decodable {
+            let paperCrownLiftPx: [String: Int]?
+        }
         let items: [String: Piece]
+        let headwearHair: HeadwearHair?
+        let saveStyleToLayer: [String: String]?
         let hair: [String: Swatch]
         let tunic: [String: Swatch]
         let hairProtectedRGB: [String]
@@ -461,7 +465,9 @@ final class ChibiPreview {
                 }
                 image = dyed
             }
-            if piece.group == "crown", let lift = fitting.model?.styles[fitting.style]?.crownLift, lift > 0 {
+            let hairLayer = wardrobe.saveStyleToLayer?[fitting.style] ?? fitting.style
+            if fitting.model != nil, piece.group == "crown",
+               let lift = wardrobe.headwearHair?.paperCrownLiftPx?[hairLayer], lift > 0 {
                 for row in 0..<8 {
                     let cellRow = CGRect(x: 0, y: row * 64, width: width, height: 64)
                     context.saveGState()
