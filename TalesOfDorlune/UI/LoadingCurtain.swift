@@ -132,6 +132,7 @@ struct CloudCover: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private struct Bank {
+        let art: SkyArt
         /// Its puffs along the top: where across, as a share of the screen's width, and how big, as
         /// a share of its shorter side (the sky's own puffs are 0.24 to 0.6).
         let puffs: [(x: CGFloat, size: CGFloat)]
@@ -144,9 +145,9 @@ struct CloudCover: View {
 
     /// Far to near.
     private static let banks: [Bank] = [
-        Bank(puffs: [(0.08, 0.5), (0.34, 0.36), (0.6, 0.46), (0.9, 0.42)], reach: 0.32, opacity: 0.5, delay: 0),
-        Bank(puffs: [(0, 0.56), (0.24, 0.4), (0.5, 0.5), (0.76, 0.38), (1, 0.58)], reach: 0.1, opacity: 0.75, delay: 0.15),
-        Bank(puffs: [(0.04, 0.6), (0.3, 0.46), (0.56, 0.56), (0.82, 0.44), (1.02, 0.6)], reach: -0.3, opacity: 1, delay: 0.3),
+        Bank(art: .far, puffs: [(0.08, 0.5), (0.34, 0.36), (0.6, 0.46), (0.9, 0.42)], reach: 0.32, opacity: 0.5, delay: 0),
+        Bank(art: .middle, puffs: [(0, 0.56), (0.24, 0.4), (0.5, 0.5), (0.76, 0.38), (1, 0.58)], reach: 0.1, opacity: 0.75, delay: 0.15),
+        Bank(art: .near, puffs: [(0.04, 0.6), (0.3, 0.46), (0.56, 0.56), (0.82, 0.44), (1.02, 0.6)], reach: -0.3, opacity: 1, delay: 0.3),
     ]
 
     /// A bank's puffs along its bottom: one between each two of its top's, as big as the two between,
@@ -176,7 +177,7 @@ struct CloudCover: View {
                     ZStack {
                         ForEach(bank.puffs.indices, id: \.self) { puffIndex in
                             let puff = bank.puffs[puffIndex]
-                            Circle()
+                            bank.art.template
                                 .frame(width: side * puff.size, height: side * puff.size)
                                 .position(x: size.width * puff.x, y: 0)
                         }
@@ -189,7 +190,7 @@ struct CloudCover: View {
                         let under = Self.underside(of: bank.puffs)
                         ForEach(under.indices, id: \.self) { puffIndex in
                             let puff = under[puffIndex]
-                            Circle()
+                            bank.art.template
                                 .frame(width: side * puff.size, height: side * puff.size)
                                 .position(x: size.width * puff.x, y: size.height * 1.5)
                         }
