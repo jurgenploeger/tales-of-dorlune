@@ -3727,7 +3727,14 @@
     "paperCrownLiftPx": {
       "none": 0,
       "tousled": 2,
-      "swept": 1
+      "swept": 1,
+      "long": 1,
+      "crop": 0,
+      "ponytail": 2,
+      "bob": 1,
+      "shoulder": 1,
+      "braids": 1,
+      "messy": 2
     }
   },
   "directionRows": [

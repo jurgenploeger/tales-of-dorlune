@@ -5626,21 +5626,26 @@ struct StudioPromotionTests {
         }
     }
 
-    @Test func incompleteLooksKeepTheirWholePreviousFitting() throws {
-        let look = Look(hair: "blue", outfit: "green", skin: "deep", gender: "other", style: "swept")
-        let smaller = try #require(walk(race: "elf", look: look, items: ["white_party_hat"], id: "studio-fallback-hat").chibi)
+    @Test func reviewedFestiveHeadwearUsesNativeHairAndBowsKeepTheirPreviousRoute() throws {
+        let look = Look(hair: "blue", outfit: "green", skin: "deep", gender: "other", style: "long")
+        let race = Content.shared.race("elf")
         let tunic = try #require(Content.shared.item("cloth_tunic"))
-        let hat = try #require(Content.shared.item("white_party_hat"))
-        let otherStyle = Look(hair: "blue", outfit: "green", skin: "deep", gender: "other", style: "long")
-        let unreviewedCycle = try walk(race: "elf", look: otherStyle, items: ["white_party_hat"], id: "studio-fallback-long-hat")
-        let unreviewed = try #require(unreviewedCycle.chibi)
-        #expect(unreviewedCycle.size == ChibiMotion.size)
-        let oldFitting = try #require(GameSession.townHeroFitting(race: Content.shared.race("elf"), look: otherStyle, items: [tunic, hat]))
-        let original = try #require(oldFitting.renderer.hero(oldFitting))
-        let front = ChibiHeading.south.rawValue
-        #expect(try pixels(unreviewed.idle[front][0]) == pixels(original.idle[front][0]))
-        #expect(try pixels(smaller.idle[front][0]) != pixels(original.idle[front][0]))
-        #expect(try walk(race: "elf", look: .standard, items: ["short_bow"], id: "studio-fallback-bow").chibi == nil)
+        let body = race.sheet(for: look.gender)
+        let south = ChibiHeading.south.rawValue
+        for headID in ["white_party_hat", "santa_hat"] {
+            let head = try #require(Content.shared.item(headID))
+            let cycle = try walk(race: "elf", look: look, items: [headID], id: "festive-route-" + headID)
+            let actual = try #require(cycle.chibi)
+            let fitting = try #require(ChibiPreview.shared.townFitting(race: "elf", body: body, style: "long",
+                                                                      look: look, items: [tunic, head]))
+            let expected = try #require(fitting.renderer.hero(fitting))
+            #expect(cycle.size == ChibiMotion.size * ChibiPreview.playerDisplayScale)
+            #expect(try pixels(actual.idle[south][0]) == pixels(expected.idle[south][0]))
+            #expect(try pixels(actual.blink[south][0]) == pixels(expected.blink[south][0]))
+        }
+        for bow in ["short_bow", "long_bow"] {
+            #expect(try walk(race: "elf", look: look, items: ["white_party_hat", bow], id: "festive-route-" + bow).chibi == nil)
+        }
     }
 }
 

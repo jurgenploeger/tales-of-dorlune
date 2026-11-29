@@ -63,6 +63,7 @@ final class ChibiPreview {
                 let back: String?
                 let trimmedFront: String?
                 let trimmedBack: String?
+                let santaFront: String?
             }
 
             let body: String
@@ -221,9 +222,13 @@ final class ChibiPreview {
         // The fallback preserves the whole existing look when an item is unavailable.
         return fitting.items.allSatisfy { item in
             guard !item.isBow, let piece = piece(item), piece.slot == item.type else { return false }
-            if fitting.larger, piece.group == "crown" || piece.group == "santa" {
-                // These headpieces are fitted against the two original large hairstyles.
-                guard fitting.style == "spiky" || fitting.style == "swept" else { return false }
+            if fitting.larger {
+                if piece.group == "crown" {
+                    let layer = wardrobe.saveStyleToLayer?[fitting.style] ?? fitting.style
+                    guard wardrobe.headwearHair?.paperCrownLiftPx?[layer] != nil else { return false }
+                } else if piece.group == "santa", fitting.model?.styles[fitting.style]?.santaFront == nil {
+                    return false
+                }
             }
             return !item.isDyed || dyeColors(item, piece: piece) != nil
         }
@@ -396,7 +401,11 @@ final class ChibiPreview {
         let backHair: String?
         if let model = fitting.model {
             let style = model.styles[fitting.style]
-            frontHair = trimmed ? style?.trimmedFront : style?.front
+            if fitting.larger && hat?.group == "santa" {
+                frontHair = style?.santaFront
+            } else {
+                frontHair = trimmed ? style?.trimmedFront : style?.front
+            }
             backHair = trimmed ? style?.trimmedBack : style?.back
             if hairShown && (frontHair == nil || (trimmed && style?.back != nil && backHair == nil)) { return nil }
         } else {

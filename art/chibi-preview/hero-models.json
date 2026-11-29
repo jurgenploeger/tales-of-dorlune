@@ -14,55 +14,64 @@
       "styles": {
         "spiky": {
           "front": "hair_tousled_human",
-          "trimmedFront": "hat_hair_tousled_human"
+          "trimmedFront": "hat_hair_tousled_human",
+          "santaFront": "hat_hair_tousled_human"
         },
         "swept": {
           "front": "hair_swept_human",
           "back": "hair_swept_back_human",
           "trimmedFront": "hat_hair_swept_human",
-          "trimmedBack": "hat_hair_swept_back_human"
+          "trimmedBack": "hat_hair_swept_back_human",
+          "santaFront": "hat_hair_swept_human"
         },
         "long": {
           "front": "hair_long_human",
           "back": "hair_long_back_human",
           "trimmedFront": "hat_hair_long_human",
-          "trimmedBack": "hat_hair_long_back_human"
+          "trimmedBack": "hat_hair_long_back_human",
+          "santaFront": "santa_hair_long_human"
         },
         "crop": {
           "front": "hair_crop_human",
           "back": "hair_crop_back_human",
           "trimmedFront": "hat_hair_crop_human",
-          "trimmedBack": "hat_hair_crop_back_human"
+          "trimmedBack": "hat_hair_crop_back_human",
+          "santaFront": "santa_hair_crop_human"
         },
         "ponytail": {
           "front": "hair_ponytail_human",
           "back": "hair_ponytail_back_human",
           "trimmedFront": "hat_hair_ponytail_human",
-          "trimmedBack": "hat_hair_ponytail_back_human"
+          "trimmedBack": "hat_hair_ponytail_back_human",
+          "santaFront": "santa_hair_ponytail_human"
         },
         "bob": {
           "front": "hair_bob_human",
           "back": "hair_bob_back_human",
           "trimmedFront": "hat_hair_bob_human",
-          "trimmedBack": "hat_hair_bob_back_human"
+          "trimmedBack": "hat_hair_bob_back_human",
+          "santaFront": "santa_hair_bob_human"
         },
         "shoulder": {
           "front": "hair_shoulder_human",
           "back": "hair_shoulder_back_human",
           "trimmedFront": "hat_hair_shoulder_human",
-          "trimmedBack": "hat_hair_shoulder_back_human"
+          "trimmedBack": "hat_hair_shoulder_back_human",
+          "santaFront": "santa_hair_shoulder_human"
         },
         "braids": {
           "front": "hair_braids_human",
           "back": "hair_braids_back_human",
           "trimmedFront": "hat_hair_braids_human",
-          "trimmedBack": "hat_hair_braids_back_human"
+          "trimmedBack": "hat_hair_braids_back_human",
+          "santaFront": "santa_hair_braids_human"
         },
         "messy": {
           "front": "hair_messy_human",
           "back": "hair_messy_back_human",
           "trimmedFront": "hat_hair_messy_human",
-          "trimmedBack": "hat_hair_messy_back_human"
+          "trimmedBack": "hat_hair_messy_back_human",
+          "santaFront": "santa_hair_messy_human"
         }
       }
     },
@@ -79,55 +88,64 @@
       "styles": {
         "spiky": {
           "front": "hair_tousled_human",
-          "trimmedFront": "hat_hair_tousled_human"
+          "trimmedFront": "hat_hair_tousled_human",
+          "santaFront": "hat_hair_tousled_human"
         },
         "swept": {
           "front": "hair_swept_human",
           "back": "hair_swept_back_human",
           "trimmedFront": "hat_hair_swept_human",
-          "trimmedBack": "hat_hair_swept_back_human"
+          "trimmedBack": "hat_hair_swept_back_human",
+          "santaFront": "hat_hair_swept_human"
         },
         "long": {
           "front": "hair_long_human",
           "back": "hair_long_back_human",
           "trimmedFront": "hat_hair_long_human",
-          "trimmedBack": "hat_hair_long_back_human"
+          "trimmedBack": "hat_hair_long_back_human",
+          "santaFront": "santa_hair_long_human"
         },
         "crop": {
           "front": "hair_crop_human",
           "back": "hair_crop_back_human",
           "trimmedFront": "hat_hair_crop_human",
-          "trimmedBack": "hat_hair_crop_back_human"
+          "trimmedBack": "hat_hair_crop_back_human",
+          "santaFront": "santa_hair_crop_human"
         },
         "ponytail": {
           "front": "hair_ponytail_human",
           "back": "hair_ponytail_back_human",
           "trimmedFront": "hat_hair_ponytail_human",
-          "trimmedBack": "hat_hair_ponytail_back_human"
+          "trimmedBack": "hat_hair_ponytail_back_human",
+          "santaFront": "santa_hair_ponytail_human"
         },
         "bob": {
           "front": "hair_bob_human",
           "back": "hair_bob_back_human",
           "trimmedFront": "hat_hair_bob_human",
-          "trimmedBack": "hat_hair_bob_back_human"
+          "trimmedBack": "hat_hair_bob_back_human",
+          "santaFront": "santa_hair_bob_human"
         },
         "shoulder": {
           "front": "hair_shoulder_human",
           "back": "hair_shoulder_back_human",
           "trimmedFront": "hat_hair_shoulder_human",
-          "trimmedBack": "hat_hair_shoulder_back_human"
+          "trimmedBack": "hat_hair_shoulder_back_human",
+          "santaFront": "santa_hair_shoulder_human"
         },
         "braids": {
           "front": "hair_braids_human",
           "back": "hair_braids_back_human",
           "trimmedFront": "hat_hair_braids_human",
-          "trimmedBack": "hat_hair_braids_back_human"
+          "trimmedBack": "hat_hair_braids_back_human",
+          "santaFront": "santa_hair_braids_human"
         },
         "messy": {
           "front": "hair_messy_human",
           "back": "hair_messy_back_human",
           "trimmedFront": "hat_hair_messy_human",
-          "trimmedBack": "hat_hair_messy_back_human"
+          "trimmedBack": "hat_hair_messy_back_human",
+          "santaFront": "santa_hair_messy_human"
         }
       }
     },
@@ -144,55 +162,64 @@
       "styles": {
         "spiky": {
           "front": "hair_tousled_human",
-          "trimmedFront": "hat_hair_tousled_human"
+          "trimmedFront": "hat_hair_tousled_human",
+          "santaFront": "hat_hair_tousled_human"
         },
         "swept": {
           "front": "hair_swept_human",
           "back": "hair_swept_back_human",
           "trimmedFront": "hat_hair_swept_human",
-          "trimmedBack": "hat_hair_swept_back_human"
+          "trimmedBack": "hat_hair_swept_back_human",
+          "santaFront": "hat_hair_swept_human"
         },
         "long": {
           "front": "hair_long_human",
           "back": "hair_long_back_human",
           "trimmedFront": "hat_hair_long_human",
-          "trimmedBack": "hat_hair_long_back_human"
+          "trimmedBack": "hat_hair_long_back_human",
+          "santaFront": "santa_hair_long_human"
         },
         "crop": {
           "front": "hair_crop_human",
           "back": "hair_crop_back_human",
           "trimmedFront": "hat_hair_crop_human",
-          "trimmedBack": "hat_hair_crop_back_human"
+          "trimmedBack": "hat_hair_crop_back_human",
+          "santaFront": "santa_hair_crop_human"
         },
         "ponytail": {
           "front": "hair_ponytail_human",
           "back": "hair_ponytail_back_human",
           "trimmedFront": "hat_hair_ponytail_human",
-          "trimmedBack": "hat_hair_ponytail_back_human"
+          "trimmedBack": "hat_hair_ponytail_back_human",
+          "santaFront": "santa_hair_ponytail_human"
         },
         "bob": {
           "front": "hair_bob_human",
           "back": "hair_bob_back_human",
           "trimmedFront": "hat_hair_bob_human",
-          "trimmedBack": "hat_hair_bob_back_human"
+          "trimmedBack": "hat_hair_bob_back_human",
+          "santaFront": "santa_hair_bob_human"
         },
         "shoulder": {
           "front": "hair_shoulder_human",
           "back": "hair_shoulder_back_human",
           "trimmedFront": "hat_hair_shoulder_human",
-          "trimmedBack": "hat_hair_shoulder_back_human"
+          "trimmedBack": "hat_hair_shoulder_back_human",
+          "santaFront": "santa_hair_shoulder_human"
         },
         "braids": {
           "front": "hair_braids_human",
           "back": "hair_braids_back_human",
           "trimmedFront": "hat_hair_braids_human",
-          "trimmedBack": "hat_hair_braids_back_human"
+          "trimmedBack": "hat_hair_braids_back_human",
+          "santaFront": "santa_hair_braids_human"
         },
         "messy": {
           "front": "hair_messy_human",
           "back": "hair_messy_back_human",
           "trimmedFront": "hat_hair_messy_human",
-          "trimmedBack": "hat_hair_messy_back_human"
+          "trimmedBack": "hat_hair_messy_back_human",
+          "santaFront": "santa_hair_messy_human"
         }
       }
     },
@@ -209,55 +236,64 @@
       "styles": {
         "spiky": {
           "front": "hair_tousled_elf",
-          "trimmedFront": "hat_hair_tousled_elf"
+          "trimmedFront": "hat_hair_tousled_elf",
+          "santaFront": "hat_hair_tousled_elf"
         },
         "swept": {
           "front": "hair_swept_elf",
           "back": "hair_swept_back_elf",
           "trimmedFront": "hat_hair_swept_elf",
-          "trimmedBack": "hat_hair_swept_back_elf"
+          "trimmedBack": "hat_hair_swept_back_elf",
+          "santaFront": "hat_hair_swept_elf"
         },
         "long": {
           "front": "hair_long_elf",
           "back": "hair_long_back_elf",
           "trimmedFront": "hat_hair_long_elf",
-          "trimmedBack": "hat_hair_long_back_elf"
+          "trimmedBack": "hat_hair_long_back_elf",
+          "santaFront": "santa_hair_long_elf"
         },
         "crop": {
           "front": "hair_crop_elf",
           "back": "hair_crop_back_elf",
           "trimmedFront": "hat_hair_crop_elf",
-          "trimmedBack": "hat_hair_crop_back_elf"
+          "trimmedBack": "hat_hair_crop_back_elf",
+          "santaFront": "santa_hair_crop_elf"
         },
         "ponytail": {
           "front": "hair_ponytail_elf",
           "back": "hair_ponytail_back_elf",
           "trimmedFront": "hat_hair_ponytail_elf",
-          "trimmedBack": "hat_hair_ponytail_back_elf"
+          "trimmedBack": "hat_hair_ponytail_back_elf",
+          "santaFront": "santa_hair_ponytail_elf"
         },
         "bob": {
           "front": "hair_bob_elf",
           "back": "hair_bob_back_elf",
           "trimmedFront": "hat_hair_bob_elf",
-          "trimmedBack": "hat_hair_bob_back_elf"
+          "trimmedBack": "hat_hair_bob_back_elf",
+          "santaFront": "santa_hair_bob_elf"
         },
         "shoulder": {
           "front": "hair_shoulder_elf",
           "back": "hair_shoulder_back_elf",
           "trimmedFront": "hat_hair_shoulder_elf",
-          "trimmedBack": "hat_hair_shoulder_back_elf"
+          "trimmedBack": "hat_hair_shoulder_back_elf",
+          "santaFront": "santa_hair_shoulder_elf"
         },
         "braids": {
           "front": "hair_braids_elf",
           "back": "hair_braids_back_elf",
           "trimmedFront": "hat_hair_braids_elf",
-          "trimmedBack": "hat_hair_braids_back_elf"
+          "trimmedBack": "hat_hair_braids_back_elf",
+          "santaFront": "santa_hair_braids_elf"
         },
         "messy": {
           "front": "hair_messy_elf",
           "back": "hair_messy_back_elf",
           "trimmedFront": "hat_hair_messy_elf",
-          "trimmedBack": "hat_hair_messy_back_elf"
+          "trimmedBack": "hat_hair_messy_back_elf",
+          "santaFront": "santa_hair_messy_elf"
         }
       }
     },
@@ -274,55 +310,64 @@
       "styles": {
         "spiky": {
           "front": "hair_tousled_elf",
-          "trimmedFront": "hat_hair_tousled_elf"
+          "trimmedFront": "hat_hair_tousled_elf",
+          "santaFront": "hat_hair_tousled_elf"
         },
         "swept": {
           "front": "hair_swept_elf",
           "back": "hair_swept_back_elf",
           "trimmedFront": "hat_hair_swept_elf",
-          "trimmedBack": "hat_hair_swept_back_elf"
+          "trimmedBack": "hat_hair_swept_back_elf",
+          "santaFront": "hat_hair_swept_elf"
         },
         "long": {
           "front": "hair_long_elf",
           "back": "hair_long_back_elf",
           "trimmedFront": "hat_hair_long_elf",
-          "trimmedBack": "hat_hair_long_back_elf"
+          "trimmedBack": "hat_hair_long_back_elf",
+          "santaFront": "santa_hair_long_elf"
         },
         "crop": {
           "front": "hair_crop_elf",
           "back": "hair_crop_back_elf",
           "trimmedFront": "hat_hair_crop_elf",
-          "trimmedBack": "hat_hair_crop_back_elf"
+          "trimmedBack": "hat_hair_crop_back_elf",
+          "santaFront": "santa_hair_crop_elf"
         },
         "ponytail": {
           "front": "hair_ponytail_elf",
           "back": "hair_ponytail_back_elf",
           "trimmedFront": "hat_hair_ponytail_elf",
-          "trimmedBack": "hat_hair_ponytail_back_elf"
+          "trimmedBack": "hat_hair_ponytail_back_elf",
+          "santaFront": "santa_hair_ponytail_elf"
         },
         "bob": {
           "front": "hair_bob_elf",
           "back": "hair_bob_back_elf",
           "trimmedFront": "hat_hair_bob_elf",
-          "trimmedBack": "hat_hair_bob_back_elf"
+          "trimmedBack": "hat_hair_bob_back_elf",
+          "santaFront": "santa_hair_bob_elf"
         },
         "shoulder": {
           "front": "hair_shoulder_elf",
           "back": "hair_shoulder_back_elf",
           "trimmedFront": "hat_hair_shoulder_elf",
-          "trimmedBack": "hat_hair_shoulder_back_elf"
+          "trimmedBack": "hat_hair_shoulder_back_elf",
+          "santaFront": "santa_hair_shoulder_elf"
         },
         "braids": {
           "front": "hair_braids_elf",
           "back": "hair_braids_back_elf",
           "trimmedFront": "hat_hair_braids_elf",
-          "trimmedBack": "hat_hair_braids_back_elf"
+          "trimmedBack": "hat_hair_braids_back_elf",
+          "santaFront": "santa_hair_braids_elf"
         },
         "messy": {
           "front": "hair_messy_elf",
           "back": "hair_messy_back_elf",
           "trimmedFront": "hat_hair_messy_elf",
-          "trimmedBack": "hat_hair_messy_back_elf"
+          "trimmedBack": "hat_hair_messy_back_elf",
+          "santaFront": "santa_hair_messy_elf"
         }
       }
     },
@@ -339,55 +384,64 @@
       "styles": {
         "spiky": {
           "front": "hair_tousled_elf",
-          "trimmedFront": "hat_hair_tousled_elf"
+          "trimmedFront": "hat_hair_tousled_elf",
+          "santaFront": "hat_hair_tousled_elf"
         },
         "swept": {
           "front": "hair_swept_elf",
           "back": "hair_swept_back_elf",
           "trimmedFront": "hat_hair_swept_elf",
-          "trimmedBack": "hat_hair_swept_back_elf"
+          "trimmedBack": "hat_hair_swept_back_elf",
+          "santaFront": "hat_hair_swept_elf"
         },
         "long": {
           "front": "hair_long_elf",
           "back": "hair_long_back_elf",
           "trimmedFront": "hat_hair_long_elf",
-          "trimmedBack": "hat_hair_long_back_elf"
+          "trimmedBack": "hat_hair_long_back_elf",
+          "santaFront": "santa_hair_long_elf"
         },
         "crop": {
           "front": "hair_crop_elf",
           "back": "hair_crop_back_elf",
           "trimmedFront": "hat_hair_crop_elf",
-          "trimmedBack": "hat_hair_crop_back_elf"
+          "trimmedBack": "hat_hair_crop_back_elf",
+          "santaFront": "santa_hair_crop_elf"
         },
         "ponytail": {
           "front": "hair_ponytail_elf",
           "back": "hair_ponytail_back_elf",
           "trimmedFront": "hat_hair_ponytail_elf",
-          "trimmedBack": "hat_hair_ponytail_back_elf"
+          "trimmedBack": "hat_hair_ponytail_back_elf",
+          "santaFront": "santa_hair_ponytail_elf"
         },
         "bob": {
           "front": "hair_bob_elf",
           "back": "hair_bob_back_elf",
           "trimmedFront": "hat_hair_bob_elf",
-          "trimmedBack": "hat_hair_bob_back_elf"
+          "trimmedBack": "hat_hair_bob_back_elf",
+          "santaFront": "santa_hair_bob_elf"
         },
         "shoulder": {
           "front": "hair_shoulder_elf",
           "back": "hair_shoulder_back_elf",
           "trimmedFront": "hat_hair_shoulder_elf",
-          "trimmedBack": "hat_hair_shoulder_back_elf"
+          "trimmedBack": "hat_hair_shoulder_back_elf",
+          "santaFront": "santa_hair_shoulder_elf"
         },
         "braids": {
           "front": "hair_braids_elf",
           "back": "hair_braids_back_elf",
           "trimmedFront": "hat_hair_braids_elf",
-          "trimmedBack": "hat_hair_braids_back_elf"
+          "trimmedBack": "hat_hair_braids_back_elf",
+          "santaFront": "santa_hair_braids_elf"
         },
         "messy": {
           "front": "hair_messy_elf",
           "back": "hair_messy_back_elf",
           "trimmedFront": "hat_hair_messy_elf",
-          "trimmedBack": "hat_hair_messy_back_elf"
+          "trimmedBack": "hat_hair_messy_back_elf",
+          "santaFront": "santa_hair_messy_elf"
         }
       }
     }
