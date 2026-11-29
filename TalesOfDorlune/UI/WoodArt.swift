@@ -113,7 +113,7 @@ struct GameControlArt: View {
                     .foregroundStyle(HUDStyle.cream)
             }
         }
-        .shadow(color: .black.opacity(0.85), radius: 0, x: 0, y: 2)
+        .shadow(color: .black.opacity(0.85), radius: 1, x: 0, y: 2)
         .accessibilityHidden(true)
     }
 }

@@ -176,7 +176,7 @@ struct NPCDialogView: View {
         .foregroundStyle(HUDStyle.cream)
         .clipShape(window)
         // The frame all the way round, like every window's (`gameWindow`), the close button over its corner.
-        .background(window.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 2))
+        .background(window.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2))
         .overlay(WoodFrame())
         // The close button over its corner; none while a boss has you cornered.
         .overlay(alignment: .topTrailing) {

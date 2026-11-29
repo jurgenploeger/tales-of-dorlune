@@ -1231,7 +1231,7 @@ struct ElementIcon: View {
         ZStack {
             Circle()
                 .fill(RadialGradient(colors: [gem.light, gem.base, gem.shade], center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: size * 0.75))
-                .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 1)
+                .shadow(color: .black.opacity(0.35), radius: 1, x: 0, y: 1)
             Ellipse()
                 .fill(ElementGem.gloss)
                 .frame(width: size * 0.68, height: size * 0.46)
@@ -1270,7 +1270,7 @@ extension View {
                     }
                     .overlay(Capsule().strokeBorder(gem.deep, lineWidth: 1))
                     .overlay(Capsule().inset(by: 1).strokeBorder(ElementGem.bevel, lineWidth: 0.75))
-                    .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 1)
+                    .shadow(color: .black.opacity(0.35), radius: 1, x: 0, y: 1)
             )
     }
 }

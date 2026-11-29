@@ -511,7 +511,7 @@ struct WorldAtlas: View {
                 .frame(width: 40, height: 40)
                 // The carved round button (tools/hud_game_art.py), as the HUD's.
                 .background(Image("WoodButtonRound").resizable().frame(width: 44, height: 44))
-                .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: 1)
+                .shadow(color: .black.opacity(0.3), radius: 2, x: 0, y: 1)
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
@@ -539,7 +539,7 @@ struct WorldAtlas: View {
                 .frame(minHeight: 40)
             }
             .background(WoodThreeSlice.capsule(gold: true, pressed: filtering))
-            .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: 1)
+            .shadow(color: .black.opacity(0.3), radius: 2, x: 0, y: 1)
             // 44 to tap, its face 2 in all round as the round buttons' is, so the row's edges line up.
             .padding(2)
             .contentShape(Capsule())
@@ -576,7 +576,7 @@ struct WorldAtlas: View {
             .frame(maxHeight: max(1, viewSize.height - 72))
             .fixedSize()
             .background(HUDStyle.panelSurface(RoundedRectangle(cornerRadius: 14)))
-            .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 2)
+            .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
             .accessibilityAction(.escape) { closeFilter() }
@@ -953,6 +953,7 @@ struct WorldAtlas: View {
             .lineLimit(1)
             .fixedSize()
             .shadow(color: HUDStyle.ink, radius: 0, x: 1, y: 1)
+            .shadow(color: HUDStyle.ink.opacity(0.6), radius: 1.5)
     }
 
     // MARK: The picture
@@ -1055,7 +1056,7 @@ struct MapCompass: View {
                 .rotationEffect(.radians(north))
         }
         .frame(width: size, height: size)
-        .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 1)
+        .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 1)
     }
 }
 
@@ -1119,7 +1120,7 @@ struct HereMarker: View {
                 .fill(HUDStyle.gold)
                 .frame(width: 14, height: 14)
                 .overlay(Circle().strokeBorder(.white, lineWidth: 2.5))
-                .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 1)
+                .shadow(color: .black.opacity(0.4), radius: 2, x: 0, y: 1)
         }
         .allowsHitTesting(false)
         .accessibilityLabel(L("Where you are"))

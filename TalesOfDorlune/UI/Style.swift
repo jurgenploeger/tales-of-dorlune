@@ -154,7 +154,7 @@ enum HUDStyle {
         windowShape
             .fill(glass)
             .overlay(WoodFrame())
-            .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 2)
+            .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
     }
 
     /// The same window in another shape (a speech bubble's), its bevel running all the way round.
@@ -162,7 +162,7 @@ enum HUDStyle {
         shape
             .fill(glass)
             .overlay(WoodPanelFrame())
-            .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 2)
+            .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
     }
 
     /// The HUD menu's face (the round menu button, its panel, the sort panel: `ItemSortMenu`): the
@@ -579,7 +579,7 @@ private struct SideChevron: View {
                 .background(
                     Circle().fill(HUDStyle.bevel)
                         .overlay(Circle().strokeBorder(HUDStyle.frameDark.opacity(0.7), lineWidth: 1))
-                        .shadow(color: .black.opacity(0.25), radius: 0, x: 0, y: 1)
+                        .shadow(color: .black.opacity(0.25), radius: 2, x: 0, y: 1)
                 )
                 .frame(width: 34, height: 34)
                 .contentShape(Rectangle())
@@ -694,7 +694,7 @@ struct FLIconButton: View {
                     .contentShape(Rectangle())
             } else {
                 WoodButtonFace(icon: icon, size: size)
-                    .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 2)
+                    .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2)
             }
         }
             .overlay(alignment: .topTrailing) {
@@ -723,7 +723,7 @@ struct PixelSwitchStyle: ToggleStyle {
                     Image("WoodSwitchKnob")
                         .resizable()
                         .frame(width: 24, height: 24)
-                        .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: 1)
+                        .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 1)
                         .padding(.horizontal, 3)
                 }
                 .animation(.spring(response: 0.25, dampingFraction: 0.8), value: configuration.isOn)
@@ -1113,7 +1113,7 @@ extension View {
     /// (`WindowTitle`) over the corner. Every modal and dialog uses it.
     func gameWindow(_ shape: some InsettableShape) -> some View {
         clipShape(shape)
-            .background(shape.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 2))
+            .background(shape.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2))
             .overlay(WoodFrame())
             // Its title's close button, over the corner; the window's own, not passed on to one
             // it sits in.

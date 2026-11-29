@@ -195,8 +195,7 @@ private struct SkillTileButton: View {
                                 .frame(width: 19, height: 19)
                                 .background(Circle().fill(HUDStyle.gold))
                                 .overlay(Circle().strokeBorder(.white, lineWidth: 1.5))
-                                .compositingGroup()
-                                .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 1)
+                                .shadow(color: .black.opacity(0.35), radius: 1, x: 0, y: 1)
                                 .offset(x: 6, y: -6)
                         }
                     }

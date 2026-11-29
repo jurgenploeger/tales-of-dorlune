@@ -1465,6 +1465,7 @@ final class BattleActor: SKNode {
         if let ring {
             ring.strokeColor = restStroke
             ring.lineWidth = 2
+            ring.fillColor = fighter.side == .party ? UIColor(red: 0.15, green: 0.4, blue: 0.9, alpha: 0.22) : UIColor(white: 0, alpha: 0.18)
             ring.zPosition = -2
             addChild(ring)
         }

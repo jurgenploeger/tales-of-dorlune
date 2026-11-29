@@ -183,7 +183,7 @@ struct SortMenu<Option: Hashable>: View {
         .padding(6)
         .frame(minWidth: 160, alignment: .leading)
         .background(HUDStyle.panelSurface(RoundedRectangle(cornerRadius: 14)))
-        .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: 2)
+        .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
         .fixedSize()
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
