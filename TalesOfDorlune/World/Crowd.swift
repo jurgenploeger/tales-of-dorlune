@@ -295,12 +295,11 @@ final class Crowd {
         let art = GameSession.registerPerson(race: raceID, look: look, armor: armor,
                                              worn: [armor?.headpiece.flatMap(content.item)].compactMap { $0 })
         let held = def.hold.flatMap(content.item)
-        let preview = DebugLaunch.previewsChibi
-            ? ChibiPreview.shared.authoredLocalCycle(seed: seed, race: raceID, look: look,
-                                                     baseSheet: content.race(raceID).sheet(for: look.gender),
-                                                     wearID: def.wear, holdID: def.hold, held: held)
-            : nil
-        let walker = Self.person(def.name, art: art, color: .white, cycle: preview)
+        let definition = content.race(raceID)
+        let renderer = DebugLaunch.previewsChibi ? ChibiPreview.shared : .town
+        let matchingCycle = renderer.authoredLocalCycle(seed: seed, race: definition, look: look,
+                                                        wearID: def.wear, holdID: def.hold, held: held)
+        let walker = Self.person(def.name, art: art, color: .white, cycle: matchingCycle)
         walker.setWeapon(held)
         walker.walkSpeed = .random(in: 44...56, using: &draw)
         let facing = def.face.flatMap(Direction.init(rawValue:))

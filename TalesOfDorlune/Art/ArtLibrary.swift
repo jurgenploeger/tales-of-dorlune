@@ -236,9 +236,9 @@ final class ArtLibrary {
 
     /// A one-off recoloured portrait for pickers and previews (cached by `key`).
     func preview(from base: String, recolor rules: [RecolorRule], key: String, facing direction: Direction = .down,
-                 layers: [ArtLayer]? = nil) -> UIImage {
+                 layers: [ArtLayer]? = nil, chibi: ChibiPreview.Fitting? = nil) -> UIImage {
         let id = "preview:" + base + ":" + key + ":" + (layers ?? []).map(\.id).joined(separator: "+")
-        register(id, from: base, recolor: rules, key: key, layers: layers)
+        register(id, from: base, recolor: rules, key: key, layers: layers, chibi: chibi)
         return image(id, facing: direction)
     }
 
@@ -1974,25 +1974,31 @@ final class ArtLibrary {
         return cycle
     }
 
-    /// The named preview placements use their new world sheets. The shared art ID still
-    /// resolves through the regular cache for portraits, crowds and custom-map placements.
+    /// A new NPC sheet applies only to its named placements. Dialogue portraits, crowds and
+    /// custom-map placements still resolve through the regular art cache.
     func npcWalkCycle(_ npc: NPCDef, mapID: String) -> WalkCycle {
-        guard DebugLaunch.previewsChibi,
-              ChibiPreview.shared.hasNPC(npc.art, mapID: mapID, npcID: npc.id) else {
+        let renderer: ChibiPreview
+        let isPilot = DebugLaunch.previewsChibi
+        if isPilot, ChibiPreview.shared.hasNPC(npc.art, mapID: mapID, npcID: npc.id) {
+            renderer = .shared
+        } else if ChibiPreview.town.hasNPC(npc.art, mapID: mapID, npcID: npc.id) {
+            renderer = .town
+        } else {
             return walkCycle(npc.art)
         }
-        if let cached = chibiNPCCycles[npc.art] { return cached }
-        guard let cycle = ChibiPreview.shared.npc(npc.art)?.cycle else { return walkCycle(npc.art) }
-        chibiNPCCycles[npc.art] = cycle
+        let pilotSheet = renderer === ChibiPreview.shared
+        let key = (pilotSheet ? "pilot:" : "town:") + npc.art
+        if let cached = chibiNPCCycles[key] { return cached }
+        guard let motion = renderer.npc(npc.art) else { return walkCycle(npc.art) }
+        // Retain authored small-townsperson scale in the ordinary route.
+        let scale = pilotSheet ? 1 : CGFloat(asset(npc.art)?.scale ?? 1)
+        let cycle = motion.cycle(scale: scale)
+        chibiNPCCycles[key] = cycle
         return cycle
     }
 
-    private func hasChibiFitting(_ id: String) -> Bool {
-        DebugLaunch.previewsChibi && chibiFittings[id] != nil
-    }
-
     private func makeWalkCycle(_ id: String) -> WalkCycle {
-        if hasChibiFitting(id), let chibi = chibiFittings[id].flatMap(ChibiPreview.shared.hero) {
+        if let fitting = chibiFittings[id], let chibi = fitting.renderer.hero(fitting) {
             return chibi.cycle
         }
         let asset = asset(id)
@@ -2190,7 +2196,7 @@ final class ArtLibrary {
         let asset = asset(id)
         let kind = kind(of: id)
         var cgImage: CGImage?
-        if hasChibiFitting(id), let chibi = walkCycle(id).chibi,
+        if chibiFittings[id] != nil, let chibi = walkCycle(id).chibi,
            let face = chibi.idle[ChibiHeading(direction).rawValue].first {
             cgImage = picture(of: face)
         } else if let full = sourceImage(id) {
@@ -2226,8 +2232,8 @@ final class ArtLibrary {
         let middle = Self.headMiddle(of: cgImage, top: Int(box.minY), rows: Int(side)) ?? box.midX
         var rect = CGRect(x: min(max(0, (middle - side / 2).rounded()), max(0, CGFloat(cgImage.width) - side)),
                           y: max(0, box.minY - 1), width: side, height: side)
-        if hasChibiFitting(id), walkCycle(id).chibi != nil {
-            rect = CGRect(x: 12, y: 6, width: 40, height: 40)
+        if let fitting = chibiFittings[id], walkCycle(id).chibi != nil {
+            rect = fitting.model?.portraitRect ?? CGRect(x: 12, y: 6, width: 40, height: 40)
         } else if let plain = plainFrame(id), let body = Self.visibleBounds(of: plain), let head = Self.skinBounds(of: plain) {
             side = max(8, min(body.width, body.height * 0.62).rounded())
             let x = min(max(0, (head.midX - side / 2).rounded()), CGFloat(cgImage.width) - side)

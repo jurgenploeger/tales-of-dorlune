@@ -454,6 +454,11 @@ final class GameSession {
         Self.registerHero(data.hero, as: Self.heroArt)
     }
 
+    static func townHeroFitting(race: RaceDef, look: Look, items: [ItemDef] = []) -> ChibiPreview.Fitting? {
+        ChibiPreview.town.townFitting(race: race.id, body: body(race: race, look: look),
+                                      style: style(for: look, race: race), look: look, items: items)
+    }
+
     /// Draws a hero exactly as the game shows them (race, gender, hairstyle, colours, worn gear)
     /// under the art id `id`: the hero in play, or a saved hero on the title screen.
     static func registerHero(_ hero: Hero, as id: String) {
@@ -513,8 +518,9 @@ final class GameSession {
             gear.body = "body_\(race.id)"
             rules = (Content.shared.appearance.skin.first { $0.id == look.skin }?.recolor ?? []) + armor.sheetTint(over: sheet)
         }
-        var chibi: ChibiPreview.Fitting?
-        // Preview only the body variants and hairstyle families with supplied fittings.
+        let items = worn + [armor, cape, weapon].compactMap { $0 }
+        var chibi = isHero ? Self.townHeroFitting(race: race, look: look, items: items) : nil
+        // Explicit pilot launches continue to show the pilot's fittings.
         if DebugLaunch.previewsChibi, isHero, body(race: race, look: look) == race.id {
             let hair = switch style(for: look, race: race) {
             case "spiky": "tousled"
@@ -522,7 +528,7 @@ final class GameSession {
             default: ""
             }
             let fitting = ChibiPreview.Fitting(race: race.id, style: hair, look: look,
-                                               items: worn + [armor, cape, weapon].compactMap { $0 })
+                                               items: items)
             if ChibiPreview.shared.supports(fitting) { chibi = fitting }
         }
         ArtLibrary.shared.register(id, from: race.sheet(for: look.gender), recolor: rules, key: key,

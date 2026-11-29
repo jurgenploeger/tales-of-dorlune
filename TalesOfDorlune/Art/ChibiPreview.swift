@@ -37,24 +37,60 @@ struct ChibiMotion {
     static let walkTime: TimeInterval = 0.083
     static let runTime: TimeInterval = 0.05
 
-    var cycle: WalkCycle {
+    var cycle: WalkCycle { cycle(scale: 1) }
+
+    func cycle(scale: CGFloat) -> WalkCycle {
         let cardinal = Dictionary(uniqueKeysWithValues: Direction.allCases.map {
             ($0, walk[ChibiHeading($0).rawValue])
         })
-        return WalkCycle(frames: cardinal, size: Self.size, chibi: self)
+        return WalkCycle(frames: cardinal, size: Self.size * scale, chibi: self)
     }
 }
 
-/// Composes the supplied private fitting layers on their native 64 px grid. Selected only by
-/// the debug preview flag while the visible artwork is being reviewed and replaced.
+/// Composes both native 64-pixel wardrobe sets. The pilot and town-scale assets have separate roots
+/// so missing production sheets cannot pick up similarly named pilot pixels.
 final class ChibiPreview {
-    static let shared = ChibiPreview()
+    static let shared = ChibiPreview(directory: "chibi-preview")
+    static let town = ChibiPreview(directory: "chibi")
+
+    struct HeroModels: Decodable {
+        struct Model: Decodable {
+            struct Hair: Decodable {
+                let front: String
+                let back: String?
+                let trimmedFront: String?
+                let trimmedBack: String?
+            }
+
+            let body: String
+            let face: String
+            let blink: String
+            let outfit: String
+            let portrait: [Int]
+            let styles: [String: Hair]
+
+            var portraitRect: CGRect? {
+                guard portrait.count == 3 else { return nil }
+                let (x, y, side) = (portrait[0], portrait[1], portrait[2])
+                guard (0..<64).contains(x), (0..<64).contains(y),
+                      (1...min(64 - x, 64 - y)).contains(side) else { return nil }
+                return CGRect(x: x, y: y, width: side, height: side)
+            }
+        }
+
+        let version: Int
+        let bodies: [String: Model]
+    }
 
     struct Fitting {
         let race: String
         let style: String
         let look: Look
         let items: [ItemDef]
+        var body: String? = nil
+        var model: HeroModels.Model? = nil
+
+        var renderer: ChibiPreview { model == nil ? .shared : .town }
     }
 
     private enum Pose: String, CaseIterable {
@@ -81,6 +117,7 @@ final class ChibiPreview {
             let value: Double?
         }
         let items: [String: Piece]
+        let itemsByBody: [String: [String: Piece]]?
         let hair: [String: Swatch]
         let tunic: [String: Swatch]
         let hairProtectedRGB: [String]
@@ -123,26 +160,43 @@ final class ChibiPreview {
         let localCases: [String: Entry]
     }
 
-    private let root = Bundle.main.resourceURL?.appendingPathComponent("art/chibi-preview", isDirectory: true)
+    private let root: URL?
+    private lazy var heroModels = read("hero-models", as: HeroModels.self)
     private lazy var wardrobe = read("wardrobe", as: Wardrobe.self)
     private lazy var skins = read("skin", as: Skins.self)
     private lazy var npcs = read("npcs", as: NPCs.self)
     private lazy var localRoutes = read("appearance-routes", as: LocalRoutes.self)
     private let images = NSCache<NSString, CGImage>()
 
-    private init() {
+    private init(directory: String) {
+        root = Bundle.main.resourceURL?.appendingPathComponent("art/\(directory)", isDirectory: true)
         images.totalCostLimit = 32 * 1024 * 1024
+    }
+
+    func townFitting(race: String, body: String, style: String, look: Look, items: [ItemDef]) -> Fitting? {
+        guard heroModels?.version == 1, let model = heroModels?.bodies[body], model.portraitRect != nil else { return nil }
+        let fitting = Fitting(race: race, style: style, look: look, items: items, body: body, model: model)
+        return supports(fitting) ? fitting : nil
+    }
+
+    private func piece(_ item: ItemDef, for fitting: Fitting) -> Wardrobe.Piece? {
+        if let body = fitting.body { return wardrobe?.itemsByBody?[body]?[item.id] }
+        return wardrobe?.items[item.id]
     }
 
     func supports(_ fitting: Fitting) -> Bool {
         guard let wardrobe, ["human", "elf"].contains(fitting.race),
-              ["tousled", "swept"].contains(fitting.style),
               wardrobe.hair[fitting.look.hair] != nil,
               wardrobe.tunic[fitting.look.outfit] != nil,
               skins?.sourceRGBToTargetBySaveID[fitting.look.skin] != nil else { return false }
+        if let model = fitting.model {
+            guard model.styles[fitting.style] != nil else { return false }
+        } else if !["tousled", "swept"].contains(fitting.style) {
+            return false
+        }
         // The fallback preserves the entire existing look for an unpainted item or dye.
         return fitting.items.allSatisfy {
-            !$0.isBow && $0.id == $0.baseID && wardrobe.items[$0.id]?.slot == $0.type
+            !$0.isBow && $0.id == $0.baseID && piece($0, for: fitting)?.slot == $0.type
         }
     }
 
@@ -165,15 +219,20 @@ final class ChibiPreview {
     /// Match the seed and the complete resolved look before replacing a local's world art.
     /// A fitted held item travels in the motion frames. Walker still handles the weapon
     /// attachment for the full existing appearance when the fitting does not apply.
-    func authoredLocalCycle(seed: String, race: String, look: Look, baseSheet: String,
+    func authoredLocalCycle(seed: String, race: RaceDef, look: Look,
                             wearID: String?, holdID: String?, held: ItemDef?) -> WalkCycle? {
-        let appearance = LocalRoutes.Entry.Appearance(race: race, gender: look.gender, hair: look.hair,
+        let appearance = LocalRoutes.Entry.Appearance(race: race.id, gender: look.gender, hair: look.hair,
                                                       outfit: look.outfit, skin: look.skin, style: look.style)
         guard let route = localRoutes?.localCases[seed], route.route == "exact fitted look",
-              route.look == appearance, route.baseSheet == baseSheet,
-              route.wear == wearID, wearID == nil, route.hold == holdID, held?.id == holdID,
-              let style = route.fittedStyle else { return nil }
-        let fitting = Fitting(race: race, style: style, look: look, items: [held].compactMap { $0 })
+              route.look == appearance, route.baseSheet == race.sheet(for: look.gender),
+              route.wear == wearID, wearID == nil, route.hold == holdID, held?.id == holdID else { return nil }
+        let items = [held].compactMap { $0 }
+        if self === Self.town {
+            guard let fitting = GameSession.townHeroFitting(race: race, look: look, items: items) else { return nil }
+            return hero(fitting)?.cycle
+        }
+        guard let style = route.fittedStyle else { return nil }
+        let fitting = Fitting(race: race.id, style: style, look: look, items: items)
         return hero(fitting)?.cycle
     }
 
@@ -222,10 +281,23 @@ final class ChibiPreview {
     private func compose(_ fitting: Fitting, pose: Pose, shut: Bool) -> CGImage? {
         guard let wardrobe, let skins,
               let skin = skins.sourceRGBToTargetBySaveID[fitting.look.skin] else { return nil }
-        let items = Dictionary(uniqueKeysWithValues: fitting.items.compactMap { wardrobe.items[$0.id] }.map { ($0.slot, $0) })
+        let items = Dictionary(uniqueKeysWithValues: fitting.items.compactMap { piece($0, for: fitting) }.map { ($0.slot, $0) })
         let hat = items[.head]
         let hairShown = hat?.hair != "hide"
-        let hairPrefix = hat?.hair == "trim" ? "hat_hair_" : "hair_"
+        let trimmed = hat?.hair == "trim"
+        let hairPrefix = trimmed ? "hat_hair_" : "hair_"
+        let outfit = fitting.model?.outfit ?? "outfit"
+        let frontHair: String?
+        let backHair: String?
+        if let model = fitting.model {
+            let style = model.styles[fitting.style]
+            frontHair = trimmed ? style?.trimmedFront : style?.front
+            backHair = trimmed ? style?.trimmedBack : style?.back
+            if hairShown && (frontHair == nil || (trimmed && style?.back != nil && backHair == nil)) { return nil }
+        } else {
+            frontHair = hairPrefix + fitting.style + "_" + fitting.race
+            backHair = fitting.style == "swept" ? hairPrefix + "swept_back_" + fitting.race : nil
+        }
         let width = pose.columns * 64
         let height = 512
         let bounds = CGRect(x: 0, y: 0, width: width, height: height)
@@ -303,20 +375,21 @@ final class ChibiPreview {
         let hand = accessory?.group == "ring" || accessory?.group == "band"
         wear(.weapon, back: true)
         wear(.cape, back: true)
-        if hairShown, fitting.style == "swept" { tinted(hairPrefix + "swept_back_" + fitting.race, hair: true) }
-        core(fitting.race == "elf" ? "elf" : "doll", skinSource: skins.bodySourceRGB)
-        core("chibi_" + fitting.race, skinSource: skins.faceSourceRGB)
+        if hairShown, let backHair { tinted(backHair, hair: true) }
+        let body = fitting.model?.body ?? (fitting.race == "elf" ? "elf" : "doll")
+        core(body, skinSource: skins.bodySourceRGB)
+        core(fitting.model?.face ?? "chibi_" + fitting.race, skinSource: skins.faceSourceRGB)
         if shut {
-            core("blink_" + fitting.race, skinSource: skins.blinkSourceRGB)
+            core(blinkStem(fitting), skinSource: skins.blinkSourceRGB)
         }
         wear(.legs)
         if items[.armor] == nil {
             if items[.legs] == nil, items[.boots] == nil {
-                tinted("outfit", hair: false)
+                tinted(outfit, hair: false)
             } else {
-                if items[.legs] == nil { tinted("outfit_pants", hair: false) }
-                tinted("outfit_upper", hair: false)
-                if items[.boots] == nil { tinted("outfit_shoes", hair: false) }
+                if items[.legs] == nil { tinted(outfit + "_pants", hair: false) }
+                tinted(outfit + "_upper", hair: false)
+                if items[.boots] == nil { tinted(outfit + "_shoes", hair: false) }
             }
         }
         wear(.armor)
@@ -324,7 +397,7 @@ final class ChibiPreview {
         if !hand { wear(.accessory) }
         paint(capeFront)
         wear(.necklace, behindCape: true)
-        if hairShown { tinted(hairPrefix + fitting.style + "_" + fitting.race, hair: true) }
+        if hairShown, let frontHair { tinted(frontHair, hair: true) }
         wear(.head)
         wear(.weapon, behindCape: true)
         wear(.gloves, behindCape: true)
@@ -351,12 +424,16 @@ final class ChibiPreview {
         return PixelImage.make(pixels, width: width, height: height)
     }
 
+    private func blinkStem(_ fitting: Fitting) -> String {
+        fitting.model?.blink ?? "blink_" + fitting.race
+    }
+
     /// Accept a painted blink only when its entire paired eyelid patch survives the final
     /// wardrobe stack. Any occluded patch restores every eye in that frame to the open pose.
     private func pairedBlink(open: CGImage, shut: CGImage, fitting: Fitting) -> CGImage? {
         let width = open.width, height = open.height
         guard let skins, let target = skins.sourceRGBToTargetBySaveID[fitting.look.skin],
-              let layer = png("core/blink_" + fitting.race + "_idle.png"),
+              let layer = png("core/" + blinkStem(fitting) + "_idle.png"),
               let eyelids = recoloredSkin(layer, source: skins.blinkSourceRGB, target: target),
               let patch = PixelImage.pixels(of: eyelids, width: width, height: height),
               let normal = PixelImage.pixels(of: open, width: width, height: height),
