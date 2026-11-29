@@ -284,6 +284,15 @@ final class BattleScene: SKScene {
             CGRect(x: body.midX - 19, y: body.maxY, width: 38, height: 58)
         }
         for actor in opponents where !actor.isBoss {
+            clearCrowdContact(for: actor, cleanUp: false)
+        }
+        // In landscape a later fighter can expose a better slot for an earlier one.
+        if !isPortrait {
+            for actor in opponents.reversed() where !actor.isBoss {
+                clearCrowdContact(for: actor, cleanUp: true)
+            }
+        }
+        func clearCrowdContact(for actor: BattleActor, cleanUp: Bool) {
             let art = actor.artFrame.insetBy(dx: -2, dy: -2)
             let bar = actor.barFrame.insetBy(dx: -2, dy: -2)
             let extent = actor.horizontalExtent
@@ -294,31 +303,34 @@ final class BattleScene: SKScene {
                 let intersection = frame.intersection(obstacle)
                 return intersection.isNull ? 0 : intersection.width * intersection.height
             }
-            func conflicts(_ art: CGRect, _ bar: CGRect) -> CGFloat {
+            func conflicts(_ art: CGRect, _ bar: CGRect) -> (contact: CGFloat, odds: CGFloat) {
                 let odds = oddsRoom(above: art)
-                return neighbors.reduce(0) { result, neighbor in
-                    let contact = overlap(art, neighbor.body) + overlap(art, neighbor.bar)
+                return neighbors.reduce(into: (contact: 0, odds: 0)) { result, neighbor in
+                    result.contact += overlap(art, neighbor.body) + overlap(art, neighbor.bar)
                         + overlap(bar, neighbor.body) + overlap(bar, neighbor.bar)
-                    guard reservesOdds else { return result + contact }
+                    guard reservesOdds else { return }
                     let nearbyOdds = oddsRoom(above: neighbor.body)
-                    // Keep genuine sprite and plate separation the first priority when space runs out.
-                    return result + contact * 4 + overlap(odds, neighbor.body) + overlap(odds, neighbor.bar)
+                    result.odds += overlap(odds, neighbor.body) + overlap(odds, neighbor.bar)
                         + overlap(odds, neighbor.rune ?? .null) + overlap(art, nearbyOdds) + overlap(bar, nearbyOdds)
                 }
             }
-            var best = conflicts(art, bar)
-            guard best > 0 else { continue }
+            func priority(_ score: (contact: CGFloat, odds: CGFloat)) -> (CGFloat, CGFloat) {
+                cleanUp ? (score.contact, score.odds) : (score.contact * 4 + score.odds, 0)
+            }
+            let current = conflicts(art, bar)
+            guard cleanUp ? current.contact > 0 : current.contact + current.odds > 0 else { return }
+            var best = priority(current)
             var step = CGVector.zero
-            for offset in offsets {
+            for offset in cleanUp ? Self.landscapeCleanupOffsets : offsets {
                 let body = art.offsetBy(dx: offset.dx, dy: offset.dy)
                 let plate = bar.offsetBy(dx: offset.dx, dy: offset.dy)
                 guard extent.lowerBound + offset.dx >= left, extent.upperBound + offset.dx <= right,
                       body.maxY <= area.maxY, plate.minY >= area.minY else { continue }
-                let score = conflicts(body, plate)
+                let score = priority(conflicts(body, plate))
                 if score < best {
                     best = score
                     step = offset
-                    if best == 0 { break }
+                    if best == (0, 0) { break }
                 }
             }
             if step != .zero { actor.nudge(by: step) }
@@ -649,6 +661,7 @@ final class BattleScene: SKScene {
     private static let captureMarkerOffsets = markerOffsets(horizontal: 72, down: 56, up: 64, step: 4)
     private static let portraitCrowdOffsets = markerOffsets(horizontal: 64, down: 120, up: 64, step: 4)
     private static let landscapeCrowdOffsets = markerOffsets(horizontal: 72, down: 48, up: 48, step: 4)
+    private static let landscapeCleanupOffsets = markerOffsets(horizontal: 40, down: 64, up: 32, step: 2)
 
     /// `labels`: a word over some of them, above the arrow (a Seal Stone's odds on each monster).
     func showTargets(_ ids: [Int], labels: [Int: String] = [:]) {
