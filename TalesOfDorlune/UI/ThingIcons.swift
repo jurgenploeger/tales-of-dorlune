@@ -117,12 +117,7 @@ struct PaddedItemTile: View {
     var compactUpgradeBadge = false
 
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 8, style: .continuous) }
-    private var topBadge: Bool { count > 1 || upgrade }
-    private var pictureSize: CGFloat {
-        // With a badge, leave the top strip free so counts never cover a tall item.
-        let clearance: CGFloat = count > 1 ? 30 : upgrade ? (compactUpgradeBadge ? 22 : 30) : 18
-        return min(artSize ?? size - 18, size - clearance)
-    }
+    private var pictureSize: CGFloat { min(artSize ?? size - 18, size - 18) }
 
     var body: some View {
         shape
@@ -134,7 +129,7 @@ struct PaddedItemTile: View {
                     picture(item)
                         .saturation(empty ? 0 : 1)
                         .opacity(empty ? 0.5 : dimmed ? 0.5 : 1)
-                        .offset(y: topBadge ? 7 : 1)
+                        .offset(y: 1)
                 } else if empty {
                     Capsule().fill(HUDStyle.cream.opacity(0.26)).frame(width: 6, height: 1)
                 }
@@ -149,11 +144,17 @@ struct PaddedItemTile: View {
                         .frame(minWidth: 19, minHeight: 18)
                         .background(Capsule().fill(HUDStyle.ink))
                         .overlay { Capsule().strokeBorder(HUDStyle.cream.opacity(0.8)) }
-                        .padding(3)
+                        .fixedSize()
+                        .offset(x: 4, y: -4)
+                        .allowsHitTesting(false)
                 }
             }
             .overlay(alignment: .topLeading) {
-                if upgrade { UpgradeBadge(size: compactUpgradeBadge ? 12 : 16).padding(3) }
+                if upgrade {
+                    UpgradeBadge(size: compactUpgradeBadge ? 12 : 16)
+                        .offset(x: -3, y: -4)
+                        .allowsHitTesting(false)
+                }
             }
             .overlay(alignment: .bottomLeading) {
                 if forTrade {

@@ -394,8 +394,7 @@ struct ItemSlotGrid<Tile: View>: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 
-    /// An empty slot: a faint sunk tile where an item's would be, inset as the Bag's tiles are (5
-    /// points from the top and the right, for their count and arrow badges).
+    /// An empty slot lines up with the corresponding filled Bag or bank tile.
     @ViewBuilder
     private func emptySlot(_ slot: CGFloat) -> some View {
         if inventoryStyle {
