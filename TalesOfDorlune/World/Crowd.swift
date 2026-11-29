@@ -227,7 +227,7 @@ final class Crowd {
         for _ in 0..<(def.crowd?.villagers ?? 0) {
             guard let home = spot(near: map.center, radius: spread) else { continue }
             let name = villagerNames.popLast() ?? L("Villager")
-            let race = Content.shared.races.randomElement()?.id ?? "human"
+            let race = Content.shared.playableRaces.randomElement()?.id ?? "human"
             let art = GameSession.registerPerson(race: race, look: Self.randomLook(race: race))
             let walker = Self.person(name, art: art, color: .white)
             walker.walkSpeed = .random(in: 50...66)
@@ -275,10 +275,31 @@ final class Crowd {
     /// One of the map's own people, looking as their entry says, the rest of their look drawn from
     /// where they are in the map's list so they look the same on every visit (and in every language).
     private func addLocal(_ local: Local, on mapID: String, world: SKNode) {
-        let content = Content.shared
         let def = local.def
-        // Every part drawn whether it's given or not, so giving one leaves the others as they were.
         let seed = "\(mapID)/local/\(local.index)"
+        let fitting = Self.registerLocal(def, seed: seed)
+        let name = Content.pausedAppearanceRaces.contains("dwarf") ? Self.pausedLocalTitles[seed] ?? def.name : def.name
+        let walker = Self.person(name, art: fitting.art, color: .white)
+        walker.setWeapon(fitting.held)
+        walker.walkSpeed = fitting.speed
+        let facing = def.face.flatMap(Direction.init(rawValue:))
+        let member = Member(name: name, kind: .villager, walker: walker, pet: Self.pet(def.pet), home: local.home,
+                            roam: def.roam ?? 0, lines: def.lines, story: true, route: local.walk, facing: facing)
+        member.art = fitting.art
+        add(member, to: world)
+        if let facing { walker.face(facing) }
+    }
+
+    private static let pausedLocalTitles = [
+        "snow_white_forest/local/1": "Fennick",
+        "snow_white_forest/local/2": "Grimbly",
+        "snow_white_forest/local/3": "Hobb",
+        "valley_of_fear/local/1": "Tolly",
+    ]
+
+    static func registerLocal(_ def: MapDef.Local, seed: String) -> (art: String, held: ItemDef?, speed: CGFloat) {
+        let content = Content.shared
+        // Draw from the original roster so masking one race cannot reroll the residents' other features.
         var draw = SeededRandom(text: seed)
         let options = content.appearance
         let race = content.races.randomElement(using: &draw)?.id
@@ -291,26 +312,12 @@ final class Crowd {
                         skin: def.skin ?? skin ?? Look.standard.skin, gender: def.gender ?? gender, style: def.style ?? style)
         // In the hat that goes with their armour too, as they looked when it was part of it.
         let armor = def.wear.flatMap(content.item)
-        let raceID = def.race ?? race ?? "human"
-        let art = GameSession.registerPerson(race: raceID, look: look, armor: armor,
-                                             worn: [armor?.headpiece.flatMap(content.item)].compactMap { $0 }, allowsTownArt: false)
         let held = def.hold.flatMap(content.item)
-        let definition = content.race(raceID)
-        func fittedCycle(using renderer: ChibiPreview) -> WalkCycle? {
-            renderer.authoredLocalCycle(seed: seed, race: definition, look: look,
-                                        wearID: def.wear, holdID: def.hold, armor: armor,
-                                        head: armor?.headpiece.flatMap(content.item), held: held)
-        }
-        let matchingCycle = fittedCycle(using: .shared) ?? fittedCycle(using: .town)
-        let walker = Self.person(def.name, art: art, color: .white, cycle: matchingCycle)
-        walker.setWeapon(held)
-        walker.walkSpeed = .random(in: 44...56, using: &draw)
-        let facing = def.face.flatMap(Direction.init(rawValue:))
-        let member = Member(name: def.name, kind: .villager, walker: walker, pet: Self.pet(def.pet), home: local.home,
-                            roam: def.roam ?? 0, lines: def.lines, story: true, route: local.walk, facing: facing)
-        member.art = art
-        add(member, to: world)
-        if let facing { walker.face(facing) }
+        let hasKnownGear = (def.wear == nil || armor != nil) && (def.hold == nil || held != nil)
+        let art = GameSession.registerPerson(race: def.race ?? race ?? "human", look: look, armor: armor,
+                                             worn: [GameSession.headpiece(of: armor)].compactMap { $0 },
+                                             weapon: held, allowsTownArt: hasKnownGear)
+        return (art, held, .random(in: 44...56, using: &draw))
     }
 
     /// Whether a town's market traders stand under their signs (`placeTraders`). Closed for now (the user,
@@ -371,7 +378,7 @@ final class Crowd {
         let top = min(levels.upperBound, GameSession.levelCap)
         let level = Int.random(in: min(levels.lowerBound, top)...top)
         let classID = level < content.classChoiceLevel ? "novice" : (content.classes.filter { $0.id != "novice" }.randomElement()?.id ?? "novice")
-        let race = content.races.randomElement()?.id ?? "human"
+        let race = content.playableRaces.randomElement()?.id ?? "human"
         return Adventurer(name: name, raceID: race, classID: classID, level: level,
                           look: randomLook(race: race), petSpecies: Bool.random() ? companion(forLevel: level, climate: climate) : nil,
                           hostile: danger && Int.random(in: 0..<5) < 2, sealStones: Int.random(in: 0...3))
@@ -417,9 +424,8 @@ final class Crowd {
     }
 
     /// A walker for someone drawn like a customised hero (art from `GameSession.registerPerson`).
-    private static func person(_ name: String, art id: String, color: UIColor,
-                               badge: PlayerBadge? = nil, cycle: WalkCycle? = nil) -> Walker {
-        let walker = Walker(cycle: cycle ?? ArtLibrary.shared.walkCycle(id), label: name, labelColor: color, badge: badge)
+    private static func person(_ name: String, art id: String, color: UIColor, badge: PlayerBadge? = nil) -> Walker {
+        let walker = Walker(cycle: ArtLibrary.shared.walkCycle(id), label: name, labelColor: color, badge: badge)
         walker.tagMode = .onDemand
         return walker
     }

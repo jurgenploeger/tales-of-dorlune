@@ -281,7 +281,7 @@ final class GameSession {
     static func newGame(name: String, raceID: String, look: Look = .standard) -> GameSession {
         let content = Content.shared
         let hero = Hero(
-            name: name, raceID: raceID, classID: "novice", level: 1, exp: 0, hp: 1, mp: 0,
+            name: name, raceID: content.appearanceRace(raceID).id, classID: "novice", level: 1, exp: 0, hp: 1, mp: 0,
             equipment: Equipment(armor: "cloth_tunic"), look: look
         )
         let data = SaveData(
@@ -447,7 +447,7 @@ final class GameSession {
     static func lookKey(for hero: Hero) -> String {
         let gear = ItemType.equipmentSlots.map { hero.equipment[$0] ?? "-" }.joined(separator: ",")
         let look = hero.look ?? .standard
-        return "\(Content.shared.race(hero.raceID).sheet(for: look.gender))/\(look.key)/\(gear)"
+        return "\(Content.shared.appearanceRace(hero.raceID).sheet(for: look.gender))/\(look.key)/\(gear)"
     }
 
     func applyLook() {
@@ -466,7 +466,7 @@ final class GameSession {
         let complete = ItemType.equipmentSlots.allSatisfy { slot in
             hero.equipment[slot].map { content.item($0) != nil } ?? true
         }
-        registerArt(id, race: content.race(hero.raceID), look: hero.look ?? .standard,
+        registerArt(id, race: content.appearanceRace(hero.raceID), look: hero.look ?? .standard,
                     armor: hero.equipment[.armor].flatMap(content.item),
                     worn: [ItemType.gloves, .boots, .necklace, .head, .legs, .accessory].compactMap { hero.equipment[$0].flatMap(content.item) },
                     cape: hero.equipment[.cape].flatMap(content.item), weapon: hero.equipment[.weapon].flatMap(content.item), isHero: true,
@@ -524,13 +524,13 @@ final class GameSession {
         }
         let items = worn + [armor, cape, weapon].compactMap { $0 }
         let town = allowsTownArt ? Self.townHeroFitting(race: race, look: look, items: items) : nil
-        let larger = isHero && allowsTownArt ? Self.largerHeroFitting(race: race, look: look, items: items) : nil
+        let larger = allowsTownArt ? Self.betaFitting(race: race, look: look, items: items) : nil
         ArtLibrary.shared.register(id, from: race.sheet(for: look.gender), recolor: rules, key: key,
                                    gear: gear, layers: Self.layers(race: race, look: look, armor: armor, hat: hat),
                                    chibi: larger ?? town, fallbackChibi: larger == nil ? nil : town)
     }
 
-    private static func largerHeroFitting(race: RaceDef, look: Look, items: [ItemDef]) -> ChibiPreview.Fitting? {
+    private static func betaFitting(race: RaceDef, look: Look, items: [ItemDef]) -> ChibiPreview.Fitting? {
         guard look.gender == nil || Content.shared.appearance.genders.contains(where: { $0.id == look.gender }) else { return nil }
         let savedStyle = style(for: look, race: race)
         guard look.style == nil || look.style == savedStyle else { return nil }
@@ -555,6 +555,7 @@ final class GameSession {
     // MARK: - Hero
 
     var heroRace: RaceDef { content.race(data.hero.raceID) }
+    var heroAppearanceRace: RaceDef { content.appearanceRace(data.hero.raceID) }
     var heroClass: ClassDef { content.classDef(data.hero.classID) }
 
     var heroStats: Stats {
@@ -1377,8 +1378,9 @@ final class GameSession {
     /// Someone of a race and look (a villager in plain clothes without `armor`), drawn from the same
     /// paper-doll layers as a hero, so their hair takes its colour on every shade too (a whole-sheet
     /// recolour leaves the ginger's deep reds and pale tips).
-    static func registerPerson(race raceID: String, look: Look, armor: ItemDef? = nil, worn: [ItemDef] = [],
+    static func registerPerson(race sourceRaceID: String, look: Look, armor: ItemDef? = nil, worn: [ItemDef] = [],
                                weapon: ItemDef? = nil, allowsTownArt: Bool = true) -> String {
+        let raceID = Content.appearanceRaceID(sourceRaceID)
         let id = "adv:\(raceID):\(look.key):\(armor?.id ?? "-")" + worn.map { ":" + $0.id }.joined()
             + ":\(weapon?.id ?? "-"):\(allowsTownArt ? "town" : "classic")"
         let race = Content.shared.race(raceID)
@@ -1389,6 +1391,38 @@ final class GameSession {
         }
         return id
     }
+
+    /// Named characters based on the retired dwarf sheets keep their identity and quest
+    /// roles. Their existing art remains bundled so it can return with the race.
+    static func temporaryHumanNPCArt(_ id: String) -> String? {
+        guard Content.pausedAppearanceRaces.contains("dwarf"), let look = temporaryHumanNPCLooks[id] else { return nil }
+        return registerPerson(race: "human", look: look)
+    }
+
+    private static let temporaryHumanNPCLooks: [String: Look] = [
+        "npc_beekeeper_barnaby": Look(hair: "brown", outfit: "gold", skin: "tan", style: "bob"),
+        "npc_captain": Look(hair: "white", outfit: "blue", skin: "fair", style: "swept"),
+        "npc_chandler_mabbott": Look(hair: "blonde", outfit: "red", skin: "fair", style: "long"),
+        "npc_charcoal_hettie": Look(hair: "black", outfit: "black", skin: "brown", gender: "female", style: "shoulder"),
+        "npc_chief": Look(hair: "white", outfit: "red", skin: "fair", style: "long"),
+        "npc_cooper_beatrix": Look(hair: "brown", outfit: "red", skin: "tan", gender: "female", style: "braids"),
+        "npc_emerald_guard": Look(hair: "black", outfit: "green", skin: "brown", style: "messy"),
+        "npc_foreman_barrowby": Look(hair: "brown", outfit: "red", skin: "tan", style: "bob"),
+        "npc_foreman_dobbs": Look(hair: "black", outfit: "gold", skin: "tan", style: "swept"),
+        "npc_icecarver_sigrun": Look(hair: "blonde", outfit: "blue", skin: "fair", gender: "female", style: "ponytail"),
+        "npc_innkeeper_bartholomew": Look(hair: "brown", outfit: "white", skin: "tan", style: "crop"),
+        "npc_kitewright_bryn": Look(hair: "blonde", outfit: "red", skin: "rosy", gender: "female", style: "shoulder"),
+        "npc_netmender_oskar": Look(hair: "white", outfit: "blue", skin: "rosy", style: "crop"),
+        "npc_prospector_flint": Look(hair: "white", outfit: "green", skin: "fair", style: "messy"),
+        "npc_roaster_bastian": Look(hair: "ginger", outfit: "gold", skin: "tan", style: "crop"),
+        "npc_saltpanner_morrow": Look(hair: "white", outfit: "blue", skin: "tan", style: "bob"),
+        "npc_smelter_bruna": Look(hair: "black", outfit: "red", skin: "brown", gender: "female", style: "long"),
+        "npc_smith": Look(hair: "black", outfit: "black", skin: "tan", style: "crop"),
+        "npc_toffee_tibbs": Look(hair: "black", outfit: "gold", skin: "tan", style: "spiky"),
+        "npc_toymender_otto": Look(hair: "white", outfit: "white", skin: "fair", style: "bob"),
+        "npc_trader": Look(hair: "ginger", outfit: "black", skin: "tan", style: "messy"),
+        "npc_warrior": Look(hair: "black", outfit: "blue", skin: "tan", style: "swept"),
+    ]
 
     /// The armour another adventurer wears, like a player would: one their class can wear at their
     /// level, mostly of the best kind (a third of the time the kind before it). Novices wear tunics

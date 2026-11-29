@@ -181,26 +181,6 @@ final class ChibiPreview {
         let sprites: [String: Entry]
     }
 
-    private struct LocalRoutes: Decodable {
-        struct Entry: Decodable {
-            struct Appearance: Decodable, Equatable {
-                let race: String
-                let gender: String?
-                let hair: String
-                let outfit: String
-                let skin: String
-                let style: String?
-            }
-            let route: String
-            let look: Appearance
-            let baseSheet: String
-            let wear: String?
-            let head: String?
-            let hold: String?
-        }
-        let localCases: [String: Entry]
-    }
-
     private let root: URL?
     private lazy var heroModels = read("hero-models", as: HeroModels.self)
     private lazy var hairDyes = read("hair-dyes", as: [String: [String: String]].self)
@@ -210,7 +190,6 @@ final class ChibiPreview {
     private lazy var wardrobe = read("wardrobe", as: Wardrobe.self)
     private lazy var skins = read("skin", as: Skins.self)
     private lazy var npcs = read("npcs", as: NPCs.self)
-    private lazy var localRoutes = read("appearance-routes", as: LocalRoutes.self)
     private let images = NSCache<NSString, CGImage>()
 
     private init(directory: String) {
@@ -325,25 +304,6 @@ final class ChibiPreview {
         }
         guard let first = painted.first, let last = painted.last else { return nil }
         return CGFloat(last - first + 1)
-    }
-
-    /// Match the seed and the complete resolved look before replacing a local's world art.
-    /// A fitted held item travels in the motion frames. Walker still handles the weapon
-    /// attachment for the full existing appearance when the fitting does not apply.
-    func authoredLocalCycle(seed: String, race: RaceDef, look: Look,
-                            wearID: String?, holdID: String?, armor: ItemDef?, head: ItemDef?, held: ItemDef?) -> WalkCycle? {
-        let appearance = LocalRoutes.Entry.Appearance(race: race.id, gender: look.gender, hair: look.hair,
-                                                      outfit: look.outfit, skin: look.skin, style: look.style)
-        guard let route = localRoutes?.localCases[seed], route.route == "exact fitted look",
-              route.look == appearance, route.baseSheet == race.sheet(for: look.gender),
-              route.wear == wearID, armor?.id == wearID, route.head == head?.id,
-              route.hold == holdID, held?.id == holdID else { return nil }
-        let items = [armor, head, held].compactMap { $0 }
-        let style = GameSession.style(for: look, race: race)
-        guard let fitting = townFitting(race: race.id, body: race.sheet(for: look.gender),
-                                       style: style, look: look, items: items) else { return nil }
-        let scale = self === Self.shared ? Self.playerDisplayScale : 1
-        return hero(fitting)?.cycle(scale: scale)
     }
 
     /// Alternate saved bodies use the verified per-row source columns on the completed pose.

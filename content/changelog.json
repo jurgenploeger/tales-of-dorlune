@@ -2,6 +2,17 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
+      "version": "0.9.270",
+      "date": "2026-11-29",
+      "title": "More detailed heroes and portraits",
+      "notes": [
+        "Human and Elf heroes use more detailed sprites at the same size in the world and in battle.",
+        "Illustrated portraits appear on adventurer cards, in party and battle displays, and in chat.",
+        "In portrait battles, the party faces up-left and monsters face forward.",
+        "Inventory counts sit over item corners so the item artwork stays full size."
+      ]
+    },
+    {
       "version": "0.9.269",
       "date": "2026-11-29",
       "title": "New heroes and artwork",

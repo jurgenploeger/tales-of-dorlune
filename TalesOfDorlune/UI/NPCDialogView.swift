@@ -54,7 +54,8 @@ struct NPCDialogView: View {
             let bottom = max(16, proxy.safeAreaInsets.bottom)
             // Their portrait (tools/portrait_art.py, ChatGPT's busts, 2026-11-28) stands on the screen's foot
             // in the corner, 4 wide by 5 high; one with none stands as their sprite, as before.
-            let bust = NPCPortrait.image(for: npc.art)
+            let replacement = GameSession.temporaryHumanNPCArt(npc.art)
+            let bust = replacement.map { ArtLibrary.shared.avatar($0) } ?? NPCPortrait.image(for: npc.art)
             let bustHeight = portrait * 0.8
             let room = bust == nil ? portrait * 0.5 : bustHeight * 0.8 - HUDMargins.side + 4
             let rise = bust == nil ? portrait * 0.84 - bottom + 6 : bustHeight - bottom
@@ -79,7 +80,8 @@ struct NPCDialogView: View {
                             Image(uiImage: bust)
                                 .interpolation(.none)
                                 .resizable()
-                                .frame(width: bustHeight * 0.8, height: bustHeight)
+                                .scaledToFit()
+                                .frame(width: bustHeight * 0.8, height: bustHeight, alignment: .bottom)
                                 .offset(x: -screen.safeAreaInsets.trailing)
                         } else {
                             SpriteImage(art: npc.art, size: portrait)
@@ -426,7 +428,7 @@ private struct BarberPanel: View {
     }
 
     var body: some View {
-        let race = session.heroRace
+        let race = session.heroAppearanceRace
         let current = session.data.hero.look ?? .standard
         let changed = look.hair != current.hair || GameSession.style(for: look, race: race) != GameSession.style(for: current, race: race)
         // Down the window's height, as it has the room (the user, 2026-11-11: "This should use more

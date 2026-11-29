@@ -111,7 +111,7 @@ struct ProfileWindow: View {
         let stats = session.stats(of: person)
         // A friend shows what their last fight with you left them; anyone else is at full strength.
         let friend = session.data.friends?.first { $0.id == person.id }
-        let race = session.content.race(person.raceID).name
+        let race = session.content.appearanceRace(person.raceID).name
         let heroClass = session.content.classDef(person.classID).name
         return VStack(alignment: .leading, spacing: 14) {
             AdaptiveStack(spacing: 18) {

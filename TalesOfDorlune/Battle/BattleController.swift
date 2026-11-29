@@ -116,7 +116,7 @@ final class BattleController {
         )
         hero.skillLevels = Dictionary(uniqueKeysWithValues: session.heroSkills.map { ($0.id, session.skillLevel($0.id)) })
         hero.classID = session.data.hero.classID
-        hero.raceID = session.data.hero.raceID
+        hero.raceID = session.heroAppearanceRace.id
         var party: [Combatant] = [hero]
         if let pet = session.activePet, pet.hp > 0, let species = session.species(of: pet) {
             var companion = Combatant(
@@ -162,7 +162,7 @@ final class BattleController {
         )
         fighter.skillLevels = Dictionary(uniqueKeysWithValues: skills.map { ($0.id, Combatant.naturalSkillLevel(for: person.level)) })
         fighter.classID = person.classID
-        fighter.raceID = person.raceID
+        fighter.raceID = session.content.appearanceRace(person.raceID).id
         // A friend (or guest) in your party still without a companion brings their Seal Stones to
         // catch one with (not the party you've joined: theirs is theirs to keep).
         if side == .party, person.petSpecies == nil, session.isFriend(person) || session.isInParty(person) {

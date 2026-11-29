@@ -1987,6 +1987,7 @@ final class ArtLibrary {
     /// A new NPC sheet applies only to its named placements. Dialogue portraits, crowds and
     /// custom-map placements still resolve through the regular art cache.
     func npcWalkCycle(_ npc: NPCDef, mapID: String) -> WalkCycle {
+        if let replacement = GameSession.temporaryHumanNPCArt(npc.art) { return walkCycle(replacement) }
         let town = ChibiPreview.town.hasNPC(npc.art, mapID: mapID, npcID: npc.id)
         let larger = ChibiPreview.shared.hasNPC(npc.art, mapID: mapID, npcID: npc.id)
         if larger, town || DebugLaunch.previewsChibi, let cycle = fittedNPC(npc, using: .shared) { return cycle }
@@ -2358,6 +2359,7 @@ final class ArtLibrary {
 
     /// The dialog's neutral illustration, framed as a face for chat and quest rows.
     func npcAvatar(_ id: String) -> UIImage {
+        if let replacement = GameSession.temporaryHumanNPCArt(id) { return avatar(replacement) }
         let key = id + "#neutral-avatar"
         if let cached = images[key] { return cached }
         guard let bust = artImage("portrait_\(id)_neutral")?.cgImage else { return face(id) }

@@ -13,7 +13,7 @@ struct TitleView: View {
     @State private var creating = DebugLaunch.titlePage == "create"
     @State private var name = L("Hero")
     @State private var look = DebugLaunch.createLook(Look(hair: Look.standard.hair, outfit: Look.standard.outfit, skin: Look.standard.skin, gender: "male"))
-    @State private var raceID = DebugLaunch.createRace ?? "human"
+    @State private var raceID = Content.shared.appearanceRace(DebugLaunch.createRace ?? "human").id
     /// Your games, the last played first; the carousel shows one at a time.
     @State private var saves = SaveStore.all()
     @State private var selectedSlot: String?
@@ -325,7 +325,7 @@ struct TitleView: View {
 
                 Text(L("Race")).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.dim)
                 AdaptiveStack(spacing: 10) {
-                    ForEach(Content.shared.races) { race in
+                    ForEach(Content.shared.playableRaces) { race in
                         RaceCard(race: race, selected: race.id == raceID)
                             .onTapGesture { raceID = race.id }
                     }

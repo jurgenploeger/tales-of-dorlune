@@ -5525,7 +5525,8 @@ struct HeroPortraitTests {
 
     @Test func dwarfAndUnknownEquipmentKeepTheRegisteredFace() {
         let art = ArtLibrary.shared
-        let dwarf = GameSession.newGame(name: "Dwarf fixture", raceID: "dwarf")
+        let dwarf = GameSession.newGame(name: "Legacy fixture", raceID: "human")
+        dwarf.data.hero.raceID = "dwarf"
         #expect(art.heroPortrait(dwarf.data.hero) === art.face(GameSession.heroArt))
         let human = GameSession.newGame(name: "Unknown item fixture", raceID: "human")
         human.data.hero.equipment[.head] = "unknown_fixture_helm"
@@ -5640,7 +5641,6 @@ struct StudioPromotionTests {
         #expect(try pixels(unreviewed.idle[front][0]) == pixels(original.idle[front][0]))
         #expect(try pixels(smaller.idle[front][0]) != pixels(original.idle[front][0]))
         #expect(try walk(race: "elf", look: .standard, items: ["short_bow"], id: "studio-fallback-bow").chibi == nil)
-        #expect(try walk(race: "dwarf", look: .standard, items: [], id: "studio-fallback-dwarf").chibi == nil)
     }
 }
 
@@ -5651,5 +5651,117 @@ struct FontRegistrationTests {
         #expect(Bundle.main.url(forResource: name, withExtension: "ttf") != nil)
         let font = try #require(UIFont(name: name, size: 14))
         #expect(font.fontName == name)
+    }
+}
+
+@MainActor
+struct OrdinaryCharacterAppearanceTests {
+    @Test func savedDwarfRetainsIdentityProgressAndOriginalLook() throws {
+        let content = Content.shared
+        #expect(content.playableRaces.map(\.id) == ["human", "elf"])
+        #expect(GameSession.newGame(name: "New hero", raceID: "dwarf").data.hero.raceID == "human")
+        var saved = GameSession.newGame(name: "Fixture", raceID: "human").data
+        let look = Look(hair: "white", outfit: "red", skin: "deep", gender: "other", style: "braids")
+        saved.hero.raceID = "dwarf"
+        saved.hero.look = look
+        saved.hero.level = 51
+        saved.gold = 8765
+        saved.hero.equipment[.armor] = "iron_plate~azure_dye"
+        let friend = Adventurer(name: "Legacy friend", raceID: "dwarf", classID: "fighter", level: 51,
+                                 look: look, petSpecies: nil)
+        saved.friends = [friend]
+        let session = GameSession(data: try JSONDecoder().decode(SaveData.self, from: JSONEncoder().encode(saved)))
+        #expect(session.data.hero.raceID == "dwarf")
+        #expect(session.data.hero.look == look)
+        #expect(session.data.hero.level == 51)
+        #expect(session.data.hero.equipment[.armor] == "iron_plate~azure_dye")
+        #expect(session.data.gold == 8765)
+        #expect(session.data.friends == [friend])
+        #expect(session.heroRace.base == content.race("dwarf").base)
+        #expect(session.heroAppearanceRace.id == "human")
+        let art = ArtLibrary.shared
+        let hero = art.walkCycle(GameSession.heroArt)
+        #expect(hero.chibi != nil && hero.size.width < 64)
+        let registered = session.artID(for: friend)
+        #expect(registered.hasPrefix("adv:human:"))
+        #expect(art.botAvatar(registered) != nil)
+        let roundtrip = try JSONDecoder().decode(SaveData.self, from: JSONEncoder().encode(session.data))
+        #expect(roundtrip.hero.look == look)
+        #expect(roundtrip.hero.raceID == "dwarf")
+        #expect(roundtrip.friends == [friend])
+    }
+
+    @Test func authoredResidentsUseTheBestSupportedNativeFitting() throws {
+        let art = ArtLibrary.shared
+        var counts: [String: Int] = [:]
+        var fallbacks: [String] = []
+        for map in Content.shared.maps {
+            for (index, local) in (map.locals ?? []).enumerated() {
+                let seed = "\(map.id)/local/\(index)"
+                let appearance = Crowd.registerLocal(local, seed: seed)
+                #expect(!appearance.art.hasPrefix("adv:dwarf:"))
+                #expect(appearance.art == Crowd.registerLocal(local, seed: seed).art)
+                #expect(appearance.held?.id == local.hold)
+                let cycle = art.walkCycle(appearance.art)
+                let route = cycle.chibi == nil ? "classic" : cycle.size.width < 64 ? "beta" : "town"
+                counts[route, default: 0] += 1
+                if route != "beta" { fallbacks.append(seed + ":" + (local.hold ?? "-")) }
+                if let motion = cycle.chibi {
+                    #expect(motion.walk[ChibiHeading.northwest.rawValue].count == 8)
+                    #expect(motion.attack?[ChibiHeading.south.rawValue].count == 6)
+                }
+            }
+        }
+        print("DORLUNE authored local routes \(counts), fallbacks \(fallbacks)")
+        #expect(counts.values.reduce(0, +) == 134)
+        #expect(counts["beta"] == 134)
+    }
+
+    @Test func namedDwarfSourcesHaveHumanWorldAndAvatarPresentations() throws {
+        let art = ArtLibrary.shared
+        var affected = 0
+        var sources = Set<String>()
+        for map in Content.shared.maps {
+            for npc in map.npcs ?? [] {
+                let source = art.asset(npc.art)?.derive?.from
+                let replacement = GameSession.temporaryHumanNPCArt(npc.art)
+                #expect((replacement != nil) == (source?.hasPrefix("dwarf_") == true))
+                guard let replacement else { continue }
+                #expect(replacement.hasPrefix("adv:human:"))
+                #expect(art.npcAvatar(npc.art) === art.botAvatar(replacement))
+                let cycle = art.npcWalkCycle(npc, mapID: map.id)
+                #expect(cycle.chibi != nil && cycle.size.width < 64)
+                affected += 1
+                sources.insert(npc.art)
+            }
+        }
+        #expect(affected == 27 && sources.count == 22)
+    }
+
+    @Test func anArmedDyedBotUsesTheSameBetaFittingInWorldAndBattle() throws {
+        let look = Look(hair: "blue", outfit: "green", skin: "tan", gender: "other", style: "braids")
+        let fighter = try #require((0..<24).map { index in
+            Adventurer(id: UUID(uuid: (UInt8(index),0,0,0,0,0,0,0,0,0,0,0,0,0,0,0)),
+                       name: "Synthetic fighter", raceID: "elf", classID: "fighter", level: 40, look: look, petSpecies: nil)
+        }.first { GameSession.armor(for: $0)?.isDyed == true })
+        let session = GameSession.newGame(name: "Fixture", raceID: "human")
+        let registered = session.artID(for: fighter)
+        let battle = BattleController.duel(with: fighter, session: session)
+        #expect(battle.combatants.first { $0.source == .rival(fighter.id) }?.art == registered)
+        let rendered = ArtLibrary.shared.walkCycle(registered)
+        #expect(rendered.chibi != nil && rendered.size.width < 64)
+        #expect(rendered.chibi?.blink[ChibiHeading.south.rawValue].count == 4)
+    }
+
+    @Test func anUnfittedBowKeepsTheBotsOriginalEquippedPose() throws {
+        let tamer = Adventurer(name: "Bow fixture", raceID: "elf", classID: "tamer", level: 24,
+                               look: .standard, petSpecies: nil)
+        let weapon = try #require(GameSession.weapon(for: tamer))
+        #expect(weapon.isBow)
+        let cycle = ArtLibrary.shared.walkCycle(GameSession.registerAdventurer(tamer))
+        #expect(cycle.chibi == nil)
+        let walker = Walker(cycle: cycle, label: nil)
+        walker.setWeapon(weapon)
+        #expect(walker.sprite.childNode(withName: "weapon") != nil)
     }
 }

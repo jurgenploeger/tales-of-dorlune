@@ -6,7 +6,7 @@ import UIKit
 struct BotPortraitTests {
     @Test(arguments: ["human", "elf", "dwarf"])
     func usesResolvedBodyAndHair(_ raceID: String) throws {
-        let race = Content.shared.race(raceID)
+        let race = Content.shared.appearanceRace(raceID)
         let defaultBody = raceID == "elf" ? "female" : "male"
         let old = Look(hair: "blue", outfit: "green", skin: "deep")
         let resolved = Look(hair: old.hair, outfit: old.outfit, skin: old.skin,

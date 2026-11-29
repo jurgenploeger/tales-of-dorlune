@@ -43,7 +43,7 @@ struct AdventurerCard: View {
                         }
                     }
                     .font(HUDStyle.font(13))
-                    Text("\(content.race(adventurer.raceID).name) · \(content.classDef(adventurer.classID).name)")
+                    Text("\(content.appearanceRace(adventurer.raceID).name) · \(content.classDef(adventurer.classID).name)")
                         .font(HUDStyle.font(10))
                         .foregroundStyle(HUDStyle.cream)
                     // Travelling with friends, as you do with your party.

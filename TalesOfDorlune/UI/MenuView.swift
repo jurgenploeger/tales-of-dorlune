@@ -822,7 +822,7 @@ private struct CharacterTab: View {
                 if let title = session.wornTitle {
                     TitleBadge(title: title, size: 12)
                 }
-                Text("\(session.heroRace.name) · \(session.heroClass.name)")
+                Text("\(session.heroAppearanceRace.name) · \(session.heroClass.name)")
                     .font(HUDStyle.font(12))
                     .foregroundStyle(HUDStyle.gold)
                 if session.canChooseClass {
@@ -1420,7 +1420,7 @@ private struct FriendsTab: View {
             case .nearby: if !online || !session.adventurersAround.contains(friend.id) { return false }
             }
             guard !query.isEmpty else { return true }
-            var words = [friend.name, content.race(friend.raceID).name, content.classDef(friend.classID).name]
+            var words = [friend.name, content.appearanceRace(friend.raceID).name, content.classDef(friend.classID).name]
             if case let .online(mapID) = session.status(of: friend) { words.append(content.map(mapID)?.name ?? "") }
             return words.contains { $0.localizedStandardContains(query) }
         }
@@ -1566,7 +1566,7 @@ private struct FriendRow: View {
                     Text(friend.name)
                     NameBadge(badge: .bot)
                 }
-                Text(L("Lv {level} {race} {class}", ["level": friend.level, "race": session.content.race(friend.raceID).name, "class": session.content.classDef(friend.classID).name]))
+                Text(L("Lv {level} {race} {class}", ["level": friend.level, "race": session.content.appearanceRace(friend.raceID).name, "class": session.content.classDef(friend.classID).name]))
                     .font(HUDStyle.font(10))
                     .foregroundStyle(HUDStyle.dim)
                 // Their companion shows beside them; no line naming it too (the user, 2026-11-19).
@@ -1701,7 +1701,7 @@ struct FriendMapWindow: View {
                         SpriteImage(art: session.artID(for: friend), size: 44)
                             .frame(width: 48, height: 48)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(L("Lv {level} {race} {class}", ["level": friend.level, "race": session.content.race(friend.raceID).name, "class": session.content.classDef(friend.classID).name]))
+                            Text(L("Lv {level} {race} {class}", ["level": friend.level, "race": session.content.appearanceRace(friend.raceID).name, "class": session.content.classDef(friend.classID).name]))
                                 .font(HUDStyle.font(11))
                                 .foregroundStyle(HUDStyle.dim)
                             Text(caption)
