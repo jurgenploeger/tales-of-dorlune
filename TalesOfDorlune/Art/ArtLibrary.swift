@@ -233,8 +233,8 @@ final class ArtLibrary {
         return image
     }
 
-    /// An item's visible pixels, fitted inside its padded Inventory or Hero tile.
-    func itemTileImage(_ id: String) -> UIImage? {
+    /// Visible art pixels for views that supply their own spacing.
+    func trimmedArtImage(_ id: String) -> UIImage? {
         let key = "item-tile:" + id
         if let cached = images[key] { return cached }
         guard let full = artImage(id), let image = full.cgImage else { return nil }

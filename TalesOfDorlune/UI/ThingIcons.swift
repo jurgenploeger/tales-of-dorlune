@@ -178,7 +178,7 @@ struct PaddedItemTile: View {
 
     @ViewBuilder
     private func picture(_ item: ItemDef) -> some View {
-        if let art = item.art.flatMap(ArtLibrary.shared.itemTileImage) {
+        if let art = item.art.flatMap(ArtLibrary.shared.trimmedArtImage) {
             Image(uiImage: art)
                 .interpolation(.none)
                 .resizable()

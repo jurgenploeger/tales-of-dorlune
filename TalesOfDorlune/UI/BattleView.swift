@@ -70,25 +70,29 @@ struct BattleView: View {
     /// time runs round your face bottom left (`TurnRing`). No boss bar either: the boss's HP is on its
     /// own plate under its feet, as everyone's is (the user, the same day).
     private var topBar: some View {
-        VStack(spacing: 6) {
-            // As tall as the top row at least, so the field below doesn't shift with the message; on
-            // its side the line can run wider.
-            Group {
-                if let cast = controller.castNotice, controller.phase != .finished {
-                    BattleCastCard(cast: cast, compact: verticalSizeClass == .compact)
-                } else {
+        Group {
+            if let cast = controller.castNotice, controller.phase != .finished {
+                BattleCastAnnouncement(cast: cast, compact: verticalSizeClass == .compact)
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .topTrailing) {
+                        if controller.waveCount > 1 {
+                            WaveTracker(wave: controller.wave, total: controller.waveCount)
+                        }
+                    }
+            } else {
+                VStack(spacing: 6) {
                     logLine
+                        .frame(minHeight: Self.topRowHeight)
+                        .frame(maxWidth: verticalSizeClass == .compact ? 520 : 360)
+                    if controller.waveCount > 1 {
+                        WaveTracker(wave: controller.wave, total: controller.waveCount)
+                    }
                 }
-            }
-            .frame(minHeight: Self.topRowHeight)
-            .frame(maxWidth: verticalSizeClass == .compact ? 520 : 360)
-            // Casts replace one another immediately, including when a round changes phase.
-            .transaction { $0.animation = nil }
-            if controller.waveCount > 1 {
-                WaveTracker(wave: controller.wave, total: controller.waveCount)
             }
         }
         .frame(maxWidth: .infinity)
+        // Consecutive casts replace one another immediately, also under Reduce Motion.
+        .transaction { $0.animation = nil }
         .allowsHitTesting(false)
     }
 
@@ -173,37 +177,60 @@ struct BattleView: View {
     }
 }
 
-private struct BattleCastCard: View {
+private struct BattleCastAnnouncement: View {
     let cast: BattleController.CastNotice
     let compact: Bool
 
+    @Environment(\.displayScale) private var displayScale
+
+    private var artSize: CGFloat { compact ? 46 : 76 }
+
     var body: some View {
-        HStack(spacing: 8) {
-            SkillIcon(skill: cast.skill, size: compact ? 48 : 64)
+        VStack(spacing: compact ? 2 : 4) {
+            painting
+                .frame(width: artSize, height: artSize)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(cast.skill.name)
-                    .font(HUDStyle.title(compact ? 17 : 19))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.75)
-                let detail = [cast.caster, cast.rank].compactMap { $0 }.joined(separator: " · ")
-                if !detail.isEmpty {
-                    Text(detail)
-                        .font(HUDStyle.font(11))
-                        .foregroundStyle(HUDStyle.cream)
-                        .lineLimit(1)
-                }
-            }
+            Text(cast.skill.name)
+                .font(HUDStyle.title(compact ? 15 : 20))
+                .foregroundStyle(HUDStyle.cream)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(HUDStyle.gold)
-        .padding(.horizontal, 9)
-        .padding(.vertical, compact ? 2 : 4)
+        .frame(maxWidth: compact ? 226 : 276)
         .background {
-            let shape = RoundedRectangle(cornerRadius: 13)
-            shape.fill(HUDStyle.ink.opacity(0.94))
-                .overlay { shape.strokeBorder(HUDStyle.frameDark, lineWidth: 1) }
+            Rectangle()
+                .fill(.black.opacity(0.73))
+                .mask {
+                    EllipticalGradient(stops: [
+                        .init(color: .white, location: 0),
+                        .init(color: .white, location: 0.38),
+                        .init(color: .clear, location: 1),
+                    ])
+                }
+                .padding(.horizontal, -18)
+                .padding(.vertical, -12)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(cast.skill.name)
+        .accessibilityValue([cast.caster, cast.rank].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    @ViewBuilder
+    private var painting: some View {
+        if let art = cast.skill.art.flatMap(ArtLibrary.shared.trimmedArtImage) {
+            // Enlarge whole source texels at the current screen density.
+            let pixelScale = max(1, floor(artSize * displayScale / max(art.size.width, art.size.height)))
+            Image(uiImage: art)
+                .interpolation(.none)
+                .resizable()
+                .frame(width: art.size.width * pixelScale / displayScale,
+                       height: art.size.height * pixelScale / displayScale)
+        } else {
+            IconImage(cast.skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: artSize * 0.72)
+                .foregroundStyle(HUDStyle.gold)
+        }
     }
 }
 
@@ -1373,7 +1400,7 @@ struct SkillCommandButton: View {
     private var face: some View {
         Group {
             if let picture = GameControlArt.approvedImage(skill.id, inBattle: true)
-                ?? skill.art.flatMap(ArtLibrary.shared.itemTileImage) {
+                ?? skill.art.flatMap(ArtLibrary.shared.trimmedArtImage) {
                 Image(uiImage: picture)
                     .interpolation(picture.size.width > 64 ? .high : .none)
                     .resizable()
