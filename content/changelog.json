@@ -2,6 +2,17 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
+      "version": "0.9.269",
+      "date": "2026-11-29",
+      "title": "New heroes and artwork",
+      "notes": [
+        "Human and Elf heroes, townsfolk, and hundreds of equipment and inventory items have new pixel art.",
+        "Inventory and Hero use updated item tiles, and battle marks the party member choosing an action.",
+        "Choose Original or Meadow Green under HUD style in Settings.",
+        "Cave entrances, landscapes, and the title and loading screens have updated artwork."
+      ]
+    },
+    {
       "version": "0.9.268",
       "date": "2026-11-28",
       "title": "Bows and gear",

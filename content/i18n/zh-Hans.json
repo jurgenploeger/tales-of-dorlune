@@ -1,6 +1,11 @@
 {
   "_about": "zh-Hans translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "New heroes and artwork": "全新的英雄与美术",
+    "Human and Elf heroes, townsfolk, and hundreds of equipment and inventory items have new pixel art.": "人类与精灵英雄、镇民，以及数百件装备和背包物品都有了新的像素美术。",
+    "Inventory and Hero use updated item tiles, and battle marks the party member choosing an action.": "背包与英雄界面的物品格已更新。战斗中会标记正在选择行动的队员。",
+    "Choose Original or Meadow Green under HUD style in Settings.": "在设置的 界面风格中可选择原版或草甸绿。",
+    "Cave entrances, landscapes, and the title and loading screens have updated artwork.": "洞穴入口、地貌、标题画面和加载画面使用了新美术。",
     "Bows and gear": "弓与装备",
     "Beast Tamers can fire bows, and body armor has matching legwear.": "驯兽师可以用弓射箭，每件躯干护甲都有配套的腿部装备。",
     "Battle, capture and teleport effects use pixel art.": "战斗、捕捉和传送效果采用像素美术。",

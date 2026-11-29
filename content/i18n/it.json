@@ -1,6 +1,11 @@
 {
   "_about": "it translations, keyed by the English text (tools/i18n.py). Missing ones show in English.",
   "strings": {
+    "New heroes and artwork": "Nuovi eroi e grafica",
+    "Human and Elf heroes, townsfolk, and hundreds of equipment and inventory items have new pixel art.": "Gli eroi umani ed elfi, gli abitanti e centinaia di oggetti di equipaggiamento e inventario hanno una nuova pixel art.",
+    "Inventory and Hero use updated item tiles, and battle marks the party member choosing an action.": "Inventario ed Eroe hanno nuove caselle. In battaglia viene evidenziato il membro del gruppo che sta scegliendo un’azione.",
+    "Choose Original or Meadow Green under HUD style in Settings.": "Scegli Originale o Verde prato alla voce Stile interfaccia nelle impostazioni.",
+    "Cave entrances, landscapes, and the title and loading screens have updated artwork.": "Gli ingressi delle caverne, i paesaggi e le schermate del titolo e di caricamento hanno una nuova grafica.",
     "Bows and gear": "Archi ed equipaggiamento",
     "Beast Tamers can fire bows, and body armor has matching legwear.": "I domatori possono tirare con l’arco e ogni armatura ha un capo coordinato per le gambe.",
     "Battle, capture and teleport effects use pixel art.": "Gli effetti di combattimento, cattura e teletrasporto sono in pixel art.",
