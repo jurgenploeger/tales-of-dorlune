@@ -396,7 +396,7 @@ final class Ambience {
 
     private static func cloudShadow(bounds: CGRect, rng: inout SeededRandom) -> SKNode {
         let width = CGFloat.random(in: 380...620, using: &rng)
-        let cloud = SKSpriteNode(texture: SoftTextures.cloud, size: CGSize(width: width, height: width * 0.45))
+        let cloud = SKSpriteNode(texture: PixelShadow.cloud, size: CGSize(width: width, height: width * 0.45))
         cloud.color = .black
         cloud.colorBlendFactor = 1
         cloud.alpha = 0.1
@@ -411,6 +411,37 @@ final class Ambience {
         let loop = SKAction.repeatForever(.sequence([.moveTo(x: left, duration: 0), .moveTo(x: right, duration: TimeInterval((right - left) / speed))]))
         cloud.run(.sequence([first, loop]))
         return cloud
+    }
+}
+
+/// Three opacity steps on the source texel grid. Scale the same texture for each receiver.
+enum PixelShadow {
+    static let contact = stepped(SoftTextures.glow)
+    static let cloud = stepped(SoftTextures.cloud)
+
+    nonisolated static func depth(_ value: Float) -> Float {
+        switch value {
+        case ..<0.12: 0
+        case ..<0.42: 0.27
+        case ..<0.72: 0.56
+        default: 0.88
+        }
+    }
+
+    private static func stepped(_ texture: SKTexture) -> SKTexture {
+        let source = texture.cgImage()
+        guard var pixels = PixelImage.pixels(of: source, width: source.width, height: source.height) else { return texture }
+        for offset in stride(from: 0, to: pixels.count, by: 4) {
+            let shade = UInt8((depth(Float(pixels[offset + 3]) / 255) * 255).rounded())
+            pixels[offset] = shade
+            pixels[offset + 1] = shade
+            pixels[offset + 2] = shade
+            pixels[offset + 3] = shade
+        }
+        guard let image = PixelImage.make(pixels, width: source.width, height: source.height) else { return texture }
+        let stepTexture = SKTexture(cgImage: image)
+        stepTexture.filteringMode = .nearest
+        return stepTexture
     }
 }
 

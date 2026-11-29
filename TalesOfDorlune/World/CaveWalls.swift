@@ -11,7 +11,7 @@ import SpriteKit
 /// flat raised layer underneath. Walls stay solid: whoever walks behind one is hidden, and their
 /// name tag shows where they are.
 final class CaveWalls {
-    /// Faces, edges and soft shadows (in points) around each block's texture.
+    /// Faces, edges and stepped shadows (in points) around each block's texture.
     private static let pad: CGFloat = 10
     /// The tops of the walls are in shadow, so they stand apart from the lit floor.
     private static let topShade: CGFloat = 0.45
@@ -258,7 +258,6 @@ final class CaveWalls {
         }
         let darkToFloor = gradient(UIColor(white: 0, alpha: 0.45), UIColor(white: 0, alpha: 0))
         let lipShine = gradient(UIColor(white: 1, alpha: 0), UIColor(white: 1, alpha: 0.22))
-        let shadow = gradient(UIColor(white: 0, alpha: 0.4), UIColor(white: 0, alpha: 0))
 
         /// A point in the cell's grid units, on the floor, in block points.
         func floor(_ p: CGPoint) -> CGPoint {
@@ -296,16 +295,22 @@ final class CaveWalls {
             context.drawLinearGradient(lipShine, start: CGPoint(x: 0, y: height - 7), end: CGPoint(x: 0, y: height), options: [])
             context.restoreGState()
         }
-        /// A soft shadow on the floor in front of a face (`out` points away from the wall).
+        /// Three bands follow the existing floor projection away from the wall.
         func floorShadow(_ a: CGPoint, _ b: CGPoint, out: CGVector) {
-            let path = CGMutablePath()
-            path.addLines(between: [a, b, b + out, a + out])
-            path.closeSubpath()
             context.saveGState()
-            context.addPath(path)
-            context.clip()
-            let mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
-            context.drawLinearGradient(shadow, start: mid, end: mid + out, options: [])
+            context.setShouldAntialias(false)
+            let tones: [CGFloat] = [0.33, 0.20, 0.08]
+            for (index, alpha) in tones.enumerated() {
+                let near = CGFloat(index) / 3
+                let far = CGFloat(index + 1) / 3
+                let nearOffset = CGVector(dx: out.dx * near, dy: out.dy * near)
+                let farOffset = CGVector(dx: out.dx * far, dy: out.dy * far)
+                context.beginPath()
+                context.addLines(between: [a + nearOffset, b + nearOffset, b + farOffset, a + farOffset])
+                context.closePath()
+                context.setFillColor(UIColor(white: 0, alpha: alpha).cgColor)
+                context.fillPath()
+            }
             context.restoreGState()
         }
 

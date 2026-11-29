@@ -280,8 +280,6 @@ nonisolated enum CanopyPainter {
     static let core = 0.62
     /// How much lighter it is at the far end, the tip of the shade, than at the foot: it fades along it.
     static let tipFade: Float = 0.65
-    /// How soft its edge is: two box blurs this many pixels round, about twice that across.
-    static let softness = 2
     /// How much of the shade a fleck of light where the leaves part leaves.
     static let fleckShade: Float = 0.3
     /// How long the shade is next to real geometry (real shadows read far too long at midday), and
@@ -379,7 +377,7 @@ nonisolated enum CanopyPainter {
         }
         guard any else { return nil }
         // Flecks of light where the leaves part: only well inside the shade, so a fleck never
-        // opens onto its edge; softened with the rest below.
+        // opens onto its edge.
         for y in 3..<(full - 3) {
             for x in 4..<(full - 4) where mask[y * full + x] > 0 {
                 guard mask[y * full + x - 4] > 0, mask[y * full + x + 4] > 0, mask[(y - 3) * full + x] > 0, mask[(y + 3) * full + x] > 0
@@ -387,15 +385,12 @@ nonisolated enum CanopyPainter {
                 if noise(Double(left) + Double(x) + 0.5, Double(top) - Double(y) - 0.5) > fleckCut { mask[y * full + x] *= fleckShade }
             }
         }
-        // A soft edge: blurred twice (near enough a gaussian), within the border round the picture.
-        blur(&mask, side: full, radius: softness)
-        blur(&mask, side: full, radius: softness)
         var pixels = [UInt8](repeating: 255, count: side * side * 4)
         let power = job.strength
         for y in 0..<side {
             for x in 0..<side {
-                let depth = mask[(y + m) * full + x + m]
-                guard depth > 0.004 else { continue }
+                let depth = PixelShadow.depth(mask[(y + m) * full + x + m])
+                guard depth > 0 else { continue }
                 let a = Double(depth) * core * power, o = (y * side + x) * 4
                 pixels[o] = UInt8((255 * (1 - a * (1 - lean.r))).rounded())
                 pixels[o + 1] = UInt8((255 * (1 - a * (1 - lean.g))).rounded())
@@ -420,29 +415,6 @@ nonisolated enum CanopyPainter {
             along += step
         }
         return .greatestFiniteMagnitude
-    }
-
-    /// Blurs `mask` (`side` pixels square) with a box `radius` pixels round, across then down.
-    private static func blur(_ mask: inout [Float], side: Int, radius: Int) {
-        var across = [Float](repeating: 0, count: mask.count)
-        let scale = 1 / Float(2 * radius + 1)
-        for y in 0..<side {
-            let row = y * side
-            var sum: Float = 0
-            for x in -radius...radius { sum += mask[row + min(max(x, 0), side - 1)] }
-            for x in 0..<side {
-                across[row + x] = sum * scale
-                sum += mask[row + min(x + radius + 1, side - 1)] - mask[row + max(x - radius, 0)]
-            }
-        }
-        for x in 0..<side {
-            var sum: Float = 0
-            for y in -radius...radius { sum += across[min(max(y, 0), side - 1) * side + x] }
-            for y in 0..<side {
-                mask[y * side + x] = sum * scale
-                sum += across[min(y + radius + 1, side - 1) * side + x] - across[max(y - radius, 0) * side + x]
-            }
-        }
     }
 
     /// Fills an ellipse into `mask` (`side` pixels square, row 0 at the top) to `depth` where it's

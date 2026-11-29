@@ -231,7 +231,7 @@ final class Lighting {
             var to = far
             for (index, span) in spans.enumerated() {
                 let from = index == spans.count - 1 ? -far : span.from
-                let shadow = SKSpriteNode(texture: SoftTextures.glow)
+                let shadow = SKSpriteNode(texture: PixelShadow.contact)
                 shadow.color = .black
                 shadow.colorBlendFactor = 1
                 shadow.zPosition = span.z + 0.1

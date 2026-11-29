@@ -46,7 +46,7 @@ final class Critters {
             home = point
             let body = SKSpriteNode(texture: frames[0])
             self.body = body
-            shadow = SKSpriteNode(texture: SoftTextures.glow, size: CGSize(width: body.size.width * 0.9, height: 5))
+            shadow = SKSpriteNode(texture: PixelShadow.contact, size: CGSize(width: body.size.width * 0.9, height: 5))
             body.anchorPoint = CGPoint(x: 0.5, y: 0.1)
             body.zPosition = 0.5
             shadow.color = .black
@@ -399,7 +399,7 @@ final class Critters {
             }
             bird.run(.sequence([path, .removeFromParent()]), withKey: "fly")
             world.addChild(bird)
-            let shadow = SKSpriteNode(texture: SoftTextures.glow, size: CGSize(width: bird.size.width * 1.2, height: 6))
+            let shadow = SKSpriteNode(texture: PixelShadow.contact, size: CGSize(width: bird.size.width * 1.2, height: 6))
             shadow.color = .black
             shadow.colorBlendFactor = 1
             shadow.alpha = 0.12
