@@ -159,11 +159,11 @@ struct BattlePresentationTests {
                             level: 1, element: .neutral, stats: Stats(hp: 40, attack: 10, defense: 8, speed: 10), hp: 40, mp: 0, skills: [], captureRate: 0)
         let actor = BattleActor(fighter: foe, art: .shared)
         let mark = try #require(actor.childNode(withName: "opposingTargetRune") as? SKSpriteNode)
-        #expect(mark.position == .zero && mark.alpha == 0.55)
+        #expect(mark.position == .zero && abs(mark.alpha - 0.55) < 0.0001)
         actor.setHighlighted(true)
         #expect(mark.alpha == 1 && mark.colorBlendFactor == 0)
         actor.setHighlighted(false)
-        #expect(mark.alpha == 0.55 && mark.colorBlendFactor == 0.85)
+        #expect(abs(mark.alpha - 0.55) < 0.0001 && abs(mark.colorBlendFactor - 0.85) < 0.0001)
     }
 
     @Test func newCastWinsOverAnOlderDismissal() throws {
