@@ -1062,6 +1062,20 @@ private struct AutoPlaying: View {
     @State private var turning = false
 
     var body: some View {
+        VStack(alignment: .trailing, spacing: 16) {
+            Text(L("Tap to take over"))
+                .font(HUDStyle.font(10))
+                .foregroundStyle(HUDStyle.cream)
+                .multilineTextAlignment(.trailing)
+                .shadow(color: .black, radius: 0, x: 1, y: 1)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minWidth: 88)
+                .accessibilityHidden(true)
+            control
+        }
+    }
+
+    private var control: some View {
         Button {
             SoundEffects.shared.play(.tap, volume: 0.7)
             onTakeOver()
@@ -1081,14 +1095,6 @@ private struct AutoPlaying: View {
                         .stroke(HUDStyle.gold, style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [9, 7]))
                         .frame(width: 104, height: 104)
                         .rotationEffect(.degrees(turning ? 360 : 0))
-                }
-                .overlay(alignment: .top) {
-                    Text(L("Tap to take over"))
-                        .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.cream)
-                        .shadow(color: .black, radius: 0, x: 1, y: 1)
-                        .fixedSize()
-                        .offset(y: -30)
                 }
         }
         .buttonStyle(RoundPressStyle())
