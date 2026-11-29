@@ -65,7 +65,8 @@
         "amethyst_helm"
       ],
       "hair": "hide",
-      "group": "iron_plate"
+      "group": "iron_plate",
+      "shellFit": true
     },
     "amethyst_hide": {
       "slot": "armor",
@@ -81,7 +82,8 @@
         "amethyst_hide_hood"
       ],
       "hair": "hide",
-      "group": "hide_hood"
+      "group": "hide_hood",
+      "shellFit": true
     },
     "amethyst_hide_leggings": {
       "slot": "legs",
@@ -153,7 +155,8 @@
         "aquamarine_helm"
       ],
       "hair": "hide",
-      "group": "iron_plate"
+      "group": "iron_plate",
+      "shellFit": true
     },
     "aquamarine_hide": {
       "slot": "armor",
@@ -169,7 +172,8 @@
         "aquamarine_hide_hood"
       ],
       "hair": "hide",
-      "group": "hide_hood"
+      "group": "hide_hood",
+      "shellFit": true
     },
     "aquamarine_hide_leggings": {
       "slot": "legs",
@@ -278,7 +282,8 @@
         "azure_dragon_helm"
       ],
       "hair": "hide",
-      "group": "dragon_mail"
+      "group": "dragon_mail",
+      "shellFit": true
     },
     "azure_dragon_legguards": {
       "slot": "legs",
@@ -543,7 +548,8 @@
         "chain_coif"
       ],
       "hair": "hide",
-      "group": "chain_mail"
+      "group": "chain_mail",
+      "shellFit": true
     },
     "chain_mail": {
       "slot": "armor",
@@ -607,7 +613,8 @@
         "copper_helm"
       ],
       "hair": "hide",
-      "group": "iron_plate"
+      "group": "iron_plate",
+      "shellFit": true
     },
     "copper_hide": {
       "slot": "armor",
@@ -623,7 +630,8 @@
         "copper_hide_hood"
       ],
       "hair": "hide",
-      "group": "hide_hood"
+      "group": "hide_hood",
+      "shellFit": true
     },
     "copper_hide_leggings": {
       "slot": "legs",
@@ -722,7 +730,8 @@
         "crimson_ranger_hood"
       ],
       "hair": "hide",
-      "group": "ranger_cloak"
+      "group": "ranger_cloak",
+      "shellFit": true
     },
     "crocodile_whip": {
       "slot": "weapon",
@@ -867,7 +876,8 @@
         "dragon_helm"
       ],
       "hair": "hide",
-      "group": "dragon_mail"
+      "group": "dragon_mail",
+      "shellFit": true
     },
     "dragon_mail": {
       "slot": "armor",
@@ -924,7 +934,8 @@
         "emerald_dragon_helm"
       ],
       "hair": "hide",
-      "group": "dragon_mail"
+      "group": "dragon_mail",
+      "shellFit": true
     },
     "emerald_dragon_legguards": {
       "slot": "legs",
@@ -1081,7 +1092,8 @@
         "gilded_chain_coif"
       ],
       "hair": "hide",
-      "group": "chain_mail"
+      "group": "chain_mail",
+      "shellFit": true
     },
     "gilded_chain_mail": {
       "slot": "armor",
@@ -1148,7 +1160,8 @@
         "golden_dragon_helm"
       ],
       "hair": "hide",
-      "group": "dragon_mail"
+      "group": "dragon_mail",
+      "shellFit": true
     },
     "golden_dragon_legguards": {
       "slot": "legs",
@@ -1172,7 +1185,8 @@
         "golden_helm"
       ],
       "hair": "hide",
-      "group": "iron_plate"
+      "group": "iron_plate",
+      "shellFit": true
     },
     "golden_legplates": {
       "slot": "legs",
@@ -1247,7 +1261,8 @@
         "goldleaf_helm"
       ],
       "hair": "hide",
-      "group": "iron_plate"
+      "group": "iron_plate",
+      "shellFit": true
     },
     "goldleaf_legplates": {
       "slot": "legs",
@@ -1424,7 +1439,8 @@
         "howlmaster_hood"
       ],
       "hair": "hide",
-      "group": "ranger_cloak"
+      "group": "ranger_cloak",
+      "shellFit": true
     },
     "howlmaster_mantle": {
       "slot": "armor",
@@ -1474,7 +1490,8 @@
       "sheets": [
         "iron_helm"
       ],
-      "hair": "hide"
+      "hair": "hide",
+      "shellFit": true
     },
     "iron_legplates": {
       "slot": "legs",
@@ -1549,7 +1566,8 @@
         "jade_helm"
       ],
       "hair": "hide",
-      "group": "iron_plate"
+      "group": "iron_plate",
+      "shellFit": true
     },
     "jade_hide": {
       "slot": "armor",
@@ -1565,7 +1583,8 @@
         "jade_hide_hood"
       ],
       "hair": "hide",
-      "group": "hide_hood"
+      "group": "hide_hood",
+      "shellFit": true
     },
     "jade_hide_leggings": {
       "slot": "legs",
@@ -1973,7 +1992,8 @@
         "onyx_helm"
       ],
       "hair": "hide",
-      "group": "iron_plate"
+      "group": "iron_plate",
+      "shellFit": true
     },
     "onyx_hide": {
       "slot": "armor",
@@ -1989,7 +2009,8 @@
         "onyx_hide_hood"
       ],
       "hair": "hide",
-      "group": "hide_hood"
+      "group": "hide_hood",
+      "shellFit": true
     },
     "onyx_hide_leggings": {
       "slot": "legs",
@@ -2062,7 +2083,8 @@
         "oxhide_helm"
       ],
       "hair": "hide",
-      "group": "iron_plate"
+      "group": "iron_plate",
+      "shellFit": true
     },
     "oxhide_legplates": {
       "slot": "legs",
@@ -2196,7 +2218,8 @@
         "prismscale_helm"
       ],
       "hair": "hide",
-      "group": "dragon_mail"
+      "group": "dragon_mail",
+      "shellFit": true
     },
     "prismscale_legguards": {
       "slot": "legs",
@@ -2253,7 +2276,8 @@
         "puppeteers_cowl"
       ],
       "hair": "hide",
-      "group": "chain_mail"
+      "group": "chain_mail",
+      "shellFit": true
     },
     "purple_star_staff": {
       "slot": "weapon",
@@ -2295,7 +2319,8 @@
         "ranger_hood"
       ],
       "hair": "hide",
-      "group": "ranger_cloak"
+      "group": "ranger_cloak",
+      "shellFit": true
     },
     "rat_cavern_cape": {
       "slot": "cape",
@@ -2380,7 +2405,8 @@
         "reedguard_helm"
       ],
       "hair": "hide",
-      "group": "reedguard_helm"
+      "group": "reedguard_helm",
+      "shellFit": true
     },
     "rose_snow_cloak": {
       "slot": "armor",
@@ -2396,7 +2422,8 @@
         "rose_snow_hood"
       ],
       "hair": "hide",
-      "group": "snow_cloak"
+      "group": "snow_cloak",
+      "shellFit": true
     },
     "rose_snow_leggings": {
       "slot": "legs",
@@ -2445,7 +2472,8 @@
         "ruby_helm"
       ],
       "hair": "hide",
-      "group": "iron_plate"
+      "group": "iron_plate",
+      "shellFit": true
     },
     "ruby_hide": {
       "slot": "armor",
@@ -2461,7 +2489,8 @@
         "ruby_hide_hood"
       ],
       "hair": "hide",
-      "group": "hide_hood"
+      "group": "hide_hood",
+      "shellFit": true
     },
     "ruby_hide_leggings": {
       "slot": "legs",
@@ -2541,7 +2570,8 @@
         "sapphire_helm"
       ],
       "hair": "hide",
-      "group": "iron_plate"
+      "group": "iron_plate",
+      "shellFit": true
     },
     "sapphire_hide": {
       "slot": "armor",
@@ -2557,7 +2587,8 @@
         "sapphire_hide_hood"
       ],
       "hair": "hide",
-      "group": "hide_hood"
+      "group": "hide_hood",
+      "shellFit": true
     },
     "sapphire_hide_leggings": {
       "slot": "legs",
@@ -2639,7 +2670,8 @@
         "shadow_snow_hood"
       ],
       "hair": "hide",
-      "group": "snow_cloak"
+      "group": "snow_cloak",
+      "shellFit": true
     },
     "shadow_snow_leggings": {
       "slot": "legs",
@@ -2728,7 +2760,8 @@
         "silver_helm"
       ],
       "hair": "hide",
-      "group": "iron_plate"
+      "group": "iron_plate",
+      "shellFit": true
     },
     "silver_hide": {
       "slot": "armor",
@@ -2744,7 +2777,8 @@
         "silver_hide_hood"
       ],
       "hair": "hide",
-      "group": "hide_hood"
+      "group": "hide_hood",
+      "shellFit": true
     },
     "silver_hide_leggings": {
       "slot": "legs",
@@ -2897,7 +2931,8 @@
         "snow_hood"
       ],
       "hair": "hide",
-      "group": "snow_cloak"
+      "group": "snow_cloak",
+      "shellFit": true
     },
     "snow_leggings": {
       "slot": "legs",
@@ -3287,7 +3322,8 @@
         "topaz_helm"
       ],
       "hair": "hide",
-      "group": "iron_plate"
+      "group": "iron_plate",
+      "shellFit": true
     },
     "topaz_hide": {
       "slot": "armor",
@@ -3303,7 +3339,8 @@
         "topaz_hide_hood"
       ],
       "hair": "hide",
-      "group": "hide_hood"
+      "group": "hide_hood",
+      "shellFit": true
     },
     "topaz_hide_leggings": {
       "slot": "legs",
@@ -3413,7 +3450,8 @@
         "wavecrest_scale_helm"
       ],
       "hair": "hide",
-      "group": "dragon_mail"
+      "group": "dragon_mail",
+      "shellFit": true
     },
     "wavecrest_scale_legguards": {
       "slot": "legs",
@@ -3454,7 +3492,8 @@
         "waywatch_sallet"
       ],
       "hair": "hide",
-      "group": "waywatch_sallet"
+      "group": "waywatch_sallet",
+      "shellFit": true
     },
     "whitewood_whip": {
       "slot": "weapon",
