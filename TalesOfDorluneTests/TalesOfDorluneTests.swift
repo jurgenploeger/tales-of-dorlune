@@ -5759,7 +5759,7 @@ struct OrdinaryCharacterAppearanceTests {
     }
 
     @Test func anUnfittedBowKeepsTheBotsOriginalEquippedPose() throws {
-        let tamer = Adventurer(name: "Bow fixture", raceID: "elf", classID: "tamer", level: 24,
+        let tamer = Adventurer(id: UUID(uuidString: "01000000-0000-0000-0000-000000000000")!, name: "Bow fixture", raceID: "elf", classID: "tamer", level: 24,
                                look: .standard, petSpecies: nil)
         let weapon = try #require(GameSession.weapon(for: tamer))
         #expect(weapon.isBow)
