@@ -36,6 +36,30 @@ final class LandStage {
     private let session: GameSession
     private let plan: LandPlan
     private let tiles: GroundTiles
+    /// Each pictured entrance occupies its actual face and extends toward the road. Characters
+    /// walking in front of its high jamb still need to draw in front of the same single sprite.
+    private struct EntranceLayer {
+        let horizontalReach: ClosedRange<CGFloat>
+        let gridFoot: CGPoint
+        let inward: CGVector
+        let characterDepth: CGFloat
+    }
+    private var entranceLayers: [EntranceLayer] = []
+
+    func walkerDepth(at point: CGPoint) -> CGFloat {
+        var depth = map.depth(at: point)
+        for layer in entranceLayers where depth < layer.characterDepth && layer.horizontalReach.contains(point.x) {
+            let cellPoint = WorldMap.unproject(point)
+            let fromFoot = cellPoint - layer.gridFoot
+            let inward = fromFoot.dx * layer.inward.dx + fromFoot.dy * layer.inward.dy
+            if inward <= 0.04 * WorldMap.tileSize {
+                // Preserve the order among party members who overlap the same jamb.
+                depth = layer.characterDepth + (depth - layer.characterDepth) * 0.0001
+            }
+        }
+        return depth
+    }
+
     private var chunks: [GridPoint: SKNode] = [:]
     /// Each chunk's layers that keep a depth of the continent's own (`layer(at:lift:)`).
     private var layers: [GridPoint: [CGFloat: SKNode]] = [:]
@@ -1928,37 +1952,47 @@ final class LandStage {
         }
     }
 
-    /// A cave's mouth as its picture (`WorldMap.mouthArt`, ChatGPT's drawings, `tools/cave_mouth_art.py`):
-    /// laid over its rock face, its bottom row on the mouth's foot where the road runs in, graded with the
-    /// land's palette as everything is. The face runs along the map's diagonal on screen, so the picture,
-    /// drawn face on, is sheared to lean with it: each column moved up or down in whole pixels by how far
-    /// along the face it lies (as the town terraces' walls are). Sorted just behind whoever stands at its
-    /// foot, in front of the rock behind it.
+    /// Use the drawing for this face, registered at the cliff foot on the projected road axis.
     private func placeMouth(_ mouth: WorldMap.Hill.Mouth, on hill: WorldMap.Hill, cave: String) {
-        let id = WorldMap.mouthArt(for: cave)
-        guard art.asset(id) != nil else { return }
-        let picture = art.picture(of: art.sprite(id).texture)
-        // How the face leans on screen: up this many points for each one across.
-        let along = WorldMap.project(CGPoint(x: mouth.along.x, y: mouth.along.y))
-        let slope = abs(along.x) > 0.001 ? along.y / along.x : 0
-        // The opening's columns (`tools/cave_mouth_art.py`: x 20 to 107 of 128), its floor faded into the ground.
-        let opening = Int(Double(picture.width) * 22 / 128)...Int(Double(picture.width) * 105 / 128)
-        guard let made = Self.shear(picture, slope: slope, fade: opening) else { return }
-        let sheared = made.0, footUp = made.1
-        let texture = SKTexture(cgImage: sheared)
-        texture.filteringMode = .nearest
-        let size = CGSize(width: sheared.width, height: sheared.height)
-        let node = SKSpriteNode(texture: texture, size: size)
-        node.anchorPoint = CGPoint(x: 0.5, y: footUp / size.height)
         let tile = WorldMap.tileSize
         let foot = WorldMap.project(CGPoint(x: mouth.x * tile, y: mouth.y * tile))
-        node.position = CGPoint(x: foot.x.rounded(), y: (foot.y + hill.height(atCells: mouth.x, mouth.y)).rounded() - Self.mouthSink)
+        let along = WorldMap.project(CGPoint(x: mouth.along.x, y: mouth.along.y))
+        let rightHigh = along.y * along.x > 0
+        let original = WorldMap.mouthArt(for: cave)
+        let family = cave == "mysterious_cave" ? "cave_mouth_hollow" : original
+        let id = family + (rightHigh ? "-right" : "-left")
+        let node: SKSpriteNode
+        let lift = hill.height(atCells: mouth.x, mouth.y)
+        if let anchor = art.asset(id)?.groundAnchor, let texture = art.generatedTexture(id) {
+            let size = texture.size()
+            node = SKSpriteNode(texture: texture, size: size)
+            node.anchorPoint = CGPoint(x: anchor.x / size.width, y: 1 - anchor.y / size.height)
+            node.position = CGPoint(x: foot.x.rounded(), y: (foot.y + lift).rounded())
+            let reach = (node.frame.minX - 32)...(node.frame.maxX + 32)
+            entranceLayers.append(EntranceLayer(horizontalReach: reach,
+                                                gridFoot: CGPoint(x: mouth.x * tile, y: mouth.y * tile),
+                                                inward: CGVector(dx: mouth.into.x, dy: mouth.into.y),
+                                                characterDepth: -foot.y - 0.875))
+        } else {
+            // Older art bundles contain a front-facing drawing of each cave.
+            guard art.asset(original) != nil else { return }
+            let picture = art.picture(of: art.sprite(original).texture)
+            let opening = Int(Double(picture.width) * 22 / 128)...Int(Double(picture.width) * 105 / 128)
+            let slope = abs(along.x) > 0.001 ? along.y / along.x : 0
+            guard let (image, footUp) = Self.shear(picture, slope: slope, fade: opening) else { return }
+            let texture = SKTexture(cgImage: image)
+            texture.filteringMode = .nearest
+            let size = CGSize(width: image.width, height: image.height)
+            node = SKSpriteNode(texture: texture, size: size)
+            node.anchorPoint = CGPoint(x: 0.5, y: footUp / size.height)
+            node.position = CGPoint(x: foot.x.rounded(), y: (foot.y + lift).rounded() - Self.mouthSink)
+        }
         node.zPosition = -foot.y - 1
         // It stands off the face (the user, 2026-11-25: "add some depth to the cave entrance drawing,
         // because it shows flat now while they are rocks"): its rocks cast a hard shadow on the rock behind,
         // down and to the right, away from the light, in two steps, a near one darker, a far one fainter.
         for (offset, darkness) in [(CGFloat(4), CGFloat(0.16)), (CGFloat(2), CGFloat(0.32))] {
-            let shadow = SKSpriteNode(texture: texture, size: size)
+            let shadow = SKSpriteNode(texture: node.texture, size: node.size)
             shadow.anchorPoint = node.anchorPoint
             shadow.color = .black
             shadow.colorBlendFactor = 1

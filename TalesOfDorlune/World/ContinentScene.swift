@@ -294,7 +294,7 @@ final class ContinentScene: SKScene {
         player.tagMode = .whenStill
         player.fidgets = true
         player.position = point
-        player.zPosition = -point.y
+        player.zPosition = depth(at: point)
         layer.addChild(player)
         addChild(cam)
         camera = cam
@@ -580,11 +580,8 @@ final class ContinentScene: SKScene {
     /// How deep someone standing at `point` sorts: `-y`, or behind a terrace's top where they're on
     /// the ground just behind it (`WorldMap.depthBehindTerrace`), in the land's own depth less its shift.
     func depth(at point: CGPoint) -> CGFloat {
-        guard let owner = store.land(at: Self.cell(at: point)), let land = lands[owner.id],
-              let local = land.map.depthBehindTerrace(CGPoint(x: point.x - land.shift.dx, y: point.y - land.shift.dy)) else {
-            return -point.y
-        }
-        return local - land.shift.dy
+        guard let owner = store.land(at: Self.cell(at: point)), let land = lands[owner.id] else { return -point.y }
+        return land.stage.walkerDepth(at: land.stage.local(point)) - land.shift.dy
     }
 
     // MARK: Walking
@@ -1577,7 +1574,7 @@ final class ContinentScene: SKScene {
         player.path = []
         talkTarget = nil
         player.position = point
-        player.zPosition = -point.y
+        player.zPosition = depth(at: point)
         follower?.position = point + CGVector(dx: -30, dy: 0)
         for ally in allies where ally.waiting == nil { move(ally, to: point + CGVector(dx: -40, dy: -10)) }
         cam.position = point

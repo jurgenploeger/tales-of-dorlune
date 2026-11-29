@@ -21,6 +21,8 @@ nonisolated struct ArtAsset: Decodable {
     /// Which way a single picture looks, "left" (when not given) or "right": it has no side views,
     /// so walking the other way it's mirrored (`WalkCycle.mirrors`). A copy looks the way its base does.
     let faces: String?
+    /// Ground contact in native image pixels measured from its top-left corner.
+    var groundAnchor: CGPoint? = nil
 }
 
 /// One paper-doll layer (an art/sprites PNG) and how it's recoloured before stacking: by its own

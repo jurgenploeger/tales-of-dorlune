@@ -3112,6 +3112,56 @@
       "kind": "prop"
     },
     {
+      "id": "cave_mouth-left",
+      "kind": "prop",
+      "groundAnchor": [101, 99]
+    },
+    {
+      "id": "cave_mouth-right",
+      "kind": "prop",
+      "groundAnchor": [106, 101]
+    },
+    {
+      "id": "cave_mouth_glimmer-left",
+      "kind": "prop",
+      "groundAnchor": [101, 96]
+    },
+    {
+      "id": "cave_mouth_glimmer-right",
+      "kind": "prop",
+      "groundAnchor": [108, 95]
+    },
+    {
+      "id": "cave_mouth_hollow-left",
+      "kind": "prop",
+      "groundAnchor": [101, 86]
+    },
+    {
+      "id": "cave_mouth_hollow-right",
+      "kind": "prop",
+      "groundAnchor": [100, 82]
+    },
+    {
+      "id": "cave_mouth_rat-left",
+      "kind": "prop",
+      "groundAnchor": [105, 108]
+    },
+    {
+      "id": "cave_mouth_rat-right",
+      "kind": "prop",
+      "groundAnchor": [108, 106]
+    },
+    {
+      "id": "cave_mouth_slime-left",
+      "kind": "prop",
+      "groundAnchor": [101, 101]
+    },
+    {
+      "id": "cave_mouth_slime-right",
+      "kind": "prop",
+      "groundAnchor": [105, 99]
+    },
+    {
       "id": "warrior_guild",
       "scale": 1,
       "kind": "building"
