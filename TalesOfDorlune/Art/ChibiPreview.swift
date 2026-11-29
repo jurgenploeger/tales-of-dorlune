@@ -52,6 +52,9 @@ struct ChibiMotion {
 final class ChibiPreview {
     static let shared = ChibiPreview(directory: "chibi-preview")
     static let town = ChibiPreview(directory: "chibi")
+    // The same standing height in the town renderer is painted in 35 rows instead of 51.
+    // Scale the node, so SpriteKit still samples the original 64-pixel frame at display resolution.
+    static let playerDisplayScale: CGFloat = 35.0 / 51.0
 
     struct HeroModels: Decodable {
         struct Model: Decodable {
@@ -306,6 +309,24 @@ final class ChibiPreview {
         return ChibiMotion(walk: walk, idle: idle, blink: blink, attack: nil)
     }
 
+    /// The standing pose's painted height from its native front cell. NPC silhouettes vary,
+    /// so preserve each named NPC's original height rather than using the player's ratio.
+    func npcStandingHeight(_ id: String) -> CGFloat? {
+        guard let sheet = npcs?.sprites[id]?.sheets["idle"],
+              let image = png("npc/" + URL(fileURLWithPath: sheet.file).lastPathComponent) else { return nil }
+        let side = Int(ChibiMotion.size.height)
+        let row = ChibiHeading.south.rawValue
+        let bounds = CGRect(x: 0, y: row * side, width: side, height: side)
+        guard CGRect(x: 0, y: 0, width: image.width, height: image.height).contains(bounds),
+              let frame = image.cropping(to: bounds),
+              let pixels = PixelImage.pixels(of: frame, width: side, height: side) else { return nil }
+        let painted = (0..<side).filter { y in
+            (0..<side).contains { x in pixels[(y * side + x) * 4 + 3] != 0 }
+        }
+        guard let first = painted.first, let last = painted.last else { return nil }
+        return CGFloat(last - first + 1)
+    }
+
     /// Match the seed and the complete resolved look before replacing a local's world art.
     /// A fitted held item travels in the motion frames. Walker still handles the weapon
     /// attachment for the full existing appearance when the fitting does not apply.
@@ -321,7 +342,8 @@ final class ChibiPreview {
         let style = GameSession.style(for: look, race: race)
         guard let fitting = townFitting(race: race.id, body: race.sheet(for: look.gender),
                                        style: style, look: look, items: items) else { return nil }
-        return hero(fitting)?.cycle
+        let scale = self === Self.shared ? Self.playerDisplayScale : 1
+        return hero(fitting)?.cycle(scale: scale)
     }
 
     /// Alternate saved bodies use the verified per-row source columns on the completed pose.

@@ -5556,8 +5556,10 @@ struct StudioPromotionTests {
         let fixed = ["goldleaf_gauntlets", "goldleaf_boots", "goldleaf_legplates", "legend_cape", "goldleaf_pendant", "goldleaf_ring"]
         let natural = try #require(walk(race: "human", look: look,
                                         items: fixed + ["goldleaf_helm", "goldleaf_plate", "goldleaf_blade"], id: "studio-natural").chibi)
-        let white = try #require(walk(race: "human", look: look,
-                                      items: fixed + ["goldleaf_helm~snow_white_dye", "goldleaf_plate~snow_white_dye", "goldleaf_blade~snow_white_dye"], id: "studio-white").chibi)
+        let id = "studio-white"
+        let snowy = try walk(race: "human", look: look,
+                             items: fixed + ["goldleaf_helm~snow_white_dye", "goldleaf_plate~snow_white_dye", "goldleaf_blade~snow_white_dye"], id: id)
+        let white = try #require(snowy.chibi)
         let redTrim = try #require(walk(race: "human", look: look,
                                         items: fixed + ["goldleaf_helm~snow_white_dye~crimson_dye", "goldleaf_plate~snow_white_dye", "goldleaf_blade~snow_white_dye"], id: "studio-red-trim").chibi)
         let front = ChibiHeading.south.rawValue
@@ -5565,8 +5567,16 @@ struct StudioPromotionTests {
         let undyed = try pixels(natural.idle[front][0])
         let shut = try pixels(white.blink[front][0])
         let paintedRows = Set(stride(from: 3, to: a.count, by: 4).filter { a[$0] > 0 }.map { $0 / (4 * 64) })
-        #expect(paintedRows.count >= 48)
+        #expect(paintedRows.count == 51)
         #expect(paintedRows.max() == 60)
+        let walker = Walker(cycle: snowy, label: nil)
+        #expect(abs(walker.sprite.size.height * CGFloat(paintedRows.count) / 64 - 35) < 0.001)
+        #expect(walker.sprite.anchorPoint == ChibiMotion.anchor)
+        let fighter = Combatant(id: 0, side: .party, source: .hero, name: "Hero", art: id, level: 200,
+                                element: .neutral, stats: Stats(), hp: 1, mp: 0, skills: [], captureRate: 0)
+        let actor = BattleActor(fighter: fighter, art: .shared)
+        #expect(abs(actor.artFrame.height - 70) < 0.001)
+        #expect(actor.sprite.anchorPoint == walker.sprite.anchorPoint)
         #expect(ChibiMotion.anchor == CGPoint(x: 0.5, y: 3.0 / 64))
         #expect(a != b && a != undyed && a != shut)
         #expect(stride(from: 3, to: a.count, by: 4).allSatisfy { a[$0] == b[$0] && a[$0] == undyed[$0] && a[$0] == shut[$0] })
@@ -5574,6 +5584,27 @@ struct StudioPromotionTests {
         let strikes = try #require(white.attack?[northwest]); #expect(strikes.count == 6)
         #expect(white.walk[northwest].count == 8 && white.idle[northwest].count == 4)
         #expect(try pixels(strikes[2]) != pixels(strikes[0]))
+    }
+
+    @Test func pairedBetaNPCsRetainTheirTownHeightAtEachPlacement() throws {
+        let art = ArtLibrary.shared
+        var checked = 0
+        for map in Content.shared.maps {
+            for npc in map.npcs ?? [] where ChibiPreview.town.hasNPC(npc.art, mapID: map.id, npcID: npc.id)
+                && ChibiPreview.shared.hasNPC(npc.art, mapID: map.id, npcID: npc.id) {
+                let town = try #require(ChibiPreview.town.npcStandingHeight(npc.art))
+                let beta = try #require(ChibiPreview.shared.npcStandingHeight(npc.art))
+                let cycle = art.npcWalkCycle(npc, mapID: map.id)
+                let front = try #require(cycle.standing(.down))
+                let rgba = try pixels(front)
+                let rows = Set(stride(from: 3, to: rgba.count, by: 4).filter { rgba[$0] > 0 }.map { $0 / (4 * 64) })
+                let scale = CGFloat(art.asset(npc.art)?.scale ?? 1)
+                #expect(CGFloat(rows.count) == beta)
+                #expect(abs(cycle.size.height * beta / 64 - town * scale) < 0.001)
+                checked += 1
+            }
+        }
+        #expect(checked == 62)
     }
 
     @Test func eachSavedBodyRegistersNineDistinctLargerHairstyles() throws {
@@ -5600,7 +5631,9 @@ struct StudioPromotionTests {
         let tunic = try #require(Content.shared.item("cloth_tunic"))
         let hat = try #require(Content.shared.item("white_party_hat"))
         let otherStyle = Look(hair: "blue", outfit: "green", skin: "deep", gender: "other", style: "long")
-        let unreviewed = try #require(walk(race: "elf", look: otherStyle, items: ["white_party_hat"], id: "studio-fallback-long-hat").chibi)
+        let unreviewedCycle = try walk(race: "elf", look: otherStyle, items: ["white_party_hat"], id: "studio-fallback-long-hat")
+        let unreviewed = try #require(unreviewedCycle.chibi)
+        #expect(unreviewedCycle.size == ChibiMotion.size)
         let oldFitting = try #require(GameSession.townHeroFitting(race: Content.shared.race("elf"), look: otherStyle, items: [tunic, hat]))
         let original = try #require(oldFitting.renderer.hero(oldFitting))
         let front = ChibiHeading.south.rawValue

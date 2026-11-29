@@ -1421,7 +1421,8 @@ final class BattleActor: SKNode {
         bar = HealthBar(width: 44, level: fighter.level, mana: fighter.stats.mp > 0)
         // Every ground circle is seen from the same angle: its height keeps to its width, so a
         // wide hero's circle isn't flatter than a monster's.
-        let ringWidth = max(64, size.width * 0.85)
+        let ringReferenceWidth = cycle.chibi == nil ? size.width : ChibiMotion.size.width * (isBoss ? 3 : 2)
+        let ringWidth = max(64, ringReferenceWidth * 0.85)
         ring = fighter.side == .party && !showsPartyRings
             ? nil : SKShapeNode(ellipseOf: CGSize(width: ringWidth, height: ringWidth * Self.ringAspect))
         // Your side stands on blue, so it reads apart from the monsters in a crowd.

@@ -1999,7 +1999,11 @@ final class ArtLibrary {
         let key = (larger ? "pilot:" : "town:") + npc.art
         if let cached = chibiNPCCycles[key] { return cached }
         guard let motion = renderer.npc(npc.art) else { return nil }
-        let scale = CGFloat(asset(npc.art)?.scale ?? 1)
+        var scale = CGFloat(asset(npc.art)?.scale ?? 1)
+        if larger, let townHeight = ChibiPreview.town.npcStandingHeight(npc.art),
+           let betaHeight = renderer.npcStandingHeight(npc.art) {
+            scale *= townHeight / betaHeight
+        }
         let cycle = motion.cycle(scale: scale)
         chibiNPCCycles[key] = cycle
         return cycle
@@ -2007,7 +2011,8 @@ final class ArtLibrary {
 
     private func makeWalkCycle(_ id: String) -> WalkCycle {
         if let fitting = chibiFittings[id], let chibi = fitting.renderer.hero(fitting) {
-            return chibi.cycle
+            let scale = fitting.renderer === ChibiPreview.shared ? ChibiPreview.playerDisplayScale : 1
+            return chibi.cycle(scale: scale)
         }
         if let fallback = fallbackChibiFittings.removeValue(forKey: id), let chibi = fallback.renderer.hero(fallback) {
             chibiFittings[id] = fallback
