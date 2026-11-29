@@ -183,7 +183,11 @@ private struct BattleCastAnnouncement: View {
 
     @Environment(\.displayScale) private var displayScale
 
-    private var artSize: CGFloat { compact ? 46 : 76 }
+    private var artSize: CGFloat {
+        guard compact else { return 76 }
+        // A 46-point box forces many paintings down to one screen pixel per texel at 2×.
+        return displayScale == 2 ? 54 : 46
+    }
 
     var body: some View {
         VStack(spacing: compact ? 2 : 4) {
