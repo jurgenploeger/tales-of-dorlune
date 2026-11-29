@@ -1,0 +1,83 @@
+{
+  "tunic": {
+    "green": {},
+    "red": {
+      "hue": 358,
+      "saturation": 1,
+      "value": 1
+    },
+    "blue": {
+      "hue": 215,
+      "saturation": 1,
+      "value": 1
+    },
+    "purple": {
+      "hue": 275,
+      "saturation": 1,
+      "value": 1
+    },
+    "pink": {
+      "hue": 332,
+      "saturation": 0.8,
+      "value": 1.1
+    },
+    "gold": {
+      "hue": 46,
+      "saturation": 1,
+      "value": 1.1
+    },
+    "teal": {
+      "hue": 174,
+      "saturation": 1,
+      "value": 1
+    },
+    "black": {
+      "hue": 230,
+      "saturation": 0.25,
+      "value": 0.5
+    },
+    "white": {
+      "hue": 210,
+      "saturation": 0.08,
+      "value": 1.3
+    },
+    "brown": {
+      "hue": 28,
+      "saturation": 0.8,
+      "value": 0.8
+    }
+  },
+  "gameIDs": [
+    "green",
+    "red",
+    "blue",
+    "purple",
+    "pink",
+    "gold",
+    "teal",
+    "black",
+    "white"
+  ],
+  "compatibilityIDs": [
+    "brown"
+  ],
+  "sourceRGB": [
+    "133317",
+    "164a1b",
+    "1c5929",
+    "1c631f",
+    "268224",
+    "41a138",
+    "64bf56",
+    "72af35"
+  ],
+  "maskRule": {
+    "hue": [
+      85,
+      170
+    ],
+    "minSaturation": 0.3
+  },
+  "appearanceSHA256": "d7bcdce744f40e5a99e5189cf7232a634e3d8e6ed292116aea84ac173983dc16",
+  "source": "The nine saved-look outfit IDs in content/appearance.json plus the brown Studio compatibility dye. Recolour only tunic cloth, on split and combined default layers."
+}

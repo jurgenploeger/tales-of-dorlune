@@ -118,10 +118,36 @@ final class ChibiPreview {
             let value: Double?
         }
         let items: [String: Piece]
-        let itemsByBody: [String: [String: Piece]]?
         let hair: [String: Swatch]
         let tunic: [String: Swatch]
         let hairProtectedRGB: [String]
+    }
+
+    private struct GearDyes: Decodable {
+        struct Item: Decodable {
+            let sheets: [String]
+            let takesTrim: Bool
+        }
+
+        let version: Int
+        let dyeIDs: [String]
+        let items: [String: Item]
+    }
+
+    private struct GearPalette: Decodable {
+        let source: [String]
+        let destinations: [String: [String]]
+
+        func colors(for dye: String) -> [UInt32: UInt32]? {
+            guard let target = destinations[dye], source.count == target.count else { return nil }
+            var result: [UInt32: UInt32] = [:]
+            for (old, new) in zip(source, target) {
+                guard let from = UInt32(old, radix: 16), let to = UInt32(new, radix: 16),
+                      from < 0x1000000, to < 0x1000000, result[from] == nil else { return nil }
+                result[from] = to
+            }
+            return result.isEmpty ? nil : result
+        }
     }
 
     private struct BodyProfiles: Decodable {
@@ -171,6 +197,8 @@ final class ChibiPreview {
     private let root: URL?
     private lazy var heroModels = read("hero-models", as: HeroModels.self)
     private lazy var hairDyes = read("hair-dyes", as: [String: [String: String]].self)
+    private lazy var gearDyes = read("gear-dyes", as: GearDyes.self)
+    private lazy var gearPalettes = read("gear-dye-colors", as: [String: [String: GearPalette]].self)
     private lazy var bodyProfiles = read("body-profiles", as: BodyProfiles.self)
     private lazy var wardrobe = read("wardrobe", as: Wardrobe.self)
     private lazy var skins = read("skin", as: Skins.self)
@@ -190,8 +218,7 @@ final class ChibiPreview {
     }
 
     private func piece(_ item: ItemDef, for fitting: Fitting) -> Wardrobe.Piece? {
-        if let body = fitting.body { return wardrobe?.itemsByBody?[body]?[item.id] }
-        return wardrobe?.items[item.id]
+        wardrobe?.items[fitting.model == nil ? item.id : item.baseID]
     }
 
     func supports(_ fitting: Fitting) -> Bool {
@@ -204,10 +231,54 @@ final class ChibiPreview {
         } else if !["tousled", "swept"].contains(fitting.style) {
             return false
         }
-        // The fallback preserves the entire existing look for an unpainted item or dye.
-        return fitting.items.allSatisfy {
-            !$0.isBow && $0.id == $0.baseID && piece($0, for: fitting)?.slot == $0.type
+        // The fallback preserves the whole existing look when an item is unavailable.
+        return fitting.items.allSatisfy { item in
+            guard !item.isBow, let piece = piece(item, for: fitting), piece.slot == item.type else { return false }
+            return !item.isDyed || (fitting.model != nil && dyeColors(item, piece: piece) != nil)
         }
+    }
+
+    private struct DyeColors {
+        var main: [UInt32: UInt32]?
+        var trim: [UInt32: UInt32]?
+    }
+
+    private func dyeColors(_ item: ItemDef, piece: Wardrobe.Piece) -> DyeColors? {
+        guard let gearDyes, gearDyes.version == 1, let entry = gearDyes.items[item.baseID],
+              entry.sheets == piece.sheets, let channels = gearPalettes?[item.baseID] else { return nil }
+        var result = DyeColors()
+        if let id = item.dyeID {
+            guard gearDyes.dyeIDs.contains(id), let colors = channels["main"]?.colors(for: id) else { return nil }
+            result.main = colors
+        }
+        if let id = item.trimDyeID {
+            guard entry.takesTrim, gearDyes.dyeIDs.contains(id),
+                  let colors = channels["trim"]?.colors(for: id) else { return nil }
+            result.trim = colors
+        }
+        return result
+    }
+
+    private func recoloredGear(_ image: CGImage, mask: CGImage, colors: DyeColors) -> CGImage? {
+        let width = image.width, height = image.height
+        guard let material = PixelImage.pixels(of: mask, width: width, height: height),
+              var pixels = PixelImage.pixels(of: image, width: width, height: height) else { return nil }
+        for i in stride(from: 0, to: pixels.count, by: 4) where material[i + 3] != 0 {
+            guard material[i + 3] == 255, material[i + 2] == 0, pixels[i + 3] == 255 else { return nil }
+            let palette: [UInt32: UInt32]?
+            switch (material[i], material[i + 1]) {
+            case (255, 0): palette = colors.main
+            case (0, 255): palette = colors.trim
+            default: return nil
+            }
+            guard let palette else { continue }
+            let old = UInt32(pixels[i]) << 16 | UInt32(pixels[i + 1]) << 8 | UInt32(pixels[i + 2])
+            guard let rgb = palette[old] else { return nil }
+            pixels[i] = UInt8(rgb >> 16)
+            pixels[i + 1] = UInt8(truncatingIfNeeded: rgb >> 8)
+            pixels[i + 2] = UInt8(truncatingIfNeeded: rgb)
+        }
+        return PixelImage.make(pixels, width: width, height: height)
     }
 
     func hasNPC(_ artID: String, mapID: String, npcID: String) -> Bool {
@@ -318,7 +389,16 @@ final class ChibiPreview {
     private func compose(_ fitting: Fitting, pose: Pose, shut: Bool) -> CGImage? {
         guard let wardrobe, let skins,
               let skin = skins.sourceRGBToTargetBySaveID[fitting.look.skin] else { return nil }
-        let items = Dictionary(uniqueKeysWithValues: fitting.items.compactMap { piece($0, for: fitting) }.map { ($0.slot, $0) })
+        var items: [ItemType: Wardrobe.Piece] = [:]
+        var dyes: [ItemType: DyeColors] = [:]
+        for item in fitting.items {
+            guard let piece = piece(item, for: fitting), items[item.type] == nil else { return nil }
+            items[item.type] = piece
+            if item.isDyed {
+                guard let colors = dyeColors(item, piece: piece) else { return nil }
+                dyes[item.type] = colors
+            }
+        }
         let hat = items[.head]
         let hairShown = hat?.hair != "hide"
         let trimmed = hat?.hair == "trim"
@@ -373,7 +453,14 @@ final class ChibiPreview {
         }
         func wear(_ slot: ItemType, back: Bool = false, behindCape: Bool = false) {
             guard let piece = items[slot], let sheet = back ? piece.sheets.first : piece.sheets.last else { return }
-            guard let image = layer("wear", sheet) else { return }
+            guard var image = layer("wear", sheet) else { return }
+            if let colors = dyes[slot] {
+                guard let mask = layer("masks", sheet), let dyed = recoloredGear(image, mask: mask, colors: colors) else {
+                    valid = false
+                    return
+                }
+                image = dyed
+            }
             if piece.group == "crown", let lift = fitting.model?.styles[fitting.style]?.crownLift, lift > 0 {
                 for row in 0..<8 {
                     let cellRow = CGRect(x: 0, y: row * 64, width: width, height: 64)
@@ -444,7 +531,15 @@ final class ChibiPreview {
             core(blinkStem(fitting), skinSource: skins.blinkSourceRGB)
         }
         wear(.legs)
-        if items[.armor] == nil {
+        if fitting.model != nil {
+            if items[.armor] == nil, items[.legs] == nil, items[.boots] == nil {
+                tinted(outfit, hair: false)
+            } else {
+                if items[.legs] == nil { tinted(outfit + "_pants", hair: false) }
+                if items[.armor] == nil { tinted(outfit + "_upper", hair: false) }
+                if items[.boots] == nil { tinted(outfit + "_shoes", hair: false) }
+            }
+        } else if items[.armor] == nil {
             if items[.legs] == nil, items[.boots] == nil {
                 tinted(outfit, hair: false)
             } else {

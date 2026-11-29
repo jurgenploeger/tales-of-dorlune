@@ -22,7 +22,7 @@
       "items": [
         "wooden_sword"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "75c6021eb49c71c98ab3c5f905cca50265b6cf56013a0776ca0c5618495e0689"
+      "fittedRGBAbyIdleShutWalkSHA256": "3ab858d46260f8cc4c19e40504e59923edf56f705aad14f1b668f0d222e5931f"
     },
     "sunny_meadow/local/0": {
       "map": "sunny_meadow",
@@ -42,7 +42,7 @@
       "fittedStyle": "braids",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "fb33de071e7fea132382b6408c75d29155f80574021b5daebdde52f804427c5d"
+      "fittedRGBAbyIdleShutWalkSHA256": "9b714b846cde78668a3f1a9868b5ee8fc0b77c33ca4d23f008bee2b59c67009c"
     },
     "sunny_meadow/local/1": {
       "map": "sunny_meadow",
@@ -62,7 +62,7 @@
       "fittedStyle": "braids",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "9e5b4a7c7599d72388e250634513fd7f85788fc8abfdf0df39010d485bcbc830"
+      "fittedRGBAbyIdleShutWalkSHA256": "101970d9004baec994905415f346b2ee44ed6bc9dc81d320d13810ee208796f0"
     },
     "sunny_meadow/local/2": {
       "map": "sunny_meadow",
@@ -102,7 +102,7 @@
       "fittedStyle": "bob",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "fa960bc664dbba4a0639f18bee0767f14621d9a3c235fc0e250be54a5be0a0c7"
+      "fittedRGBAbyIdleShutWalkSHA256": "68773919668f347eac1faf545dc81f615447dfc70677a74a90ba47e2ceb4ccea"
     },
     "sunny_meadow/local/4": {
       "map": "sunny_meadow",
@@ -125,7 +125,7 @@
       "items": [
         "small_hatchet"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "bfab5c7c74d5eb803b278fad059ddcc6c8f12035080c724831e7be5fe8604c82"
+      "fittedRGBAbyIdleShutWalkSHA256": "70741c807819590ef0ecb98d79d9abf8c88369662719a704bed4918846d3a8e5"
     },
     "sunny_meadow/local/5": {
       "map": "sunny_meadow",
@@ -164,7 +164,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "c87552b978ef8c98a4105cc9284026fbed7ce8890490c9fb81a237fb2b4d7f58"
+      "fittedRGBAbyIdleShutWalkSHA256": "7b86b27f80fae2e81a76dcbfa51662ef1d86206fffa9ad444d58844d52947fb5"
     },
     "pineapple_shore/local/1": {
       "map": "pineapple_shore",
@@ -204,7 +204,7 @@
       "fittedStyle": "ponytail",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "1653f6a8163d40e63e656e04fb239528c46b2ac10327ee4a927aa269508a7a00"
+      "fittedRGBAbyIdleShutWalkSHA256": "1244444d02e5d7ba689992dc4d6df528b4622fb215de767a6ce1128d16eb704d"
     },
     "pineapple_shore/local/3": {
       "map": "pineapple_shore",
@@ -243,7 +243,7 @@
       "fittedStyle": "bob",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "826182df1879ae4e9d93447a4732465072e6b6c38683eddbd757c4dc0161daf1"
+      "fittedRGBAbyIdleShutWalkSHA256": "13dd7f92a1d18a00c16221cbf837b0b3637623b65bff19095dcb7aacb46299fe"
     },
     "twilight_woods/local/0": {
       "map": "twilight_woods",
@@ -266,7 +266,7 @@
       "items": [
         "wooden_sword"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "505667b2f1741b3f6c24c64fa5ae2b16977610fc399d475fa4ab33cef2ec9e82"
+      "fittedRGBAbyIdleShutWalkSHA256": "ffde308b0744f8ec1601fd32834a9499c669dc1e5f7211737f090c8e0a43fe84"
     },
     "twilight_woods/local/1": {
       "map": "twilight_woods",
@@ -289,7 +289,7 @@
       "items": [
         "oak_staff"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "5fa0aad820a80d9ca79e17bc8e16edde27b037ee47dba7e51fba8943539bc2ce"
+      "fittedRGBAbyIdleShutWalkSHA256": "01684bfad04bf8d877a00c54ca97366d3bb24804c91ad59475a4a65b00b4d264"
     },
     "twilight_woods/local/2": {
       "map": "twilight_woods",
@@ -309,7 +309,7 @@
       "fittedStyle": "long",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "8e10289e913d4ec42f60670fcd70491046ec12c2b737b27fe16c99c01256ece5"
+      "fittedRGBAbyIdleShutWalkSHA256": "411936cfa3f4889a6b6b22170e69d37a285eecc0bf43f3fd6c2fe5bca0f9ee6e"
     },
     "twilight_woods/local/3": {
       "map": "twilight_woods",
@@ -329,7 +329,7 @@
       "fittedStyle": "swept",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "02468acd23bf4878bb4f0c0419efcd86dfa314b7510e76db36935a87c12eeeb5"
+      "fittedRGBAbyIdleShutWalkSHA256": "345213bd6a4c414c6d19a7e0e06c4fc139738e6a810bc8c9884195e3b513c809"
     },
     "twilight_woods/local/4": {
       "map": "twilight_woods",
@@ -349,7 +349,7 @@
       "fittedStyle": "braids",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "081569899f2ebffb990ac334e2cfb8d2a1a89e32941906290005edebe51b927a"
+      "fittedRGBAbyIdleShutWalkSHA256": "4c479beae6f639805b00c60290c48f737543a99b77345741e7469ac4a8aecf5b"
     },
     "smiling_forest/local/0": {
       "map": "smiling_forest",
@@ -393,7 +393,7 @@
       "items": [
         "bamboo_staff"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "0abfe0788bcfbaa6a7dc9dd90e900309638c0d7b0d15a32db5de28167529fc18"
+      "fittedRGBAbyIdleShutWalkSHA256": "05e5107a8714b25c4175e77179ebb2c8f129a1cbf4411e3ccefc4ee4b80e11b4"
     },
     "smiling_forest/local/2": {
       "map": "smiling_forest",
@@ -413,7 +413,7 @@
       "fittedStyle": "ponytail",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "96ad219d0d4f25aeb580b3e0b2e523645f7b791da0bed61ea22871b8b7fe88dc"
+      "fittedRGBAbyIdleShutWalkSHA256": "ee8bc8429296c79811b2face8be37e68edfe88cf226efca6e5b0b1877f3d67a8"
     },
     "smiling_forest/local/3": {
       "map": "smiling_forest",
@@ -433,7 +433,7 @@
       "fittedStyle": "ponytail",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "6adaab75c31f9e7dad5b23af87a8eb3e38560ba380d3a053e59898a2359f43cd"
+      "fittedRGBAbyIdleShutWalkSHA256": "78da894a09e2ee85229ea241b1b014231be006dc5c7033114767011e828ebb4f"
     },
     "smiling_forest/local/4": {
       "map": "smiling_forest",
@@ -453,7 +453,7 @@
       "fittedStyle": "braids",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "20272e658b2dcf26b57aee552c7e4b1cf20ba61decded02f60c34453b88c6f9e"
+      "fittedRGBAbyIdleShutWalkSHA256": "821842477c5fdf545ed4505405120d4b424dd00c84a91f9ff582f80e9ab038ce"
     },
     "smiling_forest/local/5": {
       "map": "smiling_forest",
@@ -473,7 +473,7 @@
       "fittedStyle": "crop",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "bcf5db5ba9226cbe0e4691d6d6ce2f264bdf864e412281439a7380167687feb1"
+      "fittedRGBAbyIdleShutWalkSHA256": "3b8630ac665eaf50b7056288905bf8244780cac79db2c3d1565fd8f2cfb0d7cf"
     },
     "rainbow_city/local/0": {
       "map": "rainbow_city",
@@ -493,7 +493,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "2af87b22e20e91691104075600a5d7e4ed960ae9eb4134d4cff1a55a8a5e7328"
+      "fittedRGBAbyIdleShutWalkSHA256": "f7b64d6a3f3f6c1d97ec10b02d90101c02aaf5e5081938d5eae7badc89002133"
     },
     "snow_white_forest/local/0": {
       "map": "snow_white_forest",
@@ -518,7 +518,7 @@
         "snow_cloak",
         "snow_hood"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "f9948cf41a658311b6606d09c24c9f9d766f0f5465d399839ee6493212cc0a5c"
+      "fittedRGBAbyIdleShutWalkSHA256": "0069a371f73329cd1f390db5531ac3dbc5a7cac3f121ea7e99b53aaa7735524d"
     },
     "snow_white_forest/local/1": {
       "map": "snow_white_forest",
@@ -597,7 +597,7 @@
       "fittedStyle": "crop",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "ead0f40309f47d291281946868b6fab007f8f6245a121ed20fc38bf665b7d64c"
+      "fittedRGBAbyIdleShutWalkSHA256": "4994ef6139086899006f67625e34046297a9f6809d49340662cf0f761a4a4517"
     },
     "frog_swamp/local/0": {
       "map": "frog_swamp",
@@ -617,7 +617,7 @@
       "fittedStyle": "swept",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "f7b08b0f5d8c3641dc085ad9a50c550f5d0f97cd980f0ca1cdf76bc1fc1ad9ab"
+      "fittedRGBAbyIdleShutWalkSHA256": "f82cb21c9f0fe6200753552b7ee9c05f1d91ad73e411a8155f8a1fe0bf9c2f4e"
     },
     "frog_swamp/local/1": {
       "map": "frog_swamp",
@@ -637,7 +637,7 @@
       "fittedStyle": "bob",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "6adba3066442d486fe2df7406a0866f73b90dfeb38e63ca7cc735a6a0d50f003"
+      "fittedRGBAbyIdleShutWalkSHA256": "1601147bfcd0a94830eb174002b8291271dfc7971f372a64d09fa06bd88a9e83"
     },
     "frog_swamp/local/2": {
       "map": "frog_swamp",
@@ -657,7 +657,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "430949cebfbd48c8f4f93ec24f4affcd3636a0bedfeaf7e9fc730f496c6441d5"
+      "fittedRGBAbyIdleShutWalkSHA256": "d6a66c96f6b53d1ee033436bf50b63e1eacf65d84bf5726038bd81595e5d87de"
     },
     "frog_swamp/local/3": {
       "map": "frog_swamp",
@@ -718,7 +718,7 @@
       "items": [
         "oak_staff"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "db054a9a1bc0f2bd25366672efd58e20c02445203f4a7dfa94b0d584b1742a3f"
+      "fittedRGBAbyIdleShutWalkSHA256": "275e43e1fab65aa399da864d473d8158e0e5f6aa336ad33239b98d27c6896d0c"
     },
     "valley_of_fear/local/1": {
       "map": "valley_of_fear",
@@ -758,7 +758,7 @@
       "fittedStyle": "swept",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "9cf310a0dd3396abfe31ec7fd64fd8e4f2b1c701dd6315c9ded48e052b4d5630"
+      "fittedRGBAbyIdleShutWalkSHA256": "f1240fcc1875da2610ba9a3b76785748578f1e4fd4792fc20f95eaad4a967e2b"
     },
     "valley_of_fear/local/3": {
       "map": "valley_of_fear",
@@ -797,7 +797,7 @@
       "fittedStyle": "bob",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "6c67c3be86b53c053502bb3414f148cb615c2f7ebb21dba196770c2192459c0e"
+      "fittedRGBAbyIdleShutWalkSHA256": "4de69117547802783c865445f14cb92ebb9b4c13290dbae09334bb628393f6f8"
     },
     "rat_cavern/local/0": {
       "map": "rat_cavern",
@@ -876,7 +876,7 @@
       "fittedStyle": "long",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "2c4a79b0d506a95ce35c59275538501c73d6fb3f9460d6d95abf7ac9343123ec"
+      "fittedRGBAbyIdleShutWalkSHA256": "ba93814d3480cd919f4a67769bd80ca92689fa76a06327ffec0bc91e8dcbaf7b"
     },
     "genie_desert/local/1": {
       "map": "genie_desert",
@@ -896,7 +896,7 @@
       "fittedStyle": "ponytail",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "d4a3e09b8e8f1a49505f6cfffe7af33d51a19ae7b31de12302b4c5237b4c6df4"
+      "fittedRGBAbyIdleShutWalkSHA256": "97905438ab5fd938cc75c57605a8b4059a9ba911500ca223fe7514c8d25cf762"
     },
     "genie_desert/local/2": {
       "map": "genie_desert",
@@ -916,7 +916,7 @@
       "fittedStyle": "long",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "8a9ba6b8dcbcaac088216a4f42ff4b40aa928567f0876e81fc8911a7ea933d11"
+      "fittedRGBAbyIdleShutWalkSHA256": "cd4a397692aa1fc281f678aa131236d1068abb8ed142b9d700f36500809b6ce6"
     },
     "genie_desert/local/3": {
       "map": "genie_desert",
@@ -936,7 +936,7 @@
       "fittedStyle": "crop",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "1b00a2c24ed7a5ca1838c9632db9c96f083b35f1477db6e968a74561c21e8ded"
+      "fittedRGBAbyIdleShutWalkSHA256": "05b456e0af584f5ac1f823d1250365de9e465ac451277ad9e6ea53977bedeebe"
     },
     "genie_desert/local/4": {
       "map": "genie_desert",
@@ -956,7 +956,7 @@
       "fittedStyle": "shoulder",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "32c96f18fb559370b1132fb022cd232005d437336d0d9fc036682c21d86c0c7e"
+      "fittedRGBAbyIdleShutWalkSHA256": "c8b9d6c8145eada99df7ae913413cccfd3d0b5580314ebfab0d9fee1c14b0de4"
     },
     "crystal_mountain/local/0": {
       "map": "crystal_mountain",
@@ -997,7 +997,7 @@
       "fittedStyle": "ponytail",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "953214318c498a8223a07d5040d8457791bf6f8ff7d6ce49dd66860bf2183abd"
+      "fittedRGBAbyIdleShutWalkSHA256": "db5cfdfc4abed5558824fb4a92a9c4fbf47b65c1eb1c074a687ea3256029f424"
     },
     "crystal_mountain/local/2": {
       "map": "crystal_mountain",
@@ -1017,7 +1017,7 @@
       "fittedStyle": "bob",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "421a3a6d7f5e1615c94d88757851012bf8e1bcea2cf048ccdc2c3ff9d8b21272"
+      "fittedRGBAbyIdleShutWalkSHA256": "600d575c4c29c40cdb3725b2da69d0b686c8d783bf3129d108317fa8cbeb6438"
     },
     "crystal_mountain/local/3": {
       "map": "crystal_mountain",
@@ -1037,7 +1037,7 @@
       "fittedStyle": "swept",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "506909dc06e624764044138e1308a0916fe57bea5086c2a6f001b8bf7bcbe233"
+      "fittedRGBAbyIdleShutWalkSHA256": "6d85b79d5a7625c9989c53b40d3fcf86cab98fe728ba26a113530b465883efa0"
     },
     "crystal_mountain/local/4": {
       "map": "crystal_mountain",
@@ -1076,7 +1076,7 @@
       "fittedStyle": "bob",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "c0ca945f4daede31f5e2cf0e0f261e9c72c212b4042fecd9465bf69bbed0c9b2"
+      "fittedRGBAbyIdleShutWalkSHA256": "bcb8547b28adc85f79ff01cd79e8d678ea8c50e6c9b19f7f759125a359004d70"
     },
     "moonglow/local/1": {
       "map": "moonglow",
@@ -1102,7 +1102,7 @@
         "mage_robe",
         "mage_hat"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "49de42fd00cba7c14f25edbab660516cb65c911d4837266fca9642b0f59c8a0b"
+      "fittedRGBAbyIdleShutWalkSHA256": "71860ed2364385ec6968065a71626b4a4702278f62a4c7d6106d87f11c97f72e"
     },
     "moonglow/local/2": {
       "map": "moonglow",
@@ -1122,7 +1122,7 @@
       "fittedStyle": "crop",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "6a9bce6dd5682be80780e6b89b2eeaa2cf2a601d50b572dc73bb79c8521b4c7e"
+      "fittedRGBAbyIdleShutWalkSHA256": "6f94c00685c50b1e665ec048836866d25c7ae6e4172fa14b3df33bfa50277d89"
     },
     "moonglow/local/3": {
       "map": "moonglow",
@@ -1143,7 +1143,7 @@
       "fittedStyle": "long",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "2ee7c924b040a7193a21ebe9cd7b9e92185b3ab5aff626dd6cbb22182f55c77b"
+      "fittedRGBAbyIdleShutWalkSHA256": "1c340bd988cd04c40b791763b3e1b914ca62e14a38e752f573a17ad7ed3c7eff"
     },
     "moonglow/local/4": {
       "map": "moonglow",
@@ -1182,7 +1182,7 @@
       "fittedStyle": "ponytail",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "dc50804b68d719bf4e9b1b5c6f9819cbeab04a8bb58d48a95748bae32be3f995"
+      "fittedRGBAbyIdleShutWalkSHA256": "5447a94f13af9feeaf2dfd0e7f1633c007f72375dfa1d5220c3ce09dc3c1cc65"
     },
     "northern_grassland/local/1": {
       "map": "northern_grassland",
@@ -1202,7 +1202,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "47aa28c1a5bb379c8f7d456cc516fb08cb77613d3ed6e0c82bed5f84ea80f923"
+      "fittedRGBAbyIdleShutWalkSHA256": "480d5d057cc921eabecbd9ec90d76f1033fd0b6d7c1c4757440a355746af02ef"
     },
     "northern_grassland/local/2": {
       "map": "northern_grassland",
@@ -1222,7 +1222,7 @@
       "fittedStyle": "tousled",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "d6c3787ddfafcb9ac13e1db4f073393f33b65ff73feb78a0bea35ff469e26be4"
+      "fittedRGBAbyIdleShutWalkSHA256": "0c156cd14414300c31341cc4033bfdd6fe9bd98adbbb22c0a763980c99c2cf96"
     },
     "northern_grassland/local/3": {
       "map": "northern_grassland",
@@ -1262,7 +1262,7 @@
       "fittedStyle": "crop",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "b2950afdfc9a579023ed0c2658db6e61009a375d097c3a3d93ad5c1b19771548"
+      "fittedRGBAbyIdleShutWalkSHA256": "6f0af8aa7d19c0d69f77d7babcbb1801c863450b863c5149c4f0acb715eb7e6f"
     },
     "slime_cave/local/0": {
       "map": "slime_cave",
@@ -1305,7 +1305,7 @@
       "items": [
         "small_hatchet"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "f5fe233216a32d8845d3341c356a4257c0d3ebe7458e088b43d9240c7605e856"
+      "fittedRGBAbyIdleShutWalkSHA256": "60d0ff22fae9e7459e2f2b181842aae4d39afe0cec0c174fed8f8c28e053a3b1"
     },
     "candy_mountain/local/0": {
       "map": "candy_mountain",
@@ -1325,7 +1325,7 @@
       "fittedStyle": "braids",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "e275e0c48c5023b6feb031c2c6cbd1dc044718baa43ec5c6226dac51d5d12e55"
+      "fittedRGBAbyIdleShutWalkSHA256": "7e68086b0f55fdfd710156d22699f4cc4b71ca40a969532458e552a285c14a7c"
     },
     "candy_mountain/local/1": {
       "map": "candy_mountain",
@@ -1345,7 +1345,7 @@
       "fittedStyle": "crop",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "d56afe727556270d322e21b6be4ede8fe4dbc5c22fee336871bf359b7e378784"
+      "fittedRGBAbyIdleShutWalkSHA256": "d2759e872a975397656d13ba416899b32fb07c8fcd9f6841275589121ba5ca1c"
     },
     "candy_mountain/local/2": {
       "map": "candy_mountain",
@@ -1365,7 +1365,7 @@
       "fittedStyle": "bob",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "f3790e5bda6c06ecc6ef536ce719697bda7a2a2f496001de503ad13e6ead807b"
+      "fittedRGBAbyIdleShutWalkSHA256": "0ea4fa7335b50fa69737f02c42f1b16c44c2928aab297cb0a03422c49dc79052"
     },
     "candy_mountain/local/3": {
       "map": "candy_mountain",
@@ -1385,7 +1385,7 @@
       "fittedStyle": "crop",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "7c1db98e319ee0be52e0c18f66f458fa5fd78090e73636e1005177cf68493202"
+      "fittedRGBAbyIdleShutWalkSHA256": "90fa251066f74acb3608a11c2d51e27648367b40f2db43400f4c317d894b48d0"
     },
     "candy_mountain/local/4": {
       "map": "candy_mountain",
@@ -1405,7 +1405,7 @@
       "fittedStyle": "crop",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "e5b9a6c0969aa3e9ea8efa2ebe53dcde49c138c50fc88965adb55d1f75fa941a"
+      "fittedRGBAbyIdleShutWalkSHA256": "0fe1ee662bb1cfed337f78b4bae01f3413f2d83786d5bdc0295bda871ac44537"
     },
     "wolf_lair/local/0": {
       "map": "wolf_lair",
@@ -1428,7 +1428,7 @@
       "items": [
         "bamboo_staff"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "76eb735dd9643ad5be6841c8241ba474571f39d86a7aa3602c6389fbeca55457"
+      "fittedRGBAbyIdleShutWalkSHA256": "037947a1d2199d742a78940669c5fac342ac13959d85c15346f73f7a52a30844"
     },
     "wolf_lair/local/1": {
       "map": "wolf_lair",
@@ -1455,7 +1455,7 @@
         "ranger_hood",
         "iron_axe"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "1c0ec1578b42cb8cb55ccac78e9b15e97665a29036a5067212a854cc31fd586b"
+      "fittedRGBAbyIdleShutWalkSHA256": "5cf2f24b1ecad8f22c87613335a3578bfbe923e3e6d6a7359175500fca18fced"
     },
     "wolf_lair/local/2": {
       "map": "wolf_lair",
@@ -1478,7 +1478,7 @@
       "items": [
         "iron_axe"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "a23e82af04faf7e37cfe486716ee203ca929118219bb43d8aecd2fc72b717e07"
+      "fittedRGBAbyIdleShutWalkSHA256": "3496d725881050386e00b430b29f47efe45f4e0c840358fa8d22d2ce7b74125b"
     },
     "wolf_lair/local/3": {
       "map": "wolf_lair",
@@ -1499,7 +1499,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "49bfc46c26c669e1b3407d034db06666e112e384c73d4a42f5586872d3e0e95b"
+      "fittedRGBAbyIdleShutWalkSHA256": "d2c75d48c7322fb072b6372054cccd8141589fc865012f3a4ed6fc62878d9ca1"
     },
     "wolf_lair/local/4": {
       "map": "wolf_lair",
@@ -1538,7 +1538,7 @@
       "fittedStyle": "bob",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "993bd0dbe48d224c788131b9e11df1916652bf0db1dfe09ceb1e50a668d893d9"
+      "fittedRGBAbyIdleShutWalkSHA256": "e9e2c22bd16cac0788b63499716abe511ce53e886dc2f86cb1c846e53ffc7bbf"
     },
     "swan_lake/local/0": {
       "map": "swan_lake",
@@ -1558,7 +1558,7 @@
       "fittedStyle": "long",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "128b8b57f9c61b70ee096010194aa61411db1e8b3fe58158c9ef5a2912152222"
+      "fittedRGBAbyIdleShutWalkSHA256": "167f9052989cbbab3f17a0917373f49a8aec62dd7ea146853d2607c795406f9c"
     },
     "swan_lake/local/1": {
       "map": "swan_lake",
@@ -1597,7 +1597,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "f807a91f75352c90b71af7d23521ce0bf39c657adea93a62d177d8ffa05d3374"
+      "fittedRGBAbyIdleShutWalkSHA256": "108f1237f78ab8a6bb4b3d887cbdc6a161b9473fa50f73bec11b5cb74e5b40d1"
     },
     "swan_lake/local/3": {
       "map": "swan_lake",
@@ -1617,7 +1617,7 @@
       "fittedStyle": "bob",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "8ac29fa279fbc6e394b086aeac04b27a482dd8aec491c40f9132e9ac15770a42"
+      "fittedRGBAbyIdleShutWalkSHA256": "3660be963b189c0e8f7a2560dae68b7d380a13bc0a0461da9ed31ee722ec86a0"
     },
     "swan_lake/local/4": {
       "map": "swan_lake",
@@ -1637,7 +1637,7 @@
       "fittedStyle": "ponytail",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "67b7ae30e04dce28fe298af3f8efb4a11aea5f0e25e3a1b0cdf0cf3811c10d8f"
+      "fittedRGBAbyIdleShutWalkSHA256": "cd3dd8b9416ffd65914723f6ef6394a855975a7f5b2ddfa375f4638e6ab002b5"
     },
     "lotus_land/local/0": {
       "map": "lotus_land",
@@ -1657,7 +1657,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "22f3a91c03061fb935cea8298448c1a45181eea96d4c7547b056bf0fffeaa67c"
+      "fittedRGBAbyIdleShutWalkSHA256": "9f195bf68dd425c6a085ec301258827555b4a2ccfa773753478a9ba395314df6"
     },
     "lotus_land/local/1": {
       "map": "lotus_land",
@@ -1696,7 +1696,7 @@
       "fittedStyle": "crop",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "9129426d211dadf709cd693f231d0886330fab318aa1b3b84ab01f268c2d18cd"
+      "fittedRGBAbyIdleShutWalkSHA256": "2339b471c09e3d54f35beee758eff82860c63dfe5d1899a2dfe4e28d7f01cb48"
     },
     "lotus_land/local/3": {
       "map": "lotus_land",
@@ -1716,7 +1716,7 @@
       "fittedStyle": "ponytail",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "dadc7d4a610550a6e6d31248e13b30d81bf035ae6197fceb3bb3f9970bfe97a4"
+      "fittedRGBAbyIdleShutWalkSHA256": "ffc26901c9a95c520ecdf1ad61143612db27855baaf8e4604449d6fda281a9b7"
     },
     "lotus_land/local/4": {
       "map": "lotus_land",
@@ -1736,7 +1736,7 @@
       "fittedStyle": "long",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "fbb3d7ad001cddfbc23393fdadf23f4a1b6e6c8ef8a3aa4be2e5fa0a57bea040"
+      "fittedRGBAbyIdleShutWalkSHA256": "81ccf3ed733e15971dfc4e68c75dd6831834d6827a64c691f499b81c3d47248e"
     },
     "puppet_hill/local/0": {
       "map": "puppet_hill",
@@ -1759,7 +1759,7 @@
       "items": [
         "small_hatchet"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "51dc827a31954ede8ca0547b0e8371b11442565c8673ca79e0e46d3d44afd508"
+      "fittedRGBAbyIdleShutWalkSHA256": "f9812c1a9c65468d51c17f0e26193666ce9964822954413899b0d730356f07fa"
     },
     "puppet_hill/local/1": {
       "map": "puppet_hill",
@@ -1779,7 +1779,7 @@
       "fittedStyle": "tousled",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "33f4c25c13c6bf72978d2d01e25a3212d5a03a7a492c1414bfc46de079200c70"
+      "fittedRGBAbyIdleShutWalkSHA256": "5667b09c6c16ea04840cf70f0676b9d6dca7d88c349ec8b55c7c147880133e15"
     },
     "puppet_hill/local/2": {
       "map": "puppet_hill",
@@ -1799,7 +1799,7 @@
       "fittedStyle": "ponytail",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "702bb90e00cb5bbc93c177cee5d8e2dfb8d29417c8cc00936f19f233dcda919e"
+      "fittedRGBAbyIdleShutWalkSHA256": "f1e36ec41cbc962dbb9a846d3ad708d6f676dd30a49270ff2c6f4f2bc36e6fd2"
     },
     "puppet_hill/local/3": {
       "map": "puppet_hill",
@@ -1839,7 +1839,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "d834265e68446c852396ce8814524127a55aca4cb2601e171324e9922445cd1a"
+      "fittedRGBAbyIdleShutWalkSHA256": "eecda061cd7b3ea2288620395f3a2de54926e79fb93f12e06b9fabb0e8f83aca"
     },
     "goldburg_lake/local/0": {
       "map": "goldburg_lake",
@@ -1885,7 +1885,7 @@
         "silk_hat",
         "oak_staff"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "a5fcf73403a4f351e8cd81bfc1da934f306ea3ce2526086cb35ff231f5cda70f"
+      "fittedRGBAbyIdleShutWalkSHA256": "6a2141c73b9680e4fcd80b30fdcbc625a80cecd849538fe8ed7d09607fe9ee14"
     },
     "goldburg_lake/local/2": {
       "map": "goldburg_lake",
@@ -1924,7 +1924,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "54ab7955d33c237c99ed60a8231cd2950e495daa10f85ec3c324241aeea37127"
+      "fittedRGBAbyIdleShutWalkSHA256": "eef4520259a9bd879371ba5d419c65744971ca45c856a6f99503747b8c26299e"
     },
     "goldburg_lake/local/4": {
       "map": "goldburg_lake",
@@ -1963,7 +1963,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "da620c8ed51709d80f21a7f945e0dba6fbb1d7e8a7da2a59d9b8cc24e0edcfed"
+      "fittedRGBAbyIdleShutWalkSHA256": "d281655fd99a82a770e2a42b8afb9448bcf715017df46753a3713ca0837cf185"
     },
     "sleepy_town/local/1": {
       "map": "sleepy_town",
@@ -2004,7 +2004,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "9c3127515b14cc346b2eb7f2f1b6417b4f1b360c00c46121ee5df8b327f2a491"
+      "fittedRGBAbyIdleShutWalkSHA256": "df64637219c6eb983f8dd148f790952d09ac78598161cf07048015799f1369b4"
     },
     "sleepy_town/local/3": {
       "map": "sleepy_town",
@@ -2066,7 +2066,7 @@
       "items": [
         "sheepskin_whip"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "bfd933ba1abd6aaa4e2bf54ff994a4f20cd1ca66edbc2d9b4c01e4004e73506f"
+      "fittedRGBAbyIdleShutWalkSHA256": "aea3c0cf8c8347068bf9243e194c70383e5a2c31bc35d3a0ad3402551aa37b2e"
     },
     "secret_plain/local/1": {
       "map": "secret_plain",
@@ -2089,7 +2089,7 @@
       "items": [
         "steel_axe"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "31933d9474bfe72a0eba643010a16429da6d96a3a49746134738f7d887c53a07"
+      "fittedRGBAbyIdleShutWalkSHA256": "d3c06a9257e7244a6d8172982482de8a053594e2e48c3d3fbf0c640b8666b02d"
     },
     "secret_plain/local/2": {
       "map": "secret_plain",
@@ -2109,7 +2109,7 @@
       "fittedStyle": "tousled",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "021f3107b6071b8f604110de1fe81e2e64bed726131081baa6a6b2ffcefb194d"
+      "fittedRGBAbyIdleShutWalkSHA256": "dfa2605ccbca050f8eb82924a763fc3ef01e6ba14b5e317ea97de3d21381e2d1"
     },
     "secret_plain/local/3": {
       "map": "secret_plain",
@@ -2148,7 +2148,7 @@
       "fittedStyle": "bob",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "9b337f98663418ea6f7444e420da48ff882874a5011dd2db31240ad55a4b9f41"
+      "fittedRGBAbyIdleShutWalkSHA256": "a556478899d1fdeee3b225eee58f9ad158e36d65ff614409d799894143b0c181"
     },
     "hachoo_island/local/0": {
       "map": "hachoo_island",
@@ -2168,7 +2168,7 @@
       "fittedStyle": "bob",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "9238f761f869242822e09fee32074e69305aeeb6bc66875df05cb0689d621d0b"
+      "fittedRGBAbyIdleShutWalkSHA256": "3701ab152f039b3cbde6e31d692ce208ee0974cbbe3e10d84c2fb00777b0f52d"
     },
     "hachoo_island/local/1": {
       "map": "hachoo_island",
@@ -2188,7 +2188,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "603675ff2056ac5c4193d01bc30c696448408853ecaac3489ac9674ec10b82c1"
+      "fittedRGBAbyIdleShutWalkSHA256": "47516a001c64f3674734a60839125d6f2f6e0a75109c5e7918d6037823503bef"
     },
     "hachoo_island/local/2": {
       "map": "hachoo_island",
@@ -2208,7 +2208,7 @@
       "fittedStyle": "braids",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "3cafe24205cb6674495f2dd7ec7da20d2651be498dfe688b8a3998128345a58b"
+      "fittedRGBAbyIdleShutWalkSHA256": "bc76c07d5facf5fdf737f977bbd9e924e4e63c06524a8a04167db4af6e96e4eb"
     },
     "hachoo_island/local/3": {
       "map": "hachoo_island",
@@ -2274,7 +2274,7 @@
         "chain_coif",
         "steel_sword"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "e518121c3cbc77640e3e3c5c81e749271c00b04fbc657ed459959f8d48eaae9e"
+      "fittedRGBAbyIdleShutWalkSHA256": "c4574c000afb88327eaf0ce4c787567bd010c0a2b8cb68c109616003db31fb74"
     },
     "rosen_lake/local/1": {
       "map": "rosen_lake",
@@ -2315,7 +2315,7 @@
       "fittedStyle": "ponytail",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "d4a3e09b8e8f1a49505f6cfffe7af33d51a19ae7b31de12302b4c5237b4c6df4"
+      "fittedRGBAbyIdleShutWalkSHA256": "97905438ab5fd938cc75c57605a8b4059a9ba911500ca223fe7514c8d25cf762"
     },
     "rosen_lake/local/3": {
       "map": "rosen_lake",
@@ -2355,7 +2355,7 @@
       "fittedStyle": "braids",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "b9004ebf1e78f3e95e9ebae2fff36f267ff339f4be33fb47dedda4bbc7927f98"
+      "fittedRGBAbyIdleShutWalkSHA256": "672dacb3a03262c845521db6007a38c1546ffc656444991d2187cd2a533be8a3"
     },
     "rosen_lake/local/5": {
       "map": "rosen_lake",
@@ -2394,7 +2394,7 @@
       "fittedStyle": "long",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "97abdfd2a39ee5b0adb98c507fb213b67fe9ba4c74beaba8c6b1319016a53b7a"
+      "fittedRGBAbyIdleShutWalkSHA256": "f079fa53f16ac131fd11776a5f8d553683d4c92a8367f17e8240bbfe5534cb24"
     },
     "water_temple/local/1": {
       "map": "water_temple",
@@ -2417,7 +2417,7 @@
       "items": [
         "bamboo_staff"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "bed29763ad64f0ad1c26d0561a37134d86a62abe078baeb47344e0f6e449feeb"
+      "fittedRGBAbyIdleShutWalkSHA256": "3212fd673223f395712936cd9ee5d432f05ace0971e91aafb0b662b06fa66a94"
     },
     "water_temple/local/2": {
       "map": "water_temple",
@@ -2437,7 +2437,7 @@
       "fittedStyle": "long",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "b0f97bd74c779567eae7db2c4df2e8ba32552f333d4096d9af92de127c5a83ea"
+      "fittedRGBAbyIdleShutWalkSHA256": "2660e8cb7f07276518e213bfb96a4c4a17fdc890526b501f982189a2f4336434"
     },
     "water_temple/local/3": {
       "map": "water_temple",
@@ -2495,7 +2495,7 @@
       "fittedStyle": "swept",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "674f57ebc1bc49441040e31dd2be3375bc7d70570be0fd6ebceeb1ae8bf8d303"
+      "fittedRGBAbyIdleShutWalkSHA256": "56083c2aa73b842e8cf50babb3cb8c5e0b7fae7be5bee096d8c43c5cc9ee64c9"
     },
     "mysterious_cave/local/1": {
       "map": "mysterious_cave",
@@ -2515,7 +2515,7 @@
       "fittedStyle": "bob",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "667a2720c7960339d9684be9b0f57990a47daac1e0f7f9ff70fcdb5f6a19e841"
+      "fittedRGBAbyIdleShutWalkSHA256": "a561565dbb9609ace93b6240a24fdb3c34b0613529e308e2b10146be7f09a767"
     },
     "emerald_road/local/0": {
       "map": "emerald_road",
@@ -2543,7 +2543,7 @@
         "iron_helm",
         "battle_axe"
       ],
-      "fittedRGBAbyIdleShutWalkSHA256": "1f3a2f0f578a1c10980819f3adb9a05f4c392433b5f44791c0134d3016b9eeae"
+      "fittedRGBAbyIdleShutWalkSHA256": "4c0babcac9c27ce492c62422b4e58623248b49d3f95356334d19eee7312c40af"
     },
     "emerald_road/local/1": {
       "map": "emerald_road",
@@ -2563,7 +2563,7 @@
       "fittedStyle": "ponytail",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "9181b9a235c53308801d99f6488c1327071ca8fd2c6cab6e7bd191980b05fd6b"
+      "fittedRGBAbyIdleShutWalkSHA256": "5ad6473fc4304f513aa1fac1d7998c06925b6743423e9084ba221a079f3f8855"
     },
     "emerald_road/local/2": {
       "map": "emerald_road",
@@ -2583,7 +2583,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "ffb1a62babdad975d791f155584daa0b9238c76f4d2a4ef640200536e01c617e"
+      "fittedRGBAbyIdleShutWalkSHA256": "18d78fc78b80d0d41cccdcf2b821f0e306e9f570f6ded3c75505ea01d383caf7"
     },
     "emerald_road/local/3": {
       "map": "emerald_road",
@@ -2622,7 +2622,7 @@
       "fittedStyle": "long",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "0e3b68c2fb9fdc5ae19132eda177af0070e3531347817a3d4b4c68442d25c612"
+      "fittedRGBAbyIdleShutWalkSHA256": "c02b41293516cc4920f43f7bcf64e4d18886684187aab3f435aaf7f396fdec98"
     },
     "starfall_isle/local/0": {
       "map": "starfall_isle",
@@ -2642,7 +2642,7 @@
       "fittedStyle": "long",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "2ee7c924b040a7193a21ebe9cd7b9e92185b3ab5aff626dd6cbb22182f55c77b"
+      "fittedRGBAbyIdleShutWalkSHA256": "1c340bd988cd04c40b791763b3e1b914ca62e14a38e752f573a17ad7ed3c7eff"
     },
     "starfall_isle/local/1": {
       "map": "starfall_isle",
@@ -2662,7 +2662,7 @@
       "fittedStyle": "crop",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "0001f97ed3afbbe5e729de4485826fb5b0e96acf34b3931278367791c147c7d6"
+      "fittedRGBAbyIdleShutWalkSHA256": "edbee3ee09660a70d4ad323404e8bfa52afc721e2b9c51ac8e6241e05398744a"
     },
     "starfall_isle/local/2": {
       "map": "starfall_isle",
@@ -2682,7 +2682,7 @@
       "fittedStyle": "messy",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "c498090974e2526a48c052336b2291cb712d063745f9a66ebfc6b9a8b65fc19b"
+      "fittedRGBAbyIdleShutWalkSHA256": "09f91087809a2abd826ecac899c569810623d5b7acc22898240339c519248b56"
     },
     "starfall_isle/local/3": {
       "map": "starfall_isle",
@@ -2702,7 +2702,7 @@
       "fittedStyle": "braids",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "88cd7aa39ebe7964045342c43d4027691e573df59a186d72eadc58dbe3209da6"
+      "fittedRGBAbyIdleShutWalkSHA256": "e69b8abb7a4967599693363a79436a63096b82ee92a188a2f8e246e944e4c177"
     },
     "starfall_isle/local/4": {
       "map": "starfall_isle",
@@ -2722,7 +2722,7 @@
       "fittedStyle": "swept",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "cf62e61bc5d402ef2748931e98ebf3755014afc6584ed3db80035d5d835ed7cb"
+      "fittedRGBAbyIdleShutWalkSHA256": "1799b1c5b6a97a9033a49775968bec301a52991c02a34f9d1b2df9c651182fd8"
     },
     "glimmerdeep/local/0": {
       "map": "glimmerdeep",
@@ -2742,7 +2742,7 @@
       "fittedStyle": "long",
       "reason": [],
       "items": [],
-      "fittedRGBAbyIdleShutWalkSHA256": "191828b568349ceff166a1071db28a86e6f4fcf9129cf024a8cd8c9a0c41ebcb"
+      "fittedRGBAbyIdleShutWalkSHA256": "40b3791a2afbdf9541d804ab472a6dccf45ddcc91f09b5dc29825278c323a9fb"
     }
   },
   "eligibleCount": 95,

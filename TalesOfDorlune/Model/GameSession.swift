@@ -463,10 +463,14 @@ final class GameSession {
     /// under the art id `id`: the hero in play, or a saved hero on the title screen.
     static func registerHero(_ hero: Hero, as id: String) {
         let content = Content.shared
+        let complete = ItemType.equipmentSlots.allSatisfy { slot in
+            hero.equipment[slot].map { content.item($0) != nil } ?? true
+        }
         registerArt(id, race: content.race(hero.raceID), look: hero.look ?? .standard,
                     armor: hero.equipment[.armor].flatMap(content.item),
                     worn: [ItemType.gloves, .boots, .necklace, .head, .legs, .accessory].compactMap { hero.equipment[$0].flatMap(content.item) },
-                    cape: hero.equipment[.cape].flatMap(content.item), weapon: hero.equipment[.weapon].flatMap(content.item), isHero: true, key: Self.lookKey(for: hero))
+                    cape: hero.equipment[.cape].flatMap(content.item), weapon: hero.equipment[.weapon].flatMap(content.item), isHero: true,
+                    allowsTownArt: complete, key: Self.lookKey(for: hero))
     }
 
     /// Draws someone of `race` in `look` under the art id `id`: the hero, or another adventurer. Worn
