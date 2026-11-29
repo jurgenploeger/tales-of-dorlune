@@ -264,22 +264,27 @@ final class BattleScene: SKScene {
             if actor.home.y > ceiling { actor.nudge(by: CGVector(dx: 0, dy: ceiling - actor.home.y)) }
         }
         separateBars(in: area)
-        separatePortraitOpponents(in: area)
+        separateCrowdedOpponents(in: area)
         showTargets(controller.validTargets, labels: targetLabels)
     }
 
-    /// In a second portrait row, a clear plate can still leave one fighter's body behind another.
-    /// Move only a fighter whose visible body overlaps, and keep the existing plate clearances.
-    private func separatePortraitOpponents(in area: CGRect) {
+    /// A second row can leave one fighter's body behind another or behind a level plate.
+    /// Move only a fighter with a visible contact, using the nearest slot with the fewest contacts.
+    private func separateCrowdedOpponents(in area: CGRect) {
         let opponents = controller.enemiesOnField.compactMap { actors[$0.id] }
-        guard isPortrait, opponents.count > 5 else { return }
+        guard opponents.count > 5 else { return }
         let all = opponents + controller.party.compactMap { actors[$0.id] }
+        let safe = view?.safeAreaInsets ?? .zero
+        let left = safe.left + 4
+        let right = size.width - safe.right - 4
+        let offsets = isPortrait ? Self.portraitCrowdOffsets : Self.targetMarkerOffsets
         for actor in opponents where !actor.isBoss {
             let art = actor.artFrame.insetBy(dx: -2, dy: -2)
             let bar = actor.barFrame.insetBy(dx: -2, dy: -2)
             let extent = actor.horizontalExtent
             let neighbors = all.filter { $0 !== actor }.map { ($0.artFrame, $0.barFrame) }
-            guard neighbors.contains(where: { art.intersects($0.0) }) else { continue }
+            guard neighbors.contains(where: { art.intersects($0.0) || art.intersects($0.1) || bar.intersects($0.0) })
+            else { continue }
             func overlap(_ frame: CGRect, _ obstacle: CGRect) -> CGFloat {
                 let intersection = frame.intersection(obstacle)
                 return intersection.isNull ? 0 : intersection.width * intersection.height
@@ -292,10 +297,10 @@ final class BattleScene: SKScene {
             }
             var best = conflicts(art, bar)
             var step = CGVector.zero
-            for offset in Self.targetMarkerOffsets {
+            for offset in offsets {
                 let body = art.offsetBy(dx: offset.dx, dy: offset.dy)
                 let plate = bar.offsetBy(dx: offset.dx, dy: offset.dy)
-                guard extent.lowerBound + offset.dx >= 4, extent.upperBound + offset.dx <= size.width - 4,
+                guard extent.lowerBound + offset.dx >= left, extent.upperBound + offset.dx <= right,
                       body.maxY <= area.maxY, plate.minY >= area.minY else { continue }
                 let score = conflicts(body, plate)
                 if score < best {
@@ -591,9 +596,9 @@ final class BattleScene: SKScene {
     private static let targetBob: CGFloat = 5
     private static let targetMarkerOffsets = markerOffsets(horizontal: 48, down: 32, up: 48)
 
-    private static func markerOffsets(horizontal: Int, down: Int, up: Int) -> [CGVector] {
-        stride(from: -horizontal, through: horizontal, by: 8).flatMap { x in
-            stride(from: -down, through: up, by: 8).map { y in
+    private static func markerOffsets(horizontal: Int, down: Int, up: Int, step: Int = 8) -> [CGVector] {
+        stride(from: -horizontal, through: horizontal, by: step).flatMap { x in
+            stride(from: -down, through: up, by: step).map { y in
                 CGVector(dx: CGFloat(x), dy: CGFloat(y))
             }
         }.sorted {
@@ -629,7 +634,8 @@ final class BattleScene: SKScene {
     }
 
     /// A Seal Stone has a second line of text, so give it room to pass a neighboring plate.
-    private static let captureMarkerOffsets = markerOffsets(horizontal: 72, down: 56, up: 64)
+    private static let captureMarkerOffsets = markerOffsets(horizontal: 72, down: 56, up: 64, step: 4)
+    private static let portraitCrowdOffsets = markerOffsets(horizontal: 48, down: 96, up: 64, step: 4)
 
     /// `labels`: a word over some of them, above the arrow (a Seal Stone's odds on each monster).
     func showTargets(_ ids: [Int], labels: [Int: String] = [:]) {
