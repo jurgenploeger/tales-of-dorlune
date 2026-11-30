@@ -2,6 +2,18 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
+      "version": "0.9.272",
+      "date": "2026-11-30",
+      "title": "Cave walls and clearer battles",
+      "notes": [
+        "Stone and crystal walls give six caves their own materials.",
+        "Battle fighters have silver HP and MP gauges, and expanded party rows show both resources.",
+        "Crowded capture battles make more room for fighters, targeting arrows, and seal odds.",
+        "Fire Bolt, Stone Spike, and Recovery gain new impact art as they level up. Spell names float above the battle.",
+        "Character avatars use the in-game dolls. NPC conversations show illustrated portraits where available."
+      ]
+    },
+    {
       "version": "0.9.271",
       "date": "2026-11-29",
       "title": "Battle displays and fitted gear",
