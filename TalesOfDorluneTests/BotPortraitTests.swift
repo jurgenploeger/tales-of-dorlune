@@ -30,7 +30,8 @@ struct DollAvatarTests {
                 == PixelImage.pixels(of: worldFrame, width: worldFrame.width, height: worldFrame.height))
         let avatar = try #require(art.npcAvatar(elder.art).cgImage)
         #expect(avatar.width == avatar.height && avatar.width < worldFrame.width)
-        #expect(art.npcAvatar("waystone") === art.face("waystone"))
+        let waystone = try #require(art.npcAvatar("waystone").cgImage)
+        #expect(try PixelImage.pixels(of: waystone, width: waystone.width, height: waystone.height) == pixels("waystone"))
     }
 
     @Test func customPortraitPacksAreNotBundled() {
