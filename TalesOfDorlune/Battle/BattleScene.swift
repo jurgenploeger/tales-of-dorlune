@@ -1090,7 +1090,7 @@ final class BattleScene: SKScene {
     /// Picks the effect for a skill; bigger and flashier at higher skill levels, and a full show
     /// (dimmed field, magic circles, an elemental finale) once the skill is mastered, grander again at
     /// every milestone past it (`GameSession.skillRank`: Heroic, Epic, Mythic, Legendary).
-    private func castSkill(_ skill: SkillDef, level: Int, from actorID: Int, hits: [Hit]) async {
+    private func castSkill(_ skill: SkillDef, level skillLevel: Int, from actorID: Int, hits: [Hit]) async {
         // Each fighter it reaches, once (several blows can land on the same one: Double Combo).
         var reached: Set<Int> = []
         let targets = hits.compactMap { hit in reached.insert(hit.target).inserted ? actors[hit.target] : nil }
@@ -1111,10 +1111,10 @@ final class BattleScene: SKScene {
         // Your hero's and bosses' only: monsters, companions and friends master their skills by
         // level 18, and a show on every one of their turns would drag every battle out.
         let isBoss = fighter?.speciesID.flatMap { Content.shared.monster($0)?.boss } == true
-        let mastered = level >= GameSession.maxSkillLevel && (fighter?.isHero == true || isBoss)
+        let mastered = skillLevel >= GameSession.maxSkillLevel && (fighter?.isHero == true || isBoss)
         // Each milestone past mastery opens the show wider: bigger circles and more light, the
         // ground shaking from Epic, the finale twice from Mythic, in every colour at Legendary.
-        let rank = mastered ? GameSession.skillRank(level) : 0
+        let rank = mastered ? GameSession.skillRank(skillLevel) : 0
         let rankTitle = rank >= 2 ? GameSession.skillRankName(rank) : nil
         let notice = controller.showCast(skill, caster: fighter?.name, rank: rankTitle)
         defer {
@@ -1135,7 +1135,7 @@ final class BattleScene: SKScene {
             if let dimmer { BattlePixels.masteryEnd(dimmer, color: color, field: size, rank: rank, in: stage) }
         }
         // The effects grow in five tiers: every two skill levels look a step grander, to mastery.
-        let level = min(5, (level + 1) / 2)
+        let level = min(5, (skillLevel + 1) / 2)
         // From the third tier, your hero's and bosses' skills gather themselves with a swell of sound,
         // louder each tier (everyone else's would swell on every turn).
         if level >= 3, fighter?.isHero == true || isBoss {
@@ -1144,7 +1144,7 @@ final class BattleScene: SKScene {
         // Every shipped skill has a native strip. Old or incomplete content still gets a small
         // readable pixel effect while retaining the same contact/impact clocks.
         let fallbackID = heal ? "recovery" : skill.kind == .buff ? "protection" : skill.kind == .curse ? "curse" : "power_strike"
-        let pixel = PixelSpell.of(skill.id) ?? PixelSpell.of(fallbackID)
+        let pixel = PixelSpell.of(skill.id, level: skillLevel) ?? PixelSpell.of(fallbackID)
             ?? PixelSpell(cast: BattlePixels.spark, fly: nil, flyUp: nil, impact: BattlePixels.spark)
         if skill.kind == .revive {
             await castRevive(pixel, level: level, from: actorID, targets: targets, hits: hits, color: color)

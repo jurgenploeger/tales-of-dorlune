@@ -23,6 +23,16 @@ struct PixelSpell {
         return made
     }
 
+    /// The three painted accents share the original impact's anchor, frames and timing.
+    static func of(_ skillID: String, level: Int) -> PixelSpell? {
+        guard let spell = of(skillID) else { return nil }
+        guard level >= 5, ["fire_bolt", "stone_spike", "recovery"].contains(skillID) else { return spell }
+        let impactID = "spell_\(skillID)_impact"
+        let tier = level >= 30 ? "high" : "mid"
+        guard let impact = BattlePixels.accentedImpact(impactID, tier: tier) else { return spell }
+        return PixelSpell(cast: spell.cast, fly: spell.fly, flyUp: spell.flyUp, impact: impact)
+    }
+
     @discardableResult
     static func play(_ frames: [SKTexture], at point: CGPoint, scale: CGFloat, glow: UIColor? = nil,
                      in stage: SKNode) -> TimeInterval {
@@ -72,17 +82,43 @@ enum BattlePixels {
 
     static func frames(_ id: String, width: Int, height: Int, count: Int) -> [SKTexture] {
         if let cached = cache[id] { return cached }
-        guard let image = ArtLibrary.shared.artImage(id)?.cgImage,
-              image.width == width * count, image.height == height else { return [] }
+        guard let image = ArtLibrary.shared.artImage(id)?.cgImage else { return [] }
+        let loaded = slice(image, width: width, height: height, count: count)
+        guard !loaded.isEmpty else { return [] }
+        cache[id] = loaded
+        return loaded
+    }
+
+    /// Composite the accent underneath the original pixels once per tier, so a splash
+    /// still draws a single impact sprite for each target. Keep the same static pose.
+    fileprivate static func accentedImpact(_ id: String, tier: String) -> [SKTexture]? {
+        let key = "\(id)_accent_\(tier)"
+        if let cached = cache[key] { return cached }
+        guard let impact = ArtLibrary.shared.artImage(id), let accent = ArtLibrary.shared.artImage(key),
+              impact.size == CGSize(width: 512, height: 64), accent.size == impact.size else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let composite = UIGraphicsImageRenderer(size: impact.size, format: format).image { renderer in
+            renderer.cgContext.interpolationQuality = .none
+            accent.draw(at: .zero)
+            impact.draw(at: .zero)
+        }
+        guard let image = composite.cgImage else { return nil }
+        let loaded = slice(image, width: 64, height: 64, count: 8)
+        guard !loaded.isEmpty else { return nil }
+        cache[key] = loaded
+        return loaded
+    }
+
+    private static func slice(_ image: CGImage, width: Int, height: Int, count: Int) -> [SKTexture] {
+        guard image.width == width * count, image.height == height else { return [] }
         let loaded = (0..<count).compactMap { index -> SKTexture? in
             guard let cell = image.cropping(to: CGRect(x: index * width, y: 0, width: width, height: height)) else { return nil }
             let texture = SKTexture(cgImage: cell)
             texture.filteringMode = .nearest
             return texture
         }
-        guard loaded.count == count else { return [] }
-        cache[id] = loaded
-        return loaded
+        return loaded.count == count ? loaded : []
     }
 
     static func art(_ name: String, _ width: Int, _ height: Int, _ count: Int) -> [SKTexture] {

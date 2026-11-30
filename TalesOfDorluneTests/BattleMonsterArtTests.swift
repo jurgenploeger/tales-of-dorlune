@@ -170,6 +170,31 @@ struct BattleLightTests {
         }
     }
 
+    @Test(arguments: ["fire_bolt", "stone_spike", "recovery"])
+    func spellAccentsChangeOnlyTheImpactAtTheTwoSkillThresholds(skill: String) throws {
+        let usual = try #require(PixelSpell.of(skill))
+        let low = try #require(PixelSpell.of(skill, level: 4))
+        let mid = try #require(PixelSpell.of(skill, level: 5))
+        let beforeHigh = try #require(PixelSpell.of(skill, level: 29))
+        let high = try #require(PixelSpell.of(skill, level: 30))
+        let capped = try #require(PixelSpell.of(skill, level: 50))
+        #expect(low.impact[2] === usual.impact[2])
+        #expect(mid.impact[2] !== usual.impact[2])
+        #expect(mid.impact[2] === beforeHigh.impact[2])
+        #expect(high.impact[2] !== mid.impact[2])
+        #expect(high.impact[2] === capped.impact[2])
+        for spell in [mid, high] {
+            #expect(spell.cast[0] === usual.cast[0])
+            #expect(spell.fly?.first === usual.fly?.first)
+            #expect(spell.flyUp?.first === usual.flyUp?.first)
+            #expect(spell.impact.count == usual.impact.count)
+            #expect(spell.impact.allSatisfy { $0.filteringMode == .nearest && $0.size() == CGSize(width: 64, height: 64) })
+            let stage = SKNode()
+            #expect(PixelSpell.play(spell.impact, at: .zero, scale: 2, in: stage) == 0.48)
+            #expect(stage.children.count == 1)
+        }
+    }
+
     @Test func approvedWorldAndBattleButtonArtResolvesFromTheBundle() {
         for icon in ["chat", "inventory", "menu"] {
             #expect(GameControlArt.approvedImage(icon, inBattle: false)?.cgImage?.width == 48)

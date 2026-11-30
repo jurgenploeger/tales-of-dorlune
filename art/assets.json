@@ -4,6 +4,16 @@
     "num_images": 1
   },
   "assets": [
+    {"id": "cave_wall_stone_cap", "kind": "tile"},
+    {"id": "cave_wall_stone_face", "kind": "tile"},
+    {"id": "cave_wall_crystal_cap", "kind": "tile"},
+    {"id": "cave_wall_crystal_face", "kind": "tile"},
+    {"id": "spell_fire_bolt_impact_accent_mid", "kind": "effect"},
+    {"id": "spell_fire_bolt_impact_accent_high", "kind": "effect"},
+    {"id": "spell_stone_spike_impact_accent_mid", "kind": "effect"},
+    {"id": "spell_stone_spike_impact_accent_high", "kind": "effect"},
+    {"id": "spell_recovery_impact_accent_mid", "kind": "effect"},
+    {"id": "spell_recovery_impact_accent_high", "kind": "effect"},
     {"id": "battle_level_enamel", "kind": "hud"},
     {"id": "battle_meter_enamel", "kind": "hud"},
     {"id": "control_attack", "kind": "hud"},
