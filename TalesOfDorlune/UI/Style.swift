@@ -592,7 +592,10 @@ private struct SideChevron: View {
 }
 
 struct OrangeCloseButton: View {
+    var minimumHitSize: CGFloat = 30
     let action: () -> Void
+
+    static let controlSize: CGFloat = 34
 
     var body: some View {
         Button(action: action) {
@@ -600,9 +603,11 @@ struct OrangeCloseButton: View {
             Image("WoodClose")
                 .resizable()
                 .frame(width: 30, height: 30)
+                .frame(width: minimumHitSize, height: minimumHitSize)
+                .contentShape(Rectangle())
         }
         .buttonStyle(WoodPressStyle(pressed: "WoodClosePressed", size: 30))
-        .frame(width: 34, height: 34)
+        .frame(width: max(Self.controlSize, minimumHitSize), height: max(Self.controlSize, minimumHitSize))
         .contentShape(Rectangle())
         .accessibilityLabel(L("Close"))
     }

@@ -870,18 +870,13 @@ private struct MoreMenu: View {
         )
         .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 4)
         .overlay(alignment: .topTrailing) {
-            Button {
+            let hitSize: CGFloat = 44
+            let corner = OrangeCloseButton.overhang + (hitSize - OrangeCloseButton.controlSize) / 2
+            OrangeCloseButton(minimumHitSize: hitSize) {
                 SoundEffects.shared.play(.tap, volume: 0.7)
                 open = false
-            } label: {
-                GameControlArt(icon: .close, size: 30, inBattle: true)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(PressScaleStyle())
-            .accessibilityLabel(L("Close"))
-            // Retain the glyph's corner position while its touch area grows from 34 to 44 pt.
-            .offset(x: OrangeCloseButton.overhang + 5, y: -OrangeCloseButton.overhang - 5)
+            .offset(x: corner, y: -corner)
         }
     }
 
