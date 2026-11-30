@@ -273,3 +273,85 @@ struct PixelShadowTests {
         #expect(Set(stride(from: 0, to: day.count, by: 4).map { day[$0] }).count <= 4)
     }
 }
+
+@MainActor
+struct BattleEnamelGaugeTests {
+    @Test func enamelResourcesAndFillRanges() throws {
+        let art = ArtLibrary.shared
+        let chip = try #require(art.artImage("battle_level_enamel")?.cgImage)
+        let meter = try #require(art.artImage("battle_meter_enamel")?.cgImage)
+        #expect(chip.width == 32 && chip.height == 12)
+        #expect(meter.width == 48 && meter.height == 14)
+
+        for hasMana in [false, true] {
+            let bar = HealthBar(width: 44, level: 200, mana: hasMana)
+            let sprites = bar.children.compactMap { $0 as? SKSpriteNode }
+            let backing = try #require(sprites.first { $0.zPosition == -1 })
+            #expect(backing.texture?.filteringMode == .nearest)
+            #expect(backing.size == CGSize(width: 48, height: hasMana ? 14 : 8))
+            let fills = sprites.filter { $0.zPosition == 1 }
+            #expect(fills.count == (hasMana ? 2 : 1))
+            for fraction: CGFloat in [-0.25, 0, 0.4, 1, 1.5] {
+                bar.fraction = fraction
+                bar.manaFraction = fraction
+                let expected = min(1, max(0, fraction)) * 44
+                #expect(fills.allSatisfy { abs($0.size.width - expected) < 0.001 })
+            }
+        }
+    }
+
+    @Test func statusIconsClearTheLevelAndResourceGauge() throws {
+        let content = Content.shared
+        let monster = try #require(content.monster("jelly"))
+        let fighter = Combatant(id: 20, side: .enemies, source: .wild(monster.id), name: monster.name,
+                                art: monster.art, level: 200, element: .neutral, stats: Stats(hp: 100, mp: 80),
+                                hp: 80, mp: 0, skills: [], captureRate: 0)
+        let actor = BattleActor(fighter: fighter, art: .shared)
+        actor.setMarks(poison: 3, lowered: 1, raised: 2)
+        let status = try #require(actor.statusFrame)
+        #expect(status.minX > actor.barFrame.maxX)
+        actor.setMarks(poison: 0, lowered: 0, raised: 0)
+        #expect(actor.statusFrame == nil)
+    }
+}
+
+extension BattleEnamelGaugeTests {
+    @Test(arguments: [CGSize(width: 390, height: 844), CGSize(width: 844, height: 390)])
+    func ordinaryTargetArrowsClearCrowdedGaugesAndStatuses(_ size: CGSize) throws {
+        let session = GameSession.newGame(name: "Gauge fixture", raceID: "human")
+        GameSession.registerHero(session.data.hero, as: GameSession.heroArt)
+        let content = session.content
+        let jelly = try #require(content.monster("jelly"))
+        let roster = ["dark_beetle", "fire_rat", "fire_rat", "dark_beetle", "mud_slime", "dark_beetle"]
+        let foes = try roster.enumerated().map { index, id in
+            let species = try #require(content.monster(id))
+            return Combatant(id: index + 10, side: .enemies, source: .wild(id), name: species.name,
+                             art: species.art, level: 48 + index, element: .neutral, stats: Stats(hp: 200, mp: 30),
+                             hp: 200, mp: 30, skills: [], captureRate: 0)
+        }
+        let party = (0..<4).map { id in
+            Combatant(id: id, side: .party, source: id == 0 ? .hero : .pet(UUID()),
+                      name: "Ally \(id)", art: id == 0 ? GameSession.heroArt : jelly.art,
+                      level: 200, element: .neutral, stats: Stats(hp: 200, mp: 30), hp: 84, mp: 0,
+                      skills: [], captureRate: 0)
+        }
+        let engine = BattleEngine(party: party, enemies: foes, content: content, seed: 12)
+        let controller = BattleController(engine: engine, session: session)
+        let view = SKView(frame: CGRect(origin: .zero, size: size))
+        let scene = BattleScene(controller: controller, size: size, backdrop: nil)
+        view.presentScene(scene)
+        let stage = try #require(scene.children.first { $0.children.contains { $0 is BattleActor } })
+        let actors = stage.children.compactMap { $0 as? BattleActor }
+        #expect(actors.count == 10)
+        let hero = try #require(actors.first { $0.fighterID == 0 })
+        hero.setMarks(poison: 3, lowered: 2, raised: 1)
+        scene.showTargets(foes.map(\.id))
+        let arrows = stage.children.compactMap { $0 as? SKLabelNode }.filter { $0.attributedText?.string == "▼" }
+        #expect(arrows.count == 6)
+        let gaugesAndStatuses = actors.flatMap { [$0.barFrame, $0.statusFrame].compactMap { $0 } }
+        for arrow in arrows {
+            let travel = arrow.frame.union(arrow.frame.offsetBy(dx: 0, dy: 5))
+            #expect(!gaugesAndStatuses.contains { travel.intersects($0) })
+        }
+    }
+}

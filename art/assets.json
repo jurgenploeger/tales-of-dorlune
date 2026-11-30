@@ -4,6 +4,8 @@
     "num_images": 1
   },
   "assets": [
+    {"id": "battle_level_enamel", "kind": "hud"},
+    {"id": "battle_meter_enamel", "kind": "hud"},
     {"id": "control_attack", "kind": "hud"},
     {"id": "control_chat", "kind": "hud"},
     {"id": "control_inventory", "kind": "hud"},

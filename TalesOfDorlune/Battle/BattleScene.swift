@@ -671,7 +671,9 @@ final class BattleScene: SKScene {
         for id in ghosts where !ids.contains(id) { actors[id]?.alpha = 0 }
         ghosts = ghosts.filter { ids.contains($0) }
         let standing = controller.combatants.filter { $0.isAlive || ids.contains($0.id) }.compactMap { actors[$0.id] }
-        var plates = standing.map { $0.barFrame.insetBy(dx: -2, dy: -2) }
+        var plates = standing.flatMap { actor in
+            [actor.barFrame, actor.statusFrame].compactMap { $0?.insetBy(dx: -2, dy: -2) }
+        }
         let bodies = standing.flatMap { actor in
             [actor.artFrame, actor.runeFrame].compactMap { $0?.insetBy(dx: -2, dy: -2) }
         }
@@ -735,6 +737,7 @@ final class BattleScene: SKScene {
                     "hit": [center.x / view.bounds.width, center.y / view.bounds.height],
                     "body": Self.captureRect(actor.artFrame), "plate": Self.captureRect(actor.barFrame),
                     "rune": actor.runeFrame.map(Self.captureRect) ?? [],
+                    "status": actor.statusFrame.map(Self.captureRect) ?? [],
                 ]
             }
             DebugLaunch.writeCaptureCheck("geometry", ["fighters": fighters, "markers": captureMarkers,
@@ -1722,6 +1725,13 @@ final class BattleActor: SKNode {
     /// Where its bars stand on the field (the level chip, HP and MP), at its spot (`home`).
     var barFrame: CGRect {
         let frame = bar.calculateAccumulatedFrame()
+        return CGRect(x: home.x + frame.minX * fieldScale, y: home.y + frame.minY * fieldScale,
+                      width: frame.width * fieldScale, height: frame.height * fieldScale)
+    }
+
+    var statusFrame: CGRect? {
+        guard !marks.children.isEmpty else { return nil }
+        let frame = marks.calculateAccumulatedFrame()
         return CGRect(x: home.x + frame.minX * fieldScale, y: home.y + frame.minY * fieldScale,
                       width: frame.width * fieldScale, height: frame.height * fieldScale)
     }

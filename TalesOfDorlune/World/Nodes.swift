@@ -372,10 +372,9 @@ final class HealthBar: SKNode {
         if let level {
             let texture = SKTexture(image: Self.badge(level))
             let badge = SKSpriteNode(texture: texture)
-            // Tucked over the bars' left end; everything shifts so the whole plate stays centred.
-            let overlap: CGFloat = 3
-            let shift = (badge.size.width - overlap) / 2
-            badge.position.x = -width / 2 - badge.size.width / 2 + overlap + shift
+            // The level chip meets the track at its left edge without covering the HP fill.
+            let shift = badge.size.width / 2
+            badge.position.x = -width / 2
             // Centred on the bars together: from the HP frame's top to the MP bar's bottom (to the
             // nearest point, so the chip stays crisp).
             let top = (thick + 2) / 2
@@ -384,15 +383,12 @@ final class HealthBar: SKNode {
             badge.zPosition = 2
             addChild(badge)
             parts.forEach { $0.position.x += shift }
-            // The carved nameplate behind the bars (`WoodNameplateWhole`, tools/hud_game_art.py), its
-            // carved ends kept as it stretches (`centerRect`).
-            if let wood = UIImage(named: "WoodNameplateWhole") {
-                let plate = SKSpriteNode(texture: SKTexture(image: wood))
-                plate.centerRect = CGRect(x: 0.2, y: 0.3, width: 0.6, height: 0.4)
-                let plateWidth: CGFloat = width + 14
-                let plateHeight: CGFloat = (top - bottom) + 8
-                plate.xScale = plateWidth / max(1, plate.size.width)
-                plate.yScale = plateHeight / max(1, plate.size.height)
+            if let backing = ArtLibrary.shared.artImage("battle_meter_enamel") {
+                let meterTexture = SKTexture(image: backing)
+                meterTexture.filteringMode = .nearest
+                let plate = SKSpriteNode(texture: meterTexture)
+                plate.centerRect = CGRect(x: 0.125, y: 0.3, width: 0.75, height: 0.4)
+                plate.size = CGSize(width: width + 4, height: mana ? 14 : 8)
                 plate.position = CGPoint(x: shift, y: ((top + bottom) / 2).rounded())
                 plate.zPosition = -1
                 addChild(plate)
@@ -404,7 +400,7 @@ final class HealthBar: SKNode {
 
     required init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// "Lv12" in cream on a dark rounded chip with a thin cream rim.
+    /// "Lv12" in cream on a midnight enamel chip whose silver ends stay fixed.
     private static func badge(_ level: Int) -> UIImage {
         let base = UIFont.systemFont(ofSize: 8.5, weight: .heavy)
         let font = base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 8.5) } ?? base
@@ -412,13 +408,29 @@ final class HealthBar: SKNode {
         let text = NSAttributedString(string: L("Lv{level}", ["level": level]), attributes: [.font: font, .foregroundColor: cream])
         let textSize = text.size()
         let canvas = CGSize(width: ceil(textSize.width) + 8, height: 12)
-        return UIGraphicsImageRenderer(size: canvas).image { _ in
-            let chip = UIBezierPath(roundedRect: CGRect(origin: .zero, size: canvas).insetBy(dx: 0.5, dy: 0.5), cornerRadius: 4)
-            Nodes.ink.withAlphaComponent(0.9).setFill()
-            chip.fill()
-            cream.withAlphaComponent(0.7).setStroke()
-            chip.lineWidth = 1
-            chip.stroke()
+        return UIGraphicsImageRenderer(size: canvas).image { renderer in
+            let rect = CGRect(origin: .zero, size: canvas)
+            if let plate = ArtLibrary.shared.artImage("battle_level_enamel")?.cgImage {
+                renderer.cgContext.interpolationQuality = .none
+                let cap: CGFloat = 5
+                let width = CGFloat(plate.width)
+                let height = CGFloat(plate.height)
+                let slices: [(sourceX: CGFloat, sourceWidth: CGFloat, targetX: CGFloat, targetWidth: CGFloat)] = [
+                    (0, cap, 0, cap),
+                    (cap, width - 2 * cap, cap, rect.width - 2 * cap),
+                    (width - cap, cap, rect.width - cap, cap)
+                ]
+                for slice in slices {
+                    let source = CGRect(x: slice.sourceX, y: 0, width: slice.sourceWidth, height: height)
+                    let destination = CGRect(x: slice.targetX, y: 0, width: slice.targetWidth, height: rect.height)
+                    if let part = plate.cropping(to: source) {
+                        UIImage(cgImage: part).draw(in: destination)
+                    }
+                }
+            } else {
+                Nodes.ink.setFill()
+                renderer.fill(rect)
+            }
             text.draw(at: CGPoint(x: (canvas.width - textSize.width) / 2, y: (canvas.height - textSize.height) / 2))
         }
     }
