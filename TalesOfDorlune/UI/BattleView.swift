@@ -199,46 +199,18 @@ private struct BattleCastAnnouncement: View {
             Text(cast.skill.name)
                 .font(HUDStyle.title(compact ? 15 : 20))
                 .foregroundStyle(HUDStyle.cream)
+                // Keep the title legible on light terrain with shading confined to its letters.
+                .shadow(color: .black, radius: 0, y: 1)
+                .shadow(color: .black, radius: 1)
                 .multilineTextAlignment(.center)
                 .lineLimit(compact2x ? 1 : 2)
                 .minimumScaleFactor(0.75)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: compact ? 226 : 276)
-        .background {
-            if compact2x {
-                // Keep the upper fade close to the painting so adjacent targets retain their contrast.
-                ZStack {
-                    castShade
-                        .frame(width: artSize + 32, height: artSize + 16)
-                        .offset(y: -8)
-                        .frame(maxHeight: .infinity, alignment: .top)
-                    castShade
-                        .frame(height: 34)
-                        .offset(y: 8)
-                        .frame(maxHeight: .infinity, alignment: .bottom)
-                }
-            } else {
-                castShade
-                    .padding(.horizontal, -18)
-                    .padding(.vertical, -12)
-            }
-        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(cast.skill.name)
         .accessibilityValue([cast.caster, cast.rank].compactMap { $0 }.joined(separator: ", "))
-    }
-
-    private var castShade: some View {
-        Rectangle()
-            .fill(.black.opacity(0.73))
-            .mask {
-                EllipticalGradient(stops: [
-                    .init(color: .white, location: 0),
-                    .init(color: .white, location: 0.38),
-                    .init(color: .clear, location: 1),
-                ])
-            }
     }
 
     @ViewBuilder
