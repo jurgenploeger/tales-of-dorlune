@@ -308,18 +308,22 @@ private struct StatusCluster: View {
                     let away = session.whereabouts(of: friend)
                     let statsLabel = away.map { L("{name}, level {level}, waiting at {map}: stats", ["name": friend.name, "level": friend.level, "map": $0]) } ?? L("{name}, level {level}: stats", ["name": friend.name, "level": friend.level])
                     let detail = away == nil ? session.content.classDef(friend.classID).name : L("Waiting")
+                    let stats = session.stats(of: friend)
+                    let hp = min(stats.hp, max(0, friend.hp ?? stats.hp))
+                    let mp = min(stats.mp, max(0, friend.mp ?? stats.mp))
                     let hasFoldArrow = crowded && friend.id == friends.last?.id
                     HStack(spacing: 4) {
                         Button { onInspect(.adventurer(friend)) } label: {
                             PartyMemberRow(face: ArtLibrary.shared.avatar(session.artID(for: friend)), level: friend.level,
                                            name: friend.name, detail: detail,
+                                           hp: (hp, stats.hp), mp: (mp, stats.mp),
                                            width: TopLeft.width - (hasFoldArrow ? 32 : 0))
                             .saturation(away == nil ? 1 : 0)
                             .opacity(away == nil ? 1 : 0.75)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(statsLabel)
-                        .accessibilityValue(detail)
+                        .accessibilityValue("\(detail), \(L("HP")) \(hp) / \(stats.hp), \(L("MP")) \(mp) / \(stats.mp)")
                         // Held down: send them on their way (also on their card, `ProfileWindow`).
                         .contextMenu {
                             Button(role: .destructive) { session.leaveParty(friend.id) } label: {
@@ -439,6 +443,8 @@ private struct GrooveBar: View {
                         .fill(LinearGradient(colors: [color.opacity(0.8), color], startPoint: .top, endPoint: .bottom))
                         .frame(width: max(proxy.size.height, proxy.size.width * share))
                 }
+            }
+            .overlay {
                 HStack(spacing: 2) {
                     Text(tag)
                     Spacer(minLength: 0)
@@ -449,6 +455,7 @@ private struct GrooveBar: View {
                 .shadow(color: .black.opacity(0.8), radius: 0, x: 0.5, y: 0.5)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Self.labelInset)
             }
         }
@@ -617,22 +624,28 @@ private struct FoldArrow: View {
     }
 }
 
-/// A friend's portrait and labels, on the carved party plate.
+/// A friend's portrait, labels and current vitals, on the carved party plate.
 private struct PartyMemberRow: View {
     let face: UIImage
     let level: Int
     let name: String
     let detail: String
+    let hp: (value: Int, maximum: Int)
+    let mp: (value: Int, maximum: Int)
     let width: CGFloat
 
     private static let height: CGFloat = 36
     // The left cap contains the portrait, and the upper strip ends above the first groove.
     private static let leftCap: CGFloat = 1.0795
     private static let rightCap: CGFloat = 0.304
+    // Align to the carved tracks, leaving enough space between the two rows for their figures.
+    private static let grooveHeight: CGFloat = 5
 
     var body: some View {
         let nameStart = Self.height * Self.leftCap + 4
         let nameWidth = width - nameStart - Self.height * Self.rightCap - 4
+        let grooveStart = Self.height * Self.leftCap - 1
+        let grooveWidth = width - grooveStart - Self.height * Self.rightCap
         let nameText = Text(verbatim: name).foregroundStyle(HUDStyle.nameYellow)
         let detailText = Text(verbatim: detail).foregroundStyle(HUDStyle.cream)
         return WoodThreeSlice(name: "WoodPartyFrame", left: Self.leftCap, right: Self.rightCap)
@@ -650,7 +663,23 @@ private struct PartyMemberRow: View {
                     .frame(width: nameWidth, height: 10, alignment: .leading)
                     .offset(x: nameStart, y: Self.height * 0.32 - 5)
             }
+            .overlay(alignment: .topLeading) {
+                ZStack(alignment: .topLeading) {
+                    vital(L("HP"), hp, color: HUDStyle.hp, width: grooveWidth, center: 65)
+                    vital(L("MP"), mp, color: HUDStyle.mp, width: grooveWidth, center: 89)
+                }
+                .offset(x: grooveStart)
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+            }
             .contentShape(Rectangle())
+    }
+
+    private func vital(_ tag: String, _ stat: (value: Int, maximum: Int), color: Color, width: CGFloat,
+                       center: CGFloat) -> some View {
+        GrooveBar(tag: tag, value: stat.value, maximum: stat.maximum, color: color)
+            .frame(width: width, height: Self.grooveHeight)
+            .offset(y: Self.height * center / 120 - Self.grooveHeight / 2)
     }
 }
 
