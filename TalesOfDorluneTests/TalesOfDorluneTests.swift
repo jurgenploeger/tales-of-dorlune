@@ -5461,10 +5461,10 @@ struct HeroPortraitTests {
         let session = GameSession.newGame(name: "Portrait fixture", raceID: "human")
         let art = ArtLibrary.shared
         let initial = art.heroPortrait(session.data.hero)
-        #expect(initial.cgImage?.width == 112)
+        #expect(initial === art.face(GameSession.heroArt))
         #expect(art.heroPortrait(session.data.hero) === initial)
         session.data.hero.look?.gender = "male"
-        #expect(art.heroPortrait(session.data.hero).cgImage?.width == 112)
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
 
         let hat = "white_party_hat"
         #expect(session.addItem(hat))
@@ -5474,7 +5474,7 @@ struct HeroPortraitTests {
         #expect(equipped === art.face(GameSession.heroArt))
         #expect(equipped !== initial)
         session.unequip(.head)
-        #expect(art.heroPortrait(session.data.hero).cgImage?.width == 112)
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
 
         #expect(session.addItem("snow_white_dye"))
         let cloth = GameSession.DyePiece(itemID: "cloth_tunic", worn: true)
@@ -5491,7 +5491,7 @@ struct HeroPortraitTests {
         #expect(changedHair !== dyed)
     }
 
-    @Test func goldleafPortraitMatchesTheVisibleGearAndKeepsUnsupportedLooksLive() throws {
+    @Test func goldleafPortraitAlwaysUsesTheRegisteredDoll() throws {
         let session = GameSession.newGame(name: "Goldleaf fixture", raceID: "human",
                                           look: Look(hair: "ginger", outfit: "green", skin: "tan"))
         session.data.hero.classID = "fighter"
@@ -5503,19 +5503,19 @@ struct HeroPortraitTests {
         ]
         for (slot, id) in armor { session.data.hero.equipment[slot] = id }
         let art = ArtLibrary.shared
-        #expect(art.heroPortrait(session.data.hero).cgImage?.width == 112)
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
 
         session.data.hero.look?.gender = "female"
         session.data.hero.look?.hair = "blue"
         session.data.hero.look?.style = "bob"
         session.data.hero.equipment[.legs] = "goldleaf_legplates"
         session.data.hero.equipment[.accessory] = "goldleaf_ring"
-        #expect(art.heroPortrait(session.data.hero).cgImage?.width == 112)
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
 
         session.data.hero.look?.gender = "other"
         #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
         session.data.hero.look?.gender = "female"
-        #expect(art.heroPortrait(session.data.hero).cgImage?.width == 112)
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
 
         #expect(session.addItem("golden_dye"))
         let helmet = GameSession.DyePiece(itemID: "goldleaf_helm~snow_white_dye", worn: true)
@@ -5726,7 +5726,7 @@ struct OrdinaryCharacterAppearanceTests {
         #expect(hero.chibi != nil && hero.size.width < 64)
         let registered = session.artID(for: friend)
         #expect(registered.hasPrefix("adv:human:"))
-        #expect(art.botAvatar(registered) != nil)
+        #expect(art.face(registered).cgImage != nil)
         let roundtrip = try JSONDecoder().decode(SaveData.self, from: JSONEncoder().encode(session.data))
         #expect(roundtrip.hero.look == look)
         #expect(roundtrip.hero.raceID == "dwarf")
@@ -5771,7 +5771,7 @@ struct OrdinaryCharacterAppearanceTests {
                 #expect((replacement != nil) == (source?.hasPrefix("dwarf_") == true))
                 guard let replacement else { continue }
                 #expect(replacement.hasPrefix("adv:human:"))
-                #expect(art.npcAvatar(npc.art) === art.botAvatar(replacement))
+                #expect(art.npcAvatar(npc.art) === art.face(replacement))
                 let cycle = art.npcWalkCycle(npc, mapID: map.id)
                 #expect(cycle.chibi != nil && cycle.size.width < 64)
                 affected += 1

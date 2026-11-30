@@ -314,7 +314,7 @@ private struct StatusCluster: View {
                     let hasFoldArrow = crowded && friend.id == friends.last?.id
                     HStack(spacing: 4) {
                         Button { onInspect(.adventurer(friend)) } label: {
-                            PartyMemberRow(face: ArtLibrary.shared.avatar(session.artID(for: friend)), level: friend.level,
+                            PartyMemberRow(face: ArtLibrary.shared.face(session.artID(for: friend)), level: friend.level,
                                            name: friend.name, detail: detail,
                                            hp: (hp, stats.hp), mp: (mp, stats.mp),
                                            width: TopLeft.width - (hasFoldArrow ? 32 : 0))
@@ -592,7 +592,7 @@ private struct FoldedParty: View {
         Button(action: unfold) {
             HStack(spacing: 4) {
                 ForEach(friends) { friend in
-                    Portrait(face: ArtLibrary.shared.avatar(session.artID(for: friend)), level: friend.level, size: 30)
+                    Portrait(face: ArtLibrary.shared.face(session.artID(for: friend)), level: friend.level, size: 30)
                         .saturation(friend.waitingAt == nil ? 1 : 0)
                 }
                 FoldArrow(up: false)
@@ -1262,22 +1262,19 @@ struct CompactLabelStyle: LabelStyle {
     }
 }
 
-/// Illustrated busts run to the bottom of their source cell. Bleed that edge
-/// under the circle while leaving the older, smaller sprite crops inset.
+/// An inset portrait cropped from the character's in-game sprite.
 struct AvatarImage: View {
     let image: UIImage
     let size: CGFloat
     let inset: CGFloat
 
     var body: some View {
-        let illustrated = image.cgImage?.width == 112 && image.cgImage?.height == 112
+        let innerSize = max(0, size - 2 * inset)
         Image(uiImage: image)
             .interpolation(.none)
             .resizable()
             .scaledToFit()
-            .frame(width: illustrated ? size * 1.06 : max(0, size - 2 * inset),
-                   height: illustrated ? size * 1.06 : max(0, size - 2 * inset))
-            .offset(y: illustrated ? size / 50 : 0)
+            .frame(width: innerSize, height: innerSize)
             .frame(width: size, height: size)
     }
 }

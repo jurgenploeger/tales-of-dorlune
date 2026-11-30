@@ -33,10 +33,12 @@ struct GuildWindow: View {
 
     private var selected: GuildPath { preview ?? localPath }
     private var classDef: ClassDef { session.content.classDef(selected.rawValue) }
-    private var master: NPCDef? {
-        if selected == localPath { return npc }
+    private var master: NPCDef? { master(for: selected) }
+
+    private func master(for path: GuildPath) -> NPCDef? {
+        if path == localPath { return npc }
         return session.content.maps.lazy.compactMap { map in
-            map.npcs?.first { $0.role == .guild && $0.classId == selected.rawValue }
+            map.npcs?.first { $0.role == .guild && $0.classId == path.rawValue }
         }.first
     }
 
@@ -117,6 +119,18 @@ struct GuildWindow: View {
                             .resizable()
                             .interpolation(.none)
                             .frame(width: width, height: width * 154 / 96)
+                            .overlay(alignment: .top) {
+                                if let master = master(for: path) {
+                                    let mapID = session.content.home(ofNPC: master.id)?.id ?? session.data.mapID
+                                    Image(uiImage: ArtLibrary.shared.npcDoll(master, mapID: mapID))
+                                        .resizable()
+                                        .interpolation(.none)
+                                        .scaledToFit()
+                                        .frame(width: width * 80 / 96, height: width * 80 / 96)
+                                        .padding(.top, width * 10 / 96)
+                                        .accessibilityHidden(true)
+                                }
+                            }
                             .overlay(alignment: .top) {
                                 if !dynamicTypeSize.isAccessibilitySize {
                                     Text(name)

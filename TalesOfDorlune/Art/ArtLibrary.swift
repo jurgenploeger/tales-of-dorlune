@@ -1,5 +1,3 @@
-import CryptoKit
-import ImageIO
 import SpriteKit
 import UIKit
 
@@ -98,7 +96,6 @@ final class ArtLibrary {
     private var layerSets: [String: [ArtLayer]] = [:]
     private var chibiFittings: [String: ChibiPreview.Fitting] = [:]
     private var fallbackChibiFittings: [String: ChibiPreview.Fitting] = [:]
-    private lazy var botPortraits = BotPortraits()
 
     init() {
         do {
@@ -1984,8 +1981,7 @@ final class ArtLibrary {
         return cycle
     }
 
-    /// A new NPC sheet applies only to its named placements. Dialogue portraits, crowds and
-    /// custom-map placements still resolve through the regular art cache.
+    /// Named NPCs and their dialogue dolls use the sheet fitted to their placement.
     func npcWalkCycle(_ npc: NPCDef, mapID: String) -> WalkCycle {
         if let replacement = GameSession.temporaryHumanNPCArt(npc.art) { return walkCycle(replacement) }
         let town = ChibiPreview.town.hasNPC(npc.art, mapID: mapID, npcID: npc.id)
@@ -2244,7 +2240,12 @@ final class ArtLibrary {
     func face(_ id: String) -> UIImage {
         let cacheKey = id + "#face"
         if let cached = images[cacheKey] { return cached }
-        let whole = image(id)
+        let cropped = makeFace(image(id), of: id)
+        images[cacheKey] = cropped
+        return cropped
+    }
+
+    private func makeFace(_ whole: UIImage, of id: String) -> UIImage {
         guard let cgImage = whole.cgImage, let box = Self.visibleBounds(of: cgImage) else { return whole }
         var side = max(8, min(box.width, box.height * 0.62).rounded())
         // Centred on the head, not on the whole picture: a sparkle or a tail beside it would pull the
@@ -2261,136 +2262,37 @@ final class ArtLibrary {
             let y = min(max(0, (head.midY - side / 2).rounded()), CGFloat(cgImage.height) - side)
             rect = CGRect(x: x, y: y, width: side, height: side)
         }
-        let face = cgImage.cropping(to: rect).map { UIImage(cgImage: $0) } ?? whole
-        images[cacheKey] = face
-        return face
+        return cgImage.cropping(to: rect).map { UIImage(cgImage: $0) } ?? whole
     }
 
-    private struct HeroPortraitRecipe: Decodable {
-        let raceID: String
-        let classID: String
-        let look: Look?
-        let equipment: [String: String]
-        let optionalEquipment: [ItemType]?
-        let hairCovered: Bool?
-        let town: Bool
-        let sourceSize: Int
-        let sourceRGBA: String
-        let art: String
-        let pngSHA256: String
-
-        func matches(_ hero: Hero) -> Bool {
-            guard hero.raceID == raceID, hero.classID == classID,
-                  ItemType.equipmentSlots.allSatisfy({ matchesEquipment($0, hero: hero) }) else { return false }
-            let race = Content.shared.race(raceID)
-            let current = hero.look ?? .standard
-            let planned = look ?? .standard
-            let appearance = Content.shared.appearance
-            guard current.gender == nil || appearance.genders.contains(where: { $0.id == current.gender }),
-                  current.style == nil || appearance.styles(for: race.sheet(for: current.gender))
-                    .contains(where: { $0.id == current.style }) else { return false }
-            guard current.skin == planned.skin, current.outfit == planned.outfit else { return false }
-            // For a closed hairline, the registered crop still has to match across body and hair changes.
-            if hairCovered == true { return appearance.hair.contains { $0.id == current.hair } }
-            return race.sheet(for: current.gender) == race.sheet(for: planned.gender)
-                && GameSession.style(for: current, race: race) == GameSession.style(for: planned, race: race)
-                && current.hair == planned.hair
-        }
-
-        private func matchesEquipment(_ slot: ItemType, hero: Hero) -> Bool {
-            let worn = hero.equipment[slot]
-            return worn == equipment[slot.rawValue] || worn == nil && optionalEquipment?.contains(slot) == true
-        }
-    }
-
-    private lazy var heroPortraitRecipes: [HeroPortraitRecipe] = {
-        guard let url = Bundle.main.url(forResource: "portraits", withExtension: "json", subdirectory: "art/player-portraits"),
-              let data = try? Data(contentsOf: url),
-              let recipes = try? JSONDecoder().decode([HeroPortraitRecipe].self, from: data) else { return [] }
-        return recipes
-    }()
-
-    /// An authored HUD portrait is tied to an exact appearance and to its registered sprite pixels.
-    /// Re-registering that hero clears the cached result along with their other images.
+    /// Register the current look before framing the hero's doll for the HUD.
     func heroPortrait(_ hero: Hero) -> UIImage {
         let id = GameSession.heroArt
         if runtime[id]?.key != GameSession.lookKey(for: hero) { GameSession.registerHero(hero, as: id) }
-        let live = face(id)
-        guard let recipe = heroPortraitRecipes.first(where: { $0.matches(hero) }) else {
-            return botPortraits.maskedHeroImage(hero) ?? live
-        }
-        let key = id + "#portrait:" + recipe.art
+        return face(id)
+    }
+
+    /// Use the same standing doll as the named character's world sprite.
+    func npcDoll(_ npc: NPCDef, mapID: String) -> UIImage {
+        let key = "npc-doll:\(mapID):\(npc.id)"
         if let cached = images[key] { return cached }
-        let usesChibi = walkCycle(id).chibi != nil
-        let usesTown = usesChibi && chibiFittings[id]?.renderer === ChibiPreview.town
-        let source: CGImage?
-        if recipe.town, usesChibi, !usesTown, let fallback = fallbackChibiFittings[id],
-           let crop = fallback.model?.portraitRect,
-           let front = fallback.renderer.hero(fallback)?.idle[ChibiHeading.south.rawValue].first {
-            // The established portrait is approved for this saved appearance. Keep its
-            // exact smaller reference while the larger walking art supplies the body.
-            source = picture(of: front).cropping(to: crop)
-        } else {
-            source = usesTown == recipe.town && (!usesChibi || usesTown) ? live.cgImage : nil
-        }
-        guard let source, source.width == recipe.sourceSize, source.height == recipe.sourceSize,
-              Self.portraitDigest(source) == recipe.sourceRGBA,
-              let url = Bundle.main.url(forResource: recipe.art, withExtension: "png", subdirectory: "art/player-portraits"),
-              let data = try? Data(contentsOf: url), Self.sha256(data) == recipe.pngSHA256,
-              let portrait = UIImage(data: data), portrait.cgImage?.width == 112, portrait.cgImage?.height == 112 else {
-            images[key] = live
-            return live
-        }
-        images[key] = portrait
-        return portrait
+        let result = npcWalkCycle(npc, mapID: mapID).standing(.down)
+            .map { UIImage(cgImage: picture(of: $0)) } ?? image(npc.art)
+        images[key] = result
+        return result
     }
 
-    /// The art ID includes the exact look and wardrobe from when this person registered.
-    /// Chat and battle can keep that ID without reselecting gear after the season changes.
-    func registerBotPortrait(_ id: String, race: RaceDef, look: Look, armor: ItemDef?, worn: [ItemDef]) {
-        botPortraits.register(id, race: race, look: look, armor: armor, worn: worn)
-    }
-
-    func botAvatar(_ id: String) -> UIImage? {
-        botPortraits.image(id)
-    }
-
-    func avatar(_ id: String) -> UIImage {
-        botAvatar(id) ?? face(id)
-    }
-
-    /// The dialog's neutral illustration, framed as a face for chat and quest rows.
     func npcAvatar(_ id: String) -> UIImage {
-        if let replacement = GameSession.temporaryHumanNPCArt(id) { return avatar(replacement) }
-        let key = id + "#neutral-avatar"
+        if let replacement = GameSession.temporaryHumanNPCArt(id) { return face(replacement) }
+        let key = id + "#npc-face"
         if let cached = images[key] { return cached }
-        guard let bust = artImage("portrait_\(id)_neutral")?.cgImage else { return face(id) }
-        let side = BotPortraits.side
-        let crop = CGRect(x: (bust.width - side) / 2, y: 0, width: side, height: side)
-        guard CGRect(x: 0, y: 0, width: bust.width, height: bust.height).contains(crop),
-              let tile = bust.cropping(to: crop) else { return face(id) }
-        let avatar = UIImage(cgImage: tile)
-        images[key] = avatar
-        return avatar
-    }
-
-    private static func portraitDigest(_ image: CGImage) -> String? {
-        let width = image.width, height = image.height
-        var rgba = Data(count: width * height * 4)
-        let hasHardEdges = rgba.withUnsafeMutableBytes { bytes in
-            guard let context = CGContext(data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8,
-                                          bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
-                                          bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue)
-            else { return false }
-            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-            // Straight and premultiplied RGBA agree for opaque pixels and cleared transparent pixels.
-            return stride(from: 3, to: bytes.count, by: 4).allSatisfy { bytes[$0] == 0 || bytes[$0] == 255 }
+        for map in Content.shared.maps {
+            guard let npc = map.npcs?.first(where: { $0.art == id }) else { continue }
+            let avatar = makeFace(npcDoll(npc, mapID: map.id), of: id)
+            images[key] = avatar
+            return avatar
         }
-        return hasHardEdges ? sha256(rgba) : nil
-    }
-
-    private static func sha256(_ data: Data) -> String {
-        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        return face(id)
     }
 
     /// The plain body (`GearLook.body`) a hero's sprite `id` is drawn on, facing you, cut from its
@@ -2527,202 +2429,5 @@ private struct SheetLayout {
         }
         let perDirection = max(1, columns / max(1, directions.count))
         return (0..<perDirection).map { (index * perDirection + $0, 0) }
-    }
-}
-
-/// Static illustrated busts for the people registered by the world and battle.
-private final class BotPortraits {
-    private struct Base: Decodable {
-        let version: Int
-        let cell: [Int]
-        let race, body, styles, hair, skin, outfits: [String]
-    }
-
-    private struct Wardrobe: Decodable {
-        struct Piece: Decodable {
-            enum Hair: String, Decodable { case show, hide, trim }
-
-            let slot: ItemType
-            let hair: Hair
-            let itemGroup, paintingFamily, atlas: String
-            let mask: String?
-        }
-
-        let tileOrder: [String]
-        let crownPortraitLiftPx: [String: Int]
-        let trimMasks: [String: String]
-        let items: [String: Piece]
-    }
-
-    private struct Appearance {
-        let race: RaceDef
-        let look: Look
-        let items: [ItemType: ItemDef]
-    }
-
-    static let side = 112
-    private let side = BotPortraits.side
-    private var people: [String: Appearance] = [:]
-    private let images = NSCache<NSString, UIImage>()
-    private let atlases = NSCache<NSString, CGImage>()
-    private lazy var base = read("native/bot-portraits", as: Base.self)
-    private lazy var wardrobe = read("wearables/wardrobe", as: Wardrobe.self)
-    private lazy var palettes = read("wearables/gear-dye-colors", as: [String: [String: ChibiPreview.GearPalette]].self)
-
-    init() {
-        atlases.totalCostLimit = 16 * 1024 * 1024
-        images.countLimit = 200
-        images.totalCostLimit = 10 * 1024 * 1024
-    }
-
-    func register(_ id: String, race: RaceDef, look: Look, armor: ItemDef?, worn: [ItemDef]) {
-        guard people[id] == nil else { return }
-        var items: [ItemType: ItemDef] = [:]
-        items[.armor] = armor
-        for item in worn {
-            items[item.type] = item
-        }
-        people[id] = Appearance(race: race, look: look, items: items)
-    }
-
-    func image(_ id: String) -> UIImage? {
-        guard let person = people[id] else { return nil }
-        return image(id, of: person)
-    }
-
-    private static let halloweenMasks: Set<String> = ["green_halloween_mask", "red_halloween_mask", "blue_halloween_mask"]
-
-    func maskedHeroImage(_ hero: Hero) -> UIImage? {
-        let content = Content.shared
-        guard hero.raceID == "human" || hero.raceID == "elf",
-              let head = hero.equipment[.head].flatMap(content.item),
-              Self.halloweenMasks.contains(head.baseID) else { return nil }
-        var items: [ItemType: ItemDef] = [:]
-        for slot in ItemType.equipmentSlots {
-            guard let itemID = hero.equipment[slot] else { continue }
-            guard let item = content.item(itemID), item.type == slot else { return nil }
-            items[slot] = item
-        }
-        let person = Appearance(race: content.race(hero.raceID), look: hero.look ?? .standard, items: items)
-        return image("masked-hero:" + GameSession.lookKey(for: hero), of: person)
-    }
-
-    private func image(_ id: String, of person: Appearance) -> UIImage? {
-        if let cached = images.object(forKey: id as NSString) { return cached }
-        guard let portrait = compose(person) else { return nil }
-        let image = UIImage(cgImage: portrait)
-        images.setObject(image, forKey: id as NSString, cost: side * side * 4)
-        return image
-    }
-
-    private func compose(_ person: Appearance) -> CGImage? {
-        guard let base, base.version == 1, base.cell == [side, side], let wardrobe,
-              base.race.contains(person.race.id) else { return nil }
-        let look = person.look
-        let race = person.race
-        if let gender = look.gender, !base.body.contains(gender) { return nil }
-        let sheet = race.sheet(for: look.gender)
-        let style = GameSession.style(for: look, race: race)
-        guard let body = look.gender ?? base.body.first(where: { race.sheet(for: $0) == sheet }),
-              let skin = base.skin.firstIndex(of: look.skin), let outfit = base.outfits.firstIndex(of: look.outfit),
-              let color = base.hair.firstIndex(of: look.hair), let haircut = base.styles.firstIndex(of: style) else { return nil }
-        let profile = "\(race.id)-\(body)"
-        guard let bodyTile = wardrobe.tileOrder.firstIndex(of: profile),
-              let face = tile("native/" + profile + "-skin.png", column: skin),
-              let tunic = tile("native/" + profile + "-outfits.png", column: outfit),
-              let context = canvas() else { return nil }
-
-        var wear: [ItemType: CGImage] = [:]
-        var head: Wardrobe.Piece?
-        for (slot, item) in person.items {
-            // Hands and lower-body gear are outside a bust. Keep the sprite crop when
-            // a visible accessory has no illustrated fitting.
-            switch slot {
-            case .boots, .legs, .gloves, .accessory, .weapon: continue
-            default: break
-            }
-            guard let piece = wardrobe.items[item.baseID], piece.slot == slot,
-                  let painted = gear(item, piece: piece, body: bodyTile, columns: base.body.count) else { return nil }
-            wear[slot] = painted
-            if slot == .head { head = piece }
-        }
-        let lift = head?.itemGroup == "crown" ? wardrobe.crownPortraitLiftPx[style] ?? 0 : 0
-        let bounds = CGRect(x: 0, y: 0, width: side, height: side)
-        context.draw(face, in: bounds)
-        context.draw(tunic, in: bounds)
-        if let armor = wear[.armor] { context.draw(armor, in: bounds) }
-        if let necklace = wear[.necklace] { context.draw(necklace, in: bounds) }
-
-        // A Halloween face plate sits beneath loose fringe and braids.
-        let maskUnderHair = (race.id == "human" || race.id == "elf")
-            && Self.halloweenMasks.contains(person.items[.head]?.baseID ?? "")
-        if maskUnderHair, let mask = wear[.head] { context.draw(mask, in: bounds) }
-        if head?.hair != .hide {
-            guard var hair = tile("native/" + profile + "-hair.png", column: color, row: haircut) else { return nil }
-            if let head, head.hair == .trim {
-                guard let path = wardrobe.trimMasks[head.paintingFamily],
-                      let trim = tile("wearables/" + path, column: bodyTile % base.body.count, row: bodyTile / base.body.count),
-                      let masked = canvas() else { return nil }
-                masked.draw(hair, in: bounds)
-                masked.setBlendMode(.destinationIn)
-                masked.draw(trim, in: bounds.offsetBy(dx: 0, dy: CGFloat(lift)))
-                guard let trimmed = masked.makeImage() else { return nil }
-                hair = trimmed
-            }
-            context.draw(hair, in: bounds)
-        }
-        if !maskUnderHair, let hat = wear[.head] {
-            context.draw(hat, in: bounds.offsetBy(dx: 0, dy: CGFloat(lift)))
-        }
-        return context.makeImage()
-    }
-
-    private func gear(_ item: ItemDef, piece: Wardrobe.Piece, body: Int, columns: Int) -> CGImage? {
-        let column = body % columns
-        let row = body / columns
-        guard let image = tile("wearables/" + piece.atlas, column: column, row: row) else { return nil }
-        guard item.isDyed else { return image }
-        guard let path = piece.mask, let mask = tile("wearables/" + path, column: column, row: row),
-              let channels = palettes?[item.baseID] else { return nil }
-        var colors = ChibiPreview.DyeColors()
-        if let dye = item.dyeID {
-            guard let main = channels["main"]?.colors(for: dye) else { return nil }
-            colors.main = main
-        }
-        if let dye = item.trimDyeID {
-            guard let trim = channels["trim"]?.colors(for: dye) else { return nil }
-            colors.trim = trim
-        }
-        return ChibiPreview.recoloredGear(image, mask: mask, colors: colors)
-    }
-
-    private func tile(_ path: String, column: Int, row: Int = 0) -> CGImage? {
-        let key = path as NSString
-        let atlas: CGImage
-        if let cached = atlases.object(forKey: key) {
-            atlas = cached
-        } else {
-            guard let url = Bundle.main.resourceURL?.appendingPathComponent("art/bot-portraits/" + path),
-                  let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-                  let loaded = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
-            atlases.setObject(loaded, forKey: key, cost: loaded.bytesPerRow * loaded.height)
-            atlas = loaded
-        }
-        let area = CGRect(x: column * side, y: row * side, width: side, height: side)
-        guard CGRect(x: 0, y: 0, width: atlas.width, height: atlas.height).contains(area) else { return nil }
-        return atlas.cropping(to: area)
-    }
-
-    private func canvas() -> CGContext? {
-        let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
-                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        context?.interpolationQuality = .none
-        return context
-    }
-
-    private func read<T: Decodable>(_ name: String, as type: T.Type) -> T? {
-        guard let url = Bundle.main.resourceURL?.appendingPathComponent("art/bot-portraits/" + name + ".json"),
-              let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(type, from: data)
     }
 }

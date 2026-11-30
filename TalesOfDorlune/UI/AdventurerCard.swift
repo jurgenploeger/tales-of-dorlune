@@ -100,18 +100,12 @@ struct AdventurerCard: View {
         .background(HUDStyle.panel)
     }
 
-    @ViewBuilder
     private var avatar: some View {
-        let id = session.artID(for: adventurer)
-        if let portrait = ArtLibrary.shared.botAvatar(id) {
-            AvatarImage(image: portrait, size: 46, inset: 0)
-                .background(Circle().fill(HUDStyle.portrait))
-                .clipShape(Circle())
-                .overlay(Circle().strokeBorder(HUDStyle.bevel, lineWidth: 1.5))
-        } else {
-            SpriteImage(art: id, size: 46)
-                .background(Circle().fill(.white.opacity(0.08)))
-        }
+        let face = ArtLibrary.shared.face(session.artID(for: adventurer))
+        return AvatarImage(image: face, size: 46, inset: 4)
+            .background(Circle().fill(HUDStyle.portrait))
+            .clipShape(Circle())
+            .overlay(Circle().strokeBorder(HUDStyle.bevel, lineWidth: 1.5))
     }
 
     /// A button's word, without an icon so three fit side by side: on one line, shrinking a little

@@ -52,13 +52,9 @@ struct NPCDialogView: View {
             // Big, as Fairyland Online's were (0.9.75: at 42% of the width they stood small by a strip).
             let portrait = min(proxy.size.width * 0.48, proxy.size.height * 0.55, 280)
             let bottom = max(16, proxy.safeAreaInsets.bottom)
-            // Their portrait (tools/portrait_art.py, ChatGPT's busts, 2026-11-28) stands on the screen's foot
-            // in the corner, 4 wide by 5 high; one with none stands as their sprite, as before.
-            let replacement = GameSession.temporaryHumanNPCArt(npc.art)
-            let bust = replacement.map { ArtLibrary.shared.avatar($0) } ?? NPCPortrait.image(for: npc.art)
-            let bustHeight = portrait * 0.8
-            let room = bust == nil ? portrait * 0.5 : bustHeight * 0.8 - HUDMargins.side + 4
-            let rise = bust == nil ? portrait * 0.84 - bottom + 6 : bustHeight - bottom
+            let doll = ArtLibrary.shared.npcDoll(npc, mapID: session.data.mapID)
+            let room = portrait * 0.5
+            let rise = portrait * 0.84 - bottom + 6
             ZStack(alignment: .bottomTrailing) {
                 Color.black.opacity(cornered ? 0.5 : 0.35)
                     .onTapGesture { if !cornered { onClose() } }
@@ -75,21 +71,14 @@ struct NPCDialogView: View {
                         .padding(.bottom, bottom)
 
                     // Standing where the window's corner is, past it to the screen's edge.
-                    Group {
-                        if let bust {
-                            Image(uiImage: bust)
-                                .interpolation(.none)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: bustHeight * 0.8, height: bustHeight, alignment: .bottom)
-                                .offset(x: -screen.safeAreaInsets.trailing)
-                        } else {
-                            SpriteImage(art: npc.art, size: portrait)
-                                .offset(x: portrait * 0.22 - screen.safeAreaInsets.trailing, y: portrait * 0.16)
-                        }
-                    }
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+                    Image(uiImage: doll)
+                        .interpolation(.none)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: portrait, height: portrait)
+                        .offset(x: portrait * 0.22 - screen.safeAreaInsets.trailing, y: portrait * 0.16)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
                 // Nor under the dyeing window: the speech window's close button and its Dye gear button
                 // showed round it.
@@ -1276,17 +1265,6 @@ private struct QuestCompleteCard: View {
                 .background(GlassCard(radius: 12))
             }
         }
-    }
-}
-
-/// A townsperson's portrait for the speech window (`art/sprites/portrait_<art>_<mood>.png`,
-/// tools/portrait_art.py): a bust in one of four moods, neutral when the mood has none.
-enum NPCPortrait {
-    enum Mood: String { case neutral, happy, worried, surprised }
-
-    static func image(for art: String, mood: Mood = .neutral) -> UIImage? {
-        ArtLibrary.shared.artImage("portrait_\(art)_\(mood.rawValue)")
-            ?? ArtLibrary.shared.artImage("portrait_\(art)_neutral")
     }
 }
 

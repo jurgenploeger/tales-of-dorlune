@@ -1386,9 +1386,6 @@ final class GameSession {
         let race = Content.shared.race(raceID)
         registerArt(id, race: race, look: look, armor: armor, worn: worn,
                     weapon: weapon, allowsTownArt: allowsTownArt, key: id)
-        if race.id == raceID {
-            ArtLibrary.shared.registerBotPortrait(id, race: race, look: look, armor: armor, worn: worn)
-        }
         return id
     }
 

@@ -377,7 +377,7 @@ private struct ChatFace: View {
         Group {
             if let art {
                 let library = ArtLibrary.shared
-                AvatarImage(image: namedNPC ? library.npcAvatar(art) : library.avatar(art), size: size, inset: size * 0.08)
+                AvatarImage(image: namedNPC ? library.npcAvatar(art) : library.face(art), size: size, inset: size * 0.08)
             } else {
                 Color.clear
             }
