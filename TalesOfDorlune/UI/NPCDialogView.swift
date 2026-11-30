@@ -52,9 +52,11 @@ struct NPCDialogView: View {
             // Big, as Fairyland Online's were (0.9.75: at 42% of the width they stood small by a strip).
             let portrait = min(proxy.size.width * 0.48, proxy.size.height * 0.55, 280)
             let bottom = max(16, proxy.safeAreaInsets.bottom)
-            let doll = ArtLibrary.shared.npcDoll(npc, mapID: session.data.mapID)
-            let room = portrait * 0.5
-            let rise = portrait * 0.84 - bottom + 6
+            let art = ArtLibrary.shared
+            let bust = art.npcConversationPortrait(npc.art)
+            let bustHeight = portrait * 0.8
+            let room = bust == nil ? portrait * 0.5 : bustHeight * 0.8 - HUDMargins.side + 4
+            let rise = bust == nil ? portrait * 0.84 - bottom + 6 : bustHeight - bottom
             ZStack(alignment: .bottomTrailing) {
                 Color.black.opacity(cornered ? 0.5 : 0.35)
                     .onTapGesture { if !cornered { onClose() } }
@@ -71,12 +73,14 @@ struct NPCDialogView: View {
                         .padding(.bottom, bottom)
 
                     // Standing where the window's corner is, past it to the screen's edge.
-                    Image(uiImage: doll)
+                    Image(uiImage: bust ?? art.npcDoll(npc, mapID: session.data.mapID))
                         .interpolation(.none)
                         .resizable()
                         .scaledToFit()
-                        .frame(width: portrait, height: portrait)
-                        .offset(x: portrait * 0.22 - screen.safeAreaInsets.trailing, y: portrait * 0.16)
+                        .frame(width: bust == nil ? portrait : bustHeight * 0.8,
+                               height: bust == nil ? portrait : bustHeight, alignment: .bottom)
+                        .offset(x: (bust == nil ? portrait * 0.22 : 0) - screen.safeAreaInsets.trailing,
+                                y: bust == nil ? portrait * 0.16 : 0)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }

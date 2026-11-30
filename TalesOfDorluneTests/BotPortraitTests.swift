@@ -24,9 +24,9 @@ struct DollAvatarTests {
         let map = try #require(Content.shared.home(ofNPC: elder.id))
         let standing = try #require(art.npcWalkCycle(elder, mapID: map.id).standing(.down))
         let worldFrame = art.picture(of: standing)
-        let dialogFrame = try #require(art.npcDoll(elder, mapID: map.id).cgImage)
-        #expect(dialogFrame.width == worldFrame.width && dialogFrame.height == worldFrame.height)
-        #expect(PixelImage.pixels(of: dialogFrame, width: worldFrame.width, height: worldFrame.height)
+        let doll = try #require(art.npcDoll(elder, mapID: map.id).cgImage)
+        #expect(doll.width == worldFrame.width && doll.height == worldFrame.height)
+        #expect(PixelImage.pixels(of: doll, width: worldFrame.width, height: worldFrame.height)
                 == PixelImage.pixels(of: worldFrame, width: worldFrame.width, height: worldFrame.height))
         let avatar = try #require(art.npcAvatar(elder.art).cgImage)
         #expect(avatar.width == avatar.height && avatar.width < worldFrame.width)
@@ -34,12 +34,20 @@ struct DollAvatarTests {
         #expect(try PixelImage.pixels(of: waystone, width: waystone.width, height: waystone.height) == pixels("waystone"))
     }
 
-    @Test func customPortraitPacksAreNotBundled() {
+    @Test func illustratedPortraitsAreReservedForConversations() throws {
+        let library = ArtLibrary.shared
+        let elder = try #require(Content.shared.npc("elder"))
+        let bust = try #require(library.npcConversationPortrait(elder.art))
+        #expect(bust === library.artImage("portrait_npc_elder_neutral"))
+        #expect(library.npcAvatar(elder.art) !== bust)
+        #expect(library.npcConversationPortrait("waystone") == nil)
+        if GameSession.temporaryHumanNPCArt("npc_smith") != nil {
+            #expect(library.npcConversationPortrait("npc_smith") == nil)
+        }
         let resources = Bundle.main.resourceURL!
         let art = resources.appendingPathComponent("art")
         #expect(!FileManager.default.fileExists(atPath: art.appendingPathComponent("bot-portraits").path))
         #expect(!FileManager.default.fileExists(atPath: art.appendingPathComponent("player-portraits").path))
-        #expect(ArtLibrary.shared.artImage("portrait_npc_elder_neutral") == nil)
     }
 
     private func pixels(_ id: String) throws -> [UInt8] {

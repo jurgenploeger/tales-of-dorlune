@@ -246,8 +246,8 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   cast, bolt and impact strips, `PixelSpell`, played by `BattleScene.castPixel` in place of the glows, the blow landing
   on the impact's third frame; a revive keeps its pillar); monsters' 9 by 8 sheets of idle, walk and attack
   (`tools/monster_motion_art.py` → `motion_<art>.png`, `ArtLibrary.motionCycle`: `WalkCycle.idle` and `.attack`, a
-  variant recolouring its base's sheet, `motionImage`); the townsfolk's portraits in four moods (`tools/portrait_art.py`,
-  `NPCPortrait`, the speech window's bust; neutral for now); the critters (`critter_art.py`'s `PICKED_DIR`).
+  variant recolouring its base's sheet, `motionImage`); the townsfolk's illustrated busts for the speech window
+  (`tools/portrait_art.py`, `ArtLibrary.npcConversationPortrait`); the critters (`critter_art.py`'s `PICKED_DIR`).
 - `tools/skill_art.py`: every skill's icon (`art/sprites/skill_<id>.png`), drawn as light, not pixel art: the
   glows, flares, sparks and trails of its battle animation in its colours (`LIGHTS`, `ElementLight`'s), on a dark
   backdrop of its tile's colour, at 128 pixels. The game shows art over 64 pixels smoothed (`IconTile`,

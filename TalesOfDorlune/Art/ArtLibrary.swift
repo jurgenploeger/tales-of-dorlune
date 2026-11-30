@@ -2272,6 +2272,12 @@ final class ArtLibrary {
         return face(id)
     }
 
+    /// Illustrated bust for the speech window. Temporary human replacements keep their current look.
+    func npcConversationPortrait(_ id: String) -> UIImage? {
+        guard GameSession.temporaryHumanNPCArt(id) == nil else { return nil }
+        return artImage("portrait_\(id)_neutral")
+    }
+
     /// Use the same standing doll as the named character's world sprite.
     func npcDoll(_ npc: NPCDef, mapID: String) -> UIImage {
         let key = "npc-doll:\(mapID):\(npc.id)"
