@@ -316,7 +316,7 @@ struct WoodPillBody<Picture: View>: View {
             Text(text)
                 .font(HUDStyle.mono(max(10, size - 1)))
                 .monospacedDigit()
-                .foregroundStyle(GreenHUDTrial.enabled ? GreenHUDTrial.ink : HUDStyle.woodText)
+                .foregroundStyle(HUDStyle.woodText)
                 .lineLimit(1)
                 .fixedSize()
                 // Leave clearance beyond the icon socket and before the right cap's leaf.
@@ -324,13 +324,7 @@ struct WoodPillBody<Picture: View>: View {
                 .padding(.trailing, (height * 0.50).rounded())
         }
         .frame(height: height)
-        .background {
-            if GreenHUDTrial.enabled {
-                GreenHUDTrial.Backdrop(face: .pill)
-            } else {
-                WoodThreeSlice.pill
-            }
-        }
+        .background(WoodThreeSlice.pill)
     }
 }
 

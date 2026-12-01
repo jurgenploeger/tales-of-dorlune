@@ -9,6 +9,13 @@ enum Nodes {
     /// Fairyland Online's yellow name tags.
     static let nameYellow = UIColor(red: 1, green: 0.95, blue: 0.35, alpha: 1)
 
+    /// The game UI's label face for drawn SpriteKit text, Allo Dorlune Bold, the same face
+    /// `HUDStyle.title` and `HUDStyle.font` use in SwiftUI (2026-11-30). Falls back to the system's
+    /// heavy face only if the font never registered.
+    static func labelFont(_ size: CGFloat) -> UIFont {
+        UIFont(name: "AlloDorlune-Bold", size: size) ?? UIFont.systemFont(ofSize: size, weight: .heavy)
+    }
+
     /// A cream speech bubble with a little tail, anchored at the tail's tip.
     static func speechBubble(_ text: String, maxWidth: CGFloat = 150) -> SKSpriteNode {
         // What people say is body text, in Allo Dorlune (`HUDStyle.body`).
@@ -139,8 +146,7 @@ enum Nodes {
 
     /// A market trader's sign: a little wooden board over their head with something they sell.
     static func shopSign(_ text: String) -> SKSpriteNode {
-        let base = UIFont.systemFont(ofSize: 10, weight: .heavy)
-        let font = base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 10) } ?? base
+        let font = labelFont(10)
         let wood = UIColor(red: 0.42, green: 0.25, blue: 0.1, alpha: 1)
         let string = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: wood])
         let fit = string.size()
@@ -168,8 +174,8 @@ enum Nodes {
     }
 
     static func outlined(_ text: String, size: CGFloat, color: UIColor, monospaced: Bool = false) -> NSAttributedString {
-        let base = monospaced ? UIFont.monospacedSystemFont(ofSize: size, weight: .bold) : UIFont.systemFont(ofSize: size, weight: .heavy)
-        let font = monospaced ? base : (base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? base)
+        let base = monospaced ? UIFont.monospacedSystemFont(ofSize: size, weight: .bold) : labelFont(size)
+        let font = base
         return NSAttributedString(string: text, attributes: [
             .font: font,
             .foregroundColor: color,
@@ -285,8 +291,7 @@ final class NameTag: SKNode {
     }
 
     private static func render(prefix: String, text: String, color: UIColor, size: CGFloat, badge: PlayerBadge?) -> UIImage {
-        let base = UIFont.systemFont(ofSize: size, weight: .heavy)
-        let font = base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? base
+        let font = Nodes.labelFont(size)
         let letters = NSMutableAttributedString(string: prefix, attributes: [.font: font, .foregroundColor: UIColor(red: 1, green: 0.97, blue: 0.86, alpha: 1)])
         letters.append(NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color]))
         // A positive strokeWidth draws only the outline, centred on the glyph edge; the
@@ -298,7 +303,7 @@ final class NameTag: SKNode {
         let textSize = letters.size()
         // The pill after the name, with as much room left before the name so it stays centred.
         let tag = badge.map { NSAttributedString(string: $0.title, attributes: [
-            .font: UIFont.systemFont(ofSize: max(7, size * 0.6), weight: .black), .foregroundColor: UIColor.white,
+            .font: Nodes.labelFont(max(7, size * 0.6)), .foregroundColor: UIColor.white,
         ]) }
         let tagSize = tag?.size() ?? .zero
         let pill = tag == nil ? CGSize.zero : CGSize(width: ceil(tagSize.width) + size * 0.7, height: ceil(tagSize.height) + size * 0.15)
@@ -402,8 +407,7 @@ final class HealthBar: SKNode {
 
     /// "Lv12" in cream on a midnight enamel chip whose silver ends stay fixed.
     private static func badge(_ level: Int) -> UIImage {
-        let base = UIFont.systemFont(ofSize: 8.5, weight: .heavy)
-        let font = base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 8.5) } ?? base
+        let font = Nodes.labelFont(8.5)
         let cream = UIColor(red: 1, green: 0.97, blue: 0.86, alpha: 1)
         let text = NSAttributedString(string: L("Lv{level}", ["level": level]), attributes: [.font: font, .foregroundColor: cream])
         let textSize = text.size()

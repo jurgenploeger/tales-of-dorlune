@@ -62,11 +62,20 @@ enum HUDStyle {
         Color.adaptive(light: Color(red: 0.33, green: 0.21, blue: 0.13), dark: Color(red: 0.2, green: 0.13, blue: 0.09)),
     ]
 
-    /// Headlines and titles only, in SF Pro Rounded Heavy: a window's title, a section's title, the
-    /// tabs, a card's or a hero's name as its heading, banners and big numbers (a level badge). The
-    /// user, 2026-11-20: "keep the other font more for headlines and titles only".
-    static func title(_ size: CGFloat) -> Font {
+    /// The title and loading screens' display lettering only, in SF Pro Rounded Heavy: the version
+    /// on the title screen and a loading card's place name. Those screens keep the face the user
+    /// approved with the logo (2026-11-30); nothing inside a game window uses it.
+    static func display(_ size: CGFloat) -> Font {
         .system(size: size, weight: .heavy, design: .rounded)
+    }
+
+    /// Headlines and titles inside the game, in Allo Dorlune Bold: a window's title, a section's
+    /// title, the tabs, a card's or a hero's name as its heading, banners and big numbers (a level
+    /// badge). The user, 2026-11-30: consolidate in-game UI on Allo Dorlune, replacing the separate
+    /// rounded title face there; the title and loading screens keep `display`. Labels stay in
+    /// `font`, body copy in `body`.
+    static func title(_ size: CGFloat) -> Font {
+        .custom("AlloDorlune-Bold", fixedSize: size)
     }
 
     /// Every other label (names in a row, buttons, prices, rewards, chips, notes on a control) in
@@ -660,9 +669,7 @@ struct FLIconButton: View {
 
     var body: some View {
         Group {
-            if freestanding && icon == .talk && GreenHUDTrial.enabled {
-                button.buttonStyle(GreenHUDUtilityStyle())
-            } else if freestanding {
+            if freestanding {
                 button.buttonStyle(PressScaleStyle())
             } else {
                 button.buttonStyle(WoodRoundButtonStyle(icon: icon, size: size))
@@ -694,7 +701,7 @@ struct FLIconButton: View {
     private var tile: some View {
         Group {
             if freestanding {
-                GameControlArt(icon: icon, size: icon == .talk && GreenHUDTrial.enabled ? 30 : size - 8)
+                GameControlArt(icon: icon, size: size - 8)
                     .frame(width: size, height: size)
                     .contentShape(Rectangle())
             } else {
@@ -743,25 +750,9 @@ struct PixelSwitchStyle: ToggleStyle {
     }
 }
 
-private struct GreenHUDUtilityStyle: ButtonStyle {
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(alignment: .top) {
-                GreenHUDTrial.Backdrop(face: .utility, pressed: configuration.isPressed)
-                    .frame(width: 42, height: 42)
-                    .frame(height: 56)
-            }
-            .contentShape(Rectangle())
-            .scaleEffect(configuration.isPressed ? 0.95 : 1)
-            .animation(.spring(response: 0.2, dampingFraction: 0.6), value: configuration.isPressed)
-    }
-}
-
 struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .environment(\.greenHUDPressed, GreenHUDTrial.enabled && configuration.isPressed)
             .scaleEffect(configuration.isPressed ? 0.9 : 1)
             .animation(.spring(response: 0.2, dampingFraction: 0.6), value: configuration.isPressed)
     }
@@ -874,7 +865,7 @@ struct NameBadge: View {
 
     var body: some View {
         Text(badge.title)
-            .font(.system(size: 8, weight: .black, design: .rounded))
+            .font(HUDStyle.font(8))
             .foregroundStyle(.white)
             .padding(.horizontal, 5)
             .padding(.vertical, 1.5)
@@ -914,11 +905,10 @@ struct PixelButtonStyle: ButtonStyle {
     }
 
     func makeBody(configuration: Configuration) -> some View {
-        let trial = GreenHUDTrial.enabled && (primary || wood == true)
         let label = configuration.label
             .labelStyle(ButtonLabelStyle())
             .font(HUDStyle.font(primary ? 18 : compact ? 11 : 13))
-            .foregroundStyle(trial ? GreenHUDTrial.ink : wood == false ? HUDStyle.woodText : HUDStyle.ink)
+            .foregroundStyle(wood == false ? HUDStyle.woodText : HUDStyle.ink)
             .padding(.vertical, primary ? 15 : compact ? 6 : 9)
         return Group {
             if wood != nil {
@@ -933,15 +923,8 @@ struct PixelButtonStyle: ButtonStyle {
                 label.padding(.horizontal, primary ? 24 : compact ? 12 : 16)
             }
         }
-        .frame(minWidth: trial ? 44 : nil, minHeight: trial ? 44 : nil)
         .contentShape(Rectangle())
-        .background {
-            if trial {
-                GreenHUDTrial.Backdrop(face: .primary, pressed: configuration.isPressed)
-            } else {
-                face(pressed: configuration.isPressed)
-            }
-        }
+        .background { face(pressed: configuration.isPressed) }
         .offset(y: configuration.isPressed ? 2 : 0)
         .onChange(of: configuration.isPressed) { _, pressed in
             if pressed { SoundEffects.shared.play(.tap, volume: 0.7) }

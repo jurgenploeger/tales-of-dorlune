@@ -1977,10 +1977,16 @@ final class LandStage {
         if let anchor = art.asset(id)?.groundAnchor, let texture = art.generatedTexture(id) {
             // The ground-level apron receives shadows. Only the raised arch casts them.
             castShadow = art.generatedTexture(id + "-shadow") ?? texture
-            let size = texture.size()
+            let source = texture.size()
+            // The directional drawings were painted larger than the 128 × 80 gate they replace
+            // (the Rat's is 213 × 160), so drawing them a point a pixel made the mouth tower over
+            // the road and run far past its wall (the user, 2026-11-30: "the cave entrance should
+            // not be so wide and stretched"). Draw them on the gate's own width instead.
+            let scale = Self.mouthWidth / max(1, source.width)
+            let size = CGSize(width: source.width * scale, height: source.height * scale)
             node = SKSpriteNode(texture: texture, size: size)
-            node.anchorPoint = CGPoint(x: anchor.x / size.width, y: 1 - anchor.y / size.height)
-            node.position = CGPoint(x: foot.x.rounded(), y: (foot.y + lift).rounded())
+            node.anchorPoint = CGPoint(x: anchor.x / source.width, y: 1 - anchor.y / source.height)
+            node.position = CGPoint(x: foot.x.rounded(), y: (foot.y + lift).rounded() - Self.mouthSink)
             let reach = (node.frame.minX - 32)...(node.frame.maxX + 32)
             entranceLayers.append(EntranceLayer(horizontalReach: reach,
                                                 gridFoot: CGPoint(x: mouth.x * tile, y: mouth.y * tile),
@@ -2023,6 +2029,9 @@ final class LandStage {
     /// How far a cave mouth's picture is sunk below its foot, onto the road in front, and how many rows up
     /// from its bottom its floor fades out into the land's ground there (`fadeFloor`).
     static let mouthSink: CGFloat = 6
+    /// A cave mouth's picture is drawn on the old front-facing art's 128-point gate width, whatever
+    /// resolution its drawing was painted at (`placeMouth`).
+    static let mouthWidth: CGFloat = 128
     static let mouthFade = 8
 
     /// A cave mouth's floor faded out into the land's ground under it (the user, 2026-11-25: "The cave

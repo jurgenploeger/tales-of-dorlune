@@ -62,6 +62,7 @@ import SpriteKit
 ///   skin=<id>      this skin tone (content/appearance.json `skin`)
 ///   gender=<id>    male | female | other (picks the race's matching sheet)
 ///   battle[=n]     start in a random battle on the current map (n: exactly that many monsters)
+///   foes=<id[:level]>[+<id[:level]>…]  with battle: exactly these monsters, in this order
 ///   win            with battle, duel or boss: the foes fall at once and the victory plays out
 ///   duel           start in a duel with an adventurer of your level (with win: their dropped goods);
 ///                  `duel=party`, with the two others they travel with too
@@ -174,11 +175,21 @@ enum DebugLaunch {
         #endif
     }
 
-    static let usesGreenHUD = flags["greenhud"] != nil
     static let previewsChibi = flags["chibi"] != nil
     static var reducesBattleMotion: Bool { flags["stillfx"] != nil }
     /// Fixed Rat Cavern lineup and a local geometry/action receipt for a new synthetic game.
     static var checksCaptureCrowd: Bool { isActive && flags["capturecrowd"] != nil }
+    /// `foes=red_bull:40+shadow_red_bull:40`: with `battle`, exactly these monsters, in this order (no
+    /// level for one picks a level from the map's encounter range). For a screenshot of one monster.
+    static var battleFoes: [(String, Int)]? {
+        guard isActive, let raw = flags["foes"] else { return nil }
+        let foes = raw.split(whereSeparator: { $0 == "+" || $0 == "," }).compactMap { part -> (String, Int)? in
+            let bits = part.split(separator: ":")
+            guard let id = bits.first.map(String.init), !id.isEmpty else { return nil }
+            return (id, bits.count > 1 ? Int(bits[1]) ?? 0 : 0)
+        }
+        return foes.isEmpty ? nil : foes
+    }
 
     #if DEBUG
     static func writeCaptureCheck(_ name: String, _ values: [String: Any]) {

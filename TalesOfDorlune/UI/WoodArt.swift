@@ -62,7 +62,7 @@ struct WoodButtonFace: View {
     }
 }
 
-/// The brass studs are shared by world and battle. Meadow Green gives them an enamel face.
+/// The brass studs are shared by world and battle.
 struct MoreButtonFace: View {
     let size: CGFloat
     var pressed = false
@@ -70,13 +70,7 @@ struct MoreButtonFace: View {
 
     var body: some View {
         Group {
-            if GreenHUDTrial.enabled {
-                GreenHUDTrial.Backdrop(face: .more, pressed: pressed)
-                    .frame(width: size, height: size)
-                    .overlay {
-                        GameControlArt(icon: .more, size: 30, inBattle: inBattle)
-                    }
-            } else if GameControlArt.approvedImage(inBattle ? "more" : "menu", inBattle: inBattle) != nil {
+            if GameControlArt.approvedImage(inBattle ? "more" : "menu", inBattle: inBattle) != nil {
                 GameControlArt(icon: .more, size: inBattle ? size : 48, inBattle: inBattle)
             } else {
                 WoodButtonFace(icon: .more, size: size, pressed: pressed)

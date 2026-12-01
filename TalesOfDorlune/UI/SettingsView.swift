@@ -54,7 +54,6 @@ struct SettingsView: View {
     @AppStorage(GameSettings.devOffKey) private var devOff = ""
     @AppStorage(GameSettings.devStatsKey) private var devStats = false
     @AppStorage(GameSettings.devTimingKey) private var devTiming = false
-    @Bindable private var hudPreference = GreenHUDTrial.Preference.shared
     @State private var music = MusicPlayer.shared
     @State private var justSaved = false
     @State private var confirmQuit = false
@@ -107,13 +106,6 @@ struct SettingsView: View {
                         .font(HUDStyle.font(10))
                         .foregroundStyle(HUDStyle.dim)
                         .fixedSize(horizontal: false, vertical: true)
-                }
-
-                if GreenHUDTrial.available {
-                    section(L("HUD style"), icon: .star) {
-                        PillChoices(choices: GreenHUDTrial.Style.allCases, selection: $hudPreference.style,
-                                    minimumHeight: 44) { $0.title }
-                    }
                 }
 
                 section(L("About"), icon: .star) {

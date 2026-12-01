@@ -78,10 +78,10 @@ struct WorldHUD: View {
                             coordinator.open(.menu(.bag))
                         } label: {
                             GoldPill(amount: session.data.gold, size: 13, short: true)
-                                .frame(minWidth: GreenHUDTrial.enabled ? 44 : nil, minHeight: GreenHUDTrial.enabled ? 44 : 30)
+                                .frame(minHeight: 30)
                                 .contentShape(Rectangle())
                         }
-                        .buttonStyle(GreenHUDPillPressStyle())
+                        .buttonStyle(.plain)
                         GameTimePill(session: session, size: 13)
                             .frame(minHeight: 30)
                             .allowsHitTesting(false)
@@ -504,19 +504,14 @@ private struct HeroRing: View {
         .overlay(alignment: .bottomLeading) {
             Text("\(level)")
                 .font(HUDStyle.mono(9))
-                .foregroundStyle(GreenHUDTrial.enabled ? GreenHUDTrial.ink : HUDStyle.woodText)
+                .foregroundStyle(HUDStyle.woodText)
                 .lineLimit(1)
                 .fixedSize()
                 .padding(.horizontal, 3)
-                .frame(minWidth: GreenHUDTrial.enabled ? 24 : 17,
-                       minHeight: GreenHUDTrial.enabled ? 18 : 15)
+                .frame(minWidth: 17, minHeight: 15)
                 .background {
-                    if GreenHUDTrial.enabled {
-                        GreenHUDTrial.Backdrop(face: .primary)
-                    } else {
-                        Capsule().fill(badgeFill)
-                            .overlay(Capsule().strokeBorder(HUDStyle.ink.opacity(0.8), lineWidth: 1.2))
-                    }
+                    Capsule().fill(badgeFill)
+                        .overlay(Capsule().strokeBorder(HUDStyle.ink.opacity(0.8), lineWidth: 1.2))
                 }
                 .offset(x: badgeX, y: badgeY)
         }

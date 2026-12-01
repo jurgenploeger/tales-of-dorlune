@@ -820,31 +820,34 @@ private struct MoreMenu: View {
     }
 
     var body: some View {
-        // As the map's menu opens (`GameMenu`): the button grows into the panel from its corner,
-        // up and to the right over the row, the close button on the panel's top right corner
-        // (playtesting 2026-10-30: it opened downward, under the skills).
-        ZStack(alignment: .bottomLeading) {
-            if open {
-                panel
-                    .transition(.scale(scale: 0.4, anchor: .bottomLeading).combined(with: .opacity))
-            } else {
-                button
-                    .transition(.opacity)
+        // As the map's menu opens (`GameMenu`): the rounded More button stays where it is and the
+        // panel opens above it, its foot just clear of the button's top, up and to the right over
+        // the row (the user, 2026-11-30: "the More menu must open above/anchored to the rounded
+        // More button"). A tap on the button again, or the panel's close button, closes it.
+        let face = min(size, size >= 60 ? 46 : 44)
+        let inset = (size - face) / 2
+        return button
+            .overlay(alignment: .bottomLeading) {
+                if open {
+                    panel
+                        .padding(.leading, inset)
+                        .padding(.bottom, inset + face + 6)
+                        .transition(.scale(scale: 0.4, anchor: .bottomLeading).combined(with: .opacity))
+                }
             }
-        }
-        .animation(Self.spring, value: open)
-        .frame(width: size, height: size, alignment: .bottomLeading)
+            .animation(Self.spring, value: open)
+            .frame(width: size, height: size, alignment: .bottomLeading)
     }
 
     private var button: some View {
         PressButton(action: {
             SoundEffects.shared.play(.tap, volume: 0.7)
-            open = true
+            open.toggle()
         }, onHold: onHold) {
-            MoreButtonFace(size: min(size, size >= 60 ? 46 : 44), inBattle: true)
+            MoreButtonFace(size: min(size, size >= 60 ? 46 : 44), pressed: open, inBattle: true)
                 .frame(width: size, height: size)
         }
-        .accessibilityLabel(L("More"))
+        .accessibilityLabel(open ? L("Close More") : L("More"))
         .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 3)
         .overlay(alignment: .bottom) {
             CommandCaption(title: L("More"), size: size)
@@ -1408,36 +1411,32 @@ struct SkillCommandButton: View {
     }
 
     private var face: some View {
-        Group {
-            if let picture = GameControlArt.approvedImage(skill.id, inBattle: true)
-                ?? skill.art.flatMap(ArtLibrary.shared.trimmedArtImage) {
-                Image(uiImage: picture)
-                    .interpolation(picture.size.width > 64 ? .high : .none)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size * 0.70, height: size * 0.70)
-                    .shadow(color: .black.opacity(0.85), radius: 1, x: 0, y: 2)
-            } else {
-                GameControlArt(icon: skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: size * 0.75, inBattle: true)
+        // The Skills screen's framed tile (the user, 2026-11-30: "glossy boxed skill tiles are the
+        // desired treatment"), with the battle skill's own picture inside. Chosen is a gold rim, not
+        // a glow, and nothing glows when a skill is ready.
+        let picture = GameControlArt.approvedImage(skill.id, inBattle: true)
+            ?? skill.art.flatMap(ArtLibrary.shared.trimmedArtImage)
+        return IconTile(icon: skill.icon.flatMap(GameIcon.init) ?? .sparkles,
+                        tint: Color(uiColor: skill.tileColor),
+                        size: size,
+                        picture: picture)
+            .overlay {
+                if picked {
+                    RoundedRectangle(cornerRadius: size * 0.26)
+                        .strokeBorder(HUDStyle.gold, lineWidth: max(2, (size * 0.055).rounded()))
+                }
             }
-        }
-        .frame(width: size, height: size)
-        .overlay(alignment: .bottom) {
-            if picked {
-                Capsule().fill(HUDStyle.gold).frame(width: size * 0.45, height: 2)
+            .overlay(alignment: .topTrailing) {
+                if cost > 0 {
+                    Text(verbatim: String(cost))
+                        .font(HUDStyle.mono(max(8, size * 0.17)))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 3)
+                        .frame(minWidth: size * 0.32, minHeight: size * 0.28)
+                        .background(Capsule().fill(HUDStyle.mp).overlay(Capsule().strokeBorder(.white.opacity(0.85), lineWidth: 1)))
+                        .offset(x: 3, y: -3)
+                }
             }
-        }
-        .overlay(alignment: .topTrailing) {
-            if cost > 0 {
-                Text(verbatim: String(cost))
-                    .font(HUDStyle.mono(max(8, size * 0.17)))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 3)
-                    .frame(minWidth: size * 0.32, minHeight: size * 0.28)
-                    .background(Capsule().fill(HUDStyle.mp).overlay(Capsule().strokeBorder(.white.opacity(0.85), lineWidth: 1)))
-                    .offset(x: 3, y: -3)
-            }
-        }
     }
 }
 
@@ -1645,7 +1644,6 @@ private struct PressButton<Label: View>: View {
 
     var body: some View {
         label()
-            .environment(\.greenHUDPressed, GreenHUDTrial.enabled && pressed)
             .contentShape(Rectangle())
             .scaleEffect(pressed ? 0.9 : 1)
             .animation(.spring(response: 0.2, dampingFraction: 0.6), value: pressed)

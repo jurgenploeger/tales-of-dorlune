@@ -374,10 +374,11 @@ final class BattleController {
         let minLevel = encounters.levels.first ?? 1
         let maxLevel = max(minLevel, encounters.levels.last ?? minLevel)
         #if DEBUG
-        let lineup: [(String, Int)] = DebugLaunch.checksCaptureCrowd
-            ? [("dark_beetle", 48), ("fire_rat", 48), ("fire_rat", 53), ("dark_beetle", 47),
-               ("mud_slime", 46), ("dark_beetle", 48)]
-            : []
+        let lineup: [(String, Int)] = DebugLaunch.battleFoes
+            ?? (DebugLaunch.checksCaptureCrowd
+                ? [("dark_beetle", 48), ("fire_rat", 48), ("fire_rat", 53), ("dark_beetle", 47),
+                   ("mud_slime", 46), ("dark_beetle", 48)]
+                : [])
         #else
         let lineup: [(String, Int)] = []
         #endif
@@ -390,7 +391,8 @@ final class BattleController {
         for index in 0..<count {
             let fixed = lineup.isEmpty ? nil : lineup[index]
             guard let id = fixed?.0 ?? pick(from: weights), let species = content.monster(id) else { continue }
-            let level = fixed?.1 ?? Int.random(in: minLevel...maxLevel)
+            let level = fixed.map { $0.1 > 0 ? $0.1 : Int.random(in: minLevel...maxLevel) }
+                ?? Int.random(in: minLevel...maxLevel)
             let stats = stronger(species.stats(at: level), share: share)
             var enemy = Combatant(
                 id: 10 + index, side: .enemies, source: .wild(id), name: species.name, art: species.art,
