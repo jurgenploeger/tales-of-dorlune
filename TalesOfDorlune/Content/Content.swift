@@ -778,6 +778,8 @@ nonisolated struct MapDef: Decodable, Identifiable, Sendable {
         let blocking: Bool?
         /// Up on one of the map's summits, like an NPC's (`NPCDef.summit`).
         let summit: Int?
+        /// Columns and rows it keeps clear from its anchor, east and north (a landmark's 2 × 2), else its width's worth in a row.
+        let size: [Int]?
     }
 
     /// What rings a boss's lair (`NPCDef.lairRing`; playtesting 2026-10-24: a lair was a few pieces

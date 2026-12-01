@@ -10593,6 +10593,9 @@
       "id": "lost_pile",
       "kind": "prop"
     },
+    { "id": "rain_kettle", "kind": "prop", "scale": 1 },
+    { "id": "seed_sail", "kind": "prop", "scale": 1 },
+    { "id": "survey_harp", "kind": "prop", "scale": 1 },
     {
       "id": "waystone",
       "kind": "prop"

@@ -382,8 +382,17 @@ final class LandPlanner {
             let sprite = art.sprite(decor.art)
             let blocking = decor.blocking ?? true
             let footprint = max(1, Int(sprite.size.width / WorldMap.tileSize * 0.75))
-            for dc in 0..<footprint {
-                map.occupy(GridPoint(col: anchor.col + dc - footprint / 2, row: anchor.row), blocking: blocking)
+            if let size = decor.size, size.count == 2, size[0] > 0, size[1] > 0 {
+                // A landmark: its whole footprint, anchor first, east and north of it.
+                for dr in 0..<size[1] {
+                    for dc in 0..<size[0] {
+                        map.occupy(GridPoint(col: anchor.col + dc, row: anchor.row + dr), blocking: blocking)
+                    }
+                }
+            } else {
+                for dc in 0..<footprint {
+                    map.occupy(GridPoint(col: anchor.col + dc - footprint / 2, row: anchor.row), blocking: blocking)
+                }
             }
             plan.decor.append(scenery(decor.art, at: anchor, sway: decor.art.contains("tree") || decor.art.contains("flower")))
         }
