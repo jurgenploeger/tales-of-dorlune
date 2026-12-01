@@ -213,6 +213,8 @@ enum DebugLaunch {
     /// `turntimer=40`: battles give you that many seconds to choose (debug launches have no clock
     /// otherwise, so screenshots can wait in a battle).
     static var turnSeconds: TimeInterval? { flags["turntimer"].flatMap(Double.init) }
+    /// Which way the stick points straight into the cave mouth `mouth=` stood the hero before (`enter`).
+    nonisolated(unsafe) static var enterStick: CGVector?
     /// `wave=3`: a boss fight opens at that wave, skipping the ones before.
     static var bossWave: Int? { flags["wave"].flatMap { Int($0) } }
     /// `turn=30`: the world map opens turned that many degrees clockwise, as if twisted with two fingers.
@@ -896,9 +898,17 @@ enum DebugLaunch {
         if let pick = mouthFlag.first.flatMap({ Int($0) }), let def = Content.shared.map(session.data.mapID) {
             let grid = WorldMap(def: def)
             let out = mouthFlag.count > 1 ? Double(mouthFlag[1]) ?? 6 : 6
+            // `mouth=0:3:1`: that many cells to the side of its middle too, along the face (an outer trigger cell).
+            let side = mouthFlag.count > 2 ? Double(mouthFlag[2]) ?? 0 : 0
             if grid.crags.indices.contains(pick), let mouth = grid.hills[grid.crags[pick].hill].mouth {
-                let spot = GridPoint(col: Int((mouth.x - mouth.into.x * out).rounded(.down)), row: Int((mouth.y - mouth.into.y * out).rounded(.down)))
+                let x = mouth.x - mouth.into.x * out - mouth.into.y * side
+                let y = mouth.y - mouth.into.y * out + mouth.into.x * side
+                let spot = GridPoint(col: Int(x.rounded(.down)), row: Int(y.rounded(.down)))
                 session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot) ?? spot)
+                // `enter`: the stick held straight in, toward the mouth (a live walk through it).
+                let ahead = WorldMap.project(CGPoint(x: mouth.into.x, y: mouth.into.y))
+                let length = max(0.001, (ahead.x * ahead.x + ahead.y * ahead.y).squareRoot())
+                enterStick = CGVector(dx: ahead.x / length, dy: ahead.y / length)
             }
         }
         if let pick = flags["harbor"].flatMap({ Int($0) }), let def = Content.shared.map(session.data.mapID) {
@@ -1128,6 +1138,21 @@ enum DebugLaunch {
         // `quiet`: footsteps switched off in Settings. It stays off, so its scene runs last.
         if flags["quiet"] != nil {
             UserDefaults.standard.set(false, forKey: GameSettings.footstepsKey)
+        }
+        // `enter` (with `mouth=`): walk straight into the cave's mouth for ten seconds.
+        if flags["enter"] != nil, let stick = enterStick {
+            Task {
+                for _ in 0..<720 where !(coordinator.isReady && coordinator.mapScene.view != nil) {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                coordinator.mapScene.holdsEncounters = true
+                try? await Task.sleep(for: .seconds(4))
+                for _ in 0..<60 {
+                    coordinator.input.move = stick
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                coordinator.input.move = .zero
+            }
         }
         // `walk=1_0`: a loop round a long box, that way first, for as long as the app runs.
         if let walk = flags["walk"] {

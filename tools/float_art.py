@@ -50,7 +50,7 @@ def rim(img):
     the top third of what's drawn, a little out past its sides."""
     a = img[..., 3] > 0
     if not a.any():
-        return canvas()
+        return np.zeros_like(img)
     rows = np.nonzero(a.any(axis=1))[0]
     top, bottom = rows.min(), rows.max()
     cut = top + (bottom - top) * 0.45
@@ -58,7 +58,8 @@ def rim(img):
     for dy, dx in ((1, 0), (0, 1), (0, -1), (1, 1), (1, -1)):
         ring |= np.roll(np.roll(a, dy, 0), dx, 1)
     ring &= ~a
-    out = canvas()
+    # As big as what it rims (the lily pad is 24 since 2026-12-01; the floats 32).
+    out = np.zeros_like(img)
     for y, x in zip(*np.nonzero(ring)):
         if y >= cut:
             out[y, x] = (*RIM, 200)

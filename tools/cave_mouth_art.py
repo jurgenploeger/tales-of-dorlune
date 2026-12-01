@@ -4,6 +4,10 @@ game's grid: each picked drawing in `art-variants/cave_mouth/` is painted big (a
 128 × 80 canvas, so it's cut back to 128 × 80, each pixel the colour covering most of the middle of its block,
 alpha 0 or 255, its near-identical colours merged and cut to `COLOURS`.
 
+Since 2026-12-01 the shipped mouths are Pixelart Designer's narrower fit (100 pixels painted on a 128-wide
+canvas, the user's pick): the ten directional doors, their shadows and the four fronts. Rerunning this
+writes the older, wider fronts over them.
+
     python3 tools/cave_mouth_art.py              # writes art/sprites/cave_mouth*.png
     python3 tools/cave_mouth_art.py --sheet out.png
 

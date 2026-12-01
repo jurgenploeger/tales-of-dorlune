@@ -1996,7 +1996,8 @@ final class LandStage {
             // Older art bundles contain a front-facing drawing of each cave.
             guard art.asset(original) != nil else { return }
             let picture = art.picture(of: art.sprite(original).texture)
-            let opening = Int(Double(picture.width) * 22 / 128)...Int(Double(picture.width) * 105 / 128)
+            // The narrower fronts (Pixelart's 100-point fit, the user, 2026-12-01) open from x 35 to 92.
+            let opening = Int(Double(picture.width) * 35 / 128)...Int(Double(picture.width) * 92 / 128)
             let slope = abs(along.x) > 0.001 ? along.y / along.x : 0
             guard let (image, footUp) = Self.shear(picture, slope: slope, fade: opening) else { return }
             let texture = SKTexture(cgImage: image)

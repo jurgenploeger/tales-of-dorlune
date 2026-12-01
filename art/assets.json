@@ -3126,52 +3126,52 @@
     {
       "id": "cave_mouth-left",
       "kind": "prop",
-      "groundAnchor": [101, 99]
+      "groundAnchor": [64, 76]
     },
     {
       "id": "cave_mouth-right",
       "kind": "prop",
-      "groundAnchor": [106, 101]
+      "groundAnchor": [64, 81]
     },
     {
       "id": "cave_mouth_glimmer-left",
       "kind": "prop",
-      "groundAnchor": [101, 96]
+      "groundAnchor": [64, 79]
     },
     {
       "id": "cave_mouth_glimmer-right",
       "kind": "prop",
-      "groundAnchor": [108, 95]
+      "groundAnchor": [64, 79]
     },
     {
       "id": "cave_mouth_hollow-left",
       "kind": "prop",
-      "groundAnchor": [101, 86]
+      "groundAnchor": [64, 68]
     },
     {
       "id": "cave_mouth_hollow-right",
       "kind": "prop",
-      "groundAnchor": [100, 82]
+      "groundAnchor": [64, 66]
     },
     {
       "id": "cave_mouth_rat-left",
       "kind": "prop",
-      "groundAnchor": [105, 108]
+      "groundAnchor": [64, 76]
     },
     {
       "id": "cave_mouth_rat-right",
       "kind": "prop",
-      "groundAnchor": [108, 106]
+      "groundAnchor": [64, 78]
     },
     {
       "id": "cave_mouth_slime-left",
       "kind": "prop",
-      "groundAnchor": [101, 101]
+      "groundAnchor": [64, 80]
     },
     {
       "id": "cave_mouth_slime-right",
       "kind": "prop",
-      "groundAnchor": [105, 99]
+      "groundAnchor": [64, 80]
     },
     {
       "id": "warrior_guild",
