@@ -1235,10 +1235,13 @@ final class LandPlanner {
     /// drawn: its curve's half width plus the verge, not only the road's cells (`isFreeForScenery`).
     private func rootsOnRoad(_ id: String, at cell: GridPoint, nudge: CGVector?, scale: CGFloat) -> Bool {
         let size = art.sprite(id).size
-        guard size.height * scale >= Self.tallEnough, !map.roadSpots.isEmpty else { return false }
+        // Out in the open lands only: a cave's tunnels and a town's streets are all road, and their
+        // props stand by them by design (LandPlanTests.everyPropIsSetDown).
+        guard def.theme.cave == nil, def.town == nil,
+              size.height * scale >= Self.tallEnough, !map.roadSpots.isEmpty else { return false }
         let foot = map.base(of: cell) + (nudge ?? .zero)
-        // The trunk's foot, a little wide for the roots: an ellipse on the ground.
-        let radius = max(5, size.width * scale * 0.14)
+        // The trunk's foot and its roots either side: a narrow ellipse on the ground.
+        let radius = max(4, size.width * scale * 0.1)
         let samples = [CGPoint.zero, CGPoint(x: -radius, y: 0), CGPoint(x: radius, y: 0),
                        CGPoint(x: 0, y: -radius * 0.5), CGPoint(x: 0, y: radius * 0.5)]
         for offset in samples {
