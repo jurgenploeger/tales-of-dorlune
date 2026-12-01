@@ -213,6 +213,10 @@ enum DebugLaunch {
     /// `turntimer=40`: battles give you that many seconds to choose (debug launches have no clock
     /// otherwise, so screenshots can wait in a battle).
     static var turnSeconds: TimeInterval? { flags["turntimer"].flatMap(Double.init) }
+    /// Every NPC conversation is the parchment one since 2026-12-01 (the user's pick; flat parchment box, the
+    /// character above it); `classicdialog` (debug) shows the old wood window. `dim=0.4` its dimming.
+    static var parchmentDialogue: Bool { flags["classicdialog"] == nil }
+    static var dialogueDim: Double { flags["dim"].flatMap(Double.init) ?? 0.4 }
     /// `flipmouth`: cave mouths drawn the other way round (the drawings no land uses).
     static var flipMouth: Bool { flags["flipmouth"] != nil }
     /// Which way the stick points straight into the cave mouth `mouth=` stood the hero before (`enter`).

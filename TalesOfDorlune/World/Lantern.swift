@@ -13,7 +13,15 @@ final class Lantern {
     private let glints = SKNode()
     /// The dark over the cells inside the light that it can't see past the rock (`shade`), and its
     /// colour and depth, the dark's own.
-    private let shadows = SKNode()
+    /// A soft blur over the cells' dark (an effect node), so their edges fall off smoothly instead of
+    /// showing as tiles (the user, 2026-12-01: "squared dark tiles because of the lighting").
+    private let shadows: SKEffectNode = {
+        let node = SKEffectNode()
+        node.shouldEnableEffects = true
+        node.shouldRasterize = false
+        node.filter = CIFilter(name: "CIGaussianBlur", parameters: [kCIInputRadiusKey: 16])
+        return node
+    }()
     /// The dark over each cell, by where its middle is, and the blobs free to use again.
     private var dark: [Spot: SKSpriteNode] = [:]
     private var spare: [SKSpriteNode] = []

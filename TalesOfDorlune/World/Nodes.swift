@@ -294,12 +294,12 @@ final class NameTag: SKNode {
         let font = Nodes.labelFont(size)
         let letters = NSMutableAttributedString(string: prefix, attributes: [.font: font, .foregroundColor: UIColor(red: 1, green: 0.97, blue: 0.86, alpha: 1)])
         letters.append(NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color]))
-        // A positive strokeWidth draws only the outline, centred on the glyph edge; the
-        // letters drawn on top hide the inner half.
-        let outline = NSAttributedString(string: prefix + text, attributes: [
-            .font: font, .strokeColor: Nodes.ink, .strokeWidth: 34,
-        ])
-        let pad = ceil(size * 0.25)
+        // The outline is the whole name drawn again in dark ink all round the letters, a point or so out
+        // (not a stroke: a stroke's mitres shot out into spikes under the M, W and g, and its shadow
+        // smeared them down, the user, 2026-12-01). Whole-pixel steps, so it's the same at every size.
+        let outline = NSAttributedString(string: prefix + text, attributes: [.font: font, .foregroundColor: Nodes.ink])
+        let reach = max(1, (size * 0.09).rounded())
+        let pad = ceil(size * 0.25) + reach + 1
         let textSize = letters.size()
         // The pill after the name, with as much room left before the name so it stays centred.
         let tag = badge.map { NSAttributedString(string: $0.title, attributes: [
@@ -312,9 +312,14 @@ final class NameTag: SKNode {
                             height: max(ceil(textSize.height), pill.height) + pad * 2)
         return UIGraphicsImageRenderer(size: canvas).image { context in
             let origin = CGPoint(x: pad + side, y: (canvas.height - ceil(textSize.height)) / 2)
-            context.cgContext.setShadow(offset: CGSize(width: 0, height: 1), blur: 1.5, color: UIColor(white: 0, alpha: 0.45).cgColor)
-            outline.draw(at: origin)
-            context.cgContext.setShadow(offset: .zero, blur: 0)
+            // A soft drop shadow one step down, then the outline all round, then the letters.
+            context.cgContext.setAlpha(0.4)
+            outline.draw(at: CGPoint(x: origin.x, y: origin.y + reach + 1))
+            context.cgContext.setAlpha(1)
+            for step in 0..<16 {
+                let angle = CGFloat(step) * .pi / 8
+                outline.draw(at: CGPoint(x: origin.x + (cos(angle) * reach).rounded(), y: origin.y + (sin(angle) * reach).rounded()))
+            }
             letters.draw(at: origin)
             if let badge, let tag {
                 let box = CGRect(x: origin.x + ceil(textSize.width) + size * 0.3, y: (canvas.height - pill.height) / 2,

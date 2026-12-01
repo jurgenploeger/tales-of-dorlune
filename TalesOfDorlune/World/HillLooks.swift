@@ -85,6 +85,7 @@ struct HillLooks {
         var terraced = look
         terraced.bank = look.bank ?? scree
         terraced.cliff = WorldMap.faceSlope
+        terraced.plain = tiles(theme.ground)
         terraced.upright = true
         // Its faces turned from the sun stay rock you can read, not a dark band.
         terraced.ambient = 0.62

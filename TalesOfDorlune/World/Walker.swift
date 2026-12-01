@@ -305,7 +305,7 @@ final class Walker: SKNode {
         goingRight = cycle.facesRight
         Self.lit(sprite)
         if let label {
-            let tag = NameTag(label, color: labelColor, size: 11, badge: badge)
+            let tag = NameTag(label, color: labelColor, size: 11, badge: Self.showsWorldBadges ? badge : nil)
             tag.position = CGPoint(x: 0, y: cycle.size.height * 0.95)
             addChild(tag)
             self.tag = tag
@@ -476,7 +476,13 @@ final class Walker: SKNode {
         tag?.setText(text)
     }
 
+    /// Titles and the BOT pill show in the detail screens only, not over people in the world (the user,
+    /// 2026-12-01): only the name stands over them.
+    static let showsWorldTitles = false
+    static let showsWorldBadges = false
+
     func setBadge(_ badge: PlayerBadge?) {
+        guard Self.showsWorldBadges else { return }
         tag?.setBadge(badge)
     }
 
@@ -486,6 +492,7 @@ final class Walker: SKNode {
 
     /// The guild seal and title stand above the name and follow its visibility.
     func setTitle(_ title: TitleDef?) {
+        guard Self.showsWorldTitles else { return }
         guard title?.id != shownTitle else { return }
         shownTitle = title?.id
         titleTag?.removeFromParent()

@@ -17,6 +17,8 @@ enum HillArt {
     struct Look {
         /// The ground's tile pictures by cell, as the map has them.
         var ground: (GridPoint) -> CGImage?
+        /// The land's plain graded ground, no blended edges, by cell: where a terraced slope's fine grain comes from.
+        var plain: ((GridPoint) -> CGImage?)? = nil
         /// The trail's tile pictures by cell (the map's road).
         let trail: (GridPoint) -> CGImage?
         /// The rock (or sand, or chocolate) showing through on its slopes, by cell, if any.
@@ -200,6 +202,19 @@ enum HillArt {
             if let square = await ready.draw(corner, pause) { squares.append(square) }
         }
         return Drawn(painter: ready, squares: squares)
+    }
+
+    /// Four ground tiles side by side, two by two, as one picture.
+    private static func mosaic(_ parts: [CGImage]) -> CGImage {
+        let w = parts.map(\.width).max() ?? 1, h = parts.map(\.height).max() ?? 1
+        guard let context = CGContext(data: nil, width: w * 2, height: h * 2, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return parts[0] }
+        context.interpolationQuality = .none
+        for (index, part) in parts.enumerated() {
+            context.draw(part, in: CGRect(x: (index % 2) * w, y: (index / 2) * h, width: w, height: h))
+        }
+        return context.makeImage() ?? parts[0]
     }
 
     /// The range made ready to draw a square at a time (`Painter`); nil if it can't be drawn.
@@ -627,10 +642,22 @@ enum HillArt {
         // A terraced range's own ground, for its slopes drawn on the screen's pixels (`lifting`), and its
         // average colour, which the picture's colour there is set against.
         var flatTile: (texture: SKTexture, mean: SIMD4<Float>)?
-        if look.cliff != nil, let mean = Self.meanColour(sample) {
-            let texture = SKTexture(cgImage: sample)
-            texture.filteringMode = .nearest
-            flatTile = (texture, mean)
+        if look.cliff != nil {
+            // Not the first cell's finished picture: a blended edge inside it was stamped over the whole
+            // ramp as one repeating scallop (the user, 2026-12-01). The land's plain ground instead, a
+            // 2 × 2 mosaic of four of its variants picked by where the range lies, so the pattern
+            // repeats over twice as far and never twice alike beside itself.
+            let origin = hill.cells.first ?? GridPoint(col: 0, row: 0)
+            let parts = [(0, 0), (1, 0), (0, 1), (1, 1)].map { offset -> CGImage in
+                let cell = GridPoint(col: origin.col + offset.0, row: origin.row + offset.1)
+                return look.plain?(cell) ?? sample
+            }
+            let mosaic = Self.mosaic(parts)
+            if let mean = Self.meanColour(mosaic) {
+                let texture = SKTexture(cgImage: mosaic)
+                texture.filteringMode = .nearest
+                flatTile = (texture, mean)
+            }
         }
         shader.uniforms = [
             SKUniform(name: "u_heights", texture: heights),
@@ -851,7 +878,9 @@ enum HillArt {
                     vec4 around = paint + texture2D(u_texture, uv + vec2(reach, 0.0)) + texture2D(u_texture, uv - vec2(reach, 0.0))
                         + texture2D(u_texture, uv + vec2(0.0, reach)) + texture2D(u_texture, uv - vec2(0.0, reach));
                     vec3 colour = around.rgb / max(around.a, 0.01);
-                    vec3 grain = texture2D(u_flat, fract(onScreen)).rgb;
+                    // The mosaic is two tiles across; its grain at 45% of its contrast (Pixelart Designer's preview).
+                    vec3 grain = texture2D(u_flat, fract(onScreen * 0.5)).rgb;
+                    grain = u_flatMean.rgb + (grain - u_flatMean.rgb) * 0.45;
                     paint.rgb = min(vec3(1.0), grain * colour / max(u_flatMean.rgb, vec3(0.02)));
                 }
             }

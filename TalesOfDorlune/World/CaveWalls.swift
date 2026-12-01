@@ -380,7 +380,7 @@ final class CaveWalls {
             for edge in piece.edges {
                 let facing = edge.normal.dx + edge.normal.dy
                 // A low-value mineral rim retains the exact path and width of the original outline.
-                let color = facing < 0 ? UIColor(white: 0.65, alpha: 0.17) : UIColor(white: 0, alpha: 0.25)
+                let color = facing < 0 ? UIColor(white: 0.78, alpha: 0.32) : UIColor(white: 0, alpha: 0.25)
                 line(floor(edge.a) + lift, floor(edge.b) + lift, color, 1.5)
             }
             context.restoreGState()

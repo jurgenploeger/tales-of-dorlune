@@ -58,31 +58,35 @@ struct NPCDialogView: View {
             let room = bust == nil ? portrait * 0.5 : bustHeight * 0.8 - HUDMargins.side + 4
             let rise = bust == nil ? portrait * 0.84 - bottom + 6 : bustHeight - bottom
             ZStack(alignment: .bottomTrailing) {
-                Color.black.opacity(cornered ? 0.5 : 0.35)
+                Color.black.opacity(cornered ? 0.5 : (parchment ? DebugLaunch.dialogueDim : 0.35))
                     .onTapGesture { if !cornered { onClose() } }
 
                 // Out of sight under the wares' window, so what they said doesn't show through it.
                 Group {
-                    // How high they stand over the window's foot: their top, less a little of the
-                    // picture's own clear margin, is where what's beside them has to give them room.
-                    // As wide as a menu window (`menuWindowMargins`): inside the safe area, 8 points in from
-                    // it (the user, 2026-11-25: on a phone on its side it ran into the notch's side).
-                    bubble(maxHeight: proxy.size.height * 0.5, speakerRoom: room, speakerRise: rise)
-                        .padding(.leading, screen.safeAreaInsets.leading + HUDMargins.side)
-                        .padding(.trailing, screen.safeAreaInsets.trailing + HUDMargins.side)
-                        .padding(.bottom, bottom)
+                    if parchment {
+                        parchmentStack(proxy: proxy, screen: screen, bust: bust, bottom: bottom)
+                    } else {
+                        // How high they stand over the window's foot: their top, less a little of the
+                        // picture's own clear margin, is where what's beside them has to give them room.
+                        // As wide as a menu window (`menuWindowMargins`): inside the safe area, 8 points in from
+                        // it (the user, 2026-11-25: on a phone on its side it ran into the notch's side).
+                        bubble(maxHeight: proxy.size.height * 0.5, speakerRoom: room, speakerRise: rise)
+                            .padding(.leading, screen.safeAreaInsets.leading + HUDMargins.side)
+                            .padding(.trailing, screen.safeAreaInsets.trailing + HUDMargins.side)
+                            .padding(.bottom, bottom)
 
-                    // Standing where the window's corner is, past it to the screen's edge.
-                    Image(uiImage: bust ?? art.npcDoll(npc, mapID: session.data.mapID))
-                        .interpolation(.none)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: bust == nil ? portrait : bustHeight * 0.8,
-                               height: bust == nil ? portrait : bustHeight, alignment: .bottom)
-                        .offset(x: (bust == nil ? portrait * 0.22 : 0) - screen.safeAreaInsets.trailing,
-                                y: bust == nil ? portrait * 0.16 : 0)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
+                        // Standing where the window's corner is, past it to the screen's edge.
+                        Image(uiImage: bust ?? art.npcDoll(npc, mapID: session.data.mapID))
+                            .interpolation(.none)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: bust == nil ? portrait : bustHeight * 0.8,
+                                   height: bust == nil ? portrait : bustHeight, alignment: .bottom)
+                            .offset(x: (bust == nil ? portrait * 0.22 : 0) - screen.safeAreaInsets.trailing,
+                                    y: bust == nil ? portrait * 0.16 : 0)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
                 }
                 // Nor under the dyeing window: the speech window's close button and its Dye gear button
                 // showed round it.
@@ -147,6 +151,45 @@ struct NPCDialogView: View {
 
     /// The window they talk from: what they say and its buttons lined up under their name, all
     /// clear of the `speakerRoom` the character stands in at the right.
+    /// The prototype dialogue (the user, 2026-12-01, after Caramel): the character big above a flat parchment
+    /// box, overlapping its top edge, a name tab on the box's top-left corner, the world dimmed.
+    /// Debug flag `parchment`.
+    private var parchment: Bool { DebugLaunch.parchmentDialogue }
+    private static let parchmentColor = Color(red: 0.98, green: 0.94, blue: 0.84)
+
+    private func parchmentStack(proxy: GeometryProxy, screen: GeometryProxy, bust: UIImage?, bottom: CGFloat) -> some View {
+        let art = ArtLibrary.shared
+        let picture = bust ?? art.npcDoll(npc, mapID: session.data.mapID)
+        // Whole points to an art pixel, so the pixels stay square and crisp: as many as fit in 38% of the
+        // screen's height (at least one).
+        let pixelsHigh = max(1, (picture.cgImage?.height ?? Int(picture.size.height)))
+        let pixelsWide = max(1, (picture.cgImage?.width ?? Int(picture.size.width)))
+        let whole = max(1, Int((proxy.size.height * 0.38 / CGFloat(pixelsHigh)).rounded(.down)))
+        let height = CGFloat(pixelsHigh * whole), width = CGFloat(pixelsWide * whole)
+        let overlap: CGFloat = 14
+        return VStack(alignment: .trailing, spacing: 0) {
+            Spacer(minLength: 0)
+                .allowsHitTesting(false)
+            // Standing on the box's top edge, bottom anchored (feet), over its right side so the name tab
+            // on the left stays clear.
+            Image(uiImage: picture)
+                .interpolation(.none)
+                .resizable()
+                .frame(width: width, height: height)
+                // In from the right so the box's close button stays clear of it.
+                .padding(.trailing, 64 + screen.safeAreaInsets.trailing)
+                .padding(.bottom, -overlap)
+                .zIndex(1)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            bubble(maxHeight: proxy.size.height * 0.5, speakerRoom: 0, speakerRise: 0)
+                .padding(.leading, screen.safeAreaInsets.leading + HUDMargins.side)
+                .padding(.trailing, screen.safeAreaInsets.trailing + HUDMargins.side)
+                .padding(.bottom, bottom)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+    }
+
     private func bubble(maxHeight: CGFloat, speakerRoom: CGFloat, speakerRise: CGFloat) -> some View {
         let window = RoundedRectangle(cornerRadius: HUDStyle.windowRadius)
         // What they say runs the window's width, and only what would stand beside the character gives
@@ -156,8 +199,9 @@ struct NPCDialogView: View {
         // it a strip under their feet. 0.9.74's floor (1.2 times their room) and 0.9.75's (1.6) were
         // about as tall as the window already was, so it didn't grow (0.9.76, the user's call). Held on
         // its side, no more than most of the room it has.
-        return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: min(speakerRoom * 2, maxHeight * 0.8)) {
-            SpeakerPlaque(name: npc.name)
+        return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: parchment ? 96 : min(speakerRoom * 2, maxHeight * 0.8)) {
+            // The prototype's name is a tab over the box's corner instead (below).
+            if parchment { Color.clear.frame(height: 14) } else { SpeakerPlaque(name: npc.name) }
             if npc.role == .quests {
                 QuestConversation(session: session, giver: npc, reply: $reply, finished: $finished,
                                   room: min(260, max(120, maxHeight - 110)))
@@ -166,11 +210,41 @@ struct NPCDialogView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(parchment ? HUDStyle.ink : HUDStyle.cream)
         .clipShape(window)
         // The frame all the way round, like every window's (`gameWindow`), the close button over its corner.
-        .background(window.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2))
-        .overlay(WoodFrame())
+        // The prototype: flat parchment with a thin dark border, no glow.
+        .background(parchment ? AnyView(window.fill(Self.parchmentColor)) : AnyView(window.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)))
+        .overlay { if parchment { window.strokeBorder(HUDStyle.ink, lineWidth: 2) } else { WoodFrame() } }
+        .overlay(alignment: .topLeading) {
+            if parchment {
+                Text(npc.name)
+                    .font(HUDStyle.title(15))
+                    .foregroundStyle(HUDStyle.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 5)
+                    .background(UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10).fill(Self.parchmentColor))
+                    .overlay(UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10).strokeBorder(HUDStyle.ink, lineWidth: 2))
+                    .offset(x: 12, y: -30)
+                    .accessibilityAddTraits(.isHeader)
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            // Advance: a small arrow at the box's foot, which reads on (a quest giver's pages) or is done.
+            if parchment {
+                Image(systemName: "arrowtriangle.right.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(HUDStyle.ink)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+                    .onTapGesture { if npc.role != .quests { onClose() } }
+                    .accessibilityLabel(L("Next"))
+                    .accessibilityAddTraits(.isButton)
+                    .opacity(npc.role == .quests ? 0 : 1)
+            }
+        }
         // The close button over its corner; none while a boss has you cornered.
         .overlay(alignment: .topTrailing) {
             if !cornered {
