@@ -1970,7 +1970,8 @@ final class LandStage {
         let rightHigh = along.y * along.x > 0
         let original = WorldMap.mouthArt(for: cave)
         let family = cave == "mysterious_cave" ? "cave_mouth_hollow" : original
-        let id = family + (rightHigh ? "-right" : "-left")
+        // `flipmouth` (debug): the other direction, to see the drawings no land uses.
+        let id = family + (rightHigh != DebugLaunch.flipMouth ? "-right" : "-left")
         let node: SKSpriteNode
         let castShadow: SKTexture
         let lift = hill.height(atCells: mouth.x, mouth.y)

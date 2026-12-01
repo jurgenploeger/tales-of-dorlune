@@ -213,6 +213,8 @@ enum DebugLaunch {
     /// `turntimer=40`: battles give you that many seconds to choose (debug launches have no clock
     /// otherwise, so screenshots can wait in a battle).
     static var turnSeconds: TimeInterval? { flags["turntimer"].flatMap(Double.init) }
+    /// `flipmouth`: cave mouths drawn the other way round (the drawings no land uses).
+    static var flipMouth: Bool { flags["flipmouth"] != nil }
     /// Which way the stick points straight into the cave mouth `mouth=` stood the hero before (`enter`).
     nonisolated(unsafe) static var enterStick: CGVector?
     /// `wave=3`: a boss fight opens at that wave, skipping the ones before.
@@ -1138,6 +1140,42 @@ enum DebugLaunch {
         // `quiet`: footsteps switched off in Settings. It stays off, so its scene runs last.
         if flags["quiet"] != nil {
             UserDefaults.standard.set(false, forKey: GameSettings.footstepsKey)
+        }
+        // `calm`: no monster cuts in while a screenshot waits.
+        if flags["calm"] != nil {
+            Task {
+                for _ in 0..<720 where !(coordinator.isReady && coordinator.mapScene.view != nil) {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                coordinator.mapScene.holdsEncounters = true
+            }
+        }
+        // `out` (with `from=`, inside a cave): walk back out by the road to that map, the stick held toward its edge.
+        if flags["out"] != nil, let from = flags["from"], let def = Content.shared.map(coordinator.session.data.mapID),
+           let road = def.exits.first(where: { $0.to == from }) {
+            let grid: CGPoint = switch road.edge {
+            case .north: CGPoint(x: 0, y: 1)
+            case .south: CGPoint(x: 0, y: -1)
+            case .east: CGPoint(x: 1, y: 0)
+            case .west: CGPoint(x: -1, y: 0)
+            }
+            let screen = WorldMap.project(grid)
+            let length = max(0.001, (screen.x * screen.x + screen.y * screen.y).squareRoot())
+            let stick = CGVector(dx: screen.x / length, dy: screen.y / length)
+            Task {
+                for _ in 0..<720 where !(coordinator.isReady && coordinator.mapScene.view != nil) {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                coordinator.mapScene.holdsEncounters = true
+                try? await Task.sleep(for: .seconds(4))
+                // Until the map changes: out, you stand where the road brings you, not walking on.
+                let cave = coordinator.session.data.mapID
+                for _ in 0..<160 where coordinator.session.data.mapID == cave {
+                    coordinator.input.move = stick
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+                coordinator.input.move = .zero
+            }
         }
         // `enter` (with `mouth=`): walk straight into the cave's mouth for ten seconds.
         if flags["enter"] != nil, let stick = enterStick {
