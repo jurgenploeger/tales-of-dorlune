@@ -1168,7 +1168,8 @@ final class LandPlanner {
                     // Not over a road (what keeps near something chose to: a milestone by the road; and a town
                     // square's well, statue or tree stands by its streets).
                     guard placement.near != nil || placement.within != nil || !hidesRoad(placement.art, at: cell, scale: scale) else { continue }
-                    plan.props.append(plant(placement, at: cell, scale: scale))
+                    guard let planted = plant(placement, at: cell, scale: scale) else { continue }
+                    plan.props.append(planted)
                     remember(placement, at: cell)
                     inGroup += 1
                 }
@@ -1216,6 +1217,47 @@ final class LandPlanner {
         return false
     }
 
+    /// The drawn roads' curves by cell (`WorldMap.roadSpots`), for `rootsOnRoad`.
+    private lazy var roadSpotsByCell: [GridPoint: [(x: Double, y: Double, half: Double)]] = {
+        var cells: [GridPoint: [(x: Double, y: Double, half: Double)]] = [:]
+        for spot in map.roadSpots {
+            cells[GridPoint(col: Int(spot.x.rounded(.down)), row: Int(spot.y.rounded(.down))), default: []]
+                .append((spot.x, spot.y, spot.half))
+        }
+        return cells
+    }()
+
+    /// How far past a road's painted half width its edge is drawn (`GroundTiles.roadVerge`), and a
+    /// little more for the blades and pebbles along it, in cells.
+    private static let drawnVerge = 0.28
+
+    /// Whether a tall prop's trunk and roots, set down at `cell` moved by `nudge`, touch a road as
+    /// drawn: its curve's half width plus the verge, not only the road's cells (`isFreeForScenery`).
+    private func rootsOnRoad(_ id: String, at cell: GridPoint, nudge: CGVector?, scale: CGFloat) -> Bool {
+        let size = art.sprite(id).size
+        guard size.height * scale >= Self.tallEnough, !map.roadSpots.isEmpty else { return false }
+        let foot = map.base(of: cell) + (nudge ?? .zero)
+        // The trunk's foot, a little wide for the roots: an ellipse on the ground.
+        let radius = max(5, size.width * scale * 0.14)
+        let samples = [CGPoint.zero, CGPoint(x: -radius, y: 0), CGPoint(x: radius, y: 0),
+                       CGPoint(x: 0, y: -radius * 0.5), CGPoint(x: 0, y: radius * 0.5)]
+        for offset in samples {
+            let grid = WorldMap.unproject(CGPoint(x: foot.x + offset.x, y: foot.y + offset.y))
+            let x = Double(grid.x / WorldMap.tileSize), y = Double(grid.y / WorldMap.tileSize)
+            let col = Int(x.rounded(.down)), row = Int(y.rounded(.down))
+            for dr in -2...2 {
+                for dc in -2...2 {
+                    for spot in roadSpotsByCell[GridPoint(col: col + dc, row: row + dr)] ?? [] {
+                        let reach = spot.half + Self.drawnVerge
+                        let dx = x - spot.x, dy = y - spot.y
+                        if dx * dx + dy * dy < reach * reach { return true }
+                    }
+                }
+            }
+        }
+        return false
+    }
+
     /// How tall, in points, something must be before it's kept from standing over a road (`hidesRoad`):
     /// a tree, not a bush, a lamp's post or a flower.
     private static let tallEnough: CGFloat = 40
@@ -1252,7 +1294,7 @@ final class LandPlanner {
                     scale = CGFloat(Double.random(in: range[0]...range[1], using: &random))
                 }
                 guard placement.near != nil || !hidesRoad(placement.art, at: cell, scale: scale) else { break }
-                var planted = plant(placement, at: cell, scale: scale)
+                guard var planted = plant(placement, at: cell, scale: scale) else { break }
                 planted.land = land
                 plan.seamProps.append(planted)
                 break
@@ -1295,9 +1337,17 @@ final class LandPlanner {
 
     /// A prop set down at `cell` as its placement says: taking the cell, nudged, swaying, and how it
     /// glows (the draws in the order `WorldScene` always made them: its nudge and sway, then its glow).
-    private func plant(_ placement: MapDef.PropPlacement, at cell: GridPoint, scale: CGFloat) -> Placement {
-        map.occupy(cell, blocking: placement.blocking)
+    private func plant(_ placement: MapDef.PropPlacement, at cell: GridPoint, scale: CGFloat) -> Placement? {
         var planted = scenery(placement.art, at: cell, sway: placement.sway == true, nudge: true, scale: scale)
+        // A tree's trunk stands on grass, never on a road's drawn edge (the user, 2026-12-01: roots in the
+        // road under a garden cottage): checked where it ends up after its nudge; if the nudge put it
+        // there, set down in its cell's middle; if even that touches the road, not here at all. Its crown
+        // may still lean over the road.
+        if rootsOnRoad(placement.art, at: cell, nudge: planted.nudge, scale: scale) {
+            guard !rootsOnRoad(placement.art, at: cell, nudge: nil, scale: scale) else { return nil }
+            planted.nudge = nil
+        }
+        map.occupy(cell, blocking: placement.blocking)
         planted.prop = placement
         if let hex = placement.glow, UIColor(hex: hex) != nil {
             let alpha = CGFloat.random(in: 0.3...0.45, using: &rng)

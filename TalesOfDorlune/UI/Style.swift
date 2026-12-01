@@ -656,6 +656,64 @@ struct WindowCloseKey: PreferenceKey {
     }
 }
 
+/// Style A (the user, 2026-12-01): every round game button's face, in battle and on the world HUD: a
+/// glossy round in `tint`, a dark edge and a light rim inside it, the skills' boxed tile's finish on a
+/// circle, a soft shadow under it to lift it off the scene (no coloured glow); its pixel art
+/// `RoundTile.inner` of it across, so there's room round it.
+nonisolated enum RoundTile {
+    /// One size for every round button, HUD and battle alike (at least 44 points to tap).
+    static let size: CGFloat = 56
+    /// The picture's share of the tile, with padding round it.
+    static let inner: CGFloat = 0.6
+    /// Attack, Items, Capture, More, Chat, Bag: the HUD's warm wood.
+    @MainActor static var commandTint: Color { HUDStyle.tile[1] }
+    /// Pressed: a shade darker and a point lower.
+    static let pressedDarken: Double = -0.12
+}
+
+struct GameRoundTile<Picture: View>: View {
+    let tint: Color
+    let size: CGFloat
+    @ViewBuilder let picture: () -> Picture
+
+    private var edge: CGFloat { max(1, (size * 0.035).rounded()) }
+
+    var body: some View {
+        Circle()
+            .fill(tint)
+            .overlay(Circle().fill(LinearGradient(colors: [.white.opacity(0.35), .clear, .black.opacity(0.22)],
+                                                  startPoint: .top, endPoint: .bottom)))
+            .overlay(Circle().strokeBorder(HUDStyle.ink.opacity(0.9), lineWidth: edge))
+            .overlay(Circle().inset(by: edge).strokeBorder(.white.opacity(0.85), lineWidth: 1.5))
+            .overlay(alignment: .top) {
+                Capsule().fill(.white.opacity(0.28))
+                    .frame(width: size * 0.5, height: size * 0.18)
+                    .padding(.top, size * 0.09)
+            }
+            .shadow(color: .black.opacity(0.4), radius: 3, x: 0, y: 2)
+            .overlay {
+                picture()
+                    .frame(width: size * RoundTile.inner, height: size * RoundTile.inner)
+            }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A round tile pressed: a shade darker and a point lower; disabled, greyed.
+struct RoundTilePressStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .brightness(configuration.isPressed ? RoundTile.pressedDarken : 0)
+            .offset(y: configuration.isPressed ? 1 : 0)
+            .saturation(enabled ? 1 : 0)
+            .opacity(enabled ? 1 : 0.45)
+            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+    }
+}
+
 /// Glossy square toolbar button (Fairyland Online's top-right / hotbar icons), optionally captioned.
 struct FLIconButton: View {
     let icon: GameIcon
@@ -670,7 +728,7 @@ struct FLIconButton: View {
     var body: some View {
         Group {
             if freestanding {
-                button.buttonStyle(PressScaleStyle())
+                button.buttonStyle(RoundTilePressStyle())
             } else {
                 button.buttonStyle(WoodRoundButtonStyle(icon: icon, size: size))
             }
@@ -701,9 +759,11 @@ struct FLIconButton: View {
     private var tile: some View {
         Group {
             if freestanding {
-                GameControlArt(icon: icon, size: size - 8)
-                    .frame(width: size, height: size)
-                    .contentShape(Rectangle())
+                // Style A's round tile, as in battle (the user, 2026-12-01).
+                GameRoundTile(tint: RoundTile.commandTint, size: size) {
+                    GameControlArt(icon: icon, size: size * RoundTile.inner)
+                }
+                .contentShape(Circle())
             } else {
                 WoodButtonFace(icon: icon, size: size)
                     .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2)

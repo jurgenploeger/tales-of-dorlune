@@ -191,7 +191,7 @@ struct WorldHUD: View {
                 // 2026-10-24: a row of four buttons, Chat and Settings up by the minimap), each a window
                 // of its own (2026-10-25), Friends too.
                 HStack(alignment: .bottom, spacing: 7) {
-                    FLIconButton(icon: .talk, label: L("Chat"), size: 56, freestanding: true) {
+                    FLIconButton(icon: .talk, label: L("Chat"), size: RoundTile.size, freestanding: true) {
                         menuOpen = false
                         coordinator.open(.chat)
                     }
@@ -212,7 +212,7 @@ struct WorldHUD: View {
                     // The Bag a tap away beside Chat (playtesting 2026-10-26: "Put an inventory button
                     // on the left of chat, so it's easier accessable"; 2026-10-30: right of it, by the
                     // menu): its window opens as from the menu.
-                    FLIconButton(icon: MenuTab.bag.icon, label: MenuTab.bag.menuTitle, size: 56, badge: badge(for: .bag), freestanding: true) {
+                    FLIconButton(icon: MenuTab.bag.icon, label: MenuTab.bag.menuTitle, size: RoundTile.size, badge: badge(for: .bag), freestanding: true) {
                         menuOpen = false
                         coordinator.open(.menu(.bag))
                     }
@@ -913,7 +913,7 @@ private struct GameMenu: View {
     let badge: (MenuTab) -> Bool
     let onPick: (MenuTab) -> Void
 
-    private static let button: CGFloat = 56
+    private static let button: CGFloat = RoundTile.size
     private static let spring = Animation.spring(response: 0.34, dampingFraction: 0.78)
 
     var body: some View {
@@ -924,8 +924,10 @@ private struct GameMenu: View {
             SoundEffects.shared.play(.tap, volume: 0.7)
             open.toggle()
         } label: {
-            MoreButtonFace(size: 46, pressed: open)
-                .frame(width: Self.button, height: Self.button)
+            GameRoundTile(tint: RoundTile.commandTint, size: Self.button) {
+                GameControlArt(icon: .more, size: Self.button * RoundTile.inner)
+            }
+                .brightness(open ? RoundTile.pressedDarken : 0)
                 .overlay(alignment: .topTrailing) {
                     if !open, items.contains(where: badge) {
                         Image("WoodNoticeDot").resizable().frame(width: 14, height: 14)
@@ -935,7 +937,7 @@ private struct GameMenu: View {
                 }
                 .contentShape(Rectangle())
         }
-        .buttonStyle(PressScaleStyle())
+        .buttonStyle(RoundTilePressStyle())
         .accessibilityLabel(open ? L("Close menu") : L("Open menu"))
         .overlay(alignment: .bottomTrailing) {
             if open {

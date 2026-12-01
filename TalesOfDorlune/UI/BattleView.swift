@@ -844,8 +844,10 @@ private struct MoreMenu: View {
             SoundEffects.shared.play(.tap, volume: 0.7)
             open.toggle()
         }, onHold: onHold) {
-            MoreButtonFace(size: min(size, size >= 60 ? 46 : 44), pressed: open, inBattle: true)
-                .frame(width: size, height: size)
+            // The same round tile and size as the row's other buttons (the user, 2026-12-01).
+            GameRoundTile(tint: RoundTile.commandTint, size: size) {
+                GameControlArt(icon: .more, size: size * RoundTile.inner, inBattle: true)
+            }
         }
         .accessibilityLabel(open ? L("Close More") : L("More"))
         .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 3)
@@ -946,19 +948,18 @@ private struct MoreMenu: View {
         .accessibilityValue(L("{cost} MP", ["cost": cost]))
     }
 
+    /// The skill's own pixel art, straight on the panel, no round behind it (the user, 2026-12-01).
+    @ViewBuilder
     private func legacySkillIcon(_ skill: SkillDef) -> some View {
-        ZStack {
-            Circle().fill(Color(uiColor: skill.tileColor))
-            if let picture = skill.art.flatMap(ArtLibrary.shared.artImage) {
-                Image(uiImage: picture)
-                    .interpolation(picture.size.width > 64 ? .high : .none)
-                    .resizable()
-                    .scaledToFit()
-                    .padding(2)
-            } else {
-                IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: 14)
-                    .foregroundStyle(.white)
-            }
+        if let picture = skill.art.flatMap(ArtLibrary.shared.trimmedArtImage) {
+            Image(uiImage: picture)
+                .interpolation(picture.size.width > 64 ? .high : .none)
+                .resizable()
+                .scaledToFit()
+                .shadow(color: .black.opacity(0.85), radius: 1, x: 0, y: 2)
+        } else {
+            IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: 18)
+                .foregroundStyle(HUDStyle.cream)
         }
     }
 
@@ -1122,7 +1123,7 @@ private struct CompanionPad: View {
 /// The commands' row along the bottom (`CommandPad`, `CompanionPad`): every button the same size,
 /// evenly spaced; the labels hang below the buttons, outside the layout.
 nonisolated enum CommandRow {
-    static let size: CGFloat = 62
+    static let size: CGFloat = RoundTile.size
     static let spacing: CGFloat = 8
     static let narrowSize: CGFloat = 44
     static let narrowSpacing: CGFloat = 6
@@ -1385,8 +1386,9 @@ struct SkillCommandButton: View {
             .saturation(usable ? 1 : 0)
             .opacity(usable ? 1 : 0.45)
             .contentShape(Rectangle())
-            .scaleEffect(pressed ? 0.9 : 1)
-            .animation(.spring(response: 0.2, dampingFraction: 0.6), value: pressed)
+            .brightness(pressed ? RoundTile.pressedDarken : 0)
+            .offset(y: pressed ? 1 : 0)
+            .animation(.easeOut(duration: 0.08), value: pressed)
             .onTapGesture {
                 if held { held = false } else { action() }
             }
@@ -1414,15 +1416,24 @@ struct SkillCommandButton: View {
         // The Skills screen's framed tile (the user, 2026-11-30: "glossy boxed skill tiles are the
         // desired treatment"), with the battle skill's own picture inside. Chosen is a gold rim, not
         // a glow, and nothing glows when a skill is ready.
+        // Round since 2026-12-01, the same tile as every other battle button (the user: "all buttons
+        // round in this view", the picture a little smaller so it has room round it).
         let picture = GameControlArt.approvedImage(skill.id, inBattle: true)
             ?? skill.art.flatMap(ArtLibrary.shared.trimmedArtImage)
-        return IconTile(icon: skill.icon.flatMap(GameIcon.init) ?? .sparkles,
-                        tint: Color(uiColor: skill.tileColor),
-                        size: size,
-                        picture: picture)
+        return GameRoundTile(tint: Color(uiColor: skill.tileColor), size: size) {
+            if let picture {
+                Image(uiImage: picture)
+                    .interpolation(picture.size.width > 64 ? .high : .none)
+                    .resizable()
+                    .scaledToFit()
+            } else {
+                IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: size * RoundTile.inner)
+                    .foregroundStyle(.white)
+            }
+        }
             .overlay {
                 if picked {
-                    RoundedRectangle(cornerRadius: size * 0.26)
+                    Circle()
                         .strokeBorder(HUDStyle.gold, lineWidth: max(2, (size * 0.055).rounded()))
                 }
             }
@@ -1601,21 +1612,18 @@ struct RoundCommandButton: View {
 
     var body: some View {
         PressButton(action: action, onHold: onHold) {
-            Group {
-                if icon == .more {
-                    MoreButtonFace(size: min(size, size >= 60 ? 46 : 44), inBattle: true)
-                } else if let text {
+            GameRoundTile(tint: RoundTile.commandTint, size: size) {
+                if let text {
                     Text(text)
                         .font(HUDStyle.font(size * 0.27))
                         .foregroundStyle(tint == .lit ? HUDStyle.gold : HUDStyle.cream)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .padding(.horizontal, 4)
                 } else {
-                    GameControlArt(icon: icon, size: size * (tint == .primary ? 0.82 : 0.74), inBattle: true)
+                    // More too, on the same tile and at the same size as the rest (the user, 2026-12-01).
+                    GameControlArt(icon: icon, size: size * RoundTile.inner, inBattle: true)
                 }
             }
-            .frame(width: size, height: size)
             .shadow(color: tint == .heal ? HUDStyle.green.opacity(pulse ? 0.9 : 0.4) : .clear,
                     radius: pulse ? 8 : 3)
         }
@@ -1645,8 +1653,9 @@ private struct PressButton<Label: View>: View {
     var body: some View {
         label()
             .contentShape(Rectangle())
-            .scaleEffect(pressed ? 0.9 : 1)
-            .animation(.spring(response: 0.2, dampingFraction: 0.6), value: pressed)
+            .brightness(pressed ? RoundTile.pressedDarken : 0)
+            .offset(y: pressed ? 1 : 0)
+            .animation(.easeOut(duration: 0.08), value: pressed)
             .onTapGesture {
                 if held { held = false } else { action() }
             }
