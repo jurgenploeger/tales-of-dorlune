@@ -4,7 +4,7 @@ import UIKit
 /// An emote: a little speech bubble with a picture in it, popped over someone's head for a few seconds
 /// (the user, 2026-11-17: "Can we add these emote/reactions features to the game?"). You pick one by the
 /// chat's box (`ChatView`); the adventurers round you use them too, and answer yours (`Crowd.answer`).
-/// Drawn by `tools/emote_art.py` (`art/sprites/emote_<name>.png`), shown as drawn, not graded by a land.
+/// Exported from the picked ChatGPT sheet by `tools/emote_art.py` (`art/sprites/emote_<name>.png`), shown as drawn, not graded by a land.
 enum Emote: String, CaseIterable, Identifiable {
     case heart, wave, happy, laugh, exclaim, question, dots, idea, music, check, sweat, sleep, gloom, sun, anger
 

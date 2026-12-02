@@ -1,4 +1,5 @@
 import SpriteKit
+import ImageIO
 
 nonisolated struct PixelColor: Equatable {
     var r: UInt8
@@ -134,5 +135,34 @@ nonisolated enum PixelImage {
             return true
         }
         return drawn ? bytes : nil
+    }
+}
+
+
+/// Immutable native texels for world materials that receive the current land's colors.
+nonisolated struct GroundMaterial {
+    let width: Int
+    let height: Int
+    let rgba: [UInt8]
+
+    init?(_ name: String, width: Int, height: Int) {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "art/sprites"),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
+              image.width == width, image.height == height,
+              let pixels = PixelImage.pixels(of: image, width: width, height: height) else { return nil }
+        self.width = width
+        self.height = height
+        self.rgba = pixels
+    }
+
+    /// World cell phase repeats every four cells, including at negative coordinates.
+    func column(at distance: Double) -> Int {
+        let index = Int((distance * Double(width) / 4).rounded(.down)) % width
+        return index < 0 ? index + width : index
+    }
+
+    var silhouette: [Int] {
+        (0..<width).map { x in (0..<height).reduce(0) { $0 + (rgba[($1 * width + x) * 4 + 3] > 0 ? 1 : 0) } }
     }
 }

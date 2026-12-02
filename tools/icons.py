@@ -5,7 +5,7 @@ Each icon lands in TalesOfDorlune/Resources/Assets.xcassets/Icons/ as a template
 `icon-<name>` is Iconaut's 24px drawing and `icon-<name>-16` its simplified 16px one, so
 small icons stay crisp. The Swift side is `GameIcon` in TalesOfDorlune/UI/GameIcon.swift; keep
 the names here and there in sync. A few are our own drawings instead (`OWN`, from
-art/icons/<name>-24.svg and -16.svg), where Iconaut has no shape that works.
+art/icons/<name>-24.png and -16.png), where Iconaut has no shape that works.
 
     python3 tools/icons.py                 # download the pinned release from GitHub
     python3 tools/icons.py --source DIR    # use a local clone instead
@@ -101,7 +101,7 @@ ICONS = {
     "circle-dashed": ("essential/circle-dashed", "solid"),
 }
 
-# Our own drawings in art/icons/, on Iconaut's 24-unit grid.
+# Reviewed ChatGPT template PNGs at the two native sizes.
 OWN_DIR = ROOT / "art/icons"
 OWN = [
     # Fire: a flame with three tongues. Iconaut's flame is a teardrop with a small side
@@ -133,6 +133,19 @@ def imageset(name, svg):
     (folder / "Contents.json").write_text(json.dumps(contents, indent=2) + "\n")
 
 
+def bitmap_imageset(name, source):
+    folder = OUT / f"{name}.imageset"
+    folder.mkdir(parents=True, exist_ok=True)
+    filename = f"{name}.png"
+    shutil.copyfile(source, folder / filename)
+    contents = {
+        "images": [{"idiom": "universal", "filename": filename, "scale": "1x"}],
+        "info": {"author": "xcode", "version": 1},
+        "properties": {"template-rendering-intent": "template"},
+    }
+    (folder / "Contents.json").write_text(json.dumps(contents, indent=2) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--source", type=pathlib.Path, help="local clone of iconaut-design/icons")
@@ -151,8 +164,8 @@ def main():
         imageset(f"icon-{name}", read(args.source, f"icons/{path}/24/{style}.svg"))
         imageset(f"icon-{name}-16", read(args.source, f"icons/{path}/16/{style}.svg"))
     for name in OWN:
-        imageset(f"icon-{name}", (OWN_DIR / f"{name}-24.svg").read_bytes())
-        imageset(f"icon-{name}-16", (OWN_DIR / f"{name}-16.svg").read_bytes())
+        bitmap_imageset(f"icon-{name}", OWN_DIR / f"{name}-24.png")
+        bitmap_imageset(f"icon-{name}-16", OWN_DIR / f"{name}-16.png")
 
     LICENSE_OUT.parent.mkdir(parents=True, exist_ok=True)
     LICENSE_OUT.write_bytes(read(args.source, "LICENSE"))

@@ -2,7 +2,7 @@ import CoreImage
 import SpriteKit
 
 /// The battle stage, Fairyland Online-style: the fight happens right where you were walking (a
-/// snapshot of the map), fighters stand on ground circles in two diagonal lines, and every
+/// snapshot of the map), fighters stand in two diagonal lines, and every
 /// skill has its own effect that grows with the skill's level.
 final class BattleScene: SKScene {
     private let controller: BattleController
@@ -15,6 +15,7 @@ final class BattleScene: SKScene {
     private var ground: SKNode?
     private var actors: [Int: BattleActor] = [:]
     private var markers: [SKNode] = []
+    private var targetLabels: [Int: String] = [:]
     /// Fainted friends shown faintly while you choose who to revive.
     private var ghosts: Set<Int> = []
     /// The land's time of day and weather, as over the map you left (`Sky`, on the same clock, so the
@@ -42,7 +43,7 @@ final class BattleScene: SKScene {
             addChild(skyHolder)
         }
         for fighter in controller.combatants {
-            let actor = BattleActor(fighter: fighter, art: art)
+            let actor = BattleActor(fighter: fighter, art: art, showsPartyRings: false)
             if fighter.isHero {
                 actor.setWeapon(controller.session.equipped(.weapon))
             } else if let person = controller.person(behind: fighter) {
@@ -67,6 +68,26 @@ final class BattleScene: SKScene {
 
     /// Whose move you're choosing, its ring lit: your hero, then your companion.
     private var chooserID: Int?
+    private lazy var choosingRing = {
+        let texture = BattlePixels.choosingRune
+        let ring = SKSpriteNode(texture: texture)
+        ring.name = "choosingRing"
+        ring.zPosition = -2
+        // The light starts from the existing rune's own alpha. Keep the core,
+        // its foot anchor and the empty center of the rune as drawn.
+        let source = CIImage(cgImage: art.picture(of: texture))
+        let extent = source.extent.insetBy(dx: -6, dy: -6)
+        let blurred = source.applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 2.3])
+        if let image = Self.blurContext.createCGImage(blurred, from: extent) {
+            let lightTexture = SKTexture(cgImage: image)
+            lightTexture.filteringMode = .linear
+            let light = BattlePixels.underlay(texture: lightTexture, size: extent.size,
+                                             color: UIColor(red: 0.18, green: 0.83, blue: 1, alpha: 1), opacity: 0.38)
+            light.name = "choosingGlow"
+            ring.addChild(light)
+        }
+        return ring
+    }()
 
     override func update(_ currentTime: TimeInterval) {
         let dt = lastUpdate == 0 ? 0 : min(0.1, currentTime - lastUpdate)
@@ -75,11 +96,13 @@ final class BattleScene: SKScene {
         // Checked each frame: the controller decides whose choice it is, and when.
         let deciding: [BattleController.Phase] = [.command, .items, .stones, .target]
         let chooser = controller.choosingForCompanion ? controller.companion : controller.hero
-        let choosing = controller.hasBegun && deciding.contains(controller.phase) && chooser?.isAlive == true ? chooser?.id : nil
+        let choosing = controller.hasBegun && !controller.isAuto && deciding.contains(controller.phase) && chooser?.isAlive == true ? chooser?.id : nil
         guard choosing != chooserID else { return }
-        if let old = chooserID { actors[old]?.setChoosing(false) }
+        choosingRing.removeFromParent()
         chooserID = choosing
-        if let choosing { actors[choosing]?.setChoosing(true) }
+        // The native ring follows the actor's field scale. A transparent 64 px character
+        // canvas can be much wider than its painted feet, so keep the ring's native footprint.
+        if let choosing { actors[choosing]?.addChild(choosingRing) }
     }
 
     /// How fast everything on the field plays (BattleController.speed: 1, or 2 with the 2× button).
@@ -241,7 +264,77 @@ final class BattleScene: SKScene {
             if actor.home.y > ceiling { actor.nudge(by: CGVector(dx: 0, dy: ceiling - actor.home.y)) }
         }
         separateBars(in: area)
-        showTargets(controller.validTargets)
+        separateCrowdedOpponents(in: area)
+        showTargets(controller.validTargets, labels: targetLabels)
+    }
+
+    /// A second row can leave one fighter's body behind another or behind a level plate.
+    /// Move only a fighter with a visible contact, using the nearest slot with the fewest contacts.
+    private func separateCrowdedOpponents(in area: CGRect) {
+        let opponents = controller.enemiesOnField.compactMap { actors[$0.id] }
+        guard opponents.count > 5 else { return }
+        let all = opponents + controller.party.compactMap { actors[$0.id] }
+        let safe = view?.safeAreaInsets ?? .zero
+        let left = safe.left + 4
+        let right = size.width - safe.right - 4
+        let offsets = isPortrait ? Self.portraitCrowdOffsets : Self.landscapeCrowdOffsets
+        // Keep each Seal Stone arrow and its odds close enough to read with the fighter below.
+        let reservesOdds = !opponents.contains(where: \.isBoss)
+        func oddsRoom(above body: CGRect) -> CGRect {
+            CGRect(x: body.midX - 19, y: body.maxY, width: 38, height: 58)
+        }
+        for actor in opponents where !actor.isBoss {
+            clearCrowdContact(for: actor, cleanUp: false)
+        }
+        // In landscape a later fighter can expose a better slot for an earlier one.
+        if !isPortrait {
+            for actor in opponents.reversed() where !actor.isBoss {
+                clearCrowdContact(for: actor, cleanUp: true)
+            }
+        }
+        func clearCrowdContact(for actor: BattleActor, cleanUp: Bool) {
+            let art = actor.artFrame.insetBy(dx: -2, dy: -2)
+            let bar = actor.barFrame.insetBy(dx: -2, dy: -2)
+            let extent = actor.horizontalExtent
+            let neighbors = all.filter { $0 !== actor }.map { neighbor in
+                (body: neighbor.artFrame, bar: neighbor.barFrame, rune: neighbor.runeFrame)
+            }
+            func overlap(_ frame: CGRect, _ obstacle: CGRect) -> CGFloat {
+                let intersection = frame.intersection(obstacle)
+                return intersection.isNull ? 0 : intersection.width * intersection.height
+            }
+            func conflicts(_ art: CGRect, _ bar: CGRect) -> (contact: CGFloat, odds: CGFloat) {
+                let odds = oddsRoom(above: art)
+                return neighbors.reduce(into: (contact: 0, odds: 0)) { result, neighbor in
+                    result.contact += overlap(art, neighbor.body) + overlap(art, neighbor.bar)
+                        + overlap(bar, neighbor.body) + overlap(bar, neighbor.bar)
+                    guard reservesOdds else { return }
+                    let nearbyOdds = oddsRoom(above: neighbor.body)
+                    result.odds += overlap(odds, neighbor.body) + overlap(odds, neighbor.bar)
+                        + overlap(odds, neighbor.rune ?? .null) + overlap(art, nearbyOdds) + overlap(bar, nearbyOdds)
+                }
+            }
+            func priority(_ score: (contact: CGFloat, odds: CGFloat)) -> (CGFloat, CGFloat) {
+                cleanUp ? (score.contact, score.odds) : (score.contact * 4 + score.odds, 0)
+            }
+            let current = conflicts(art, bar)
+            guard cleanUp ? current.contact > 0 : current.contact + current.odds > 0 else { return }
+            var best = priority(current)
+            var step = CGVector.zero
+            for offset in cleanUp ? Self.landscapeCleanupOffsets : offsets {
+                let body = art.offsetBy(dx: offset.dx, dy: offset.dy)
+                let plate = bar.offsetBy(dx: offset.dx, dy: offset.dy)
+                guard extent.lowerBound + offset.dx >= left, extent.upperBound + offset.dx <= right,
+                      body.maxY <= area.maxY, plate.minY >= area.minY else { continue }
+                let score = priority(conflicts(body, plate))
+                if score < best {
+                    best = score
+                    step = offset
+                    if best == (0, 0) { break }
+                }
+            }
+            if step != .zero { actor.nudge(by: step) }
+        }
     }
 
     /// Everyone's bars (the level chip, HP and MP under the feet) clear of everyone else's art and
@@ -255,6 +348,17 @@ final class BattleScene: SKScene {
         let left = (isPortrait ? 0 : view?.safeAreaInsets.left ?? 0) + 30
         let right = size.width - (isPortrait ? 0 : view?.safeAreaInsets.right ?? 0) - 30
         let gap: CGFloat = 2
+        let edge: CGFloat = 4
+        if isPortrait {
+            for actor in fighters {
+                let extent = actor.horizontalExtent
+                if extent.lowerBound < edge {
+                    actor.nudge(by: CGVector(dx: edge - extent.lowerBound, dy: 0))
+                } else if extent.upperBound > size.width - edge {
+                    actor.nudge(by: CGVector(dx: size.width - edge - extent.upperBound, dy: 0))
+                }
+            }
+        }
         for _ in 0..<30 {
             var moved = false
             for actor in fighters where !actor.isBoss {
@@ -263,13 +367,17 @@ final class BattleScene: SKScene {
                     .flatMap({ [$0.artFrame, $0.barFrame] })
                     .first(where: { $0.intersects(bar) }) else { continue }
                 let ceiling = area.maxY - actor.height * 0.92
+                let extent = actor.horizontalExtent
                 let options: [CGVector] = [
                     CGVector(dx: 0, dy: cover.maxY - bar.minY + gap),
                     CGVector(dx: cover.minX - bar.maxX - gap, dy: 0),
                     CGVector(dx: cover.maxX - bar.minX + gap, dy: 0),
                 ].filter { step in
                     let spot = actor.home + step
-                    return spot.x >= left && spot.x <= right && spot.y <= ceiling && spot.y >= area.minY
+                    let fitsSides = isPortrait
+                        ? extent.lowerBound + step.dx >= edge && extent.upperBound + step.dx <= size.width - edge
+                        : spot.x >= left && spot.x <= right
+                    return fitsSides && spot.y <= ceiling && spot.y >= area.minY
                 }
                 guard let step = options.min(by: { abs($0.dx) + abs($0.dy) < abs($1.dx) + abs($1.dy) }) else { continue }
                 actor.nudge(by: step)
@@ -302,11 +410,11 @@ final class BattleScene: SKScene {
         let escorted = Set(leaders.indices.filter { index in followers.contains { $0.ownerID == leaders[index].id } })
         let points = linePoints(count: leaders.count, around: center + front, facing: facing, trailing: behind, escorted: escorted)
         for (fighter, point) in zip(leaders, points) {
-            actors[fighter.id]?.place(at: point, facing: Self.profile(facing), scale: fieldScale)
+            place(fighter, at: point, facing: facing)
         }
         for follower in followers {
             guard let index = leaders.firstIndex(where: { $0.id == follower.ownerID }) else { continue }
-            actors[follower.id]?.place(at: points[index] + behind, facing: Self.profile(facing), scale: fieldScale)
+            place(follower, at: points[index] + behind, facing: facing)
         }
     }
 
@@ -396,21 +504,17 @@ final class BattleScene: SKScene {
             : CGVector(dx: depth * 70 * toward, dy: -depth * 20)
     }
 
-    /// Which way fighters look: across at the other side in profile, as in Fairyland Online's battles. In
-    /// portrait the two lines face off up and down the screen, but people still turn sideways, your
-    /// party to the left toward the monsters up on the left and those to the right, instead of
-    /// showing their backs. Directional monster sheets also supply both drawn side poses.
-    private static func profile(_ facing: Direction) -> Direction {
-        switch facing {
-        case .up: .left
-        case .down: .right
-        default: facing
-        }
+    /// Formation and visible poses agree in portrait. Older party sheets use their left view
+    /// when they have no up-left artwork. Landscape retains its two side views.
+    private func place(_ fighter: Combatant, at point: CGPoint, facing: Direction) {
+        let northwest = isPortrait && fighter.side == .party
+        actors[fighter.id]?.place(at: point, facing: northwest ? .left : facing,
+                                  northwest: northwest, scale: fieldScale)
     }
 
     private func arrangeLine(_ group: [Combatant], around center: CGPoint, facing: Direction) {
         for (fighter, point) in zip(group, linePoints(count: group.count, around: center, facing: facing)) {
-            actors[fighter.id]?.place(at: point, facing: Self.profile(facing), scale: fieldScale)
+            place(fighter, at: point, facing: facing)
         }
     }
 
@@ -513,12 +617,74 @@ final class BattleScene: SKScene {
 
     // MARK: - Targeting
 
+    private static let targetBob: CGFloat = 5
+    private static let targetMarkerOffsets = markerOffsets(horizontal: 48, down: 32, up: 48)
+
+    private static func markerOffsets(horizontal: Int, down: Int, up: Int, step: Int = 8) -> [CGVector] {
+        stride(from: -horizontal, through: horizontal, by: step).flatMap { x in
+            stride(from: -down, through: up, by: step).map { y in
+                CGVector(dx: CGFloat(x), dy: CGFloat(y))
+            }
+        }.sorted {
+            let first = $0.dx * $0.dx + $0.dy * $0.dy
+            let second = $1.dx * $1.dx + $1.dy * $1.dy
+            if first != second { return first < second }
+            if $0.dy != $1.dy { return $0.dy > $1.dy }
+            return $0.dx < $1.dx
+        }
+    }
+
+    /// Keep the full arrow travel and any odds label clear while staying near the same fighter.
+    static func targetMarkerPosition(near preferred: CGPoint, envelope: CGRect, inside field: CGRect,
+                                     plates: [CGRect], bodies: [CGRect]) -> CGPoint {
+        targetMarkerPosition(near: preferred, footprints: [envelope], inside: field, plates: plates, bodies: bodies)
+    }
+
+    static func targetMarkerPosition(near preferred: CGPoint, footprints: [CGRect], inside field: CGRect,
+                                     plates: [CGRect], bodies: [CGRect]) -> CGPoint {
+        let offsets = footprints.count > 1 ? captureMarkerOffsets : targetMarkerOffsets
+        let points = offsets.map { preferred + $0 }
+        func available(_ point: CGPoint, avoiding obstacles: [CGRect]) -> Bool {
+            footprints.allSatisfy { footprint in
+                let frame = footprint.offsetBy(dx: point.x, dy: point.y)
+                return field.contains(frame) && !obstacles.contains { $0.intersects(frame) }
+            }
+        }
+        let allObstacles = plates + bodies
+        if let clear = points.first(where: { available($0, avoiding: allObstacles) }) {
+            return clear
+        }
+        return points.first(where: { available($0, avoiding: plates) }) ?? preferred
+    }
+
+    /// A Seal Stone has a second line of text, so give it room to pass a neighboring plate.
+    private static let captureMarkerOffsets = markerOffsets(horizontal: 72, down: 56, up: 64, step: 4)
+    private static let portraitCrowdOffsets = markerOffsets(horizontal: 64, down: 120, up: 64, step: 4)
+    private static let landscapeCrowdOffsets = markerOffsets(horizontal: 72, down: 48, up: 48, step: 4)
+    private static let landscapeCleanupOffsets = markerOffsets(horizontal: 40, down: 64, up: 32, step: 2)
+
     /// `labels`: a word over some of them, above the arrow (a Seal Stone's odds on each monster).
     func showTargets(_ ids: [Int], labels: [Int: String] = [:]) {
+        targetLabels = labels
         markers.forEach { $0.removeFromParent() }
         markers = []
         for id in ghosts where !ids.contains(id) { actors[id]?.alpha = 0 }
         ghosts = ghosts.filter { ids.contains($0) }
+        let standing = controller.combatants.filter { $0.isAlive || ids.contains($0.id) }.compactMap { actors[$0.id] }
+        var plates = standing.flatMap { actor in
+            [actor.barFrame, actor.statusFrame].compactMap { $0?.insetBy(dx: -2, dy: -2) }
+        }
+        let bodies = standing.flatMap { actor in
+            [actor.artFrame, actor.runeFrame].compactMap { $0?.insetBy(dx: -2, dy: -2) }
+        }
+        let safe = view?.safeAreaInsets ?? .zero
+        let field = CGRect(x: safe.left + 4, y: safe.bottom + 4,
+                           width: size.width - safe.left - safe.right - 8,
+                           height: size.height - safe.top - safe.bottom - 52 - waveRoom)
+        let bob = BattlePixels.reduceMotion ? 0 : Self.targetBob
+        #if DEBUG
+        var captureMarkers: [[String: Any]] = []
+        #endif
         for id in ids {
             guard let actor = actors[id] else { continue }
             // A fainted friend (for Revive) has faded away: show it as a ghost to tap.
@@ -528,26 +694,56 @@ final class BattleScene: SKScene {
             }
             let arrow = SKLabelNode()
             arrow.attributedText = Nodes.outlined("▼", size: 20, color: UIColor(red: 1, green: 0.55, blue: 0.15, alpha: 1))
-            // Above the name over the fighter's head, where they stand: a wave still marching in
-            // (or a fighter stepping back from a blow) would leave it hanging where they were.
-            arrow.position = CGPoint(x: actor.home.x, y: actor.home.y + actor.nameHeight * actor.fieldScale + 8)
+            let preferred = CGPoint(x: actor.home.x, y: actor.home.y + actor.nameHeight * actor.fieldScale + 8)
+            let odds = labels[id].map { text in
+                let node = SKLabelNode()
+                node.attributedText = Nodes.outlined(text, size: 14, color: UIColor(red: 0.62, green: 1, blue: 0.9, alpha: 1))
+                return node
+            }
+            var footprints = [arrow.frame.union(arrow.frame.offsetBy(dx: 0, dy: bob)).insetBy(dx: -2, dy: -2)]
+            if let odds { footprints.append(odds.frame.offsetBy(dx: 0, dy: 22).insetBy(dx: -2, dy: -2)) }
+            arrow.position = Self.targetMarkerPosition(near: preferred, footprints: footprints, inside: field,
+                                                       plates: plates, bodies: bodies)
+            let placed = footprints.map { $0.offsetBy(dx: arrow.position.x, dy: arrow.position.y) }
+            plates += placed
+            #if DEBUG
+            if DebugLaunch.checksCaptureCrowd, let value = labels[id] {
+                captureMarkers.append(["id": id, "odds": value, "footprints": placed.map(Self.captureRect)])
+            }
+            #endif
             arrow.zPosition = 20_000
-            arrow.run(.repeatForever(.sequence([.moveBy(x: 0, y: 5, duration: 0.3), .moveBy(x: 0, y: -5, duration: 0.3)])))
+            if bob > 0 {
+                arrow.run(.repeatForever(.sequence([.moveBy(x: 0, y: bob, duration: 0.3), .moveBy(x: 0, y: -bob, duration: 0.3)])))
+            }
             stage.addChild(arrow)
             markers.append(arrow)
-            if let text = labels[id] {
-                let label = SKLabelNode()
-                label.attributedText = Nodes.outlined(text, size: 14, color: UIColor(red: 0.62, green: 1, blue: 0.9, alpha: 1))
-                label.position = CGPoint(x: actor.home.x, y: arrow.position.y + 22)
-                label.zPosition = 20_000
-                stage.addChild(label)
-                markers.append(label)
+            if let odds {
+                odds.position = CGPoint(x: arrow.position.x, y: arrow.position.y + 22)
+                odds.zPosition = 20_000
+                stage.addChild(odds)
+                markers.append(odds)
             }
             actor.setHighlighted(true)
         }
         for (id, actor) in actors where !ids.contains(id) {
             actor.setHighlighted(false)
         }
+        #if DEBUG
+        if DebugLaunch.checksCaptureCrowd, let view, !captureMarkers.isEmpty {
+            let fighters: [[String: Any]] = standing.map { actor in
+                let center = convertPoint(toView: actor.home + CGVector(dx: 0, dy: actor.height * 0.45))
+                return [
+                    "id": actor.fighterID, "name": controller.name(actor.fighterID),
+                    "hit": [center.x / view.bounds.width, center.y / view.bounds.height],
+                    "body": Self.captureRect(actor.artFrame), "plate": Self.captureRect(actor.barFrame),
+                    "rune": actor.runeFrame.map(Self.captureRect) ?? [],
+                    "status": actor.statusFrame.map(Self.captureRect) ?? [],
+                ]
+            }
+            DebugLaunch.writeCaptureCheck("geometry", ["fighters": fighters, "markers": captureMarkers,
+                                                       "size": [size.width, size.height], "bob": bob])
+        }
+        #endif
     }
 
     /// The fighter under your finger: its name shows while you hold it, and letting go over a target
@@ -565,7 +761,12 @@ final class BattleScene: SKScene {
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         let picked = aimed
         aim(at: nil)
-        if let picked, controller.validTargets.contains(picked.fighterID) { controller.select(picked.fighterID) }
+        if let picked, controller.validTargets.contains(picked.fighterID) {
+            #if DEBUG
+            DebugLaunch.writeCaptureCheck("release", ["id": picked.fighterID, "name": controller.name(picked.fighterID)])
+            #endif
+            controller.select(picked.fighterID)
+        }
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
@@ -708,7 +909,8 @@ final class BattleScene: SKScene {
         let fallen = ids.compactMap { actors[$0] }
         for actor in fallen {
             BattlePixels.puff(at: actor.center, in: stage)
-            actor.run(.group([.fadeOut(withDuration: 0.4), .moveBy(x: 0, y: 14, duration: 0.4)]), withKey: "defeat")
+            actor.run(.group([.fadeOut(withDuration: 0.4), .moveBy(x: 0, y: 14, duration: 0.4),
+                              BattleActor.groundContact(from: 0, to: -14, duration: 0.4)]), withKey: "defeat")
         }
         await pause(fallen.isEmpty ? 0.2 : 0.6)
     }
@@ -721,7 +923,6 @@ final class BattleScene: SKScene {
 
         case .skill(let actorID, let skill, let level, let hits):
             controller.apply(event)
-            shout(skill.name + "!", over: actorID, color: skill.element?.color, skill: skill)
             await castSkill(skill, level: level, from: actorID, hits: hits)
             await pause(0.35)
 
@@ -742,6 +943,12 @@ final class BattleScene: SKScene {
             await pause(0.45)
 
         case .capture(let actorID, let targetID, let success, let wobbles, let stoneID):
+            #if DEBUG
+            if controller.hero?.id == actorID {
+                DebugLaunch.writeCaptureCheck("impact", ["id": targetID, "name": controller.name(targetID),
+                                                        "stone": stoneID ?? "", "caught": success])
+            }
+            #endif
             let stone = stoneID.flatMap(controller.session.content.item)
             controller.announce(L("{name} throws a {stone}!", ["name": controller.name(actorID), "stone": stone?.name ?? L("Seal Stone")]))
             await captureAnimation(from: actorID, to: targetID, success: success, wobbles: wobbles, art: stone?.art)
@@ -753,7 +960,10 @@ final class BattleScene: SKScene {
             if let actor = actors[id] {
                 // A panicked hop or two, then off it goes in a puff of dust.
                 let away: CGFloat = actor.position.x > size.width / 2 ? 1 : -1
-                let hop = SKAction.sequence([.moveBy(x: away * 14, y: 16, duration: 0.12), .moveBy(x: away * 14, y: -16, duration: 0.12)])
+                let hop = SKAction.sequence([
+                    .group([.moveBy(x: away * 14, y: 16, duration: 0.12), BattleActor.groundContact(from: 0, to: -16, duration: 0.12)]),
+                    .group([.moveBy(x: away * 14, y: -16, duration: 0.12), BattleActor.groundContact(from: -16, to: 0, duration: 0.12)]),
+                ])
                 await actor.run(.repeat(hop, count: 2))
                 BattlePixels.puff(at: actor.center, in: stage)
                 await actor.run(.group([.moveBy(x: away * size.width * 0.6, y: 0, duration: 0.35), .fadeOut(withDuration: 0.35)]))
@@ -807,7 +1017,7 @@ final class BattleScene: SKScene {
             }
             var arriving: [BattleActor] = []
             for fighter in arrivals {
-                let actor = BattleActor(fighter: fighter, art: art)
+                let actor = BattleActor(fighter: fighter, art: art, showsPartyRings: false)
                 actors[fighter.id] = actor
                 stage.addChild(actor)
                 arriving.append(actor)
@@ -846,13 +1056,13 @@ final class BattleScene: SKScene {
         if fighter?.classID == "mage" {
             let caster = actors[actorID]
             if let caster {
-                PixelSpell.play(BattlePixels.basicBolt.cast, at: caster.position, scale: 1, in: stage)
+                PixelSpell.play(BattlePixels.basicBolt.cast, at: caster.position, scale: 1, glow: BattlePixels.violet, in: stage)
                 if !BattlePixels.reduceMotion { caster.thrust(reach: 0.15, hold: 0.3) }
             }
             await pause(0.15)
             if let caster, let target {
                 await pause(BattlePixels.basicBolt.fly(from: caster.center, to: target.center, scale: 1.6,
-                                                         duration: 0.3, in: stage))
+                                                         duration: 0.3, glow: BattlePixels.violet, in: stage))
             }
             landed()
         } else {
@@ -880,7 +1090,7 @@ final class BattleScene: SKScene {
     /// Picks the effect for a skill; bigger and flashier at higher skill levels, and a full show
     /// (dimmed field, magic circles, an elemental finale) once the skill is mastered, grander again at
     /// every milestone past it (`GameSession.skillRank`: Heroic, Epic, Mythic, Legendary).
-    private func castSkill(_ skill: SkillDef, level: Int, from actorID: Int, hits: [Hit]) async {
+    private func castSkill(_ skill: SkillDef, level skillLevel: Int, from actorID: Int, hits: [Hit]) async {
         // Each fighter it reaches, once (several blows can land on the same one: Double Combo).
         var reached: Set<Int> = []
         let targets = hits.compactMap { hit in reached.insert(hit.target).inserted ? actors[hit.target] : nil }
@@ -901,15 +1111,22 @@ final class BattleScene: SKScene {
         // Your hero's and bosses' only: monsters, companions and friends master their skills by
         // level 18, and a show on every one of their turns would drag every battle out.
         let isBoss = fighter?.speciesID.flatMap { Content.shared.monster($0)?.boss } == true
-        let mastered = level >= GameSession.maxSkillLevel && (fighter?.isHero == true || isBoss)
+        let mastered = skillLevel >= GameSession.maxSkillLevel && (fighter?.isHero == true || isBoss)
         // Each milestone past mastery opens the show wider: bigger circles and more light, the
         // ground shaking from Epic, the finale twice from Mythic, in every colour at Legendary.
-        let rank = mastered ? GameSession.skillRank(level) : 0
+        let rank = mastered ? GameSession.skillRank(skillLevel) : 0
+        let rankTitle = rank >= 2 ? GameSession.skillRankName(rank) : nil
+        let notice = controller.showCast(skill, caster: fighter?.name, rank: rankTitle)
+        defer {
+            // Keep the art readable after a short cast. The HUD lifetime never delays the round.
+            Task { [weak controller = self.controller] in
+                try? await Task.sleep(for: .milliseconds(550))
+                controller?.dismissCast(notice)
+            }
+        }
         var dimmer: SKNode?
         if mastered {
-            // A grand chord as its name goes up in gold.
             SoundEffects.shared.play(.ultimate)
-            SkillEffects.masterBanner(skill.name, level: level, rank: rank, size: size, in: self)
             dimmer = BattlePixels.masteryStart(caster: actors[actorID], color: color, field: size, rank: rank, in: stage)
             if rank >= 3 { shake(strength: 6 + 3 * CGFloat(rank - 3)) }
             await pause(0.75 + 0.1 * Double(rank - 1))
@@ -918,7 +1135,7 @@ final class BattleScene: SKScene {
             if let dimmer { BattlePixels.masteryEnd(dimmer, color: color, field: size, rank: rank, in: stage) }
         }
         // The effects grow in five tiers: every two skill levels look a step grander, to mastery.
-        let level = min(5, (level + 1) / 2)
+        let level = min(5, (skillLevel + 1) / 2)
         // From the third tier, your hero's and bosses' skills gather themselves with a swell of sound,
         // louder each tier (everyone else's would swell on every turn).
         if level >= 3, fighter?.isHero == true || isBoss {
@@ -927,12 +1144,12 @@ final class BattleScene: SKScene {
         // Every shipped skill has a native strip. Old or incomplete content still gets a small
         // readable pixel effect while retaining the same contact/impact clocks.
         let fallbackID = heal ? "recovery" : skill.kind == .buff ? "protection" : skill.kind == .curse ? "curse" : "power_strike"
-        let pixel = PixelSpell.of(skill.id) ?? PixelSpell.of(fallbackID)
+        let pixel = PixelSpell.of(skill.id, level: skillLevel) ?? PixelSpell.of(fallbackID)
             ?? PixelSpell(cast: BattlePixels.spark, fly: nil, flyUp: nil, impact: BattlePixels.spark)
         if skill.kind == .revive {
             await castRevive(pixel, level: level, from: actorID, targets: targets, hits: hits, color: color)
         } else {
-            await castPixel(pixel, style: style, from: actorID, targets: targets, hits: hits, heal: heal,
+            await castPixel(pixel, style: style, color: color, from: actorID, targets: targets, hits: hits, heal: heal,
                             lands: skill.kind.isAttack || heal)
         }
         if mastered {
@@ -946,7 +1163,7 @@ final class BattleScene: SKScene {
     private func castRevive(_ pixel: PixelSpell, level: Int, from actorID: Int, targets: [BattleActor],
                             hits: [Hit], color: UIColor) async {
         if let caster = actors[actorID] {
-            PixelSpell.play(pixel.cast, at: caster.center, scale: spellScale(caster), in: stage)
+            PixelSpell.play(pixel.cast, at: caster.center, scale: spellScale(caster), glow: color, in: stage)
             if level >= 2 { await pause(0.25 + 0.06 * Double(level)) }
         }
         if targets.count > 1 {
@@ -959,9 +1176,12 @@ final class BattleScene: SKScene {
         for target in targets {
             let move = BattlePixels.reduceMotion ? SKAction.move(to: target.home, duration: 0)
                 : .move(to: target.home, duration: 0.5)
-            target.run(.group([.fadeIn(withDuration: 0.5), move]), withKey: "revive")
+            let restoreContact = BattleActor.groundContact(from: -14, to: 0, duration: 0.5)
+            if BattlePixels.reduceMotion { target.resetGroundContact() }
+            target.run(.group([.fadeIn(withDuration: 0.5), move] + (BattlePixels.reduceMotion ? [] : [restoreContact])), withKey: "revive")
             let scale = spellScale(target)
-            PixelSpell.play(pixel.impact, at: target.home + CGVector(dx: 0, dy: 20 * scale), scale: scale, in: stage)
+            PixelSpell.play(pixel.impact, at: target.home + CGVector(dx: 0, dy: 20 * scale),
+                            scale: scale, glow: color, in: stage)
         }
         await pause(0.4)
         impactAll(hits, heal: true)
@@ -973,12 +1193,12 @@ final class BattleScene: SKScene {
 
     private func spellScale(_ actor: BattleActor) -> CGFloat { BattlePixels.actorScale(actor) }
 
-    private func castPixel(_ pixel: PixelSpell, style: String, from actorID: Int, targets: [BattleActor], hits: [Hit],
+    private func castPixel(_ pixel: PixelSpell, style: String, color: UIColor, from actorID: Int, targets: [BattleActor], hits: [Hit],
                            heal: Bool, lands: Bool) async {
         let caster = actors[actorID]
         if style == "slash", let caster, caster.hasBow, let target = targets.first {
             await fireArrow(from: caster, to: target)
-            for foe in targets { PixelSpell.play(pixel.impact, at: foe.center, scale: spellScale(foe), in: stage) }
+            for foe in targets { PixelSpell.play(pixel.impact, at: foe.center, scale: spellScale(foe), glow: color, in: stage) }
             if lands { impactAll(hits, heal: heal) }
             await pause(PixelSpell.frameTime * Double(max(0, pixel.impact.count - 3)))
             return
@@ -986,7 +1206,7 @@ final class BattleScene: SKScene {
         if Self.dashing.contains(style) || style == "bounce" {
             let target = hits.first?.target ?? actorID
             func contact() {
-                for foe in targets { PixelSpell.play(pixel.impact, at: foe.center, scale: spellScale(foe), in: stage) }
+                for foe in targets { PixelSpell.play(pixel.impact, at: foe.center, scale: spellScale(foe), glow: color, in: stage) }
                 if lands { impactAll(hits, heal: heal) }
             }
             if style == "bounce" {
@@ -998,16 +1218,17 @@ final class BattleScene: SKScene {
             return
         }
         if let caster {
-            await pause(PixelSpell.play(pixel.cast, at: caster.center, scale: spellScale(caster), in: stage) * 0.8)
+            await pause(PixelSpell.play(pixel.cast, at: caster.center, scale: spellScale(caster), glow: color, in: stage) * 0.8)
         }
         if pixel.fly != nil || pixel.flyUp != nil, let caster {
             var longest: TimeInterval = 0
             for target in targets where target !== caster {
-                longest = max(longest, pixel.fly(from: caster.center, to: target.center, scale: spellScale(caster), in: stage))
+                longest = max(longest, pixel.fly(from: caster.center, to: target.center,
+                                                  scale: spellScale(caster), glow: color, in: stage))
             }
             await pause(longest)
         }
-        for target in targets { PixelSpell.play(pixel.impact, at: target.center, scale: spellScale(target), in: stage) }
+        for target in targets { PixelSpell.play(pixel.impact, at: target.center, scale: spellScale(target), glow: color, in: stage) }
         let hitFrame = min(3, pixel.impact.count)
         await pause(PixelSpell.frameTime * Double(hitFrame))
         if lands { impactAll(hits, heal: heal) }
@@ -1032,7 +1253,7 @@ final class BattleScene: SKScene {
         let step = offset.normalized * min(offset.length * 0.6, 150)
         // The weapon drawn back as they set off, brought down as they arrive.
         actor.swing(windUp: 0.09 * speed, strike: 0.07 * speed)
-        actor.attackFrames(windUp: 0.09 * speed, strike: 0.07 * speed)
+        actor.attackFrames(windUp: 0.09 * speed, strike: 0.07 * speed, toward: offset)
         let out = SKAction.move(to: actor.home + step, duration: 0.16 * speed)
         out.timingMode = .easeIn
         await actor.run(out)
@@ -1055,9 +1276,12 @@ final class BattleScene: SKScene {
             return
         }
         let landing = target.home + (actor.home - target.home).normalized * 40
-        let rise = SKAction.group([.move(to: CGPoint(x: (actor.home.x + landing.x) / 2, y: max(actor.home.y, landing.y) + 90), duration: 0.22)])
+        let ground = CGPoint(x: (actor.home.x + landing.x) / 2, y: (actor.home.y + landing.y) / 2)
+        let summit = CGPoint(x: ground.x, y: max(actor.home.y, landing.y) + 90)
+        let rise = SKAction.group([.move(to: summit, duration: 0.22),
+                                   BattleActor.groundContact(from: 0, to: ground.y - summit.y, duration: 0.22)])
         rise.timingMode = .easeOut
-        let fall = SKAction.move(to: landing, duration: 0.16)
+        let fall = SKAction.group([.move(to: landing, duration: 0.16), BattleActor.groundContact(from: ground.y - summit.y, to: 0, duration: 0.16)])
         fall.timingMode = .easeIn
         await actor.run(.sequence([rise, fall]))
         atContact()
@@ -1067,45 +1291,6 @@ final class BattleScene: SKScene {
 
     /// The move's name over whoever made it, with the skill's icon tile in front when there is one,
     /// so every cast (yours, a companion's, a monster's) shows what it was.
-    private func shout(_ text: String, over actorID: Int, color: UIColor?, skill: SkillDef? = nil) {
-        guard let actor = actors[actorID] else { return }
-        let label = SKLabelNode()
-        label.attributedText = Nodes.outlined(text, size: 15, color: Nodes.gold)
-        label.verticalAlignmentMode = .center
-        let group = SKNode()
-        group.position = actor.top + CGVector(dx: 0, dy: 36)
-        group.zPosition = 22_000
-        group.addChild(label)
-        if let skill, let tile = Self.skillTile(skill, size: 24) {
-            let gap: CGFloat = 4
-            let total = tile.frame.width + gap + label.frame.width
-            tile.position = CGPoint(x: -total / 2 + tile.frame.width / 2, y: 0)
-            label.position.x = tile.position.x + tile.frame.width / 2 + gap + label.frame.width / 2
-            group.addChild(tile)
-        }
-        group.setScale(0.4)
-        stage.addChild(group)
-        group.run(.sequence([
-            .scale(to: 1.1, duration: 0.12), .scale(to: 1, duration: 0.08),
-            .wait(forDuration: 0.7), .group([.fadeOut(withDuration: 0.3), .moveBy(x: 0, y: 12, duration: 0.3)]),
-            .removeFromParent(),
-        ]))
-    }
-
-    /// A skill's icon on its coloured tile, like `SkillIcon` in the menus.
-    private static func skillTile(_ skill: SkillDef, size: CGFloat) -> SKNode? {
-        guard let id = skill.art, let image = ArtLibrary.shared.artImage(id) else { return nil }
-        let tile = SKShapeNode(rectOf: CGSize(width: size, height: size), cornerRadius: size * 0.26)
-        tile.fillColor = skill.tileColor
-        tile.strokeColor = UIColor(white: 1, alpha: 0.75)
-        tile.lineWidth = 1.5
-        let texture = SKTexture(image: image)
-        texture.filteringMode = image.size.width > 64 ? .linear : .nearest
-        let picture = SKSpriteNode(texture: texture, size: CGSize(width: size * 0.84, height: size * 0.84))
-        tile.addChild(picture)
-        return tile
-    }
-
     private func impactAll(_ hits: [Hit], heal: Bool) {
         var numbersShown: [Int: Int] = [:]
         for hit in hits {
@@ -1346,6 +1531,10 @@ final class BattleScene: SKScene {
     }
 
     #if DEBUG
+    private static func captureRect(_ rect: CGRect) -> [CGFloat] {
+        [rect.minX, rect.minY, rect.width, rect.height]
+    }
+
     /// Debug launches (`cast=`): the hero casts a skill at the monsters (all of them, or one: the
     /// `target`th on the field counting from 0, else the first) without playing a round. With
     /// `stopAt` the battle slows right down and freezes that many seconds into the cast, so a
@@ -1367,7 +1556,6 @@ final class BattleScene: SKScene {
             speed = 0.03
             run(.sequence([.wait(forDuration: stopAt), .run { [weak self] in self?.isPaused = true }]))
         }
-        shout(skill.name + "!", over: hero.id, color: skill.element?.color, skill: skill)
         Task { await castSkill(skill, level: level, from: hero.id, hits: hits) }
     }
 
@@ -1402,31 +1590,72 @@ final class BattleActor: SKNode {
     private(set) var home: CGPoint = .zero
     private let cycle: WalkCycle
     private let bar: HealthBar
-    private let ring: SKShapeNode
+    private let ring: SKShapeNode?
+    private let opposingTargetRune: SKSpriteNode?
+    private static let contactName = "groundContact"
 
-    init(fighter: Combatant, art: ArtLibrary) {
+    /// Counter the vertical lift while leaving horizontal travel and fighter opacity intact.
+    static func groundContact(from: CGFloat, to: CGFloat, duration: TimeInterval) -> SKAction {
+        .customAction(withDuration: duration) { node, elapsed in
+            guard let actor = node as? BattleActor else { return }
+            let progress = min(1, elapsed / CGFloat(duration))
+            actor.setContactOffset((from + (to - from) * progress) / max(abs(actor.yScale), 0.001))
+        }
+    }
+
+    private func setContactOffset(_ y: CGFloat) {
+        childNode(withName: Self.contactName)?.position.y = y
+    }
+
+    func resetGroundContact() { setContactOffset(0) }
+
+    init(fighter: Combatant, art: ArtLibrary, showsPartyRings: Bool = true) {
         fighterID = fighter.id
         cycle = art.walkCycle(fighter.art)
         // A boss towers over its wave at 3× (a whole number, so its pixels stay square).
         isBoss = BattleController.isBoss(fighter)
         let size = cycle.size * (isBoss ? 3 : 2)
         sprite = SKSpriteNode(texture: cycle.standing(.down), size: size)
-        sprite.anchorPoint = CGPoint(x: 0.5, y: 0.05)
+        sprite.anchorPoint = cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.05) : ChibiMotion.anchor
         // Everyone with MP shows it in a blue bar under their HP.
         bar = HealthBar(width: 44, level: fighter.level, mana: fighter.stats.mp > 0)
         // Every ground circle is seen from the same angle: its height keeps to its width, so a
         // wide hero's circle isn't flatter than a monster's.
-        let ringWidth = max(64, size.width * 0.85)
-        ring = SKShapeNode(ellipseOf: CGSize(width: ringWidth, height: ringWidth * Self.ringAspect))
+        let ringReferenceWidth = cycle.chibi == nil ? size.width : ChibiMotion.size.width * (isBoss ? 3 : 2)
+        let ringWidth = max(64, ringReferenceWidth * 0.85)
+        opposingTargetRune = fighter.side == .enemies ? BattlePixels.targetRune.map {
+            // Keep the old footprint for large monsters. There are clear margins in the 64 px cell.
+            let width = (ringWidth * 64 / 58).rounded()
+            return SKSpriteNode(texture: $0, size: CGSize(width: width, height: width / 2))
+        } : nil
+        let showsEllipse = opposingTargetRune == nil && (fighter.side != .party || showsPartyRings)
+        ring = showsEllipse ? SKShapeNode(ellipseOf: CGSize(width: ringWidth, height: ringWidth * Self.ringAspect)) : nil
         // Your side stands on blue, so it reads apart from the monsters in a crowd.
         restStroke = fighter.side == .party ? UIColor(red: 0.45, green: 0.75, blue: 1, alpha: 0.85) : UIColor(white: 1, alpha: 0.55)
         nameTag = NameTag(fighter.name, size: 9)
         super.init()
-        ring.strokeColor = restStroke
-        ring.lineWidth = 2
-        ring.fillColor = fighter.side == .party ? UIColor(red: 0.15, green: 0.4, blue: 0.9, alpha: 0.22) : UIColor(white: 0, alpha: 0.18)
-        ring.zPosition = -2
-        addChild(ring)
+        let contact = SKSpriteNode(texture: PixelShadow.contact,
+                                   size: CGSize(width: ringWidth * 0.7, height: ringWidth * 0.25))
+        contact.name = Self.contactName
+        contact.color = .black
+        contact.colorBlendFactor = 1
+        contact.alpha = 0.4
+        contact.zPosition = -3
+        addChild(contact)
+        if let ring {
+            ring.strokeColor = restStroke
+            ring.lineWidth = 2
+            ring.fillColor = fighter.side == .party ? UIColor(red: 0.15, green: 0.4, blue: 0.9, alpha: 0.22) : UIColor(white: 0, alpha: 0.18)
+            ring.zPosition = -2
+            addChild(ring)
+        }
+        if let opposingTargetRune {
+            opposingTargetRune.name = "opposingTargetRune"
+            opposingTargetRune.zPosition = -2
+            opposingTargetRune.color = .lightGray
+            addChild(opposingTargetRune)
+            setHighlighted(false)
+        }
         addChild(sprite)
         // Name, level and HP on one compact plate under the feet: the name in small letters
         // right on top of the bar, so nothing floats over the fighters' heads.
@@ -1445,7 +1674,7 @@ final class BattleActor: SKNode {
         startIdle()
         // It blinks now and then, if it has eyes to shut: on the sprite, so the actor's own
         // actions (`hasActions`) still say whether it's moving.
-        if cycle.poses.values.contains(where: { $0.shut != nil }) {
+        if cycle.chibi != nil || cycle.poses.values.contains(where: { $0.shut != nil }) {
             sprite.run(EyeBlink.blinking(shut: .run { [weak self] in self?.setEyes(shut: true) },
                                          open: .run { [weak self] in self?.setEyes(shut: false) }), withKey: "blink")
         }
@@ -1453,6 +1682,11 @@ final class BattleActor: SKNode {
 
     /// Shuts or opens its eyes while it stands facing the way it was placed (not mid-turn).
     private func setEyes(shut: Bool) {
+        if cycle.chibi != nil {
+            chibiEyesShut = shut
+            showChibiIdle()
+            return
+        }
         guard let open = cycle.frames(facing).first, let closed = cycle.poses[facing]?.shut else { return }
         if shut, sprite.texture === open {
             sprite.texture = closed
@@ -1495,6 +1729,19 @@ final class BattleActor: SKNode {
                       width: frame.width * fieldScale, height: frame.height * fieldScale)
     }
 
+    var statusFrame: CGRect? {
+        guard !marks.children.isEmpty else { return nil }
+        let frame = marks.calculateAccumulatedFrame()
+        return CGRect(x: home.x + frame.minX * fieldScale, y: home.y + frame.minY * fieldScale,
+                      width: frame.width * fieldScale, height: frame.height * fieldScale)
+    }
+
+    var runeFrame: CGRect? {
+        guard let frame = (opposingTargetRune as SKNode? ?? ring)?.frame else { return nil }
+        return CGRect(x: home.x + frame.minX * fieldScale, y: home.y + frame.minY * fieldScale,
+                      width: frame.width * fieldScale, height: frame.height * fieldScale)
+    }
+
     /// Where its art stands on the field, its picture's clear edges left out, at its spot (`home`).
     var artFrame: CGRect {
         let art = Self.artBounds(of: sprite.texture)
@@ -1502,6 +1749,13 @@ final class BattleActor: SKNode {
         let origin = CGPoint(x: home.x - width * sprite.anchorPoint.x, y: home.y - height * sprite.anchorPoint.y)
         return CGRect(x: origin.x + art.minX * width, y: origin.y + art.minY * height,
                       width: art.width * width, height: art.height * height)
+    }
+
+    /// The bar, painted fighter and optional opponent rune occupy different widths.
+    var horizontalExtent: ClosedRange<CGFloat> {
+        let body = artFrame.union(barFrame)
+        let ringHalf = (opposingTargetRune?.size.width ?? 0) * fieldScale * 0.5
+        return min(body.minX, home.x - ringHalf)...max(body.maxX, home.x + ringHalf)
     }
 
     /// The share of `texture`'s picture its art fills, from the bottom left (0...1 each way).
@@ -1562,29 +1816,59 @@ final class BattleActor: SKNode {
         return 0
     }
 
-    func place(at point: CGPoint, facing direction: Direction, scale: CGFloat = 1) {
+    func place(at point: CGPoint, facing direction: Direction, northwest: Bool = false, scale: CGFloat = 1) {
         home = point
         fieldScale = scale
         setScale(scale)
         if !hasActions() { position = point }
         zPosition = -point.y
-        sprite.texture = cycle.standing(direction)
-        let turned = facing != direction
+        let turned = facing != direction || facesNorthwest != northwest
         facing = direction
-        if turned, cycle.idle != nil { startIdle() }
+        facesNorthwest = northwest
+        if turned, sprite.action(forKey: "attack") == nil { restoreFacing() }
         if let weapon = sprite.childNode(withName: "weapon") as? SKSpriteNode {
             GearArt.pose(weapon, facing: direction, height: sprite.size.height)
         }
     }
 
     private var facing: Direction = .down
+    private var facesNorthwest = false
+    private var chibiHeading: ChibiHeading { facesNorthwest ? .northwest : ChibiHeading(facing) }
+    private var standingIdle: [SKTexture]? { (facesNorthwest ? cycle.northwest?.idle : nil) ?? cycle.idle?[facing] }
+
+    private var standingTexture: SKTexture? {
+        cycle.chibi?.idle[chibiHeading.rawValue].first ?? standingIdle?.first ?? cycle.standing(facing)
+    }
+
+    private func restoreFacing() {
+        sprite.texture = standingTexture
+        startIdle()
+    }
+    private var chibiIdleFrame = 0
+    private var chibiEyesShut = false
+
+    private func showChibiIdle() {
+        guard let chibi = cycle.chibi, sprite.action(forKey: "attack") == nil else { return }
+        let frames = chibiEyesShut ? chibi.blink : chibi.idle
+        sprite.texture = frames[chibiHeading.rawValue][chibiIdleFrame]
+    }
+
     private var idleMotion: IdleMotion?
     private var idleDelay = TimeInterval.random(in: 0..<0.8)
 
     /// Stands idle facing the way it was placed: a monster's drawn idle (`WalkCycle.idle`), else its `motion`.
     private func startIdle() {
         sprite.removeAction(forKey: "idle")
-        if let idle = cycle.idle?[facing], idle.count > 1 {
+        if cycle.chibi != nil {
+            chibiIdleFrame = 0
+            showChibiIdle()
+            let step = SKAction.sequence([.wait(forDuration: ChibiMotion.idleTime), .run { [weak self] in
+                guard let self else { return }
+                chibiIdleFrame = (chibiIdleFrame + 1) % 4
+                showChibiIdle()
+            }])
+            sprite.run(.sequence([.wait(forDuration: idleDelay), .repeatForever(step)]), withKey: "idle")
+        } else if let idle = standingIdle, idle.count > 1 {
             sprite.run(.sequence([.wait(forDuration: idleDelay), .repeatForever(.animate(with: idle, timePerFrame: 0.45))]), withKey: "idle")
         } else if let idleMotion {
             sprite.run(idleMotion.action(height: sprite.size.height, delay: idleDelay), withKey: "idle")
@@ -1593,15 +1877,31 @@ final class BattleActor: SKNode {
 
     /// A monster's drawn attack (wind-up, strike, recover: `WalkCycle.attack`) over `windUp` and
     /// `strike`, the blow landing as the strike frame shows; then its idle again. Nothing without one.
-    func attackFrames(windUp: TimeInterval, strike: TimeInterval) {
-        guard let frames = cycle.attack?[facing], frames.count == 3 else { return }
+    func attackFrames(windUp: TimeInterval, strike: TimeInterval, toward: CGVector? = nil) {
+        if let art = cycle.chibi?.attack {
+            let atRest = chibiHeading
+            let heading = toward.map { ChibiHeading($0, keeping: atRest) } ?? atRest
+            let frames = art[heading.rawValue]
+            // Anticipation and strike fit the existing combat clock. The drawn recovery
+            // follows the hit while the actor returns to its original position.
+            let durations = [windUp / 2, windUp / 2, strike, 0.073, 0.073, 0.074]
+            let poses = zip(frames, durations).flatMap { texture, duration -> [SKAction] in
+                [.setTexture(texture), .wait(forDuration: duration)]
+            }
+            sprite.removeAction(forKey: "idle")
+            sprite.run(.sequence(poses + [
+                .run { [weak self] in self?.restoreFacing() },
+            ]), withKey: "attack")
+            return
+        }
+        guard let frames = (facesNorthwest ? cycle.northwest?.attack : nil) ?? cycle.attack?[facing],
+              frames.count == 3 else { return }
         sprite.removeAction(forKey: "idle")
         sprite.run(.sequence([
             .setTexture(frames[0]), .wait(forDuration: windUp),
             .setTexture(frames[1]), .wait(forDuration: strike + 0.12),
             .setTexture(frames[2]), .wait(forDuration: 0.14),
-            .setTexture(cycle.standing(facing) ?? frames[2]),
-            .run { [weak self] in self?.startIdle() },
+            .run { [weak self] in self?.restoreFacing() },
         ]), withKey: "attack")
     }
 
@@ -1619,7 +1919,10 @@ final class BattleActor: SKNode {
             },
             .run { [weak self] in
                 guard let self else { return }
-                self.show(facing: self.facing)
+                self.restoreFacing()
+                if let weapon = self.sprite.childNode(withName: "weapon") as? SKSpriteNode {
+                    GearArt.pose(weapon, facing: self.facing, height: self.sprite.size.height)
+                }
             },
         ])
     }
@@ -1636,7 +1939,7 @@ final class BattleActor: SKNode {
 
     /// The weapon in hand (drawn at the sprite's own scale).
     func setWeapon(_ weapon: ItemDef?) {
-        if let weapon, let node = GearArt.weapon(weapon, height: sprite.size.height) {
+        if cycle.chibi == nil, let weapon, let node = GearArt.weapon(weapon, height: sprite.size.height) {
             sprite.addChild(node)
             GearArt.pose(node, facing: facing, height: sprite.size.height)
         }
@@ -1687,7 +1990,7 @@ final class BattleActor: SKNode {
         }
         weapon.run(.sequence([snap, .run { [weak self, weak weapon] in
             guard let self, let weapon else { return }
-            self.show(facing: self.facing)
+            self.restoreFacing()
             GearArt.pose(weapon, facing: self.facing, height: self.sprite.size.height)
         }]), withKey: "blow")
     }
@@ -1714,6 +2017,10 @@ final class BattleActor: SKNode {
     /// A staff (or any weapon) pointed at the foe as a bolt flies (a mage's plain attack): raised a
     /// little, thrust forward over `reach`, held for `hold`, then lowered.
     func thrust(reach: TimeInterval, hold: TimeInterval) {
+        if cycle.chibi != nil {
+            attackFrames(windUp: reach * 0.4, strike: reach * 0.6)
+            return
+        }
         guard let held = weaponAtRest() else { return }
         let (weapon, way, rest, unit) = held
         let raise = SKAction.group([.rotate(toAngle: 0.3 * way, duration: reach * 0.4),
@@ -1811,35 +2118,17 @@ final class BattleActor: SKNode {
         }
     }
 
-    /// A target you can pick: an orange ring.
-    private var targeted = false
-    /// Whose move you're choosing (your hero, then your companion): a steady white ring.
-    private var choosing = false
-
+    /// Eligible opponents show the warm rune. Ineligible fighters retain their resting marker.
     func setHighlighted(_ highlighted: Bool) {
-        guard highlighted != targeted else { return }
-        targeted = highlighted
-        styleRing()
-    }
-
-    func setChoosing(_ choosing: Bool) {
-        guard choosing != self.choosing else { return }
-        self.choosing = choosing
-        styleRing()
-    }
-
-    private func styleRing() {
-        ring.isAntialiased = !(choosing || targeted)
-        if targeted {
-            ring.strokeColor = UIColor(red: 1, green: 0.6, blue: 0.2, alpha: 0.95)
-            ring.lineWidth = 3
-        } else if choosing {
-            ring.strokeColor = .white
-            ring.lineWidth = 3
-        } else {
-            ring.strokeColor = restStroke
-            ring.lineWidth = 2
+        if let opposingTargetRune {
+            opposingTargetRune.colorBlendFactor = highlighted ? 0 : 0.85
+            opposingTargetRune.alpha = highlighted ? 1 : 0.55
+            return
         }
+        guard let ring else { return }
+        ring.isAntialiased = !highlighted
+        ring.strokeColor = highlighted ? UIColor(red: 1, green: 0.6, blue: 0.2, alpha: 0.95) : restStroke
+        ring.lineWidth = highlighted ? 3 : 2
     }
 }
 

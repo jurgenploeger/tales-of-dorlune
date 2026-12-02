@@ -62,6 +62,82 @@ struct WoodButtonFace: View {
     }
 }
 
+/// The brass studs are shared by world and battle.
+struct MoreButtonFace: View {
+    let size: CGFloat
+    var pressed = false
+    var inBattle = false
+
+    var body: some View {
+        Group {
+            if GameControlArt.approvedImage(inBattle ? "more" : "menu", inBattle: inBattle) != nil {
+                GameControlArt(icon: .more, size: inBattle ? size : 48, inBattle: inBattle)
+            } else {
+                WoodButtonFace(icon: .more, size: size, pressed: pressed)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Controls that use their pictogram directly on the play field.
+struct GameControlArt: View {
+    let icon: GameIcon
+    let size: CGFloat
+    var inBattle = false
+    var command: String? = nil
+
+    static func approvedImage(_ name: String, inBattle: Bool) -> UIImage? {
+        ArtLibrary.shared.artImage("control_frameless_\(inBattle ? "battle" : "map")_" + name)
+    }
+
+    private var approved: String? {
+        if let command { return command }
+        return switch (icon, inBattle) {
+        case (.talk, false): "chat"
+        case (.backpack, false): "inventory"
+        case (.more, false): "menu"
+        case (.more, true): "more"
+        case (.sword, true): "attack"
+        case (.backpack, true), (.heartPlus, true): "items"
+        case (.wind, true): "run"
+        case (.shield, true): "guard"
+        case (.paw, true): "auto"
+        case (.sealStone, true): "capture"
+        case (.close, true): "close"
+        default: nil
+        }
+    }
+
+    private var legacy: String? {
+        switch icon {
+        case .talk: "control_chat"
+        case .backpack: inBattle ? "control_items" : "control_inventory"
+        case .sword: "control_attack"
+        case .wind: inBattle ? "control_run_away" : nil
+        default: nil
+        }
+    }
+
+    var body: some View {
+        Group {
+            if let picture = approved.flatMap({ Self.approvedImage($0, inBattle: inBattle) })
+                ?? legacy.flatMap(ArtLibrary.shared.artImage) {
+                Image(uiImage: picture)
+                    .interpolation(.none)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+            } else {
+                IconImage(icon, size: size * 0.82)
+                    .foregroundStyle(HUDStyle.cream)
+            }
+        }
+        .shadow(color: .black.opacity(0.85), radius: 1, x: 0, y: 2)
+        .accessibilityHidden(true)
+    }
+}
+
 /// A carved button pressed: its pressed drawing over it, a touch smaller.
 struct WoodPressStyle: ButtonStyle {
     let pressed: String

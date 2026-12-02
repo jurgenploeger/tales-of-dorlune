@@ -13,7 +13,15 @@ final class Lantern {
     private let glints = SKNode()
     /// The dark over the cells inside the light that it can't see past the rock (`shade`), and its
     /// colour and depth, the dark's own.
-    private let shadows = SKNode()
+    /// A soft blur over the cells' dark (an effect node), so their edges fall off smoothly instead of
+    /// showing as tiles (the user, 2026-12-01: "squared dark tiles because of the lighting").
+    private let shadows: SKEffectNode = {
+        let node = SKEffectNode()
+        node.shouldEnableEffects = true
+        node.shouldRasterize = false
+        node.filter = CIFilter(name: "CIGaussianBlur", parameters: [kCIInputRadiusKey: 16])
+        return node
+    }()
     /// The dark over each cell, by where its middle is, and the blobs free to use again.
     private var dark: [Spot: SKSpriteNode] = [:]
     private var spare: [SKSpriteNode] = []
@@ -87,14 +95,18 @@ final class Lantern {
         veil.position = point
     }
 
-    /// The rock stops the light (after SpriteCook's shadowcasting article): a soft dark over each of
+    /// The rock stops the light (after SpriteCook's shadowcasting article): stepped shade over each of
     /// `cells` (world points of the middles of cells inside the light that it can't see,
     /// `WorldScene.castLight`), `size` a cell's diamond on screen. Blobs that overlap make the dark
-    /// solid, and their soft edges a penumbra along the rock's shadow. Each cell's dark stays where
+    /// solid, and their outer steps a penumbra along the rock's shadow. Each cell's dark stays where
     /// it is while the cell stays dark, and fades in or out as it comes or goes (`fade`). Reuses its
     /// sprites.
     func shade(_ cells: [CGPoint], size: CGSize) {
-        let blobSize = CGSize(width: size.width * 1.7, height: size.height * 1.7)
+        // One hard cell each, not a soft radial stamp stretched over several cells: the stepped
+        // glow's semi-transparent rings showed through every neighbour as repeated ovals across
+        // the cave floor and walls (the user, 2026-11-30). A cell's diamond is opaque, so the
+        // dark reads as one mass wherever cells overlap and steps only along its outer edge.
+        let blobSize = CGSize(width: size.width * 1.04, height: size.height * 1.04)
         var wanted = Set<Spot>()
         for point in cells {
             let spot = Spot(x: Int(point.x.rounded()), y: Int(point.y.rounded()))
@@ -107,9 +119,11 @@ final class Lantern {
             if let free = spare.popLast() {
                 blob = free
             } else {
-                blob = SKSpriteNode(texture: SoftTextures.glow)
+                blob = SKSpriteNode(texture: Self.cell)
                 blob.color = shadeColor
                 blob.colorBlendFactor = 1
+                // Covers the cell edge to edge; a hair over hides the seam between two cells.
+                blob.anchorPoint = CGPoint(x: 0.5, y: 0.5)
                 shadows.addChild(blob)
             }
             blob.removeAllActions()
@@ -143,6 +157,28 @@ final class Lantern {
         glint.run(.repeatForever(.sequence([.fadeAlpha(to: alpha * 0.5, duration: duration), .fadeAlpha(to: alpha, duration: duration)])))
         glints.addChild(glint)
     }
+
+    /// A cell's diamond, solid white, tinted to the dark's colour: the shape one hidden cell's
+    /// shade covers. Neighbouring cells' diamonds meet edge to edge, so their darks join without a
+    /// ring, and only the block's outer edge steps.
+    private static let cell: SKTexture = {
+        let size = CGSize(width: 64, height: 32)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            let path = UIBezierPath()
+            path.move(to: CGPoint(x: size.width / 2, y: 0))
+            path.addLine(to: CGPoint(x: size.width, y: size.height / 2))
+            path.addLine(to: CGPoint(x: size.width / 2, y: size.height))
+            path.addLine(to: CGPoint(x: 0, y: size.height / 2))
+            path.close()
+            UIColor.white.setFill()
+            path.fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .nearest
+        return texture
+    }()
 
     /// Clear in the middle, easing into the dark toward the edge, and dark in the corners.
     private static let hole: SKTexture = SoftTextures.radial(size: 256, colors: [

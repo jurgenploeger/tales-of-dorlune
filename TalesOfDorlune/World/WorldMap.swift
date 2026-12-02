@@ -887,6 +887,9 @@ nonisolated final class WorldMap: @unchecked Sendable {
     /// roads meet, and a bush stood on the road there (the user, 2026-12-02: "There's a scene item on the
     /// road"). Worked out again whenever more roads have been carved.
     func isUnderDrawnRoad(_ cell: GridPoint) -> Bool {
+        // Out in the open lands only, as `LandPlanner.rootsOnRoad`: a cave's tunnels and a town's streets are all
+        // road, and their props stand by them by design (LandPlanTests.everyPropIsSetDown).
+        guard def.theme.cave == nil, def.town == nil else { return false }
         if drawnRoad?.count != roadSpots.count { drawnRoad = (roadSpots.count, drawnRoadCells()) }
         return drawnRoad?.cells.contains(cell) ?? false
     }
@@ -906,12 +909,8 @@ nonisolated final class WorldMap: @unchecked Sendable {
                 }
             }
         }
-        // A town's square cobbles its streets cell by cell, not along their curves (`GroundTiles.inTown`).
-        let square: (origin: GridPoint, width: Int, height: Int)? = def.town == nil ? nil : townSquare
         var cells: Set<GridPoint> = []
         for (cell, indices) in near {
-            if let square, cell.col >= square.origin.col, cell.col < square.origin.col + square.width,
-               cell.row >= square.origin.row, cell.row < square.origin.row + square.height { continue }
             let x = Double(cell.col) + 0.5, y = Double(cell.row) + 0.5
             // Each road's depth the deepest of its spots, the roads' rounded together (as `organicTile`).
             var joined = -Double.infinity, own = -Double.infinity

@@ -4,6 +4,23 @@
     "num_images": 1
   },
   "assets": [
+    {"id": "cave_wall_stone_cap", "kind": "tile"},
+    {"id": "cave_wall_stone_face", "kind": "tile"},
+    {"id": "cave_wall_crystal_cap", "kind": "tile"},
+    {"id": "cave_wall_crystal_face", "kind": "tile"},
+    {"id": "spell_fire_bolt_impact_accent_mid", "kind": "effect"},
+    {"id": "spell_fire_bolt_impact_accent_high", "kind": "effect"},
+    {"id": "spell_stone_spike_impact_accent_mid", "kind": "effect"},
+    {"id": "spell_stone_spike_impact_accent_high", "kind": "effect"},
+    {"id": "spell_recovery_impact_accent_mid", "kind": "effect"},
+    {"id": "spell_recovery_impact_accent_high", "kind": "effect"},
+    {"id": "battle_level_enamel", "kind": "hud"},
+    {"id": "battle_meter_enamel", "kind": "hud"},
+    {"id": "control_attack", "kind": "hud"},
+    {"id": "control_chat", "kind": "hud"},
+    {"id": "control_inventory", "kind": "hud"},
+    {"id": "control_items", "kind": "hud"},
+    {"id": "control_run_away", "kind": "hud"},
     {"id": "map_poi_all", "kind": "hud"},
     {"id": "map_poi_bank", "kind": "hud"},
     {"id": "map_poi_bank_small", "kind": "hud"},
@@ -3105,6 +3122,56 @@
     {
       "id": "cave_mouth_rat",
       "kind": "prop"
+    },
+    {
+      "id": "cave_mouth-left",
+      "kind": "prop",
+      "groundAnchor": [64, 76]
+    },
+    {
+      "id": "cave_mouth-right",
+      "kind": "prop",
+      "groundAnchor": [64, 81]
+    },
+    {
+      "id": "cave_mouth_glimmer-left",
+      "kind": "prop",
+      "groundAnchor": [64, 79]
+    },
+    {
+      "id": "cave_mouth_glimmer-right",
+      "kind": "prop",
+      "groundAnchor": [64, 79]
+    },
+    {
+      "id": "cave_mouth_hollow-left",
+      "kind": "prop",
+      "groundAnchor": [64, 68]
+    },
+    {
+      "id": "cave_mouth_hollow-right",
+      "kind": "prop",
+      "groundAnchor": [64, 66]
+    },
+    {
+      "id": "cave_mouth_rat-left",
+      "kind": "prop",
+      "groundAnchor": [64, 76]
+    },
+    {
+      "id": "cave_mouth_rat-right",
+      "kind": "prop",
+      "groundAnchor": [64, 78]
+    },
+    {
+      "id": "cave_mouth_slime-left",
+      "kind": "prop",
+      "groundAnchor": [64, 80]
+    },
+    {
+      "id": "cave_mouth_slime-right",
+      "kind": "prop",
+      "groundAnchor": [64, 80]
     },
     {
       "id": "warrior_guild",
@@ -6795,14 +6862,7 @@
     },
     {
       "id": "item_seal_stone",
-      "kind": "item",
-      "request": {
-        "prompt": "teal crystal sealing stone with a white spiral rune, game item icon",
-        "prompt_style": "rd_tile__tile_object",
-        "width": 32,
-        "height": 32,
-        "remove_bg": true
-      }
+      "kind": "item"
     },
     {
       "id": "item_moon_seal",
@@ -10533,6 +10593,9 @@
       "id": "lost_pile",
       "kind": "prop"
     },
+    { "id": "rain_kettle", "kind": "prop", "scale": 1 },
+    { "id": "seed_sail", "kind": "prop", "scale": 1 },
+    { "id": "survey_harp", "kind": "prop", "scale": 1 },
     {
       "id": "waystone",
       "kind": "prop"

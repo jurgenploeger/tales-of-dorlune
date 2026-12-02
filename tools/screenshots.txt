@@ -210,6 +210,12 @@ battle_auto  | newgame,level=60,class=fighter,pet=pineapple,friends=2,map=sunny_
 battle_few_skills | newgame,level=12,class=fighter,learn=bash,map=sunny_meadow,battle=2 | 15
 battle_more  | newgame,level=30,class=fighter,pet=pineapple,map=sunny_meadow,battle=2,more,turntimer=40 | 15
 battle_more_land | newgame,level=30,class=fighter,pet=pineapple,map=sunny_meadow,battle=2,more,turntimer=40,landscape | 15
+# The bull companions in portrait, facing northwest (their idle and attack diagonals; the white
+# outline played there, 2026-11-30); and a row of all three bulls as foes.
+bull_blaze_pet  | newgame,level=60,class=fighter,pet=red_bull,map=valley_of_fear,battle=2,turntimer=40 | 15
+bull_shadow_pet | newgame,level=60,class=fighter,pet=shadow_red_bull,map=valley_of_fear,battle=2,turntimer=40 | 15
+bull_black_pet  | newgame,level=60,class=fighter,pet=black_bull,map=valley_of_fear,battle=2,turntimer=40 | 15
+bull_foes       | newgame,level=60,class=fighter,map=valley_of_fear,battle=3,foes=red_bull:40+shadow_red_bull:40+black_bull:40 | 15
 character    | newgame,menu=character            | 8
 character_weapon | newgame,level=40,class=fighter,equip=iron_plate+steel_sword,menu=character | 8
 character_gear | newgame,level=70,class=fighter,equip=dragon_mail+battle_axe+dragonhide_gauntlets+phoenix_amulet+cloudstep_boots+power_band,menu=character | 8
@@ -903,6 +909,8 @@ smith_land        | newgame,level=30,npc=smith,landscape,wares | 8
 smith_ingot       | newgame,level=90,class=fighter,map=goldburg,npc=goldburg_smith,wares | 8
 smith_ingot_de    | newgame,level=90,class=fighter,map=goldburg,npc=goldburg_smith,lang=de,wares | 8
 healer_land       | newgame,level=30,hp=0.5,npc=healer,landscape | 8
+guild_portrait    | newgame,level=10,npc=guild_journeyman,light | 8
+guild_underlevel  | newgame,level=9,npc=guild_diviner,lang=de | 8
 guild_land        | newgame,level=10,npc=guild_warrior,landscape | 8
 boss_oak_land     | newgame,level=28,map=smiling_forest,at=-66_-36,npc=oak_grove,landscape | 15
 talk_npc_land     | newgame,level=43,class=fighter,pet=pineapple,friends=2,map=lotus_land,npc=thumbelina,landscape | 15
@@ -1134,3 +1142,10 @@ trees_snow   | newgame,level=163,map=snow_white_forest,landscape,weather=clear,h
 trees_swamp  | newgame,level=60,map=frog_swamp,landscape,weather=clear,hour=12 | 8
 trees_candy  | newgame,level=60,map=candy_mountain,landscape,weather=clear,hour=12 | 8
 trees_twilight | newgame,level=30,map=twilight_woods,landscape,weather=clear,hour=12 | 8
+
+# Private Debug sprite fittings. Use only on a local checkout.
+chibi_human_gear    | newgame,chibi,map=meadowbrook,level=22,class=fighter,equip=iron_helm+starforged_gauntlets+sunny_meadow_cape,menu=character | 8
+chibi_elf_battle    | newgame,chibi,level=22,race=elf,skin=deep,class=mage,battle=1 | 10
+chibi_mayor         | newgame,chibi,map=rainbow_city,at=3_-4,npc=mayor | 8
+chibi_fenwick       | newgame,chibi,map=twilight_woods,at=37_41,npc=lampwright_fenwick | 8
+chibi_gianna        | newgame,chibi,map=puppet_hill,at=-31_-10,npc=puppeteer_gianna | 8

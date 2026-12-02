@@ -37,6 +37,8 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
+from verified_item_icons import VERIFIED_ICONS
+
 API = "https://api.retrodiffusion.ai/v2"
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "art"
@@ -156,6 +158,9 @@ def save(asset_id: str, payload: dict, result: dict) -> None:
     size = png_size(first)
     if size is None:
         print(f"  ! got a non-PNG (GIF?) — for animations set \"return_spritesheet\": true. Kept in {folder.relative_to(ROOT)}/")
+        return
+    if asset_id in VERIFIED_ICONS:
+        print(f"  New art kept in {folder.relative_to(ROOT)}/. Verified inventory PNG kept.")
         return
     SPRITES.mkdir(parents=True, exist_ok=True)
     (SPRITES / f"{asset_id}.png").write_bytes(first)
@@ -382,6 +387,8 @@ def cmd_fetch(args: argparse.Namespace) -> None:
 
 def cmd_use(args: argparse.Namespace) -> None:
     select(load_manifest(), [args.id])
+    if args.id in VERIFIED_ICONS:
+        sys.exit(f"{args.id}: verified inventory PNG. Update its approval and checksum before replacing it.")
     source = Path(args.file)
     if png_size(source.read_bytes()) is None:
         sys.exit(f"{source} is not a PNG")

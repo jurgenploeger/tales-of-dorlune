@@ -370,6 +370,7 @@ private struct TurnTimerRow: View {
 private struct PillChoices<Value: Hashable>: View {
     let choices: [Value]
     @Binding var selection: Value
+    var minimumHeight: CGFloat = 32
     let title: (Value) -> String
 
     /// Side by side, all as wide, when every name fits whole; else a row that scrolls sideways
@@ -396,7 +397,7 @@ private struct PillChoices<Value: Hashable>: View {
                         .fixedSize()
                         .padding(.horizontal, 12)
                         .foregroundStyle(chosen ? HUDStyle.ink : HUDStyle.cream)
-                        .frame(maxWidth: filling ? .infinity : nil, minHeight: 32)
+                        .frame(maxWidth: filling ? .infinity : nil, minHeight: minimumHeight)
                         .background(Capsule().fill(chosen ? HUDStyle.gold : HUDStyle.ink.opacity(0.5)))
                         .overlay(Capsule().strokeBorder(HUDStyle.cream.opacity(chosen ? 0 : 0.4), lineWidth: 1))
                         .contentShape(Capsule())

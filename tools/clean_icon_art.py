@@ -8,7 +8,7 @@ retro diffusion, those look nice. The borders shouldn't look so thick and dark e
 replace tools/item_art.py's for these items (it skips them); the coins are tools/coin_art.py's.
 
     python3 tools/clean_icon_art.py                 # all → art/sprites/item_<id>.png
-    python3 tools/clean_icon_art.py seal_stone      # just these
+    python3 tools/clean_icon_art.py moon_seal      # just these
     python3 tools/clean_icon_art.py --sheet out.png # a contact sheet at 4×, the Potion first
 """
 
@@ -20,6 +20,7 @@ from PIL import Image
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from pixel_kit import Material, Sprite  # noqa: E402
+from verified_item_icons import VERIFIED_ICONS  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPRITES = ROOT / "art" / "sprites"
@@ -71,10 +72,6 @@ def seal(colours, spiral="#f6fbff", glint="#ffffff"):
     return s
 
 
-def draw_seal_stone():
-    return seal("#2cbcb2")
-
-
 def draw_moon_seal():
     """Pale moonlight blue."""
     return seal("#86aef0")
@@ -119,7 +116,7 @@ def draw_lucky_clover():
 
 
 DRAWINGS = {
-    "seal_stone": draw_seal_stone, "moon_seal": draw_moon_seal, "heart_seal": draw_heart_seal,
+    "moon_seal": draw_moon_seal, "heart_seal": draw_heart_seal,
     "star_seal": draw_star_seal, "wishing_seal": draw_wishing_seal, "lucky_clover": draw_lucky_clover,
 }
 
@@ -132,8 +129,10 @@ def main(argv):
         argv = argv[:i] + argv[i + 2:]
     ids = argv or list(DRAWINGS)
     for item_id in ids:
-        DRAWINGS[item_id]().render(outline="deep").save(SPRITES / f"item_{item_id}.png")
-    print(f"wrote {len(ids)} item icons to art/sprites/")
+        asset = f"item_{item_id}"
+        if asset not in VERIFIED_ICONS:
+            DRAWINGS[item_id]().render(outline="deep").save(SPRITES / f"{asset}.png")
+    print(f"Checked {len(ids)} clean item icons. Verified inventory PNGs kept.")
     if sheet:
         k, names = 4, ["item_potion"] + [f"item_{i}" for i in ids]
         board = Image.new("RGBA", (len(names) * 66 * k, 66 * k), (214, 160, 150, 255))

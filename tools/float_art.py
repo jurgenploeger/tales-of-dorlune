@@ -32,79 +32,13 @@ SPR = ROOT / "art" / "sprites"
 SIZE = 32
 
 
-def hexrgb(h):
-    h = h.lstrip("#")
-    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+FLOATS = ("float_petals", "float_petals_white", "float_blossom", "float_leaf")
+PICKED = ROOT / "art-variants" / "floaters"
 
 
 def canvas():
     return np.zeros((SIZE, SIZE, 4), np.uint8)
 
-
-def blob(img, cx, cy, rx, ry, ramp):
-    """A small lit oval: `ramp` dark to light (outline, shadow, base, light), lit from the top left."""
-    dark, shadow, base, light = (hexrgb(c) for c in ramp)
-    for y in range(SIZE):
-        for x in range(SIZE):
-            e = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-            if e > 1:
-                continue
-            lit = (x - cx) / rx + (y - cy) / ry
-            colour = light if lit < -0.75 else shadow if lit > 0.55 else base
-            img[y, x] = (*colour, 255)
-    outline(img, dark, only=lambda y, x: True)
-
-
-def outline(img, colour, only):
-    """A one-pixel outline round what's drawn, in `colour`, where `only(y, x)`."""
-    a = img[..., 3] > 0
-    ring = np.zeros_like(a)
-    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        ring |= np.roll(np.roll(a, dy, 0), dx, 1)
-    ring &= ~a
-    for y, x in zip(*np.nonzero(ring)):
-        if only(y, x):
-            img[y, x] = (*colour, 255)
-
-
-def petals(ramp):
-    img = canvas()
-    for cx, cy, rx, ry in ((12.5, 15, 2.6, 1.7), (17, 13.5, 2.4, 1.6), (19.5, 17.5, 2.2, 1.5), (14.5, 19, 1.9, 1.3)):
-        part = canvas()
-        blob(part, cx, cy, rx, ry, ramp)
-        img = np.where(part[..., 3:4] > 0, part, img)
-    return img
-
-
-def blossom():
-    img = canvas()
-    ramp = ("#b4426e", "#e57fa4", "#f6a8c4", "#ffd8e6")
-    for k in range(5):
-        t = k / 5 * 2 * np.pi - np.pi / 2
-        part = canvas()
-        blob(part, 16 + 2.6 * np.cos(t), 16 + 1.8 * np.sin(t), 2.1, 1.6, ramp)
-        img = np.where(part[..., 3:4] > 0, part, img)
-    for y, x, c in ((16, 16, "#f4c430"), (16, 15, "#f9dc6a"), (15, 16, "#f9dc6a")):
-        img[y, x] = (*hexrgb(c), 255)
-    return img
-
-
-def leaf():
-    img = canvas()
-    blob(img, 16, 16, 4.6, 3.0, ("#2f5a24", "#4c8a34", "#65a843", "#8cc85a"))
-    # A notch cut in toward its middle, as a lily pad's.
-    for y, x in ((14, 19), (14, 20), (15, 19), (13, 20)):
-        img[y, x] = 0
-    img[16, 17] = (*hexrgb("#4c8a34"), 255)
-    return img
-
-
-FLOATS = {
-    "float_petals": lambda: petals(("#b4426e", "#e57fa4", "#f6a8c4", "#ffd8e6")),
-    "float_petals_white": lambda: petals(("#8e8270", "#d8cfbe", "#f2ecdc", "#fffbf0")),
-    "float_blossom": blossom,
-    "float_leaf": leaf,
-}
 
 # What else sits in the water and gets a line where it meets it.
 RIMMED = ["lily_pad", "water_rock", "water_rock_2", "water_rock_3", "water_rock_4"]
@@ -116,7 +50,7 @@ def rim(img):
     the top third of what's drawn, a little out past its sides."""
     a = img[..., 3] > 0
     if not a.any():
-        return canvas()
+        return np.zeros_like(img)
     rows = np.nonzero(a.any(axis=1))[0]
     top, bottom = rows.min(), rows.max()
     cut = top + (bottom - top) * 0.45
@@ -124,7 +58,8 @@ def rim(img):
     for dy, dx in ((1, 0), (0, 1), (0, -1), (1, 1), (1, -1)):
         ring |= np.roll(np.roll(a, dy, 0), dx, 1)
     ring &= ~a
-    out = canvas()
+    # As big as what it rims (the lily pad is 24 since 2026-12-01; the floats 32).
+    out = np.zeros_like(img)
     for y, x in zip(*np.nonzero(ring)):
         if y >= cut:
             out[y, x] = (*RIM, 200)
@@ -132,7 +67,7 @@ def rim(img):
 
 
 def main(argv):
-    made = {name: Image.fromarray(draw(), "RGBA") for name, draw in FLOATS.items()}
+    made = {name: Image.open(PICKED / f"{name}.png").convert("RGBA") for name in FLOATS}
     for name, img in made.items():
         img.save(SPR / f"{name}.png")
     rims = {}
@@ -142,7 +77,12 @@ def main(argv):
             continue
         src = np.asarray(Image.open(path).convert("RGBA"))
         rims[name] = Image.fromarray(rim(src), "RGBA")
-        rims[name].save(SPR / f"rim_{name}.png")
+        output = SPR / f"rim_{name}.png"
+        if output.exists():
+            with Image.open(output) as current:
+                if current.size == rims[name].size and current.convert("RGBA").tobytes() == rims[name].tobytes():
+                    continue
+        rims[name].save(output)
     print(f"wrote {len(made)} floating things and {len(rims)} waterlines")
     if argv[:1] == ["--sheet"]:
         names = list(rims)

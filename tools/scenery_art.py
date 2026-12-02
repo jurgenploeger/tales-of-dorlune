@@ -773,13 +773,26 @@ def tree_shape(img):
 # same row (59 a tree's, 28 a bush's), hard alpha.
 PICKED_DIR = ROOT / "art-variants" / "trees"
 FOOT_ROW = {64: 59, 32: 28}
+# These approved sources can be omitted in a sparse checkout. The bundled PNG is
+# still the picked drawing when its editable source is unavailable.
+HISTORICAL_PICKS = {
+    "autumn_tree", "blossom_tree", "bush", "candy_tree_lemon", "candy_tree_peach",
+    "candy_tree_sky", "dark_bush", "dark_tree", "dry_bush", "flowering_bush",
+    "frost_tree", "golden_bush", "golden_tree", "lilac_bush", "lilac_tree",
+    "moss_bush", "pine_sapling", "red_maple", "sapling", "snow_sapling", "swamp_tree",
+}
 
 
 def picked(item):
     """ChatGPT's drawing of `item`, if it's there, checked for its canvas, foot row and hard alpha."""
     path = PICKED_DIR / f"{item}.png"
     if not path.exists():
-        return None
+        if item not in HISTORICAL_PICKS:
+            return None
+        native = SPRITES / path.name
+        if not native.is_file():
+            raise FileNotFoundError(f"Approved scenery {item} requires {path} or {native}")
+        path = native
     img = Image.open(path).convert("RGBA")
     size = 64 if item in TREES else 32
     assert img.size == (size, size), f"{item}: {img.size}, wants {size} × {size}"
@@ -799,24 +812,31 @@ def main(argv):
     drawings = {**TREES, **BUSHES}
     ids = argv or sorted(drawings)
     out = {}
+    drawn_ids = set()
     global PAD
     for item in ids:
         chosen = picked(item)
         if chosen is not None:
-            chosen.save(SPRITES / f"{item}.png")
+            source = PICKED_DIR / f"{item}.png"
+            if source.is_file():
+                native = SPRITES / source.name
+                data = source.read_bytes()
+                if not native.is_file() or native.read_bytes() != data:
+                    native.write_bytes(data)
             out[item] = chosen
             continue
+        drawn_ids.add(item)
         PAD = 16
         drawn = framed(drawings[item]())
         PAD = 0
         img = grounded(getattr(drawn, "finish", lambda i: i)(drawn.render(outline="tinted")))
         img.save(SPRITES / f"{item}.png")
         out[item] = img
-    print(f"wrote {len(out)} scenery sprites to art/sprites/")
+    print(f"checked {len(out)} scenery sprites in art/sprites/")
     bad = []
     for item, img in out.items():
         # ChatGPT's own shapes stand as drawn (the jacaranda's tassels leave a pixel of sky under its crown).
-        if item not in TREES or (PICKED_DIR / f"{item}.png").exists():
+        if item not in TREES or item not in drawn_ids:
             continue
         gap, off = tree_shape(img)
         if gap and item not in BARE:

@@ -68,9 +68,9 @@ struct ProfileWindow: View {
 
             if let item = inspecting {
                 ItemInfoCard(session: session, item: item, onClose: {
-                    withAnimation(.easeOut(duration: 0.2)) { inspecting = nil }
+                    withAnimation(ModalMotion.fade) { inspecting = nil }
                 })
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(1)
             }
         }
@@ -99,7 +99,9 @@ struct ProfileWindow: View {
                 // Sliding in from its tab's side (`pageSlide`).
                 .pageSlide(page)
             }
+            .clipped()
         }
+        .pageSlideScope()
     }
 
     // MARK: Hero
@@ -111,14 +113,14 @@ struct ProfileWindow: View {
         let stats = session.stats(of: person)
         // A friend shows what their last fight with you left them; anyone else is at full strength.
         let friend = session.data.friends?.first { $0.id == person.id }
-        let race = session.content.race(person.raceID).name
+        let race = session.content.appearanceRace(person.raceID).name
         let heroClass = session.content.classDef(person.classID).name
         return VStack(alignment: .leading, spacing: 14) {
             AdaptiveStack(spacing: 18) {
                 VStack(spacing: 6) {
                     WornDoll(session: session, art: session.artID(for: person), weapon: GameSession.weapon(for: person),
                              worn: gear) { item in
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { inspecting = item }
+                        withAnimation(ModalMotion.fade) { inspecting = item }
                     }
                     HStack(spacing: 6) {
                         Text(person.name)

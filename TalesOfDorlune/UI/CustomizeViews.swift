@@ -67,7 +67,8 @@ struct TurntablePreview: View {
         TimelineView(.periodic(from: .now, by: 0.9)) { context in
             let step = Int(context.date.timeIntervalSinceReferenceDate / 0.9) % order.count
             Image(uiImage: ArtLibrary.shared.preview(from: race.sheet(for: look.gender), recolor: GameSession.rules(for: look), key: look.key,
-                                                     facing: order[step], layers: GameSession.layers(race: race, look: look)))
+                                                     facing: order[step], layers: GameSession.layers(race: race, look: look),
+                                                     chibi: GameSession.townHeroFitting(race: race, look: look)))
                 .interpolation(.none)
                 .resizable()
                 .scaledToFit()
@@ -167,7 +168,8 @@ struct StylePicker: View {
         var styled = look
         styled.style = style.id
         return ArtLibrary.shared.preview(from: race.sheet(for: look.gender), recolor: GameSession.rules(for: styled), key: styled.key,
-                                         layers: GameSession.layers(race: race, look: styled))
+                                         layers: GameSession.layers(race: race, look: styled),
+                                         chibi: GameSession.townHeroFitting(race: race, look: styled))
     }
 }
 

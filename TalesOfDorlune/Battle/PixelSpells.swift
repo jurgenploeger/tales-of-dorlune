@@ -23,27 +23,47 @@ struct PixelSpell {
         return made
     }
 
+    /// The three painted accents share the original impact's anchor, frames and timing.
+    static func of(_ skillID: String, level: Int) -> PixelSpell? {
+        guard let spell = of(skillID) else { return nil }
+        guard level >= 5, ["fire_bolt", "stone_spike", "recovery"].contains(skillID) else { return spell }
+        let impactID = "spell_\(skillID)_impact"
+        let tier = level >= 30 ? "high" : "mid"
+        guard let impact = BattlePixels.accentedImpact(impactID, tier: tier) else { return spell }
+        return PixelSpell(cast: spell.cast, fly: spell.fly, flyUp: spell.flyUp, impact: impact)
+    }
+
     @discardableResult
-    static func play(_ frames: [SKTexture], at point: CGPoint, scale: CGFloat, in stage: SKNode) -> TimeInterval {
-        BattlePixels.play(frames, at: point, scale: scale, in: stage)
+    static func play(_ frames: [SKTexture], at point: CGPoint, scale: CGFloat, glow: UIColor? = nil,
+                     in stage: SKNode) -> TimeInterval {
+        BattlePixels.play(frames, at: point, scale: scale, glow: glow, in: stage)
     }
 
     /// Dominant-axis artwork keeps its original square pixels, including left and down travel.
     @discardableResult
-    func fly(from: CGPoint, to: CGPoint, scale: CGFloat, duration: TimeInterval? = nil, in stage: SKNode) -> TimeInterval {
+    func fly(from: CGPoint, to: CGPoint, scale: CGFloat, duration: TimeInterval? = nil, glow: UIColor? = nil,
+             in stage: SKNode) -> TimeInterval {
         let dx = to.x - from.x, dy = to.y - from.y
         let vertical = flyUp != nil && (fly == nil || abs(dy) > abs(dx))
         guard let frames = vertical ? flyUp : fly else { return 0 }
         let duration = duration ?? max(0.25, min(0.5, Double(hypot(dx, dy)) / 700))
         BattlePixels.travel(frames, from: from, to: to, scale: scale, duration: duration,
-                            flipX: !vertical && dx < 0, flipY: vertical && dy < 0, in: stage)
+                            flipX: !vertical && dx < 0, flipY: vertical && dy < 0, glow: glow, in: stage)
         return duration
     }
 }
 
 enum BattlePixels {
-    static var reduceMotion: Bool { UIAccessibility.isReduceMotionEnabled }
+    static var reduceMotion: Bool {
+        #if DEBUG
+        if DebugLaunch.reducesBattleMotion { return true }
+        #endif
+        return UIAccessibility.isReduceMotionEnabled
+    }
     static let violet = UIColor(red: 0.75, green: 0.5, blue: 1, alpha: 1)
+    static var choosingRune: SKTexture { art("rune", 64, 32, 4)[2] }
+
+    static var targetRune: SKTexture? { frames("battle_fx_opponent_rune", width: 64, height: 32, count: 1).first }
     private static var cache: [String: [SKTexture]] = [:]
     private static let fallback: SKTexture = {
         let format = UIGraphicsImageRendererFormat()
@@ -62,17 +82,43 @@ enum BattlePixels {
 
     static func frames(_ id: String, width: Int, height: Int, count: Int) -> [SKTexture] {
         if let cached = cache[id] { return cached }
-        guard let image = ArtLibrary.shared.artImage(id)?.cgImage,
-              image.width == width * count, image.height == height else { return [] }
+        guard let image = ArtLibrary.shared.artImage(id)?.cgImage else { return [] }
+        let loaded = slice(image, width: width, height: height, count: count)
+        guard !loaded.isEmpty else { return [] }
+        cache[id] = loaded
+        return loaded
+    }
+
+    /// Composite the accent underneath the original pixels once per tier, so a splash
+    /// still draws a single impact sprite for each target. Keep the same static pose.
+    fileprivate static func accentedImpact(_ id: String, tier: String) -> [SKTexture]? {
+        let key = "\(id)_accent_\(tier)"
+        if let cached = cache[key] { return cached }
+        guard let impact = ArtLibrary.shared.artImage(id), let accent = ArtLibrary.shared.artImage(key),
+              impact.size == CGSize(width: 512, height: 64), accent.size == impact.size else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let composite = UIGraphicsImageRenderer(size: impact.size, format: format).image { renderer in
+            renderer.cgContext.interpolationQuality = .none
+            accent.draw(at: .zero)
+            impact.draw(at: .zero)
+        }
+        guard let image = composite.cgImage else { return nil }
+        let loaded = slice(image, width: 64, height: 64, count: 8)
+        guard !loaded.isEmpty else { return nil }
+        cache[key] = loaded
+        return loaded
+    }
+
+    private static func slice(_ image: CGImage, width: Int, height: Int, count: Int) -> [SKTexture] {
+        guard image.width == width * count, image.height == height else { return [] }
         let loaded = (0..<count).compactMap { index -> SKTexture? in
             guard let cell = image.cropping(to: CGRect(x: index * width, y: 0, width: width, height: height)) else { return nil }
             let texture = SKTexture(cgImage: cell)
             texture.filteringMode = .nearest
             return texture
         }
-        guard loaded.count == count else { return [] }
-        cache[id] = loaded
-        return loaded
+        return loaded.count == count ? loaded : []
     }
 
     static func art(_ name: String, _ width: Int, _ height: Int, _ count: Int) -> [SKTexture] {
@@ -112,9 +158,30 @@ enum BattlePixels {
         return SKSpriteNode(texture: texture, size: CGSize(width: texture.size().width * pitch, height: texture.size().height * pitch))
     }
 
+    /// The soft layer lives in the same node as the sharp pixels, so movement
+    /// and removal give it the effect's existing lifetime with no extra actions.
+    private static func addSpellLight(to core: SKSpriteNode, color: UIColor, moving: Bool) {
+        let dimensions = core.size * (moving ? 0.64 : 0.87)
+        let size = CGSize(width: min(dimensions.width, moving ? 42 : 96),
+                          height: min(dimensions.height, moving ? 38 : 86))
+        let light = underlay(texture: SoftTextures.glow, size: size, color: color, opacity: moving ? 0.16 : 0.23)
+        light.name = "spellGlow"
+        core.addChild(light)
+    }
+
+    static func underlay(texture: SKTexture, size: CGSize, color: UIColor, opacity: CGFloat) -> SKSpriteNode {
+        let light = SKSpriteNode(texture: texture, size: size)
+        light.color = color
+        light.colorBlendFactor = 1
+        light.alpha = opacity
+        light.blendMode = .add
+        light.zPosition = -1
+        return light
+    }
+
     @discardableResult
     static func play(_ frames: [SKTexture], at point: CGPoint, scale: CGFloat, tint: UIColor? = nil,
-                     z: CGFloat = 20_000, in stage: SKNode) -> TimeInterval {
+                     z: CGFloat = 20_000, glow: UIColor? = nil, in stage: SKNode) -> TimeInterval {
         guard let first = frames.first else { return 0 }
         let duration = Double(frames.count) * PixelSpell.frameTime
         let node = sprite(first, scale: scale, in: stage)
@@ -124,6 +191,7 @@ enum BattlePixels {
             node.color = tint
             node.colorBlendFactor = 0.7
         }
+        if let glow { addSpellLight(to: node, color: glow, moving: false) }
         stage.addChild(node)
         if reduceMotion {
             node.texture = frames[min(2, frames.count - 1)]
@@ -135,13 +203,15 @@ enum BattlePixels {
     }
 
     static func travel(_ frames: [SKTexture], from start: CGPoint, to end: CGPoint, scale: CGFloat,
-                       duration: TimeInterval, flipX: Bool = false, flipY: Bool = false, in stage: SKNode) {
+                       duration: TimeInterval, flipX: Bool = false, flipY: Bool = false, glow: UIColor? = nil,
+                       in stage: SKNode) {
         guard !reduceMotion, let first = frames.first, duration > 0 else { return }
         let node = sprite(first, scale: scale, in: stage)
         node.xScale = flipX ? -1 : 1
         node.yScale = flipY ? -1 : 1
         position(node, at: start, in: stage)
         node.zPosition = 20_000
+        if let glow { addSpellLight(to: node, color: glow, moving: true) }
         stage.addChild(node)
         node.run(.repeatForever(.animate(with: frames, timePerFrame: PixelSpell.frameTime)))
         node.run(.sequence([.customAction(withDuration: duration) { [weak stage] node, time in

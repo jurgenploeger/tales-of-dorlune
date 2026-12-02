@@ -2,8 +2,87 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
-      "version": "0.9.269",
+      "version": "0.9.276",
       "date": "2026-12-02",
+      "title": "New conversations and softer caves",
+      "notes": [
+        "Talking to anyone now shows their picture large above a parchment box.",
+        "Cave light fades out smoothly, without dark tiles, and cave walls read more clearly.",
+        "Names in the world are crisp, and titles and BOT badges only show in detail screens.",
+        "Three new landmarks: a rain kettle in Meadowbrook, a seed sail by Windswept Downs and a survey harp in Glimmerdeep."
+      ]
+    },
+    {
+      "version": "0.9.274",
+      "date": "2026-12-01",
+      "title": "Round buttons and narrower caves",
+      "notes": [
+        "Every button in battle and on the map is now one round, glossy style, and More matches the rest.",
+        "The More menu opens above its button, with plain pixel-art icons.",
+        "Cave entrances are narrower and taller, and fit their roads.",
+        "Water lilies are smaller, and trees no longer stand on road edges."
+      ]
+    },
+    {
+      "version": "0.9.273",
+      "date": "2026-12-01",
+      "title": "One typeface and cleaner caves",
+      "notes": [
+        "Game menus, labels, and headings use the Allo Dorlune typeface throughout.",
+        "Cave darkness no longer shows repeated rings on floors and walls, and cave entrances fit their roads.",
+        "Battle skills sit in glossy tiles without glow.",
+        "Blaze, Shadow, and Black bulls lose their white edge outline."
+      ]
+    },
+    {
+      "version": "0.9.272",
+      "date": "2026-11-30",
+      "title": "Cave walls and clearer battles",
+      "notes": [
+        "Stone and crystal walls give six caves their own materials.",
+        "Battle fighters have silver HP and MP gauges, and expanded party rows show both resources.",
+        "Crowded capture battles make more room for fighters, targeting arrows, and seal odds.",
+        "Fire Bolt, Stone Spike, and Recovery gain new impact art as they level up. Spell names float above the battle.",
+        "Character avatars use the in-game dolls. NPC conversations show illustrated portraits where available."
+      ]
+    },
+    {
+      "version": "0.9.271",
+      "date": "2026-11-29",
+      "title": "Battle displays and fitted gear",
+      "notes": [
+        "Spells show their artwork and names above the battlefield.",
+        "Target arrows have more room, and the turn timer stands out against the wood.",
+        "Halloween masks cover the full face, and headwear and capes fit moving heroes more closely.",
+        "World and battle sprites cast crisp pixel shadows.",
+        "Map and battle controls have new artwork, and tabs slide in reading order."
+      ]
+    },
+    {
+      "version": "0.9.270",
+      "date": "2026-11-29",
+      "title": "More detailed heroes and portraits",
+      "notes": [
+        "Human and Elf heroes use more detailed sprites at the same size in the world and in battle.",
+        "Illustrated portraits appear on adventurer cards, in party and battle displays, and in chat.",
+        "In portrait battles, the party faces up-left and monsters face forward.",
+        "Inventory counts sit over item corners so the item artwork stays full size."
+      ]
+    },
+    {
+      "version": "0.9.269",
+      "date": "2026-11-29",
+      "title": "New heroes and artwork",
+      "notes": [
+        "Human and Elf heroes, townsfolk, and hundreds of equipment and inventory items have new pixel art.",
+        "Inventory and Hero use updated item tiles, and battle marks the party member choosing an action.",
+        "Choose Original or Meadow Green under HUD style in Settings.",
+        "Cave entrances, landscapes, and the title and loading screens have updated artwork."
+      ]
+    },
+    {
+      "version": "0.9.268",
+      "date": "2026-11-28",
       "title": "Bows and gear",
       "notes": [
         "Beast Tamers can fire bows, and body armor has matching legwear.",

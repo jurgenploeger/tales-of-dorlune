@@ -32,6 +32,15 @@ struct NPCDialogView: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
+        if npc.role == .guild, let path = GuildPath(rawValue: npc.classId ?? "") {
+            GuildWindow(session: session, npc: npc, localPath: path, onClose: onClose)
+                .id(npc.id)
+        } else {
+            conversation
+        }
+    }
+
+    private var conversation: some View {
         // The screen's safe area, measured outside the dialog (which runs under the notch and the home
         // indicator, and inside reads none): the wares' window keeps to it, as big as a menu window.
         GeometryReader { screen in
@@ -43,42 +52,41 @@ struct NPCDialogView: View {
             // Big, as Fairyland Online's were (0.9.75: at 42% of the width they stood small by a strip).
             let portrait = min(proxy.size.width * 0.48, proxy.size.height * 0.55, 280)
             let bottom = max(16, proxy.safeAreaInsets.bottom)
-            // Their portrait (tools/portrait_art.py, ChatGPT's busts, 2026-11-28) stands on the screen's foot
-            // in the corner, 4 wide by 5 high; one with none stands as their sprite, as before.
-            let bust = NPCPortrait.image(for: npc.art)
+            let art = ArtLibrary.shared
+            let bust = art.npcConversationPortrait(npc.art)
             let bustHeight = portrait * 0.8
             let room = bust == nil ? portrait * 0.5 : bustHeight * 0.8 - HUDMargins.side + 4
             let rise = bust == nil ? portrait * 0.84 - bottom + 6 : bustHeight - bottom
             ZStack(alignment: .bottomTrailing) {
-                Color.black.opacity(cornered ? 0.5 : 0.35)
+                Color.black.opacity(cornered ? 0.5 : (parchment ? DebugLaunch.dialogueDim : 0.35))
                     .onTapGesture { if !cornered { onClose() } }
 
                 // Out of sight under the wares' window, so what they said doesn't show through it.
                 Group {
-                    // How high they stand over the window's foot: their top, less a little of the
-                    // picture's own clear margin, is where what's beside them has to give them room.
-                    // As wide as a menu window (`menuWindowMargins`): inside the safe area, 8 points in from
-                    // it (the user, 2026-11-25: on a phone on its side it ran into the notch's side).
-                    bubble(maxHeight: proxy.size.height * 0.5, speakerRoom: room, speakerRise: rise)
-                        .padding(.leading, screen.safeAreaInsets.leading + HUDMargins.side)
-                        .padding(.trailing, screen.safeAreaInsets.trailing + HUDMargins.side)
-                        .padding(.bottom, bottom)
+                    if parchment {
+                        parchmentStack(proxy: proxy, screen: screen, bust: bust, bottom: bottom)
+                    } else {
+                        // How high they stand over the window's foot: their top, less a little of the
+                        // picture's own clear margin, is where what's beside them has to give them room.
+                        // As wide as a menu window (`menuWindowMargins`): inside the safe area, 8 points in from
+                        // it (the user, 2026-11-25: on a phone on its side it ran into the notch's side).
+                        bubble(maxHeight: proxy.size.height * 0.5, speakerRoom: room, speakerRise: rise)
+                            .padding(.leading, screen.safeAreaInsets.leading + HUDMargins.side)
+                            .padding(.trailing, screen.safeAreaInsets.trailing + HUDMargins.side)
+                            .padding(.bottom, bottom)
 
-                    // Standing where the window's corner is, past it to the screen's edge.
-                    Group {
-                        if let bust {
-                            Image(uiImage: bust)
-                                .interpolation(.none)
-                                .resizable()
-                                .frame(width: bustHeight * 0.8, height: bustHeight)
-                                .offset(x: -screen.safeAreaInsets.trailing)
-                        } else {
-                            SpriteImage(art: npc.art, size: portrait)
-                                .offset(x: portrait * 0.22 - screen.safeAreaInsets.trailing, y: portrait * 0.16)
-                        }
+                        // Standing where the window's corner is, past it to the screen's edge.
+                        Image(uiImage: bust ?? art.npcDoll(npc, mapID: session.data.mapID))
+                            .interpolation(.none)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: bust == nil ? portrait : bustHeight * 0.8,
+                                   height: bust == nil ? portrait : bustHeight, alignment: .bottom)
+                            .offset(x: (bust == nil ? portrait * 0.22 : 0) - screen.safeAreaInsets.trailing,
+                                    y: bust == nil ? portrait * 0.16 : 0)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
                     }
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
                 }
                 // Nor under the dyeing window: the speech window's close button and its Dye gear button
                 // showed round it.
@@ -87,19 +95,19 @@ struct NPCDialogView: View {
                 if browsing, hasWares {
                     waresWindow(safeArea: screen.safeAreaInsets)
                         .frame(width: proxy.size.width, height: proxy.size.height)
-                        .transition(.opacity)
+                        .modalFade()
                 }
 
                 if let finished {
                     QuestCompleteCard(session: session, finished: finished) { self.finished = nil }
                         .frame(width: proxy.size.width, height: proxy.size.height)
-                        .transition(.opacity)
+                        .modalFade()
                 }
 
                 if let info {
                     ItemInfoCard(session: session, item: info) { self.info = nil }
                         .frame(width: proxy.size.width, height: proxy.size.height)
-                        .transition(.opacity)
+                        .modalFade()
                 }
 
                 if let deal {
@@ -113,7 +121,7 @@ struct NPCDialogView: View {
                                    },
                                    onClose: { self.deal = nil })
                         .frame(width: proxy.size.width, height: proxy.size.height)
-                        .transition(.opacity)
+                        .modalFade()
                 }
 
                 if dyeing {
@@ -127,15 +135,15 @@ struct NPCDialogView: View {
                         }
                     }
                     .frame(width: proxy.size.width, height: proxy.size.height)
-                    .transition(.opacity)
+                    .modalFade()
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
-            .animation(.easeOut(duration: 0.15), value: dyeing)
-            .animation(.easeOut(duration: 0.15), value: browsing)
-            .animation(.easeOut(duration: 0.2), value: finished?.quest.id)
-            .animation(.easeOut(duration: 0.15), value: info?.id)
-            .animation(.easeOut(duration: 0.15), value: deal?.id)
+            .animation(ModalMotion.fade, value: dyeing)
+            .animation(ModalMotion.fade, value: browsing)
+            .animation(ModalMotion.fade, value: finished?.quest.id)
+            .animation(ModalMotion.fade, value: info?.id)
+            .animation(ModalMotion.fade, value: deal?.id)
         }
         .ignoresSafeArea()
         }
@@ -143,6 +151,45 @@ struct NPCDialogView: View {
 
     /// The window they talk from: what they say and its buttons lined up under their name, all
     /// clear of the `speakerRoom` the character stands in at the right.
+    /// The prototype dialogue (the user, 2026-12-01, after Caramel): the character big above a flat parchment
+    /// box, overlapping its top edge, a name tab on the box's top-left corner, the world dimmed.
+    /// Debug flag `parchment`.
+    private var parchment: Bool { DebugLaunch.parchmentDialogue }
+    private static let parchmentColor = Color(red: 0.98, green: 0.94, blue: 0.84)
+
+    private func parchmentStack(proxy: GeometryProxy, screen: GeometryProxy, bust: UIImage?, bottom: CGFloat) -> some View {
+        let art = ArtLibrary.shared
+        let picture = bust ?? art.npcDoll(npc, mapID: session.data.mapID)
+        // Whole points to an art pixel, so the pixels stay square and crisp: as many as fit in 38% of the
+        // screen's height (at least one).
+        let pixelsHigh = max(1, (picture.cgImage?.height ?? Int(picture.size.height)))
+        let pixelsWide = max(1, (picture.cgImage?.width ?? Int(picture.size.width)))
+        let whole = max(1, Int((proxy.size.height * 0.38 / CGFloat(pixelsHigh)).rounded(.down)))
+        let height = CGFloat(pixelsHigh * whole), width = CGFloat(pixelsWide * whole)
+        let overlap: CGFloat = 14
+        return VStack(alignment: .trailing, spacing: 0) {
+            Spacer(minLength: 0)
+                .allowsHitTesting(false)
+            // Standing on the box's top edge, bottom anchored (feet), over its right side so the name tab
+            // on the left stays clear.
+            Image(uiImage: picture)
+                .interpolation(.none)
+                .resizable()
+                .frame(width: width, height: height)
+                // In from the right so the box's close button stays clear of it.
+                .padding(.trailing, 64 + screen.safeAreaInsets.trailing)
+                .padding(.bottom, -overlap)
+                .zIndex(1)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            bubble(maxHeight: proxy.size.height * 0.5, speakerRoom: 0, speakerRise: 0)
+                .padding(.leading, screen.safeAreaInsets.leading + HUDMargins.side)
+                .padding(.trailing, screen.safeAreaInsets.trailing + HUDMargins.side)
+                .padding(.bottom, bottom)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+    }
+
     private func bubble(maxHeight: CGFloat, speakerRoom: CGFloat, speakerRise: CGFloat) -> some View {
         let window = RoundedRectangle(cornerRadius: HUDStyle.windowRadius)
         // What they say runs the window's width, and only what would stand beside the character gives
@@ -152,8 +199,9 @@ struct NPCDialogView: View {
         // it a strip under their feet. 0.9.74's floor (1.2 times their room) and 0.9.75's (1.6) were
         // about as tall as the window already was, so it didn't grow (0.9.76, the user's call). Held on
         // its side, no more than most of the room it has.
-        return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: min(speakerRoom * 2, maxHeight * 0.8)) {
-            SpeakerPlaque(name: npc.name)
+        return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: parchment ? 96 : min(speakerRoom * 2, maxHeight * 0.8)) {
+            // The prototype's name is a tab over the box's corner instead (below).
+            if parchment { Color.clear.frame(height: 14) } else { SpeakerPlaque(name: npc.name) }
             if npc.role == .quests {
                 QuestConversation(session: session, giver: npc, reply: $reply, finished: $finished,
                                   room: min(260, max(120, maxHeight - 110)))
@@ -162,11 +210,41 @@ struct NPCDialogView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(parchment ? HUDStyle.ink : HUDStyle.cream)
         .clipShape(window)
         // The frame all the way round, like every window's (`gameWindow`), the close button over its corner.
-        .background(window.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2))
-        .overlay(WoodFrame())
+        // The prototype: flat parchment with a thin dark border, no glow.
+        .background(parchment ? AnyView(window.fill(Self.parchmentColor)) : AnyView(window.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)))
+        .overlay { if parchment { window.strokeBorder(HUDStyle.ink, lineWidth: 2) } else { WoodFrame() } }
+        .overlay(alignment: .topLeading) {
+            if parchment {
+                Text(npc.name)
+                    .font(HUDStyle.title(15))
+                    .foregroundStyle(HUDStyle.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 5)
+                    .background(UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10).fill(Self.parchmentColor))
+                    .overlay(UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10).strokeBorder(HUDStyle.ink, lineWidth: 2))
+                    .offset(x: 12, y: -30)
+                    .accessibilityAddTraits(.isHeader)
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            // Advance: a small arrow at the box's foot, which reads on (a quest giver's pages) or is done.
+            if parchment {
+                Image(systemName: "arrowtriangle.right.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(HUDStyle.ink)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+                    .onTapGesture { if npc.role != .quests { onClose() } }
+                    .accessibilityLabel(L("Next"))
+                    .accessibilityAddTraits(.isButton)
+                    .opacity(npc.role == .quests ? 0 : 1)
+            }
+        }
         // The close button over its corner; none while a boss has you cornered.
         .overlay(alignment: .topTrailing) {
             if !cornered {
@@ -202,7 +280,7 @@ struct NPCDialogView: View {
                     switch npc.role {
                     case .healer: EmptyView()   // its button stands at the window's foot (`actions`)
                     case .quests: EmptyView()   // QuestConversation
-                    case .guild: GuildPanel(session: session, classID: npc.classId ?? "", reply: $reply)
+                    case .guild: EmptyView()   // GuildWindow
                     case .chest, .stairs, .waystone: EmptyView()   // straight from the map (GameCoordinator.open)
                     case .boss: BossPanel(session: session, boss: npc, onFight: onFight, fights: false)
                     // Their buttons stand at the window's foot (`actions`).
@@ -324,6 +402,7 @@ struct NPCDialogView: View {
                     .padding(HUDStyle.windowInset)
                 }
             }
+            .pageSlideScope()
             .foregroundStyle(HUDStyle.cream)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .gameWindow()
@@ -417,7 +496,7 @@ private struct BarberPanel: View {
     }
 
     var body: some View {
-        let race = session.heroRace
+        let race = session.heroAppearanceRace
         let current = session.data.hero.look ?? .standard
         let changed = look.hair != current.hair || GameSession.style(for: look, race: race) != GameSession.style(for: current, race: race)
         // Down the window's height, as it has the room (the user, 2026-11-11: "This should use more
@@ -669,7 +748,7 @@ private struct WareShelf: Identifiable {
 
 /// What you've brought someone for a `deliver` quest: a button to hand each one over. Nothing when
 /// you've nothing for them.
-private struct ErrandPanel: View {
+struct ErrandPanel: View {
     let session: GameSession
     let npcID: String
     @Binding var reply: String?
@@ -980,103 +1059,6 @@ nonisolated enum Conversation {
     }
 }
 
-private struct GuildPanel: View {
-    let session: GameSession
-    let classID: String
-    @Binding var reply: String?
-    @State private var confirming = false
-
-    var body: some View {
-        let path = session.content.classDef(classID)
-        let hero = session.data.hero
-        let skillList = path.skills.compactMap { unlock in session.content.skill(unlock.skill).map { L("{skill} (Lv {level})", ["skill": $0.name, "level": unlock.level]) } }.joined(separator: ", ")
-        VStack(alignment: .leading, spacing: 8) {
-            Text(L("{guild}: {className}", ["guild": path.guild ?? L("Guild"), "className": path.name])).font(HUDStyle.font(13)).foregroundStyle(HUDStyle.gold)
-            Text(path.description).font(HUDStyle.body(11))
-            Text(L("Skills: {skills}", ["skills": skillList]))
-                .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.dim)
-
-            if hero.classID == path.id {
-                Text(L("Welcome back, {className}!", ["className": path.name])).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.green)
-                lessons
-            } else if hero.classID != "novice" {
-                Text(L("You've already chosen the path of the {className}.", ["className": session.heroClass.name])).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.dim)
-            } else if !session.canChooseClass {
-                Text(L("Come back when you reach level {level}.", ["level": session.content.classChoiceLevel])).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.dim)
-            } else if confirming {
-                HStack {
-                    Text(L("This choice is permanent. Sure?")).font(HUDStyle.font(12))
-                    Button(L("Yes, become a {className}", ["className": path.name])) {
-                        session.chooseClass(path.id)
-                        session.save()
-                        reply = L("Welcome to the {guild}, {className}! Your new skills await.", ["guild": path.guild ?? L("guild"), "className": path.name])
-                    }
-                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
-                    Button(L("Not yet")) { confirming = false }
-                        .buttonStyle(PixelButtonStyle(compact: true))
-                }
-            } else {
-                Button(L("Join and become a {className}", ["className": path.name])) { confirming = true }
-                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
-            }
-        }
-    }
-}
-
-extension GuildPanel {
-    /// What your guild master teaches you: every skill your level has unlocked and you've still to
-    /// learn, a skill point each (playtesting 2026-11-02: "learning new skills should go through your
-    /// guild"). NEW on those a level has just unlocked.
-    @ViewBuilder
-    var lessons: some View {
-        let learnable = session.learnableSkills
-        let points = session.unspentSkillPoints
-        if learnable.isEmpty {
-            Text(L("You know every skill your level allows. Come back when you've grown."))
-                .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.dim)
-        } else {
-            Text(points == 0 ? L("You need a skill point to learn one: you earn one each level.")
-                 : (points == 1 ? L("1 skill point to spend") : L("{count} skill points to spend", ["count": points])))
-                .font(HUDStyle.font(11))
-                .foregroundStyle(points == 0 ? HUDStyle.dim : HUDStyle.gold)
-            ForEach(learnable) { skill in
-                HStack(spacing: 8) {
-                    SkillIcon(skill: skill, size: 34)
-                    VStack(alignment: .leading, spacing: 1) {
-                        HStack(spacing: 5) {
-                            Text(skill.name).font(HUDStyle.font(12))
-                            if session.isNewSkill(skill.id) {
-                                Text(L("NEW"))
-                                    .font(HUDStyle.font(9))
-                                    .foregroundStyle(HUDStyle.ink)
-                                    .padding(.horizontal, 5)
-                                    .padding(.vertical, 1)
-                                    .background(Capsule().fill(HUDStyle.gold))
-                            }
-                        }
-                        if let description = skill.description {
-                            Text(description)
-                                .font(HUDStyle.body(10))
-                                .foregroundStyle(HUDStyle.dim)
-                                .lineLimit(2)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    Button(L("Learn")) {
-                        session.learnSkill(skill.id)
-                        session.save()
-                    }
-                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
-                    .disabled(points == 0)
-                    .opacity(points == 0 ? 0.5 : 1)
-                }
-            }
-        }
-    }
-}
-
 /// The speech window's own layout (`NPCDialogView.bubble`): its title along the top, then what's said
 /// and done, one part under another 10 apart, each the window's width (16 in from its left, 12 from
 /// its right) unless it would reach down beside the character standing in its bottom-right corner,
@@ -1361,17 +1343,6 @@ private struct QuestCompleteCard: View {
                 .background(GlassCard(radius: 12))
             }
         }
-    }
-}
-
-/// A townsperson's portrait for the speech window (`art/sprites/portrait_<art>_<mood>.png`,
-/// tools/portrait_art.py): a bust in one of four moods, neutral when the mood has none.
-enum NPCPortrait {
-    enum Mood: String { case neutral, happy, worried, surprised }
-
-    static func image(for art: String, mood: Mood = .neutral) -> UIImage? {
-        ArtLibrary.shared.artImage("portrait_\(art)_\(mood.rawValue)")
-            ?? ArtLibrary.shared.artImage("portrait_\(art)_neutral")
     }
 }
 

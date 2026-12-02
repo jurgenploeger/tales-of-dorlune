@@ -314,29 +314,9 @@ final class Sky {
         return nodes
     }
 
-    /// A raindrop: a thin line, clear at the top and brightest at the bottom.
-    private static let streak: SKTexture = {
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let size = CGSize(width: 2, height: 22)
-        let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
-            let colors = [UIColor(white: 1, alpha: 0).cgColor, UIColor.white.cgColor] as CFArray
-            guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) else { return }
-            context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
-        }
-        return SKTexture(image: image)
-    }()
+    /// A raindrop fading toward its tail, tinted by the weather emitter.
+    private static let streak = WaterArtwork.texture("streak", filtering: .linear)
 
-    /// A splash: a thin white ring.
-    private static let ring: SKTexture = {
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let side: CGFloat = 16
-        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { context in
-            context.cgContext.setStrokeColor(UIColor.white.cgColor)
-            context.cgContext.setLineWidth(1.5)
-            context.cgContext.strokeEllipse(in: CGRect(x: 1, y: 1, width: side - 2, height: side - 2))
-        }
-        return SKTexture(image: image)
-    }()
+    /// The impact ring uses the emitter's existing scale and fade.
+    private static let ring = WaterArtwork.texture("splash", filtering: .linear)
 }

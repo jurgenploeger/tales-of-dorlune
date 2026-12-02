@@ -294,7 +294,7 @@ final class ContinentScene: SKScene {
         player.tagMode = .whenStill
         player.fidgets = true
         player.position = point
-        player.zPosition = -point.y
+        player.zPosition = depth(at: point)
         layer.addChild(player)
         addChild(cam)
         camera = cam
@@ -580,11 +580,8 @@ final class ContinentScene: SKScene {
     /// How deep someone standing at `point` sorts: `-y`, or behind a terrace's top where they're on
     /// the ground just behind it (`WorldMap.depthBehindTerrace`), in the land's own depth less its shift.
     func depth(at point: CGPoint) -> CGFloat {
-        guard let owner = store.land(at: Self.cell(at: point)), let land = lands[owner.id],
-              let local = land.map.depthBehindTerrace(CGPoint(x: point.x - land.shift.dx, y: point.y - land.shift.dy)) else {
-            return -point.y
-        }
-        return local - land.shift.dy
+        guard let owner = store.land(at: Self.cell(at: point)), let land = lands[owner.id] else { return -point.y }
+        return land.stage.walkerDepth(at: land.stage.local(point)) - land.shift.dy
     }
 
     // MARK: Walking
@@ -625,7 +622,7 @@ final class ContinentScene: SKScene {
             if canStand(at: alongY) { next = alongY }
             player.position = next
             player.zPosition = depth(at: next)
-            player.face(Direction(stick, current: player.facing))
+            player.face(toward: stick)
             player.setWalking(true)
         } else if player.path.isEmpty, let place = yourPlace() {
             // In a party you've joined: along at the back of its line, never off into a cave or aboard.
@@ -661,7 +658,7 @@ final class ContinentScene: SKScene {
                 leader = ally.node
                 place += 1
             } else if ally.node.position.distance(to: player.position) < Walker.nameRange {
-                ally.node.face(Direction(player.position - ally.node.position, current: ally.node.facing))
+                ally.node.face(toward: player.position - ally.node.position)
             }
             ally.node.zPosition = depth(at: ally.node.position)
             ally.node.settle()
@@ -826,7 +823,7 @@ final class ContinentScene: SKScene {
             talkTarget = nil
             player.path = []
             player.setWalking(false)
-            player.face(Direction(at - player.position))
+            player.face(toward: at - player.position, keepingBias: false)
             onTalk?(npc.def)
         } else if player.path.isEmpty {
             talkTarget = nil
@@ -966,7 +963,7 @@ final class ContinentScene: SKScene {
         talkTarget = nil
         player.path = []
         player.setWalking(false)
-        player.face(Direction(npc.node.position + stage.shift - player.position))
+        player.face(toward: npc.node.position + stage.shift - player.position, keepingBias: false)
         onTalk?(npc.def)
     }
 
@@ -1577,7 +1574,7 @@ final class ContinentScene: SKScene {
         player.path = []
         talkTarget = nil
         player.position = point
-        player.zPosition = -point.y
+        player.zPosition = depth(at: point)
         follower?.position = point + CGVector(dx: -30, dy: 0)
         for ally in allies where ally.waiting == nil { move(ally, to: point + CGVector(dx: -40, dy: -10)) }
         cam.position = point

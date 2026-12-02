@@ -561,9 +561,11 @@ struct TitlesSection: View {
     }
 }
 
-private enum GuildSealArt {
+enum GuildSealArt {
+    static func medalName(_ tier: Int) -> String { "GuildSealRank\(tier)" }
+
     static func medal(_ tier: Int) -> Image {
-        Image(decorative: "GuildSealRank\(tier)").interpolation(.none)
+        Image(decorative: medalName(tier)).interpolation(.none)
     }
 
     static var check: Image { Image(decorative: "GuildSealCheck").interpolation(.none) }

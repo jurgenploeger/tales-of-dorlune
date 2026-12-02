@@ -778,6 +778,8 @@ nonisolated struct MapDef: Decodable, Identifiable, Sendable {
         let blocking: Bool?
         /// Up on one of the map's summits, like an NPC's (`NPCDef.summit`).
         let summit: Int?
+        /// Columns and rows it keeps clear from its anchor, east and north (a landmark's 2 × 2), else its width's worth in a row.
+        let size: [Int]?
     }
 
     /// What rings a boss's lair (`NPCDef.lairRing`; playtesting 2026-10-24: a lair was a few pieces
@@ -1399,6 +1401,12 @@ private nonisolated struct WorldFile: Decodable {
 /// their translations as each file loads, and `reload()` reads it all again after a switch.
 final class Content {
     static let shared = Content()
+    // Retain the definitions for saved stats and equipment while these appearances are paused.
+    static let pausedAppearanceRaces: Set<String> = ["dwarf"]
+
+    static func appearanceRaceID(_ id: String) -> String {
+        pausedAppearanceRaces.contains(id) ? "human" : id
+    }
 
     private struct Loaded {
         let classChoiceLevel: Int
@@ -1444,6 +1452,7 @@ final class Content {
 
     var classChoiceLevel: Int { loaded.classChoiceLevel }
     var races: [RaceDef] { loaded.races }
+    var playableRaces: [RaceDef] { races.filter { !Self.pausedAppearanceRaces.contains($0.id) } }
     var classes: [ClassDef] { loaded.classes }
     var skills: [SkillDef] { loaded.skills }
     var monsters: [MonsterDef] { loaded.monsters }
@@ -1626,6 +1635,7 @@ final class Content {
     }
 
     func race(_ id: String) -> RaceDef { races.first { $0.id == id } ?? races[0] }
+    func appearanceRace(_ id: String) -> RaceDef { race(Self.appearanceRaceID(id)) }
     func classDef(_ id: String) -> ClassDef { classes.first { $0.id == id } ?? classes[0] }
     func skill(_ id: String) -> SkillDef? { skills.first { $0.id == id } }
     func monster(_ id: String) -> MonsterDef? { monsters.first { $0.id == id } }

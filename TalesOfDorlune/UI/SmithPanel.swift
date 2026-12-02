@@ -9,6 +9,8 @@ struct SmithPanel: View {
     /// Tap a weapon for everything about it (who can use it, how it compares with yours).
     @Binding var info: ItemDef?
     @State private var line: String?
+    @State private var motion = PageSlide()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private struct WeaponLine: Identifiable {
         /// Weapons are drawn in the hero's hand by their icon, so it also names the line; armour's is
@@ -50,18 +52,28 @@ struct SmithPanel: View {
                     ForEach(Self.lines) { tab($0, chosen: chosen) }
                 }
             }
-            if shown.isEmpty {
-                EmptyNote(L("Nothing to forge in this line at your level."))
+            ZStack(alignment: .topLeading) {
+                VStack(alignment: .leading, spacing: 8) {
+                    if shown.isEmpty {
+                        EmptyNote(L("Nothing to forge in this line at your level."))
+                    }
+                    // One group (`GroupedRows`), as every list is (the user, 2026-11-11).
+                    GroupedRows(shown) { item in
+                        SmithRecipeRow(session: session, item: item, reply: $reply, info: $info)
+                    }
+                }
+                .pageSlide(chosen)
             }
-            // One group (`GroupedRows`), as every list is (the user, 2026-11-11).
-            GroupedRows(shown) { item in
-                SmithRecipeRow(session: session, item: item, reply: $reply, info: $info)
-            }
+            .clipped()
         }
+        .environment(\.pageMotion, motion)
     }
 
     private func tab(_ option: WeaponLine, chosen: String) -> some View {
-        Button { line = option.icon } label: {
+        Button {
+            let selection = Binding(get: { line ?? defaultLine }, set: { line = $0 })
+            motion.select(option.icon, in: Self.lines.map(\.id), selection: selection, reduceMotion: reduceMotion)
+        } label: {
             Text(option.name)
                 .lineLimit(1)
                 .fixedSize()

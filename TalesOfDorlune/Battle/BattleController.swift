@@ -59,6 +59,26 @@ final class BattleController {
 
     private(set) var phase: Phase = .command
     private(set) var message: String
+    struct CastNotice: Identifiable {
+        let id = UUID()
+        let skill: SkillDef
+        let caster: String?
+        let rank: String?
+    }
+
+    private(set) var castNotice: CastNotice?
+
+    @discardableResult
+    func showCast(_ skill: SkillDef, caster: String?, rank: String?) -> UUID {
+        let notice = CastNotice(skill: skill, caster: caster, rank: rank)
+        castNotice = notice
+        return notice.id
+    }
+
+    func dismissCast(_ id: UUID) {
+        if castNotice?.id == id { castNotice = nil }
+    }
+
     /// Display copy of the fighters; updates event by event as the scene animates.
     private(set) var combatants: [Combatant]
     private(set) var prompt = ""
@@ -116,7 +136,7 @@ final class BattleController {
         )
         hero.skillLevels = Dictionary(uniqueKeysWithValues: session.heroSkills.map { ($0.id, session.skillLevel($0.id)) })
         hero.classID = session.data.hero.classID
-        hero.raceID = session.data.hero.raceID
+        hero.raceID = session.heroAppearanceRace.id
         var party: [Combatant] = [hero]
         if let pet = session.activePet, pet.hp > 0, let species = session.species(of: pet) {
             var companion = Combatant(
@@ -162,7 +182,7 @@ final class BattleController {
         )
         fighter.skillLevels = Dictionary(uniqueKeysWithValues: skills.map { ($0.id, Combatant.naturalSkillLevel(for: person.level)) })
         fighter.classID = person.classID
-        fighter.raceID = person.raceID
+        fighter.raceID = session.content.appearanceRace(person.raceID).id
         // A friend (or guest) in your party still without a companion brings their Seal Stones to
         // catch one with (not the party you've joined: theirs is theirs to keep).
         if side == .party, person.petSpecies == nil, session.isFriend(person) || session.isInParty(person) {
@@ -353,15 +373,26 @@ final class BattleController {
         let high = max(low, encounters.groupSize.last ?? low)
         let minLevel = encounters.levels.first ?? 1
         let maxLevel = max(minLevel, encounters.levels.last ?? minLevel)
+        #if DEBUG
+        let lineup: [(String, Int)] = DebugLaunch.battleFoes
+            ?? (DebugLaunch.checksCaptureCrowd
+                ? [("dark_beetle", 48), ("fire_rat", 48), ("fire_rat", 53), ("dark_beetle", 47),
+                   ("mud_slime", 46), ("dark_beetle", 48)]
+                : [])
+        #else
+        let lineup: [(String, Int)] = []
+        #endif
         // Small groups are common, the biggest rare (squaring the roll leans it low). Over
         // `maxEnemies`, that many come, each standing for its share of the group (`Combatant.share`).
-        let group = min(high, low + Int(pow(Double.random(in: 0..<1), 2) * Double(high - low + 1)))
+        let group = lineup.isEmpty ? min(high, low + Int(pow(Double.random(in: 0..<1), 2) * Double(high - low + 1))) : lineup.count
         let count = min(group, maxEnemies)
         let share = Double(group) / Double(max(1, count))
         var enemies: [Combatant] = []
         for index in 0..<count {
-            guard let id = pick(from: weights), let species = content.monster(id) else { continue }
-            let level = Int.random(in: minLevel...maxLevel)
+            let fixed = lineup.isEmpty ? nil : lineup[index]
+            guard let id = fixed?.0 ?? pick(from: weights), let species = content.monster(id) else { continue }
+            let level = fixed.map { $0.1 > 0 ? $0.1 : Int.random(in: minLevel...maxLevel) }
+                ?? Int.random(in: minLevel...maxLevel)
             let stats = stronger(species.stats(at: level), share: share)
             var enemy = Combatant(
                 id: 10 + index, side: .enemies, source: .wild(id), name: species.name, art: species.art,
@@ -375,7 +406,7 @@ final class BattleController {
         let engine = BattleEngine(party: party, enemies: enemies, content: content, captureBonus: session.heroClass.captureBonus ?? 1)
         let controller = BattleController(engine: engine, session: session)
         controller.isWild = true
-        controller.isAuto = GameSettings.autoBattle && controller.canAuto
+        controller.isAuto = lineup.isEmpty && GameSettings.autoBattle && controller.canAuto
         return controller
     }
 

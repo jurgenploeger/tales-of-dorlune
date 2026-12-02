@@ -1,0 +1,2753 @@
+{
+  "localCases": {
+    "meadowbrook/local/0": {
+      "map": "meadowbrook",
+      "index": 0,
+      "name": "Little Lou",
+      "seed": "meadowbrook/local/0",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "ginger",
+        "outfit": "red",
+        "skin": "brown",
+        "style": "ponytail"
+      },
+      "baseSheet": "player_walk",
+      "hold": "wooden_sword",
+      "pet": "bunny",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [
+        "wooden_sword"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "3ab858d46260f8cc4c19e40504e59923edf56f705aad14f1b668f0d222e5931f"
+    },
+    "sunny_meadow/local/0": {
+      "map": "sunny_meadow",
+      "index": 0,
+      "name": "Old Fisher Gil",
+      "seed": "sunny_meadow/local/0",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "white",
+        "outfit": "blue",
+        "skin": "fair",
+        "style": "braids"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "braids",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "9b714b846cde78668a3f1a9868b5ee8fc0b77c33ca4d23f008bee2b59c67009c"
+    },
+    "sunny_meadow/local/1": {
+      "map": "sunny_meadow",
+      "index": 1,
+      "name": "Tess",
+      "seed": "sunny_meadow/local/1",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "ginger",
+        "outfit": "gold",
+        "skin": "fair",
+        "style": "braids"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "braids",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "101970d9004baec994905415f346b2ee44ed6bc9dc81d320d13810ee208796f0"
+    },
+    "sunny_meadow/local/2": {
+      "map": "sunny_meadow",
+      "index": 2,
+      "name": "Farmer Hollis",
+      "seed": "sunny_meadow/local/2",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "green",
+        "skin": "fair",
+        "style": "swept"
+      },
+      "baseSheet": "dwarf_walk",
+      "hold": "small_hatchet",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "sunny_meadow/local/3": {
+      "map": "sunny_meadow",
+      "index": 3,
+      "name": "Granny Maple",
+      "seed": "sunny_meadow/local/3",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "purple",
+        "skin": "brown",
+        "style": "bob"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "68773919668f347eac1faf545dc81f615447dfc70677a74a90ba47e2ceb4ccea"
+    },
+    "sunny_meadow/local/4": {
+      "map": "sunny_meadow",
+      "index": 4,
+      "name": "Farmhand Jem",
+      "seed": "sunny_meadow/local/4",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "green",
+        "skin": "fair",
+        "style": "messy"
+      },
+      "baseSheet": "player_walk",
+      "hold": "small_hatchet",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [
+        "small_hatchet"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "70741c807819590ef0ecb98d79d9abf8c88369662719a704bed4918846d3a8e5"
+    },
+    "sunny_meadow/local/5": {
+      "map": "sunny_meadow",
+      "index": 5,
+      "name": "Farmer Bram",
+      "seed": "sunny_meadow/local/5",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "blue",
+        "outfit": "gold",
+        "skin": "deep",
+        "style": "braids"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "pineapple_shore/local/0": {
+      "map": "pineapple_shore",
+      "index": 0,
+      "name": "Beachcomber Nell",
+      "seed": "pineapple_shore/local/0",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "blonde",
+        "outfit": "green",
+        "skin": "brown",
+        "style": "messy"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "7b86b27f80fae2e81a76dcbfa51662ef1d86206fffa9ad444d58844d52947fb5"
+    },
+    "pineapple_shore/local/1": {
+      "map": "pineapple_shore",
+      "index": 1,
+      "name": "Captain Salt",
+      "seed": "pineapple_shore/local/1",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "white",
+        "outfit": "blue",
+        "skin": "brown",
+        "style": "crop"
+      },
+      "baseSheet": "dwarf_walk",
+      "face": "down",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "pineapple_shore/local/2": {
+      "map": "pineapple_shore",
+      "index": 2,
+      "name": "Little Coral",
+      "seed": "pineapple_shore/local/2",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "black",
+        "outfit": "pink",
+        "skin": "rosy",
+        "style": "ponytail"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "1244444d02e5d7ba689992dc4d6df528b4622fb215de767a6ce1128d16eb704d"
+    },
+    "pineapple_shore/local/3": {
+      "map": "pineapple_shore",
+      "index": 3,
+      "name": "Bosun Ike",
+      "seed": "pineapple_shore/local/3",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "blue",
+        "skin": "deep",
+        "style": "messy"
+      },
+      "baseSheet": "dwarf_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "pineapple_shore/local/4": {
+      "map": "pineapple_shore",
+      "index": 4,
+      "name": "Wanderer Pell",
+      "seed": "pineapple_shore/local/4",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "pink",
+        "outfit": "pink",
+        "skin": "tan",
+        "style": "bob"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "13dd7f92a1d18a00c16221cbf837b0b3637623b65bff19095dcb7aacb46299fe"
+    },
+    "twilight_woods/local/0": {
+      "map": "twilight_woods",
+      "index": 0,
+      "name": "Wil",
+      "seed": "twilight_woods/local/0",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "ginger",
+        "outfit": "white",
+        "skin": "tan",
+        "style": "spiky"
+      },
+      "baseSheet": "player_walk",
+      "hold": "wooden_sword",
+      "route": "exact fitted look",
+      "fittedStyle": "tousled",
+      "reason": [],
+      "items": [
+        "wooden_sword"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "ffde308b0744f8ec1601fd32834a9499c669dc1e5f7211737f090c8e0a43fe84"
+    },
+    "twilight_woods/local/1": {
+      "map": "twilight_woods",
+      "index": 1,
+      "name": "Granny Thistle",
+      "seed": "twilight_woods/local/1",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "purple",
+        "skin": "rosy",
+        "style": "bob"
+      },
+      "baseSheet": "elf_walk",
+      "hold": "oak_staff",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [
+        "oak_staff"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "01684bfad04bf8d877a00c54ca97366d3bb24804c91ad59475a4a65b00b4d264"
+    },
+    "twilight_woods/local/2": {
+      "map": "twilight_woods",
+      "index": 2,
+      "name": "Lantern Girl Ivy",
+      "seed": "twilight_woods/local/2",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "purple",
+        "outfit": "purple",
+        "skin": "brown",
+        "style": "long"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "411936cfa3f4889a6b6b22170e69d37a285eecc0bf43f3fd6c2fe5bca0f9ee6e"
+    },
+    "twilight_woods/local/3": {
+      "map": "twilight_woods",
+      "index": 3,
+      "name": "Moth-Catcher Silas",
+      "seed": "twilight_woods/local/3",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "black",
+        "skin": "deep",
+        "style": "swept"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "swept",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "345213bd6a4c414c6d19a7e0e06c4fc139738e6a810bc8c9884195e3b513c809"
+    },
+    "twilight_woods/local/4": {
+      "map": "twilight_woods",
+      "index": 4,
+      "name": "Wanderer Isa",
+      "seed": "twilight_woods/local/4",
+      "look": {
+        "race": "human",
+        "gender": "other",
+        "hair": "white",
+        "outfit": "purple",
+        "skin": "brown",
+        "style": "braids"
+      },
+      "baseSheet": "human_other_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "braids",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "4c479beae6f639805b00c60290c48f737543a99b77345741e7469ac4a8aecf5b"
+    },
+    "smiling_forest/local/0": {
+      "map": "smiling_forest",
+      "index": 0,
+      "name": "Woodcutter Bram",
+      "seed": "smiling_forest/local/0",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "red",
+        "skin": "deep",
+        "style": "messy"
+      },
+      "baseSheet": "dwarf_walk",
+      "hold": "wood_axe",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "smiling_forest/local/1": {
+      "map": "smiling_forest",
+      "index": 1,
+      "name": "Shepherd Lark",
+      "seed": "smiling_forest/local/1",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "brown",
+        "outfit": "green",
+        "skin": "tan",
+        "style": "ponytail"
+      },
+      "baseSheet": "human_female_walk",
+      "hold": "bamboo_staff",
+      "pet": "flame_sheep",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [
+        "bamboo_staff"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "05e5107a8714b25c4175e77179ebb2c8f129a1cbf4411e3ccefc4ee4b80e11b4"
+    },
+    "smiling_forest/local/2": {
+      "map": "smiling_forest",
+      "index": 2,
+      "name": "Odile the Mapmaker",
+      "seed": "smiling_forest/local/2",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "teal",
+        "skin": "fair",
+        "style": "ponytail"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "ee8bc8429296c79811b2face8be37e68edfe88cf226efca6e5b0b1877f3d67a8"
+    },
+    "smiling_forest/local/3": {
+      "map": "smiling_forest",
+      "index": 3,
+      "name": "Cider-Taster Gus",
+      "seed": "smiling_forest/local/3",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "red",
+        "skin": "brown",
+        "style": "ponytail"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "78da894a09e2ee85229ea241b1b014231be006dc5c7033114767011e828ebb4f"
+    },
+    "smiling_forest/local/4": {
+      "map": "smiling_forest",
+      "index": 4,
+      "name": "Little Posy",
+      "seed": "smiling_forest/local/4",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "pink",
+        "outfit": "green",
+        "skin": "rosy",
+        "style": "braids"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "braids",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "821842477c5fdf545ed4505405120d4b424dd00c84a91f9ff582f80e9ab038ce"
+    },
+    "smiling_forest/local/5": {
+      "map": "smiling_forest",
+      "index": 5,
+      "name": "Farmer Odette",
+      "seed": "smiling_forest/local/5",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "purple",
+        "skin": "brown",
+        "style": "crop"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "3b8630ac665eaf50b7056288905bf8244780cac79db2c3d1565fd8f2cfb0d7cf"
+    },
+    "rainbow_city/local/0": {
+      "map": "rainbow_city",
+      "index": 0,
+      "name": "Painter Ivo",
+      "seed": "rainbow_city/local/0",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "purple",
+        "outfit": "pink",
+        "skin": "fair",
+        "style": "messy"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "f7b64d6a3f3f6c1d97ec10b02d90101c02aaf5e5081938d5eae7badc89002133"
+    },
+    "snow_white_forest/local/0": {
+      "map": "snow_white_forest",
+      "index": 0,
+      "name": "Granny Edda",
+      "seed": "snow_white_forest/local/0",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "red",
+        "skin": "fair",
+        "style": "crop"
+      },
+      "baseSheet": "human_female_walk",
+      "wear": "snow_cloak",
+      "head": "snow_hood",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [
+        "snow_cloak",
+        "snow_hood"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "0069a371f73329cd1f390db5531ac3dbc5a7cac3f121ea7e99b53aaa7735524d"
+    },
+    "snow_white_forest/local/1": {
+      "map": "snow_white_forest",
+      "index": 1,
+      "name": "Dwarf Fennick",
+      "seed": "snow_white_forest/local/1",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "gold",
+        "skin": "tan",
+        "style": "ponytail"
+      },
+      "baseSheet": "dwarf_walk",
+      "hold": "hand_axe",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "snow_white_forest/local/2": {
+      "map": "snow_white_forest",
+      "index": 2,
+      "name": "Dwarf Grimbly",
+      "seed": "snow_white_forest/local/2",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "white",
+        "outfit": "red",
+        "skin": "rosy",
+        "style": "braids"
+      },
+      "baseSheet": "dwarf_walk",
+      "hold": "iron_axe",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "snow_white_forest/local/3": {
+      "map": "snow_white_forest",
+      "index": 3,
+      "name": "Dwarf Hobb",
+      "seed": "snow_white_forest/local/3",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "blue",
+        "skin": "deep",
+        "style": "braids"
+      },
+      "baseSheet": "dwarf_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "snow_white_forest/local/4": {
+      "map": "snow_white_forest",
+      "index": 4,
+      "name": "Wanderer Pell",
+      "seed": "snow_white_forest/local/4",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "brown",
+        "outfit": "red",
+        "skin": "fair",
+        "style": "crop"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "4994ef6139086899006f67625e34046297a9f6809d49340662cf0f761a4a4517"
+    },
+    "frog_swamp/local/0": {
+      "map": "frog_swamp",
+      "index": 0,
+      "name": "Old Reed",
+      "seed": "frog_swamp/local/0",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "green",
+        "outfit": "green",
+        "skin": "tan",
+        "style": "swept"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "swept",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "f82cb21c9f0fe6200753552b7ee9c05f1d91ad73e411a8155f8a1fe0bf9c2f4e"
+    },
+    "frog_swamp/local/1": {
+      "map": "frog_swamp",
+      "index": 1,
+      "name": "Duck-Keeper Maud",
+      "seed": "frog_swamp/local/1",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "brown",
+        "outfit": "white",
+        "skin": "fair",
+        "style": "bob"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "1601147bfcd0a94830eb174002b8291271dfc7971f372a64d09fa06bd88a9e83"
+    },
+    "frog_swamp/local/2": {
+      "map": "frog_swamp",
+      "index": 2,
+      "name": "Stilt-Walker Nib",
+      "seed": "frog_swamp/local/2",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "ginger",
+        "outfit": "teal",
+        "skin": "tan",
+        "style": "messy"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "d6a66c96f6b53d1ee033436bf50b63e1eacf65d84bf5726038bd81595e5d87de"
+    },
+    "frog_swamp/local/3": {
+      "map": "frog_swamp",
+      "index": 3,
+      "name": "Old Croaker Bess",
+      "seed": "frog_swamp/local/3",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "green",
+        "skin": "rosy",
+        "style": "braids"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "frog_swamp/local/4": {
+      "map": "frog_swamp",
+      "index": 4,
+      "name": "Wanderer Isa",
+      "seed": "frog_swamp/local/4",
+      "look": {
+        "race": "dwarf",
+        "gender": "other",
+        "hair": "blue",
+        "outfit": "white",
+        "skin": "rosy",
+        "style": "braids"
+      },
+      "baseSheet": "dwarf_other_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "valley_of_fear/local/0": {
+      "map": "valley_of_fear",
+      "index": 0,
+      "name": "Lamplighter Ansel",
+      "seed": "valley_of_fear/local/0",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "black",
+        "skin": "brown",
+        "style": "spiky"
+      },
+      "baseSheet": "player_walk",
+      "hold": "oak_staff",
+      "route": "exact fitted look",
+      "fittedStyle": "tousled",
+      "reason": [],
+      "items": [
+        "oak_staff"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "275e43e1fab65aa399da864d473d8158e0e5f6aa336ad33239b98d27c6896d0c"
+    },
+    "valley_of_fear/local/1": {
+      "map": "valley_of_fear",
+      "index": 1,
+      "name": "Dwarf Tolly",
+      "seed": "valley_of_fear/local/1",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "ginger",
+        "outfit": "gold",
+        "skin": "fair",
+        "style": "braids"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "hold": "small_hatchet",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "valley_of_fear/local/2": {
+      "map": "valley_of_fear",
+      "index": 2,
+      "name": "Nervous Norbert",
+      "seed": "valley_of_fear/local/2",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "gold",
+        "skin": "brown",
+        "style": "swept"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "swept",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "f1240fcc1875da2610ba9a3b76785748578f1e4fd4792fc20f95eaad4a967e2b"
+    },
+    "valley_of_fear/local/3": {
+      "map": "valley_of_fear",
+      "index": 3,
+      "name": "Brave Little Hester",
+      "seed": "valley_of_fear/local/3",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "ginger",
+        "outfit": "red",
+        "skin": "tan",
+        "style": "braids"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "valley_of_fear/local/4": {
+      "map": "valley_of_fear",
+      "index": 4,
+      "name": "Wanderer Pell",
+      "seed": "valley_of_fear/local/4",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "red",
+        "skin": "tan",
+        "style": "bob"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "4de69117547802783c865445f14cb92ebb9b4c13290dbae09334bb628393f6f8"
+    },
+    "rat_cavern/local/0": {
+      "map": "rat_cavern",
+      "index": 0,
+      "name": "Scout Hode",
+      "seed": "rat_cavern/local/0",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "gold",
+        "skin": "fair",
+        "style": "crop"
+      },
+      "baseSheet": "dwarf_walk",
+      "hold": "hand_axe",
+      "wear": "leather_vest",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "rat_cavern/local/1": {
+      "map": "rat_cavern",
+      "index": 1,
+      "name": "Apprentice Squeak",
+      "seed": "rat_cavern/local/1",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "green",
+        "skin": "tan",
+        "style": "spiky"
+      },
+      "baseSheet": "dwarf_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "goldburg/local/0": {
+      "map": "goldburg",
+      "index": 0,
+      "name": "Old Miner Dunmore",
+      "seed": "goldburg/local/0",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "white",
+        "outfit": "gold",
+        "skin": "rosy",
+        "style": "long"
+      },
+      "baseSheet": "dwarf_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "genie_desert/local/0": {
+      "map": "genie_desert",
+      "index": 0,
+      "name": "Caravan Master Zara",
+      "seed": "genie_desert/local/0",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "black",
+        "outfit": "gold",
+        "skin": "tan",
+        "style": "long"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "ba93814d3480cd919f4a67769bd80ca92689fa76a06327ffec0bc91e8dcbaf7b"
+    },
+    "genie_desert/local/1": {
+      "map": "genie_desert",
+      "index": 1,
+      "name": "Odile the Mapmaker",
+      "seed": "genie_desert/local/1",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "teal",
+        "skin": "deep",
+        "style": "ponytail"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "97905438ab5fd938cc75c57605a8b4059a9ba911500ca223fe7514c8d25cf762"
+    },
+    "genie_desert/local/2": {
+      "map": "genie_desert",
+      "index": 2,
+      "name": "Carpet-Weaver Layla",
+      "seed": "genie_desert/local/2",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "black",
+        "outfit": "red",
+        "skin": "tan",
+        "style": "long"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "cd4a397692aa1fc281f678aa131236d1068abb8ed142b9d700f36500809b6ce6"
+    },
+    "genie_desert/local/3": {
+      "map": "genie_desert",
+      "index": 3,
+      "name": "Storyteller Hakim",
+      "seed": "genie_desert/local/3",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "white",
+        "outfit": "gold",
+        "skin": "deep",
+        "style": "crop"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "05b456e0af584f5ac1f823d1250365de9e465ac451277ad9e6ea53977bedeebe"
+    },
+    "genie_desert/local/4": {
+      "map": "genie_desert",
+      "index": 4,
+      "name": "Traveller Wren",
+      "seed": "genie_desert/local/4",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "blue",
+        "outfit": "gold",
+        "skin": "brown",
+        "style": "shoulder"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "shoulder",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "c8b9d6c8145eada99df7ae913413cccfd3d0b5580314ebfab0d9fee1c14b0de4"
+    },
+    "crystal_mountain/local/0": {
+      "map": "crystal_mountain",
+      "index": 0,
+      "name": "Miner Greta",
+      "seed": "crystal_mountain/local/0",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "blonde",
+        "outfit": "red",
+        "skin": "rosy",
+        "style": "braids"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "hold": "hand_axe",
+      "wear": "leather_vest",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "crystal_mountain/local/1": {
+      "map": "crystal_mountain",
+      "index": 1,
+      "name": "Odile the Mapmaker",
+      "seed": "crystal_mountain/local/1",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "teal",
+        "skin": "brown",
+        "style": "ponytail"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "db5cfdfc4abed5558824fb4a92a9c4fbf47b65c1eb1c074a687ea3256029f424"
+    },
+    "crystal_mountain/local/2": {
+      "map": "crystal_mountain",
+      "index": 2,
+      "name": "Polisher Mae",
+      "seed": "crystal_mountain/local/2",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "blonde",
+        "outfit": "teal",
+        "skin": "fair",
+        "style": "bob"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "600d575c4c29c40cdb3725b2da69d0b686c8d783bf3129d108317fa8cbeb6438"
+    },
+    "crystal_mountain/local/3": {
+      "map": "crystal_mountain",
+      "index": 3,
+      "name": "Apprentice Quill",
+      "seed": "crystal_mountain/local/3",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "blue",
+        "outfit": "white",
+        "skin": "deep",
+        "style": "swept"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "swept",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "6d85b79d5a7625c9989c53b40d3fcf86cab98fe728ba26a113530b465883efa0"
+    },
+    "crystal_mountain/local/4": {
+      "map": "crystal_mountain",
+      "index": 4,
+      "name": "Wanderer Isa",
+      "seed": "crystal_mountain/local/4",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "purple",
+        "outfit": "blue",
+        "skin": "rosy",
+        "style": "messy"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "moonglow/local/0": {
+      "map": "moonglow",
+      "index": 0,
+      "name": "Mochi Maker Hana",
+      "seed": "moonglow/local/0",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "black",
+        "outfit": "white",
+        "skin": "deep",
+        "style": "bob"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "bcb8547b28adc85f79ff01cd79e8d678ea8c50e6c9b19f7f759125a359004d70"
+    },
+    "moonglow/local/1": {
+      "map": "moonglow",
+      "index": 1,
+      "name": "Stargazer Lune",
+      "seed": "moonglow/local/1",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "purple",
+        "skin": "deep",
+        "style": "braids"
+      },
+      "baseSheet": "elf_walk",
+      "wear": "mage_robe",
+      "face": "up",
+      "head": "mage_hat",
+      "route": "exact fitted look",
+      "fittedStyle": "braids",
+      "reason": [],
+      "items": [
+        "mage_robe",
+        "mage_hat"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "71860ed2364385ec6968065a71626b4a4702278f62a4c7d6106d87f11c97f72e"
+    },
+    "moonglow/local/2": {
+      "map": "moonglow",
+      "index": 2,
+      "name": "Lantern Boy Teo",
+      "seed": "moonglow/local/2",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "blue",
+        "skin": "tan",
+        "style": "crop"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "6f94c00685c50b1e665ec048836866d25c7ae6e4172fa14b3df33bfa50277d89"
+    },
+    "moonglow/local/3": {
+      "map": "moonglow",
+      "index": 3,
+      "name": "Night Shepherd Ottilie",
+      "seed": "moonglow/local/3",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "purple",
+        "skin": "deep",
+        "style": "long"
+      },
+      "baseSheet": "elf_walk",
+      "pet": "bunny",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "1c340bd988cd04c40b791763b3e1b914ca62e14a38e752f573a17ad7ed3c7eff"
+    },
+    "moonglow/local/4": {
+      "map": "moonglow",
+      "index": 4,
+      "name": "Traveller Tobin",
+      "seed": "moonglow/local/4",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "gold",
+        "skin": "fair",
+        "style": "long"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "northern_grassland/local/0": {
+      "map": "northern_grassland",
+      "index": 0,
+      "name": "Courier Dot",
+      "seed": "northern_grassland/local/0",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "ginger",
+        "outfit": "blue",
+        "skin": "tan",
+        "style": "ponytail"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "5447a94f13af9feeaf2dfd0e7f1633c007f72375dfa1d5220c3ce09dc3c1cc65"
+    },
+    "northern_grassland/local/1": {
+      "map": "northern_grassland",
+      "index": 1,
+      "name": "Kite-Flyer Wynn",
+      "seed": "northern_grassland/local/1",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "blonde",
+        "outfit": "gold",
+        "skin": "deep",
+        "style": "messy"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "480d5d057cc921eabecbd9ec90d76f1033fd0b6d7c1c4757440a355746af02ef"
+    },
+    "northern_grassland/local/2": {
+      "map": "northern_grassland",
+      "index": 2,
+      "name": "Little Fen",
+      "seed": "northern_grassland/local/2",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "blonde",
+        "outfit": "red",
+        "skin": "tan",
+        "style": "spiky"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "tousled",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "0c156cd14414300c31341cc4033bfdd6fe9bd98adbbb22c0a763980c99c2cf96"
+    },
+    "northern_grassland/local/3": {
+      "map": "northern_grassland",
+      "index": 3,
+      "name": "Old Shepherd Tam",
+      "seed": "northern_grassland/local/3",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "white",
+        "outfit": "blue",
+        "skin": "brown",
+        "style": "crop"
+      },
+      "baseSheet": "dwarf_walk",
+      "pet": "bunny",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "northern_grassland/local/4": {
+      "map": "northern_grassland",
+      "index": 4,
+      "name": "Farmer Bram",
+      "seed": "northern_grassland/local/4",
+      "look": {
+        "race": "human",
+        "gender": "other",
+        "hair": "green",
+        "outfit": "teal",
+        "skin": "tan",
+        "style": "crop"
+      },
+      "baseSheet": "human_other_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "6f0af8aa7d19c0d69f77d7babcbb1801c863450b863c5149c4f0acb715eb7e6f"
+    },
+    "slime_cave/local/0": {
+      "map": "slime_cave",
+      "index": 0,
+      "name": "Prospector Goldie",
+      "seed": "slime_cave/local/0",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "blonde",
+        "outfit": "gold",
+        "skin": "rosy",
+        "style": "braids"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "hold": "small_hatchet",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "slime_cave/local/1": {
+      "map": "slime_cave",
+      "index": 1,
+      "name": "Miner Mags",
+      "seed": "slime_cave/local/1",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "ginger",
+        "outfit": "gold",
+        "skin": "brown",
+        "style": "crop"
+      },
+      "baseSheet": "human_female_walk",
+      "hold": "small_hatchet",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [
+        "small_hatchet"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "60d0ff22fae9e7459e2f2b181842aae4d39afe0cec0c174fed8f8c28e053a3b1"
+    },
+    "candy_mountain/local/0": {
+      "map": "candy_mountain",
+      "index": 0,
+      "name": "Gretel the Baker",
+      "seed": "candy_mountain/local/0",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "blonde",
+        "outfit": "pink",
+        "skin": "tan",
+        "style": "braids"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "braids",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "7e68086b0f55fdfd710156d22699f4cc4b71ca40a969532458e552a285c14a7c"
+    },
+    "candy_mountain/local/1": {
+      "map": "candy_mountain",
+      "index": 1,
+      "name": "Hansel",
+      "seed": "candy_mountain/local/1",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "blonde",
+        "outfit": "green",
+        "skin": "rosy",
+        "style": "crop"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "d2759e872a975397656d13ba416899b32fb07c8fcd9f6841275589121ba5ca1c"
+    },
+    "candy_mountain/local/2": {
+      "map": "candy_mountain",
+      "index": 2,
+      "name": "Little Taffy",
+      "seed": "candy_mountain/local/2",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "pink",
+        "outfit": "pink",
+        "skin": "tan",
+        "style": "bob"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "0ea4fa7335b50fa69737f02c42f1b16c44c2928aab297cb0a03422c49dc79052"
+    },
+    "candy_mountain/local/3": {
+      "map": "candy_mountain",
+      "index": 3,
+      "name": "Sprinkle-Sweeper Lolly",
+      "seed": "candy_mountain/local/3",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "blue",
+        "outfit": "teal",
+        "skin": "rosy",
+        "style": "crop"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "90fa251066f74acb3608a11c2d51e27648367b40f2db43400f4c317d894b48d0"
+    },
+    "candy_mountain/local/4": {
+      "map": "candy_mountain",
+      "index": 4,
+      "name": "Farmer Odette",
+      "seed": "candy_mountain/local/4",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "ginger",
+        "outfit": "green",
+        "skin": "brown",
+        "style": "crop"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "0fe1ee662bb1cfed337f78b4bae01f3413f2d83786d5bdc0295bda871ac44537"
+    },
+    "wolf_lair/local/0": {
+      "map": "wolf_lair",
+      "index": 0,
+      "name": "Bo-Peep",
+      "seed": "wolf_lair/local/0",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "blonde",
+        "outfit": "blue",
+        "skin": "deep",
+        "style": "shoulder"
+      },
+      "baseSheet": "human_female_walk",
+      "hold": "bamboo_staff",
+      "route": "exact fitted look",
+      "fittedStyle": "shoulder",
+      "reason": [],
+      "items": [
+        "bamboo_staff"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "037947a1d2199d742a78940669c5fac342ac13959d85c15346f73f7a52a30844"
+    },
+    "wolf_lair/local/1": {
+      "map": "wolf_lair",
+      "index": 1,
+      "name": "Huntsman Corwin",
+      "seed": "wolf_lair/local/1",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "green",
+        "skin": "brown",
+        "style": "braids"
+      },
+      "baseSheet": "player_walk",
+      "hold": "iron_axe",
+      "wear": "ranger_cloak",
+      "head": "ranger_hood",
+      "route": "exact fitted look",
+      "fittedStyle": "braids",
+      "reason": [],
+      "items": [
+        "ranger_cloak",
+        "ranger_hood",
+        "iron_axe"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "5cf2f24b1ecad8f22c87613335a3578bfbe923e3e6d6a7359175500fca18fced"
+    },
+    "wolf_lair/local/2": {
+      "map": "wolf_lair",
+      "index": 2,
+      "name": "Woodcutter Hale",
+      "seed": "wolf_lair/local/2",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "red",
+        "skin": "tan",
+        "style": "crop"
+      },
+      "baseSheet": "player_walk",
+      "hold": "iron_axe",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [
+        "iron_axe"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "3496d725881050386e00b430b29f47efe45f4e0c840358fa8d22d2ce7b74125b"
+    },
+    "wolf_lair/local/3": {
+      "map": "wolf_lair",
+      "index": 3,
+      "name": "Shepherd Boy Tom",
+      "seed": "wolf_lair/local/3",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "blonde",
+        "outfit": "blue",
+        "skin": "rosy",
+        "style": "messy"
+      },
+      "baseSheet": "player_walk",
+      "pet": "bunny",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "d2c75d48c7322fb072b6372054cccd8141589fc865012f3a4ed6fc62878d9ca1"
+    },
+    "wolf_lair/local/4": {
+      "map": "wolf_lair",
+      "index": 4,
+      "name": "Gravekeeper Moss",
+      "seed": "wolf_lair/local/4",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "gold",
+        "skin": "fair",
+        "style": "swept"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "bluebird/local/0": {
+      "map": "bluebird",
+      "index": 0,
+      "name": "Birdwatcher Pell",
+      "seed": "bluebird/local/0",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "blue",
+        "outfit": "teal",
+        "skin": "fair",
+        "style": "bob"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "e9e2c22bd16cac0788b63499716abe511ce53e886dc2f86cb1c846e53ffc7bbf"
+    },
+    "swan_lake/local/0": {
+      "map": "swan_lake",
+      "index": 0,
+      "name": "Odette",
+      "seed": "swan_lake/local/0",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "white",
+        "skin": "tan",
+        "style": "long"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "167f9052989cbbab3f17a0917373f49a8aec62dd7ea146853d2607c795406f9c"
+    },
+    "swan_lake/local/1": {
+      "map": "swan_lake",
+      "index": 1,
+      "name": "Boatwright Hugo",
+      "seed": "swan_lake/local/1",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "ginger",
+        "outfit": "blue",
+        "skin": "rosy",
+        "style": "swept"
+      },
+      "baseSheet": "dwarf_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "swan_lake/local/2": {
+      "map": "swan_lake",
+      "index": 2,
+      "name": "Ferry Lad Corin",
+      "seed": "swan_lake/local/2",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "blue",
+        "skin": "deep",
+        "style": "messy"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "108f1237f78ab8a6bb4b3d887cbdc6a161b9473fa50f73bec11b5cb74e5b40d1"
+    },
+    "swan_lake/local/3": {
+      "map": "swan_lake",
+      "index": 3,
+      "name": "Swan-Feeder Agatha",
+      "seed": "swan_lake/local/3",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "white",
+        "skin": "deep",
+        "style": "bob"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "3660be963b189c0e8f7a2560dae68b7d380a13bc0a0461da9ed31ee722ec86a0"
+    },
+    "swan_lake/local/4": {
+      "map": "swan_lake",
+      "index": 4,
+      "name": "Farmer Bram",
+      "seed": "swan_lake/local/4",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "purple",
+        "outfit": "white",
+        "skin": "deep",
+        "style": "ponytail"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "cd3dd8b9416ffd65914723f6ef6394a855975a7f5b2ddfa375f4638e6ab002b5"
+    },
+    "lotus_land/local/0": {
+      "map": "lotus_land",
+      "index": 0,
+      "name": "Kip",
+      "seed": "lotus_land/local/0",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "gold",
+        "skin": "brown",
+        "style": "messy"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "9f195bf68dd425c6a085ec301258827555b4a2ccfa773753478a9ba395314df6"
+    },
+    "lotus_land/local/1": {
+      "map": "lotus_land",
+      "index": 1,
+      "name": "Mister Mole",
+      "seed": "lotus_land/local/1",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "black",
+        "skin": "tan",
+        "style": "shoulder"
+      },
+      "baseSheet": "dwarf_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "lotus_land/local/2": {
+      "map": "lotus_land",
+      "index": 2,
+      "name": "Ferryman Oswin",
+      "seed": "lotus_land/local/2",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "teal",
+        "skin": "rosy",
+        "style": "crop"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "2339b471c09e3d54f35beee758eff82860c63dfe5d1899a2dfe4e28d7f01cb48"
+    },
+    "lotus_land/local/3": {
+      "map": "lotus_land",
+      "index": 3,
+      "name": "Snail-Keeper Mopsy",
+      "seed": "lotus_land/local/3",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "green",
+        "outfit": "pink",
+        "skin": "rosy",
+        "style": "ponytail"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "ffc26901c9a95c520ecdf1ad61143612db27855baaf8e4604449d6fda281a9b7"
+    },
+    "lotus_land/local/4": {
+      "map": "lotus_land",
+      "index": 4,
+      "name": "Wanderer Pell",
+      "seed": "lotus_land/local/4",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "brown",
+        "outfit": "green",
+        "skin": "fair",
+        "style": "long"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "81ccf3ed733e15971dfc4e68c75dd6831834d6827a64c691f499b81c3d47248e"
+    },
+    "puppet_hill/local/0": {
+      "map": "puppet_hill",
+      "index": 0,
+      "name": "Old Carver Beppo",
+      "seed": "puppet_hill/local/0",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "white",
+        "outfit": "red",
+        "skin": "brown",
+        "style": "messy"
+      },
+      "baseSheet": "player_walk",
+      "hold": "small_hatchet",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [
+        "small_hatchet"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "f9812c1a9c65468d51c17f0e26193666ce9964822954413899b0d730356f07fa"
+    },
+    "puppet_hill/local/1": {
+      "map": "puppet_hill",
+      "index": 1,
+      "name": "Fiddler Rook",
+      "seed": "puppet_hill/local/1",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "purple",
+        "skin": "deep",
+        "style": "spiky"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "tousled",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "5667b09c6c16ea04840cf70f0676b9d6dca7d88c349ec8b55c7c147880133e15"
+    },
+    "puppet_hill/local/2": {
+      "map": "puppet_hill",
+      "index": 2,
+      "name": "Little Mirabel",
+      "seed": "puppet_hill/local/2",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "blonde",
+        "outfit": "purple",
+        "skin": "fair",
+        "style": "ponytail"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "f1e36ec41cbc962dbb9a846d3ad708d6f676dd30a49270ff2c6f4f2bc36e6fd2"
+    },
+    "puppet_hill/local/3": {
+      "map": "puppet_hill",
+      "index": 3,
+      "name": "Woodcarver Fenna",
+      "seed": "puppet_hill/local/3",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "brown",
+        "outfit": "green",
+        "skin": "tan",
+        "style": "crop"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "hold": "small_hatchet",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "puppet_hill/local/4": {
+      "map": "puppet_hill",
+      "index": 4,
+      "name": "Traveller Wren",
+      "seed": "puppet_hill/local/4",
+      "look": {
+        "race": "elf",
+        "gender": "other",
+        "hair": "blonde",
+        "outfit": "black",
+        "skin": "rosy",
+        "style": "messy"
+      },
+      "baseSheet": "elf_other_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "eecda061cd7b3ea2288620395f3a2de54926e79fb93f12e06b9fabb0e8f83aca"
+    },
+    "goldburg_lake/local/0": {
+      "map": "goldburg_lake",
+      "index": 0,
+      "name": "Hilde the Fisher",
+      "seed": "goldburg_lake/local/0",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "ginger",
+        "outfit": "teal",
+        "skin": "rosy",
+        "style": "braids"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "goldburg_lake/local/1": {
+      "map": "goldburg_lake",
+      "index": 1,
+      "name": "Scholar Wendel",
+      "seed": "goldburg_lake/local/1",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "blonde",
+        "outfit": "white",
+        "skin": "tan",
+        "style": "bob"
+      },
+      "baseSheet": "elf_male_walk",
+      "hold": "oak_staff",
+      "wear": "silk_robe",
+      "head": "silk_hat",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [
+        "silk_robe",
+        "silk_hat",
+        "oak_staff"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "6a2141c73b9680e4fcd80b30fdcbc625a80cecd849538fe8ed7d09607fe9ee14"
+    },
+    "goldburg_lake/local/2": {
+      "map": "goldburg_lake",
+      "index": 2,
+      "name": "Raftsman Edric",
+      "seed": "goldburg_lake/local/2",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "blue",
+        "skin": "rosy",
+        "style": "ponytail"
+      },
+      "baseSheet": "dwarf_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "goldburg_lake/local/3": {
+      "map": "goldburg_lake",
+      "index": 3,
+      "name": "Little Smudge",
+      "seed": "goldburg_lake/local/3",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "black",
+        "skin": "fair",
+        "style": "messy"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "eef4520259a9bd879371ba5d419c65744971ca45c856a6f99503747b8c26299e"
+    },
+    "goldburg_lake/local/4": {
+      "map": "goldburg_lake",
+      "index": 4,
+      "name": "Wanderer Isa",
+      "seed": "goldburg_lake/local/4",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "ginger",
+        "outfit": "blue",
+        "skin": "rosy",
+        "style": "ponytail"
+      },
+      "baseSheet": "dwarf_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "sleepy_town/local/0": {
+      "map": "sleepy_town",
+      "index": 0,
+      "name": "Sleepwalker Mabel",
+      "seed": "sleepy_town/local/0",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "pink",
+        "outfit": "white",
+        "skin": "tan",
+        "style": "messy"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "d281655fd99a82a770e2a42b8afb9448bcf715017df46753a3713ca0837cf185"
+    },
+    "sleepy_town/local/1": {
+      "map": "sleepy_town",
+      "index": 1,
+      "name": "Watchman Ollie",
+      "seed": "sleepy_town/local/1",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "blue",
+        "skin": "tan",
+        "style": "ponytail"
+      },
+      "baseSheet": "dwarf_walk",
+      "hold": "oak_staff",
+      "face": "down",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "sleepy_town/local/2": {
+      "map": "sleepy_town",
+      "index": 2,
+      "name": "Sleepless Sid",
+      "seed": "sleepy_town/local/2",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "blue",
+        "skin": "fair",
+        "style": "messy"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "df64637219c6eb983f8dd148f790952d09ac78598161cf07048015799f1369b4"
+    },
+    "sleepy_town/local/3": {
+      "map": "sleepy_town",
+      "index": 3,
+      "name": "Knitting Gran Wink",
+      "seed": "sleepy_town/local/3",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "purple",
+        "skin": "rosy",
+        "style": "ponytail"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "sleepy_town/local/4": {
+      "map": "sleepy_town",
+      "index": 4,
+      "name": "Farmer Odette",
+      "seed": "sleepy_town/local/4",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "blue",
+        "outfit": "purple",
+        "skin": "brown",
+        "style": "ponytail"
+      },
+      "baseSheet": "dwarf_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "secret_plain/local/0": {
+      "map": "secret_plain",
+      "index": 0,
+      "name": "Herder Tamsin",
+      "seed": "secret_plain/local/0",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "brown",
+        "outfit": "red",
+        "skin": "brown",
+        "style": "ponytail"
+      },
+      "baseSheet": "human_female_walk",
+      "hold": "sheepskin_whip",
+      "pet": "red_bull",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [
+        "sheepskin_whip"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "aea3c0cf8c8347068bf9243e194c70383e5a2c31bc35d3a0ad3402551aa37b2e"
+    },
+    "secret_plain/local/1": {
+      "map": "secret_plain",
+      "index": 1,
+      "name": "Treasure Hunter Jasper",
+      "seed": "secret_plain/local/1",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "gold",
+        "skin": "rosy",
+        "style": "braids"
+      },
+      "baseSheet": "player_walk",
+      "hold": "steel_axe",
+      "route": "exact fitted look",
+      "fittedStyle": "braids",
+      "reason": [],
+      "items": [
+        "steel_axe"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "d3c06a9257e7244a6d8172982482de8a053594e2e48c3d3fbf0c640b8666b02d"
+    },
+    "secret_plain/local/2": {
+      "map": "secret_plain",
+      "index": 2,
+      "name": "Little Drummer Tobi",
+      "seed": "secret_plain/local/2",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "gold",
+        "skin": "fair",
+        "style": "spiky"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "tousled",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "dfa2605ccbca050f8eb82924a763fc3ef01e6ba14b5e317ea97de3d21381e2d1"
+    },
+    "secret_plain/local/3": {
+      "map": "secret_plain",
+      "index": 3,
+      "name": "Grass-Weaver Nan",
+      "seed": "secret_plain/local/3",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "green",
+        "skin": "brown",
+        "style": "swept"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "secret_plain/local/4": {
+      "map": "secret_plain",
+      "index": 4,
+      "name": "Wanderer Pell",
+      "seed": "secret_plain/local/4",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "brown",
+        "outfit": "purple",
+        "skin": "fair",
+        "style": "bob"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "a556478899d1fdeee3b225eee58f9ad158e36d65ff614409d799894143b0c181"
+    },
+    "hachoo_island/local/0": {
+      "map": "hachoo_island",
+      "index": 0,
+      "name": "Ume the Picker",
+      "seed": "hachoo_island/local/0",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "black",
+        "outfit": "pink",
+        "skin": "rosy",
+        "style": "bob"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "3701ab152f039b3cbde6e31d692ce208ee0974cbbe3e10d84c2fb00777b0f52d"
+    },
+    "hachoo_island/local/1": {
+      "map": "hachoo_island",
+      "index": 1,
+      "name": "Castaway Fitz",
+      "seed": "hachoo_island/local/1",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "ginger",
+        "outfit": "white",
+        "skin": "deep",
+        "style": "messy"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "47516a001c64f3674734a60839125d6f2f6e0a75109c5e7918d6037823503bef"
+    },
+    "hachoo_island/local/2": {
+      "map": "hachoo_island",
+      "index": 2,
+      "name": "Salt-Girl Perla",
+      "seed": "hachoo_island/local/2",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "blonde",
+        "outfit": "white",
+        "skin": "deep",
+        "style": "braids"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "braids",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "bc76c07d5facf5fdf737f977bbd9e924e4e63c06524a8a04167db4af6e96e4eb"
+    },
+    "hachoo_island/local/3": {
+      "map": "hachoo_island",
+      "index": 3,
+      "name": "Old Sniffles Bart",
+      "seed": "hachoo_island/local/3",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "red",
+        "skin": "deep",
+        "style": "messy"
+      },
+      "baseSheet": "dwarf_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "hachoo_island/local/4": {
+      "map": "hachoo_island",
+      "index": 4,
+      "name": "Wanderer Isa",
+      "seed": "hachoo_island/local/4",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "white",
+        "skin": "fair",
+        "style": "long"
+      },
+      "baseSheet": "dwarf_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "rosen_lake/local/0": {
+      "map": "rosen_lake",
+      "index": 0,
+      "name": "Bridge Warden Aldric",
+      "seed": "rosen_lake/local/0",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "brown",
+        "outfit": "blue",
+        "skin": "tan",
+        "style": "bob"
+      },
+      "baseSheet": "player_walk",
+      "helmetOverlay": "wear_chain_coif",
+      "hold": "steel_sword",
+      "wear": "chain_mail",
+      "head": "chain_coif",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [
+        "chain_mail",
+        "chain_coif",
+        "steel_sword"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "c4574c000afb88327eaf0ce4c787567bd010c0a2b8cb68c109616003db31fb74"
+    },
+    "rosen_lake/local/1": {
+      "map": "rosen_lake",
+      "index": 1,
+      "name": "Ice Fisher Brin",
+      "seed": "rosen_lake/local/1",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "teal",
+        "skin": "rosy",
+        "style": "braids"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "wear": "snow_cloak",
+      "head": "snow_hood",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "rosen_lake/local/2": {
+      "map": "rosen_lake",
+      "index": 2,
+      "name": "Odile the Mapmaker",
+      "seed": "rosen_lake/local/2",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "teal",
+        "skin": "deep",
+        "style": "ponytail"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "97905438ab5fd938cc75c57605a8b4059a9ba911500ca223fe7514c8d25cf762"
+    },
+    "rosen_lake/local/3": {
+      "map": "rosen_lake",
+      "index": 3,
+      "name": "Hut-Builder Torvald",
+      "seed": "rosen_lake/local/3",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "ginger",
+        "outfit": "blue",
+        "skin": "tan",
+        "style": "ponytail"
+      },
+      "baseSheet": "dwarf_walk",
+      "hold": "iron_axe",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "rosen_lake/local/4": {
+      "map": "rosen_lake",
+      "index": 4,
+      "name": "Little Ingrid",
+      "seed": "rosen_lake/local/4",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "blonde",
+        "outfit": "red",
+        "skin": "brown",
+        "style": "braids"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "braids",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "672dacb3a03262c845521db6007a38c1546ffc656444991d2187cd2a533be8a3"
+    },
+    "rosen_lake/local/5": {
+      "map": "rosen_lake",
+      "index": 5,
+      "name": "Traveller Tobin",
+      "seed": "rosen_lake/local/5",
+      "look": {
+        "race": "dwarf",
+        "gender": "other",
+        "hair": "blue",
+        "outfit": "pink",
+        "skin": "fair",
+        "style": "bob"
+      },
+      "baseSheet": "dwarf_other_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "water_temple/local/0": {
+      "map": "water_temple",
+      "index": 0,
+      "name": "Diver Marisol",
+      "seed": "water_temple/local/0",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "blue",
+        "outfit": "teal",
+        "skin": "deep",
+        "style": "long"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "f079fa53f16ac131fd11776a5f8d553683d4c92a8367f17e8240bbfe5534cb24"
+    },
+    "water_temple/local/1": {
+      "map": "water_temple",
+      "index": 1,
+      "name": "Pilgrim Sela",
+      "seed": "water_temple/local/1",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "white",
+        "skin": "deep",
+        "style": "long"
+      },
+      "baseSheet": "human_female_walk",
+      "hold": "bamboo_staff",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [
+        "bamboo_staff"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "3212fd673223f395712936cd9ee5d432f05ace0971e91aafb0b662b06fa66a94"
+    },
+    "water_temple/local/2": {
+      "map": "water_temple",
+      "index": 2,
+      "name": "Weary Pilgrim Anwen",
+      "seed": "water_temple/local/2",
+      "look": {
+        "race": "human",
+        "gender": "female",
+        "hair": "brown",
+        "outfit": "white",
+        "skin": "deep",
+        "style": "long"
+      },
+      "baseSheet": "human_female_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "2660e8cb7f07276518e213bfb96a4c4a17fdc890526b501f982189a2f4336434"
+    },
+    "water_temple/local/3": {
+      "map": "water_temple",
+      "index": 3,
+      "name": "Bell-Polisher Ruth",
+      "seed": "water_temple/local/3",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "ginger",
+        "outfit": "teal",
+        "skin": "rosy",
+        "style": "bob"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "water_temple/local/4": {
+      "map": "water_temple",
+      "index": 4,
+      "name": "Traveller Wren",
+      "seed": "water_temple/local/4",
+      "look": {
+        "race": "dwarf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "black",
+        "skin": "brown",
+        "style": "long"
+      },
+      "baseSheet": "dwarf_female_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "mysterious_cave/local/0": {
+      "map": "mysterious_cave",
+      "index": 0,
+      "name": "Bard Lyle",
+      "seed": "mysterious_cave/local/0",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "purple",
+        "outfit": "purple",
+        "skin": "tan",
+        "style": "swept"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "swept",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "56083c2aa73b842e8cf50babb3cb8c5e0b7fae7be5bee096d8c43c5cc9ee64c9"
+    },
+    "mysterious_cave/local/1": {
+      "map": "mysterious_cave",
+      "index": 1,
+      "name": "Silk-Winder Nita",
+      "seed": "mysterious_cave/local/1",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "white",
+        "skin": "rosy",
+        "style": "bob"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "bob",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "a561565dbb9609ace93b6240a24fdb3c34b0613529e308e2b10146be7f09a767"
+    },
+    "emerald_road/local/0": {
+      "map": "emerald_road",
+      "index": 0,
+      "name": "Tin Woodman",
+      "seed": "emerald_road/local/0",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "black",
+        "outfit": "white",
+        "skin": "deep",
+        "style": "long"
+      },
+      "baseSheet": "player_walk",
+      "helmetOverlay": "wear_iron_helm",
+      "hold": "battle_axe",
+      "wear": "iron_plate",
+      "head": "iron_helm",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [
+        "iron_plate",
+        "iron_helm",
+        "battle_axe"
+      ],
+      "fittedRGBAbyIdleShutWalkSHA256": "4c0babcac9c27ce492c62422b4e58623248b49d3f95356334d19eee7312c40af"
+    },
+    "emerald_road/local/1": {
+      "map": "emerald_road",
+      "index": 1,
+      "name": "Odile the Mapmaker",
+      "seed": "emerald_road/local/1",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "teal",
+        "skin": "tan",
+        "style": "ponytail"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "ponytail",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "5ad6473fc4304f513aa1fac1d7998c06925b6743423e9084ba221a079f3f8855"
+    },
+    "emerald_road/local/2": {
+      "map": "emerald_road",
+      "index": 2,
+      "name": "Poppy-Picker Sam",
+      "seed": "emerald_road/local/2",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "ginger",
+        "outfit": "green",
+        "skin": "tan",
+        "style": "messy"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "18d78fc78b80d0d41cccdcf2b821f0e306e9f570f6ded3c75505ea01d383caf7"
+    },
+    "emerald_road/local/3": {
+      "map": "emerald_road",
+      "index": 3,
+      "name": "Green-Glass Grandpa Hux",
+      "seed": "emerald_road/local/3",
+      "look": {
+        "race": "dwarf",
+        "gender": "male",
+        "hair": "white",
+        "outfit": "teal",
+        "skin": "tan",
+        "style": "spiky"
+      },
+      "baseSheet": "dwarf_walk",
+      "route": "existing full appearance",
+      "reason": [
+        "original Dwarf body and look"
+      ]
+    },
+    "emerald_road/local/4": {
+      "map": "emerald_road",
+      "index": 4,
+      "name": "Traveller Tobin",
+      "seed": "emerald_road/local/4",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "green",
+        "outfit": "teal",
+        "skin": "deep",
+        "style": "long"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "c02b41293516cc4920f43f7bcf64e4d18886684187aab3f435aaf7f396fdec98"
+    },
+    "starfall_isle/local/0": {
+      "map": "starfall_isle",
+      "index": 0,
+      "name": "Stargazer Lune",
+      "seed": "starfall_isle/local/0",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "white",
+        "outfit": "purple",
+        "skin": "deep",
+        "style": "long"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "1c340bd988cd04c40b791763b3e1b914ca62e14a38e752f573a17ad7ed3c7eff"
+    },
+    "starfall_isle/local/1": {
+      "map": "starfall_isle",
+      "index": 1,
+      "name": "Captain Marlow",
+      "seed": "starfall_isle/local/1",
+      "look": {
+        "race": "human",
+        "gender": "male",
+        "hair": "white",
+        "outfit": "blue",
+        "skin": "rosy",
+        "style": "crop"
+      },
+      "baseSheet": "player_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "crop",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "edbee3ee09660a70d4ad323404e8bfa52afc721e2b9c51ac8e6241e05398744a"
+    },
+    "starfall_isle/local/2": {
+      "map": "starfall_isle",
+      "index": 2,
+      "name": "Bramble the Gardener",
+      "seed": "starfall_isle/local/2",
+      "look": {
+        "race": "elf",
+        "gender": "male",
+        "hair": "green",
+        "outfit": "teal",
+        "skin": "deep",
+        "style": "messy"
+      },
+      "baseSheet": "elf_male_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "messy",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "09f91087809a2abd826ecac899c569810623d5b7acc22898240339c519248b56"
+    },
+    "starfall_isle/local/3": {
+      "map": "starfall_isle",
+      "index": 3,
+      "name": "Little Wren",
+      "seed": "starfall_isle/local/3",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "pink",
+        "outfit": "purple",
+        "skin": "rosy",
+        "style": "braids"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "braids",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "e69b8abb7a4967599693363a79436a63096b82ee92a188a2f8e246e944e4c177"
+    },
+    "starfall_isle/local/4": {
+      "map": "starfall_isle",
+      "index": 4,
+      "name": "Traveller Wren",
+      "seed": "starfall_isle/local/4",
+      "look": {
+        "race": "human",
+        "gender": "other",
+        "hair": "black",
+        "outfit": "white",
+        "skin": "rosy",
+        "style": "swept"
+      },
+      "baseSheet": "human_other_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "swept",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "1799b1c5b6a97a9033a49775968bec301a52991c02a34f9d1b2df9c651182fd8"
+    },
+    "glimmerdeep/local/0": {
+      "map": "glimmerdeep",
+      "index": 0,
+      "name": "Crystal-Singer Opaline",
+      "seed": "glimmerdeep/local/0",
+      "look": {
+        "race": "elf",
+        "gender": "female",
+        "hair": "blue",
+        "outfit": "teal",
+        "skin": "brown",
+        "style": "long"
+      },
+      "baseSheet": "elf_walk",
+      "route": "exact fitted look",
+      "fittedStyle": "long",
+      "reason": [],
+      "items": [],
+      "fittedRGBAbyIdleShutWalkSHA256": "40b3791a2afbdf9541d804ab472a6dccf45ddcc91f09b5dc29825278c323a9fb"
+    }
+  },
+  "eligibleCount": 95,
+  "existingCount": 39,
+  "nativeSampledCells": 12160,
+  "visibleBlinkFrames": 1900,
+  "match": "Require the exact authored seed, complete resolved Look, saved base sheet, wear, head and hold. Walker retains original facing and pet. Carry once; use the original fallback for an unmatched override. Named fixed NPC placements use npcs.json instead."
+}

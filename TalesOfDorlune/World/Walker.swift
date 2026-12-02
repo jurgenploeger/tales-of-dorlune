@@ -10,14 +10,16 @@ final class Walker: SKNode {
     var path: [CGPoint] = []
     /// How fast its legs go: 1 walking, more running (`InputState.pace`).
     var pace: CGFloat = 1 {
-        didSet { if pace != oldValue { sprite.action(forKey: "walk")?.speed = pace } }
+        didSet { if pace != oldValue { sprite.action(forKey: "walk")?.speed = strideSpeed } }
     }
 
     private(set) var facing: Direction = .down
     private(set) var isWalking = false
     private var cycle: WalkCycle
+    private var heading: ChibiHeading = .south
+    private var idleFrame = 0
     private var tag: NameTag?
-    private var titleTag: NameTag?
+    private var titleTag: MapTitleTag?
     private var shownTitle: String?
     /// When the name tag shows: the party's while standing still, everyone else's up close or when tapped.
     /// `whenClear`, your companion's: while still, unless it would print over the name of whoever it
@@ -69,8 +71,8 @@ final class Walker: SKNode {
     private var goingRight = false
     /// How high the ground under it stands (`WorldScene.groundHeight(at:)`).
     private(set) var lift: CGFloat = 0
-    /// A soft round of shade right under its feet, where it touches the ground.
-    private let shadow = SKSpriteNode(texture: SoftTextures.glow)
+    /// A stepped contact shadow right under its feet, where it touches the ground.
+    private let shadow = SKSpriteNode(texture: PixelShadow.contact)
     /// Its shadow: its own picture, frame by frame, laid on the ground away from the sun, as long for
     /// its height as the shade under the trees and buildings (`CanopyShade`; the user, 2026-11-14:
     /// "the hero and all other characters should have shadows as well"), mirrored as it is.
@@ -93,19 +95,14 @@ final class Walker: SKNode {
     /// Where a speech bubble or emote lies in a map's scene: over the night's shade (`Sky`, 43,000)
     /// and the lit windows (`LandStage.addWindows`, 43,100), under a lightning flash (43,500).
     private static let bubbleDepth: CGFloat = 43_300
-    /// Softens the figure (playtesting 2026-11-14: "a bit more softer and blurred gradient at the
-    /// end, it's too stark"): each pixel's alpha taken from a few round it, so its edge is soft, and
-    /// fading toward its head, the shadow's far end. `a_frame`: the frame's bottom and height in its
-    /// texture, and a texel and a bit across and up (`showFrame`). Drawn in the figure's colour.
-    private static let soften: SKShader = {
+    /// Sample the actual actor texel. Three tones taper the silhouette away from its feet.
+    private static let silhouette: SKShader = {
         let shader = SKShader(source: """
         void main() {
-            vec2 d = a_frame.zw;
-            float a = texture2D(u_texture, v_tex_coord).a * 0.36
-                + (texture2D(u_texture, v_tex_coord + vec2(d.x, 0.0)).a + texture2D(u_texture, v_tex_coord - vec2(d.x, 0.0)).a
-                 + texture2D(u_texture, v_tex_coord + vec2(0.0, d.y)).a + texture2D(u_texture, v_tex_coord - vec2(0.0, d.y)).a) * 0.16;
             float t = clamp((v_tex_coord.y - a_frame.x) / a_frame.y, 0.0, 1.0);
-            a *= (1.0 - 0.75 * t) * v_color_mix.a;
+            float a = texture2D(u_texture, v_tex_coord).a * (1.0 - 0.75 * t);
+            a = a < 0.12 ? 0.0 : a < 0.42 ? 0.27 : a < 0.72 ? 0.56 : 0.88;
+            a *= v_color_mix.a;
             // Multiplied over the ground (`blendMode`): the ground times 1 - a * (1 - shade), white
             // (nothing) where it's clear. SpriteKit's multiply takes no account of alpha: a clear
             // pixel came out black, the figure's whole square black on the ground (0.9.96).
@@ -114,10 +111,10 @@ final class Walker: SKNode {
         """)
         shader.uniforms = [SKUniform(name: "u_shade", vectorFloat4: SIMD4<Float>(Float(CanopyPainter.lean.r), Float(CanopyPainter.lean.g),
                                                                          Float(CanopyPainter.lean.b), 1))]
-        shader.attributes = [SKAttribute(name: "a_frame", type: .vectorFloat4)]
+        shader.attributes = [SKAttribute(name: "a_frame", type: .vectorFloat2)]
         return shader
     }()
-    /// The soft round at its feet, multiplied over the ground as the figure is: white where it's clear.
+    /// The stepped round at its feet, multiplied over the ground as the figure is: white where it's clear.
     private static let round: SKShader = {
         let shader = SKShader(source: """
         void main() {
@@ -177,7 +174,7 @@ final class Walker: SKNode {
     }
 
     /// Lays its shadow on the ground away from `sun`, as the scenery's: its figure along the way the
-    /// shade falls (`CanopyShade.falling`), as long for its height, and a soft round under its feet
+    /// shade falls (`CanopyShade.falling`), as long for its height, and a stepped round under its feet
     /// (`Lighting.Shadow.shape`), fainter by moonlight.
     func cast(from sun: Sun) {
         let (middle, size, turn) = Lighting.Shadow.shape(wide: Double(cycle.size.width) * 0.75, sun: sun)
@@ -196,18 +193,17 @@ final class Walker: SKNode {
     }
 
     /// The figure shows the sprite's frame, and the shader where that frame lies in its texture
-    /// (`soften`).
+    /// (`silhouette`).
     private func showFrame() {
         figure.texture = sprite.texture
         guard let texture = sprite.texture else {
             // Never without a value for its shader: SpriteKit reads one from every sprite it draws.
-            figure.setValue(SKAttributeValue(vectorFloat4: SIMD4<Float>(0, 1, 0, 0)), forAttribute: "a_frame")
+            figure.setValue(SKAttributeValue(vectorFloat2: SIMD2<Float>(0, 1)), forAttribute: "a_frame")
             return
         }
-        let rect = texture.textureRect(), size = texture.size()
-        let frame = SIMD4<Float>(Float(rect.minY), Float(max(rect.height, 0.0001)),
-                                 Float(rect.width / max(1, size.width) * 1.3), Float(rect.height / max(1, size.height) * 1.3))
-        figure.setValue(SKAttributeValue(vectorFloat4: frame), forAttribute: "a_frame")
+        let rect = texture.textureRect()
+        let frame = SIMD2<Float>(Float(rect.minY), Float(max(rect.height, 0.0001)))
+        figure.setValue(SKAttributeValue(vectorFloat2: frame), forAttribute: "a_frame")
     }
 
     /// How far over its position its feet stand, in points: the lowest row anything's drawn in its
@@ -278,8 +274,9 @@ final class Walker: SKNode {
     /// `badge`: BOT after the name.
     init(cycle: WalkCycle, label: String?, labelColor: UIColor = .white, badge: PlayerBadge? = nil) {
         self.cycle = cycle
-        sprite = SKSpriteNode(texture: cycle.frames(.down).first, size: cycle.size)
-        sprite.anchorPoint = CGPoint(x: 0.5, y: 0.08)
+        let first = cycle.chibi == nil ? cycle.frames(.down).first : cycle.standing(.down)
+        sprite = SKSpriteNode(texture: first, size: cycle.size)
+        sprite.anchorPoint = cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.08) : ChibiMotion.anchor
         super.init()
         super.addChild(body)
         // The trees' shade's colour, multiplied over the ground as the figure is.
@@ -294,7 +291,7 @@ final class Walker: SKNode {
         figure.color = Self.figureColor
         figure.colorBlendFactor = 1
         figure.blendMode = .multiply
-        figure.shader = Self.soften
+        figure.shader = Self.silhouette
         showFrame()
         figure.zPosition = -1
         standFigure()
@@ -308,7 +305,7 @@ final class Walker: SKNode {
         goingRight = cycle.facesRight
         Self.lit(sprite)
         if let label {
-            let tag = NameTag(label, color: labelColor, size: 11, badge: badge)
+            let tag = NameTag(label, color: labelColor, size: 11, badge: Self.showsWorldBadges ? badge : nil)
             tag.position = CGPoint(x: 0, y: cycle.size.height * 0.95)
             addChild(tag)
             self.tag = tag
@@ -321,6 +318,7 @@ final class Walker: SKNode {
     func setCycle(_ cycle: WalkCycle) {
         self.cycle = cycle
         sprite.size = cycle.size
+        sprite.anchorPoint = cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.08) : ChibiMotion.anchor
         figure.size = cycle.size
         standFigure()
         cast(from: Self.sun)
@@ -333,7 +331,7 @@ final class Walker: SKNode {
     private func blink() {
         removeAction(forKey: "blink")
         eyesShut = false
-        guard cycle.poses.values.contains(where: { $0.shut != nil }) else { return }
+        guard cycle.chibi != nil || cycle.poses.values.contains(where: { $0.shut != nil }) else { return }
         run(EyeBlink.blinking(shut: .run { [weak self] in self?.setEyes(shut: true) },
                               open: .run { [weak self] in self?.setEyes(shut: false) }), withKey: "blink")
     }
@@ -346,7 +344,13 @@ final class Walker: SKNode {
 
     /// Standing still, the pose it's in: its first frame, breathing out or not, its eyes open or shut.
     private func showPose() {
-        guard !isWalking, let open = cycle.frames(facing).first else { return }
+        guard !isWalking else { return }
+        if let chibi = cycle.chibi {
+            let frames = eyesShut ? chibi.blink : chibi.idle
+            sprite.texture = frames[heading.rawValue][idleFrame]
+            return
+        }
+        guard let open = cycle.frames(facing).first else { return }
         let pose = cycle.poses[facing]
         let texture = switch (breathingOut, eyesShut) {
         case (false, false): open
@@ -428,7 +432,7 @@ final class Walker: SKNode {
     /// Shows the weapon in hand.
     func setWeapon(_ weapon: ItemDef?) {
         sprite.childNode(withName: "weapon")?.removeFromParent()
-        if let weapon, let node = GearArt.weapon(weapon, height: cycle.size.height) {
+        if cycle.chibi == nil, let weapon, let node = GearArt.weapon(weapon, height: cycle.size.height) {
             Self.lit(node)
             sprite.addChild(node)
         }
@@ -472,7 +476,13 @@ final class Walker: SKNode {
         tag?.setText(text)
     }
 
+    /// Titles and the BOT pill show in the detail screens only, not over people in the world (the user,
+    /// 2026-12-01): only the name stands over them.
+    static let showsWorldTitles = false
+    static let showsWorldBadges = false
+
     func setBadge(_ badge: PlayerBadge?) {
+        guard Self.showsWorldBadges else { return }
         tag?.setBadge(badge)
     }
 
@@ -480,17 +490,16 @@ final class Walker: SKNode {
         tag?.setColor(color)
     }
 
-    /// A title worn over the name (Character → Titles), in small gold letters; it shows and hides
-    /// with the name.
-    /// The title worn over the name, in its rank's colour (TitleBadge's, on the map).
+    /// The guild seal and title stand above the name and follow its visibility.
     func setTitle(_ title: TitleDef?) {
-        guard title?.name != shownTitle else { return }
-        shownTitle = title?.name
+        guard Self.showsWorldTitles else { return }
+        guard title?.id != shownTitle else { return }
+        shownTitle = title?.id
         titleTag?.removeFromParent()
         titleTag = nil
         guard let title, let tag else { return }
-        let node = NameTag(title.name, color: TitleBadge.mapColor(rank: title.tier), size: 9)
-        node.position = CGPoint(x: 0, y: 15)
+        let node = MapTitleTag(title)
+        node.position = CGPoint(x: 0, y: tag.calculateAccumulatedFrame().height + 1)
         tag.addChild(node)
         titleTag = node
     }
@@ -528,11 +537,17 @@ final class Walker: SKNode {
         }
     }
 
+    private var bubbleHeight: CGFloat {
+        let nameHeight = tag?.position.y ?? sprite.size.height
+        let titleTop = titleTag?.calculateAccumulatedFrame().maxY ?? 0
+        return nameHeight + max(20, titleTop + 3)
+    }
+
     /// A speech bubble above the name tag for a few seconds.
     func say(_ text: String, for duration: TimeInterval = 3.5) {
         bubble?.removeFromParent()
         let node = Nodes.speechBubble(text)
-        node.position = CGPoint(x: 0, y: (tag?.position.y ?? sprite.size.height) + 20)
+        node.position = CGPoint(x: 0, y: bubbleHeight)
         node.zPosition = 6_000
         node.alpha = 0
         node.setScale(0.6)
@@ -549,12 +564,12 @@ final class Walker: SKNode {
         let node: SKSpriteNode
         if let icon = emote.icon {
             node = Nodes.emoteBubble(icon)
-            node.position = CGPoint(x: 0, y: (tag?.position.y ?? sprite.size.height) + 20)
+            node.position = CGPoint(x: 0, y: bubbleHeight)
         } else if let texture = emote.texture {
             let size = texture.size()
             node = SKSpriteNode(texture: texture, size: CGSize(width: size.width * PondMotion.pixel, height: size.height * PondMotion.pixel))
             node.anchorPoint = CGPoint(x: 0.3, y: 0)
-            node.position = CGPoint(x: 6, y: (tag?.position.y ?? sprite.size.height) + 14)
+            node.position = CGPoint(x: 6, y: bubbleHeight - 6)
         } else {
             return
         }
@@ -676,7 +691,7 @@ final class Walker: SKNode {
                 next = canStand(alongX) ? alongX : canStand(alongY) ? alongY : position
             }
             position = next
-            face(Direction(offset, current: facing))
+            face(toward: offset)
             lean(offset.dx, of: distance)
             setWalking(true)
         } else {
@@ -706,7 +721,7 @@ final class Walker: SKNode {
         }
         let moved = next != position
         position = next
-        face(Direction(offset, current: facing))
+        face(toward: offset)
         setWalking(moved)
     }
 
@@ -744,17 +759,31 @@ final class Walker: SKNode {
             path.removeFirst()
         } else {
             position = position + offset * (step / distance)
-            face(Direction(offset, current: facing))
+            face(toward: offset)
             lean(offset.dx, of: distance)
         }
         return !path.isEmpty
     }
 
+    func face(toward vector: CGVector, keepingBias: Bool = true) {
+        let direction = Direction(vector, current: keepingBias ? facing : nil)
+        if cycle.chibi != nil {
+            turnTo(direction, heading: ChibiHeading(vector, keeping: heading))
+        } else {
+            face(direction)
+        }
+    }
+
     func face(_ direction: Direction) {
+        turnTo(direction, heading: ChibiHeading(direction))
+    }
+
+    private func turnTo(_ direction: Direction, heading next: ChibiHeading) {
         if direction == .left || direction == .right { lean(direction == .right ? 1 : -1, of: 1) }
-        guard direction != facing else { return }
+        let turned = cycle.chibi == nil ? direction != facing : next != heading
         facing = direction
-        animate()
+        heading = next
+        if turned { animate() }
     }
 
     func setWalking(_ walking: Bool) {
@@ -771,6 +800,7 @@ final class Walker: SKNode {
     }
 
     private func startFidgeting() {
+        guard cycle.chibi == nil else { return }
         let fidget = SKAction.sequence([.wait(forDuration: 5, withRange: 4), .run { [weak self] in self?.fidget() }])
         run(.repeatForever(fidget), withKey: "fidget")
     }
@@ -793,6 +823,12 @@ final class Walker: SKNode {
         }
     }
 
+    private var strideSpeed: CGFloat {
+        guard cycle.chibi != nil else { return pace }
+        let running = (pace - 1) / (InputState.runPace - 1)
+        return 1 + running * (ChibiMotion.walkTime / ChibiMotion.runTime - 1)
+    }
+
     private func animate() {
         sprite.removeAction(forKey: "walk")
         sprite.removeAction(forKey: "idle")
@@ -801,15 +837,18 @@ final class Walker: SKNode {
         sprite.yScale = 1
         sprite.zRotation = 0
         breathingOut = false
-        let frames = cycle.frames(facing)
+        let frames = cycle.chibi?.walk[heading.rawValue] ?? cycle.frames(facing)
+        idleFrame = 0
         sprite.texture = frames.first
+        if !isWalking, cycle.chibi != nil { showPose() }
         poseGear()
         guard isWalking else {
             breathe()
             return
         }
         if frames.count > 1 {
-            sprite.run(.repeatForever(.animate(with: frames, timePerFrame: 0.16)), withKey: "walk")
+            let interval = cycle.chibi == nil ? 0.16 : ChibiMotion.walkTime
+            sprite.run(.repeatForever(.animate(with: frames, timePerFrame: interval)), withKey: "walk")
         } else {
             let up = SKAction.moveBy(x: 0, y: 5, duration: 0.13)
             up.timingMode = .easeOut
@@ -817,13 +856,22 @@ final class Walker: SKNode {
             down.timingMode = .easeIn
             sprite.run(.repeatForever(.sequence([up, down])), withKey: "walk")
         }
-        sprite.action(forKey: "walk")?.speed = pace
+        sprite.action(forKey: "walk")?.speed = strideSpeed
     }
 
     /// Standing still: breathing for people, a squish, hop or sway for monsters. A walk sheet
     /// breathes in whole pixels (`IdlePose.out`), where stretching the sprite smeared them.
     private func breathe() {
         guard idles else { return }
+        if cycle.chibi != nil {
+            let step = SKAction.sequence([.wait(forDuration: ChibiMotion.idleTime), .run { [weak self] in
+                guard let self else { return }
+                idleFrame = (idleFrame + 1) % 4
+                showPose()
+            }])
+            sprite.run(.sequence([.wait(forDuration: breathOffset), .repeatForever(step)]), withKey: "idle")
+            return
+        }
         // A monster with a drawn idle plays it (its ChatGPT sheet, `WalkCycle.idle`).
         if let idle = cycle.idle?[facing], idle.count > 1 {
             sprite.run(.sequence([.wait(forDuration: breathOffset), .repeatForever(.animate(with: idle, timePerFrame: 0.45))]), withKey: "idle")

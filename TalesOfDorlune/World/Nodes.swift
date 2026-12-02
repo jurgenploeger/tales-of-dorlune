@@ -9,6 +9,13 @@ enum Nodes {
     /// Fairyland Online's yellow name tags.
     static let nameYellow = UIColor(red: 1, green: 0.95, blue: 0.35, alpha: 1)
 
+    /// The game UI's label face for drawn SpriteKit text, Allo Dorlune Bold, the same face
+    /// `HUDStyle.title` and `HUDStyle.font` use in SwiftUI (2026-11-30). Falls back to the system's
+    /// heavy face only if the font never registered.
+    static func labelFont(_ size: CGFloat) -> UIFont {
+        UIFont(name: "AlloDorlune-Bold", size: size) ?? UIFont.systemFont(ofSize: size, weight: .heavy)
+    }
+
     /// A cream speech bubble with a little tail, anchored at the tail's tip.
     static func speechBubble(_ text: String, maxWidth: CGFloat = 150) -> SKSpriteNode {
         // What people say is body text, in Allo Dorlune (`HUDStyle.body`).
@@ -57,6 +64,25 @@ enum Nodes {
         return node
     }
 
+    /// The fitted plain ChatGPT balloon, split through its solid center so text may grow in
+    /// both dimensions without scaling its five-point tail or cutting through its outline.
+    private static let balloonPieces: [UIImage]? = {
+        guard let sheet = ArtLibrary.shared.artImage("emote_balloon_skin")?.cgImage,
+              sheet.width == 28, sheet.height == 22 else { return nil }
+        let xs = [0, 12, 24, 28]
+        let ys = [0, 4, 14, 22]
+        var pieces: [UIImage] = []
+        for row in 0..<3 {
+            for col in 0..<3 {
+                let crop = CGRect(x: xs[col], y: ys[row],
+                                  width: xs[col + 1] - xs[col], height: ys[row + 1] - ys[row])
+                guard let piece = sheet.cropping(to: crop) else { return nil }
+                pieces.append(UIImage(cgImage: piece))
+            }
+        }
+        return pieces
+    }()
+
     /// The bubble speech and emotes share: cream, a dark line round it, and a tail that curves down
     /// and away to the left from near its bottom left corner (the user, 2026-11-17: "more on the
     /// bottom left instead of the middle"), as a message bubble's does. `draw` fills what's in it,
@@ -74,29 +100,45 @@ enum Nodes {
         let root = min(bubble.midX, bubble.minX + radius + half + 1)
         let tip = CGPoint(x: root - half - 2.5, y: bubble.maxY + tail)
         let image = UIGraphicsImageRenderer(size: canvas).image { _ in
-            // One outline, clockwise from the top-left, that dips into the tail along the bottom
-            // edge: the tail is part of the bubble, with no line drawn across where it joins.
-            let shape = UIBezierPath()
-            shape.move(to: CGPoint(x: bubble.minX + radius, y: bubble.minY))
-            shape.addLine(to: CGPoint(x: bubble.maxX - radius, y: bubble.minY))
-            shape.addArc(withCenter: CGPoint(x: bubble.maxX - radius, y: bubble.minY + radius), radius: radius, startAngle: -.pi / 2, endAngle: 0, clockwise: true)
-            shape.addLine(to: CGPoint(x: bubble.maxX, y: bubble.maxY - radius))
-            shape.addArc(withCenter: CGPoint(x: bubble.maxX - radius, y: bubble.maxY - radius), radius: radius, startAngle: 0, endAngle: .pi / 2, clockwise: true)
-            shape.addLine(to: CGPoint(x: root + half, y: bubble.maxY))
-            shape.addQuadCurve(to: tip, controlPoint: CGPoint(x: root + 1, y: bubble.maxY + tail * 0.9))
-            shape.addQuadCurve(to: CGPoint(x: root - half, y: bubble.maxY),
-                               controlPoint: CGPoint(x: root - half - 1, y: bubble.maxY + tail * 0.35))
-            shape.addLine(to: CGPoint(x: bubble.minX + radius, y: bubble.maxY))
-            shape.addArc(withCenter: CGPoint(x: bubble.minX + radius, y: bubble.maxY - radius), radius: radius, startAngle: .pi / 2, endAngle: .pi, clockwise: true)
-            shape.addLine(to: CGPoint(x: bubble.minX, y: bubble.minY + radius))
-            shape.addArc(withCenter: CGPoint(x: bubble.minX + radius, y: bubble.minY + radius), radius: radius, startAngle: .pi, endAngle: 3 * .pi / 2, clockwise: true)
-            shape.close()
-            shape.lineJoinStyle = .round
-            UIColor(red: 1, green: 0.98, blue: 0.9, alpha: 0.96).setFill()
-            shape.fill()
-            ink.withAlphaComponent(0.8).setStroke()
-            shape.lineWidth = 1.5
-            shape.stroke()
+            if let pieces = balloonPieces {
+                // Keep the original pointer tip at the same x for short reactions and wide text.
+                // In the 28×22 master its bottom three pixels are centered at x=4.5.
+                let leftWidth = min(bubble.width - 5, (tip.x - bubble.minX) * 12 / 4.5)
+                let xs = [bubble.minX, bubble.minX + leftWidth, bubble.maxX - 4, bubble.maxX]
+                let ys = [bubble.minY, bubble.minY + 4, bubble.maxY - 3, bubble.maxY + tail]
+                UIGraphicsGetCurrentContext()?.interpolationQuality = .none
+                for row in 0..<3 {
+                    for col in 0..<3 {
+                        pieces[row * 3 + col].draw(in: CGRect(x: xs[col], y: ys[row],
+                            width: xs[col + 1] - xs[col], height: ys[row + 1] - ys[row]))
+                    }
+                }
+            } else {
+                // Keep text legible if this installation is missing its balloon resource.
+                // One outline, clockwise from the top-left, that dips into the tail along the bottom
+                // edge: the tail is part of the bubble, with no line drawn across where it joins.
+                let shape = UIBezierPath()
+                shape.move(to: CGPoint(x: bubble.minX + radius, y: bubble.minY))
+                shape.addLine(to: CGPoint(x: bubble.maxX - radius, y: bubble.minY))
+                shape.addArc(withCenter: CGPoint(x: bubble.maxX - radius, y: bubble.minY + radius), radius: radius, startAngle: -.pi / 2, endAngle: 0, clockwise: true)
+                shape.addLine(to: CGPoint(x: bubble.maxX, y: bubble.maxY - radius))
+                shape.addArc(withCenter: CGPoint(x: bubble.maxX - radius, y: bubble.maxY - radius), radius: radius, startAngle: 0, endAngle: .pi / 2, clockwise: true)
+                shape.addLine(to: CGPoint(x: root + half, y: bubble.maxY))
+                shape.addQuadCurve(to: tip, controlPoint: CGPoint(x: root + 1, y: bubble.maxY + tail * 0.9))
+                shape.addQuadCurve(to: CGPoint(x: root - half, y: bubble.maxY),
+                                   controlPoint: CGPoint(x: root - half - 1, y: bubble.maxY + tail * 0.35))
+                shape.addLine(to: CGPoint(x: bubble.minX + radius, y: bubble.maxY))
+                shape.addArc(withCenter: CGPoint(x: bubble.minX + radius, y: bubble.maxY - radius), radius: radius, startAngle: .pi / 2, endAngle: .pi, clockwise: true)
+                shape.addLine(to: CGPoint(x: bubble.minX, y: bubble.minY + radius))
+                shape.addArc(withCenter: CGPoint(x: bubble.minX + radius, y: bubble.minY + radius), radius: radius, startAngle: .pi, endAngle: 3 * .pi / 2, clockwise: true)
+                shape.close()
+                shape.lineJoinStyle = .round
+                UIColor(red: 1, green: 0.98, blue: 0.9, alpha: 0.96).setFill()
+                shape.fill()
+                ink.withAlphaComponent(0.8).setStroke()
+                shape.lineWidth = 1.5
+                shape.stroke()
+            }
             draw(CGRect(x: bubble.minX + padding.width, y: bubble.minY + padding.height, width: content.width, height: content.height))
         }
         return (image, tip.x / canvas.width)
@@ -104,8 +146,7 @@ enum Nodes {
 
     /// A market trader's sign: a little wooden board over their head with something they sell.
     static func shopSign(_ text: String) -> SKSpriteNode {
-        let base = UIFont.systemFont(ofSize: 10, weight: .heavy)
-        let font = base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 10) } ?? base
+        let font = labelFont(10)
         let wood = UIColor(red: 0.42, green: 0.25, blue: 0.1, alpha: 1)
         let string = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: wood])
         let fit = string.size()
@@ -133,8 +174,8 @@ enum Nodes {
     }
 
     static func outlined(_ text: String, size: CGFloat, color: UIColor, monospaced: Bool = false) -> NSAttributedString {
-        let base = monospaced ? UIFont.monospacedSystemFont(ofSize: size, weight: .bold) : UIFont.systemFont(ofSize: size, weight: .heavy)
-        let font = monospaced ? base : (base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? base)
+        let base = monospaced ? UIFont.monospacedSystemFont(ofSize: size, weight: .bold) : labelFont(size)
+        let font = base
         return NSAttributedString(string: text, attributes: [
             .font: font,
             .foregroundColor: color,
@@ -250,20 +291,19 @@ final class NameTag: SKNode {
     }
 
     private static func render(prefix: String, text: String, color: UIColor, size: CGFloat, badge: PlayerBadge?) -> UIImage {
-        let base = UIFont.systemFont(ofSize: size, weight: .heavy)
-        let font = base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? base
+        let font = Nodes.labelFont(size)
         let letters = NSMutableAttributedString(string: prefix, attributes: [.font: font, .foregroundColor: UIColor(red: 1, green: 0.97, blue: 0.86, alpha: 1)])
         letters.append(NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color]))
-        // A positive strokeWidth draws only the outline, centred on the glyph edge; the
-        // letters drawn on top hide the inner half.
-        let outline = NSAttributedString(string: prefix + text, attributes: [
-            .font: font, .strokeColor: Nodes.ink, .strokeWidth: 34,
-        ])
-        let pad = ceil(size * 0.25)
+        // The outline is the whole name drawn again in dark ink all round the letters, a point or so out
+        // (not a stroke: a stroke's mitres shot out into spikes under the M, W and g, and its shadow
+        // smeared them down, the user, 2026-12-01). Whole-pixel steps, so it's the same at every size.
+        let outline = NSAttributedString(string: prefix + text, attributes: [.font: font, .foregroundColor: Nodes.ink])
+        let reach = max(1, (size * 0.09).rounded())
+        let pad = ceil(size * 0.25) + reach + 1
         let textSize = letters.size()
         // The pill after the name, with as much room left before the name so it stays centred.
         let tag = badge.map { NSAttributedString(string: $0.title, attributes: [
-            .font: UIFont.systemFont(ofSize: max(7, size * 0.6), weight: .black), .foregroundColor: UIColor.white,
+            .font: Nodes.labelFont(max(7, size * 0.6)), .foregroundColor: UIColor.white,
         ]) }
         let tagSize = tag?.size() ?? .zero
         let pill = tag == nil ? CGSize.zero : CGSize(width: ceil(tagSize.width) + size * 0.7, height: ceil(tagSize.height) + size * 0.15)
@@ -272,9 +312,14 @@ final class NameTag: SKNode {
                             height: max(ceil(textSize.height), pill.height) + pad * 2)
         return UIGraphicsImageRenderer(size: canvas).image { context in
             let origin = CGPoint(x: pad + side, y: (canvas.height - ceil(textSize.height)) / 2)
-            context.cgContext.setShadow(offset: CGSize(width: 0, height: 1), blur: 1.5, color: UIColor(white: 0, alpha: 0.45).cgColor)
-            outline.draw(at: origin)
-            context.cgContext.setShadow(offset: .zero, blur: 0)
+            // A soft drop shadow one step down, then the outline all round, then the letters.
+            context.cgContext.setAlpha(0.4)
+            outline.draw(at: CGPoint(x: origin.x, y: origin.y + reach + 1))
+            context.cgContext.setAlpha(1)
+            for step in 0..<16 {
+                let angle = CGFloat(step) * .pi / 8
+                outline.draw(at: CGPoint(x: origin.x + (cos(angle) * reach).rounded(), y: origin.y + (sin(angle) * reach).rounded()))
+            }
             letters.draw(at: origin)
             if let badge, let tag {
                 let box = CGRect(x: origin.x + ceil(textSize.width) + size * 0.3, y: (canvas.height - pill.height) / 2,
@@ -337,10 +382,9 @@ final class HealthBar: SKNode {
         if let level {
             let texture = SKTexture(image: Self.badge(level))
             let badge = SKSpriteNode(texture: texture)
-            // Tucked over the bars' left end; everything shifts so the whole plate stays centred.
-            let overlap: CGFloat = 3
-            let shift = (badge.size.width - overlap) / 2
-            badge.position.x = -width / 2 - badge.size.width / 2 + overlap + shift
+            // The level chip meets the track at its left edge without covering the HP fill.
+            let shift = badge.size.width / 2
+            badge.position.x = -width / 2
             // Centred on the bars together: from the HP frame's top to the MP bar's bottom (to the
             // nearest point, so the chip stays crisp).
             let top = (thick + 2) / 2
@@ -349,15 +393,12 @@ final class HealthBar: SKNode {
             badge.zPosition = 2
             addChild(badge)
             parts.forEach { $0.position.x += shift }
-            // The carved nameplate behind the bars (`WoodNameplateWhole`, tools/hud_game_art.py), its
-            // carved ends kept as it stretches (`centerRect`).
-            if let wood = UIImage(named: "WoodNameplateWhole") {
-                let plate = SKSpriteNode(texture: SKTexture(image: wood))
-                plate.centerRect = CGRect(x: 0.2, y: 0.3, width: 0.6, height: 0.4)
-                let plateWidth: CGFloat = width + 14
-                let plateHeight: CGFloat = (top - bottom) + 8
-                plate.xScale = plateWidth / max(1, plate.size.width)
-                plate.yScale = plateHeight / max(1, plate.size.height)
+            if let backing = ArtLibrary.shared.artImage("battle_meter_enamel") {
+                let meterTexture = SKTexture(image: backing)
+                meterTexture.filteringMode = .nearest
+                let plate = SKSpriteNode(texture: meterTexture)
+                plate.centerRect = CGRect(x: 0.125, y: 0.3, width: 0.75, height: 0.4)
+                plate.size = CGSize(width: width + 4, height: mana ? 14 : 8)
                 plate.position = CGPoint(x: shift, y: ((top + bottom) / 2).rounded())
                 plate.zPosition = -1
                 addChild(plate)
@@ -369,21 +410,36 @@ final class HealthBar: SKNode {
 
     required init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// "Lv12" in cream on a dark rounded chip with a thin cream rim.
+    /// "Lv12" in cream on a midnight enamel chip whose silver ends stay fixed.
     private static func badge(_ level: Int) -> UIImage {
-        let base = UIFont.systemFont(ofSize: 8.5, weight: .heavy)
-        let font = base.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 8.5) } ?? base
+        let font = Nodes.labelFont(8.5)
         let cream = UIColor(red: 1, green: 0.97, blue: 0.86, alpha: 1)
         let text = NSAttributedString(string: L("Lv{level}", ["level": level]), attributes: [.font: font, .foregroundColor: cream])
         let textSize = text.size()
         let canvas = CGSize(width: ceil(textSize.width) + 8, height: 12)
-        return UIGraphicsImageRenderer(size: canvas).image { _ in
-            let chip = UIBezierPath(roundedRect: CGRect(origin: .zero, size: canvas).insetBy(dx: 0.5, dy: 0.5), cornerRadius: 4)
-            Nodes.ink.withAlphaComponent(0.9).setFill()
-            chip.fill()
-            cream.withAlphaComponent(0.7).setStroke()
-            chip.lineWidth = 1
-            chip.stroke()
+        return UIGraphicsImageRenderer(size: canvas).image { renderer in
+            let rect = CGRect(origin: .zero, size: canvas)
+            if let plate = ArtLibrary.shared.artImage("battle_level_enamel")?.cgImage {
+                renderer.cgContext.interpolationQuality = .none
+                let cap: CGFloat = 5
+                let width = CGFloat(plate.width)
+                let height = CGFloat(plate.height)
+                let slices: [(sourceX: CGFloat, sourceWidth: CGFloat, targetX: CGFloat, targetWidth: CGFloat)] = [
+                    (0, cap, 0, cap),
+                    (cap, width - 2 * cap, cap, rect.width - 2 * cap),
+                    (width - cap, cap, rect.width - cap, cap)
+                ]
+                for slice in slices {
+                    let source = CGRect(x: slice.sourceX, y: 0, width: slice.sourceWidth, height: height)
+                    let destination = CGRect(x: slice.targetX, y: 0, width: slice.targetWidth, height: rect.height)
+                    if let part = plate.cropping(to: source) {
+                        UIImage(cgImage: part).draw(in: destination)
+                    }
+                }
+            } else {
+                Nodes.ink.setFill()
+                renderer.fill(rect)
+            }
             text.draw(at: CGPoint(x: (canvas.width - textSize.width) / 2, y: (canvas.height - textSize.height) / 2))
         }
     }

@@ -36,6 +36,30 @@ final class LandStage {
     private let session: GameSession
     private let plan: LandPlan
     private let tiles: GroundTiles
+    /// Each pictured entrance occupies its actual face and extends toward the road. Characters
+    /// walking in front of its high jamb still need to draw in front of the same single sprite.
+    private struct EntranceLayer {
+        let horizontalReach: ClosedRange<CGFloat>
+        let gridFoot: CGPoint
+        let inward: CGVector
+        let characterDepth: CGFloat
+    }
+    private var entranceLayers: [EntranceLayer] = []
+
+    func walkerDepth(at point: CGPoint) -> CGFloat {
+        var depth = map.depth(at: point)
+        for layer in entranceLayers where depth < layer.characterDepth && layer.horizontalReach.contains(point.x) {
+            let cellPoint = WorldMap.unproject(point)
+            let fromFoot = cellPoint - layer.gridFoot
+            let inward = fromFoot.dx * layer.inward.dx + fromFoot.dy * layer.inward.dy
+            if inward <= 0.04 * WorldMap.tileSize {
+                // Preserve the order among party members who overlap the same jamb.
+                depth = layer.characterDepth + (depth - layer.characterDepth) * 0.0001
+            }
+        }
+        return depth
+    }
+
     private var chunks: [GridPoint: SKNode] = [:]
     /// Each chunk's layers that keep a depth of the continent's own (`layer(at:lift:)`).
     private var layers: [GridPoint: [CGFloat: SKNode]] = [:]
@@ -43,6 +67,7 @@ final class LandStage {
     private var feet: [ObjectIdentifier: CGFloat] = [:]
     /// Shadows cast by its scenery on a hill or the sunk shore (`Lighting.Shadow`).
     private var shadows: [Lighting.Shadow] = []
+    private var shadowSun = Sun.noon
     /// Debug flag `off=crags+shade+lighting+ambience+sky+ground+variation+sea`: those layers left
     /// out, to see which one draws something on screen (it found the Valley of Fear's pale patch,
     /// 2026-11-19: the sea's shallows over the ground, `ContinentScene.shallows`).
@@ -276,6 +301,10 @@ final class LandStage {
     func follow(_ sun: Sun) {
         guard !Self.isOffForDebug("shade") else { return }
         canopy.follow(sun)
+        if sun != shadowSun {
+            shadowSun = sun
+            for shadow in shadows { shadow.fall(from: sun) }
+        }
     }
 
     /// Its people's quest marks (`!` news, `?` done), opened chests and beaten bosses, and its
@@ -308,7 +337,7 @@ final class LandStage {
             // Townsfolk at their posts turn to watch you pass, and glance around otherwise.
             if !npc.def.role.isObject, npc.def.role != .boss {
                 if distance < 130 {
-                    npc.node.face(Direction(you - npc.node.position, current: npc.node.facing))
+                    npc.node.face(toward: you - npc.node.position)
                 } else if Int.random(in: 0..<12) == 0 {
                     npc.node.face(Direction.allCases.randomElement() ?? .down)
                 }
@@ -1456,7 +1485,7 @@ final class LandStage {
         water.maskNode = mask
         water.zPosition = ship.zPosition - 0.5
         // Its shadow, down the screen and a little right of its hull.
-        let shadow = SKSpriteNode(texture: SoftTextures.glow, size: CGSize(width: ship.size.width * 0.85, height: 26))
+        let shadow = SKSpriteNode(texture: PixelShadow.contact, size: CGSize(width: ship.size.width * 0.85, height: 26))
         shadow.color = .black
         shadow.colorBlendFactor = 1
         shadow.alpha = 0.35
@@ -1555,35 +1584,7 @@ final class LandStage {
         for building in plan.buildings { addScenery(building) }
     }
 
-    /// A terrace's stairs: how many steps, and their sandstone where the walls' own can't be read
-    /// (`meanColour` of the land's graded walls and paving is used).
     static let stairSteps = 6
-    static let stairTread = UIColor(red: 0.9, green: 0.79, blue: 0.6, alpha: 1)
-    static let stairTreadAlt = UIColor(red: 0.94, green: 0.83, blue: 0.64, alpha: 1)
-    static let stairLitRiser = UIColor(red: 0.8, green: 0.66, blue: 0.47, alpha: 1)
-    static let stairShadedRiser = UIColor(red: 0.64, green: 0.51, blue: 0.38, alpha: 1)
-    static let stairEdge = UIColor(red: 0.45, green: 0.32, blue: 0.24, alpha: 1)
-
-    /// The mean colour of a picture's opaque pixels (a terrace's stone, as graded in its land).
-    static func meanColour(_ image: CGImage) -> UIColor? {
-        let width = image.width, height = image.height
-        guard width > 0, height > 0,
-              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
-                                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
-              let data = context.data else { return nil }
-        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-        let pixels = data.bindMemory(to: UInt8.self, capacity: width * height * 4)
-        var red = 0.0, green = 0.0, blue = 0.0, count = 0.0
-        for index in 0..<(width * height) where pixels[index * 4 + 3] > 200 {
-            let alpha = Double(pixels[index * 4 + 3]) / 255
-            red += Double(pixels[index * 4]) / 255 / alpha
-            green += Double(pixels[index * 4 + 1]) / 255 / alpha
-            blue += Double(pixels[index * 4 + 2]) / 255 / alpha
-            count += 1
-        }
-        guard count > 0 else { return nil }
-        return UIColor(red: red / count, green: green / count, blue: blue / count, alpha: 1)
-    }
 
     /// How tall a terrace's balustrade stands (`tools/terrace_art.py` `RAIL`).
     static let railHeight: CGFloat = 14
@@ -1651,18 +1652,23 @@ final class LandStage {
     }
 
     private func roundShadow(under node: SKSpriteNode, at cell: GridPoint) {
+        let layers: [(from: CGFloat, z: CGFloat)]
         if map.hillIndex(at: cell) != nil {
             let strip = HillArt.strip(at: -node.zPosition)
-            let layers: [(from: CGFloat, z: CGFloat)] = (0..<3).map { step in
+            layers = (0..<3).map { step in
                 let start = strip.start - CGFloat(step) * HillArt.stripHeight
                 return (from: start + map.height(at: CGPoint(x: node.position.x, y: start)),
                         z: strip.z + CGFloat(step) * HillArt.stripHeight)
             }
-            shadows.append(Lighting.Shadow(under: node, in: chunk(at: node.position), layers: layers))
         } else if map.isSunken(cell) {
             let strip = HillArt.strip(at: -node.zPosition, depth: HillArt.sunkenDepth)
-            shadows.append(Lighting.Shadow(under: node, in: chunk(at: node.position), layers: [(from: strip.start, z: strip.z)]))
+            layers = [(from: strip.start, z: strip.z)]
+        } else {
+            return
         }
+        let shadow = Lighting.Shadow(under: node, in: chunk(at: node.position), layers: layers)
+        shadow.fall(from: shadowSun)
+        shadows.append(shadow)
     }
 
     /// The waterfalls where the rivers spring (`LandPlan.planWaterfalls`): their four frames in turn, the
@@ -1736,7 +1742,7 @@ final class LandStage {
     /// there's news for you); they stand and idle for now.
     private func placeNPCs(_ planned: [(npc: NPCDef, cell: GridPoint)]) {
         for (npc, cell) in planned {
-            let node = Walker(cycle: art.walkCycle(npc.art), label: npc.name)
+            let node = Walker(cycle: art.npcWalkCycle(npc, mapID: def.id), label: npc.name)
             node.idles = !npc.role.isObject
             node.tagMode = .onDemand
             if npc.role == .boss { node.motion = IdleMotion.of(art: npc.art) }
@@ -1961,37 +1967,59 @@ final class LandStage {
         }
     }
 
-    /// A cave's mouth as its picture (`WorldMap.mouthArt`, ChatGPT's drawings, `tools/cave_mouth_art.py`):
-    /// laid over its rock face, its bottom row on the mouth's foot where the road runs in, graded with the
-    /// land's palette as everything is. The face runs along the map's diagonal on screen, so the picture,
-    /// drawn face on, is sheared to lean with it: each column moved up or down in whole pixels by how far
-    /// along the face it lies (as the town terraces' walls are). Sorted just behind whoever stands at its
-    /// foot, in front of the rock behind it.
+    /// Use the drawing for this face, registered at the cliff foot on the projected road axis.
     private func placeMouth(_ mouth: WorldMap.Hill.Mouth, on hill: WorldMap.Hill, cave: String) {
-        let id = WorldMap.mouthArt(for: cave)
-        guard art.asset(id) != nil else { return }
-        let picture = art.picture(of: art.sprite(id).texture)
-        // How the face leans on screen: up this many points for each one across.
-        let along = WorldMap.project(CGPoint(x: mouth.along.x, y: mouth.along.y))
-        let slope = abs(along.x) > 0.001 ? along.y / along.x : 0
-        // The opening's columns (`tools/cave_mouth_art.py`: x 20 to 107 of 128), its floor faded into the ground.
-        let opening = Int(Double(picture.width) * 22 / 128)...Int(Double(picture.width) * 105 / 128)
-        guard let made = Self.shear(picture, slope: slope, fade: opening) else { return }
-        let sheared = made.0, footUp = made.1
-        let texture = SKTexture(cgImage: sheared)
-        texture.filteringMode = .nearest
-        let size = CGSize(width: sheared.width, height: sheared.height)
-        let node = SKSpriteNode(texture: texture, size: size)
-        node.anchorPoint = CGPoint(x: 0.5, y: footUp / size.height)
         let tile = WorldMap.tileSize
         let foot = WorldMap.project(CGPoint(x: mouth.x * tile, y: mouth.y * tile))
-        node.position = CGPoint(x: foot.x.rounded(), y: (foot.y + hill.height(atCells: mouth.x, mouth.y)).rounded() - Self.mouthSink)
+        let along = WorldMap.project(CGPoint(x: mouth.along.x, y: mouth.along.y))
+        let rightHigh = along.y * along.x > 0
+        let original = WorldMap.mouthArt(for: cave)
+        let family = cave == "mysterious_cave" ? "cave_mouth_hollow" : original
+        // `flipmouth` (debug): the other direction, to see the drawings no land uses.
+        let id = family + (rightHigh != DebugLaunch.flipMouth ? "-right" : "-left")
+        let node: SKSpriteNode
+        let castShadow: SKTexture
+        let lift = hill.height(atCells: mouth.x, mouth.y)
+        if let anchor = art.asset(id)?.groundAnchor, let texture = art.generatedTexture(id) {
+            // The ground-level apron receives shadows. Only the raised arch casts them.
+            castShadow = art.generatedTexture(id + "-shadow") ?? texture
+            let source = texture.size()
+            // The directional drawings were painted larger than the 128 × 80 gate they replace
+            // (the Rat's is 213 × 160), so drawing them a point a pixel made the mouth tower over
+            // the road and run far past its wall (the user, 2026-11-30: "the cave entrance should
+            // not be so wide and stretched"). Draw them on the gate's own width instead.
+            let scale = Self.mouthWidth / max(1, source.width)
+            let size = CGSize(width: source.width * scale, height: source.height * scale)
+            node = SKSpriteNode(texture: texture, size: size)
+            node.anchorPoint = CGPoint(x: anchor.x / source.width, y: 1 - anchor.y / source.height)
+            node.position = CGPoint(x: foot.x.rounded(), y: (foot.y + lift).rounded() - Self.mouthSink)
+            let reach = (node.frame.minX - 32)...(node.frame.maxX + 32)
+            entranceLayers.append(EntranceLayer(horizontalReach: reach,
+                                                gridFoot: CGPoint(x: mouth.x * tile, y: mouth.y * tile),
+                                                inward: CGVector(dx: mouth.into.x, dy: mouth.into.y),
+                                                characterDepth: -foot.y - 0.875))
+        } else {
+            // Older art bundles contain a front-facing drawing of each cave.
+            guard art.asset(original) != nil else { return }
+            let picture = art.picture(of: art.sprite(original).texture)
+            // The narrower fronts (Pixelart's 100-point fit, the user, 2026-12-01) open from x 35 to 92.
+            let opening = Int(Double(picture.width) * 35 / 128)...Int(Double(picture.width) * 92 / 128)
+            let slope = abs(along.x) > 0.001 ? along.y / along.x : 0
+            guard let (image, footUp) = Self.shear(picture, slope: slope, fade: opening) else { return }
+            let texture = SKTexture(cgImage: image)
+            texture.filteringMode = .nearest
+            castShadow = texture
+            let size = CGSize(width: image.width, height: image.height)
+            node = SKSpriteNode(texture: texture, size: size)
+            node.anchorPoint = CGPoint(x: 0.5, y: footUp / size.height)
+            node.position = CGPoint(x: foot.x.rounded(), y: (foot.y + lift).rounded() - Self.mouthSink)
+        }
         node.zPosition = -foot.y - 1
         // It stands off the face (the user, 2026-11-25: "add some depth to the cave entrance drawing,
         // because it shows flat now while they are rocks"): its rocks cast a hard shadow on the rock behind,
         // down and to the right, away from the light, in two steps, a near one darker, a far one fainter.
         for (offset, darkness) in [(CGFloat(4), CGFloat(0.16)), (CGFloat(2), CGFloat(0.32))] {
-            let shadow = SKSpriteNode(texture: texture, size: size)
+            let shadow = SKSpriteNode(texture: castShadow, size: node.size)
             shadow.anchorPoint = node.anchorPoint
             shadow.color = .black
             shadow.colorBlendFactor = 1
@@ -2008,6 +2036,9 @@ final class LandStage {
     /// How far a cave mouth's picture is sunk below its foot, onto the road in front, and how many rows up
     /// from its bottom its floor fades out into the land's ground there (`fadeFloor`).
     static let mouthSink: CGFloat = 6
+    /// A cave mouth's picture is drawn on the old front-facing art's 128-point gate width, whatever
+    /// resolution its drawing was painted at (`placeMouth`).
+    static let mouthWidth: CGFloat = 128
     static let mouthFade = 8
 
     /// A cave mouth's floor faded out into the land's ground under it (the user, 2026-11-25: "The cave
@@ -2092,6 +2123,7 @@ final class LandStage {
     /// everything's is (`CanopyShade.addBlock`) (`WorldScene.placePlateaus`).
     private func placePlateaus() {
         guard !map.plateaus.isEmpty else { return }
+        let surfaces = TerraceSurfaces(art: art, palette: def.theme.palette)
         let tile = WorldMap.tileSize
         let flags = ["terrace_flag", "terrace_flag_2", "terrace_flag_3", "terrace_flag_4"].map { art.tileTexture($0) }
         for flag in flags { flag.filteringMode = .nearest }
@@ -2100,10 +2132,12 @@ final class LandStage {
         let westWalls = ["terrace_wall_w", "terrace_wall_w_2", "terrace_wall_w_3"].map { art.sprite($0).texture }
         func pick(_ cell: GridPoint, _ count: Int) -> Int { (((cell.col &* 73_856_093) ^ (cell.row &* 19_349_663)) & 0x7fff_ffff) % count }
         func corner(_ col: Int, _ row: Int) -> CGPoint { WorldMap.project(CGPoint(x: CGFloat(col) * tile, y: CGFloat(row) * tile)) }
-        func stroke(_ path: CGPath, color: UIColor, width: CGFloat, z: CGFloat) {
+        func stroke(_ path: CGPath, texture: SKTexture, opacity: CGFloat, width: CGFloat, z: CGFloat) {
             guard !path.isEmpty else { return }
             let node = SKShapeNode(path: path)
-            node.strokeColor = color
+            node.strokeTexture = texture
+            node.strokeColor = .white
+            node.alpha = opacity
             node.lineWidth = width
             node.lineCap = .round
             node.zPosition = z
@@ -2179,25 +2213,8 @@ final class LandStage {
             func at(_ x: CGFloat, _ y: CGFloat, _ z: CGFloat) -> CGPoint {
                 WorldMap.project(CGPoint(x: x * tile, y: y * tile)) + CGVector(dx: 0, dy: z)
             }
-            // In the walls' own stone, as graded in this land (the user, 2026-11-18: "The stairs of the
-            // terraces should have the same brick colors as the sides of the terraces"): the stairs'
-            // side and risers the mean colour of the wall turned the same way, the treads the top's paving's.
-            let litStone = Self.meanColour(art.picture(of: westWalls[0])) ?? Self.stairLitRiser
-            let shadedStone = Self.meanColour(art.picture(of: southWalls[0])) ?? Self.stairShadedRiser
-            let paving = Self.meanColour(art.picture(of: flags[0])) ?? Self.stairTread
-            let pavingAlt = Self.meanColour(art.picture(of: flags[1])) ?? Self.stairTreadAlt
-            func shape(_ points: [CGPoint], fill: UIColor, texture: SKTexture? = nil, z: CGFloat) {
-                let path = CGMutablePath()
-                path.addLines(between: points)
-                path.closeSubpath()
-                let node = SKShapeNode(path: path)
-                node.fillColor = texture == nil ? fill : .white
-                node.fillTexture = texture
-                node.strokeColor = Self.stairEdge
-                node.lineWidth = 1
-                node.lineJoin = .miter
-                node.zPosition = z
-                world.addChild(node)
+            func placeStep(_ points: [CGPoint], texture: SKTexture, z: CGFloat) {
+                world.addChild(TerraceSurfaces.face(texture, corners: points, z: z))
             }
             for (cell, ramp) in plateau.ramps {
                 let c = CGFloat(cell.col), r = CGFloat(cell.row)
@@ -2208,15 +2225,15 @@ final class LandStage {
                     let low = CGFloat(k) * step, high = CGFloat(k + 1) * step
                     let z = topZ - 0.25 + 0.01 * CGFloat(count - k)
                     if ramp == .south {
-                        shape([at(c, r + near, high), at(c + 1, r + near, high), at(c + 1, r + far, high), at(c, r + far, high)],
-                              fill: k % 2 == 0 ? paving : pavingAlt, z: z)
-                        shape([at(c, r + near, low), at(c + 1, r + near, low), at(c + 1, r + near, high), at(c, r + near, high)],
-                              fill: shadedStone, z: z + 0.005)
+                        placeStep([at(c, r + near, high), at(c + 1, r + near, high), at(c + 1, r + far, high), at(c, r + far, high)],
+                              texture: k.isMultiple(of: 2) ? surfaces.tread : surfaces.altTread, z: z)
+                        placeStep([at(c, r + near, low), at(c + 1, r + near, low), at(c + 1, r + near, high), at(c, r + near, high)],
+                              texture: surfaces.southRiser, z: z + 0.005)
                     } else {
-                        shape([at(c + near, r, high), at(c + far, r, high), at(c + far, r + 1, high), at(c + near, r + 1, high)],
-                              fill: k % 2 == 0 ? paving : pavingAlt, z: z)
-                        shape([at(c + near, r, low), at(c + near, r + 1, low), at(c + near, r + 1, high), at(c + near, r, high)],
-                              fill: litStone, z: z + 0.005)
+                        placeStep([at(c + near, r + 1, high), at(c + near, r, high), at(c + far, r, high), at(c + far, r + 1, high)],
+                              texture: k.isMultiple(of: 2) ? surfaces.tread : surfaces.altTread, z: z)
+                        placeStep([at(c + near, r + 1, low), at(c + near, r, low), at(c + near, r, high), at(c + near, r + 1, high)],
+                              texture: surfaces.westRiser, z: z + 0.005)
                     }
                 }
                 for k in 0..<count {
@@ -2228,12 +2245,18 @@ final class LandStage {
                 // the wall's own stone turned that way (the user, 2026-11-18: "the sides of the stairs should
                 // show the rocks"), its picture over the stepped side as it is over a wall's stretch, the same
                 // edge from the ground to the top.
-                shape(side, fill: ramp == .south ? litStone : shadedStone,
-                      texture: ramp == .south ? westWalls[pick(cell, westWalls.count)] : southWalls[pick(cell, southWalls.count)],
-                      z: topZ - 0.15)
+                let outline = CGMutablePath()
+                outline.addLines(between: side)
+                outline.closeSubpath()
+                let cheek = SKShapeNode(path: outline)
+                cheek.fillTexture = ramp == .south ? westWalls[pick(cell, westWalls.count)] : southWalls[pick(cell, southWalls.count)]
+                cheek.fillColor = .white
+                cheek.strokeColor = .clear
+                cheek.zPosition = topZ - 0.15
+                world.addChild(cheek)
             }
-            stroke(lips, color: UIColor(white: 1, alpha: 0.2), width: 1, z: topZ + 0.1)
-            stroke(shadows, color: UIColor(white: 0, alpha: 0.28), width: 2, z: topZ - 0.45)
+            stroke(lips, texture: surfaces.cap, opacity: 0.2, width: 1, z: topZ + 0.1)
+            stroke(shadows, texture: surfaces.foot, opacity: 0.28, width: 2, z: topZ - 0.45)
             // Its shade on the ground away from the sun, a block its height (and its balustrade's).
             canopy.addBlock(feet: plateau.cells.filter { plateau.ramps[$0] == nil }.map { map.center(of: $0) },
                             height: rise + Self.railHeight * 0.5,
@@ -2302,5 +2325,77 @@ final class LandStage {
         let haze: [CGFloat] = [0.86, 0.9, 0.94]
         let channel = (0..<3).map { average[$0] + (haze[$0] - average[$0]) * 0.4 }
         return UIColor(red: channel[0], green: channel[1], blue: channel[2], alpha: 1)
+    }
+}
+
+/// Native cuts from the selected terrace masonry. Grading is explicit because
+/// these private material strips have no game object or manifest entry.
+struct TerraceSurfaces {
+    let tread, altTread, southRiser, westRiser, cap, foot, caveSouth, caveWest: SKTexture
+
+    init(art: ArtLibrary, palette: MapPalette?) {
+        func material(_ name: String) -> SKTexture {
+            guard let image = art.gradedTile("terrace_" + name, palette: palette) else {
+                return art.tileTexture("terrace_flag")
+            }
+            let texture = SKTexture(cgImage: image)
+            texture.filteringMode = .nearest
+            return texture
+        }
+        tread = material("step_top")
+        altTread = material("step_top_alt")
+        southRiser = material("step_riser_s")
+        westRiser = material("step_riser_w")
+        cap = material("edge_cap")
+        foot = material("edge_foot")
+        caveSouth = material("cave_steps_s")
+        caveWest = material("cave_steps_w")
+    }
+
+    /// The older world renderer builds its walls from the map's own accent
+    /// stone. Keep the step relief, shifting its palette to that same stone.
+    func localStone(_ stone: CGImage, art: ArtLibrary) -> (SKTexture) -> SKTexture {
+        func mean(_ image: CGImage) -> SIMD3<Double> {
+            guard let pixels = PixelImage.pixels(of: image, width: image.width, height: image.height) else { return .zero }
+            var sum = SIMD3<Double>.zero, count = 0
+            for offset in stride(from: 0, to: pixels.count, by: 4) where pixels[offset + 3] == 255 {
+                sum += SIMD3(Double(pixels[offset]), Double(pixels[offset + 1]), Double(pixels[offset + 2]))
+                count += 1
+            }
+            return sum / Double(max(1, count))
+        }
+        let target = mean(stone)
+        let source = mean(art.picture(of: caveSouth))
+        let anchor = (source.x * 0.299 + source.y * 0.587 + source.z * 0.114)
+        return { texture in
+            let image = art.picture(of: texture)
+            guard var rgba = PixelImage.pixels(of: image, width: image.width, height: image.height) else { return texture }
+            for offset in stride(from: 0, to: rgba.count, by: 4) where rgba[offset + 3] == 255 {
+                let light = Double(rgba[offset]) * 0.299 + Double(rgba[offset + 1]) * 0.587 + Double(rgba[offset + 2]) * 0.114
+                for channel in 0..<3 {
+                    rgba[offset + channel] = UInt8(clamping: Int((target[channel] + light - anchor).rounded()))
+                }
+            }
+            guard let fitted = PixelImage.make(rgba, width: image.width, height: image.height) else { return texture }
+            let mapped = SKTexture(cgImage: fitted)
+            mapped.filteringMode = .nearest
+            return mapped
+        }
+    }
+
+    /// Map the four native texture corners to the original projected face.
+    /// The bounds and depth are the same ones used for the walkable ramp.
+    static func face(_ texture: SKTexture, corners: [CGPoint], z: CGFloat) -> SKSpriteNode {
+        let box = corners.reduce(CGRect.null) { $0.union(CGRect(origin: $1, size: .zero)) }
+        let node = SKSpriteNode(texture: texture, size: box.size)
+        node.anchorPoint = .zero
+        node.position = box.origin
+        node.zPosition = z
+        let vertices = [0, 1, 3, 2].map { i in
+            SIMD2<Float>(Float((corners[i].x - box.minX) / box.width),
+                         Float((corners[i].y - box.minY) / box.height))
+        }
+        node.warpGeometry = SKWarpGeometryGrid(columns: 1, rows: 1).replacingByDestinationPositions(positions: vertices)
+        return node
     }
 }

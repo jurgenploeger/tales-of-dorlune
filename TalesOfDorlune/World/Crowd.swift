@@ -227,7 +227,7 @@ final class Crowd {
         for _ in 0..<(def.crowd?.villagers ?? 0) {
             guard let home = spot(near: map.center, radius: spread) else { continue }
             let name = villagerNames.popLast() ?? L("Villager")
-            let race = Content.shared.races.randomElement()?.id ?? "human"
+            let race = Content.shared.playableRaces.randomElement()?.id ?? "human"
             let art = GameSession.registerPerson(race: race, look: Self.randomLook(race: race))
             let walker = Self.person(name, art: art, color: .white)
             walker.walkSpeed = .random(in: 50...66)
@@ -275,10 +275,32 @@ final class Crowd {
     /// One of the map's own people, looking as their entry says, the rest of their look drawn from
     /// where they are in the map's list so they look the same on every visit (and in every language).
     private func addLocal(_ local: Local, on mapID: String, world: SKNode) {
-        let content = Content.shared
         let def = local.def
-        // Every part drawn whether it's given or not, so giving one leaves the others as they were.
-        var draw = SeededRandom(text: "\(mapID)/local/\(local.index)")
+        let seed = "\(mapID)/local/\(local.index)"
+        let fitting = Self.registerLocal(def, seed: seed)
+        let name = Content.pausedAppearanceRaces.contains("dwarf") ? Self.pausedLocalTitles[seed] ?? def.name : def.name
+        let walker = Self.person(name, art: fitting.art, color: .white)
+        walker.setWeapon(fitting.held)
+        walker.walkSpeed = fitting.speed
+        let facing = def.face.flatMap(Direction.init(rawValue:))
+        let member = Member(name: name, kind: .villager, walker: walker, pet: Self.pet(def.pet), home: local.home,
+                            roam: def.roam ?? 0, lines: def.lines, story: true, route: local.walk, facing: facing)
+        member.art = fitting.art
+        add(member, to: world)
+        if let facing { walker.face(facing) }
+    }
+
+    private static let pausedLocalTitles = [
+        "snow_white_forest/local/1": "Fennick",
+        "snow_white_forest/local/2": "Grimbly",
+        "snow_white_forest/local/3": "Hobb",
+        "valley_of_fear/local/1": "Tolly",
+    ]
+
+    static func registerLocal(_ def: MapDef.Local, seed: String) -> (art: String, held: ItemDef?, speed: CGFloat) {
+        let content = Content.shared
+        // Draw from the original roster so masking one race cannot reroll the residents' other features.
+        var draw = SeededRandom(text: seed)
         let options = content.appearance
         let race = content.races.randomElement(using: &draw)?.id
         let gender = options.genders.randomElement(using: &draw)?.id
@@ -290,17 +312,12 @@ final class Crowd {
                         skin: def.skin ?? skin ?? Look.standard.skin, gender: def.gender ?? gender, style: def.style ?? style)
         // In the hat that goes with their armour too, as they looked when it was part of it.
         let armor = def.wear.flatMap(content.item)
+        let held = def.hold.flatMap(content.item)
+        let hasKnownGear = (def.wear == nil || armor != nil) && (def.hold == nil || held != nil)
         let art = GameSession.registerPerson(race: def.race ?? race ?? "human", look: look, armor: armor,
-                                             worn: [armor?.headpiece.flatMap(content.item)].compactMap { $0 })
-        let walker = Self.person(def.name, art: art, color: .white)
-        walker.setWeapon(def.hold.flatMap(content.item))
-        walker.walkSpeed = .random(in: 44...56, using: &draw)
-        let facing = def.face.flatMap(Direction.init(rawValue:))
-        let member = Member(name: def.name, kind: .villager, walker: walker, pet: Self.pet(def.pet), home: local.home,
-                            roam: def.roam ?? 0, lines: def.lines, story: true, route: local.walk, facing: facing)
-        member.art = art
-        add(member, to: world)
-        if let facing { walker.face(facing) }
+                                             worn: [GameSession.headpiece(of: armor)].compactMap { $0 },
+                                             weapon: held, allowsTownArt: hasKnownGear)
+        return (art, held, .random(in: 44...56, using: &draw))
     }
 
     /// Whether a town's market traders stand under their signs (`placeTraders`). Closed for now (the user,
@@ -361,7 +378,7 @@ final class Crowd {
         let top = min(levels.upperBound, GameSession.levelCap)
         let level = Int.random(in: min(levels.lowerBound, top)...top)
         let classID = level < content.classChoiceLevel ? "novice" : (content.classes.filter { $0.id != "novice" }.randomElement()?.id ?? "novice")
-        let race = content.races.randomElement()?.id ?? "human"
+        let race = content.playableRaces.randomElement()?.id ?? "human"
         return Adventurer(name: name, raceID: race, classID: classID, level: level,
                           look: randomLook(race: race), petSpecies: Bool.random() ? companion(forLevel: level, climate: climate) : nil,
                           hostile: danger && Int.random(in: 0..<5) < 2, sealStones: Int.random(in: 0...3))
@@ -454,14 +471,14 @@ final class Crowd {
             let hosting = host != nil && head === host
             if !hosting, member.profile?.hostile == false || member.story, together < 90 {
                 walker.path = []
-                walker.face(Direction(player - walker.position, current: walker.facing))
+                walker.face(toward: player - walker.position)
                 member.wait = max(member.wait, 1.5)
             }
             walker.markFootstep()
             if let ahead = member.ahead {
                 // In line behind the one ahead, on the trail of whoever leads.
                 walker.follow(ahead.walker, dt: dt, footstep: head.walker.footstep(behind: CGFloat(member.place) * 36), canStand: standable)
-                if !hosting, together < 90 { walker.face(Direction(player - walker.position, current: walker.facing)) }
+                if !hosting, together < 90 { walker.face(toward: player - walker.position) }
             } else if !walker.path.isEmpty {
                 walker.followPath(dt: dt)
                 walker.setWalking(true)
@@ -503,7 +520,7 @@ final class Crowd {
                     member.calm = 25
                     walker.path = []
                     walker.setWalking(false)
-                    walker.face(Direction(player - walker.position, current: walker.facing))
+                    walker.face(toward: player - walker.position)
                     speak([L("Hey! You there!"), L("Fight me!"), L("This is my turf!"), L("Let's see what you've got!")].randomElement() ?? L("Fight me!"),
                           by: member, bubble: true)
                     onChallenge?(profile)
@@ -542,7 +559,7 @@ final class Crowd {
                 // Beside you (adventurers stop on their own once they're this near): the offer.
                 walker.path = []
                 walker.setWalking(false)
-                walker.face(Direction(player - walker.position, current: walker.facing))
+                walker.face(toward: player - walker.position)
                 member.wait = 6
                 buyer = nil
                 nextBuyer = .random(in: 30...90, using: &rng)
@@ -819,7 +836,7 @@ final class Crowd {
         member.wait = 600
         member.chat = 600
         member.noticed = true
-        member.walker.face(Direction(point - member.walker.position, current: member.walker.facing))
+        member.walker.face(toward: point - member.walker.position)
         member.walker.say(line, for: 600)
         onChat?(member.name, line, member.kind, member.art, member.profile)
     }
@@ -912,7 +929,7 @@ final class Crowd {
         member.walker.setWalking(false)
         let head = Self.head(of: member)
         for mate in members where Self.head(of: mate) === head { mate.walker.revealTag() }
-        member.walker.face(Direction(player - member.walker.position, current: member.walker.facing))
+        member.walker.face(toward: player - member.walker.position)
         member.wait = 3
         member.chat = member.story ? .random(in: 9...14) : .random(in: 20...45)
         member.noticed = true
