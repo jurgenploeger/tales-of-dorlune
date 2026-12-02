@@ -14,3 +14,12 @@ cows, crab), in art-variants/critters/: every canvas exactly today's size, hard 
 same row, the frames of each critter differing only where they move. batch1_results.png: today's (top) and
 ChatGPT's (bottom) at 4x on grass. Batches 2 and 3 (birds, butterflies, flocks; lizard, rat, spider, scorpion,
 wisp) still to run.
+
+Batch 4 (2026-12-02, the user: "The cows kinda look too small in comparison with the hero"): the cows and sheep
+again, bigger. The hero stands 31 pixels; the cow stood 17 and the sheep 16. New canvases: cow 45 × 33 (about 25
+tall), sheep 33 × 25 (about 20). Attach size_reference.png and batch4's _8x pictures (ChatGPT's own frames from
+batch 1), paste batch4/PROMPT.txt. Bring back the zip: its PNGs go in art-variants/critters/ over the old ones, then
+python3 tools/critter_art.py. The game takes each critter's size from its PNG (Critters.swift), so nothing else
+changes. Not scaled in the game instead: at 1.45 their pixels wouldn't match the hero's (docs/sprite-acceptance.md
+*One art pixel, one size*).
+
