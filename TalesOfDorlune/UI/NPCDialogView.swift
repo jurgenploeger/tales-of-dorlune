@@ -157,6 +157,9 @@ struct NPCDialogView: View {
     /// Debug flag `parchment`.
     private var parchment: Bool { DebugLaunch.parchmentDialogue }
     private static let parchmentColor = Color(red: 0.98, green: 0.94, blue: 0.84)
+    /// Every parchment conversation's box this tall (the user, 2026-12-02: "The conversation boxes should always have
+    /// the same height"): room for three lines and a row of buttons; only more than that (a quest's offer) grows it.
+    private static let parchmentHeight: CGFloat = 150
 
     private func parchmentStack(proxy: GeometryProxy, screen: GeometryProxy, bust: UIImage?, bottom: CGFloat) -> some View {
         let art = ArtLibrary.shared
@@ -203,7 +206,7 @@ struct NPCDialogView: View {
         // it a strip under their feet. 0.9.74's floor (1.2 times their room) and 0.9.75's (1.6) were
         // about as tall as the window already was, so it didn't grow (0.9.76, the user's call). Held on
         // its side, no more than most of the room it has.
-        return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: parchment ? 96 : min(speakerRoom * 2, maxHeight * 0.8)) {
+        return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: parchment ? Self.parchmentHeight : min(speakerRoom * 2, maxHeight * 0.8)) {
             // The prototype's name is a tab over the box's corner instead (below).
             if parchment { Color.clear.frame(height: 14) } else { SpeakerPlaque(name: npc.name) }
             if npc.role == .quests {
@@ -922,6 +925,8 @@ private struct QuestConversation: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(L("Next"))
+                    // Down in the box's corner (the user, 2026-12-02: "The arrow should be more to the bottom").
+                    .offset(x: 4, y: 12)
                 }
             }
         } else {
