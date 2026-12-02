@@ -896,8 +896,10 @@ nonisolated final class WorldMap: @unchecked Sendable {
 
     private func drawnRoadCells() -> Set<GridPoint> {
         let fillet = ArtLibrary.roadFillet
-        // Within this of the edge counts as on it: a prop's foot is wider than a point.
-        let margin = 0.15
+        // Within this of the edge counts as on it: a prop's foot is wider than a point, and nudged off its cell's
+        // middle (at 0.15 a bush half a cell across, set down just outside, still stood half on the road: the user,
+        // 2026-12-02, "There is still a scenery prop on the road").
+        let margin = 0.4
         var near: [GridPoint: [Int]] = [:]
         for (index, spot) in roadSpots.enumerated() {
             let reach = spot.half + Self.drawnRoadVerge + fillet / 4 + margin

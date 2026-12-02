@@ -30,6 +30,7 @@ struct NPCDialogView: View {
     /// A shop's page: what it sells, or what it buys from you. Debug `sell=<item>` opens on Sell.
     @State private var shopPage: ShopPage = DebugLaunch.shopDeal?.selling == true ? .sell : .buy
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         if npc.role == .guild, let path = GuildPath(rawValue: npc.classId ?? "") {
@@ -156,16 +157,22 @@ struct NPCDialogView: View {
     /// Debug flag `parchment`.
     private var parchment: Bool { DebugLaunch.parchmentDialogue }
     private static let parchmentColor = Color(red: 0.98, green: 0.94, blue: 0.84)
+    /// Every parchment conversation's box this tall (the user, 2026-12-02: "The conversation boxes should always have
+    /// the same height"): room for three lines and a row of buttons; only more than that (a quest's offer) grows it.
+    private static let parchmentHeight: CGFloat = 150
 
     private func parchmentStack(proxy: GeometryProxy, screen: GeometryProxy, bust: UIImage?, bottom: CGFloat) -> some View {
         let art = ArtLibrary.shared
         let picture = bust ?? art.npcDoll(npc, mapID: session.data.mapID)
-        // Whole points to an art pixel, so the pixels stay square and crisp: as many as fit in 38% of the
-        // screen's height (at least one).
         let pixelsHigh = max(1, (picture.cgImage?.height ?? Int(picture.size.height)))
         let pixelsWide = max(1, (picture.cgImage?.width ?? Int(picture.size.width)))
-        let whole = max(1, Int((proxy.size.height * 0.38 / CGFloat(pixelsHigh)).rounded(.down)))
-        let height = CGFloat(pixelsHigh * whole), width = CGFloat(pixelsWide * whole)
+        // Counted in the screen's own pixels, not whole points (the user, 2026-12-02: "The NPC artwork should be
+        // bigger": at whole points it fell back to one a pixel, 160 points tall), so each art pixel is still a whole
+        // number of the screen's: as many as fit in 38% of the screen's height, at least a point's worth.
+        let deviceScale = max(1, displayScale)
+        let devicePixels = max(Int(deviceScale.rounded()), Int((proxy.size.height * 0.38 * deviceScale / CGFloat(pixelsHigh)).rounded(.down)))
+        let perPixel = CGFloat(devicePixels) / deviceScale
+        let height = CGFloat(pixelsHigh) * perPixel, width = CGFloat(pixelsWide) * perPixel
         return VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
                 .allowsHitTesting(false)
@@ -199,7 +206,7 @@ struct NPCDialogView: View {
         // it a strip under their feet. 0.9.74's floor (1.2 times their room) and 0.9.75's (1.6) were
         // about as tall as the window already was, so it didn't grow (0.9.76, the user's call). Held on
         // its side, no more than most of the room it has.
-        return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: parchment ? 96 : min(speakerRoom * 2, maxHeight * 0.8)) {
+        return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: parchment ? Self.parchmentHeight : min(speakerRoom * 2, maxHeight * 0.8)) {
             // The prototype's name is a tab over the box's corner instead (below).
             if parchment { Color.clear.frame(height: 14) } else { SpeakerPlaque(name: npc.name) }
             if npc.role == .quests {
@@ -918,6 +925,8 @@ private struct QuestConversation: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(L("Next"))
+                    // Down in the box's corner (the user, 2026-12-02: "The arrow should be more to the bottom").
+                    .offset(x: 4, y: 12)
                 }
             }
         } else {
