@@ -21,16 +21,23 @@ enum TestHeroes {
         "tamer": ("human", "jelly"),
     ]
 
-    /// Debug builds (Xcode) and TestFlight (the App Store's sandbox), not the App Store.
+    /// Every build that isn't the App Store's: Xcode's debug builds, and TestFlight, whose receipt is
+    /// named `sandboxReceipt` (the App Store's is `receipt`). That's a local file, so it needs no
+    /// network and can't fail: the button was missing in 0.9.277 when `AppTransaction` didn't answer
+    /// (the user, 2026-12-02: "whenever we launch a new version, it should be for all non-app-store
+    /// builds"). Anything that fails to say it's the App Store's counts as not.
     static func isAvailable() async -> Bool {
         #if DEBUG
         return true
         #else
-        guard let result = try? await AppTransaction.shared else { return false }
-        switch result {
-        case .verified(let transaction), .unverified(let transaction, _):
-            return transaction.environment != .production
+        if Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" { return true }
+        if let result = try? await AppTransaction.shared {
+            switch result {
+            case .verified(let transaction), .unverified(let transaction, _):
+                return transaction.environment != .production
+            }
         }
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent != "receipt"
         #endif
     }
 
