@@ -616,6 +616,7 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   App Store Connect asks for from April 2027; the Screenshots run can pick it too, input `runner`), so a mistake fails that
   TestFlight build (Xcode Cloud isn't used: its GitHub app was uninstalled on 2026-10-23). Read every
   changed line for what the compiler would catch (a name renamed in one place and not another broke 0.9.42).
+- **Test tools show in every non-App-Store build** (the user, 2026-12-02: the Set up test heroes button was missing in 0.9.277 TestFlight): Developer-section tools use `TestHeroes.isAvailable` (debug, TestFlight's `sandboxReceipt`, never the App Store's `receipt`), and a check that needs the network must never be the only way in.
 - **Never redraw Retro Diffusion's art in code** (the user, 2026-10-24: "that's actually really good"). Every
   asset with a `request` in art/assets.json is RD's and stays as it is, and so does what's `derive`d from it.
   Draw in code only what RD never made, or what it got wrong and the user asked to have fixed.
