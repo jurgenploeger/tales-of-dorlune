@@ -861,6 +861,8 @@ nonisolated final class WorldMap: @unchecked Sendable {
         }
         let tile = ground[cell.row][cell.col]
         guard tile != .path, tile != .water else { return false }
+        // Nor where the road as drawn covers it, past the cells it painted (`isUnderDrawnRoad`).
+        guard !isUnderDrawnRoad(cell) else { return false }
         guard max(abs(cell.col - center.col), abs(cell.row - center.row)) > 2 else { return false }
         // Nothing in the way right beside tall grass: a big mossy rock stood in the middle of a
         // patch, spreading over the cells round its own (the user, 2026-11-19).
@@ -870,6 +872,63 @@ nonisolated final class WorldMap: @unchecked Sendable {
             return false
         }
         return true
+    }
+
+    /// How far a carved road's drawn edge lies past the half width it painted (`GroundTiles.roadVerge`; keep
+    /// the two in step).
+    static let drawnRoadVerge = 0.2
+
+    /// The cells whose middle the roads as drawn cover, for `roadSpots.count` spots (`isUnderDrawnRoad`).
+    private var drawnRoad: (count: Int, cells: Set<GridPoint>)?
+
+    /// Whether a carved road as it's drawn (`ArtLibrary.organicTile`: its spots' half widths and verge, the
+    /// roads rounded into each other where they meet, `roadFillet`) covers `cell`'s middle, or comes within
+    /// a little of it. The sand spreads past the cells it painted, along its curves and most where two
+    /// roads meet, and a bush stood on the road there (the user, 2026-12-02: "There's a scene item on the
+    /// road"). Worked out again whenever more roads have been carved.
+    func isUnderDrawnRoad(_ cell: GridPoint) -> Bool {
+        if drawnRoad?.count != roadSpots.count { drawnRoad = (roadSpots.count, drawnRoadCells()) }
+        return drawnRoad?.cells.contains(cell) ?? false
+    }
+
+    private func drawnRoadCells() -> Set<GridPoint> {
+        let fillet = ArtLibrary.roadFillet
+        // Within this of the edge counts as on it: a prop's foot is wider than a point.
+        let margin = 0.15
+        var near: [GridPoint: [Int]] = [:]
+        for (index, spot) in roadSpots.enumerated() {
+            let reach = spot.half + Self.drawnRoadVerge + fillet / 4 + margin
+            for col in Int((spot.x - reach).rounded(.down))...Int((spot.x + reach).rounded(.down)) {
+                for row in Int((spot.y - reach).rounded(.down))...Int((spot.y + reach).rounded(.down)) {
+                    let dx = Double(col) + 0.5 - spot.x, dy = Double(row) + 0.5 - spot.y
+                    guard (dx * dx + dy * dy).squareRoot() < reach else { continue }
+                    near[GridPoint(col: col, row: row), default: []].append(index)
+                }
+            }
+        }
+        // A town's square cobbles its streets cell by cell, not along their curves (`GroundTiles.inTown`).
+        let square: (origin: GridPoint, width: Int, height: Int)? = def.town == nil ? nil : townSquare
+        var cells: Set<GridPoint> = []
+        for (cell, indices) in near {
+            if let square, cell.col >= square.origin.col, cell.col < square.origin.col + square.width,
+               cell.row >= square.origin.row, cell.row < square.origin.row + square.height { continue }
+            let x = Double(cell.col) + 0.5, y = Double(cell.row) + 0.5
+            // Each road's depth the deepest of its spots, the roads' rounded together (as `organicTile`).
+            var joined = -Double.infinity, own = -Double.infinity
+            var road = roadSpots[indices[0]].road
+            for index in indices {
+                let spot = roadSpots[index]
+                if spot.road != road {
+                    joined = ArtLibrary.smoothMax(joined, own, fillet)
+                    own = -.infinity
+                    road = spot.road
+                }
+                let dx = x - spot.x, dy = y - spot.y
+                own = max(own, spot.half + Self.drawnRoadVerge - (dx * dx + dy * dy).squareRoot())
+            }
+            if ArtLibrary.smoothMax(joined, own, fillet) > -margin { cells.insert(cell) }
+        }
+        return cells
     }
 
     /// Whether something in the way in `cell` leaves the cells you can walk to round it joined: they
