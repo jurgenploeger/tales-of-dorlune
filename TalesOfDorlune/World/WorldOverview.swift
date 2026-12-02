@@ -1,8 +1,8 @@
 import Observation
 import UIKit
 
-/// Every land's map for the world map (`WorldAtlas`): the same picture as its minimap, one pixel a
-/// cell (`WorldScene.overview(of:art:)`). A land you're in hands its minimap over, and one next door
+/// Every land's map for the world map (`WorldAtlas`): the same picture as its minimap, `MapArt.scale` pixels a
+/// cell, its own trees and buildings on it (`WorldScene.illustrated`). A land you're in hands its minimap over, and one next door
 /// its own as soon as it's laid out (`GameCoordinator.buildNextDoor`); the rest are laid out one at
 /// a time in the background, those round you first, and kept on disk after (for this build of the
 /// game and its maps), so the world map opens on the whole continent.
@@ -73,7 +73,18 @@ final class WorldOverview {
                 guard images[def.id] == nil, pending[def.id] == nil else { continue }
                 let around = Continent.neighbourhood(of: def)
                 let map = await Task.detached(priority: .utility) { await MapLayouts.shared.lay(def, caves: caves, around: around) }.value
-                remember(def.id, WorldScene.overview(of: map, art: ArtLibrary.shared), spots: Self.spots(of: map))
+                let people = Self.spots(of: map)
+                // Planned as the continent plans it (`LandPlanner`, seeded, so the same), for its own trees and
+                // buildings on the map (`MapArt`), giving the frame back between steps and waiting while the
+                // continent builds the lands round you.
+                let planner = LandPlanner(def: def, map: map, art: ArtLibrary.shared)
+                let rest: () async -> Void = { [weak self] in
+                    try? await Task.sleep(for: .milliseconds(4))
+                    while self?.isHeld == true { try? await Task.sleep(for: .milliseconds(300)) }
+                }
+                await planner.planUpToLocals(pause: rest)
+                await planner.planTheRest(pause: rest)
+                remember(def.id, WorldScene.illustrated(of: map, plan: planner.plan, art: ArtLibrary.shared), spots: people)
             }
             making = false
         }
@@ -124,9 +135,10 @@ final class WorldOverview {
     }
 
     /// How the lands are drawn on it: one more each time that changes (each land its own shape now,
-    /// clear where a land next door's is, `Region`; its people's spots kept with it since 5), so the
+    /// clear where a land next door's is, `Region`; its people's spots kept with it since 5; pixel art,
+    /// three pixels a cell with its trees and buildings, since 6, `MapArt`), so the
     /// pictures kept are drawn afresh even in the same build.
-    private static let look = 5
+    private static let look = 6
 
     /// This build of the game and its maps: the version, the build, how they're drawn (`look`) and
     /// a hash of the maps and the continent (FNV-1a).

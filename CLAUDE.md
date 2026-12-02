@@ -62,6 +62,17 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   half on the line (`GroundTiles.seamBlend`, `pixelShare`, `ArtLibrary.blendedIn`, the pair's one pattern so both sides
   meet); a snow border keeps its patches and snow (`snowOver`), and roads, ponds, shores and patches theirs. The scenery still comes in patches.
   The world map (`WorldAtlas`) shows every land's minimap where it lies (`WorldOverview`, cached on disk).
+  Since 0.9.279 both are a soft painted map (the user, 2026-12-02, after a cosy painted town map: "really correct with
+  the actual world"; then, of `tools/map_style_preview.py`'s mock-up, "more like this what you had, also remove all the
+  unnecessary trees and buildings"): `MapArt.illustrate`, 3 pixels a cell (`MapArt.scale`), shown smoothed (a cave's
+  one-pixel map crisp): the land's one-pixel overview's colours blended softly cell to cell (its hills' tones too), its
+  water, sea, roads and a town's wall as each cell's mask blurred and cut (lower for what runs a cell wide), a sand rim,
+  foam and paler shallows by the sea, a pale bank round the water, a road's edge darker on the grass, and one tree for
+  each 4-cell square where its plan grew three or more (the world map's background layouts plan their lands too,
+  `WorldOverview.prepare`); no houses. Its places are
+  round pins (`MinimapIcon`, `MapPinArt`): a dark brown carved ring (the user's pick), a disc in the kind's colour, a point
+  whose tip is on the spot; on the world map a person's shows their portrait's face, a quest's "!" or "?" over it.
+  `tools/map_art_preview.py` mirrors the drawing (trees scattered, hills flat); keep the two in step.
   The continent is one scene (`ContinentScene`, docs/continuous-world.md): `World` holds which land owns each world
   cell and where you can walk; each land near you is laid out, planned (`LandPlanner`) and drawn a 32-cell chunk at a
   time round you, its ground by `GroundTiles`, its hills and shore by `HillArt.painter`, what it sets down and its

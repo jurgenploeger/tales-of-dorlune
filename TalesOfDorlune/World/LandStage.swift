@@ -34,7 +34,8 @@ final class LandStage {
     let shift: CGVector
     private let art: ArtLibrary
     private let session: GameSession
-    private let plan: LandPlan
+    /// What it set down, for the map's trees and buildings too (`MapArt`).
+    let plan: LandPlan
     private let tiles: GroundTiles
     /// Each pictured entrance occupies its actual face and extends toward the road. Characters
     /// walking in front of its high jamb still need to draw in front of the same single sprite.
@@ -363,7 +364,7 @@ final class LandStage {
         npcs.compactMap { npc -> GameSession.MinimapMark? in
             guard !npc.node.isHidden else { return nil }
             guard let kind = session.minimapKind(for: npc.def) else { return nil }
-            return GameSession.MinimapMark(cell: map.cell(at: npc.node.position), kind: kind)
+            return GameSession.MinimapMark(cell: map.cell(at: npc.node.position), kind: kind, art: npc.def.art)
         }
     }
 

@@ -163,7 +163,7 @@ struct CaveMap: View {
                         .rotationEffect(.degrees(-45))
                         .scaleEffect(x: 1, y: 0.5)
                     ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
-                        MinimapIcon(kind: mark.kind)
+                        MinimapIcon(kind: mark.kind, art: mark.art)
                             .offset(offset(of: mark.cell, in: picture, zoom: zoom))
                     }
                     // Where you are, pulsing as on the world map (`HereMarker`).
