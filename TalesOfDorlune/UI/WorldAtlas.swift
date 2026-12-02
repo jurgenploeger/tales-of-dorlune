@@ -251,8 +251,9 @@ struct WorldAtlas: View {
                 .frame(width: size.width, height: size.height)
                 .overlay(alignment: .topLeading) {
                     if let picture, framing.scale > 0 {
+                        // A soft painted map (`MapArt`), smoothed as it's enlarged.
                         Image(decorative: picture, scale: 1)
-                            .interpolation(.none)
+                            .interpolation(.medium)
                             .resizable()
                             .frame(width: CGFloat(columns), height: CGFloat(rows))
                             .transformEffect(turned)

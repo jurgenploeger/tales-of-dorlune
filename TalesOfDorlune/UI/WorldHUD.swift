@@ -1074,8 +1074,9 @@ private struct MinimapWindow: View {
             Color.clear
                 .frame(width: layer, height: layer)
                 .overlay(alignment: .topLeading) {
+                    // A soft painted map (`MapArt`), smoothed as it's enlarged; a cave's, a pixel a cell, kept crisp.
                     Image(uiImage: picture.image)
-                        .interpolation(.none)
+                        .interpolation(picture.image.size.width > CGFloat(picture.columns) * 1.5 ? .medium : .none)
                         .resizable()
                         .frame(width: CGFloat(picture.columns) * zoom, height: CGFloat(picture.rows) * zoom)
                         .colorMultiply(Color(red: tint.r, green: tint.g, blue: tint.b))

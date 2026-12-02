@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A preview of the world map and minimap as the game draws them since 0.9.279 (`TalesOfDorlune/World/MapArt.swift`,
+"""A preview of the world map and minimap as the game draws them since 0.9.279, a soft painted map (`TalesOfDorlune/World/MapArt.swift`,
 the pins in `MapPinArt`, `TalesOfDorlune/UI/WorldHUD.swift`), from the real continent (content/world.json, maps.json):
 each cell a colour (its land's ground, the roads, rivers and sea), grown three times by AdvMAME3x, the sand rim,
 foam and shallows along the sea, the pale bank round the water, the road's darker edge, and trees and houses as
@@ -124,8 +124,8 @@ def render(land_id, cols, rows_):
             lines += [[(mx + a, my + b), (mx + c, my + d)] for a, b, c, d in town.get("streets", [])]
         for stops in lines:
             for x, y in wl.along(stops):
-                for dx in (0, 1):
-                    c, r = int(math.floor(x)) - left + dx, top - 1 - int(math.floor(y))
+                for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                    c, r = int(math.floor(x)) - left + dx, top - 1 - int(math.floor(y)) + dy
                     if 0 <= c < cols and 0 <= r < rows_ and kind[r, c] == LAND:
                         kind[r, c], colour[r, c] = ROAD, PATH
         if town:
@@ -140,73 +140,62 @@ def render(land_id, cols, rows_):
                             houses.append((mx + hx, my + hy))
         for b in maps[lid].get("buildings") or []:
             houses.append((mx + b["x"], my + b["y"]))
-    # AdvMAME3x on the kinds, colours following.
+    # Each cell's value grown K times and box-blurred twice; the shapes cut at half (MapArt.illustrate).
     H, W = rows_ * K, cols * K
-    gk = np.zeros((H, W), np.uint8)
-    gc = np.zeros((H, W, 3), np.uint8)
-    for y in range(rows_):
-        for x in range(cols):
-            def at(dx, dy):
-                return (min(max(y + dy, 0), rows_ - 1), min(max(x + dx, 0), cols - 1))
-            A, B, C, D, E, F, G, Hh, I = (at(-1, -1), at(0, -1), at(1, -1), at(-1, 0), at(0, 0), at(1, 0), at(-1, 1), at(0, 1), at(1, 1))
-            k = lambda p: (int(kind[p]), tuple(colour[p]) if kind[p] == LAND else None)
-            out = [E] * 9
-            if k(B) != k(Hh) and k(D) != k(F):
-                if k(D) == k(B): out[0] = D
-                if (k(D) == k(B) and k(E) != k(C)) or (k(B) == k(F) and k(E) != k(A)): out[1] = B
-                if k(B) == k(F): out[2] = F
-                if (k(D) == k(B) and k(E) != k(G)) or (k(D) == k(Hh) and k(E) != k(A)): out[3] = D
-                if (k(B) == k(F) and k(E) != k(I)) or (k(Hh) == k(F) and k(E) != k(C)): out[5] = F
-                if k(D) == k(Hh): out[6] = D
-                if (k(D) == k(Hh) and k(E) != k(I)) or (k(Hh) == k(F) and k(E) != k(G)): out[7] = Hh
-                if k(Hh) == k(F): out[8] = F
-            for n, p in enumerate(out):
-                gk[y * K + n // 3, x * K + n % 3] = kind[p]
-                gc[y * K + n // 3, x * K + n % 3] = colour[p]
-    img = gc.copy()
-    pad = np.pad(gk, 4, constant_values=OCEAN)
+    def field(values):
+        big = np.kron(values.astype(float), np.ones((K, K)))
+        for _ in range(2):
+            for axis in (0, 1):
+                big = sum(np.roll(big, d, axis=axis) for d in range(-K, K + 1)) / (2 * K + 1)
+        return big
+    land_w = field(kind == LAND)
+    rgb = np.stack([field(np.where(kind == LAND, colour[..., c], 0)) for c in range(3)], -1) / np.maximum(land_w, 1e-3)[..., None]
+    sea_m, water_m, road_m = field(kind == OCEAN), field(kind == RIVER), field(kind == ROAD)
+    gk = np.full((H, W), LAND, np.uint8)
+    gk[road_m > 0.3] = ROAD
+    gk[water_m > 0.4] = RIVER
+    gk[sea_m > 0.5] = OCEAN
+    img = np.clip(rgb, 0, 255).astype(np.uint8)
+    pad = np.pad(gk, 1, constant_values=OCEAN)
     def nb(test):
         m = np.zeros_like(gk, bool)
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            m |= test(pad[4 + dy:4 + dy + H, 4 + dx:4 + dx + W])
+            m |= test(pad[1 + dy:1 + dy + H, 1 + dx:1 + dx + W])
         return m
     landish = lambda a: (a == LAND) | (a == ROAD)
-    near4 = np.zeros_like(gk, bool)
-    for dy in range(-4, 5):
-        for dx in range(-4, 5):
-            if abs(dx) + abs(dy) <= 4:
-                near4 |= landish(pad[4 + dy:4 + dy + H, 4 + dx:4 + dx + W])
     sea_nb, water_nb, road_nb, land_nb = nb(lambda a: a == OCEAN), nb(lambda a: a == RIVER), nb(lambda a: a == ROAD), nb(landish)
-    def apply(mask, fn):
+    def paint(mask, fn):
         ys, xs = np.nonzero(mask)
         for y, x in zip(ys, xs):
-            img[y, x] = fn(tuple(int(v) for v in gc[y, x]), x, y)
-    apply((gk == LAND) & sea_nb, lambda c, x, y: mix(c, SAND, 0.75))
-    apply((gk == LAND) & ~sea_nb & water_nb, lambda c, x, y: mix(c, BANK, 0.65))
-    apply((gk == LAND) & ~sea_nb & ~water_nb & road_nb, lambda c, x, y: shade(c, 0.8))
-    apply(gk == ROAD, lambda c, x, y: mix(c, CREAM, 0.35))
-    apply((gk == RIVER) & land_nb, lambda c, x, y: shade(c, 1.18))
-    apply((gk == OCEAN) & land_nb, lambda c, x, y: FOAM if (x // 2 + y // 3) % 4 != 3 else c)
-    apply((gk == OCEAN) & ~land_nb & near4, lambda c, x, y: mix(c, FOAM, 0.28))
-    # Trees scattered by ground (the game: its plan's own), houses.
+            img[y, x] = fn(tuple(int(v) for v in img[y, x]), x, y)
+    paint((gk == LAND) & sea_nb, lambda c, x, y: mix(c, SAND, 0.75))
+    paint((gk == LAND) & ~sea_nb & water_nb, lambda c, x, y: mix(c, BANK, 0.65))
+    paint((gk == LAND) & ~sea_nb & ~water_nb & road_nb, lambda c, x, y: shade(c, 0.84))
+    paint(gk == ROAD, lambda c, x, y: mix(PATH, CREAM, 0.45))
+    paint(gk == RIVER, lambda c, x, y: shade(WATER, 1.18) if land_nb[y, x] else WATER)
+    paint((gk == OCEAN) & land_nb, lambda c, x, y: FOAM if (x // 2 + y // 3) % 4 != 3 else SEA)
+    sea_pix = (gk == OCEAN) & ~land_nb
+    ys, xs = np.nonzero(sea_pix)
+    for y, x in zip(ys, xs):
+        shallow = max(0.0, min(1.0, (0.98 - sea_m[y, x]) * 6))
+        img[y, x] = mix(SEA, FOAM, 0.3 * shallow)
+    # A tree for each 4-cell square of a wood (the game: three or more of its plan's trees there; here scattered).
     rng = random.Random(3)
-    stands = []
     density = {"tile_forest_floor": 0.12, "tile_dark_grass": 0.09, "tile_grass": 0.05, "tile_swamp": 0.07, "tile_snow": 0.05,
                "tile_sand": 0.01, "tile_desert": 0.005, "tile_scree": 0.02}
-    crowns = {"tile_snow": (60, 120, 100), "tile_sand": (96, 160, 80), "tile_desert": (120, 150, 70)}
+    blocks = {}
     for (r, c), g in ground.items():
-        if kind[r, c] != LAND or rng.random() > density.get(g, 0.04):
-            continue
-        rows = PINE if g == "tile_snow" else (BIG if rng.random() < 0.25 else TREE)
-        crown = crowns.get(g, rng.choice([(78, 150, 70), (96, 168, 74), (200, 120, 160), (214, 140, 60)]))
-        stands.append((r * K + K - 1, c * K + K // 2, rows, crown))
-    roofs = [(176, 92, 74), (120, 84, 160), (78, 120, 170), (200, 130, 60), (90, 140, 80)]
-    for hx, hy in houses:
-        c, r = int(hx) - left, top - 1 - int(hy)
-        if 0 <= c < cols and 0 <= r < rows_:
-            stands.append((r * K + K - 1, c * K + K // 2, house_rows(rng.choice([7, 9])), rng.choice(roofs)))
+        if kind[r, c] == LAND and rng.random() < density.get(g, 0.04):
+            blocks.setdefault((r // 4, c // 4), []).append((r, c, g))
+    stands = []
+    for trees in blocks.values():
+        if len(trees) >= 3:
+            r, c, g = trees[0]
+            crown = {"tile_snow": (60, 120, 100), "tile_sand": (96, 160, 80)}.get(g, (78, 150, 70))
+            stands.append((r * K + K - 1, c * K + K // 2, PINE if g == "tile_snow" else TREE, crown))
     for y, x, rows, base in sorted(stands, key=lambda s: s[0]):
-        draw(img, [list(r) for r in rows], x, y, base)
+        if gk[min(y, H - 1), min(x, W - 1)] == LAND:
+            draw(img, [list(r) for r in rows], x, y, base)
     return Image.fromarray(img)
 
 
@@ -245,7 +234,7 @@ def main(argv):
     sheet = Image.new("RGBA", (pic.width, pic.height + pins.height), (40, 30, 22, 255))
     sheet.paste(pic, (0, 0))
     sheet.alpha_composite(pins, (0, pic.height))
-    sheet = sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST)
+    sheet = sheet.resize((sheet.width * 2, sheet.height * 2), Image.BILINEAR)
     sheet.save(out)
     print(f"wrote {out} ({sheet.width}x{sheet.height})")
 

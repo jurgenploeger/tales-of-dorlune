@@ -4,9 +4,9 @@
     {
       "version": "0.9.279",
       "date": "2026-12-02",
-      "title": "Pixel-art maps",
+      "title": "Painted maps",
       "notes": [
-        "The world map and the minimap are drawn as pixel art, with every land's own trees, houses, roads and rivers.",
+        "The world map and the minimap are soft painted maps of every land's own roads, rivers, coasts and woods.",
         "Places on the maps are round pins, and on the world map people's pins show their faces."
       ]
     },
