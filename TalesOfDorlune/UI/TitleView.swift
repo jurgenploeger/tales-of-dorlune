@@ -189,6 +189,11 @@ struct TitleView: View {
                 SettingsView(onImportBackup: {
                     showingSettings = false
                     importing = true
+                }, onSetUpTestHeroes: {
+                    let shown = TestHeroes.setUp()
+                    saves = SaveStore.all()
+                    selectedSlot = shown
+                    closeSettings()
                 }, page: settingsPage)
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -35,6 +35,8 @@ struct SettingsView: View {
     var onQuitToTitle: (() -> Void)?
     /// The title screen's Import a backup (its file picker lives there).
     var onImportBackup: (() -> Void)?
+    /// The title screen's Set up test heroes (`TestHeroes`): it lists the games again after.
+    var onSetUpTestHeroes: (() -> Void)?
     /// The page shown: the window's tab you're on.
     var page: SettingsPage = .general
 
@@ -58,6 +60,9 @@ struct SettingsView: View {
     @State private var justSaved = false
     @State private var confirmQuit = false
     @State private var confirmDelete = false
+    /// Debug builds and TestFlight only (`TestHeroes.isAvailable`).
+    @State private var testHeroesShown = false
+    @State private var confirmTestHeroes = false
     @State private var backup: SaveBackup?
     @State private var exporting = false
     @State private var backedUp = false
@@ -260,6 +265,27 @@ struct SettingsView: View {
                         .font(HUDStyle.font(10))
                         .foregroundStyle(HUDStyle.dim)
                         .fixedSize(horizontal: false, vertical: true)
+                    if testHeroesShown, let onSetUpTestHeroes {
+                        Button {
+                            confirmTestHeroes = true
+                        } label: {
+                            Label(L("Set up test heroes"), icon: .hammer)
+                        }
+                        .buttonStyle(PixelButtonStyle(compact: true))
+                        .alert(L("Set up test heroes?"), isPresented: $confirmTestHeroes) {
+                            Button(L("Set up"), role: .destructive, action: onSetUpTestHeroes)
+                            Button(L("Cancel"), role: .cancel) {}
+                        } message: {
+                            Text(testHeroesMessage)
+                        }
+                        Text(L("Three level 200 heroes, one of each class, to test with. Only in TestFlight and Xcode."))
+                            .font(HUDStyle.font(10))
+                            .foregroundStyle(HUDStyle.dim)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .task {
+                    testHeroesShown = onSetUpTestHeroes != nil ? await TestHeroes.isAvailable() : false
                 }
 
                 if let session, let onQuitToTitle {
@@ -290,6 +316,15 @@ struct SettingsView: View {
         .foregroundStyle(HUDStyle.cream)
         .tint(HUDStyle.gold)
         .toggleStyle(PixelSwitchStyle())
+    }
+
+    /// What Set up test heroes will do to the games there are (`TestHeroes.plan`).
+    private var testHeroesMessage: String {
+        let plan = TestHeroes.plan()
+        guard let kept = plan.kept else {
+            return L("There's no game of {hero}'s, so none is deleted: three level 200 heroes are added, one of each class.", ["hero": TestHeroes.keptName])
+        }
+        return L("{hero}'s game is kept and raised to level 200, {count} other games are deleted for good, and a level 200 hero is added for each other class.", ["hero": kept.hero.name, "count": plan.deleted.count])
     }
 
     /// A group of settings: its name over it with a gold rule, as every window's groups are
