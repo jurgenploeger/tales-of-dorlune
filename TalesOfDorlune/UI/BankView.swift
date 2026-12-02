@@ -43,7 +43,7 @@ struct BankView: View {
 
             if let picked {
                 ItemInfoCard(session: session, item: picked.item, onClose: { self.picked = nil }, banking: picked.side)
-                    .transition(.opacity)
+                    .modalFade()
             }
         }
         .animation(.easeOut(duration: 0.15), value: picked?.id)

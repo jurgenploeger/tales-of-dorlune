@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
-"""Art for the few battle marks that aren't light, drawn in code like tools/item_art.py (free):
-writes art/sprites/fx_<name>.png. The elemental spells themselves are drawn in light and colour
-(TalesOfDorlune/Battle/ElementEffects.swift); these are poison's bubbles (AilmentEffects.swift) and the
-marks by a fighter's HP bar: poison (a purple drop), lowered stats (a crimson arrow down, a curse's)
-and raised ones (a blue arrow up, a buff's). The bubble is pixel art; the marks are smooth and glossy,
-drawn at 3x and shown at a third of their size.
+"""Export the picked poison bubble and the three legacy glossy status sheets.
 
-    python3 tools/fx_art.py                  # every sprite
-    python3 tools/fx_art.py --sheet out.png  # also a 4x contact sheet to look at
+    python3 tools/fx_art.py
+    python3 tools/fx_art.py --sheet out.png
 """
 
+from io import BytesIO
 import math
 import pathlib
 import sys
@@ -17,7 +13,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from item_art import SPRITES, encode_png, hexc  # noqa: E402
 
-WATER = [hexc("0e3c74"), hexc("1c6ab0"), hexc("48a8f0"), hexc("a8dcff"), hexc("ffffff")]
+from picked_effects import picked_bytes
 
 
 class Canvas:
@@ -40,28 +36,6 @@ class Canvas:
                 row += bytes(self.px[y // scale][x // scale] or (0, 0, 0, 0))
             rows.append(bytes(row))
         return encode_png(self.w * scale, self.h * scale, b"".join(rows))
-
-
-def pixels(rows, palette):
-    """A canvas from rows of characters, each a key of `palette` ('.' is empty)."""
-    c = Canvas(len(rows[0]), len(rows))
-    for y, row in enumerate(rows):
-        for x, key in enumerate(row):
-            if key != ".":
-                c.px[y][x] = palette[key]
-    return c
-
-
-# ---------------------------------------------------------------- poison
-
-def bubble():
-    c = Canvas(9, 9)
-    for i in range(48):
-        a = i / 48 * math.tau
-        c.set(4 + math.cos(a) * 3.4, 4 + math.sin(a) * 3.4, WATER[3])
-    c.set(3, 2, WATER[4])
-    c.set(2, 3, WATER[4])
-    return c
 
 
 # ---------------------------------------------------------------- the marks by the HP bar
@@ -167,10 +141,10 @@ def status_raise():
 
 def sprites():
     return {
-        "fx_bubble": bubble(),
-        "fx_status_poison": status_poison(),
-        "fx_status_curse": status_curse(),
-        "fx_status_raise": status_raise(),
+        "fx_bubble": picked_bytes("fx_bubble", 9, 9, 1),
+        "fx_status_poison": status_poison().png(),
+        "fx_status_curse": status_curse().png(),
+        "fx_status_raise": status_raise().png(),
     }
 
 
@@ -180,9 +154,9 @@ def contact_sheet(art, path, zoom=4):
     cell = 48 * zoom + 8
     cols = 8
     sheet = Image.new("RGB", (cols * cell, ((len(names) + cols - 1) // cols) * (cell + 14)), (88, 140, 88))
-    import io
     for i, name in enumerate(names):
-        img = Image.open(io.BytesIO(art[name].png(zoom)))
+        with Image.open(BytesIO(art[name])) as source:
+            img = source.resize((source.width * zoom, source.height * zoom), Image.Resampling.NEAREST)
         x = (i % cols) * cell + (cell - img.width) // 2
         y = (i // cols) * (cell + 14) + 12 + (cell - img.height) // 2
         sheet.paste(img, (x, y), img)
@@ -193,8 +167,8 @@ def contact_sheet(art, path, zoom=4):
 
 def main():
     art = sprites()
-    for name, canvas in art.items():
-        (SPRITES / f"{name}.png").write_bytes(canvas.png())
+    for name, png in art.items():
+        (SPRITES / f"{name}.png").write_bytes(png)
     print(f"wrote {len(art)} sprites to art/sprites/fx_*.png")
     if "--sheet" in sys.argv:
         path = sys.argv[sys.argv.index("--sheet") + 1]

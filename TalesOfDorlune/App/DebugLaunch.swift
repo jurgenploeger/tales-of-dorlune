@@ -62,6 +62,7 @@ import SpriteKit
 ///   skin=<id>      this skin tone (content/appearance.json `skin`)
 ///   gender=<id>    male | female | other (picks the race's matching sheet)
 ///   battle[=n]     start in a random battle on the current map (n: exactly that many monsters)
+///   foes=<id[:level]>[+<id[:level]>…]  with battle: exactly these monsters, in this order
 ///   win            with battle, duel or boss: the foes fall at once and the victory plays out
 ///   duel           start in a duel with an adventurer of your level (with win: their dropped goods);
 ///                  `duel=party`, with the two others they travel with too
@@ -86,6 +87,7 @@ import SpriteKit
 ///   cast=<skill>[:n[:t]]  with battle: once everyone is in, the hero casts that skill (at skill level n;
 ///                  a one-target skill at monster t on the field, counting from 0, else the first)
 ///   fxstop=<s>     with cast: the battle slows right down and freezes s seconds into the cast
+///   stillfx        exercise the battle renderer's Reduce Motion path on a synthetic launch
 ///   seal=ok|fail[:stone]  with battle: once everyone is in, the hero's Seal Stone flies at the first
 ///                  monster and holds or breaks (that kind of stone; with fxstop, frozen part-way)
 ///   turntimer=<s>  battles give you s seconds to choose before you attack (none otherwise in debug)
@@ -156,6 +158,7 @@ import SpriteKit
 ///   titlepage=<p>  the title screen opens on settings | news (What's new) | languages | create
 ///   saves=n        the title screen lists n made-up games (up to 3, in a folder of their own), with
 ///                  What's new not read yet
+///   chibi          opt into the private 64 px sprite fittings
 ///   use=<item>     with menu=bag: the window for who gets that item is open (a potion, or a toy)
 enum DebugLaunch {
     private static var flags: [String: String] {
@@ -172,7 +175,35 @@ enum DebugLaunch {
         #endif
     }
 
+    static let previewsChibi = flags["chibi"] != nil
+    static var reducesBattleMotion: Bool { flags["stillfx"] != nil }
+    /// Fixed Rat Cavern lineup and a local geometry/action receipt for a new synthetic game.
+    static var checksCaptureCrowd: Bool { isActive && flags["capturecrowd"] != nil }
+    /// `foes=red_bull:40+shadow_red_bull:40`: with `battle`, exactly these monsters, in this order (no
+    /// level for one picks a level from the map's encounter range). For a screenshot of one monster.
+    static var battleFoes: [(String, Int)]? {
+        guard isActive, let raw = flags["foes"] else { return nil }
+        let foes = raw.split(whereSeparator: { $0 == "+" || $0 == "," }).compactMap { part -> (String, Int)? in
+            let bits = part.split(separator: ":")
+            guard let id = bits.first.map(String.init), !id.isEmpty else { return nil }
+            return (id, bits.count > 1 ? Int(bits[1]) ?? 0 : 0)
+        }
+        return foes.isEmpty ? nil : foes
+    }
+
+    #if DEBUG
+    static func writeCaptureCheck(_ name: String, _ values: [String: Any]) {
+        guard checksCaptureCrowd,
+              let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
+              let data = try? JSONSerialization.data(withJSONObject: values, options: [.sortedKeys]) else { return }
+        try? data.write(to: folder.appending(path: "capture-check-\(name).json"), options: .atomic)
+    }
+    #endif
+
     static var forcesLandscape: Bool { flags["landscape"] != nil }
+    #if DEBUG
+    static var forcesPortraitForCaptureCheck: Bool { checksCaptureCrowd && flags["portrait"] != nil }
+    #endif
     /// `dark` or `light`: the app in that look, whatever Settings say (GameSettings.appearanceChoices).
     static var appearance: String? { flags["dark"] != nil ? "dark" : flags["light"] != nil ? "light" : nil }
     /// `curtain`: the loading screen, held at 41%, instead of the title.
@@ -182,6 +213,14 @@ enum DebugLaunch {
     /// `turntimer=40`: battles give you that many seconds to choose (debug launches have no clock
     /// otherwise, so screenshots can wait in a battle).
     static var turnSeconds: TimeInterval? { flags["turntimer"].flatMap(Double.init) }
+    /// Every NPC conversation is the parchment one since 2026-12-01 (the user's pick; flat parchment box, the
+    /// character above it); `classicdialog` (debug) shows the old wood window. `dim=0.4` its dimming.
+    static var parchmentDialogue: Bool { flags["classicdialog"] == nil }
+    static var dialogueDim: Double { flags["dim"].flatMap(Double.init) ?? 0.4 }
+    /// `flipmouth`: cave mouths drawn the other way round (the drawings no land uses).
+    static var flipMouth: Bool { flags["flipmouth"] != nil }
+    /// Which way the stick points straight into the cave mouth `mouth=` stood the hero before (`enter`).
+    nonisolated(unsafe) static var enterStick: CGVector?
     /// `wave=3`: a boss fight opens at that wave, skipping the ones before.
     static var bossWave: Int? { flags["wave"].flatMap { Int($0) } }
     /// `turn=30`: the world map opens turned that many degrees clockwise, as if twisted with two fingers.
@@ -865,9 +904,17 @@ enum DebugLaunch {
         if let pick = mouthFlag.first.flatMap({ Int($0) }), let def = Content.shared.map(session.data.mapID) {
             let grid = WorldMap(def: def)
             let out = mouthFlag.count > 1 ? Double(mouthFlag[1]) ?? 6 : 6
+            // `mouth=0:3:1`: that many cells to the side of its middle too, along the face (an outer trigger cell).
+            let side = mouthFlag.count > 2 ? Double(mouthFlag[2]) ?? 0 : 0
             if grid.crags.indices.contains(pick), let mouth = grid.hills[grid.crags[pick].hill].mouth {
-                let spot = GridPoint(col: Int((mouth.x - mouth.into.x * out).rounded(.down)), row: Int((mouth.y - mouth.into.y * out).rounded(.down)))
+                let x = mouth.x - mouth.into.x * out - mouth.into.y * side
+                let y = mouth.y - mouth.into.y * out + mouth.into.x * side
+                let spot = GridPoint(col: Int(x.rounded(.down)), row: Int(y.rounded(.down)))
                 session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot) ?? spot)
+                // `enter`: the stick held straight in, toward the mouth (a live walk through it).
+                let ahead = WorldMap.project(CGPoint(x: mouth.into.x, y: mouth.into.y))
+                let length = max(0.001, (ahead.x * ahead.x + ahead.y * ahead.y).squareRoot())
+                enterStick = CGVector(dx: ahead.x / length, dy: ahead.y / length)
             }
         }
         if let pick = flags["harbor"].flatMap({ Int($0) }), let def = Content.shared.map(session.data.mapID) {
@@ -1097,6 +1144,57 @@ enum DebugLaunch {
         // `quiet`: footsteps switched off in Settings. It stays off, so its scene runs last.
         if flags["quiet"] != nil {
             UserDefaults.standard.set(false, forKey: GameSettings.footstepsKey)
+        }
+        // `calm`: no monster cuts in while a screenshot waits.
+        if flags["calm"] != nil {
+            Task {
+                for _ in 0..<720 where !(coordinator.isReady && coordinator.mapScene.view != nil) {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                coordinator.mapScene.holdsEncounters = true
+            }
+        }
+        // `out` (with `from=`, inside a cave): walk back out by the road to that map, the stick held toward its edge.
+        if flags["out"] != nil, let from = flags["from"], let def = Content.shared.map(coordinator.session.data.mapID),
+           let road = def.exits.first(where: { $0.to == from }) {
+            let grid: CGPoint = switch road.edge {
+            case .north: CGPoint(x: 0, y: 1)
+            case .south: CGPoint(x: 0, y: -1)
+            case .east: CGPoint(x: 1, y: 0)
+            case .west: CGPoint(x: -1, y: 0)
+            }
+            let screen = WorldMap.project(grid)
+            let length = max(0.001, (screen.x * screen.x + screen.y * screen.y).squareRoot())
+            let stick = CGVector(dx: screen.x / length, dy: screen.y / length)
+            Task {
+                for _ in 0..<720 where !(coordinator.isReady && coordinator.mapScene.view != nil) {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                coordinator.mapScene.holdsEncounters = true
+                try? await Task.sleep(for: .seconds(4))
+                // Until the map changes: out, you stand where the road brings you, not walking on.
+                let cave = coordinator.session.data.mapID
+                for _ in 0..<160 where coordinator.session.data.mapID == cave {
+                    coordinator.input.move = stick
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+                coordinator.input.move = .zero
+            }
+        }
+        // `enter` (with `mouth=`): walk straight into the cave's mouth for ten seconds.
+        if flags["enter"] != nil, let stick = enterStick {
+            Task {
+                for _ in 0..<720 where !(coordinator.isReady && coordinator.mapScene.view != nil) {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                coordinator.mapScene.holdsEncounters = true
+                try? await Task.sleep(for: .seconds(4))
+                for _ in 0..<60 {
+                    coordinator.input.move = stick
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                coordinator.input.move = .zero
+            }
         }
         // `walk=1_0`: a loop round a long box, that way first, for as long as the app runs.
         if let walk = flags["walk"] {

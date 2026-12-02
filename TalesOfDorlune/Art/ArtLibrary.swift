@@ -21,6 +21,8 @@ nonisolated struct ArtAsset: Decodable {
     /// Which way a single picture looks, "left" (when not given) or "right": it has no side views,
     /// so walking the other way it's mirrored (`WalkCycle.mirrors`). A copy looks the way its base does.
     let faces: String?
+    /// Ground contact in native image pixels measured from its top-left corner.
+    var groundAnchor: CGPoint? = nil
 }
 
 /// One paper-doll layer (an art/sprites PNG) and how it's recoloured before stacking: by its own
@@ -49,13 +51,16 @@ struct WalkCycle {
     /// its ChatGPT sheet (`motion_<art>`, tools/monster_motion_art.py); nil for everything else.
     var idle: [Direction: [SKTexture]]? = nil
     var attack: [Direction: [SKTexture]]? = nil
+    var chibi: ChibiMotion? = nil
+    /// The companion can use the authored up-left row in portrait battles.
+    var northwest: (idle: [SKTexture], attack: [SKTexture])? = nil
 
     func frames(_ direction: Direction) -> [SKTexture] {
         frames[direction] ?? frames[.down] ?? []
     }
 
     func standing(_ direction: Direction) -> SKTexture? {
-        idle?[direction]?.first ?? frames(direction).first
+        chibi?.idle[ChibiHeading(direction).rawValue].first ?? idle?[direction]?.first ?? frames(direction).first
     }
 
     /// The same picture whichever way it goes (a single image, or a sheet with no side views): it's
@@ -81,6 +86,7 @@ final class ArtLibrary {
     private let manifest: ArtManifest
     private var textures: [String: SKTexture] = [:]
     private var cycles: [String: WalkCycle] = [:]
+    private var chibiNPCCycles: [String: WalkCycle] = [:]
     private var images: [String: UIImage] = [:]
     /// Sprites made at runtime (the customised hero, recoloured companions), keyed by id.
     private var runtime: [String: (asset: ArtAsset, key: String)] = [:]
@@ -88,6 +94,8 @@ final class ArtLibrary {
     private var gearLooks: [String: GearLook] = [:]
     /// Paper-doll layers stacked in place of a runtime sprite's base (body, locks, then hair or headgear).
     private var layerSets: [String: [ArtLayer]] = [:]
+    private var chibiFittings: [String: ChibiPreview.Fitting] = [:]
+    private var fallbackChibiFittings: [String: ChibiPreview.Fitting] = [:]
 
     init() {
         do {
@@ -197,12 +205,15 @@ final class ArtLibrary {
     /// `layers` (art/sprites PNGs, bottom first) replace the base's own picture when they all exist;
     /// the base still supplies the frame size and directions.
     func register(_ id: String, from base: String, recolor rules: [RecolorRule], key: String, gear: GearLook? = nil,
-                  layers: [ArtLayer]? = nil) {
+                  layers: [ArtLayer]? = nil, chibi: ChibiPreview.Fitting? = nil,
+                  fallbackChibi: ChibiPreview.Fitting? = nil) {
         guard runtime[id]?.key != key else { return }
         let kind = asset(base)?.kind ?? "monster"
         runtime[id] = (ArtAsset(id: id, kind: kind, frame: nil, directions: nil, scale: nil, derive: Derivation(from: base, recolor: rules), faces: nil), key)
         gearLooks[id] = gear
         layerSets[id] = layers
+        chibiFittings[id] = chibi
+        fallbackChibiFittings[id] = fallbackChibi
         textures[id] = nil
         gradedTextures[id] = nil
         cycles[id] = nil
@@ -219,11 +230,22 @@ final class ArtLibrary {
         return image
     }
 
+    /// Visible art pixels for views that supply their own spacing.
+    func trimmedArtImage(_ id: String) -> UIImage? {
+        let key = "item-tile:" + id
+        if let cached = images[key] { return cached }
+        guard let full = artImage(id), let image = full.cgImage else { return nil }
+        let trimmed = Self.visibleBounds(of: image).flatMap { image.cropping(to: $0) }
+            .map { UIImage(cgImage: $0) } ?? full
+        images[key] = trimmed
+        return trimmed
+    }
+
     /// A one-off recoloured portrait for pickers and previews (cached by `key`).
     func preview(from base: String, recolor rules: [RecolorRule], key: String, facing direction: Direction = .down,
-                 layers: [ArtLayer]? = nil) -> UIImage {
+                 layers: [ArtLayer]? = nil, chibi: ChibiPreview.Fitting? = nil) -> UIImage {
         let id = "preview:" + base + ":" + key + ":" + (layers ?? []).map(\.id).joined(separator: "+")
-        register(id, from: base, recolor: rules, key: key, layers: layers)
+        register(id, from: base, recolor: rules, key: key, layers: layers, chibi: chibi)
         return image(id, facing: direction)
     }
 
@@ -239,8 +261,8 @@ final class ArtLibrary {
     /// A dyed piece's icon (`ItemDef.dyed`): "<its piece's art>~<dye id>~<trim dye id>", that art
     /// recoloured toward the dyes (`Recolor.dyeRules`, from the picture's own main colour and trim), made
     /// the first time it's asked for and kept like the hero's. A weapon's held sprites ("held_<id>_side",
-    /// "_front": PNGs with no entry in the manifest) take their colours from its icon, so its blade and
-    /// hilt are dyed alike in the hand and in the bag.
+    /// "_front": PNGs with no entry in the manifest) use the palette of the artwork they were cut from.
+    /// An independently redrawn inventory icon can have different colours and geometry.
     private func dyedAsset(_ id: String) -> ArtAsset? {
         guard id.contains(ItemDef.dyeMark) else { return nil }
         let base = ItemDef.baseID(of: id)
@@ -248,9 +270,11 @@ final class ArtLibrary {
         let trim = ItemDef.trimDyeID(of: id).flatMap { Content.shared.item($0)?.dye }
         guard main != nil || trim != nil,
               let kind = manifest.assets.first(where: { $0.id == base })?.kind ?? (pngURL(base) != nil ? "item" : nil) else { return nil }
-        let item = Self.heldWeapon(base).flatMap { Content.shared.item($0) } ?? Content.shared.items.first { $0.art == base }
+        let heldID = Self.heldWeapon(base)
+        let item = heldID.flatMap { Content.shared.item($0) } ?? Content.shared.items.first { $0.art == base }
         guard let own = sourceImage(base) else { return nil }
-        let icon = item?.art.flatMap { $0 == base ? nil : sourceImage($0) }
+        let heldPalette = heldID.flatMap { sourceImage("held_palette_\($0)") }
+        let icon = heldPalette ?? item?.art.flatMap { $0 == base ? nil : sourceImage($0) }
         let weapon = item?.type == .weapon
         let rules = Recolor.dyeRules(for: icon ?? own, main: main, trim: trim, weapon: weapon, on: icon == nil ? nil : own)
         // An axe's handle is a layer of its own ("<art>_haft", tools/dye_art.py hafts), laid over the
@@ -650,11 +674,12 @@ final class ArtLibrary {
         let u = Int(((Double(ice.origin.col) + x) * Double(size)).rounded(.down))
         let v = Int(((Double(ice.origin.row) + y) * Double(size)).rounded(.down))
         let shore = ice.shore(x, y)
-        let drift = 0.6 * iceNoise(u, v, every: 9) + 0.4 * max(0, 1 - shore / 0.3) + 0.1 * iceHash(u, v)
+        let brush = WaterArtwork.ice(Int(((Double(ice.origin.col) + x) * Double(WorldMap.tilePixels)).rounded(.down)),
+                                     Int(((Double(ice.origin.row) + y) * Double(WorldMap.tilePixels)).rounded(.down)))
+        let drift = brush.frost + 0.4 * max(0, 1 - shore / 0.3)
         if drift > 0.66 { tone += 1 }
         tone = min(4, tone)
-        let lane = u + Int((0.35 * Double(v)).rounded(.down))
-        if shore > 0.12, ((lane % 64) + 64) % 64 < 2 || (((lane + 5) % 64) + 64) % 64 < 1 { tone = 4 }
+        if shore > 0.12, brush.glare { tone = 4 }
         if ice.cracks.contains(iceKey(u, v)) { tone = 0 }
         let colour = iceTones[tone]
         out[index] = UInt8(max(0, min(255, (colour.0 * 255).rounded())))
@@ -1357,7 +1382,7 @@ final class ArtLibrary {
                         // where the land had stopped dead at a flat blue (playtesting 2026-10-23).
                         // Chocolate too (the user, 2026-11-25), but not the blue shallows.
                         let natural = Self.isPondWater(layer.tile)
-                        let speck = Self.speck(px, py, cell)
+                        let speck = WaterArtwork.bank(cell: cell, x: px, y: py, size: size)
                         // Grass in the outline (the user, 2026-11-16): the land's own grass grows out over
                         // the waterline in blades, each its own height (`bladeReach`, along the screen's
                         // width across the world, so they meet from tile to tile), its tip a little lighter,
@@ -1645,6 +1670,10 @@ final class ArtLibrary {
     /// past the waterline, in cells: a blade every 1/13 of a cell (2 or 3 of a tile's pixels), most of
     /// them 1 to 6 pixels over the water, a few in between short of it, where the bank's earth shows.
     nonisolated static func bladeReach(_ across: Double) -> Double {
+        if let blades = roadBlades, let heights = roadBladeHeights {
+            let height = heights[blades.column(at: across)]
+            return height < 3 ? -0.16 : min(0.19, 0.02 + Double(height - 3) * 0.028)
+        }
         let blade = Int((across * 13).rounded(.down))
         var h = UInt32(truncatingIfNeeded: blade &* 668_265_263) ^ 0x9E37_79B9
         h = (h ^ (h >> 15)) &* 2_246_822_519
@@ -1756,6 +1785,13 @@ final class ArtLibrary {
     /// A pebble along a path's edge (`organicTile`) where `(gx, gy)`, in cells, falls on one: how it's
     /// lit there (from the top left, a dark rim at its lower right), else nil. A few to a cell, on a
     /// jittered grid, each its own size.
+    nonisolated private static let roadStones = GroundMaterial("road_cobbles", width: 176, height: 176)
+    nonisolated private static let roadPebbles = GroundMaterial("road_pebbles", width: 32, height: 8)
+    nonisolated private static let roadBlades = GroundMaterial("road_grass_blades", width: 176, height: 10)
+    nonisolated private static let roadTurf = GroundMaterial("road_turf_clumps", width: 176, height: 12)
+    nonisolated private static let roadBladeHeights = roadBlades?.silhouette
+    nonisolated private static let roadTurfHeights = roadTurf?.silhouette
+
     nonisolated static func edgePebble(_ gx: Double, _ gy: Double) -> Double? {
         let size = 0.24
         let cx = Int((gx / size).rounded(.down)), cy = Int((gy / size).rounded(.down))
@@ -1767,6 +1803,15 @@ final class ArtLibrary {
                 let py = (Double(cy + dy) + 0.25 + 0.5 * hash(kx, ky, 43)) * size
                 let radius = 0.05 + 0.045 * hash(kx, ky, 44)
                 let ox = (gx - px) / radius, oy = (gy - py) / (radius * 0.8)
+                if let pebbles = roadPebbles {
+                    guard ox >= -1, ox < 1, oy > -1, oy <= 1 else { continue }
+                    let pick = min(3, Int(hash(kx, ky, 45) * 4))
+                    let u = 8 * pick + min(7, Int((ox + 1) * 4))
+                    let v = min(7, Int((1 - oy) * 4))
+                    let index = (v * pebbles.width + u) * 4
+                    guard pebbles.rgba[index + 3] >= 128 else { continue }
+                    return Double(pebbles.rgba[index]) / 174
+                }
                 let d = ox * ox + oy * oy
                 guard d < 1 else { continue }
                 if d > 0.6, ox - oy > 0.2 { return 0.55 }
@@ -1786,6 +1831,9 @@ final class ArtLibrary {
     /// How far the grass reaches out over a town road's edge (in cells), along the edge: rounded
     /// clumps, each its own width and reach, repeating every four cells (`cobblePhase`).
     nonisolated private static func clumpReach(_ along: Double) -> Double {
+        if let turf = roadTurf, let heights = roadTurfHeights {
+            return 0.04 + 0.25 * Double(heights[turf.column(at: along)] - 2) / 10
+        }
         let k = Int(along.rounded(.down))
         let t = along - Double(k)
         let clump = (k % 4 + 4) % 4
@@ -1852,7 +1900,14 @@ final class ArtLibrary {
         let edge = second - best
         // Down the middle, past its sand; a stone at the edge in or out by a roll of its own.
         let core = depth + 0.1 * (hash(at.0, at.1, 21) - 0.5) > 0.2
-        if core, edge >= 0.05 {
+        if core, let stones = roadStones {
+            // Retain the source texture's relief while grading the paving for this town.
+            let tx = stones.column(at: wx), ty = stones.column(at: -wy)
+            let index = (ty * stones.width + tx) * 4
+            let light = (0.30 * Double(stones.rgba[index]) + 0.59 * Double(stones.rgba[index + 1])
+                         + 0.11 * Double(stones.rgba[index + 2])) / 173
+            colour = (stone.0 * light, stone.1 * light, stone.2 * light)
+        } else if core, edge >= 0.05 {
             if edge < 0.1 {
                 colour = (stone.0 * 0.5, stone.1 * 0.46, stone.2 * 0.44)   // the stone's dark outline
             } else {
@@ -1907,7 +1962,8 @@ final class ArtLibrary {
         let kind = kind(of: id)
         if kind == "walk_sheet" {
             let cycle = walkCycle(id)
-            return SpriteArt(texture: cycle.frames(.down).first ?? SKTexture(), size: cycle.size)
+            let frame = cycle.chibi == nil ? cycle.frames(.down).first : cycle.standing(.down)
+            return SpriteArt(texture: frame ?? SKTexture(), size: cycle.size)
         }
         let scale = CGFloat(asset(id)?.scale ?? 1)
         if let texture = generatedTexture(id) {
@@ -1925,7 +1981,40 @@ final class ArtLibrary {
         return cycle
     }
 
+    /// Named NPCs and their dialogue dolls use the sheet fitted to their placement.
+    func npcWalkCycle(_ npc: NPCDef, mapID: String) -> WalkCycle {
+        if let replacement = GameSession.temporaryHumanNPCArt(npc.art) { return walkCycle(replacement) }
+        let town = ChibiPreview.town.hasNPC(npc.art, mapID: mapID, npcID: npc.id)
+        let larger = ChibiPreview.shared.hasNPC(npc.art, mapID: mapID, npcID: npc.id)
+        if larger, town || DebugLaunch.previewsChibi, let cycle = fittedNPC(npc, using: .shared) { return cycle }
+        if town, let cycle = fittedNPC(npc, using: .town) { return cycle }
+        return walkCycle(npc.art)
+    }
+
+    private func fittedNPC(_ npc: NPCDef, using renderer: ChibiPreview) -> WalkCycle? {
+        let larger = renderer === ChibiPreview.shared
+        let key = (larger ? "pilot:" : "town:") + npc.art
+        if let cached = chibiNPCCycles[key] { return cached }
+        guard let motion = renderer.npc(npc.art) else { return nil }
+        var scale = CGFloat(asset(npc.art)?.scale ?? 1)
+        if larger, let townHeight = ChibiPreview.town.npcStandingHeight(npc.art),
+           let betaHeight = renderer.npcStandingHeight(npc.art) {
+            scale *= townHeight / betaHeight
+        }
+        let cycle = motion.cycle(scale: scale)
+        chibiNPCCycles[key] = cycle
+        return cycle
+    }
+
     private func makeWalkCycle(_ id: String) -> WalkCycle {
+        if let fitting = chibiFittings[id], let chibi = fitting.renderer.hero(fitting) {
+            let scale = fitting.renderer === ChibiPreview.shared ? ChibiPreview.playerDisplayScale : 1
+            return chibi.cycle(scale: scale)
+        }
+        if let fallback = fallbackChibiFittings.removeValue(forKey: id), let chibi = fallback.renderer.hero(fallback) {
+            chibiFittings[id] = fallback
+            return chibi.cycle
+        }
         let asset = asset(id)
         let kind = kind(of: id)
         let scale = CGFloat(asset?.scale ?? 1)
@@ -2003,6 +2092,9 @@ final class ArtLibrary {
         var cycle = WalkCycle(frames: walk, size: CGSize(width: side, height: side) * scale)
         cycle.idle = idle
         cycle.attack = attack
+        if image.height >= frame * 8 {
+            cycle.northwest = (idle: (0..<2).map { cell($0, 7) }, attack: (6..<9).map { cell($0, 7) })
+        }
         return cycle
     }
 
@@ -2121,7 +2213,10 @@ final class ArtLibrary {
         let asset = asset(id)
         let kind = kind(of: id)
         var cgImage: CGImage?
-        if let full = sourceImage(id) {
+        if chibiFittings[id] != nil, let chibi = walkCycle(id).chibi,
+           let face = chibi.idle[ChibiHeading(direction).rawValue].first {
+            cgImage = picture(of: face)
+        } else if let full = sourceImage(id) {
             if kind == "walk_sheet" {
                 let frame = CGFloat(asset?.frame ?? 48)
                 let layout = SheetLayout(asset: asset, width: CGFloat(full.width), height: CGFloat(full.height))
@@ -2145,7 +2240,12 @@ final class ArtLibrary {
     func face(_ id: String) -> UIImage {
         let cacheKey = id + "#face"
         if let cached = images[cacheKey] { return cached }
-        let whole = image(id)
+        let cropped = makeFace(image(id), of: id)
+        images[cacheKey] = cropped
+        return cropped
+    }
+
+    private func makeFace(_ whole: UIImage, of id: String) -> UIImage {
         guard let cgImage = whole.cgImage, let box = Self.visibleBounds(of: cgImage) else { return whole }
         var side = max(8, min(box.width, box.height * 0.62).rounded())
         // Centred on the head, not on the whole picture: a sparkle or a tail beside it would pull the
@@ -2154,15 +2254,51 @@ final class ArtLibrary {
         let middle = Self.headMiddle(of: cgImage, top: Int(box.minY), rows: Int(side)) ?? box.midX
         var rect = CGRect(x: min(max(0, (middle - side / 2).rounded()), max(0, CGFloat(cgImage.width) - side)),
                           y: max(0, box.minY - 1), width: side, height: side)
-        if let plain = plainFrame(id), let body = Self.visibleBounds(of: plain), let head = Self.skinBounds(of: plain) {
+        if let fitting = chibiFittings[id], walkCycle(id).chibi != nil {
+            rect = fitting.model?.portraitRect ?? CGRect(x: 12, y: 6, width: 40, height: 40)
+        } else if let plain = plainFrame(id), let body = Self.visibleBounds(of: plain), let head = Self.skinBounds(of: plain) {
             side = max(8, min(body.width, body.height * 0.62).rounded())
             let x = min(max(0, (head.midX - side / 2).rounded()), CGFloat(cgImage.width) - side)
             let y = min(max(0, (head.midY - side / 2).rounded()), CGFloat(cgImage.height) - side)
             rect = CGRect(x: x, y: y, width: side, height: side)
         }
-        let face = cgImage.cropping(to: rect).map { UIImage(cgImage: $0) } ?? whole
-        images[cacheKey] = face
-        return face
+        return cgImage.cropping(to: rect).map { UIImage(cgImage: $0) } ?? whole
+    }
+
+    /// Register the current look before framing the hero's doll for the HUD.
+    func heroPortrait(_ hero: Hero) -> UIImage {
+        let id = GameSession.heroArt
+        if runtime[id]?.key != GameSession.lookKey(for: hero) { GameSession.registerHero(hero, as: id) }
+        return face(id)
+    }
+
+    /// Illustrated bust for the speech window. Temporary human replacements keep their current look.
+    func npcConversationPortrait(_ id: String) -> UIImage? {
+        guard GameSession.temporaryHumanNPCArt(id) == nil else { return nil }
+        return artImage("portrait_\(id)_neutral")
+    }
+
+    /// Use the same standing doll as the named character's world sprite.
+    func npcDoll(_ npc: NPCDef, mapID: String) -> UIImage {
+        let key = "npc-doll:\(mapID):\(npc.id)"
+        if let cached = images[key] { return cached }
+        let result = npcWalkCycle(npc, mapID: mapID).standing(.down)
+            .map { UIImage(cgImage: picture(of: $0)) } ?? image(npc.art)
+        images[key] = result
+        return result
+    }
+
+    func npcAvatar(_ id: String) -> UIImage {
+        if let replacement = GameSession.temporaryHumanNPCArt(id) { return face(replacement) }
+        let key = id + "#npc-face"
+        if let cached = images[key] { return cached }
+        for map in Content.shared.maps {
+            guard let npc = map.npcs?.first(where: { $0.art == id }) else { continue }
+            let avatar = makeFace(npcDoll(npc, mapID: map.id), of: id)
+            images[key] = avatar
+            return avatar
+        }
+        return face(id)
     }
 
     /// The plain body (`GearLook.body`) a hero's sprite `id` is drawn on, facing you, cut from its

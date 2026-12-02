@@ -2,7 +2,8 @@
   "images": [
     {
       "idiom": "universal",
-      "filename": "icon-save-16.svg"
+      "filename": "icon-save-16.png",
+      "scale": "1x"
     }
   ],
   "info": {
@@ -10,7 +11,6 @@
     "version": 1
   },
   "properties": {
-    "preserves-vector-representation": true,
     "template-rendering-intent": "template"
   }
 }

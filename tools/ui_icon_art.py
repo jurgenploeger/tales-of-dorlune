@@ -334,6 +334,10 @@ def pixelled(img):
 def render(name):
     """The icon at 64 pixels: Retro Diffusion's drawing or the Bag's (`PICKED`), or drawn here and
     brought to their look (`pixelled`)."""
+    if name in {"more", "sparkles"}:
+        source = SPRITES.parent.parent / "art-variants" / "ui_signs_chatgpt" / f"ui_{name}.png"
+        with Image.open(source) as picked:
+            return picked.convert("RGBA")
     if name in PICKED:
         img = Image.open(SPRITES / f"{PICKED[name]}.png").convert("RGBA")
         assert img.size == (PIXELS, PIXELS), f"{PICKED[name]} is {img.size}, not {PIXELS} pixels"

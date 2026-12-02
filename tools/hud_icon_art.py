@@ -1,88 +1,72 @@
 #!/usr/bin/env python3
-"""Draw the static day, night and coordinate pictures for ArtPill at their HUD sizes.
+"""Fit the retained ChatGPT HUD drawings to the clock and location sockets.
 
-Each character is one art pixel. The day palette borrows from the gold coin,
-the night palette from silver and moonlight, and the pin from the red item ramp.
-Run from any directory, optionally with --sheet FILE for an enlarged preview.
+The originals stay under art-variants, outside the app bundle. A native drawing
+can be reproduced from its alpha bounds, the display grid and its family palette.
+Use --sheet FILE for the optional exact 8x review.
 """
 import argparse
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageColor
-
-from pixel_kit import outline_deep
+from PIL import Image, ImageColor, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "art-variants" / "hud" / "pill-symbols"
 SPRITES = ROOT / "art" / "sprites"
 
-
-def stamp(image, rows, palette, x, y):
-    for row_index, row in enumerate(rows):
-        for column, swatch in enumerate(row):
-            if swatch != ".":
-                image.putpixel((x + column, y + row_index), ImageColor.getcolor(palette[swatch], "RGBA"))
-
-
-def draw_sun():
-    palette = {"k": "#3e220d", "s": "#b96c1c", "a": "#eda730", "g": "#ffce45",
-               "h": "#ffe789", "w": "#fff5c7"}
-    # Temper the amber rays with the same one-pixel outline used on the coin.
-    # Treat the ray tips as separate stamps so the small diagonal notches stay open.
-    rays = Image.new("RGBA", (18, 18))
-    for rows, x, y in [
-        (["hg", "ga", "as"], 8, 1), (["as", "ga", "gs"], 8, 14),
-        (["hga", "gas"], 1, 8), (["ags", "gas"], 14, 8),
-        (["h.", ".g"], 3, 3), ([".h", "g."], 13, 3),
-        ([".g", "a."], 3, 13), (["g.", ".a"], 13, 13),
-    ]:
-        stamp(rays, rows, palette, x, y)
-    image = Image.fromarray(outline_deep(np.asarray(rays)))
-    stamp(image, [
-        "...kkkk...", "..khhggk..", ".khwwhggk.", "khwwhgggak", "khwhggggak",
-        "khgggggaak", "kgggggaaak", ".kgaaaask.", "..kasssk..", "...kkkk...",
-    ], palette, 4, 4)
-    return image
+# Native canvas, visible fitting box and the established palette of each socket icon.
+FIT = {
+    "pill_sun": (18, (18, 18), ("3e220d", "b96c1c", "d78411", "eda730", "f5ab14", "fbb424", "fdbd28", "ffce45", "ffe789", "fff5c7")),
+    "pill_moon": (18, (16, 17), ("341f40", "7c849c", "a4aec2", "d4d7d9", "ebe9e0", "fdfaeb")),
+    "pill_pin": (17, (14, 17), ("3d0b19", "a22938", "cd3841", "e74e4c", "ea5c4f", "f76154", "f88e78", "ffceac")),
+}
 
 
-def draw_moon():
-    image = Image.new("RGBA", (18, 18))
-    palette = {"k": "#341f40", "s": "#7c849c", "a": "#a4aec2", "g": "#d4d7d9",
-               "h": "#ebe9e0", "w": "#fdfaeb"}
-    stamp(image, [
-        "......kkk", "....kkhwk", "...khwwk", "..khwwhk", ".khwwhgk",
-        ".khwhgak", "khwhggak", "khhhggask", "khhaagaask", "khhgagggask.....k",
-        "khhhggggaaskk..kk", ".khhhggggaaaakkhk", ".khghhhhggggghgk",
-        "..khgggggghhggak", "...kaggghhhgaak", "....kkaaaaaskk", "......kkkkkk",
-    ], palette, 0, 0)
-    return image
-
-
-def draw_pin():
-    image = Image.new("RGBA", (17, 17))
-    palette = {"k": "#3d0b19", "s": "#a22938", "a": "#cd3841", "g": "#ea5c4f",
-               "h": "#f88e78", "w": "#ffceac"}
-    stamp(image, [
-        "....kkkkk", "..kkhhhhhkk", ".khwwhggggsk.", ".khwhgggggask.", "khwhgkkksgaak",
-        "khhgk...ksgak", "khhgk...ksgak", "khggk...ksgak", "kgggakkkgassk",
-        ".kggggaaassk.", "..kgggaaask..", "..kgggaassk..", "...kggaask...", "....kgask....",
-        "....kgask....", ".....ksk.....", "......k......",
-    ], palette, 2, 0)
-    return image
-
-
-DRAWINGS = {"pill_sun": draw_sun, "pill_moon": draw_moon, "pill_pin": draw_pin}
+def fit_image(name, canvas_size, visible_size, colors):
+    with Image.open(SOURCE / f"{name}.png") as source:
+        source = source.convert("RGBA")
+    mask = source.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0)
+    bounds = mask.getbbox()
+    if bounds is None:
+        raise ValueError(f"{name}: the source has no opaque pixels")
+    crop = source.crop(bounds)
+    nearest = crop.resize(visible_size, Image.Resampling.NEAREST)
+    alpha = np.array(nearest.getchannel("A")) >= 128
+    # A cell may straddle an ink line and a bright facet. Keep that source ink
+    # on the silhouette, and area-sample the enamel inside to retain the bevel.
+    if name == "pill_moon":
+        sample = nearest
+    else:
+        sample = crop.resize(visible_size, Image.Resampling.BOX)
+    rgb = np.array(sample.convert("RGB"), dtype=np.int32)
+    swatches = np.array([ImageColor.getrgb("#" + color) for color in colors])
+    distances = ((rgb[:, :, None, :] - swatches) ** 2).sum(axis=3)
+    fitted = swatches[distances.argmin(axis=2)]
+    mask = nearest.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+    core = ImageOps.expand(mask, border=1).filter(ImageFilter.MinFilter(3)).crop(
+        (1, 1, mask.width + 1, mask.height + 1))
+    edge = alpha & (np.array(core) == 0)
+    original = np.array(crop)
+    ink = (original[:, :, :3].max(axis=2) < 105) & (original[:, :, 3] >= 128)
+    ink_share = Image.fromarray(ink.astype(np.uint8) * 255).resize(visible_size, Image.Resampling.BOX)
+    center_ink = np.array(nearest.convert("RGB")).max(axis=2) < 105
+    fitted[center_ink | (edge & (np.array(ink_share) > 0))] = swatches[0]
+    native = Image.fromarray(np.dstack((fitted * alpha[:, :, None], 255 * alpha)).astype(np.uint8))
+    canvas = Image.new("RGBA", (canvas_size, canvas_size))
+    canvas.paste(native, ((canvas_size - native.width) // 2, (canvas_size - native.height) // 2))
+    return canvas
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sheet", type=Path)
     args = parser.parse_args()
-    sheet = Image.new("RGBA", (3 * 22, 22), "#17243a")
-    for index, (name, draw) in enumerate(DRAWINGS.items()):
-        image = draw()
-        image.save(SPRITES / f"{name}.png")
-        sheet.alpha_composite(image, (22 * index + 2, 2))
+    sheet = Image.new("RGBA", (66, 22), "#17243a")
+    for index, (name, geometry) in enumerate(FIT.items()):
+        native = fit_image(name, *geometry)
+        native.save(SPRITES / f"{name}.png")
+        sheet.alpha_composite(native, (22 * index + 2, 2))
     if args.sheet:
         sheet.resize((sheet.width * 8, sheet.height * 8), Image.Resampling.NEAREST).save(args.sheet)
 

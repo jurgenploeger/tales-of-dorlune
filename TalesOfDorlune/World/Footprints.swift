@@ -142,6 +142,10 @@ final class Footprints {
     /// The stamp's levels, 0 to 255, rows from the top; a row clear above and below for the lip.
     private static func stamp() -> (levels: [Int], width: Int, height: Int) {
         let width = reach.x * 2 + 1, height = reach.y * 2 + 3
+        if let stamp = GroundMaterial("ground_footfall_depth", width: width, height: height) {
+            return (stride(from: 0, to: stamp.rgba.count, by: 4).map { Int(stamp.rgba[$0]) }, width, height)
+        }
+        // Missing-resource recovery uses the original pressure profile.
         var levels = [Int](repeating: 0, count: width * height)
         for row in 1..<(height - 1) {
             for col in 0..<width {

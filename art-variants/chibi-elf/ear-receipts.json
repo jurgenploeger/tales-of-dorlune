@@ -1,0 +1,5795 @@
+{
+ "status": "verified private optional candidate",
+ "sourceGeneratedFile": "elf-ear-turnaround.png",
+ "sourceHash": "83885d209a0dd374519413e95db9ee709b35f1a67afe622c3285ea72494a0d23",
+ "archiveSHA256": "b45f0c3126c8aff59c5b8d4a3f6aa3734f7505696a09a8c9360b81ee989b5cbf",
+ "sourceRects": {
+  "S": [
+   [
+    [
+     64,
+     340,
+     157,
+     433
+    ],
+    [
+     16,
+     24,
+     25,
+     31
+    ]
+   ],
+   [
+    [
+     310,
+     340,
+     403,
+     433
+    ],
+    [
+     40,
+     24,
+     49,
+     31
+    ]
+   ]
+  ],
+  "SE": [
+   [
+    [
+     501,
+     339,
+     622,
+     431
+    ],
+    [
+     17,
+     24,
+     29,
+     31
+    ]
+   ],
+   [
+    [
+     779,
+     365,
+     811,
+     407
+    ],
+    [
+     42,
+     25,
+     44,
+     29
+    ]
+   ]
+  ],
+  "E": [
+   [
+    [
+     935,
+     339,
+     1083,
+     435
+    ],
+    [
+     17,
+     24,
+     33,
+     32
+    ]
+   ]
+  ],
+  "NE": [
+   [
+    [
+     1366,
+     365,
+     1398,
+     403
+    ],
+    [
+     21,
+     25,
+     24,
+     28
+    ]
+   ],
+   [
+    [
+     1555,
+     328,
+     1638,
+     425
+    ],
+    [
+     36,
+     22,
+     43,
+     31
+    ]
+   ]
+  ],
+  "N": [
+   [
+    [
+     1779,
+     307,
+     1853,
+     426
+    ],
+    [
+     18,
+     20,
+     26,
+     31
+    ]
+   ],
+   [
+    [
+     2021,
+     307,
+     2102,
+     426
+    ],
+    [
+     38,
+     20,
+     46,
+     31
+    ]
+   ]
+  ]
+ },
+ "briefs": {
+  "N": "back, both outward tips",
+  "NE": "rear three-quarter, right ear and opposite tiny tip",
+  "E": "right profile, left-side near ear only",
+  "SE": "front-right, long near ear and tiny far tip",
+  "S": "front, paired ears at eye height"
+ },
+ "coverage": {
+  "idleBlinkCompatibility": 32,
+  "raceHairPoseChecks": 432,
+  "uniqueNativeFrames": 144
+ },
+ "disconnectedEarCells": [],
+ "lostPreviouslyVisibleEars": [],
+ "sha256ByCandidateSheet": {
+  "generated_ears_idle.png": "f66608d08bcce93a1f07e690abf28e6ab46ca77554cbd46ad00d291895b93c88",
+  "generated_elf_body_idle.png": "97ba7f161de5efa74883243e75364ece31f93cc43aea9dff7d100c9561941e00",
+  "generated_ears_walk.png": "832933bb0904db7c116ed053ff49e18979ccc3270b5de6454f79b1486eda0cec",
+  "generated_elf_body_walk.png": "b184a0a58e290be3c4d56e929b8b074971ecccb1062cda10ac48927c4be2c86e",
+  "generated_ears_attack.png": "ae85f2ed0eac7371227c8bc08b992f89c6babe56e591bbeafed8a0d3650cd535",
+  "generated_elf_body_attack.png": "21939f80ed9fd036ec92a3dff8a63a95cd463b2844a90123bd1b82303dba0dda"
+ },
+ "skinIDs": [
+  "fair",
+  "rosy",
+  "tan",
+  "brown",
+  "deep"
+ ],
+ "skinProtectedOutline": "4d2922",
+ "faceMapping": "The optional body uses the archived Human base and therefore pairs with the checked chibi_human and blink_human sheets. Select hair_*_elf to preserve ear windows. The archived Elf instead pairs with its own Elf face sheets.",
+ "run": "Use walk sheet, native run cadence 50ms. Source sheet rows N NE E SE S SW W NW. Native cell 64x64 top-left origin. Foot anchor (32,61).",
+ "composition": "Candidate Elf body is the archived ChatGPT-derived Human sheet plus image-generated ears. Ears and generated Elf body are alternative representations. Use one. No current approved sheets changed; the archived Elf can stay separately selected.",
+ "receipts": [
+  {
+   "frame": "idle/N/0",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "49ad343ac1bd3390825aa21d76c9ed37c2a0d7b2954c5e69d48181b4c7d9724b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      35,
+      57
+     ],
+     [
+      32,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      31,
+      30
+     ],
+     [
+      32,
+      31
+     ]
+    ],
+    "swept": [
+     [
+      31,
+      30
+     ],
+     [
+      32,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/N/1",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b21edc54fdf2ce3a8b7a2b5b0ae6f24a9cec69aca230bb1da5eb50881d9c3559",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      35,
+      57
+     ],
+     [
+      32,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      31,
+      30
+     ],
+     [
+      32,
+      31
+     ]
+    ],
+    "swept": [
+     [
+      31,
+      30
+     ],
+     [
+      32,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/N/2",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b21edc54fdf2ce3a8b7a2b5b0ae6f24a9cec69aca230bb1da5eb50881d9c3559",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      35,
+      57
+     ],
+     [
+      32,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      31,
+      30
+     ],
+     [
+      32,
+      31
+     ]
+    ],
+    "swept": [
+     [
+      31,
+      30
+     ],
+     [
+      32,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/N/3",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "49ad343ac1bd3390825aa21d76c9ed37c2a0d7b2954c5e69d48181b4c7d9724b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      35,
+      57
+     ],
+     [
+      32,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      31,
+      30
+     ],
+     [
+      32,
+      31
+     ]
+    ],
+    "swept": [
+     [
+      31,
+      30
+     ],
+     [
+      32,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/NE/0",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b33a625d89ad7d09ceec5f6d143a4e61096ed056d4515ec849f8bb7e6bae6e5b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      43,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/NE/1",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "f44f924431395bb04d8b91d4796052d2ae545dff2f2c10f278e05e93ccfe8338",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      43,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/NE/2",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "f44f924431395bb04d8b91d4796052d2ae545dff2f2c10f278e05e93ccfe8338",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      43,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/NE/3",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b33a625d89ad7d09ceec5f6d143a4e61096ed056d4515ec849f8bb7e6bae6e5b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      43,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/E/0",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "d28233f9dfeee20f0494dbe814fe8300b280d943a49889f9872ffb9687edbcda",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      69,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      54,
+      53
+     ]
+    ],
+    "swept": [
+     [
+      52,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/E/1",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "2c6b57b817ddd3d6536f7cc79dbe17841b026e27ba0ec86f9701827a8d1095c5",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      69,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      54,
+      53
+     ]
+    ],
+    "swept": [
+     [
+      52,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/E/2",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "2c6b57b817ddd3d6536f7cc79dbe17841b026e27ba0ec86f9701827a8d1095c5",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      69,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      54,
+      53
+     ]
+    ],
+    "swept": [
+     [
+      52,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/E/3",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "d28233f9dfeee20f0494dbe814fe8300b280d943a49889f9872ffb9687edbcda",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      69,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      54,
+      53
+     ]
+    ],
+    "swept": [
+     [
+      52,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/SE/0",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "5e670fb0b486ea6d00a27c36d0b4895c87015e4d00f2d0062ee6e2fb03272718",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      60
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      41,
+      38
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      42,
+      39
+     ],
+     [
+      4,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/SE/1",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "08bb8c93a1a4720db20e35997579dd8354b4f7cd5da5d943d8e8cd39c0ea81eb",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      60
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      41,
+      38
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      42,
+      39
+     ],
+     [
+      4,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/SE/2",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "08bb8c93a1a4720db20e35997579dd8354b4f7cd5da5d943d8e8cd39c0ea81eb",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      60
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      41,
+      38
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      42,
+      39
+     ],
+     [
+      4,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/SE/3",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "5e670fb0b486ea6d00a27c36d0b4895c87015e4d00f2d0062ee6e2fb03272718",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      60
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      41,
+      38
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      42,
+      39
+     ],
+     [
+      4,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/S/0",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "cca81cafb906082df269c56a34591f18ee2e62e1fb8fdb8a45c9cc7b331b91a0",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      37,
+      45
+     ],
+     [
+      32,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      37,
+      36
+     ],
+     [
+      32,
+      36
+     ]
+    ],
+    "swept": [
+     [
+      37,
+      35
+     ],
+     [
+      32,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/S/1",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "8db2d4c3b2c6b1967889f49bae4b999483bcb1750e085660020660209c11589b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      37,
+      45
+     ],
+     [
+      32,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      37,
+      36
+     ],
+     [
+      32,
+      36
+     ]
+    ],
+    "swept": [
+     [
+      37,
+      35
+     ],
+     [
+      32,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/S/2",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "8db2d4c3b2c6b1967889f49bae4b999483bcb1750e085660020660209c11589b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      37,
+      45
+     ],
+     [
+      32,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      37,
+      36
+     ],
+     [
+      32,
+      36
+     ]
+    ],
+    "swept": [
+     [
+      37,
+      35
+     ],
+     [
+      32,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/S/3",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "cca81cafb906082df269c56a34591f18ee2e62e1fb8fdb8a45c9cc7b331b91a0",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      37,
+      45
+     ],
+     [
+      32,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      37,
+      36
+     ],
+     [
+      32,
+      36
+     ]
+    ],
+    "swept": [
+     [
+      37,
+      35
+     ],
+     [
+      32,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/SW/0",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "ddb062e5220a98a10bcf3278d9dc23eb64c742cb24760731066de94b93ca71fe",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      60
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      41,
+      38
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      42,
+      39
+     ],
+     [
+      4,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/SW/1",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "f407a91b6626bf0d325051a27db5c8ded980353742d4ae8ec31c1316e1f7ed4f",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      60
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      41,
+      38
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      42,
+      39
+     ],
+     [
+      4,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/SW/2",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "f407a91b6626bf0d325051a27db5c8ded980353742d4ae8ec31c1316e1f7ed4f",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      60
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      41,
+      38
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      42,
+      39
+     ],
+     [
+      4,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/SW/3",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "ddb062e5220a98a10bcf3278d9dc23eb64c742cb24760731066de94b93ca71fe",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      60
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      41,
+      38
+     ],
+     [
+      4,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      42,
+      39
+     ],
+     [
+      4,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/W/0",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "be9d23f1e689710247e8472e0ecb612eed06ae44f63d87aec6e79f3767fec090",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      69,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      54,
+      53
+     ]
+    ],
+    "swept": [
+     [
+      52,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/W/1",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "773082a9c29303e55dd7e416139fdac600b9840accf34474ce3386238c8aadfd",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      69,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      54,
+      53
+     ]
+    ],
+    "swept": [
+     [
+      52,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/W/2",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "773082a9c29303e55dd7e416139fdac600b9840accf34474ce3386238c8aadfd",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      69,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      54,
+      53
+     ]
+    ],
+    "swept": [
+     [
+      52,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/W/3",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "be9d23f1e689710247e8472e0ecb612eed06ae44f63d87aec6e79f3767fec090",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      69,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      54,
+      53
+     ]
+    ],
+    "swept": [
+     [
+      52,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/NW/0",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "0418c80865f403d694f4696983d2136ff8b14efa192a0f031733f17a21bda708",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      43,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/NW/1",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "20c987511af84ba65875e55eca50aa2cba57e6d5a2d44a99e33bc9482d74b157",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      43,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/NW/2",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "20c987511af84ba65875e55eca50aa2cba57e6d5a2d44a99e33bc9482d74b157",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      43,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "idle/NW/3",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "0418c80865f403d694f4696983d2136ff8b14efa192a0f031733f17a21bda708",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      43,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/N/0",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    2
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "c4ed8197af93b416af74a51c30bf2208575f2b2fccc82044aa8f8028b2ddd1a4",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      56,
+      57
+     ],
+     [
+      51,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      40,
+      34
+     ],
+     [
+      41,
+      38
+     ]
+    ],
+    "swept": [
+     [
+      40,
+      34
+     ],
+     [
+      41,
+      38
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/N/1",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "49ad343ac1bd3390825aa21d76c9ed37c2a0d7b2954c5e69d48181b4c7d9724b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      56,
+      57
+     ],
+     [
+      52,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      39,
+      34
+     ],
+     [
+      41,
+      37
+     ]
+    ],
+    "swept": [
+     [
+      39,
+      34
+     ],
+     [
+      41,
+      37
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/N/2",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    -1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "39e15f5dcd2e1925f36dc608a60b625c75e526a521a0e441f8a7077881c0880d",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      45,
+      57
+     ],
+     [
+      48,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      31,
+      28
+     ],
+     [
+      42,
+      35
+     ]
+    ],
+    "swept": [
+     [
+      31,
+      31
+     ],
+     [
+      42,
+      36
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/N/3",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b21edc54fdf2ce3a8b7a2b5b0ae6f24a9cec69aca230bb1da5eb50881d9c3559",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      46,
+      57
+     ],
+     [
+      51,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      35,
+      31
+     ],
+     [
+      44,
+      40
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      32
+     ],
+     [
+      44,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/N/4",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b21edc54fdf2ce3a8b7a2b5b0ae6f24a9cec69aca230bb1da5eb50881d9c3559",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      57,
+      57
+     ],
+     [
+      53,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      40,
+      32
+     ],
+     [
+      41,
+      38
+     ]
+    ],
+    "swept": [
+     [
+      40,
+      32
+     ],
+     [
+      41,
+      39
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/N/5",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "49ad343ac1bd3390825aa21d76c9ed37c2a0d7b2954c5e69d48181b4c7d9724b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      57
+     ],
+     [
+      49,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      38,
+      32
+     ],
+     [
+      42,
+      41
+     ]
+    ],
+    "swept": [
+     [
+      38,
+      32
+     ],
+     [
+      42,
+      41
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/N/6",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    -1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "39e15f5dcd2e1925f36dc608a60b625c75e526a521a0e441f8a7077881c0880d",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      52,
+      57
+     ],
+     [
+      52,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      38,
+      33
+     ],
+     [
+      42,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      38,
+      33
+     ],
+     [
+      42,
+      39
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/N/7",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b21edc54fdf2ce3a8b7a2b5b0ae6f24a9cec69aca230bb1da5eb50881d9c3559",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      56,
+      57
+     ],
+     [
+      47,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      42,
+      32
+     ],
+     [
+      36,
+      33
+     ]
+    ],
+    "swept": [
+     [
+      42,
+      32
+     ],
+     [
+      36,
+      36
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NE/0",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b33a625d89ad7d09ceec5f6d143a4e61096ed056d4515ec849f8bb7e6bae6e5b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      46,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      43
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      37
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NE/1",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b33a625d89ad7d09ceec5f6d143a4e61096ed056d4515ec849f8bb7e6bae6e5b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      4,
+      8
+     ],
+     [
+      47,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      43
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      38
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NE/2",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b33a625d89ad7d09ceec5f6d143a4e61096ed056d4515ec849f8bb7e6bae6e5b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      43,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      42
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      35
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NE/3",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b33a625d89ad7d09ceec5f6d143a4e61096ed056d4515ec849f8bb7e6bae6e5b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      51,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      44,
+      45
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      42,
+      41
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NE/4",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b33a625d89ad7d09ceec5f6d143a4e61096ed056d4515ec849f8bb7e6bae6e5b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      3,
+      8
+     ],
+     [
+      47,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      43
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      38
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NE/5",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    2
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "e374510608e57d7bfc7402a519102d493dccf13953ce59f307bc4d320dff266d",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      3,
+      8
+     ],
+     [
+      48,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      42,
+      45
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NE/6",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b33a625d89ad7d09ceec5f6d143a4e61096ed056d4515ec849f8bb7e6bae6e5b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      46,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      41,
+      43
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      39,
+      37
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NE/7",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b33a625d89ad7d09ceec5f6d143a4e61096ed056d4515ec849f8bb7e6bae6e5b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      3,
+      8
+     ],
+     [
+      53,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      47,
+      44
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      45,
+      41
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/E/0",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "5ed7fa92f2a067edd73fe1e743e10a015e0638801444e51abd78b3bcf1a7a949",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      83,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      65,
+      63
+     ]
+    ],
+    "swept": [
+     [
+      61,
+      58
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/E/1",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    1,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "a5dfb53499ef9f39cc6c87bd00197a4a9cc0cb9451f4937d0a886709113d22e3",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      87,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      67,
+      67
+     ]
+    ],
+    "swept": [
+     [
+      64,
+      62
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/E/2",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    1,
+    -1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "727df37619b9ac5941f934d47eccb0bb9dcf73201a78bb2d28a16b64cd7f098e",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      94,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      71,
+      66
+     ]
+    ],
+    "swept": [
+     [
+      66,
+      61
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/E/3",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "5ed7fa92f2a067edd73fe1e743e10a015e0638801444e51abd78b3bcf1a7a949",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      88,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      68,
+      59
+     ]
+    ],
+    "swept": [
+     [
+      64,
+      54
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/E/4",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    2,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "e573dc2b6a655ced6e9e4820b98d02f12c4e30fd93e307c4316bdcf69e614ca2",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      84,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      64,
+      63
+     ]
+    ],
+    "swept": [
+     [
+      62,
+      58
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/E/5",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    1,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "a5dfb53499ef9f39cc6c87bd00197a4a9cc0cb9451f4937d0a886709113d22e3",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      82,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      65,
+      61
+     ]
+    ],
+    "swept": [
+     [
+      60,
+      56
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/E/6",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    2,
+    -1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "2a171c282c87716c5d5bf2b20baf8f97b72012decadca9bcb13654f69de3f7d2",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      84,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      71,
+      62
+     ]
+    ],
+    "swept": [
+     [
+      69,
+      57
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/E/7",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    2,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "e573dc2b6a655ced6e9e4820b98d02f12c4e30fd93e307c4316bdcf69e614ca2",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      84,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      69,
+      60
+     ]
+    ],
+    "swept": [
+     [
+      66,
+      56
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SE/0",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "3cb7f9047d615fd0edf71cadcb51d0bc2bc241322e7d8d2272262d44d281019e",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      47,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      30,
+      33
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      31,
+      37
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SE/1",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "343b585e1c40e86813d3ab5199fbeab7d8d88654054634e44841563eb262e6c1",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      48,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      36,
+      38
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      37,
+      39
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SE/2",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "343b585e1c40e86813d3ab5199fbeab7d8d88654054634e44841563eb262e6c1",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      52,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      38,
+      39
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      39,
+      41
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SE/3",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "3cb7f9047d615fd0edf71cadcb51d0bc2bc241322e7d8d2272262d44d281019e",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      49,
+      60
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      37,
+      39
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      37,
+      40
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SE/4",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "3cb7f9047d615fd0edf71cadcb51d0bc2bc241322e7d8d2272262d44d281019e",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      50,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      38
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      41
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SE/5",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "3cb7f9047d615fd0edf71cadcb51d0bc2bc241322e7d8d2272262d44d281019e",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      46,
+      60
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      37
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      33,
+      39
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SE/6",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "343b585e1c40e86813d3ab5199fbeab7d8d88654054634e44841563eb262e6c1",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      47,
+      60
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      37
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      38
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SE/7",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "3cb7f9047d615fd0edf71cadcb51d0bc2bc241322e7d8d2272262d44d281019e",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      50,
+      60
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      35,
+      38
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      40
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/S/0",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "8db2d4c3b2c6b1967889f49bae4b999483bcb1750e085660020660209c11589b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      43,
+      45
+     ],
+     [
+      40,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      38,
+      37
+     ],
+     [
+      37,
+      38
+     ]
+    ],
+    "swept": [
+     [
+      38,
+      36
+     ],
+     [
+      33,
+      32
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/S/1",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "8db2d4c3b2c6b1967889f49bae4b999483bcb1750e085660020660209c11589b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      37,
+      45
+     ],
+     [
+      37,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      31,
+      37
+     ],
+     [
+      35,
+      37
+     ]
+    ],
+    "swept": [
+     [
+      31,
+      36
+     ],
+     [
+      31,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/S/2",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "cca81cafb906082df269c56a34591f18ee2e62e1fb8fdb8a45c9cc7b331b91a0",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      37,
+      45
+     ],
+     [
+      39,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      33,
+      35
+     ],
+     [
+      37,
+      37
+     ]
+    ],
+    "swept": [
+     [
+      33,
+      34
+     ],
+     [
+      34,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/S/3",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "8db2d4c3b2c6b1967889f49bae4b999483bcb1750e085660020660209c11589b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      44,
+      45
+     ],
+     [
+      38,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      37,
+      38
+     ],
+     [
+      37,
+      37
+     ]
+    ],
+    "swept": [
+     [
+      37,
+      37
+     ],
+     [
+      34,
+      32
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/S/4",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "8db2d4c3b2c6b1967889f49bae4b999483bcb1750e085660020660209c11589b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      43,
+      45
+     ],
+     [
+      40,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      37,
+      38
+     ],
+     [
+      37,
+      38
+     ]
+    ],
+    "swept": [
+     [
+      37,
+      37
+     ],
+     [
+      34,
+      32
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/S/5",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "8db2d4c3b2c6b1967889f49bae4b999483bcb1750e085660020660209c11589b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      38,
+      45
+     ],
+     [
+      33,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      36
+     ],
+     [
+      31,
+      35
+     ]
+    ],
+    "swept": [
+     [
+      34,
+      35
+     ],
+     [
+      29,
+      29
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/S/6",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "cca81cafb906082df269c56a34591f18ee2e62e1fb8fdb8a45c9cc7b331b91a0",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      39,
+      45
+     ],
+     [
+      34,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      35
+     ],
+     [
+      32,
+      36
+     ]
+    ],
+    "swept": [
+     [
+      34,
+      34
+     ],
+     [
+      30,
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/S/7",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "8db2d4c3b2c6b1967889f49bae4b999483bcb1750e085660020660209c11589b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      44,
+      45
+     ],
+     [
+      41,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      37,
+      38
+     ],
+     [
+      38,
+      38
+     ]
+    ],
+    "swept": [
+     [
+      37,
+      37
+     ],
+     [
+      34,
+      32
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SW/0",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "16e25288d4096952a474f726ff02ae32c51407e9177585f32d3eea22c8684948",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      47,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      30,
+      33
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      31,
+      37
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SW/1",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "f0bd855aabed251550f556996f0a782e04284b46e778a300d87d6dcb0f280056",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      48,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      36,
+      38
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      37,
+      39
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SW/2",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "f0bd855aabed251550f556996f0a782e04284b46e778a300d87d6dcb0f280056",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      52,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      38,
+      39
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      39,
+      41
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SW/3",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "16e25288d4096952a474f726ff02ae32c51407e9177585f32d3eea22c8684948",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      49,
+      60
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      37,
+      39
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      37,
+      40
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SW/4",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "16e25288d4096952a474f726ff02ae32c51407e9177585f32d3eea22c8684948",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      50,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      38
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      41
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SW/5",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "16e25288d4096952a474f726ff02ae32c51407e9177585f32d3eea22c8684948",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      46,
+      60
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      37
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      33,
+      39
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SW/6",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "f0bd855aabed251550f556996f0a782e04284b46e778a300d87d6dcb0f280056",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      47,
+      60
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      37
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      38
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/SW/7",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "16e25288d4096952a474f726ff02ae32c51407e9177585f32d3eea22c8684948",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      50,
+      60
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      35,
+      38
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      40
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/W/0",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "adb5f9dbd1e59ca3085d414b2bb5f711e6121640343ea23ebcd44151466d0af7",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      83,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      65,
+      63
+     ]
+    ],
+    "swept": [
+     [
+      61,
+      58
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/W/1",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    1,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "8ae595b1bf4fa5b304a5a84be7c1527bd02dd08bba01b9b732a4fb9c492723e3",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      87,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      67,
+      67
+     ]
+    ],
+    "swept": [
+     [
+      64,
+      62
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/W/2",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    1,
+    -1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "dbca4835c513316865b8deee4e2fc2e939b10bd16001b90937abdebffd17bfa8",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      94,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      71,
+      66
+     ]
+    ],
+    "swept": [
+     [
+      66,
+      61
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/W/3",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    1,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "adb5f9dbd1e59ca3085d414b2bb5f711e6121640343ea23ebcd44151466d0af7",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      88,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      68,
+      59
+     ]
+    ],
+    "swept": [
+     [
+      64,
+      54
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/W/4",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    2,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "79611625e9938ce2ba07dd3068d63a068b9185bfe928cd2f8d5dfb3f89363ba0",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      84,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      64,
+      63
+     ]
+    ],
+    "swept": [
+     [
+      62,
+      58
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/W/5",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    1,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "8ae595b1bf4fa5b304a5a84be7c1527bd02dd08bba01b9b732a4fb9c492723e3",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      82,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      65,
+      61
+     ]
+    ],
+    "swept": [
+     [
+      60,
+      56
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/W/6",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    2,
+    -1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "d84abec1afa4e168284bd0cf2110ec8a3a7f158ea0fb765016977ab281e40b8b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      84,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      71,
+      62
+     ]
+    ],
+    "swept": [
+     [
+      69,
+      57
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/W/7",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    2,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "79611625e9938ce2ba07dd3068d63a068b9185bfe928cd2f8d5dfb3f89363ba0",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      84,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      69,
+      60
+     ]
+    ],
+    "swept": [
+     [
+      66,
+      56
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NW/0",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "0418c80865f403d694f4696983d2136ff8b14efa192a0f031733f17a21bda708",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      46,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      43
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      37
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NW/1",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "0418c80865f403d694f4696983d2136ff8b14efa192a0f031733f17a21bda708",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      4,
+      8
+     ],
+     [
+      47,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      43
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      38
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NW/2",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "0418c80865f403d694f4696983d2136ff8b14efa192a0f031733f17a21bda708",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      43,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      42
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      35
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NW/3",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "0418c80865f403d694f4696983d2136ff8b14efa192a0f031733f17a21bda708",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      51,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      44,
+      45
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      42,
+      41
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NW/4",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "0418c80865f403d694f4696983d2136ff8b14efa192a0f031733f17a21bda708",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      3,
+      8
+     ],
+     [
+      47,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      43
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      38
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NW/5",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    2
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "9c00fad9edcd0714f4093464ca7c15e5cf05fc1daa3681654b3731e24c93168e",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      3,
+      8
+     ],
+     [
+      48,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      42,
+      45
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NW/6",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "0418c80865f403d694f4696983d2136ff8b14efa192a0f031733f17a21bda708",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      5,
+      8
+     ],
+     [
+      46,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      41,
+      43
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      39,
+      37
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "walk/NW/7",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "0418c80865f403d694f4696983d2136ff8b14efa192a0f031733f17a21bda708",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      3,
+      8
+     ],
+     [
+      53,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      47,
+      44
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      45,
+      41
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/N/0",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    1,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "df0dddacda60fecb0e60474c3f473c2a3bebbadb9de15a6d218e314c0ea402da",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      35,
+      57
+     ],
+     [
+      34,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      26,
+      26
+     ],
+     [
+      25,
+      25
+     ]
+    ],
+    "swept": [
+     [
+      26,
+      30
+     ],
+     [
+      25,
+      28
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/N/1",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    -1,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "71985838eda675ae951e3c1a617ec813ad618b2aa388b0f1cb4706d768c33887",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      32,
+      57
+     ],
+     [
+      21,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      18,
+      17
+     ],
+     [
+      21,
+      10
+     ]
+    ],
+    "swept": [
+     [
+      18,
+      26
+     ],
+     [
+      21,
+      13
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/N/2",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    -3,
+    2
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "0a7862c1b5f5545203b0856ee74ffa564f2306301b220c401b919b1bb59f36ec",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      31,
+      57
+     ],
+     [
+      38,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      15,
+      12
+     ],
+     [
+      36,
+      31
+     ]
+    ],
+    "swept": [
+     [
+      15,
+      21
+     ],
+     [
+      36,
+      32
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/N/3",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    1,
+    2
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "8dceeb5bf176385fc7f134a27fdbb362f11fc56d67e0ec3aaba5e25cc68579ec",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      29,
+      57
+     ],
+     [
+      35,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      17,
+      15
+     ],
+     [
+      34,
+      27
+     ]
+    ],
+    "swept": [
+     [
+      17,
+      24
+     ],
+     [
+      34,
+      28
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/N/4",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "49ad343ac1bd3390825aa21d76c9ed37c2a0d7b2954c5e69d48181b4c7d9724b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      35,
+      57
+     ],
+     [
+      38,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      20,
+      18
+     ],
+     [
+      32,
+      30
+     ]
+    ],
+    "swept": [
+     [
+      20,
+      26
+     ],
+     [
+      32,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/N/5",
+   "sourceView": "N",
+   "rightFacingOffset": [
+    -2,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "e25e29ab324202a5dbe45abc5d6117c0a78253409bd9aad2858d5f67d3130f28",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      36,
+      57
+     ],
+     [
+      40,
+      64
+     ]
+    ],
+    "tousled": [
+     [
+      24,
+      22
+     ],
+     [
+      30,
+      29
+     ]
+    ],
+    "swept": [
+     [
+      24,
+      27
+     ],
+     [
+      30,
+      32
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/NE/0",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    2,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b57f6d3b62bee12c262963818e87c2a70b70c39301751d70435502d05bbe1958",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      2,
+      8
+     ],
+     [
+      42,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      35
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/NE/1",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    -3,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "3fd8659ff8a689c53502fde332ada64c39ae38a0ff3da6163c1034d3d3e0fa58",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      3,
+      8
+     ],
+     [
+      41,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      37
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/NE/2",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "f44f924431395bb04d8b91d4796052d2ae545dff2f2c10f278e05e93ccfe8338",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      2,
+      8
+     ],
+     [
+      39,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      37,
+      38
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/NE/3",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    4,
+    2
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "46cbac32309166a6d8afc59c5c407e0c4fd1351a2e1568ae7d7eb6708f04c786",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      0,
+      8
+     ],
+     [
+      42,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      39,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      37,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/NE/4",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "b33a625d89ad7d09ceec5f6d143a4e61096ed056d4515ec849f8bb7e6bae6e5b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      3,
+      8
+     ],
+     [
+      45,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      42,
+      42
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      36
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/NE/5",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    -2,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "88dc646d6300d4f0c2fea892b7e647a1dbc925620d6336d773173dd5fa5d878e",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      1,
+      8
+     ],
+     [
+      43,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      41,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      37
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/E/0",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    2,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "44593e998416ce9f67eda0924d83abc6f0926e27fafd2de41cedac0b756b0a1a",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      57,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      39,
+      50
+     ]
+    ],
+    "swept": [
+     [
+      38,
+      49
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/E/1",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    -1,
+    -1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "105f5f7e0b7496239d79af42523098e869db6f6487329f23cb7b64c0e3f7a1f3",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      57,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      41,
+      46
+     ]
+    ],
+    "swept": [
+     [
+      40,
+      42
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/E/2",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    0,
+    2
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "be5cbb936e582bfadd6a81216239c482686d78a4c8ffe2c54ea54088cd161795",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      35,
+      47
+     ]
+    ],
+    "swept": [
+     [
+      36,
+      46
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/E/3",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    5,
+    3
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "47cf16093a2b95cc54ae4ad480dad6b4651c40966d9545bfcd19faf8fef22126",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      47,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      29,
+      41
+     ]
+    ],
+    "swept": [
+     [
+      30,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/E/4",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "d28233f9dfeee20f0494dbe814fe8300b280d943a49889f9872ffb9687edbcda",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      57,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      38,
+      50
+     ]
+    ],
+    "swept": [
+     [
+      38,
+      49
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/E/5",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    -2,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "87a7b3728d8cc919cd354882b1fbc21b9e3704794a5fce669af3c300619003fd",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      37,
+      49
+     ]
+    ],
+    "swept": [
+     [
+      38,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/SE/0",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "5e670fb0b486ea6d00a27c36d0b4895c87015e4d00f2d0062ee6e2fb03272718",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      49,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      36
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      36
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/SE/1",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    -1,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "3d0a6e54d37272dab6f5171b90ce4db9ffcdb23cc1bce7914ded8f59e372fc99",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      24,
+      60
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      24,
+      20
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      24,
+      17
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/SE/2",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    3
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "1b1233846b278bb0e3e66ceef03ca4aa5c22d5813b5d7d4f8b1967e7847a5dc6",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      52,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      35,
+      39
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      36,
+      40
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/SE/3",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    3,
+    3
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "ceaed3e1037fdb3b1ec4e98673f4e4aa84599617a9595cf53527008c3615f71d",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      52,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      35
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      37
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/SE/4",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "5e670fb0b486ea6d00a27c36d0b4895c87015e4d00f2d0062ee6e2fb03272718",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      48,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      37
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      39
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/SE/5",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "5e670fb0b486ea6d00a27c36d0b4895c87015e4d00f2d0062ee6e2fb03272718",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      49,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      33,
+      37
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      34,
+      37
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/S/0",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "cca81cafb906082df269c56a34591f18ee2e62e1fb8fdb8a45c9cc7b331b91a0",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      37,
+      45
+     ],
+     [
+      35,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      33,
+      36
+     ],
+     [
+      34,
+      35
+     ]
+    ],
+    "swept": [
+     [
+      33,
+      34
+     ],
+     [
+      30,
+      29
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/S/1",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "cca81cafb906082df269c56a34591f18ee2e62e1fb8fdb8a45c9cc7b331b91a0",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      19,
+      45
+     ],
+     [
+      39,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      19,
+      33
+     ],
+     [
+      36,
+      33
+     ]
+    ],
+    "swept": [
+     [
+      19,
+      29
+     ],
+     [
+      34,
+      27
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/S/2",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    -1,
+    4
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "75a2bc1c4630555e33b8458d1d02ce0ca816cb3c7760a2354572dc487442a72a",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      29,
+      45
+     ],
+     [
+      29,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      24,
+      35
+     ],
+     [
+      28,
+      36
+     ]
+    ],
+    "swept": [
+     [
+      24,
+      32
+     ],
+     [
+      25,
+      28
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/S/3",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    2,
+    4
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "833a75762e254fd74161f89a54173c762a35ad5d3c70392a38296c6f356b142e",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      30,
+      45
+     ],
+     [
+      31,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      25,
+      37
+     ],
+     [
+      29,
+      37
+     ]
+    ],
+    "swept": [
+     [
+      25,
+      34
+     ],
+     [
+      26,
+      29
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/S/4",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "8db2d4c3b2c6b1967889f49bae4b999483bcb1750e085660020660209c11589b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      41,
+      45
+     ],
+     [
+      42,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      36,
+      36
+     ],
+     [
+      41,
+      38
+     ]
+    ],
+    "swept": [
+     [
+      36,
+      35
+     ],
+     [
+      38,
+      33
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/S/5",
+   "sourceView": "S",
+   "rightFacingOffset": [
+    -1,
+    0
+   ],
+   "mirror": false,
+   "nativeEarRGBAsha256": "3c9e1d6b631c526d57a7aec8cc8e42cb4f66ffc7ea5414e474fc0a5f8bbffdfe",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      36,
+      45
+     ],
+     [
+      36,
+      41
+     ]
+    ],
+    "tousled": [
+     [
+      32,
+      35
+     ],
+     [
+      34,
+      37
+     ]
+    ],
+    "swept": [
+     [
+      32,
+      34
+     ],
+     [
+      32,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/SW/0",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "ddb062e5220a98a10bcf3278d9dc23eb64c742cb24760731066de94b93ca71fe",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      49,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      36
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      36
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/SW/1",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    -1,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "02965feaf5f6f47ddd300841f7fd3d23a31ee539a6779877b389cd1779bb8f49",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      24,
+      60
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      24,
+      20
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      24,
+      17
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/SW/2",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    1,
+    3
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "2b8c858604eb4c3c9768f1c936d9412e303e36f72ce5d75c2a1a4be1a3204031",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      52,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      35,
+      39
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      36,
+      40
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/SW/3",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    3,
+    3
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "c0889a25ad6efd9dfb3cbc46951429d1d272f82ef89ae90a87cd6156fa7eec02",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      52,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      35
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      37
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/SW/4",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "ddb062e5220a98a10bcf3278d9dc23eb64c742cb24760731066de94b93ca71fe",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      48,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      34,
+      37
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      35,
+      39
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/SW/5",
+   "sourceView": "SE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "ddb062e5220a98a10bcf3278d9dc23eb64c742cb24760731066de94b93ca71fe",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      49,
+      60
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "tousled": [
+     [
+      33,
+      37
+     ],
+     [
+      2,
+      4
+     ]
+    ],
+    "swept": [
+     [
+      34,
+      37
+     ],
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/W/0",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    2,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "1e36ad3f27981225bc71b667cf678d9350e91a8031a6ee95ca5888cce7893f4b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      57,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      39,
+      50
+     ]
+    ],
+    "swept": [
+     [
+      38,
+      49
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/W/1",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    -1,
+    -1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "8c541e934d6e501842598768b47e187092969338610d17b6243aaeab91ce6bb5",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      57,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      41,
+      46
+     ]
+    ],
+    "swept": [
+     [
+      40,
+      42
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/W/2",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    0,
+    2
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "bcfe2e77f0dcb767a097b4a764265b2cad2086facd25a1136ddde2f747ff657e",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      35,
+      47
+     ]
+    ],
+    "swept": [
+     [
+      36,
+      46
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/W/3",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    5,
+    3
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "05d5292a0a4a2377f1028597a4d0ae1891c3f1d63eeb93280f3536ceec7c376f",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      47,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      29,
+      41
+     ]
+    ],
+    "swept": [
+     [
+      30,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/W/4",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "be9d23f1e689710247e8472e0ecb612eed06ae44f63d87aec6e79f3767fec090",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      57,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      38,
+      50
+     ]
+    ],
+    "swept": [
+     [
+      38,
+      49
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/W/5",
+   "sourceView": "E",
+   "rightFacingOffset": [
+    -2,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "afdb77f5acb522b77f1a46e7f084e4d298d84f3fe2d6541a3a2157b3d1019447",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      54,
+      97
+     ]
+    ],
+    "tousled": [
+     [
+      37,
+      49
+     ]
+    ],
+    "swept": [
+     [
+      38,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/NW/0",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    2,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "92bafa35ea67f3d73c8a8b1025374407a45f372e79a1857c22445b5e1ae8e32b",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      2,
+      8
+     ],
+     [
+      42,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      35
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/NW/1",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    -3,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "b177965e4c205294264c40b180287749865b92882d0fc290454813024de36982",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      3,
+      8
+     ],
+     [
+      41,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      38,
+      37
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      31
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/NW/2",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    1
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "20c987511af84ba65875e55eca50aa2cba57e6d5a2d44a99e33bc9482d74b157",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      2,
+      8
+     ],
+     [
+      39,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      37,
+      38
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      36,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/NW/3",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    4,
+    2
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "0908d0a9ca2441efd1d877f78abee813c44d8cc52ebd21a32135eaf8417af2e2",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      0,
+      8
+     ],
+     [
+      42,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      39,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      37,
+      34
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/NW/4",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    0,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "0418c80865f403d694f4696983d2136ff8b14efa192a0f031733f17a21bda708",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      3,
+      8
+     ],
+     [
+      45,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      42,
+      42
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      36
+     ]
+    ]
+   }
+  },
+  {
+   "frame": "attack/NW/5",
+   "sourceView": "NE",
+   "rightFacingOffset": [
+    -2,
+    0
+   ],
+   "mirror": true,
+   "nativeEarRGBAsha256": "7e5a3a9120f2f34c8dbf47955b0af28e58008adc414eada14373a2a71e841d23",
+   "oldAndNewVisiblePixelsPerEar": {
+    "none": [
+     [
+      1,
+      8
+     ],
+     [
+      43,
+      55
+     ]
+    ],
+    "tousled": [
+     [
+      0,
+      0
+     ],
+     [
+      41,
+      39
+     ]
+    ],
+    "swept": [
+     [
+      0,
+      0
+     ],
+     [
+      40,
+      37
+     ]
+    ]
+   }
+  }
+ ]
+}

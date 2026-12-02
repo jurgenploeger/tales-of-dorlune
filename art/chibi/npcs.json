@@ -1,0 +1,4037 @@
+{
+  "rows": [
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW"
+  ],
+  "frameMs": {
+    "idle": 300,
+    "walk": 83
+  },
+  "frameCounts": {
+    "idle": 4,
+    "idle_shut": 4,
+    "walk": 8
+  },
+  "cell": [
+    64,
+    64
+  ],
+  "footPivot": [
+    32,
+    61
+  ],
+  "sprites": {
+    "npc_ratcatcher_bodkin": {
+      "placements": [
+        {
+          "map": "rat_cavern",
+          "id": "ratcatcher_bodkin",
+          "name": "Ratcatcher Bodkin",
+          "role": "quests",
+          "art": "npc_ratcatcher_bodkin"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_ratcatcher_bodkin_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "105392e3e381ab7de197530b623908bc46a9e29fe38a299420a05ef7cf5821dd",
+          "sourceSHA256": "ff839f7043dc33dd8dba88f8a7cf38c0bc75750c4ad7dc11849795219fa5bae1"
+        },
+        "idle_shut": {
+          "file": "npc/npc_ratcatcher_bodkin_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "5148b2b67653194eedde7a493e704d912032f5e0c5b208a751752d9fbe14f09d",
+          "sourceSHA256": "ce20c9c67b04219e90395e1ed45425d8eccb01db1a9a28e327910d770ad1f25a"
+        },
+        "walk": {
+          "file": "npc/npc_ratcatcher_bodkin_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "3ae1472c560394685eed363a8e28da5bbf9e67764db8da2fefdfe97bf9e9ecf9",
+          "sourceSHA256": "49234b2eb4e2ce8bb2a0e11af9f50e8f3c6bcf9b99786929ea5398ad5ce1f134"
+        }
+      },
+      "oldReceipt": "receipts/npc_ratcatcher_bodkin.json",
+      "nativeBounds": [
+        23,
+        28,
+        42,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        33
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          -0.5,
+          -0.25
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_lampseller_kasim": {
+      "placements": [
+        {
+          "map": "genie_desert",
+          "id": "lampseller_kasim",
+          "name": "Lamp-Seller Kasim",
+          "role": "quests",
+          "art": "npc_lampseller_kasim"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_lampseller_kasim_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "ce70a31cfd3e9b3ea32eaca573f647b58c6a95225be2fdef750db249dc9f22ad",
+          "sourceSHA256": "4afa267cc3194c39dfd963f2a25a11f3fdd5b76a86a089681523b816df6d2c88"
+        },
+        "idle_shut": {
+          "file": "npc/npc_lampseller_kasim_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "35db063f2ad428d706136e9934c4bd227ce38d5e75a4af41a361f8b59d3a008d",
+          "sourceSHA256": "e231d99dbb7e870a4a929a43019b872eccde5f869280762459f584ff1be15bad"
+        },
+        "walk": {
+          "file": "npc/npc_lampseller_kasim_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "afafc82cfb472fb038a51a5db424e72e93a1f25478c37873423e2f5b4f9423f3",
+          "sourceSHA256": "5437af4dbcce8de94b56cb1aa415c84c55f4108d79d3e00b936a35992c0bfa44"
+        }
+      },
+      "oldReceipt": "receipts/npc_lampseller_kasim.json",
+      "nativeBounds": [
+        22,
+        28,
+        41,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        33
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0
+        ],
+        [
+          -0.5,
+          0.5
+        ],
+        [
+          0,
+          -0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_mayor_pipkin": {
+      "placements": [
+        {
+          "map": "lotus_land",
+          "id": "mayor_pipkin",
+          "name": "Mayor Pipkin",
+          "role": "quests",
+          "art": "npc_mayor_pipkin"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_mayor_pipkin_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "cfb1b38a3356d1bd2e295747be980026667c29358eaf44e643555a2f58c80664",
+          "sourceSHA256": "93cbaf46d3504433df257e8ec5036b97e8303bf6e7d63735a1bb6aa829c358e5"
+        },
+        "idle_shut": {
+          "file": "npc/npc_mayor_pipkin_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "cba3e2db114cb46b870fe82c2b7bdd819f1539277429f01c5c296569800f7f35",
+          "sourceSHA256": "fe51fd9d3936f05ad26e9a767b3cea0b517cf00ffa8b6b0accf48d7ffd153cbe"
+        },
+        "walk": {
+          "file": "npc/npc_mayor_pipkin_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "f23bfc31075accd2b267e69122d61ea260e6a37583ed847d4fbaa9ca1ea0c19f",
+          "sourceSHA256": "361e08cb5c312de1da3d32c2f0bb1a3a8e3baffa7705bcdf2dea0785cf674056"
+        }
+      },
+      "oldReceipt": "eye-corrections/receipts/npc_mayor_pipkin.json",
+      "nativeBounds": [
+        23,
+        28,
+        42,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        33
+      ],
+      "worldScale": 0.7,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0
+        ],
+        [
+          0.25,
+          0.5
+        ],
+        [
+          0.25,
+          0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_elder_kestrel": {
+      "placements": [
+        {
+          "map": "secret_plain",
+          "id": "elder_kestrel",
+          "name": "Steppe Elder Kestrel",
+          "role": "quests",
+          "art": "npc_elder_kestrel"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_elder_kestrel_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "6a7cc2490538a85f1af063c55db6762ec7069fc0ee258a27e6468bc6eab5a9b2",
+          "sourceSHA256": "7d407b907f6d878be974ec240993319efe9e797813d81fa67fc43fad2aeb9d8f"
+        },
+        "idle_shut": {
+          "file": "npc/npc_elder_kestrel_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "e6f051f2b2006a6242796f0824bc14d53483ea127fe9e3cfb4504657f6382ce2",
+          "sourceSHA256": "060ccbc57a0145448903415f8b112b5b5ecb9f454a93b1be7d5d9382579ace06"
+        },
+        "walk": {
+          "file": "npc/npc_elder_kestrel_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "1c4ed3aad0337ba5c0cdca706b3988253bc4dcd0e779bfecac52ceb7b7a8c274",
+          "sourceSHA256": "71eb635e888874fc7105e6c0aaaeed22ad0580d3b0ffa26a797014493523ccce"
+        }
+      },
+      "oldReceipt": "receipts/npc_elder_kestrel.json",
+      "nativeBounds": [
+        23,
+        28,
+        42,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        33
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -0.25,
+          -0.25
+        ],
+        [
+          -0.25,
+          0.5
+        ],
+        [
+          0.25,
+          -0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_housekeeper_blanche": {
+      "placements": [
+        {
+          "map": "snow_white_forest",
+          "id": "housekeeper_blanche",
+          "name": "Housekeeper Blanche",
+          "role": "quests",
+          "art": "npc_housekeeper_blanche"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_housekeeper_blanche_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "c15d82aaf9e718ed9bf3a6335112b8148a9eac15548f018d104dbe2cec613619",
+          "sourceSHA256": "001151b263d10ebc5ad5219664d5f21f0142ccf188afd6227f977b54888696cc"
+        },
+        "idle_shut": {
+          "file": "npc/npc_housekeeper_blanche_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "a9d87c71b1e572bd8db9180595aaa174991e345675e7da688333707032ce4fca",
+          "sourceSHA256": "01770dceb7db06f8aca6f832c80d98304141e3d4e84132c062fca8b82e2329f0"
+        },
+        "walk": {
+          "file": "npc/npc_housekeeper_blanche_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "95877d581bcfafe860674f3dc1b93eaa57f6995f48f568aaee52886ef5ccdb88",
+          "sourceSHA256": "e561fc070d792bb8fcd8d70424d73c4ae194a3528cba72d69222cd0d50bb14ad"
+        }
+      },
+      "oldReceipt": "receipts/npc_housekeeper_blanche.json",
+      "nativeBounds": [
+        23,
+        23,
+        40,
+        61
+      ],
+      "priorOrdinarySize": [
+        17,
+        38
+      ],
+      "worldScale": 1,
+      "checkedEyes": 24,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.25,
+          0.5
+        ],
+        [
+          0.5,
+          0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_thomas": {
+      "placements": [
+        {
+          "map": "sleepy_town",
+          "id": "thomas",
+          "name": "Jory",
+          "role": "quests",
+          "art": "npc_thomas"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_thomas_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "eb88572f6e71a3a60157832cbe83cf1206569bda79a95811d56a694e9c7508e5",
+          "sourceSHA256": "a719341d83f073c24aa6be4ba3c2878717dc4ec6b37852fa3ea1b884ca24982c"
+        },
+        "idle_shut": {
+          "file": "npc/npc_thomas_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "21fabf0e0bb985ca4bb0608c73bb28216b03af157a60f4966d9ab3dc5f99e97a",
+          "sourceSHA256": "7b166b93d135013f3b3428554abf6c52eebb096860b551c58fbb37688bb897e8"
+        },
+        "walk": {
+          "file": "npc/npc_thomas_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "ef66f48097a1ed8cb1d9094caea80ccd9e7ff330517d5b054efef483fff87cfe",
+          "sourceSHA256": "10c3b7b910f0344194d5b16b8e10f606ca9dd46104b5d122be7624a2fc92534d"
+        }
+      },
+      "oldReceipt": "receipts/npc_thomas.json",
+      "nativeBounds": [
+        23,
+        24,
+        42,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        37
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -0.25,
+          0
+        ],
+        [
+          -0.25,
+          0.25
+        ],
+        [
+          0,
+          -0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_drummaker_saba": {
+      "placements": [
+        {
+          "map": "secret_plain",
+          "id": "drummaker_saba",
+          "name": "Drum-Maker Saba",
+          "role": "quests",
+          "art": "npc_drummaker_saba"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_drummaker_saba_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "42c5d5f60a9f553d4f6efefafa82b006af58d3cecc768049f4a97bbd297c31d5",
+          "sourceSHA256": "d178a03e5d2351a401b0ebbb453194e2a4636772c247386ec1b7b7c9a2f3e1e3"
+        },
+        "idle_shut": {
+          "file": "npc/npc_drummaker_saba_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "71635dbc85658916bd4625fe75d64cbe5d3197d539370ac466061150937c05ae",
+          "sourceSHA256": "ac5dde71af3324dfd08eb6ce95a8e3798239a6de4884309d18538db011696e97"
+        },
+        "walk": {
+          "file": "npc/npc_drummaker_saba_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "29fce00338c1904c5aaa16d9c69367ddccb1b986a96ad27c3188551957353a0c",
+          "sourceSHA256": "2b5b64f67c8d01a9ec46b737319ff1f37b47eba58c35c72034be064c19d8548b"
+        }
+      },
+      "oldReceipt": "receipts/npc_drummaker_saba.json",
+      "nativeBounds": [
+        21,
+        28,
+        44,
+        61
+      ],
+      "priorOrdinarySize": [
+        23,
+        33
+      ],
+      "worldScale": 1,
+      "checkedEyes": 24,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -0.5,
+          0
+        ],
+        [
+          -0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_orchard_moss": {
+      "placements": [
+        {
+          "map": "smiling_forest",
+          "id": "orchard_moss",
+          "name": "Orchard-Keeper Moss",
+          "role": "quests",
+          "art": "npc_orchard_moss"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_orchard_moss_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "14d51068afce98e18e59bf57e17685fbd92f73eca05bb0d5d23da591675be344",
+          "sourceSHA256": "a76f6598aede2a52b4b1db947501725ba02a9181c570af43183496a41ee8c913"
+        },
+        "idle_shut": {
+          "file": "npc/npc_orchard_moss_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "23295a26347ca41e86daf7aed713afd1481dd09d2c56a47255f3f677f5a9e345",
+          "sourceSHA256": "4f9cd65fdc61fe8093ccc0aeb0db35453fd6d9126f17036e622e55bb7dc7d8c4"
+        },
+        "walk": {
+          "file": "npc/npc_orchard_moss_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "93661f2650d7d214a46b205a08a1f6787982f070d2a77340916d85de8612f88f",
+          "sourceSHA256": "6e6bbe3eeaa8e471e01935b7e227d3a0c30669fa365bd95e28652d389b914ccc"
+        }
+      },
+      "oldReceipt": "receipts/npc_orchard_moss.json",
+      "nativeBounds": [
+        22,
+        26,
+        42,
+        61
+      ],
+      "priorOrdinarySize": [
+        20,
+        35
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0
+        ],
+        [
+          0.25,
+          0.5
+        ],
+        [
+          0.25,
+          0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_temple_keeper": {
+      "placements": [
+        {
+          "map": "rosen_lake",
+          "id": "temple_keeper",
+          "name": "Temple Keeper",
+          "role": "quests",
+          "art": "npc_temple_keeper"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_temple_keeper_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "229971b194aae3281944871980e0919d5a756b37c8b5c08f72c14c91a05cef3b",
+          "sourceSHA256": "7b44e7faa3b6f50fb5c99f3c26775234be4a0824edc115a9b05df8c597ed73b7"
+        },
+        "idle_shut": {
+          "file": "npc/npc_temple_keeper_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "d8d866ac33860598210f4bccb972cf068713028d03c2d09c09821af13e84f779",
+          "sourceSHA256": "baf30660656747d5ca6930fe78525539c2ab5bd1cc1a6f235986ed8e5a55051f"
+        },
+        "walk": {
+          "file": "npc/npc_temple_keeper_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "59b6d46ddd5666a045fd26848ef30c5abb27fc596ce07eedb62d17d3d1dee140",
+          "sourceSHA256": "dc7d56728885b2bf99f4d9a1a7ae7cb2925d0c58066396070029d7193733b976"
+        }
+      },
+      "oldReceipt": "receipts/npc_temple_keeper.json",
+      "nativeBounds": [
+        22,
+        22,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        21,
+        39
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -0.25,
+          0.25
+        ],
+        [
+          -0.25,
+          0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_poppyfarmer_dell": {
+      "placements": [
+        {
+          "map": "emerald_road",
+          "id": "poppyfarmer_dell",
+          "name": "Poppy-Farmer Dell",
+          "role": "quests",
+          "art": "npc_poppyfarmer_dell"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_poppyfarmer_dell_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "e0a6ea625680b380c236e9e621c42a61b4930257e1369a2e396a37e436f1bb09",
+          "sourceSHA256": "e793dcdae42c78e1395aef1d6756126c3be71412f755ef7ba53b494fbbfc3355"
+        },
+        "idle_shut": {
+          "file": "npc/npc_poppyfarmer_dell_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "119bbcdd470f61c1c351ade157046a1251a042c6b7f7de9b6d2de988872f18bb",
+          "sourceSHA256": "92ec3dee392ac8b0c8723561607f3568a8f6c1557ba4a7ccf962e43553b2dc57"
+        },
+        "walk": {
+          "file": "npc/npc_poppyfarmer_dell_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "919496d3ed3bc2c791f07e4c067d258cd6e9d6ccbdfbd944d1e822a7aab68d1c",
+          "sourceSHA256": "53a1cd14792c810ab8568b4c35e95dbf0faab9f4c9612d25609fb06b77d302a3"
+        }
+      },
+      "oldReceipt": "receipts/npc_poppyfarmer_dell.json",
+      "nativeBounds": [
+        20,
+        26,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        23,
+        35
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0.5
+        ],
+        [
+          -0.25,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_confectioner_clementine": {
+      "placements": [
+        {
+          "map": "candy_mountain",
+          "id": "confectioner_clementine",
+          "name": "Confectioner Clementine",
+          "role": "quests",
+          "art": "npc_confectioner_clementine"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_confectioner_clementine_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "055e929ad6e9ba349d6e0925b383810de049648d26b65d52da3024b59816e0e7",
+          "sourceSHA256": "433f3762c114a3e5976379739cca5a2357eb263cadbd772ef6adcb791246e421"
+        },
+        "idle_shut": {
+          "file": "npc/npc_confectioner_clementine_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "ec297307b77866e67bbf3615ba4d4be21ca8a1be9950aec4315e6dd8a517446e",
+          "sourceSHA256": "43e8aa7b7076f62308b0f6fe70135be4524fbc570f0717aa92271d060726ecf8"
+        },
+        "walk": {
+          "file": "npc/npc_confectioner_clementine_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "22d5a0e65db8ed30ec97ac817f2b0e9d03c0617861dbdb25d547ea9191d7531d",
+          "sourceSHA256": "ef648cf4d7d7856080d4ef9313fd7a1c53b4fe7e6c68702e0a5f8fd2b8dc9319"
+        }
+      },
+      "oldReceipt": "receipts/npc_confectioner_clementine.json",
+      "nativeBounds": [
+        21,
+        23,
+        42,
+        61
+      ],
+      "priorOrdinarySize": [
+        21,
+        38
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0.25
+        ],
+        [
+          -0.25,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_diviner": {
+      "placements": [
+        {
+          "map": "meadowbrook",
+          "id": "guild_diviner",
+          "name": "Sage Lumi",
+          "role": "guild",
+          "art": "npc_diviner"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_diviner_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "7a55d63df4c0d7998349a949bc03f996d87b37d7e7c8960bab7f4e8fcfb1d12a",
+          "sourceSHA256": "07ab40dbc8496dece2f8a5e70b90334840ec791cc6a371c7a416ca1bf41c9203"
+        },
+        "idle_shut": {
+          "file": "npc/npc_diviner_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "eba57d090d19cffb7955190a4a1f91e9a77ad1b1e1d0341c9ad4f3c55b5fcb1c",
+          "sourceSHA256": "c4e4e2d441c46e8c8a852b92e01e92d2215aec3655e519e2429755bc5663c661"
+        },
+        "walk": {
+          "file": "npc/npc_diviner_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "15387de77452deab7156212d0f4519eeff6a6414c768887c3cf2a3fdd2a28f0a",
+          "sourceSHA256": "052927f27a49570e17a83820a8e38b597b8a5153bc10d7b14ece9cd5153808d7"
+        }
+      },
+      "oldReceipt": "receipts/npc_diviner.json",
+      "nativeBounds": [
+        20,
+        27,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        23,
+        34
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          -0.25
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.5,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_elder": {
+      "placements": [
+        {
+          "map": "meadowbrook",
+          "id": "elder",
+          "name": "Elder Oak",
+          "role": "quests",
+          "art": "npc_elder"
+        },
+        {
+          "map": "swan_lake",
+          "id": "swan_keeper",
+          "name": "Old Swan Keeper",
+          "role": "quests",
+          "art": "npc_elder"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_elder_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "5f2a468ddf8ae7a0bffbf2c38a9fa92255fefdc515b213baa72689fdbcb6fb8a",
+          "sourceSHA256": "068baf5eb7ee228b9a8a7deaf33a2596bebe06622344b2522eaf11011f3ff030"
+        },
+        "idle_shut": {
+          "file": "npc/npc_elder_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "3461a242f6eb7cf4ffd755a5e2ed231c8e685b95df62f32e4c98ffaf9110055f",
+          "sourceSHA256": "d4cdb0f91ac7ed2071b0945fb142131228b0bcb76712b44600ffa63762738602"
+        },
+        "walk": {
+          "file": "npc/npc_elder_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "796c91e0d381d00922bf3ea87be744b7052d80b1d2edef2bf278fd74357f5901",
+          "sourceSHA256": "24a1e8c3a964ae88b8087678533b5f14baef1a24ed68999d2ba93d38d047226a"
+        }
+      },
+      "oldReceipt": "eye-corrections/receipts/npc_elder.json",
+      "nativeBounds": [
+        21,
+        27,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        34
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0,
+          -0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_hamini": {
+      "placements": [
+        {
+          "map": "goldburg_lake",
+          "id": "hamini",
+          "name": "Ambrose the Wise",
+          "role": "quests",
+          "art": "npc_hamini"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_hamini_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "237bf8dab8b06322abfd419b690a627ad0b4a9adb2d0bcc836736298760caeb9",
+          "sourceSHA256": "c29e202114a8dbceafb32872c21f534a320346ed85761d58c16d56dfd80da87a"
+        },
+        "idle_shut": {
+          "file": "npc/npc_hamini_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "9216bacd054f316ed4a095de8c41dfff40ae579e5592ef7f9a53bf702a111fb0",
+          "sourceSHA256": "b58154eafb05b20f348a508dd6f0b2626f57014fd427d8bbc240d9287e6c1f5a"
+        },
+        "walk": {
+          "file": "npc/npc_hamini_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "6f1a4cbccb6c5e7c883de7d55f6bf30b08f278074a4d4e25e8db9041f0922084",
+          "sourceSHA256": "de732435aedc85194000da272e5f5ec5f047d375ce4be98685de551d8de9578a"
+        }
+      },
+      "oldReceipt": "receipts/npc_hamini.json",
+      "nativeBounds": [
+        23,
+        24,
+        42,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        37
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0.5
+        ],
+        [
+          -0.25,
+          0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_journeyman": {
+      "placements": [
+        {
+          "map": "meadowbrook",
+          "id": "guild_journeyman",
+          "name": "Ranger Pip",
+          "role": "guild",
+          "art": "npc_journeyman"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_journeyman_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "5449a59382561b34b768b92157c5421637f80cb02dd37629d835dd28b1ccc0d1",
+          "sourceSHA256": "a3e87cdfb8b571d9d97842c05c3095529e383cdbac9ff452f073e028102b2fbb"
+        },
+        "idle_shut": {
+          "file": "npc/npc_journeyman_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "225d41e649be87a1fbf08cc949bfabc7c399850bc5896ca815a6369b567d723d",
+          "sourceSHA256": "6b4bc172fb044655024e1cafc2c030b08ee95d363ec46cc1ed9a7719bed83950"
+        },
+        "walk": {
+          "file": "npc/npc_journeyman_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "9c020412ee1754f70ecfad2cc62a234f8432f0218fcfdcd64963b9977e870513",
+          "sourceSHA256": "8b3123358435cca1caa5d672e69772d3af6ff0a075e4134d446a89f362f900ff"
+        }
+      },
+      "oldReceipt": "receipts/npc_journeyman.json",
+      "nativeBounds": [
+        20,
+        27,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        23,
+        34
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_little_red": {
+      "placements": [
+        {
+          "map": "wolf_lair",
+          "id": "little_red",
+          "name": "Little Red",
+          "role": "quests",
+          "art": "npc_little_red"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_little_red_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "c697a5a7114819002efacdc745dd0c2844e1db526cc93399fa733c12b06aab08",
+          "sourceSHA256": "6820121258409df2586aa660095bb1068f72e4ce3259fcd065b9421b214674d6"
+        },
+        "idle_shut": {
+          "file": "npc/npc_little_red_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "1e68d10d74957c06f49bfa933b7fae19e8c0185748e582f4e0704741d211fceb",
+          "sourceSHA256": "779e9c5f0c89c1ba3a77a0f99aa35ec1ad4d3da4f610497d2dfb0897e9aaa4cf"
+        },
+        "walk": {
+          "file": "npc/npc_little_red_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "ae6aa27e611b2815f61d6dc760c7bc19a3e90e3b85ca4cb4689f48a9183d6203",
+          "sourceSHA256": "3c1e7ff9ff3359f0bc14405765a22f60b39aa60ee3443e91b360fa65b3f213f7"
+        }
+      },
+      "oldReceipt": "receipts/npc_little_red.json",
+      "nativeBounds": [
+        20,
+        28,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        23,
+        33
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.25,
+          0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_miller_rosie": {
+      "placements": [
+        {
+          "map": "sunny_meadow",
+          "id": "miller_rosie",
+          "name": "Miller Rosie",
+          "role": "quests",
+          "art": "npc_miller_rosie"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_miller_rosie_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "1470181d987afc18a6485f0923e759eea4df20b6b5dcbe3c5663b0d0874303f1",
+          "sourceSHA256": "b5f2c0e272f205fe30a94fe03dad7475400145b039e73fa7e4ec950923433557"
+        },
+        "idle_shut": {
+          "file": "npc/npc_miller_rosie_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "9bbff879970d7e101db96993d39ca91d27e5c9bf37bc3a1753502bf284f91edd",
+          "sourceSHA256": "14a7d3332c45860ca281dd65421550107e67a5b12bb98e9c0e0b5174a33bee68"
+        },
+        "walk": {
+          "file": "npc/npc_miller_rosie_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "77704b7df59ee6a828d17bb17c41af3eeb0063bda1cb1cb309c63a73a2e08a6f",
+          "sourceSHA256": "838bb9af3ad05443a8ffe3bc6dd8b45c7c237bc187d3a1fe0f3055e73b01d544"
+        }
+      },
+      "oldReceipt": "receipts/npc_miller_rosie.json",
+      "nativeBounds": [
+        22,
+        22,
+        41,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        39
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_healer": {
+      "placements": [
+        {
+          "map": "meadowbrook",
+          "id": "healer",
+          "name": "Nurse Mira",
+          "role": "healer",
+          "art": "npc_healer"
+        },
+        {
+          "map": "rainbow_city",
+          "id": "rainbow_healer",
+          "name": "Healer Lily",
+          "role": "healer",
+          "art": "npc_healer"
+        },
+        {
+          "map": "goldburg",
+          "id": "goldburg_healer",
+          "name": "Healer Brunhild",
+          "role": "healer",
+          "art": "npc_healer"
+        },
+        {
+          "map": "bluebird",
+          "id": "bluebird_healer",
+          "name": "Healer Mei",
+          "role": "healer",
+          "art": "npc_healer"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_healer_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "8a68c5e862a026b805713f868063660e2d3c644aa8c743f749fbd82c81eb1bc9",
+          "sourceSHA256": "b48e9c5cf1c7713bb204a55fa15c60186f58f997b5f1fa30201e1ef9af87e053"
+        },
+        "idle_shut": {
+          "file": "npc/npc_healer_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "c22037c1d867f4cde558704d330cfd75cdcc5112ad8242d7f740b1397f88a6dc",
+          "sourceSHA256": "109dd51790801fd54413e41d44ede3c4fe0073ff1037e0ddc92f91a89154c8ae"
+        },
+        "walk": {
+          "file": "npc/npc_healer_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "8993e10f82420cb72e11b86c26161c1b43a55875776c0f69484f283db694dd98",
+          "sourceSHA256": "0248c20ccfa964e0076181a3ca6154c2f2f93614ffb4e2bf32787e2af6f2da6e"
+        }
+      },
+      "oldReceipt": "receipts/npc_healer.json",
+      "nativeBounds": [
+        21,
+        26,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        35
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.25,
+          -0.25
+        ],
+        [
+          0.5,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_barber": {
+      "placements": [
+        {
+          "map": "meadowbrook",
+          "id": "barber",
+          "name": "Barber Wick",
+          "role": "barber",
+          "art": "npc_barber"
+        },
+        {
+          "map": "rainbow_city",
+          "id": "rainbow_barber",
+          "name": "Barber Juno",
+          "role": "barber",
+          "art": "npc_barber"
+        },
+        {
+          "map": "goldburg",
+          "id": "goldburg_barber",
+          "name": "Barber Thorne",
+          "role": "barber",
+          "art": "npc_barber"
+        },
+        {
+          "map": "bluebird",
+          "id": "bluebird_barber",
+          "name": "Barber Fen",
+          "role": "barber",
+          "art": "npc_barber"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_barber_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "a206e4abe6e0291e816bb2da6ec112e821d585bcd5de4793a937da871a7ece63",
+          "sourceSHA256": "391397d1997f22cff3dd037feb1ccfcdae1b609d457390ad8e8bbafcdb4fa661"
+        },
+        "idle_shut": {
+          "file": "npc/npc_barber_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "0bdddf0c036b6b9993567d64dd88cdae50ccc28ecc543c92e8d8a3a3995803f9",
+          "sourceSHA256": "c35a9899fc19b9ed00db4ddfa3b7a70a3a08e30c50b4a5dc4ffc014c49aa5d11"
+        },
+        "walk": {
+          "file": "npc/npc_barber_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "d982b9fc85fd283b3055042459be459e82d89b748cfa702a790e69410f47dc71",
+          "sourceSHA256": "278842c29e45010c85d5373d70fedcfbe37dfc99f9107149865d33c0dac16c02"
+        }
+      },
+      "oldReceipt": "receipts/npc_barber.json",
+      "nativeBounds": [
+        22,
+        27,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        21,
+        34
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          -0.5
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.25,
+          -0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_banker": {
+      "placements": [
+        {
+          "map": "meadowbrook",
+          "id": "meadow_banker",
+          "name": "Banker Penny",
+          "role": "bank",
+          "art": "npc_banker"
+        },
+        {
+          "map": "rainbow_city",
+          "id": "rainbow_banker",
+          "name": "Banker Opal",
+          "role": "bank",
+          "art": "npc_banker"
+        },
+        {
+          "map": "goldburg",
+          "id": "goldburg_banker",
+          "name": "Banker Gunnar",
+          "role": "bank",
+          "art": "npc_banker"
+        },
+        {
+          "map": "bluebird",
+          "id": "bluebird_banker",
+          "name": "Banker Wren",
+          "role": "bank",
+          "art": "npc_banker"
+        },
+        {
+          "map": "starfall_isle",
+          "id": "glimmer_banker",
+          "name": "Clover",
+          "role": "bank",
+          "art": "npc_banker"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_banker_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "177d8189c3ab274db4179752c81068d252f2ad52d873ea913cb39d65d1829e5b",
+          "sourceSHA256": "23d9bd635ad8f9b1200198f1fcb03a56b0e5abce860aaac9392a97dd189633ba"
+        },
+        "idle_shut": {
+          "file": "npc/npc_banker_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "c289a9eef89ea40fd23f480d57b08a3e2a680e804ed26e08a0c432c3c03c4567",
+          "sourceSHA256": "159ec267a05ea7f3333a487e393d5e56cd22e62037853710990e9e4d0d5e391e"
+        },
+        "walk": {
+          "file": "npc/npc_banker_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "9512297bcb66ef8493dedd8182d621f7ee267f9153f983661bf1fcf8afecd373",
+          "sourceSHA256": "7b44f785d1770f22e1962462d89d3954f6cb642b33da9211a762999f22093f00"
+        }
+      },
+      "oldReceipt": "receipts/npc_banker.json",
+      "nativeBounds": [
+        23,
+        28,
+        42,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        33
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_mayor": {
+      "placements": [
+        {
+          "map": "rainbow_city",
+          "id": "mayor",
+          "name": "Mayor Poppy",
+          "role": "quests",
+          "art": "npc_mayor"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_mayor_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "12627533598e53666e3cae28f3a3b1acdee2abef123151fb91ffb8f1be3a7c31",
+          "sourceSHA256": "a80845e4159985430fcd22ab881f6d1e74c6b5b313bf4b0d75cdd2ddfef67c4e"
+        },
+        "idle_shut": {
+          "file": "npc/npc_mayor_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "ffc671ba7feff989779c27a29ef5c5d05598b4c08cd4b0708e03859532ef68af",
+          "sourceSHA256": "4567d4c4a322c1c09972dfc41653c34baea23d1ad49bba5ec62dd467dfeb630b"
+        },
+        "walk": {
+          "file": "npc/npc_mayor_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "2a96f327067735f363f9787a71d291c92ddc3bf0fc44824daff2a1abfa5f9651",
+          "sourceSHA256": "33a34768e0e5bab6244562921dfbcd652559bd989fdd671ce15d35edc1bea09b"
+        }
+      },
+      "oldReceipt": "receipts/npc_mayor.json",
+      "nativeBounds": [
+        23,
+        23,
+        40,
+        61
+      ],
+      "priorOrdinarySize": [
+        17,
+        38
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0,
+          -0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_lampwright_fenwick": {
+      "placements": [
+        {
+          "map": "twilight_woods",
+          "id": "lampwright_fenwick",
+          "name": "Lampwright Fenwick",
+          "role": "quests",
+          "art": "npc_lampwright_fenwick"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_lampwright_fenwick_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "c0455b1fc81fb6907876c74d4832327cdd4238e2c294e32dfbf31d6d5e6196e4",
+          "sourceSHA256": "a49aeb62b4a252e4c22f2fe3d3e1bb672d9da3f193dd10729b15654a73386dd7"
+        },
+        "idle_shut": {
+          "file": "npc/npc_lampwright_fenwick_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "9500d393cce43c516e4dc67472c375d1cf026db4822db911c4ae5281b8047d0d",
+          "sourceSHA256": "158ad017e1d2501590017c2d93cc3004d3c252f9e928e7c3af80e5a3090d806c"
+        },
+        "walk": {
+          "file": "npc/npc_lampwright_fenwick_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "d5158200d4318e404ac1832e4a99d47a5354fca7d07d6f2e4646056a43dc59c3",
+          "sourceSHA256": "32ea445e41ba9b2691f58d626a1ca093ab95efdbfd63ba84d57624d6860cb406"
+        }
+      },
+      "oldReceipt": "receipts/npc_lampwright_fenwick.json",
+      "nativeBounds": [
+        22,
+        27,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        21,
+        34
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.5
+        ],
+        [
+          0,
+          -0.5
+        ],
+        [
+          0.25,
+          0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_puppeteer_gianna": {
+      "placements": [
+        {
+          "map": "puppet_hill",
+          "id": "puppeteer_gianna",
+          "name": "Puppeteer Gianna",
+          "role": "quests",
+          "art": "npc_puppeteer_gianna"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_puppeteer_gianna_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "d26659e8b1fcbd7905b4c7ca4a3a6bc659abdc79e3a28d67e6a3e5542377fb47",
+          "sourceSHA256": "07fb1535c6bb75968cb418918867acb9436a8717ad5b58f50bde9ec1610d7ecc"
+        },
+        "idle_shut": {
+          "file": "npc/npc_puppeteer_gianna_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "482147329c92b5cc9af3f9188a76ab0778b7c8581c6261f832c7736b8e2adfb6",
+          "sourceSHA256": "eee9fa0c6503a1ce19cd0a4f828be59dba69700d53296dce5273c5e947db1af1"
+        },
+        "walk": {
+          "file": "npc/npc_puppeteer_gianna_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "40123666eb4d069992ce82ef8b1cd791ab181438da7030a4c43c98ca3f5f3edd",
+          "sourceSHA256": "b3d376d6002891f9fe3410dfd0528d252add3c67b0d4336ebd3fc9b291a1520b"
+        }
+      },
+      "oldReceipt": "receipts/npc_puppeteer_gianna.json",
+      "nativeBounds": [
+        21,
+        26,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        35
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0
+        ],
+        [
+          0.25,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_weaver": {
+      "placements": [
+        {
+          "map": "meadowbrook",
+          "id": "weaver",
+          "name": "Orla the Weaver",
+          "role": "weaver",
+          "art": "npc_weaver"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_weaver_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "6c7ed8d454afc15be49e3d61fe906516ff5f3d2bf7a5a9400c36690b3d7fc18d",
+          "sourceSHA256": "0f54b07a01c019b32e28d21beaeee94cfda63e42ab6a3cf409019f241b0d9349"
+        },
+        "idle_shut": {
+          "file": "npc/npc_weaver_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "ece8b453d5585544053366b5a46c3b21dd9023aea6de3ce9d69a35dd64474a49",
+          "sourceSHA256": "98818b9a26cbacdc757de17282233199f9eba0a9be6a666e2822431ee1149433"
+        },
+        "walk": {
+          "file": "npc/npc_weaver_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "872359b7960d61b6c5e126b5f65eaad90e4d98d5c12562ae794edce5281b4940",
+          "sourceSHA256": "86944f12773851a44289dfa8b00422dc106be90e57fe97a97e8e980850f0ec76"
+        }
+      },
+      "oldReceipt": "receipts/npc_weaver.json",
+      "nativeBounds": [
+        21,
+        26,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        35
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.25,
+          -0.25
+        ],
+        [
+          0.25,
+          -0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_linns": {
+      "placements": [
+        {
+          "map": "bluebird",
+          "id": "linns",
+          "name": "Nella the Tailor",
+          "role": "quests",
+          "art": "npc_linns"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_linns_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "33c0cec0b79ede5c74d975c6153cb998fafe7d95c31125fc9e3820347f970813",
+          "sourceSHA256": "f757f60dc9909b9638c7b52186e9fedec9035e96a999fc2faf2e3863dc54a856"
+        },
+        "idle_shut": {
+          "file": "npc/npc_linns_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "aeabacfa80250400ed87f8e776ef2c14b902722dbec1ab02d2f2d864d0b2d941",
+          "sourceSHA256": "42c6c70c12bc5aff9f99f8990186ddfcfe36c1e544287b8da356501082d91ad4"
+        },
+        "walk": {
+          "file": "npc/npc_linns_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "454d6a79aaebeab2cec2c3c9cf65b4bb5905ca745065d14ea60fcf1b83d92702",
+          "sourceSHA256": "934c613356d0879cc07ad7803bf2fc04c2d04a49535a07eeff4f98d032c36fa5"
+        }
+      },
+      "oldReceipt": "receipts/npc_linns.json",
+      "nativeBounds": [
+        21,
+        26,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        35
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0.5
+        ],
+        [
+          0.25,
+          -0.25
+        ],
+        [
+          0.5,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_lacemaker_linnet": {
+      "placements": [
+        {
+          "map": "swan_lake",
+          "id": "lacemaker_linnet",
+          "name": "Lacemaker Linnet",
+          "role": "quests",
+          "art": "npc_lacemaker_linnet"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_lacemaker_linnet_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "1c96464a0ea0c9d9b52d2b9636c53738004736aa36e5ebb1942208d514ebb3d2",
+          "sourceSHA256": "1edc4dc8d1d3faa56d156694c09eea7a41417cf5277a2a1b409acd0fa02b716c"
+        },
+        "idle_shut": {
+          "file": "npc/npc_lacemaker_linnet_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "08a1cd2fa528966266eae2142ea11d65737841d5eb67c377dab0858a5f113852",
+          "sourceSHA256": "335c57009e67f3707bd0668b697fe5cff91b616e14120f951309200192f9ab75"
+        },
+        "walk": {
+          "file": "npc/npc_lacemaker_linnet_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "982ee68df936ec7c9c5b6bc498f857240b22ede601bbed304c690bffd80a572b",
+          "sourceSHA256": "c447cb44395fc6ee9cdf88545da1c7eb8e11221313d43eef2e43d606ae076acd"
+        }
+      },
+      "oldReceipt": "receipts/npc_lacemaker_linnet.json",
+      "nativeBounds": [
+        21,
+        26,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        35
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.25,
+          -0.25
+        ],
+        [
+          0.5,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_shrinekeeper_ondine": {
+      "placements": [
+        {
+          "map": "water_temple",
+          "id": "shrinekeeper_ondine",
+          "name": "Shrine-Keeper Ondine",
+          "role": "quests",
+          "art": "npc_shrinekeeper_ondine"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_shrinekeeper_ondine_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "73a762ac94998b32eceda4a246feab9abf15f775ee6ce32e11b7216f6dcdc08f",
+          "sourceSHA256": "99077fd34d321027cd402392cc448e09f001fbb6f953ae3d6dba5115a61d2632"
+        },
+        "idle_shut": {
+          "file": "npc/npc_shrinekeeper_ondine_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "51d81dcfc2945ba460f7a6128d4745607e175e50bfc2b9b59241f3e4070600de",
+          "sourceSHA256": "2635d527c48a9a044f227c7b792a4a49b098774dcc7e438b163de6794d05024b"
+        },
+        "walk": {
+          "file": "npc/npc_shrinekeeper_ondine_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "8dca0bf0a5b86942b7283c3fb922223c03ee9002b35b44f0bdf269ccf1556617",
+          "sourceSHA256": "d440b04d7143fe7e218151c2c2d459dfe0d9b4a4b849d6b3c6a34fd5ec546fda"
+        }
+      },
+      "oldReceipt": "receipts/npc_shrinekeeper_ondine.json",
+      "nativeBounds": [
+        21,
+        26,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        35
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.25,
+          -0.25
+        ],
+        [
+          0.5,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_spinner_arachne": {
+      "placements": [
+        {
+          "map": "mysterious_cave",
+          "id": "spinner_arachne",
+          "name": "Spinner Arachne",
+          "role": "quests",
+          "art": "npc_spinner_arachne"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_spinner_arachne_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "4991f5630beabdcce8415b6018dadcf95661be68200ca7108ebf1b90e90a7e33",
+          "sourceSHA256": "fbb2f677824a02ac595c6c418d59aa6d72bdab8c0da1c3979b18baeb0f810e43"
+        },
+        "idle_shut": {
+          "file": "npc/npc_spinner_arachne_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "049baf0411cfba45078a7e7bf74220860f7c5d1ec714aaad3cc48d434a7771c7",
+          "sourceSHA256": "4b08ab46c7d09a013042b17151ec3ecdc82c9b856abe9318c29fecfbe123b462"
+        },
+        "walk": {
+          "file": "npc/npc_spinner_arachne_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "c5e04c2eebbd96fbcf25c7d365b6fec2e548e78b3265157309d598b6a4d7ee39",
+          "sourceSHA256": "d2281a59aeee721a6b6864fa96d91dd50ee96b9f45836848ec19f873d9fa2a4e"
+        }
+      },
+      "oldReceipt": "receipts/npc_spinner_arachne.json",
+      "nativeBounds": [
+        21,
+        26,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        35
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.25,
+          -0.25
+        ],
+        [
+          0.5,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_mother_lumen": {
+      "placements": [
+        {
+          "map": "starfall_isle",
+          "id": "mother_lumen",
+          "name": "Mother Lumen",
+          "role": "quests",
+          "art": "npc_mother_lumen"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_mother_lumen_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "571dd5f5f33dc8307d00a836713f25455970d72130f4a6d4da6a20a4a9383601",
+          "sourceSHA256": "713ad1a05a1124789b4f1c03a07ebd8309dc44a77e50a61c8464ae9306a5e46f"
+        },
+        "idle_shut": {
+          "file": "npc/npc_mother_lumen_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "20e49927ee66dea1e6aa60e01aa07442840f66381f9743657c74bfc2b288220a",
+          "sourceSHA256": "d4f36f634b57820583c41a1a6aba1e05aff729306567466723d13393d4fb7ddf"
+        },
+        "walk": {
+          "file": "npc/npc_mother_lumen_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "ed22ba5625adbd9aad57ae48f491192a674ada6d3b136ff32821f588ec28a6ad",
+          "sourceSHA256": "cebf0a36330dd7225d0293e0f5cbbd4b666e7223090de02243bd9ef92e98869a"
+        }
+      },
+      "oldReceipt": "receipts/npc_mother_lumen.json",
+      "nativeBounds": [
+        21,
+        26,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        35
+      ],
+      "worldScale": 0.8,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.25,
+          -0.25
+        ],
+        [
+          0.5,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_toymaker": {
+      "placements": [
+        {
+          "map": "rainbow_city",
+          "id": "toymaker",
+          "name": "Tilly the Toymaker",
+          "role": "quests",
+          "art": "npc_toymaker"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_toymaker_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "00206b29e5c20596164768bb31f4d9bb8ae80711e7d9d6bbb339d904637d97bc",
+          "sourceSHA256": "afa2311824636dc1f0dd2add1b9cb7856b806f8d4934e53dfb05ff4faddacdb6"
+        },
+        "idle_shut": {
+          "file": "npc/npc_toymaker_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "7b5177505252e0a397622be8a0ea9bbd28cf38380eeb4acad59c109c54492280",
+          "sourceSHA256": "207e041c44704bde8bcabe932dd1daaa7a3671e2221fbbc4adb51130b134b8ee"
+        },
+        "walk": {
+          "file": "npc/npc_toymaker_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "3fa3cfb7b15cef552bc6d43ec9d7f3df0ed5c5767381f9091a4a3e0b72b636b7",
+          "sourceSHA256": "bbe58cdc7e9b62b8c6e0e23b3155476a7c132e32899874976ca6f70058e09455"
+        }
+      },
+      "oldReceipt": "receipts/npc_toymaker.json",
+      "nativeBounds": [
+        22,
+        22,
+        41,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        39
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_eelcatcher_ida": {
+      "placements": [
+        {
+          "map": "frog_swamp",
+          "id": "eelcatcher_ida",
+          "name": "Eel-Catcher Ida",
+          "role": "quests",
+          "art": "npc_eelcatcher_ida"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_eelcatcher_ida_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "d6777a4bc4f3cdafd5669db4b224a366f9a87502e0d89d692e13b1cfdd74e654",
+          "sourceSHA256": "b1a8927d26db05b2a0b5326e2296bcf1e6955aa022e761d531641c29613ea196"
+        },
+        "idle_shut": {
+          "file": "npc/npc_eelcatcher_ida_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "0cf09218ed07d711e02f4ea9ec9f7dfc5a5beb3b414731b8f51bf5f545600ef6",
+          "sourceSHA256": "93e0edb72f53233cde574c54fddd8922a270a1c16b11f11f5e2deaf2f4840694"
+        },
+        "walk": {
+          "file": "npc/npc_eelcatcher_ida_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "922c2d9527f1a2b3ed5a33b115fd47b27965a82202c4f612372fb0dcfbcaf48f",
+          "sourceSHA256": "279a5f688d7c8c6f2de91761e9ef1042e33cb30a6853913e6b0f416556f0ed8e"
+        }
+      },
+      "oldReceipt": "receipts/npc_eelcatcher_ida.json",
+      "nativeBounds": [
+        22,
+        22,
+        41,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        39
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_bellringer_prue": {
+      "placements": [
+        {
+          "map": "valley_of_fear",
+          "id": "bellringer_prue",
+          "name": "Bell-Ringer Prue",
+          "role": "quests",
+          "art": "npc_bellringer_prue"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_bellringer_prue_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "47f59eaa54f09f003315b473cb845f805a134c22468744d7f1fc0bdca221c34f",
+          "sourceSHA256": "c6aa0cc65f068717d80adc2833ade8839cbc75800ba0ad34f8ba2dc851371221"
+        },
+        "idle_shut": {
+          "file": "npc/npc_bellringer_prue_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "793385ae4f88e5b6380338450819e766cd88b43518553c3190425dd480ae82a3",
+          "sourceSHA256": "a08df3cc4f83ad016e12b6a46ac1e9e33beea00d737606ab3367273ab7afc4aa"
+        },
+        "walk": {
+          "file": "npc/npc_bellringer_prue_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "fb2fadb906adb3d93dbb9e41bf3024c44b97ee8681f58edf001bd1a724e59aa4",
+          "sourceSHA256": "574d4699ed0b90803cf7e0f04f690eabaa258012c773240a06e15c322fcd4aba"
+        }
+      },
+      "oldReceipt": "receipts/npc_bellringer_prue.json",
+      "nativeBounds": [
+        22,
+        22,
+        41,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        39
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_ferrywoman_brigid": {
+      "placements": [
+        {
+          "map": "swan_lake",
+          "id": "ferrywoman_brigid",
+          "name": "Ferrywoman Brigid",
+          "role": "quests",
+          "art": "npc_ferrywoman_brigid"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_ferrywoman_brigid_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "89a9d41655456ae1ffa9c896819bc8d174ad8b1535183c653d348a81d92fa4bc",
+          "sourceSHA256": "323eac894ad09132220085f8818d3eb95ee5f890f39771dd49e7d3757b72c721"
+        },
+        "idle_shut": {
+          "file": "npc/npc_ferrywoman_brigid_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "16799f834936d0c332d364214f47d123a6d8a73aa147388181003e9ef86b1038",
+          "sourceSHA256": "14f6287d79ae658ffc4d3cc657ba533a8fbe036eedcfe4ba71c2273b3134c2b4"
+        },
+        "walk": {
+          "file": "npc/npc_ferrywoman_brigid_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "5629f7c875dda9c6bdb809e354532c373fa3c5426eea4c45195bd98c176fe9a1",
+          "sourceSHA256": "71e82059f3b2f6cb94933edaa1f1e26e406da8f86b19b336345b3f5b35589678"
+        }
+      },
+      "oldReceipt": "receipts/npc_ferrywoman_brigid.json",
+      "nativeBounds": [
+        22,
+        22,
+        41,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        39
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_nightowl_nettie": {
+      "placements": [
+        {
+          "map": "sleepy_town",
+          "id": "nightowl_nettie",
+          "name": "Night-Owl Nettie",
+          "role": "quests",
+          "art": "npc_nightowl_nettie"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_nightowl_nettie_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "fef50e7605e925d45f0c297e5b8f0874636e47f9969f95d64df2e8ed1d601db9",
+          "sourceSHA256": "0edce17d98e667b2e95273f75c9531673fe7c1d94e33f7f841374210538c140e"
+        },
+        "idle_shut": {
+          "file": "npc/npc_nightowl_nettie_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "871ee222857459490db442c8937951ff944e68f0e2a4942b9fb346ef1aeeec32",
+          "sourceSHA256": "8aa454b8770f2e7a74b74e5c8bc6b5fc610c485bd8a29539d6f976b40f506937"
+        },
+        "walk": {
+          "file": "npc/npc_nightowl_nettie_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "7d39bdf24bc0f2a84489c96a3722bb052b9d00d72b9b30b00ba205264fd117b8",
+          "sourceSHA256": "8c272c85495c763fe3ab2c75789e34f26f8f9d7a33970c6cc11aaafab2ade992"
+        }
+      },
+      "oldReceipt": "receipts/npc_nightowl_nettie.json",
+      "nativeBounds": [
+        22,
+        22,
+        41,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        39
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_pepper_ginger": {
+      "placements": [
+        {
+          "map": "hachoo_island",
+          "id": "pepper_ginger",
+          "name": "Pepper-Farmer Ginger",
+          "role": "quests",
+          "art": "npc_pepper_ginger"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_pepper_ginger_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "050912b929bdefbfa3de66424530918e1dc0996bbd5d1e0c877d38db70e58490",
+          "sourceSHA256": "a0e9e2a7580463ea18cc142c39938a36fa27934fe0ca6f3f8c2ab91f5450415e"
+        },
+        "idle_shut": {
+          "file": "npc/npc_pepper_ginger_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "667d670bd0e04a2e92e2cfd658a0dcf3bd773cc2526c4c4e49edcf5e0f09175d",
+          "sourceSHA256": "66b20a869c43f8242ae5a789c80ba755ea6efc9c070d0dbaca209030db3982e8"
+        },
+        "walk": {
+          "file": "npc/npc_pepper_ginger_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "657a717cebf6f08200ce8856ec9d0e9a5a0dc2528ba1eae3289f596f88419dae",
+          "sourceSHA256": "9908024450514c961d0064927e8867968564ba6b62b1b720dcf92348b71dba2a"
+        }
+      },
+      "oldReceipt": "receipts/npc_pepper_ginger.json",
+      "nativeBounds": [
+        22,
+        22,
+        41,
+        61
+      ],
+      "priorOrdinarySize": [
+        19,
+        39
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_fishwife_marla": {
+      "placements": [
+        {
+          "map": "pineapple_shore",
+          "id": "fishwife_marla",
+          "name": "Fishwife Marla",
+          "role": "quests",
+          "art": "npc_fishwife_marla"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_fishwife_marla_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "779ae7d8347eb46f340f936ccffb112c8be44288b8ddd657924595cc8754696c",
+          "sourceSHA256": "6afb38b492007070ff3134529fbd7324944f960688041f6f6d27d523716a1e6b"
+        },
+        "idle_shut": {
+          "file": "npc/npc_fishwife_marla_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "96d9ccac78349dc28692c19bd4c9b111cee3175dafae7eba9857cc88c25b3ced",
+          "sourceSHA256": "5ffbf81b703dc722f0f5ae3bfd14de724f515cef79b8b38d7ab7a5cb1ff50d16"
+        },
+        "walk": {
+          "file": "npc/npc_fishwife_marla_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "2b9e3694942503f7a1b58c31ff0721ad603e29e81f7b6f94c539ce2058800765",
+          "sourceSHA256": "eb929f91bdd6f2364e699c8fb4685c118aa945d2b75dbab44e0dee73d200345d"
+        }
+      },
+      "oldReceipt": "receipts/npc_fishwife_marla.json",
+      "nativeBounds": [
+        23,
+        23,
+        40,
+        61
+      ],
+      "priorOrdinarySize": [
+        17,
+        38
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.5
+        ],
+        [
+          0,
+          0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_washerwoman_wenna": {
+      "placements": [
+        {
+          "map": "northern_grassland",
+          "id": "washerwoman_wenna",
+          "name": "Washerwoman Wenna",
+          "role": "quests",
+          "art": "npc_washerwoman_wenna"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_washerwoman_wenna_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "3f2dadebb71d796a27154793af0fe849993fcf84336564f6e02852a5c69d5283",
+          "sourceSHA256": "47437365fe8c004c6c77bcfef0f9b15cf9a3a3740deac0355e8887514a105608"
+        },
+        "idle_shut": {
+          "file": "npc/npc_washerwoman_wenna_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "9edf1fae325fdfc94d2e29781812670e99a48a1af9880e757c1d114cc341b4cd",
+          "sourceSHA256": "b3af27f6ef499dfe99bae306553f949ab9832c863274530c8b9e3fc5d6be5933"
+        },
+        "walk": {
+          "file": "npc/npc_washerwoman_wenna_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "e438c22ed513a42a708b17d25a00a5b2943a49052e53abed03d796ec5fef93f6",
+          "sourceSHA256": "f86504af506549a530fe0a27b4643d91f95593c4a671f9f378425214c420e753"
+        }
+      },
+      "oldReceipt": "receipts/npc_washerwoman_wenna.json",
+      "nativeBounds": [
+        23,
+        23,
+        40,
+        61
+      ],
+      "priorOrdinarySize": [
+        17,
+        38
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.5
+        ],
+        [
+          0,
+          -0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_grandmother_hazel": {
+      "placements": [
+        {
+          "map": "wolf_lair",
+          "id": "grandmother_hazel",
+          "name": "Grandmother Hazel",
+          "role": "quests",
+          "art": "npc_grandmother_hazel"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_grandmother_hazel_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "0dff807b40a6d8c855a68e05c91760abe7f43b97956da63275c0a6d75749aff6",
+          "sourceSHA256": "1b967c160f44ae824ba4af466dcfde8ac9a4979dc5ca980eeacb18182f46a861"
+        },
+        "idle_shut": {
+          "file": "npc/npc_grandmother_hazel_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "820c0898b511bf87666102c69425586e87504408780f03e4d8ec7196d18b77e4",
+          "sourceSHA256": "f97eccebd1c33315cbc0b6a46877880a9a76afd6b03b624510d580f7f863cb09"
+        },
+        "walk": {
+          "file": "npc/npc_grandmother_hazel_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "eab3d5c93231f119ddbefacaa923fecad276023335a95b79b6d68398020a7573",
+          "sourceSHA256": "63ba7bc0036aaa1fb135c56b6634654f5f437f2a3fb4c49541481ac4e26d8698"
+        }
+      },
+      "oldReceipt": "eye-corrections/receipts/npc_grandmother_hazel.json",
+      "nativeBounds": [
+        23,
+        23,
+        40,
+        61
+      ],
+      "priorOrdinarySize": [
+        17,
+        38
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.5
+        ],
+        [
+          0,
+          0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_wellkeeper_samira": {
+      "placements": [
+        {
+          "map": "genie_desert",
+          "id": "wellkeeper_samira",
+          "name": "Well-Keeper Samira",
+          "role": "quests",
+          "art": "npc_wellkeeper_samira"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_wellkeeper_samira_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "b1f04150d4098b65d201e0ff730df60b253902da3eae129d7ae5018f950b0325",
+          "sourceSHA256": "78426bff6a866717cb3dc82ab09c37bd868976296fed718bedbe2ed19d360605"
+        },
+        "idle_shut": {
+          "file": "npc/npc_wellkeeper_samira_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "cd65d23fa4340d1140b6dc24ab5ac73faa3301e02237c4c88a9f90782092642e",
+          "sourceSHA256": "6f3ca2f4c48fe1c5c87263cc78f0221633d7be1a2ef0f70fd255a20fd8ee4e22"
+        },
+        "walk": {
+          "file": "npc/npc_wellkeeper_samira_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "209c4c16efee3687d3e9fc158c2c5e92ac924015ea0179114f6fab4aab8ddc48",
+          "sourceSHA256": "fd09428e8dddd4d1fa81f4157a49b4da6100a60dddd2e0ceddeba1051c6d7f09"
+        }
+      },
+      "oldReceipt": "receipts/npc_wellkeeper_samira.json",
+      "nativeBounds": [
+        21,
+        26,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        35
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0.5
+        ],
+        [
+          0.5,
+          -0.25
+        ],
+        [
+          0,
+          -0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_festival_selene": {
+      "placements": [
+        {
+          "map": "moonglow",
+          "id": "festival_selene",
+          "name": "Festival-Keeper Selene",
+          "role": "quests",
+          "art": "npc_festival_selene"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_festival_selene_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "9d6d57b331ff4df0f43e8e61e55e110e16acc372b31d9f1118f104cce18f8c0b",
+          "sourceSHA256": "9685ac268274282da1c979a090a4b462668b6d036ee1025903dbfe360c3aa015"
+        },
+        "idle_shut": {
+          "file": "npc/npc_festival_selene_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "400b4d0e391117dd49d2f863c1639a9cf8ea713456170df5e1c952570c678f29",
+          "sourceSHA256": "74b0410112847845c4df934c404a1734cfe25d226f9249aa2bd3397bbc479e61"
+        },
+        "walk": {
+          "file": "npc/npc_festival_selene_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "071a5908b003d609c48358dcf02cc31d03ce46ce31800d3e56b848c2fbfb0127",
+          "sourceSHA256": "1f1e2ea9660eed0dd1cded94e50675d0dc37a7083bd3b3554859e4b1c88ddb2d"
+        }
+      },
+      "oldReceipt": "receipts/npc_festival_selene.json",
+      "nativeBounds": [
+        21,
+        26,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        35
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_thumbelina": {
+      "placements": [
+        {
+          "map": "lotus_land",
+          "id": "thumbelina",
+          "name": "Thumbelina",
+          "role": "quests",
+          "art": "npc_thumbelina"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_thumbelina_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "6f7be633f774cd3df2b4440fe66997f063c6851cb5a852de7c696526357767ec",
+          "sourceSHA256": "6f51d166140ea6fa951064f3373558781703838cb3699b12b1d04e181d0c2e0f"
+        },
+        "idle_shut": {
+          "file": "npc/npc_thumbelina_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "a9e04630c96e5bef5721c002d5d3a1e9927497355fce38aa08298c22f74e625d",
+          "sourceSHA256": "fbc042c9646fb451ef597826b281e189f6cc3a1ed4214531839c039c8de24fb5"
+        },
+        "walk": {
+          "file": "npc/npc_thumbelina_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "e5e2cd0e286752f7b805e62f7f2ba9fc38f0e8bea301edd3a1c2f8ff473091b3",
+          "sourceSHA256": "6ba21aa17224ecf6ce2a01d3826230c9385bdaad42740efe705441132969ace0"
+        }
+      },
+      "oldReceipt": "receipts/npc_thumbelina.json",
+      "nativeBounds": [
+        21,
+        26,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        35
+      ],
+      "worldScale": 0.7,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.25,
+          0
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_dewdrop_sorrel": {
+      "placements": [
+        {
+          "map": "lotus_land",
+          "id": "dewdrop_sorrel",
+          "name": "Dew-Gatherer Sorrel",
+          "role": "quests",
+          "art": "npc_dewdrop_sorrel"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_dewdrop_sorrel_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "a6a4e2b28686949c21675175f80a526545ed6c841c9522e9516f6ccb7c94d6ee",
+          "sourceSHA256": "df71fff7dc2f19a83a2e39a094d52a3918d01a7e01173ad795e8f314e6e50c8a"
+        },
+        "idle_shut": {
+          "file": "npc/npc_dewdrop_sorrel_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "3b8a6a4e0ec6076af8002c432dd71df599f155153d04b5e72ea86138db42ca40",
+          "sourceSHA256": "3d058082be6420254a7345c014d309c4ff15cdbceee110a5667f66922b8d20e9"
+        },
+        "walk": {
+          "file": "npc/npc_dewdrop_sorrel_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "5b5e1084a2de1d0ab4685d97524655f5a36404f33ee1bb5332bdebe123847117",
+          "sourceSHA256": "62158739bbf73766d53e92149535b416a1c9f4e29620243e7b1b49da5f912556"
+        }
+      },
+      "oldReceipt": "receipts/npc_dewdrop_sorrel.json",
+      "nativeBounds": [
+        21,
+        23,
+        42,
+        61
+      ],
+      "priorOrdinarySize": [
+        21,
+        38
+      ],
+      "worldScale": 0.7,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -0.25,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_soupwife_margery": {
+      "placements": [
+        {
+          "map": "rosen_lake",
+          "id": "soupwife_margery",
+          "name": "Soup-Wife Margery",
+          "role": "quests",
+          "art": "npc_soupwife_margery"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_soupwife_margery_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "a1ffffef8d0447954a80e100b0793dc720ce3ead4d45769791c3e32ee831e6bc",
+          "sourceSHA256": "56128fcda990c5db3d1cf88a58075a96a55ed715724d6e568b7aa1d17edcabee"
+        },
+        "idle_shut": {
+          "file": "npc/npc_soupwife_margery_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "2c312ae1c93105c0c08d22c3f3d5e102d32f19b2a9d704a18bde92b4360fc22d",
+          "sourceSHA256": "8c2a5bb3fdf7a0a55abbdf7951dce2730e5f514e8b87c84b55ba3200b3621b75"
+        },
+        "walk": {
+          "file": "npc/npc_soupwife_margery_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "092fc89b6eb55dcabe51ff5efdd18e44d243f3797174d01cb5f9fc7feb2e0d49",
+          "sourceSHA256": "9577c1dd2080413b2e776f0b848ef7885a1de889054e751d01973dd3ee819212"
+        }
+      },
+      "oldReceipt": "receipts/npc_soupwife_margery.json",
+      "nativeBounds": [
+        21,
+        23,
+        42,
+        61
+      ],
+      "priorOrdinarySize": [
+        21,
+        38
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0.25
+        ],
+        [
+          -0.25,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_dewdrop": {
+      "placements": [
+        {
+          "map": "starfall_isle",
+          "id": "glimmer_healer",
+          "name": "Dewdrop",
+          "role": "healer",
+          "art": "npc_dewdrop"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_dewdrop_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "b5ba9f28673816b84681d5762a28616d68d0b7937db7d2431adfe2065b8c50a3",
+          "sourceSHA256": "3f0803597d94ffffc3f54df0e13fbcf872c04d643307322b060e1ef7bd3caa89"
+        },
+        "idle_shut": {
+          "file": "npc/npc_dewdrop_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "aa1dab915e11bee869aed525ef52cd346f9bd87c6043521137950e7d6745f866",
+          "sourceSHA256": "81f1265baa932cbc85d503c77df505f899e28e6e71cd31275d212c4d4fa056b8"
+        },
+        "walk": {
+          "file": "npc/npc_dewdrop_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "5215e1620ab30e5029b101c97e42245bef05fb8e56422d0bc185fb3140e082f8",
+          "sourceSHA256": "e453c2d0b7d15139a3ab4fc3c8221c77f105d3cba1e905018eb8ff374689a2f5"
+        }
+      },
+      "oldReceipt": "receipts/npc_dewdrop.json",
+      "nativeBounds": [
+        21,
+        23,
+        42,
+        61
+      ],
+      "priorOrdinarySize": [
+        21,
+        38
+      ],
+      "worldScale": 0.8,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0.25
+        ],
+        [
+          -0.25,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_gemcutter_iolanthe": {
+      "placements": [
+        {
+          "map": "crystal_mountain",
+          "id": "gemcutter_iolanthe",
+          "name": "Gemcutter Iolanthe",
+          "role": "quests",
+          "art": "npc_gemcutter_iolanthe"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_gemcutter_iolanthe_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "504b01d2712f1ec928bd1d00ad67257ae1ad18913e08f3eb4cbe36f6d2b804f9",
+          "sourceSHA256": "89f1d09eaa2773a217cbac5f43c849ae557a50392b86796b7415afbda2bf4453"
+        },
+        "idle_shut": {
+          "file": "npc/npc_gemcutter_iolanthe_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "725ff1f6d18dba43a2d5ad8c8877d1bb42e4206a56d2aa3fa753ec1c154fa0f9",
+          "sourceSHA256": "d3d3b32f708ea5b075be7b5eaf6e06f68a41496540a310189e2bc554c84b7a15"
+        },
+        "walk": {
+          "file": "npc/npc_gemcutter_iolanthe_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "b294eae43a05025dcc5d01c40145b666c02bd4cfe4b00cda23617d4030200aae",
+          "sourceSHA256": "04cdc7b44d7cc13f4c9aecee201b3b94a7f2ddea3cf24a8b597535f52f4e6701"
+        }
+      },
+      "oldReceipt": "receipts/npc_gemcutter_iolanthe.json",
+      "nativeBounds": [
+        20,
+        27,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        23,
+        34
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -0.5,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.5,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_thistle": {
+      "placements": [
+        {
+          "map": "starfall_isle",
+          "id": "glimmer_shop",
+          "name": "Thistle",
+          "role": "shop",
+          "art": "npc_thistle"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_thistle_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "4a2e8a0b0e7da4d0d4b2a54b2a4d285e9b291ecaf3d18828fb3143ae5a2442aa",
+          "sourceSHA256": "e0ba2a9829fd9c2f7c3f9175267a8e863f8c109baac4548b11a04a4dce6b41ee"
+        },
+        "idle_shut": {
+          "file": "npc/npc_thistle_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "b03b0bcd2147c74a9e5c0928cdd25275f4959daaa3519f9773141cd8aaa7c964",
+          "sourceSHA256": "8ec9af7596ddc417ffac5c2db7b42224cada58058903c0f5356e82351e707888"
+        },
+        "walk": {
+          "file": "npc/npc_thistle_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "aff0d1733887eddec569388b502f98eb7f8fbfe2aa8a4c1a29b889c43a17470b",
+          "sourceSHA256": "cdb35a87b207f2a1124a415e910afbd5f7ed4201aececcf20dcb6358eec3ed9f"
+        }
+      },
+      "oldReceipt": "receipts/npc_thistle.json",
+      "nativeBounds": [
+        20,
+        27,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        23,
+        34
+      ],
+      "worldScale": 0.8,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -0.5,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.5,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_stargazer_bellamy": {
+      "placements": [
+        {
+          "map": "moonglow",
+          "id": "stargazer_bellamy",
+          "name": "Old Stargazer Bellamy",
+          "role": "quests",
+          "art": "npc_stargazer_bellamy"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_stargazer_bellamy_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "b42de0000a75c35615743fdc428ffcf891e4cf5740f2918e42d6c68bb2bc0eec",
+          "sourceSHA256": "c2e078104dbc5981b37651d3984f78937cbaae3492dd5275925adf68d9208a46"
+        },
+        "idle_shut": {
+          "file": "npc/npc_stargazer_bellamy_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "49192d1af12b8d8b3f5cb4423d043cf8fa3bcb4f6ad49d32b236119654e384d5",
+          "sourceSHA256": "e3807e2ef75fdd24ed07fca9b2c173758a093b52469d0176c26b7b65952cb69e"
+        },
+        "walk": {
+          "file": "npc/npc_stargazer_bellamy_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "a6f9a5285403ea73fc2b9a53c72cdc10629c5828cc2ee6c72c87ff17d31df303",
+          "sourceSHA256": "7cbfd76aa25a57f3fb1b696f8da433b9f53f353e069d8ff0a6da3dbdbf687ad8"
+        }
+      },
+      "oldReceipt": "eye-corrections/receipts/npc_stargazer_bellamy.json",
+      "nativeBounds": [
+        21,
+        27,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        22,
+        34
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0,
+          -0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_spectacle_fennimore": {
+      "placements": [
+        {
+          "map": "emerald_road",
+          "id": "spectacle_fennimore",
+          "name": "Spectacle-Maker Fennimore",
+          "role": "quests",
+          "art": "npc_spectacle_fennimore"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_spectacle_fennimore_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "84c6f2f8c41a0cc52c71aea0d0bf3c9aabdd09f9fdf937306c1dd84116ba8618",
+          "sourceSHA256": "98e86caca46f66d89c5ab229733a66dff1cd26a36549cf673ef7592bbe63f15c"
+        },
+        "idle_shut": {
+          "file": "npc/npc_spectacle_fennimore_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "8745c59bec7846e179f64e6f7e902df74d667da7f70f799c169db40453d2bff9",
+          "sourceSHA256": "8a056d438468e82fb898319c61ca040a43ec6843721912e1a59d79f396934462"
+        },
+        "walk": {
+          "file": "npc/npc_spectacle_fennimore_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "5f5f2e239a2bec2b40261d2cf5dc1733f0d7374cadf664d4e686f3bb77b26d78",
+          "sourceSHA256": "2c4d030b791c73a919c867891640033b513efb7fe6eab70112a42e87bdb32e31"
+        }
+      },
+      "oldReceipt": "receipts/npc_spectacle_fennimore.json",
+      "nativeBounds": [
+        22,
+        27,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        21,
+        34
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          -0.5
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.25,
+          -0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_harbourmaster_fitch": {
+      "placements": [
+        {
+          "map": "goldburg_lake",
+          "id": "harbourmaster_fitch",
+          "name": "Harbourmaster Fitch",
+          "role": "quests",
+          "art": "npc_harbourmaster_fitch"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_harbourmaster_fitch_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "f2777a85017c94d3ed044a06d7a261988769cd24fe2c85fda84035af328b4a7d",
+          "sourceSHA256": "9ab946dec03d1319309fda94ba8cf8917564ab8d78768b00adf9018747684b4a"
+        },
+        "idle_shut": {
+          "file": "npc/npc_harbourmaster_fitch_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "4ce673804568bf7044816f3e25c89260d741c56a785e94f399ea2fcee2705abd",
+          "sourceSHA256": "eee0a92cbcf76ac39df15b24ac3fae5b4adb9df9ca8f93b8e233c43361d782e0"
+        },
+        "walk": {
+          "file": "npc/npc_harbourmaster_fitch_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "58ebd3e5e5337221c56edd52d5d3a0d5819bfdccca2ff58040cd2980f0ed64d6",
+          "sourceSHA256": "b5c34e091b839a384b9af69988064e11b91f593bc30eada7b34a453d2160085f"
+        }
+      },
+      "oldReceipt": "receipts/npc_harbourmaster_fitch.json",
+      "nativeBounds": [
+        22,
+        27,
+        43,
+        61
+      ],
+      "priorOrdinarySize": [
+        21,
+        34
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          -0.5
+        ],
+        [
+          0,
+          -0.25
+        ],
+        [
+          0.25,
+          0
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_herbalist_mungo": {
+      "placements": [
+        {
+          "map": "frog_swamp",
+          "id": "herbalist_mungo",
+          "name": "Herbalist Mungo",
+          "role": "quests",
+          "art": "npc_herbalist_mungo"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_herbalist_mungo_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "27e871b7463db7c0a3ab00788517c7bbbacaf7e75007d68d2c0ea08318c2b6d5",
+          "sourceSHA256": "7a015148a4625ebe520f485a6e7ad31281bea63272dc5ff2c305f5b196823ebc"
+        },
+        "idle_shut": {
+          "file": "npc/npc_herbalist_mungo_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "f825ed397046c3408d2a63ce5608e588a0f8ba7870aa8a675b34e2523c338a72",
+          "sourceSHA256": "587ea6d9618ca5498f6f30580a2f542a9b37d39a9b3dfedc5aa6847cd113391d"
+        },
+        "walk": {
+          "file": "npc/npc_herbalist_mungo_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "1e69470d0ce0a7e67835421be5d8ec495e9f7ee30e43c032c2d517422bff8a36",
+          "sourceSHA256": "afc7a1b06bd741f086a4affd07c232386daea66ebf1295a90f839db81e2b81bd"
+        }
+      },
+      "oldReceipt": "receipts/npc_herbalist_mungo.json",
+      "nativeBounds": [
+        21,
+        27,
+        44,
+        61
+      ],
+      "priorOrdinarySize": [
+        23,
+        34
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -0.5,
+          -0.5
+        ],
+        [
+          -0.25,
+          0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    },
+    "npc_hermit_will": {
+      "placements": [
+        {
+          "map": "puppet_hill",
+          "id": "hermit_will",
+          "name": "Hermit Orrin",
+          "role": "quests",
+          "art": "npc_hermit_will"
+        }
+      ],
+      "sheets": {
+        "idle": {
+          "file": "npc/npc_hermit_will_idle.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "42f5f91a97693471da44cd64e85c933619b0f039e59e26e02b83ef67c3e29df3",
+          "sourceSHA256": "025cad3c7cbc799fe338a5411bfea4275a15e995de7ad491bbe390ebe861756d"
+        },
+        "idle_shut": {
+          "file": "npc/npc_hermit_will_idle_shut.png",
+          "size": [
+            256,
+            512
+          ],
+          "sha256": "9d4c71efa2e920f83639b050858b7ec064003c9d11b48cac99c7ba393edc433b",
+          "sourceSHA256": "7b13147db0a27553edc105a0bff2f7f1d0264ffe30a535ed3564486a11f2afce"
+        },
+        "walk": {
+          "file": "npc/npc_hermit_will_walk.png",
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "8dbbaf8cca8d8cc9bf87ed831243f978bae93ac3856f43c3f91d36ad5e58eace",
+          "sourceSHA256": "f28dec4adb89b963262feaa46a13d7e0c88a9abf54bff6a23cc63c42bc55e05a"
+        }
+      },
+      "oldReceipt": "receipts/npc_hermit_will.json",
+      "nativeBounds": [
+        21,
+        27,
+        44,
+        61
+      ],
+      "priorOrdinarySize": [
+        23,
+        34
+      ],
+      "worldScale": 1,
+      "checkedEyes": 32,
+      "cells": 128,
+      "phaseByDirection": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -0.5,
+          -0.5
+        ],
+        [
+          -0.25,
+          0.5
+        ]
+      ],
+      "notes": "Keep historical map scale and portrait assignment."
+    }
+  },
+  "checkedCells": 6528,
+  "checkedIndividualEyes": 1616
+}

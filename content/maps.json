@@ -720,7 +720,7 @@
           "y": -13
         }
       ],
-      "decor": [
+      "decor": [{"art": "rain_kettle", "x": -18, "y": 6, "blocking": true, "size": [2, 2]}, 
         {
           "art": "fountain",
           "x": -3,
@@ -10165,6 +10165,7 @@
     },
     {
       "id": "northern_grassland",
+    "decor": [{"art": "seed_sail", "x": -34, "y": -14, "blocking": true, "size": [2, 2]}],
       "name": "Windswept Downs",
       "crowd": {
         "adventurers": 12
@@ -20401,6 +20402,7 @@
     },
     {
       "id": "glimmerdeep",
+    "decor": [{"art": "survey_harp", "x": -29, "y": 9, "blocking": true, "size": [2, 2]}],
       "name": "Glimmerdeep",
       "width": 80,
       "height": 60,

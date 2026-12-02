@@ -5454,3 +5454,357 @@ struct LayoutStepTests {
     }
 }
 
+
+@MainActor
+struct HeroPortraitTests {
+    @Test func livePortraitRefreshesAfterEquippingDyeingAndRestyling() throws {
+        let session = GameSession.newGame(name: "Portrait fixture", raceID: "human")
+        let art = ArtLibrary.shared
+        let initial = art.heroPortrait(session.data.hero)
+        #expect(initial === art.face(GameSession.heroArt))
+        #expect(art.heroPortrait(session.data.hero) === initial)
+        session.data.hero.look?.gender = "male"
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
+
+        let hat = "white_party_hat"
+        #expect(session.addItem(hat))
+        session.equip(hat)
+        #expect(session.data.hero.equipment[.head] == hat)
+        let equipped = art.heroPortrait(session.data.hero)
+        #expect(equipped === art.face(GameSession.heroArt))
+        #expect(equipped !== initial)
+        session.unequip(.head)
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
+
+        #expect(session.addItem("snow_white_dye"))
+        let cloth = GameSession.DyePiece(itemID: "cloth_tunic", worn: true)
+        try #require(session.dye(cloth, with: "snow_white_dye"))
+        let dyed = art.heroPortrait(session.data.hero)
+        #expect(dyed === art.face(GameSession.heroArt))
+        #expect(dyed !== equipped)
+
+        // Exercise the new look registration without writing a save.
+        session.data.hero.look?.hair = "blue"
+        session.applyLook()
+        let changedHair = art.heroPortrait(session.data.hero)
+        #expect(changedHair === art.face(GameSession.heroArt))
+        #expect(changedHair !== dyed)
+    }
+
+    @Test func goldleafPortraitAlwaysUsesTheRegisteredDoll() throws {
+        let session = GameSession.newGame(name: "Goldleaf fixture", raceID: "human",
+                                          look: Look(hair: "ginger", outfit: "green", skin: "tan"))
+        session.data.hero.classID = "fighter"
+        session.data.hero.level = 200
+        let armor: [(ItemType, String)] = [
+            (.head, "goldleaf_helm~snow_white_dye"), (.armor, "goldleaf_plate~snow_white_dye"),
+            (.weapon, "goldleaf_blade~snow_white_dye"), (.gloves, "goldleaf_gauntlets"),
+            (.boots, "goldleaf_boots"), (.cape, "legend_cape"), (.necklace, "goldleaf_pendant"),
+        ]
+        for (slot, id) in armor { session.data.hero.equipment[slot] = id }
+        let art = ArtLibrary.shared
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
+
+        session.data.hero.look?.gender = "female"
+        session.data.hero.look?.hair = "blue"
+        session.data.hero.look?.style = "bob"
+        session.data.hero.equipment[.legs] = "goldleaf_legplates"
+        session.data.hero.equipment[.accessory] = "goldleaf_ring"
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
+
+        session.data.hero.look?.gender = "other"
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
+        session.data.hero.look?.gender = "female"
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
+
+        #expect(session.addItem("golden_dye"))
+        let helmet = GameSession.DyePiece(itemID: "goldleaf_helm~snow_white_dye", worn: true)
+        try #require(session.dye(helmet, with: "golden_dye", trim: true))
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
+    }
+
+    @Test func dwarfAndUnknownEquipmentKeepTheRegisteredFace() {
+        let art = ArtLibrary.shared
+        let dwarf = GameSession.newGame(name: "Legacy fixture", raceID: "human")
+        dwarf.data.hero.raceID = "dwarf"
+        #expect(art.heroPortrait(dwarf.data.hero) === art.face(GameSession.heroArt))
+        let human = GameSession.newGame(name: "Unknown item fixture", raceID: "human")
+        human.data.hero.equipment[.head] = "unknown_fixture_helm"
+        #expect(art.heroPortrait(human.data.hero) === art.face(GameSession.heroArt))
+    }
+}
+
+@MainActor
+struct StudioPromotionTests {
+    private func walk(race: String, look: Look, items: [String], id: String) throws -> WalkCycle {
+        var hero = GameSession.newGame(name: "Synthetic Studio fixture", raceID: race, look: look).data.hero
+        for itemID in items {
+            let item = try #require(Content.shared.item(itemID))
+            hero.equipment[item.type] = itemID
+        }
+        GameSession.registerHero(hero, as: id)
+        return ArtLibrary.shared.walkCycle(id)
+    }
+
+    private func pixels(_ texture: SKTexture) throws -> [UInt8] {
+        let image = texture.cgImage()
+        #expect(image.width == 64 && image.height == 64 && texture.filteringMode == .nearest)
+        return try #require(PixelImage.pixels(of: image, width: 64, height: 64))
+    }
+
+    @Test func legendsCapeUsesTheFittedClaspAndRearFramesAtWorldScale() throws {
+        let look = Look(hair: "ginger", outfit: "green", skin: "tan")
+        let goldleaf = ["goldleaf_gauntlets", "goldleaf_boots", "goldleaf_legplates", "goldleaf_pendant",
+                        "goldleaf_helm~snow_white_dye", "goldleaf_plate~snow_white_dye", "goldleaf_blade~snow_white_dye"]
+        let caped = try walk(race: "human", look: look, items: goldleaf + ["legend_cape"], id: "cape-fitted")
+        let uncaped = try walk(race: "human", look: look, items: goldleaf, id: "cape-reference")
+        let fitted = try #require(caped.chibi)
+        let reference = try #require(uncaped.chibi)
+        #expect(caped.size == uncaped.size)
+        #expect(abs(caped.size.height * 51 / 64 - 35) < 0.001)
+        let headings: [(ChibiHeading, Int)] = [(.southeast, 2), (.southwest, 2), (.south, 5), (.south, 7)]
+        let strideFrames = headings.map { fitted.walk[$0.0.rawValue][$0.1] }
+        let referenceFrames = headings.map { reference.walk[$0.0.rawValue][$0.1] }
+        let rear = try #require(fitted.attack?[ChibiHeading.northwest.rawValue][2])
+        let referenceRear = try #require(reference.attack?[ChibiHeading.northwest.rawValue][2])
+        for (dressed, plain) in zip(strideFrames + [rear], referenceFrames + [referenceRear]) {
+            #expect(try pixels(dressed) != pixels(plain))
+        }
+
+        // Capture the exact registered textures read by the world and battle renderers.
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        let sheet = UIGraphicsImageRenderer(size: CGSize(width: 5 * 64, height: 64), format: format).image { context in
+            context.cgContext.interpolationQuality = .none
+            UIColor(red: 0.75, green: 0.77, blue: 0.70, alpha: 1).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 5 * 64, height: 64))
+            for (index, texture) in (strideFrames + [rear]).enumerated() {
+                UIImage(cgImage: ArtLibrary.shared.picture(of: texture))
+                    .draw(in: CGRect(x: index * 64, y: 0, width: 64, height: 64))
+            }
+        }
+        let png = try #require(sheet.pngData())
+        try png.write(to: URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("legends-cape-native-poses.png"))
+    }
+
+    @Test func ordinaryGoldleafUsesLargerFramesAndPreservesDyesAndBlink() throws {
+        let look = Look(hair: "ginger", outfit: "green", skin: "tan")
+        let fixed = ["goldleaf_gauntlets", "goldleaf_boots", "goldleaf_legplates", "legend_cape", "goldleaf_pendant", "goldleaf_ring"]
+        let natural = try #require(walk(race: "human", look: look,
+                                        items: fixed + ["goldleaf_helm", "goldleaf_plate", "goldleaf_blade"], id: "studio-natural").chibi)
+        let id = "studio-white"
+        let snowy = try walk(race: "human", look: look,
+                             items: fixed + ["goldleaf_helm~snow_white_dye", "goldleaf_plate~snow_white_dye", "goldleaf_blade~snow_white_dye"], id: id)
+        let white = try #require(snowy.chibi)
+        let redTrim = try #require(walk(race: "human", look: look,
+                                        items: fixed + ["goldleaf_helm~snow_white_dye~crimson_dye", "goldleaf_plate~snow_white_dye", "goldleaf_blade~snow_white_dye"], id: "studio-red-trim").chibi)
+        let front = ChibiHeading.south.rawValue
+        let a = try pixels(white.idle[front][0]); let b = try pixels(redTrim.idle[front][0])
+        let undyed = try pixels(natural.idle[front][0])
+        let shut = try pixels(white.blink[front][0])
+        let paintedRows = Set(stride(from: 3, to: a.count, by: 4).filter { a[$0] > 0 }.map { $0 / (4 * 64) })
+        #expect(paintedRows.count == 51)
+        #expect(paintedRows.max() == 60)
+        let walker = Walker(cycle: snowy, label: nil)
+        #expect(abs(walker.sprite.size.height * CGFloat(paintedRows.count) / 64 - 35) < 0.001)
+        #expect(walker.sprite.anchorPoint == ChibiMotion.anchor)
+        let fighter = Combatant(id: 0, side: .party, source: .hero, name: "Hero", art: id, level: 200,
+                                element: .neutral, stats: Stats(), hp: 1, mp: 0, skills: [], captureRate: 0)
+        let actor = BattleActor(fighter: fighter, art: .shared)
+        #expect(abs(actor.artFrame.height - 70) < 0.001)
+        #expect(actor.sprite.anchorPoint == walker.sprite.anchorPoint)
+        #expect(ChibiMotion.anchor == CGPoint(x: 0.5, y: 3.0 / 64))
+        #expect(a != b && a != undyed && a != shut)
+        #expect(stride(from: 3, to: a.count, by: 4).allSatisfy { a[$0] == b[$0] && a[$0] == undyed[$0] && a[$0] == shut[$0] })
+        let northwest = ChibiHeading.northwest.rawValue
+        let strikes = try #require(white.attack?[northwest]); #expect(strikes.count == 6)
+        #expect(white.walk[northwest].count == 8 && white.idle[northwest].count == 4)
+        #expect(try pixels(strikes[2]) != pixels(strikes[0]))
+    }
+
+    @Test func pairedBetaNPCsRetainTheirTownHeightAtEachPlacement() throws {
+        let art = ArtLibrary.shared
+        var checked = 0
+        for map in Content.shared.maps {
+            for npc in map.npcs ?? [] where ChibiPreview.town.hasNPC(npc.art, mapID: map.id, npcID: npc.id)
+                && ChibiPreview.shared.hasNPC(npc.art, mapID: map.id, npcID: npc.id) {
+                let town = try #require(ChibiPreview.town.npcStandingHeight(npc.art))
+                let beta = try #require(ChibiPreview.shared.npcStandingHeight(npc.art))
+                let cycle = art.npcWalkCycle(npc, mapID: map.id)
+                let front = try #require(cycle.standing(.down))
+                let rgba = try pixels(front)
+                let rows = Set(stride(from: 3, to: rgba.count, by: 4).filter { rgba[$0] > 0 }.map { $0 / (4 * 64) })
+                let scale = CGFloat(art.asset(npc.art)?.scale ?? 1)
+                #expect(CGFloat(rows.count) == beta)
+                #expect(abs(cycle.size.height * beta / 64 - town * scale) < 0.001)
+                checked += 1
+            }
+        }
+        #expect(checked == 62)
+    }
+
+    @Test func eachSavedBodyRegistersNineDistinctLargerHairstyles() throws {
+        let styles = ["spiky", "swept", "long", "crop", "ponytail", "bob", "shoulder", "braids", "messy"]
+        for raceID in ["human", "elf"] {
+            let race = Content.shared.race(raceID)
+            for gender in ["male", "female", "other"] {
+                var fronts = Set<Data>()
+                for style in styles {
+                    let look = Look(hair: "blue", outfit: "white", skin: "deep", gender: gender, style: style)
+                    let fitting = try #require(ChibiPreview.shared.townFitting(race: raceID, body: race.sheet(for: gender),
+                                                                              style: style, look: look, items: []))
+                    let motion = try #require(fitting.renderer.hero(fitting))
+                    fronts.insert(Data(try pixels(motion.idle[ChibiHeading.south.rawValue][0])))
+                }
+                #expect(fronts.count == styles.count)
+            }
+        }
+    }
+
+    @Test func reviewedFestiveHeadwearUsesNativeHairAndBowsKeepTheirPreviousRoute() throws {
+        let look = Look(hair: "blue", outfit: "green", skin: "deep", gender: "other", style: "long")
+        let race = Content.shared.race("elf")
+        let tunic = try #require(Content.shared.item("cloth_tunic"))
+        let body = race.sheet(for: look.gender)
+        let south = ChibiHeading.south.rawValue
+        for headID in ["white_party_hat", "santa_hat"] {
+            let head = try #require(Content.shared.item(headID))
+            let cycle = try walk(race: "elf", look: look, items: [headID], id: "festive-route-" + headID)
+            let actual = try #require(cycle.chibi)
+            let fitting = try #require(ChibiPreview.shared.townFitting(race: "elf", body: body, style: "long",
+                                                                      look: look, items: [tunic, head]))
+            let expected = try #require(fitting.renderer.hero(fitting))
+            #expect(cycle.size == ChibiMotion.size * ChibiPreview.playerDisplayScale)
+            #expect(try pixels(actual.idle[south][0]) == pixels(expected.idle[south][0]))
+            #expect(try pixels(actual.blink[south][0]) == pixels(expected.blink[south][0]))
+        }
+        for bow in ["short_bow", "long_bow"] {
+            #expect(try walk(race: "elf", look: look, items: ["white_party_hat", bow], id: "festive-route-" + bow).chibi == nil)
+        }
+    }
+}
+
+@MainActor
+struct FontRegistrationTests {
+    @Test(arguments: ["AlloDorlune-Body", "AlloDorlune-Bold"])
+    func registersEachBundledFaceAtLaunch(_ name: String) throws {
+        #expect(Bundle.main.url(forResource: name, withExtension: "ttf") != nil)
+        let font = try #require(UIFont(name: name, size: 14))
+        #expect(font.fontName == name)
+    }
+}
+
+@MainActor
+struct OrdinaryCharacterAppearanceTests {
+    @Test func savedDwarfRetainsIdentityProgressAndOriginalLook() throws {
+        let content = Content.shared
+        #expect(content.playableRaces.map(\.id) == ["human", "elf"])
+        #expect(GameSession.newGame(name: "New hero", raceID: "dwarf").data.hero.raceID == "human")
+        var saved = GameSession.newGame(name: "Fixture", raceID: "human").data
+        let look = Look(hair: "white", outfit: "red", skin: "deep", gender: "other", style: "braids")
+        saved.hero.raceID = "dwarf"
+        saved.hero.look = look
+        saved.hero.level = 51
+        saved.gold = 8765
+        saved.hero.equipment[.armor] = "iron_plate~azure_dye"
+        saved.hero.equipment[.head] = "green_halloween_mask"
+        let friend = Adventurer(name: "Legacy friend", raceID: "dwarf", classID: "fighter", level: 51,
+                                 look: look, petSpecies: nil)
+        saved.friends = [friend]
+        let session = GameSession(data: try JSONDecoder().decode(SaveData.self, from: JSONEncoder().encode(saved)))
+        #expect(session.data.hero.raceID == "dwarf")
+        #expect(session.data.hero.look == look)
+        #expect(session.data.hero.level == 51)
+        #expect(session.data.hero.equipment[.armor] == "iron_plate~azure_dye")
+        #expect(session.data.gold == 8765)
+        #expect(session.data.friends == [friend])
+        #expect(session.heroRace.base == content.race("dwarf").base)
+        #expect(session.heroAppearanceRace.id == "human")
+        let art = ArtLibrary.shared
+        #expect(art.heroPortrait(session.data.hero) === art.face(GameSession.heroArt))
+        let hero = art.walkCycle(GameSession.heroArt)
+        #expect(hero.chibi != nil && hero.size.width < 64)
+        let registered = session.artID(for: friend)
+        #expect(registered.hasPrefix("adv:human:"))
+        #expect(art.face(registered).cgImage != nil)
+        let roundtrip = try JSONDecoder().decode(SaveData.self, from: JSONEncoder().encode(session.data))
+        #expect(roundtrip.hero.look == look)
+        #expect(roundtrip.hero.raceID == "dwarf")
+        #expect(roundtrip.hero.equipment[.head] == "green_halloween_mask")
+        #expect(roundtrip.friends == [friend])
+    }
+
+    @Test func authoredResidentsUseTheBestSupportedNativeFitting() throws {
+        let art = ArtLibrary.shared
+        var counts: [String: Int] = [:]
+        var fallbacks: [String] = []
+        for map in Content.shared.maps {
+            for (index, local) in (map.locals ?? []).enumerated() {
+                let seed = "\(map.id)/local/\(index)"
+                let appearance = Crowd.registerLocal(local, seed: seed)
+                #expect(!appearance.art.hasPrefix("adv:dwarf:"))
+                #expect(appearance.art == Crowd.registerLocal(local, seed: seed).art)
+                #expect(appearance.held?.id == local.hold)
+                let cycle = art.walkCycle(appearance.art)
+                let route = cycle.chibi == nil ? "classic" : cycle.size.width < 64 ? "beta" : "town"
+                counts[route, default: 0] += 1
+                if route != "beta" { fallbacks.append(seed + ":" + (local.hold ?? "-")) }
+                if let motion = cycle.chibi {
+                    #expect(motion.walk[ChibiHeading.northwest.rawValue].count == 8)
+                    #expect(motion.attack?[ChibiHeading.south.rawValue].count == 6)
+                }
+            }
+        }
+        print("DORLUNE authored local routes \(counts), fallbacks \(fallbacks)")
+        #expect(counts.values.reduce(0, +) == 134)
+        #expect(counts["beta"] == 134)
+    }
+
+    @Test func namedDwarfSourcesHaveHumanWorldAndAvatarPresentations() throws {
+        let art = ArtLibrary.shared
+        var affected = 0
+        var sources = Set<String>()
+        for map in Content.shared.maps {
+            for npc in map.npcs ?? [] {
+                let source = art.asset(npc.art)?.derive?.from
+                let replacement = GameSession.temporaryHumanNPCArt(npc.art)
+                #expect((replacement != nil) == (source?.hasPrefix("dwarf_") == true))
+                guard let replacement else { continue }
+                #expect(replacement.hasPrefix("adv:human:"))
+                #expect(art.npcAvatar(npc.art) === art.face(replacement))
+                let cycle = art.npcWalkCycle(npc, mapID: map.id)
+                #expect(cycle.chibi != nil && cycle.size.width < 64)
+                affected += 1
+                sources.insert(npc.art)
+            }
+        }
+        #expect(affected == 27 && sources.count == 22)
+    }
+
+    @Test func anArmedDyedBotUsesTheSameBetaFittingInWorldAndBattle() throws {
+        let look = Look(hair: "blue", outfit: "green", skin: "tan", gender: "other", style: "braids")
+        let fighter = try #require((0..<24).map { index in
+            Adventurer(id: UUID(uuid: (UInt8(index),0,0,0,0,0,0,0,0,0,0,0,0,0,0,0)),
+                       name: "Synthetic fighter", raceID: "elf", classID: "fighter", level: 40, look: look, petSpecies: nil)
+        }.first { GameSession.armor(for: $0)?.isDyed == true })
+        let session = GameSession.newGame(name: "Fixture", raceID: "human")
+        let registered = session.artID(for: fighter)
+        let battle = BattleController.duel(with: fighter, session: session)
+        #expect(battle.combatants.first { $0.source == .rival(fighter.id) }?.art == registered)
+        let rendered = ArtLibrary.shared.walkCycle(registered)
+        #expect(rendered.chibi != nil && rendered.size.width < 64)
+        #expect(rendered.chibi?.blink[ChibiHeading.south.rawValue].count == 4)
+    }
+
+    @Test func anUnfittedBowKeepsTheBotsOriginalEquippedPose() throws {
+        let tamer = Adventurer(id: UUID(uuidString: "01000000-0000-0000-0000-000000000000")!, name: "Bow fixture", raceID: "elf", classID: "tamer", level: 24,
+                               look: .standard, petSpecies: nil)
+        let weapon = try #require(GameSession.weapon(for: tamer))
+        #expect(weapon.isBow)
+        let cycle = ArtLibrary.shared.walkCycle(GameSession.registerAdventurer(tamer))
+        #expect(cycle.chibi == nil)
+        let walker = Walker(cycle: cycle, label: nil)
+        walker.setWeapon(weapon)
+        #expect(walker.sprite.childNode(withName: "weapon") != nil)
+    }
+}

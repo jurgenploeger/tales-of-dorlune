@@ -13,7 +13,7 @@ struct TitleView: View {
     @State private var creating = DebugLaunch.titlePage == "create"
     @State private var name = L("Hero")
     @State private var look = DebugLaunch.createLook(Look(hair: Look.standard.hair, outfit: Look.standard.outfit, skin: Look.standard.skin, gender: "male"))
-    @State private var raceID = DebugLaunch.createRace ?? "human"
+    @State private var raceID = Content.shared.appearanceRace(DebugLaunch.createRace ?? "human").id
     /// Your games, the last played first; the carousel shows one at a time.
     @State private var saves = SaveStore.all()
     @State private var selectedSlot: String?
@@ -52,9 +52,6 @@ struct TitleView: View {
     /// whole screen).
     private var onMenu: Bool { !creating && !showingLanguages }
 
-    /// How What's new and Settings open and close: fading in over the sky as the story pages do.
-    private static let windowFade = Animation.easeInOut(duration: 0.25)
-
     var body: some View {
         ZStack {
             if let intro {
@@ -72,14 +69,14 @@ struct TitleView: View {
                 // full screen and no logo on the top"): one window over the sky, the logo and the
                 // round buttons out of the way.
                 ChangelogPanel(page: $changelogPage) {
-                    withAnimation(Self.windowFade) { showingChangelog = false }
+                    withAnimation(ModalMotion.fade) { showingChangelog = false }
                 }
                 .padding(16)
-                .transition(.opacity)
+                .modalFade()
             } else if showingSettings {
                 settingsWindow
                     .padding(16)
-                    .transition(.opacity)
+                    .modalFade()
             } else if wide {
                 // The logo on the left, with the round buttons under it on the menu (half the width
                 // there, a narrower strip beside anything else), and the rest on the right: in the
@@ -201,7 +198,9 @@ struct TitleView: View {
                 .pageSlide(settingsPage)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .clipped()
         }
+        .pageSlideScope()
         .frame(maxWidth: 720, maxHeight: .infinity)
         .gameWindow()
         .windowCloseButton(closeSettings)
@@ -211,7 +210,7 @@ struct TitleView: View {
     }
 
     private func closeSettings() {
-        withAnimation(Self.windowFade) { showingSettings = false }
+        withAnimation(ModalMotion.fade) { showingSettings = false }
     }
 
     /// The language button, top right of the menu: the first thing a player who can't read English
@@ -293,7 +292,7 @@ struct TitleView: View {
     private var roundButtons: some View {
         HStack(alignment: .top, spacing: 4) {
             Button(L("Settings")) {
-                withAnimation(Self.windowFade) { showingSettings = true }
+                withAnimation(ModalMotion.fade) { showingSettings = true }
             }
                 .buttonStyle(TitleRoundButtonStyle(icon: .settings))
             if saves.isEmpty {
@@ -309,7 +308,7 @@ struct TitleView: View {
                 Button(L("What's new")) {
                     seenRelease = newestRelease
                     changelogPage = 0
-                    withAnimation(Self.windowFade) { showingChangelog = true }
+                    withAnimation(ModalMotion.fade) { showingChangelog = true }
                 }
                 .buttonStyle(TitleRoundButtonStyle(icon: .star, marked: hasUnreadNotes))
                 .accessibilityValue(hasUnreadNotes ? L("Unread") : "")
@@ -330,7 +329,7 @@ struct TitleView: View {
 
                 Text(L("Race")).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.dim)
                 AdaptiveStack(spacing: 10) {
-                    ForEach(Content.shared.races) { race in
+                    ForEach(Content.shared.playableRaces) { race in
                         RaceCard(race: race, selected: race.id == raceID)
                             .onTapGesture { raceID = race.id }
                     }
@@ -510,7 +509,7 @@ private struct ChangelogPanel: View {
     private func header(_ release: ReleaseNote, isOpen: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
-                Text("v\(release.version)").font(HUDStyle.title(16)).foregroundStyle(HUDStyle.gold)
+                Text("v\(release.version)").font(HUDStyle.display(16)).foregroundStyle(HUDStyle.gold)
                 Spacer()
                 Text(release.date).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
                 IconImage(isOpen ? .chevronUp : .chevronDown, size: 12)
@@ -696,19 +695,21 @@ private struct TitleRoundButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         VStack(spacing: 6) {
-            // The carved round button (tools/hud_game_art.py; the user, 2026-11-28): Settings with its
-            // enamel picture, as on the HUD, the others their pixel icon on the plain carved round.
-            Group {
-                if icon == .settings {
-                    WoodButtonFace(icon: .settings, size: 56, pressed: configuration.isPressed)
-                } else {
-                    Image(configuration.isPressed ? "WoodButtonRoundPressed" : "WoodButtonRound")
-                        .resizable()
-                        .frame(width: 56, height: 56)
-                        .overlay { IconImage(icon, size: 28).foregroundStyle(HUDStyle.woodText) }
+            Image(configuration.isPressed ? "WoodButtonRoundPressed" : "WoodButtonRound")
+                .resizable()
+                .frame(width: 56, height: 56)
+                .overlay {
+                    if icon == .settings {
+                        Image("TitleSettingsGear")
+                            .resizable()
+                            .interpolation(.none)
+                            .frame(width: 28, height: 28)
+                            .accessibilityHidden(true)
+                    } else {
+                        IconImage(icon, size: 28).foregroundStyle(HUDStyle.woodText)
+                    }
                 }
-            }
-            .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: configuration.isPressed ? 0 : 2)
+                .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: configuration.isPressed ? 0 : 2)
                 .overlay(alignment: .topTrailing) {
                     if marked {
                         // Centred on the rim at the top right (its middle 24 pt out at 45°),

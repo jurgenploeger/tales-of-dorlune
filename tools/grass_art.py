@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""The tufts of tall grass the green lands grow (`GrassField`, maps.json theme `tallGrass`), drawn
-as tools/grass_preview.py draws them (the user's pick, 2026-11-19: "make the tufts fuller"), in the
+"""The tufts of tall grass the green lands grow (`GrassField`, maps.json theme `tallGrass`), from the chosen ChatGPT blades used by tools/grass_preview.py (the user's pick, 2026-11-19: "make the tufts fuller"), in the
 plain colours of a grass tile, for the game to grade with each land's palette as it does the ground.
 
 Each of the four designs is a sheet of frames 18 × 20: across, the tuft leaning −8 to 8 pixels at
@@ -25,7 +24,7 @@ OUT = os.path.join(pp.R, 'art/sprites')
 
 
 def sheet(tile, design):
-    ramp = gp.ramp_from(pp.raw(tile))
+    ramp = {'tile_grass': gp.LIGHT_RAMP, 'tile_dark_grass': gp.DARK_RAMP}[tile]
     pic = gp.tuft(design, ramp)
     img = np.zeros((gp.TH * len(STAGES), gp.TW * len(LEANS), 4), np.uint8)
     for row, press in enumerate(STAGES):

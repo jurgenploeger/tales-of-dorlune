@@ -62,11 +62,20 @@ enum HUDStyle {
         Color.adaptive(light: Color(red: 0.33, green: 0.21, blue: 0.13), dark: Color(red: 0.2, green: 0.13, blue: 0.09)),
     ]
 
-    /// Headlines and titles only, in SF Pro Rounded Heavy: a window's title, a section's title, the
-    /// tabs, a card's or a hero's name as its heading, banners and big numbers (a level badge). The
-    /// user, 2026-11-20: "keep the other font more for headlines and titles only".
-    static func title(_ size: CGFloat) -> Font {
+    /// The title and loading screens' display lettering only, in SF Pro Rounded Heavy: the version
+    /// on the title screen and a loading card's place name. Those screens keep the face the user
+    /// approved with the logo (2026-11-30); nothing inside a game window uses it.
+    static func display(_ size: CGFloat) -> Font {
         .system(size: size, weight: .heavy, design: .rounded)
+    }
+
+    /// Headlines and titles inside the game, in Allo Dorlune Bold: a window's title, a section's
+    /// title, the tabs, a card's or a hero's name as its heading, banners and big numbers (a level
+    /// badge). The user, 2026-11-30: consolidate in-game UI on Allo Dorlune, replacing the separate
+    /// rounded title face there; the title and loading screens keep `display`. Labels stay in
+    /// `font`, body copy in `body`.
+    static func title(_ size: CGFloat) -> Font {
+        .custom("AlloDorlune-Bold", fixedSize: size)
     }
 
     /// Every other label (names in a row, buttons, prices, rewards, chips, notes on a control) in
@@ -308,6 +317,7 @@ struct WindowTitle: View {
     var bar = true
     /// Room kept clear at the title's right, under the bar (the character a speech window's stands by).
     var trailingRoom: CGFloat = 0
+    var leadingInset: CGFloat
     /// How many the window holds, in a count badge trailing the title (the user, 2026-11-11: "The
     /// number of friends can be shown as a badge count trailing the header title"), or how full it
     /// is ("4/100", the Bag's; the user, 2026-11-19: "should be the same"), on `badgeFill` if given.
@@ -316,7 +326,8 @@ struct WindowTitle: View {
     var sageInlay: Bool
 
     init(_ title: String, detail: String? = nil, detailTint: Color? = nil, bar: Bool = true, trailingRoom: CGFloat = 0,
-         badge: String? = nil, badgeFill: Color? = nil, sageInlay: Bool = false, onClose: (() -> Void)? = nil) {
+         badge: String? = nil, badgeFill: Color? = nil, sageInlay: Bool = false,
+         leadingInset: CGFloat = HUDStyle.windowInset, onClose: (() -> Void)? = nil) {
         self.title = title
         self.badge = badge
         self.badgeFill = badgeFill
@@ -325,6 +336,7 @@ struct WindowTitle: View {
         self.detailTint = detailTint
         self.bar = bar
         self.trailingRoom = trailingRoom
+        self.leadingInset = leadingInset
         self.onClose = onClose
     }
 
@@ -358,7 +370,7 @@ struct WindowTitle: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, 16)
+            .padding(.leading, leadingInset)
             // The close button sits over the window's corner (playtesting 2026-10-25: "Put all the
             // close buttons overlayed top right of the modals"): its room kept clear here.
             .padding(.trailing, OrangeCloseButton.room + 8 + trailingRoom)
@@ -589,7 +601,10 @@ private struct SideChevron: View {
 }
 
 struct OrangeCloseButton: View {
+    var minimumHitSize: CGFloat = 30
     let action: () -> Void
+
+    static let controlSize: CGFloat = 34
 
     var body: some View {
         Button(action: action) {
@@ -597,9 +612,11 @@ struct OrangeCloseButton: View {
             Image("WoodClose")
                 .resizable()
                 .frame(width: 30, height: 30)
+                .frame(width: minimumHitSize, height: minimumHitSize)
+                .contentShape(Rectangle())
         }
         .buttonStyle(WoodPressStyle(pressed: "WoodClosePressed", size: 30))
-        .frame(width: 34, height: 34)
+        .frame(width: max(Self.controlSize, minimumHitSize), height: max(Self.controlSize, minimumHitSize))
         .contentShape(Rectangle())
         .accessibilityLabel(L("Close"))
     }
@@ -639,6 +656,64 @@ struct WindowCloseKey: PreferenceKey {
     }
 }
 
+/// Style A (the user, 2026-12-01): every round game button's face, in battle and on the world HUD: a
+/// glossy round in `tint`, a dark edge and a light rim inside it, the skills' boxed tile's finish on a
+/// circle, a soft shadow under it to lift it off the scene (no coloured glow); its pixel art
+/// `RoundTile.inner` of it across, so there's room round it.
+nonisolated enum RoundTile {
+    /// One size for every round button, HUD and battle alike (at least 44 points to tap).
+    static let size: CGFloat = 56
+    /// The picture's share of the tile, with padding round it.
+    static let inner: CGFloat = 0.6
+    /// Attack, Items, Capture, More, Chat, Bag: the HUD's warm wood.
+    @MainActor static var commandTint: Color { HUDStyle.tile[1] }
+    /// Pressed: a shade darker and a point lower.
+    static let pressedDarken: Double = -0.12
+}
+
+struct GameRoundTile<Picture: View>: View {
+    let tint: Color
+    let size: CGFloat
+    @ViewBuilder let picture: () -> Picture
+
+    private var edge: CGFloat { max(1, (size * 0.035).rounded()) }
+
+    var body: some View {
+        Circle()
+            .fill(tint)
+            .overlay(Circle().fill(LinearGradient(colors: [.white.opacity(0.35), .clear, .black.opacity(0.22)],
+                                                  startPoint: .top, endPoint: .bottom)))
+            .overlay(Circle().strokeBorder(HUDStyle.ink.opacity(0.9), lineWidth: edge))
+            .overlay(Circle().inset(by: edge).strokeBorder(.white.opacity(0.85), lineWidth: 1.5))
+            .overlay(alignment: .top) {
+                Capsule().fill(.white.opacity(0.28))
+                    .frame(width: size * 0.5, height: size * 0.18)
+                    .padding(.top, size * 0.09)
+            }
+            .shadow(color: .black.opacity(0.4), radius: 3, x: 0, y: 2)
+            .overlay {
+                picture()
+                    .frame(width: size * RoundTile.inner, height: size * RoundTile.inner)
+            }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A round tile pressed: a shade darker and a point lower; disabled, greyed.
+struct RoundTilePressStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .brightness(configuration.isPressed ? RoundTile.pressedDarken : 0)
+            .offset(y: configuration.isPressed ? 1 : 0)
+            .saturation(enabled ? 1 : 0)
+            .opacity(enabled ? 1 : 0.45)
+            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+    }
+}
+
 /// Glossy square toolbar button (Fairyland Online's top-right / hotbar icons), optionally captioned.
 struct FLIconButton: View {
     let icon: GameIcon
@@ -647,9 +722,21 @@ struct FLIconButton: View {
     var badge: Bool = false
     /// Writes the label under the button, so it's clear what it opens.
     var showsLabel = false
+    var freestanding = false
     let action: () -> Void
 
     var body: some View {
+        Group {
+            if freestanding {
+                button.buttonStyle(RoundTilePressStyle())
+            } else {
+                button.buttonStyle(WoodRoundButtonStyle(icon: icon, size: size))
+            }
+        }
+        .accessibilityLabel(label)
+    }
+
+    private var button: some View {
         Button {
             SoundEffects.shared.play(.tap, volume: 0.7)
             action()
@@ -667,20 +754,29 @@ struct FLIconButton: View {
                 }
             }
         }
-        .buttonStyle(WoodRoundButtonStyle(icon: icon, size: size))
-        .accessibilityLabel(label)
     }
 
     private var tile: some View {
-        // The carved round with its enamel picture (`WoodButtonFace`, the user's pick, 2026-11-27).
-        WoodButtonFace(icon: icon, size: size)
+        Group {
+            if freestanding {
+                // Style A's round tile, as in battle (the user, 2026-12-01).
+                GameRoundTile(tint: RoundTile.commandTint, size: size) {
+                    GameControlArt(icon: icon, size: size * RoundTile.inner)
+                }
+                .contentShape(Circle())
+            } else {
+                WoodButtonFace(icon: icon, size: size)
+                    .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2)
+            }
+        }
             .overlay(alignment: .topTrailing) {
                 // On the rim, where the round's corner would be.
                 if badge {
                     Image("WoodNoticeDot").resizable().frame(width: 14, height: 14)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
             }
-            .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2)
     }
 }
 
@@ -734,30 +830,39 @@ struct WalkingSprite: View {
     private static let order: [Direction] = [.down, .right, .up, .left]
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: Self.frameTime)) { context in
-            let tick = Int(context.date.timeIntervalSinceReferenceDate / Self.frameTime)
-            let facing = Self.order[(tick / 4) % Self.order.count]
-            let frames = ArtLibrary.shared.walkCycle(art).frames(facing)
-            ZStack {
-                if frames.isEmpty {
-                    SpriteImage(art: art, size: size)
-                } else {
-                    Image(uiImage: UIImage(cgImage: frames[tick % frames.count].cgImage()))
-                        .interpolation(.none)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: size, height: size)
+        let cycle = ArtLibrary.shared.walkCycle(art)
+        let interval = cycle.chibi == nil ? Self.frameTime : ChibiMotion.walkTime
+        TimelineView(.periodic(from: .now, by: interval)) { context in
+            let tick = Int(context.date.timeIntervalSinceReferenceDate / interval)
+            if let chibi = cycle.chibi {
+                let row = (tick / 8 + ChibiHeading.south.rawValue) % ChibiHeading.allCases.count
+                picture(chibi.walk[row][tick % 8])
+            } else {
+                let facing = Self.order[(tick / 4) % Self.order.count]
+                let frames = cycle.frames(facing)
+                ZStack {
+                    if frames.isEmpty {
+                        SpriteImage(art: art, size: size)
+                    } else {
+                        picture(frames[tick % frames.count])
+                    }
+                    if let weapon, let held = GearArt.heldImage(weapon, facing: facing) {
+                        let hand = frames.isEmpty ? nil : GearArt.hand(in: frames[tick % frames.count], facing: facing)
+                        HeldWeapon(image: held.image, grip: held.grip, scale: held.scale, facing: facing, size: size, hand: hand)
+                            .zIndex(facing == .down || facing == .right ? 1 : -1)
+                    }
                 }
-                if let weapon, let held = GearArt.heldImage(weapon, facing: facing) {
-                    let hand = frames.isEmpty ? nil : GearArt.hand(in: frames[tick % frames.count], facing: facing)
-                    HeldWeapon(image: held.image, grip: held.grip, scale: held.scale, facing: facing, size: size, hand: hand)
-                        // In front of the body where the hand holding it is nearer you, behind it where
-                        // it's farther, as on the map (GearArt.pose).
-                        .zIndex(facing == .down || facing == .right ? 1 : -1)
-                }
+                .frame(width: size, height: size)
             }
-            .frame(width: size, height: size)
         }
+    }
+
+    private func picture(_ texture: SKTexture) -> some View {
+        Image(uiImage: UIImage(cgImage: ArtLibrary.shared.picture(of: texture)))
+            .interpolation(.none)
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
     }
 }
 
@@ -820,7 +925,7 @@ struct NameBadge: View {
 
     var body: some View {
         Text(badge.title)
-            .font(.system(size: 8, weight: .black, design: .rounded))
+            .font(HUDStyle.font(8))
             .foregroundStyle(.white)
             .padding(.horizontal, 5)
             .padding(.vertical, 1.5)
@@ -1074,6 +1179,12 @@ extension View {
     }
 }
 
+/// Windows share one backdrop fade and one opening scale. Reduce Motion keeps just the fade.
+enum ModalMotion {
+    static let fade = Animation.easeInOut(duration: 0.24)
+    static let opening = Animation.spring(response: 0.3, dampingFraction: 0.86)
+}
+
 /// A modal window popping in: from a touch smaller to full size. Only the window scales; the
 /// modal's dimmed backdrop just fades (present the modal with `.transition(.opacity)`), so the
 /// backdrop covers the whole screen from the first frame instead of shrinking with the window.
@@ -1088,7 +1199,7 @@ private struct PopIn: ViewModifier {
         content
             .scaleEffect(shown || reduceMotion ? 1 : 0.94)
             .onAppear {
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { shown = true }
+                withAnimation(ModalMotion.opening) { shown = true }
             }
     }
 }
@@ -1096,6 +1207,9 @@ private struct PopIn: ViewModifier {
 extension View {
     /// See `PopIn`.
     func popIn() -> some View { modifier(PopIn()) }
+
+    /// Apply to the whole modal so the backdrop fades without scaling.
+    func modalFade() -> some View { transition(.opacity.animation(ModalMotion.fade)) }
 
     /// A modal window as big as a menu window (`HUDMargins`; playtesting 2026-10-25: "the modal should
     /// be bigger like the other modals"): out to 8 points from the screen's sides and top, and the

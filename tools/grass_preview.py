@@ -14,6 +14,7 @@ Sizes are the article's, scaled to our walker (36 pixels tall to its 32): tufts 
 across and 9 down, their bottom 11 rows solid so nothing shows through their base.
 """
 import argparse, colorsys, math, random
+from pathlib import Path
 import numpy as np
 from PIL import Image
 
@@ -52,43 +53,20 @@ def ramp_from(img):
     return out
 
 
-def blade(img, x0, lean, height, curl, tone, ramp_, width=2):
-    """One blade from its foot at the bottom row up `height` rows, bending `lean` pixels at its
-    tip (more toward the top), its tip one pixel wide, its edge facing away from the light darker."""
-    for r in range(height):
-        t = r / max(1, height - 1)
-        x = x0 + lean * t ** 1.5 + curl * math.sin(t * math.pi)
-        y = TH - 1 - r
-        w = 3 if t < 0.3 else 2 if t < 0.65 else 1
-        for k in range(w):
-            xx = int(round(x)) + k
-            if 0 <= xx < TW and 0 <= y < TH:
-                shade = tone + (1 if t > 0.7 else 0) - (1 if k == w - 1 and w > 1 else 0)
-                img[y, xx] = ramp_[max(0, min(4, shade))] + (255,)
+# The two native ramps are the colors the shipped sheets use before the runtime's land grading.
+LIGHT_RAMP = [(12, 77, 6), (43, 124, 15), (92, 170, 31), (148, 209, 48), (208, 241, 78)]
+DARK_RAMP = [(14, 36, 40), (26, 64, 63), (41, 88, 79), (56, 108, 89), (76, 125, 97)]
+PICKED = Path(__file__).resolve().parents[1] / "art-variants" / "field-grass"
 
 
 def tuft(design, ramp_):
-    """Four designs (`design` 0 to 3; flipped too in the patch): blades fanning from a solid base,
-    tapering from three pixels at the foot to one at the tip, the back ones darker, the front ones
-    lit on the left (the draft the user liked, 2026-11-19, over rounder puffs), a few more blades
-    than that draft so it reads full."""
-    rng = random.Random(design * 7 + 1)
-    img = np.zeros((TH, TW, 4), np.uint8)
-    # The base: the bottom rows filled in the mid-dark green, rounded at its corners.
-    for y in range(TH - SOLID, TH):
-        inset = max(0, 3 - (y - (TH - SOLID))) if y < TH - SOLID + 3 else 0
-        inset = max(inset, 1 if y == TH - 1 else 0)
-        for x in range(2 + inset, TW - 2 - inset):
-            img[y, x] = ramp_[1] + (255,)
-    n = 12 + design % 3
-    for i in range(n):
-        back = i < n // 2
-        x0 = 2 + (TW - 6) * (i + 0.5) / n + rng.uniform(-1, 1)
-        lean = (x0 - TW / 2) * rng.uniform(0.5, 0.9) + rng.uniform(-1.5, 1.5)
-        height = rng.randint(TH - 6, TH) if not back else rng.randint(TH - 8, TH - 3)
-        tone = 1 if back else 2 + (1 if x0 < TW / 2 else 0)
-        blade(img, x0, lean, height, rng.uniform(-1, 1), tone, ramp_)
-    return img
+    """The chosen ChatGPT tuft, in the selected land's five native greens."""
+    pic = np.array(Image.open(PICKED / f"tall_grass_{design}.png").convert("RGBA"))
+    out = pic.copy()
+    for i, shade in enumerate(LIGHT_RAMP):
+        active = (pic[..., 3] != 0) & np.all(pic[..., :3] == shade, axis=2)
+        out[active, :3] = ramp_[i]
+    return out
 
 
 def darker(img, steps, ramp_):

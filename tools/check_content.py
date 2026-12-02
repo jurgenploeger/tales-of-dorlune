@@ -9,6 +9,7 @@ will build doesn't fail on a typo in the game data.
 """
 
 import json
+from hashlib import sha256
 import pathlib
 import re
 import struct
@@ -879,6 +880,14 @@ for item in items.values():
         check(item["art"] in art, f"item {item['id']} → unknown art {item['art']}")
         check((ROOT / "art" / "sprites" / f"{item['art']}.png").exists() or "derive" in art.get(item["art"], {}),
               f"item {item['id']} → art/sprites/{item['art']}.png is missing (python3 tools/item_art.py)")
+
+# Approved native masters win over all earlier generators and palette recipes.
+item_art = {item["art"] for item in items.values() if item.get("art")}
+for asset, digest in load("tools/verified_item_icons.json").items():
+    sprite = ROOT / "art" / "sprites" / f"{asset}.png"
+    check(asset in item_art and asset in art, f"verified icon {asset} → no registered item uses it")
+    check(sprite.is_file() and sha256(sprite.read_bytes()).hexdigest() == digest,
+          f"verified icon {asset} → missing or changed since approval")
 
 ITEM_TYPES = {"consumable", "weapon", "armor", "legs", "head", "gloves", "necklace", "boots", "accessory", "material", "cape"}
 for item in items.values():

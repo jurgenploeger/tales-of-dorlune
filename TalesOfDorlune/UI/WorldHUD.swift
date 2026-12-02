@@ -191,7 +191,7 @@ struct WorldHUD: View {
                 // 2026-10-24: a row of four buttons, Chat and Settings up by the minimap), each a window
                 // of its own (2026-10-25), Friends too.
                 HStack(alignment: .bottom, spacing: 7) {
-                    FLIconButton(icon: .talk, label: L("Chat"), size: 56) {
+                    FLIconButton(icon: .talk, label: L("Chat"), size: RoundTile.size, freestanding: true) {
                         menuOpen = false
                         coordinator.open(.chat)
                     }
@@ -201,7 +201,6 @@ struct WorldHUD: View {
                                 .fill(HUDStyle.gold)
                                 .padding(3)
                                 .background { Circle().fill(HUDStyle.ink) }
-                                .overlay(Circle().strokeBorder(HUDStyle.cream, lineWidth: 1))
                                 .frame(width: 16, height: 16)
                                 .allowsHitTesting(false)
                                 .accessibilityHidden(true)
@@ -213,7 +212,7 @@ struct WorldHUD: View {
                     // The Bag a tap away beside Chat (playtesting 2026-10-26: "Put an inventory button
                     // on the left of chat, so it's easier accessable"; 2026-10-30: right of it, by the
                     // menu): its window opens as from the menu.
-                    FLIconButton(icon: MenuTab.bag.icon, label: MenuTab.bag.menuTitle, size: 56, badge: badge(for: .bag)) {
+                    FLIconButton(icon: MenuTab.bag.icon, label: MenuTab.bag.menuTitle, size: RoundTile.size, badge: badge(for: .bag), freestanding: true) {
                         menuOpen = false
                         coordinator.open(.menu(.bag))
                     }
@@ -283,7 +282,7 @@ private struct StatusCluster: View {
             Button { onInspect(.hero) } label: {
                 // Your face in its carved ring, your name and bars on the carved plate behind it (the
                 // user, 2026-11-28: the companion's small face on its corner is gone).
-                HeroPlateRow(face: ArtLibrary.shared.face(GameSession.heroArt), level: hero.level, name: hero.name,
+                HeroPlateRow(face: ArtLibrary.shared.heroPortrait(hero), level: hero.level, name: hero.name,
                              detail: session.heroClass.name,
                              hp: (hero.hp, stats.hp), mp: (hero.mp, stats.mp),
                              exp: (hero.exp, hero.level >= GameSession.levelCap ? GameSession.masteryBar : GameSession.expToNext(level: hero.level)),
@@ -309,18 +308,22 @@ private struct StatusCluster: View {
                     let away = session.whereabouts(of: friend)
                     let statsLabel = away.map { L("{name}, level {level}, waiting at {map}: stats", ["name": friend.name, "level": friend.level, "map": $0]) } ?? L("{name}, level {level}: stats", ["name": friend.name, "level": friend.level])
                     let detail = away == nil ? session.content.classDef(friend.classID).name : L("Waiting")
+                    let stats = session.stats(of: friend)
+                    let hp = min(stats.hp, max(0, friend.hp ?? stats.hp))
+                    let mp = min(stats.mp, max(0, friend.mp ?? stats.mp))
                     let hasFoldArrow = crowded && friend.id == friends.last?.id
                     HStack(spacing: 4) {
                         Button { onInspect(.adventurer(friend)) } label: {
                             PartyMemberRow(face: ArtLibrary.shared.face(session.artID(for: friend)), level: friend.level,
                                            name: friend.name, detail: detail,
+                                           hp: (hp, stats.hp), mp: (mp, stats.mp),
                                            width: TopLeft.width - (hasFoldArrow ? 32 : 0))
                             .saturation(away == nil ? 1 : 0)
                             .opacity(away == nil ? 1 : 0.75)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(statsLabel)
-                        .accessibilityValue(detail)
+                        .accessibilityValue("\(detail), \(L("HP")) \(hp) / \(stats.hp), \(L("MP")) \(mp) / \(stats.mp)")
                         // Held down: send them on their way (also on their card, `ProfileWindow`).
                         .contextMenu {
                             Button(role: .destructive) { session.leaveParty(friend.id) } label: {
@@ -378,23 +381,24 @@ private struct HeroPlateRow: View {
         let grooveX: CGFloat = Self.plateX + 386 * k
         let grooveWidth: CGFloat = Self.plateX + plateWidth - 138 * k - grooveX
         let nameX: CGFloat = grooveX + GrooveBar.labelInset
-        let nameWidth: CGFloat = Self.plateX + plateWidth - 169 * k - nameX
+        let nameWidth: CGFloat = grooveWidth - 2 * GrooveBar.labelInset
         let grooveHeight: CGFloat = 53 * k
-        let nameY: CGFloat = plateY + 65 * k - 6
         let hpY: CGFloat = plateY + 109 * k
+        let nameHeight: CGFloat = 16
+        let nameY: CGFloat = hpY - nameHeight - 1
         let mpY: CGFloat = plateY + 190 * k
         let xpY: CGFloat = plateY + 269 * k
         ZStack(alignment: .topLeading) {
             WoodThreeSlice.heroPlate
                 .frame(width: plateWidth, height: Self.plateHeight)
                 .offset(x: Self.plateX, y: plateY)
-            let heroName = Text(name).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.woodText)
-            let heroClass = Text(detail).font(HUDStyle.font(8)).foregroundStyle(HUDStyle.woodText.opacity(0.75))
-            Text("\(heroName)  \(heroClass)")
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(width: nameWidth, height: 12, alignment: .leading)
-                .offset(x: nameX, y: nameY)
+            ViewThatFits(in: .horizontal) {
+                identity(nameFont: HUDStyle.title(14)).fixedSize()
+                identity(nameFont: HUDStyle.title(12)).fixedSize()
+                identity(nameFont: HUDStyle.font(10)).minimumScaleFactor(0.7)
+            }
+            .frame(width: nameWidth, height: nameHeight, alignment: .leading)
+            .offset(x: nameX, y: nameY)
             GrooveBar(tag: L("HP"), value: hp.0, maximum: hp.1, color: HUDStyle.hp)
                 .frame(width: grooveWidth, height: grooveHeight)
                 .offset(x: grooveX, y: hpY)
@@ -407,6 +411,15 @@ private struct HeroPlateRow: View {
             HeroRing(face: face, level: level, glowing: glowing)
         }
         .frame(width: TopLeft.width, height: HeroRing.side, alignment: .topLeading)
+    }
+
+    /// Fit the whole name and class at the largest size the plate can hold.
+    private func identity(nameFont: Font) -> some View {
+        let heroName = Text(name).font(nameFont)
+        let heroClass = Text(detail).font(HUDStyle.font(8)).foregroundStyle(HUDStyle.woodText.opacity(0.85))
+        return Text("\(heroName)  \(heroClass)")
+            .foregroundStyle(HUDStyle.woodText)
+            .lineLimit(1)
     }
 }
 
@@ -430,6 +443,8 @@ private struct GrooveBar: View {
                         .fill(LinearGradient(colors: [color.opacity(0.8), color], startPoint: .top, endPoint: .bottom))
                         .frame(width: max(proxy.size.height, proxy.size.width * share))
                 }
+            }
+            .overlay {
                 HStack(spacing: 2) {
                     Text(tag)
                     Spacer(minLength: 0)
@@ -440,6 +455,7 @@ private struct GrooveBar: View {
                 .shadow(color: .black.opacity(0.8), radius: 0, x: 0.5, y: 0.5)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Self.labelInset)
             }
         }
@@ -474,12 +490,7 @@ private struct HeroRing: View {
         let badgeY: CGFloat = socketY + 7.5 - Self.side
         let badgeFill = Color.adaptive(light: Color(red: 0.97, green: 0.9, blue: 0.76), dark: Color(red: 0.2, green: 0.13, blue: 0.09))
         ZStack {
-            Image(uiImage: face)
-                .interpolation(.none)
-                .resizable()
-                .scaledToFit()
-                .padding(window * 0.06)
-                .frame(width: window, height: window)
+            AvatarImage(image: face, size: window, inset: window * 0.06)
                 .background(Circle().fill(RadialGradient(colors: [HUDStyle.portrait, HUDStyle.portraitRim],
                                                          center: UnitPoint(x: 0.4, y: 0.35), startRadius: 1, endRadius: window * 0.7)))
                 .clipShape(Circle())
@@ -498,8 +509,10 @@ private struct HeroRing: View {
                 .fixedSize()
                 .padding(.horizontal, 3)
                 .frame(minWidth: 17, minHeight: 15)
-                .background(Capsule().fill(badgeFill))
-                .overlay(Capsule().strokeBorder(HUDStyle.ink.opacity(0.8), lineWidth: 1.2))
+                .background {
+                    Capsule().fill(badgeFill)
+                        .overlay(Capsule().strokeBorder(HUDStyle.ink.opacity(0.8), lineWidth: 1.2))
+                }
                 .offset(x: badgeX, y: badgeY)
         }
         .shadow(color: glowing ? HUDStyle.gold.opacity(pulse ? 1 : 0.3) : .black.opacity(0.35), radius: glowing ? 8 : 2, y: glowing ? 0 : 2)
@@ -606,22 +619,28 @@ private struct FoldArrow: View {
     }
 }
 
-/// A friend's portrait and labels, on the carved party plate.
+/// A friend's portrait, labels and current vitals, on the carved party plate.
 private struct PartyMemberRow: View {
     let face: UIImage
     let level: Int
     let name: String
     let detail: String
+    let hp: (value: Int, maximum: Int)
+    let mp: (value: Int, maximum: Int)
     let width: CGFloat
 
     private static let height: CGFloat = 36
     // The left cap contains the portrait, and the upper strip ends above the first groove.
     private static let leftCap: CGFloat = 1.0795
     private static let rightCap: CGFloat = 0.304
+    // Align to the carved tracks, leaving enough space between the two rows for their figures.
+    private static let grooveHeight: CGFloat = 5
 
     var body: some View {
         let nameStart = Self.height * Self.leftCap + 4
         let nameWidth = width - nameStart - Self.height * Self.rightCap - 4
+        let grooveStart = Self.height * Self.leftCap - 1
+        let grooveWidth = width - grooveStart - Self.height * Self.rightCap
         let nameText = Text(verbatim: name).foregroundStyle(HUDStyle.nameYellow)
         let detailText = Text(verbatim: detail).foregroundStyle(HUDStyle.cream)
         return WoodThreeSlice(name: "WoodPartyFrame", left: Self.leftCap, right: Self.rightCap)
@@ -639,7 +658,23 @@ private struct PartyMemberRow: View {
                     .frame(width: nameWidth, height: 10, alignment: .leading)
                     .offset(x: nameStart, y: Self.height * 0.32 - 5)
             }
+            .overlay(alignment: .topLeading) {
+                ZStack(alignment: .topLeading) {
+                    vital(L("HP"), hp, color: HUDStyle.hp, width: grooveWidth, center: 65)
+                    vital(L("MP"), mp, color: HUDStyle.mp, width: grooveWidth, center: 89)
+                }
+                .offset(x: grooveStart)
+                .accessibilityHidden(true)
+                .allowsHitTesting(false)
+            }
             .contentShape(Rectangle())
+    }
+
+    private func vital(_ tag: String, _ stat: (value: Int, maximum: Int), color: Color, width: CGFloat,
+                       center: CGFloat) -> some View {
+        GrooveBar(tag: tag, value: stat.value, maximum: stat.maximum, color: color)
+            .frame(width: width, height: Self.grooveHeight)
+            .offset(y: Self.height * center / 120 - Self.grooveHeight / 2)
     }
 }
 
@@ -654,12 +689,7 @@ private struct Portrait: View {
     @State private var pulse = false
 
     var body: some View {
-        Image(uiImage: face)
-            .interpolation(.none)
-            .resizable()
-            .scaledToFit()
-            .padding(size * 0.08)
-            .frame(width: size, height: size)
+        AvatarImage(image: face, size: size, inset: size * 0.08)
             .background(Circle().fill(RadialGradient(colors: [HUDStyle.portrait, HUDStyle.portraitRim],
                                                      center: UnitPoint(x: 0.4, y: 0.35), startRadius: 1, endRadius: size * 0.7)))
             .clipShape(Circle())
@@ -883,7 +913,7 @@ private struct GameMenu: View {
     let badge: (MenuTab) -> Bool
     let onPick: (MenuTab) -> Void
 
-    private static let button: CGFloat = 56
+    private static let button: CGFloat = RoundTile.size
     private static let spring = Animation.spring(response: 0.34, dampingFraction: 0.78)
 
     var body: some View {
@@ -894,18 +924,20 @@ private struct GameMenu: View {
             SoundEffects.shared.play(.tap, volume: 0.7)
             open.toggle()
         } label: {
-            // The carved menu button (tools/hud_game_art.py); open, pressed in.
-            Image(open ? "WoodButtonMenuPressed" : "WoodButtonMenu")
-                .resizable()
-                .frame(width: Self.button, height: Self.button)
+            GameRoundTile(tint: RoundTile.commandTint, size: Self.button) {
+                GameControlArt(icon: .more, size: Self.button * RoundTile.inner)
+            }
+                .brightness(open ? RoundTile.pressedDarken : 0)
                 .overlay(alignment: .topTrailing) {
                     if !open, items.contains(where: badge) {
                         Image("WoodNoticeDot").resizable().frame(width: 14, height: 14)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
                     }
                 }
-                .contentShape(Circle())
+                .contentShape(Rectangle())
         }
-        .buttonStyle(PressScaleStyle())
+        .buttonStyle(RoundTilePressStyle())
         .accessibilityLabel(open ? L("Close menu") : L("Open menu"))
         .overlay(alignment: .bottomTrailing) {
             if open {
@@ -1224,5 +1256,22 @@ struct CompactLabelStyle: LabelStyle {
             configuration.icon.font(.system(size: 8))
             configuration.title
         }
+    }
+}
+
+/// An inset portrait cropped from the character's in-game sprite.
+struct AvatarImage: View {
+    let image: UIImage
+    let size: CGFloat
+    let inset: CGFloat
+
+    var body: some View {
+        let innerSize = max(0, size - 2 * inset)
+        Image(uiImage: image)
+            .interpolation(.none)
+            .resizable()
+            .scaledToFit()
+            .frame(width: innerSize, height: innerSize)
+            .frame(width: size, height: size)
     }
 }

@@ -37,7 +37,7 @@ struct ChatView: View {
                         LazyVStack(alignment: .leading, spacing: 6) {
                             ForEach(session.chat) { line in
                                 ChatLineView(line: line) { person in
-                                    withAnimation(.easeOut(duration: 0.2)) { profile = person }
+                                    withAnimation(ModalMotion.fade) { profile = person }
                                 }
                                 .id(line.id)
                             }
@@ -92,9 +92,9 @@ struct ChatView: View {
         .overlay {
             if let person = profile, let coordinator {
                 ProfileWindow(coordinator: coordinator, person: person) {
-                    withAnimation(.easeOut(duration: 0.2)) { profile = nil }
+                    withAnimation(ModalMotion.fade) { profile = nil }
                 }
-                .transition(.opacity)
+                .modalFade()
             }
         }
         .onAppear { session.unreadChat = 0 }
@@ -307,7 +307,7 @@ struct ChatLineView: View {
             // Their face, then their name, BOT after it and the time at the right, and what they said
             // under it (the user, 2026-11-16). An adventurer's face and name open their profile.
             HStack(alignment: .top, spacing: 8) {
-                who { ChatFace(art: line.art, size: 30) }
+                who { ChatFace(art: line.art, namedNPC: line.kind == .npc, size: 30) }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
                         who {
@@ -370,16 +370,14 @@ struct ChatLineView: View {
 /// giver's is (`GiverFace`); a plain round for someone with no picture.
 private struct ChatFace: View {
     let art: String?
+    let namedNPC: Bool
     let size: CGFloat
 
     var body: some View {
         Group {
             if let art {
-                Image(uiImage: ArtLibrary.shared.face(art))
-                    .interpolation(.none)
-                    .resizable()
-                    .scaledToFit()
-                    .padding(size * 0.08)
+                let library = ArtLibrary.shared
+                AvatarImage(image: namedNPC ? library.npcAvatar(art) : library.face(art), size: size, inset: size * 0.08)
             } else {
                 Color.clear
             }

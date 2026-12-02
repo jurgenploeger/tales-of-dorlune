@@ -76,7 +76,9 @@ extension GameIcon {
     /// where there isn't one.
     var pixelArt: UIImage? {
         if let known = Self.pixelArtCache[self] { return known }
-        let art = ArtLibrary.shared.artImage("ui_" + rawValue)
+        // Capture and its projectile use the same picture as the stone in the Bag.
+        let assetID = self == .sealStone ? "item_seal_stone" : "ui_" + rawValue
+        let art = ArtLibrary.shared.artImage(assetID)
         Self.pixelArtCache[self] = .some(art)
         return art
     }

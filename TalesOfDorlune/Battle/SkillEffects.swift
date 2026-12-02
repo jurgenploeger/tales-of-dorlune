@@ -4,7 +4,7 @@ import UIKit
 /// Battle effects, one per skill `animation` in content/skills.json. Every effect grows in five
 /// tiers (`level` 1–5, one per two skill levels, see BattleScene): longer beams, more particles,
 /// bigger explosions; on top of that, upgraded skills gather power first and land in glory
-/// (`charge`, `glory`, `masterBanner`). The elemental spells (fire, water, wood, stone) are in
+/// (`charge`, `glory`). The elemental spells (fire, water, wood, stone) are in
 /// ElementEffects.swift, drawn in the same light, layered in each element's own colours.
 enum SkillEffects {
     static let healGreen = UIColor(red: 0.55, green: 1, blue: 0.6, alpha: 1)
@@ -330,33 +330,6 @@ enum SkillEffects {
                 .fadeOut(withDuration: 0.4), .removeFromParent(),
             ]))
         }
-    }
-
-    /// A mastered skill announces itself: its name in big gold letters, bigger at each milestone past
-    /// mastery, with the milestone's name (Heroic, Epic...) under it.
-    static func masterBanner(_ name: String, level: Int, rank: Int = 1, size: CGSize, in scene: SKScene) {
-        let banner = NameTag(name, color: Nodes.gold, size: 30 + 3 * CGFloat(max(0, rank - 1)), alignment: .center)
-        if rank >= 2, let title = GameSession.skillRankName(rank) {
-            let under = NameTag(title, color: .white, size: 15, alignment: .center)
-            under.position = CGPoint(x: 0, y: -30)
-            banner.addChild(under)
-        }
-        banner.position = CGPoint(x: size.width / 2, y: size.height * 0.6)
-        banner.zPosition = 31_000
-        scene.addChild(banner)
-        if BattlePixels.reduceMotion {
-            banner.run(.sequence([.wait(forDuration: 1.18), .removeFromParent()]))
-            return
-        }
-        banner.setScale(0.4)
-        banner.alpha = 0
-        banner.run(.sequence([
-            .group([.fadeIn(withDuration: 0.12), .scale(to: 1.15, duration: 0.18)]),
-            .scale(to: 1, duration: 0.1),
-            .wait(forDuration: 0.6),
-            .group([.fadeOut(withDuration: 0.3), .moveBy(x: 0, y: 20, duration: 0.3)]),
-            .removeFromParent(),
-        ]))
     }
 
     static func screenFlash(color: UIColor, strength: CGFloat, size: CGSize, in scene: SKScene) {

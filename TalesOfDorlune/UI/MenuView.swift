@@ -67,14 +67,14 @@ struct MenuView: View {
             if let slot = changing {
                 // Fades in; only its window scales (popIn), so its backdrop always fills the screen.
                 EquipmentPicker(session: session, slot: slot) {
-                    withAnimation(.easeOut(duration: 0.2)) { changing = nil }
+                    withAnimation(ModalMotion.fade) { changing = nil }
                 }
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(1)
             }
 
             if let item = inspecting {
-                let close = { withAnimation(.easeOut(duration: 0.2)) { inspecting = nil } }
+                let close = { withAnimation(ModalMotion.fade) { inspecting = nil } }
                 // From the Bag: what you can do with it there, on its card.
                 let fromBag = window == .bag
                 let wearable = fromBag && ItemType.equipmentSlots.contains(item.type) && session.count(of: item.id) > 0
@@ -84,31 +84,31 @@ struct MenuView: View {
                              extraAction: fromBag ? dyeAction(for: item, close: close) : nil,
                              note: fromBag ? bagNote(for: item) : nil,
                              fromBag: fromBag)
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(1)
             }
 
             if let text = explaining {
                 ExplainWindow(text: text) {
-                    withAnimation(.easeOut(duration: 0.2)) { explaining = nil }
+                    withAnimation(ModalMotion.fade) { explaining = nil }
                 }
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(1)
             }
 
             if let friend = openFriend ?? (DebugLaunch.opensFriendMap ? session.friends.first : nil) {
                 FriendMapWindow(session: session, friend: friend) {
-                    withAnimation(.easeOut(duration: 0.2)) { openFriend = nil }
+                    withAnimation(ModalMotion.fade) { openFriend = nil }
                 }
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(1)
             }
 
             if let quest = openQuest {
                 QuestWindow(session: session, quest: quest) {
-                    withAnimation(.easeOut(duration: 0.2)) { openQuest = nil }
+                    withAnimation(ModalMotion.fade) { openQuest = nil }
                 }
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(1)
             }
 
@@ -122,7 +122,7 @@ struct MenuView: View {
                         if session.count(of: item.id) == 0 { inspecting = nil }
                     }
                 }
-                .transition(.opacity)
+                .modalFade()
                 .zIndex(2)
             }
         }
@@ -139,43 +139,48 @@ extension MenuView {
         VStack(spacing: 0) {
             tabs
 
-            if window == .character && characterPage == .titles {
-                TitlesSection(session: session)
-                    .pageSlide(shownPage)
-            } else {
-                ScrollView {
-                    Group {
-                        switch window {
-                        case .character:
-                            CharacterTab(session: session, page: $characterPage) { slot in
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { changing = slot }
+            ZStack {
+                Group {
+                    if window == .character && characterPage == .titles {
+                        TitlesSection(session: session)
+                    } else {
+                        ScrollView {
+                            Group {
+                                switch window {
+                                case .character:
+                                    CharacterTab(session: session, page: $characterPage, selectedSlot: changing) { slot in
+                                        withAnimation(ModalMotion.fade) { changing = slot }
+                                    }
+                                case .companions:
+                                    CompanionsTab(session: session, page: $companionsPage, onExplain: explain)
+                                case .friends:
+                                    FriendsTab(session: session, onOpen: { friend in
+                                        withAnimation(ModalMotion.fade) { openFriend = friend }
+                                    }, onExplain: explain)
+                                case .bag:
+                                    BagTab(session: session, note: $bagNote, hatchRequest: $hatchRequest, selectedID: inspecting?.id,
+                                           onInspect: { item in withAnimation(ModalMotion.fade) { inspecting = item } },
+                                           quickAction: { quickAction(for: $0) })
+                                case .quests:
+                                    QuestsTab(session: session, page: $questsPage) { quest in
+                                        withAnimation(ModalMotion.fade) { openQuest = quest }
+                                    }
+                                case .settings: SettingsView(session: session, onQuitToTitle: onQuitToTitle, page: settingsPage)
+                                }
                             }
-                        case .companions:
-                            CompanionsTab(session: session, page: $companionsPage, onExplain: explain)
-                        case .friends:
-                            FriendsTab(session: session, onOpen: { friend in
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { openFriend = friend }
-                            }, onExplain: explain)
-                        case .bag:
-                            BagTab(session: session, note: $bagNote, hatchRequest: $hatchRequest,
-                                   onInspect: { item in withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { inspecting = item } },
-                                   quickAction: { quickAction(for: $0) })
-                        case .quests:
-                            QuestsTab(session: session, page: $questsPage) { quest in
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { openQuest = quest }
-                            }
-                        case .settings: SettingsView(session: session, onQuitToTitle: onQuitToTitle, page: settingsPage)
+                            .padding(HUDStyle.windowInset)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
+                        // Debug `bottom`: opens at the end of the page (screenshots of the skills).
+                        .defaultScrollAnchor(DebugLaunch.opensMenuAtBottom ? .bottom : nil)
                     }
-                    .padding(HUDStyle.windowInset)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    // A page of its own for each tab, sliding in from its tab's side.
-                    .pageSlide(shownPage)
                 }
-                // Debug `bottom`: opens at the end of the page (screenshots of the skills).
-                .defaultScrollAnchor(DebugLaunch.opensMenuAtBottom ? .bottom : nil)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .pageSlide(shownPage)
             }
+            .clipped()
         }
+        .pageSlideScope()
         .id(localizer.language)
     }
 
@@ -196,7 +201,7 @@ extension MenuView {
 
     /// Opens an explanation (`HowItWorks`) in a small window over the menu.
     private func explain(_ text: String) {
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { explaining = text }
+        withAnimation(ModalMotion.fade) { explaining = text }
     }
 
     /// The window's tabs: its pages, or its own name alone when it has just the one.
@@ -245,7 +250,7 @@ extension MenuView {
     /// a companion, fly home on a feather, or hatch an egg.
     func bagAction(for item: ItemDef, close: @escaping () -> Void) -> ItemInfoCard.Action? {
         // Who gets it, in a window over the card (the card stays behind it).
-        let pick = { withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) { picking = item } }
+        let pick = { withAnimation(ModalMotion.fade) { picking = item } }
         if item.hatches != nil {
             return ItemInfoCard.Action(title: L("Hatch"), icon: .egg) { close(); hatchRequest = item }
         }
@@ -332,6 +337,8 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
     /// (`highlight`).
     @State private var places: [Page: CGRect] = [:]
     @State private var shownWidth: CGFloat = 0
+    @Environment(\.pageMotion) private var motion
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The pages in order.
     private var pages: [Page] { shown ?? Array(Page.allCases) }
@@ -440,20 +447,11 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
         let selected = item == page
         let marked = !selected && waiting(item)
         return Button {
-            guard !selected else { return }
-            SoundEffects.shared.play(.tap, volume: 0.7)
-            // The pages slide across toward the side its tab is on (`pageSlide`): the way set first,
-            // so the page you leave has it too, then the page a moment later.
-            let order = pages
-            let forward = (order.firstIndex(of: item) ?? 0) > (order.firstIndex(of: page) ?? 0)
-            let turn = $page
-            if PageSlide.shared.forward == forward {
-                withAnimation(PageSlide.animation) { turn.wrappedValue = item }
+            if !selected { SoundEffects.shared.play(.tap, volume: 0.7) }
+            if let motion {
+                motion.select(item, in: pages, selection: $page, reduceMotion: reduceMotion)
             } else {
-                PageSlide.shared.forward = forward
-                DispatchQueue.main.async {
-                    withAnimation(PageSlide.animation) { turn.wrappedValue = item }
-                }
+                page = item
             }
         } label: {
             Text(title(item))
@@ -538,25 +536,73 @@ private nonisolated struct FlaredTab: Shape {
     }
 }
 
-/// Which way a window's pages slide as you switch tabs (the user, 2026-11-16: "When switching the
-/// modal window tabs, can we have them move horizontally?", then "the tabs should move across
-/// horizontally, instead of this fade"): `PageTabs` sets `forward` as you tap a tab right of the one
-/// you're on, and `pageSlide` pushes the pages across that way. Observed, so a window's pages take
-/// the new way before the page changes (`PageTabs` changes it a moment later): the page leaving goes
-/// out the side the way says, not the way the last switch went.
+/// Each set of tabs has its own direction and pending selection.
 @MainActor @Observable final class PageSlide {
-    static let shared = PageSlide()
-    var forward = true
+    private(set) var forward = true
+    @ObservationIgnored private var pending: UInt = 0
     static let animation = Animation.easeInOut(duration: 0.3)
+
+    static func isForward<Page: Equatable>(from: Page, to: Page, in order: [Page]) -> Bool? {
+        guard let old = order.firstIndex(of: from), let next = order.firstIndex(of: to), old != next else { return nil }
+        return next > old
+    }
+
+    func select<Page: Equatable>(_ item: Page, in order: [Page], selection: Binding<Page>, reduceMotion: Bool) {
+        pending &+= 1
+        let request = pending
+        guard let direction = Self.isForward(from: selection.wrappedValue, to: item, in: order) else { return }
+        if reduceMotion {
+            var transaction = Transaction(animation: nil)
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { selection.wrappedValue = item }
+        } else if direction == forward {
+            withAnimation(Self.animation) { selection.wrappedValue = item }
+        } else {
+            // Install the same transition on the leaving page before replacing it.
+            forward = direction
+            DispatchQueue.main.async { [weak self] in
+                guard self?.pending == request else { return }
+                withAnimation(Self.animation) { selection.wrappedValue = item }
+            }
+        }
+    }
+}
+
+private struct PageMotionKey: EnvironmentKey {
+    static let defaultValue: PageSlide? = nil
+}
+
+extension EnvironmentValues {
+    var pageMotion: PageSlide? {
+        get { self[PageMotionKey.self] }
+        set { self[PageMotionKey.self] = newValue }
+    }
+}
+
+private struct PageSlideScope: ViewModifier {
+    @State private var motion = PageSlide()
+
+    func body(content: Self.Content) -> some View {
+        content.environment(\.pageMotion, motion)
+    }
+}
+
+private struct SlidingPage<Page: Hashable>: ViewModifier {
+    let page: Page
+    @Environment(\.pageMotion) private var motion
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Self.Content) -> some View {
+        content.id(page)
+            .transition(reduceMotion ? .identity : .push(from: motion?.forward == false ? .leading : .trailing))
+    }
 }
 
 extension View {
-    /// What a window shows on its page `page` (`PageTabs`): a page of its own, pushed across as you
-    /// switch tabs, the new one in from the side of the tab you tapped and the old one out the other
-    /// (`PageSlide.forward`).
-    @MainActor func pageSlide(_ page: some Hashable) -> some View {
-        id(page)
-            .transition(.push(from: PageSlide.shared.forward ? .trailing : .leading))
+    func pageSlideScope() -> some View { modifier(PageSlideScope()) }
+
+    func pageSlide(_ page: some Hashable) -> some View {
+        modifier(SlidingPage(page: page))
     }
 }
 
@@ -791,6 +837,7 @@ private nonisolated enum CharacterPage: String, CaseIterable {
 private struct CharacterTab: View {
     let session: GameSession
     @Binding var page: CharacterPage
+    let selectedSlot: ItemType?
     /// Change on an equipment row: MenuView opens the grid of gear for that slot.
     let onChange: (ItemType) -> Void
     /// The skills your class unlocks later: the next two, or all of them.
@@ -815,13 +862,13 @@ private struct CharacterTab: View {
         AdaptiveStack(spacing: 18) {
             VStack(spacing: 6) {
                 // The hero in the middle, what they wear in the slots around them.
-                PaperDoll(session: session, change: onChange)
+                PaperDoll(session: session, selectedSlot: selectedSlot, change: onChange)
                 // The name is chosen when the hero is made and stays.
                 Text(hero.name).font(HUDStyle.title(18))
                 if let title = session.wornTitle {
                     TitleBadge(title: title, size: 12)
                 }
-                Text("\(session.heroRace.name) · \(session.heroClass.name)")
+                Text("\(session.heroAppearanceRace.name) · \(session.heroClass.name)")
                     .font(HUDStyle.font(12))
                     .foregroundStyle(HUDStyle.gold)
                 if session.canChooseClass {
@@ -1006,6 +1053,7 @@ struct StatCell: View {
 /// have for it (EquipmentPicker).
 private struct PaperDoll: View {
     let session: GameSession
+    let selectedSlot: ItemType?
     let change: (ItemType) -> Void
 
     /// Each slot sits 40 degrees from the next, with the boots below the hero.
@@ -1033,7 +1081,7 @@ private struct PaperDoll: View {
                 .background(Circle().fill(.white.opacity(0.06)))
             ForEach(Self.ring, id: \.slot) { place in
                 let angle = place.angle * Double.pi / 180
-                DollSlot(session: session, slot: place.slot) { change(place.slot) }
+                DollSlot(session: session, slot: place.slot, selected: selectedSlot == place.slot) { change(place.slot) }
                     .frame(width: Self.slot.width, height: Self.slot.height)
                     .offset(x: Self.radius * CGFloat(cos(angle)), y: Self.radius * CGFloat(sin(angle)))
             }
@@ -1051,9 +1099,11 @@ private struct PaperDoll: View {
 private struct DollSlot: View {
     let session: GameSession
     let slot: ItemType
+    let selected: Bool
     let change: () -> Void
 
-    private static let size: CGFloat = 44
+    private static let size: CGFloat = 46
+    private static let touchSize: CGFloat = 50
 
     /// What an empty slot shows, faded: the plainest piece for it (on someone else's doll too, `WornDoll`).
     static let silhouettes: [ItemType: String] = [
@@ -1065,34 +1115,30 @@ private struct DollSlot: View {
     var body: some View {
         let worn = session.equipped(slot)
         let better = session.upgrade(for: slot)
-        Button(action: change) {
-            VStack(spacing: 3) {
-                Group {
-                    if let worn {
-                        ItemIcon(item: worn, size: Self.size)
-                    } else if let shape = Self.silhouettes[slot].flatMap(session.content.item) {
-                        ItemIcon(item: shape, size: Self.size)
-                            .saturation(0)
-                            .opacity(0.3)
-                    }
-                }
-                .overlay(alignment: .topTrailing) {
-                    if better != nil { UpgradeBadge().offset(x: 6, y: -6) }
-                }
-                Text(slot.displayName)
-                    .font(HUDStyle.font(9))
-                    .foregroundStyle(HUDStyle.dim)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(width: Self.size + 14)
+        VStack(spacing: 1) {
+            Button(action: change) {
+                PaddedItemTile(item: worn ?? Self.silhouettes[slot].flatMap(session.content.item),
+                               size: Self.size, artSize: 28, empty: worn == nil,
+                               selected: selected, upgrade: better != nil, compactUpgradeBadge: true)
+                    .frame(width: Self.touchSize, height: Self.touchSize)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(PressScaleStyle())
+            .accessibilityLabel(slot.displayName)
+            .accessibilityValue([worn.map { [$0.name, $0.stats?.bonusSummary ?? ""].filter { !$0.isEmpty }.joined(separator: ", ") } ?? L("Empty"),
+                                 better.map { L("{item} in your bag is better", ["item": $0.name]) } ?? ""]
+                                .filter { !$0.isEmpty }.joined(separator: ". "))
+            .accessibilityHint(L("Change"))
+
+            Text(slot.displayName)
+                .font(HUDStyle.font(10))
+                .foregroundStyle(HUDStyle.cream)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: PaperDoll.slot.width)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
-        .buttonStyle(PressScaleStyle())
-        .accessibilityLabel(slot.displayName)
-        .accessibilityValue([worn.map { [$0.name, $0.stats?.bonusSummary ?? ""].filter { !$0.isEmpty }.joined(separator: ", ") } ?? L("Empty"),
-                             better.map { L("{item} in your bag is better", ["item": $0.name]) } ?? ""]
-                            .filter { !$0.isEmpty }.joined(separator: ". "))
-        .accessibilityHint(L("Change"))
     }
 }
 
@@ -1420,7 +1466,7 @@ private struct FriendsTab: View {
             case .nearby: if !online || !session.adventurersAround.contains(friend.id) { return false }
             }
             guard !query.isEmpty else { return true }
-            var words = [friend.name, content.race(friend.raceID).name, content.classDef(friend.classID).name]
+            var words = [friend.name, content.appearanceRace(friend.raceID).name, content.classDef(friend.classID).name]
             if case let .online(mapID) = session.status(of: friend) { words.append(content.map(mapID)?.name ?? "") }
             return words.contains { $0.localizedStandardContains(query) }
         }
@@ -1566,7 +1612,7 @@ private struct FriendRow: View {
                     Text(friend.name)
                     NameBadge(badge: .bot)
                 }
-                Text(L("Lv {level} {race} {class}", ["level": friend.level, "race": session.content.race(friend.raceID).name, "class": session.content.classDef(friend.classID).name]))
+                Text(L("Lv {level} {race} {class}", ["level": friend.level, "race": session.content.appearanceRace(friend.raceID).name, "class": session.content.classDef(friend.classID).name]))
                     .font(HUDStyle.font(10))
                     .foregroundStyle(HUDStyle.dim)
                 // Their companion shows beside them; no line naming it too (the user, 2026-11-19).
@@ -1701,7 +1747,7 @@ struct FriendMapWindow: View {
                         SpriteImage(art: session.artID(for: friend), size: 44)
                             .frame(width: 48, height: 48)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(L("Lv {level} {race} {class}", ["level": friend.level, "race": session.content.race(friend.raceID).name, "class": session.content.classDef(friend.classID).name]))
+                            Text(L("Lv {level} {race} {class}", ["level": friend.level, "race": session.content.appearanceRace(friend.raceID).name, "class": session.content.classDef(friend.classID).name]))
                                 .font(HUDStyle.font(11))
                                 .foregroundStyle(HUDStyle.dim)
                             Text(caption)
@@ -2048,6 +2094,7 @@ private struct BagTab: View {
     @Binding var note: String?
     /// An egg chosen on its card: it hatches here.
     @Binding var hatchRequest: ItemDef?
+    let selectedID: String?
     /// A tap on an item: MenuView shows its card.
     let onInspect: (ItemDef) -> Void
     /// A long press on an item: its main action, if it has one there and then (`MenuView.quickAction`).
@@ -2162,24 +2209,16 @@ private struct BagTab: View {
                          return session.isForTrade(item.id) ? name + ", " + L("For trade") : name
                      },
                      hint: L("Shows what it does and who can use it"),
-                     emptySlots: room,
+                     emptySlots: room, inventoryStyle: true,
                      onTap: onInspect,
                      onMove: { move($0, onto: $1) },
                      onHold: { item in quickAction(item)?.run() },
                      holdLabel: { quickAction($0)?.title },
                      tile: { item, size in
                          let wearable = !ItemType.equipmentSlots.contains(item.type) || session.equipIssue(item) == nil
-                         ItemIcon(item: item, size: size - 5, count: session.count(of: item.id), upgrade: session.isUpgrade(item))
-                             .opacity(wearable ? 1 : 0.45)
-                             .overlay(alignment: .bottomLeading) {
-                                 if session.isForTrade(item.id) {
-                                     IconImage(.coins, size: 11)
-                                         .padding(2)
-                                         .background(Circle().fill(HUDStyle.ink.opacity(0.75)))
-                                 }
-                             }
-                             .padding(.top, 5)
-                             .padding(.trailing, 5)
+                         PaddedItemTile(item: item, size: inventoryTileSide(size), selected: selectedID == item.id,
+                                        dimmed: !wearable, count: session.count(of: item.id),
+                                        upgrade: session.isUpgrade(item), forTrade: session.isForTrade(item.id))
                      })
     }
 }
@@ -2931,11 +2970,7 @@ struct GiverFace: View {
     var body: some View {
         Group {
             if let npc = Content.shared.npc(npcID) {
-                Image(uiImage: ArtLibrary.shared.face(npc.art))
-                    .interpolation(.none)
-                    .resizable()
-                    .scaledToFit()
-                    .padding(size * 0.08)
+                AvatarImage(image: ArtLibrary.shared.npcAvatar(npc.art), size: size, inset: size * 0.08)
             } else {
                 Color.clear
             }

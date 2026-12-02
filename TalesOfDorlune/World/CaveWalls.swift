@@ -11,10 +11,10 @@ import SpriteKit
 /// flat raised layer underneath. Walls stay solid: whoever walks behind one is hidden, and their
 /// name tag shows where they are.
 final class CaveWalls {
-    /// Faces, edges and soft shadows (in points) around each block's texture.
+    /// Faces, edges and stepped shadows (in points) around each block's texture.
     private static let pad: CGFloat = 10
     /// The tops of the walls are in shadow, so they stand apart from the lit floor.
-    private static let topShade: CGFloat = 0.45
+    private static let topShade: CGFloat = 0.34
     /// How many ways each corner can break (`facets`), picked by the cell, so neighbouring corners
     /// of the same shape don't repeat.
     private static let variants = 3
@@ -52,8 +52,17 @@ final class CaveWalls {
          rows: Range<Int>? = nil, columns: Range<Int>? = nil, isRock: (GridPoint) -> Bool) {
         let tile = WorldMap.tileSize
         // Every top uses the same tile, lined up with the flat layer, so they meet seamlessly.
-        let top = art.picture(of: art.tileVariant(rock, 0))
-        let side = art.picture(of: art.tileVariant(rock, 1))
+        let material: String?
+        switch rock {
+        case "tile_cave_rock": material = "cave_wall_stone"
+        case "tile_crystal_rock": material = "cave_wall_crystal"
+        default: material = nil
+        }
+        let palette = map.def.theme.palette
+        let cap = material.flatMap { art.gradedTile($0 + "_cap", palette: palette) }
+        let face = material.flatMap { art.gradedTile($0 + "_face", palette: palette) }
+        let top = cap ?? art.picture(of: art.tileVariant(rock, 0))
+        let side = face ?? art.picture(of: art.tileVariant(rock, 1))
 
         let topTexture = SKTexture(cgImage: top)
         topTexture.filteringMode = .nearest
@@ -252,13 +261,6 @@ final class CaveWalls {
         else { return ([], cell) }
         context.interpolationQuality = .none
         let lift = CGVector(dx: 0, dy: height)
-        let space = CGColorSpaceCreateDeviceRGB()
-        func gradient(_ from: UIColor, _ to: UIColor) -> CGGradient {
-            CGGradient(colorsSpace: space, colors: [from.cgColor, to.cgColor] as CFArray, locations: [0, 1])!
-        }
-        let darkToFloor = gradient(UIColor(white: 0, alpha: 0.45), UIColor(white: 0, alpha: 0))
-        let lipShine = gradient(UIColor(white: 1, alpha: 0), UIColor(white: 1, alpha: 0.22))
-        let shadow = gradient(UIColor(white: 0, alpha: 0.4), UIColor(white: 0, alpha: 0))
 
         /// A point in the cell's grid units, on the floor, in block points.
         func floor(_ p: CGPoint) -> CGPoint {
@@ -273,14 +275,18 @@ final class CaveWalls {
             context.strokePath()
         }
         /// A wall face from `a` to `b` along the floor (`length` in grid points), up to the top:
-        /// the rock texture sheared onto it, shaded darker toward the floor, with light rounding
-        /// over the lip.
-        func face(_ a: CGPoint, _ b: CGPoint, length: CGFloat, start: CGFloat, shade: CGFloat) {
+        /// the fitted face texture sheared onto it, with a fixed contact tone at the foot.
+        func face(_ a: CGPoint, _ b: CGPoint, length: CGFloat, start: CGFloat, reverseMaterial: Bool, shade: CGFloat) {
             guard length > 0 else { return }
             context.saveGState()
             context.concatenate(CGAffineTransform(a: (b.x - a.x) / length, b: (b.y - a.y) / length, c: 0, d: 1, tx: a.x, ty: a.y))
             let rect = CGRect(x: 0, y: 0, width: length, height: height)
             context.clip(to: rect)
+            context.saveGState()
+            if reverseMaterial {
+                context.translateBy(x: length, y: 0)
+                context.scaleBy(x: -1, y: 1)
+            }
             var y: CGFloat = 0
             while y < height {
                 var x = -start.truncatingRemainder(dividingBy: tile)
@@ -290,22 +296,30 @@ final class CaveWalls {
                 }
                 y += tile
             }
+            context.restoreGState()
             context.setFillColor(UIColor(white: 0, alpha: shade).cgColor)
             context.fill(rect)
-            context.drawLinearGradient(darkToFloor, start: .zero, end: CGPoint(x: 0, y: height * 0.7), options: [])
-            context.drawLinearGradient(lipShine, start: CGPoint(x: 0, y: height - 7), end: CGPoint(x: 0, y: height), options: [])
+            // A short two-point contact tone shades the lowest part of the vertical rock.
+            context.setFillColor(UIColor(white: 0, alpha: 0.13).cgColor)
+            context.fill(CGRect(x: 0, y: 0, width: length, height: 2))
             context.restoreGState()
         }
-        /// A soft shadow on the floor in front of a face (`out` points away from the wall).
+        /// Three bands follow the existing floor projection away from the wall.
         func floorShadow(_ a: CGPoint, _ b: CGPoint, out: CGVector) {
-            let path = CGMutablePath()
-            path.addLines(between: [a, b, b + out, a + out])
-            path.closeSubpath()
             context.saveGState()
-            context.addPath(path)
-            context.clip()
-            let mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
-            context.drawLinearGradient(shadow, start: mid, end: mid + out, options: [])
+            context.setShouldAntialias(false)
+            let tones: [CGFloat] = [0.33, 0.20, 0.08]
+            for (index, alpha) in tones.enumerated() {
+                let near = CGFloat(index) / 3
+                let far = CGFloat(index + 1) / 3
+                let nearOffset = CGVector(dx: out.dx * near, dy: out.dy * near)
+                let farOffset = CGVector(dx: out.dx * far, dy: out.dy * far)
+                context.beginPath()
+                context.addLines(between: [a + nearOffset, b + nearOffset, b + farOffset, a + farOffset])
+                context.closePath()
+                context.setFillColor(UIColor(white: 0, alpha: alpha).cgColor)
+                context.fillPath()
+            }
             context.restoreGState()
         }
 
@@ -329,8 +343,14 @@ final class CaveWalls {
             for edge in front {
                 let n = edge.normal, length = (n.dx * n.dx + n.dy * n.dy).squareRoot()
                 // Lit from the left: faces turned west are brightest, faces turned south darkest.
-                let shade = 0.22 + 0.1 * (n.dx - n.dy) / length
-                face(floor(edge.a), floor(edge.b), length: edge.a.distance(to: edge.b) * tile, start: edge.along * tile, shade: shade)
+                let direction = (n.dx - n.dy) / length
+                let shade: CGFloat = direction < -0.35 ? 0.04 : (direction > 0.35 ? 0.26 : 0.14)
+                let a = floor(edge.a), b = floor(edge.b)
+                let straight = edge.a.x == edge.b.x || edge.a.y == edge.b.y
+                let left = min(edge.a.x - edge.a.y, edge.b.x - edge.b.y)
+                let start = straight ? (1 + left) * tile : edge.along * tile
+                face(a, b, length: edge.a.distance(to: edge.b) * tile,
+                     start: start, reverseMaterial: straight && a.x > b.x, shade: shade)
             }
 
             // The top: the rock tile laid over the lifted outline, a hair bigger than the cell so
@@ -348,7 +368,8 @@ final class CaveWalls {
                 context.clip()
                 context.concatenate(CGAffineTransform(a: c, b: c / 2, c: -c, d: c / 2, tx: width / 2, ty: height))
                 let cover = CGRect(x: -2, y: -2, width: tile + 4, height: tile + 4)
-                context.draw(top, in: cover)
+                // Keep the cap on the same 44-point repeat as the deep tile layer, including its overlap.
+                context.draw(top, in: CGRect(x: 0, y: 0, width: tile, height: tile), byTiling: true)
                 context.setFillColor(UIColor(white: 0, alpha: topShade).cgColor)
                 context.fill(cover)
                 context.restoreGState()
@@ -358,7 +379,8 @@ final class CaveWalls {
             // there's a dark rim.
             for edge in piece.edges {
                 let facing = edge.normal.dx + edge.normal.dy
-                let color = facing < 0 ? UIColor(white: 1, alpha: 0.4) : UIColor(white: 0, alpha: 0.5)
+                // A low-value mineral rim retains the exact path and width of the original outline.
+                let color = facing < 0 ? UIColor(white: 0.78, alpha: 0.32) : UIColor(white: 0, alpha: 0.25)
                 line(floor(edge.a) + lift, floor(edge.b) + lift, color, 1.5)
             }
             context.restoreGState()

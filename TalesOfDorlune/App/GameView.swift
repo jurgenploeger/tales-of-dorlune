@@ -36,41 +36,48 @@ struct GameView: View {
                     WorldHUD(coordinator: coordinator)
                         .id(localizer.language)
                 }
-                switch coordinator.overlay {
-                case .menu(let tab):
-                    MenuView(session: coordinator.session, window: tab, onClose: coordinator.closeOverlay, onQuitToTitle: coordinator.onQuitToTitle)
-                case .worldMap:
-                    MapOverlay(session: coordinator.session, cave: coordinator.caveMap, levels: coordinator.caveLevels,
-                               loadLevel: coordinator.caveMap(of:), rows: coordinator.mapRows, onClose: coordinator.closeOverlay)
-                case .trade(let adventurer):
-                    TradeView(session: coordinator.session, adventurer: adventurer, onClose: coordinator.closeOverlay)
-                case .chat:
-                    ChatView(session: coordinator.session, onSay: coordinator.say, onClose: coordinator.closeOverlay, coordinator: coordinator, onEmote: coordinator.emote)
-                case .profile(.adventurer(let person)):
-                    ProfileWindow(coordinator: coordinator, person: person, onClose: coordinator.closeOverlay)
-                case .profile(.hero):
-                    // `GameCoordinator.open` shows yours as the menu's Hero window, your companion's as
-                    // its Companions window; these never stay open as profiles.
-                    MenuView(session: coordinator.session, window: .character, onClose: coordinator.closeOverlay, onQuitToTitle: coordinator.onQuitToTitle)
-                case .profile(.pet(_)):
-                    MenuView(session: coordinator.session, window: .companions, onClose: coordinator.closeOverlay, onQuitToTitle: coordinator.onQuitToTitle)
-                case .destinations(let travel):
-                    TravelPicker(session: coordinator.session, travel: travel, onGo: { coordinator.depart(travel, to: $0) },
-                                 onClose: coordinator.closeOverlay)
-                case .npc(let id):
-                    if let npc = Content.shared.npc(id) {
-                        NPCDialogView(npc: npc, session: coordinator.session, onClose: coordinator.closeOverlay, onFight: coordinator.fightBoss,
-                                      onBank: coordinator.openBank, cornered: coordinator.cornered == id)
+                ZStack {
+                    if let overlay = coordinator.overlay {
+                        Group {
+                            switch overlay {
+                            case .menu(let tab):
+                                MenuView(session: coordinator.session, window: tab, onClose: coordinator.closeOverlay, onQuitToTitle: coordinator.onQuitToTitle)
+                            case .worldMap:
+                                MapOverlay(session: coordinator.session, cave: coordinator.caveMap, levels: coordinator.caveLevels,
+                                           loadLevel: coordinator.caveMap(of:), rows: coordinator.mapRows, onClose: coordinator.closeOverlay)
+                            case .trade(let adventurer):
+                                TradeView(session: coordinator.session, adventurer: adventurer, onClose: coordinator.closeOverlay)
+                            case .chat:
+                                ChatView(session: coordinator.session, onSay: coordinator.say, onClose: coordinator.closeOverlay, coordinator: coordinator, onEmote: coordinator.emote)
+                            case .profile(.adventurer(let person)):
+                                ProfileWindow(coordinator: coordinator, person: person, onClose: coordinator.closeOverlay)
+                            case .profile(.hero):
+                                // `GameCoordinator.open` shows yours as the menu's Hero window, your companion's as
+                                // its Companions window; these never stay open as profiles.
+                                MenuView(session: coordinator.session, window: .character, onClose: coordinator.closeOverlay, onQuitToTitle: coordinator.onQuitToTitle)
+                            case .profile(.pet(_)):
+                                MenuView(session: coordinator.session, window: .companions, onClose: coordinator.closeOverlay, onQuitToTitle: coordinator.onQuitToTitle)
+                            case .destinations(let travel):
+                                TravelPicker(session: coordinator.session, travel: travel, onGo: { coordinator.depart(travel, to: $0) },
+                                             onClose: coordinator.closeOverlay)
+                            case .npc(let id):
+                                if let npc = Content.shared.npc(id) {
+                                    NPCDialogView(npc: npc, session: coordinator.session, onClose: coordinator.closeOverlay, onFight: coordinator.fightBoss,
+                                                  onBank: coordinator.openBank, cornered: coordinator.cornered == id)
+                                }
+                            case .treasure(let chest, let art, let item, let gold):
+                                TreasureCard(chest: chest, art: art, item: item, gold: gold, onClose: coordinator.closeOverlay)
+                            case .bank(let id):
+                                if let npc = Content.shared.npc(id) {
+                                    BankView(npc: npc, session: coordinator.session, onClose: coordinator.closeOverlay)
+                                }
+                            }
+                        }
+                        .modalFade()
+                        .zIndex(1)
                     }
-                case .treasure(let chest, let art, let item, let gold):
-                    TreasureCard(chest: chest, art: art, item: item, gold: gold, onClose: coordinator.closeOverlay)
-                case .bank(let id):
-                    if let npc = Content.shared.npc(id) {
-                        BankView(npc: npc, session: coordinator.session, onClose: coordinator.closeOverlay)
-                    }
-                case nil:
-                    EmptyView()
                 }
+                .animation(ModalMotion.fade, value: coordinator.overlay)
             }
         }
         .overlayPreferenceValue(CoachAnchors.self) { anchors in
@@ -86,9 +93,9 @@ struct GameView: View {
             // The day's gift, once the map is up and nothing else is on screen.
             if let gift = coordinator.dailyGift, coordinator.isReady, coordinator.battle == nil, coordinator.overlay == nil, !touring {
                 DailyGiftCard(session: coordinator.session, gift: gift) {
-                    withAnimation(.easeOut(duration: 0.25)) { coordinator.dailyGift = nil }
+                    withAnimation(ModalMotion.fade) { coordinator.dailyGift = nil }
                 }
-                .transition(.opacity)
+                .modalFade()
             }
         }
         .overlay {
@@ -96,9 +103,9 @@ struct GameView: View {
             if let bid = coordinator.session.pendingBid, coordinator.session.bidOpen, coordinator.isReady, coordinator.battle == nil,
                coordinator.overlay == nil, coordinator.dailyGift == nil, !touring {
                 TradeBidCard(session: coordinator.session, bid: bid) { accept in
-                    withAnimation(.easeOut(duration: 0.2)) { coordinator.answerBid(accept) }
+                    withAnimation(ModalMotion.fade) { coordinator.answerBid(accept) }
                 }
-                .transition(.opacity)
+                .modalFade()
             }
         }
         .overlay {

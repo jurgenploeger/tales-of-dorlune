@@ -10,7 +10,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parent.parent / "art/sprites"
+TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS.parent / "art/sprites"
+WORN_SOURCES = TOOLS / "worn-helmet-sources"
 REFERENCE = {"bevel_plate": "copper_helm", "dragon_keel": "dragon_helm", "mail_coif": "chain_coif"}
 FORMS = tuple(REFERENCE)
 SAMPLES = {
@@ -25,7 +27,10 @@ HORN = [(5,5),(9,14),(8,10),(7,8)]
 
 @lru_cache(maxsize=None)
 def icon(name):
-    return Image.open(ROOT / f"item_{name}.png").convert("RGBA")
+    filename = f"item_{name}.png"
+    fitting = WORN_SOURCES / filename
+    # Coordinates in SAMPLES refer to the paintings the worn pieces were fitted against.
+    return Image.open(fitting if fitting.is_file() else ROOT / filename).convert("RGBA")
 
 
 class Painting:

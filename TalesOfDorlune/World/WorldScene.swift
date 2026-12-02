@@ -1097,14 +1097,21 @@ final class WorldScene: SKScene {
     /// climbing from the ground in front to the top.
     private func placePlateaus() {
         for hill in raisedHills { world.addChild(hill) }
+        guard !map.plateaus.isEmpty else { return }
+        let surfaces = TerraceSurfaces(art: art, palette: def.theme.palette)
         let tile = WorldMap.tileSize
         let stone = art.tileTexture(def.theme.accent ?? "tile_scree")
+        let tone = surfaces.localStone(art.picture(of: stone), art: art)
+        let caveSouth = tone(surfaces.caveSouth), caveWest = tone(surfaces.caveWest)
+        let cap = tone(surfaces.cap), foot = tone(surfaces.foot)
         func corner(_ col: Int, _ row: Int) -> CGPoint { WorldMap.project(CGPoint(x: CGFloat(col) * tile, y: CGFloat(row) * tile)) }
         // Lines are gathered into one shape per colour, a draw each instead of one per edge.
-        func stroke(_ path: CGPath, color: UIColor, width: CGFloat, z: CGFloat) {
+        func stroke(_ path: CGPath, texture: SKTexture, opacity: CGFloat, width: CGFloat, z: CGFloat) {
             guard !path.isEmpty else { return }
             let node = SKShapeNode(path: path)
-            node.strokeColor = color
+            node.strokeTexture = texture
+            node.strokeColor = .white
+            node.alpha = opacity
             node.lineWidth = width
             node.lineCap = .round
             node.zPosition = z
@@ -1113,7 +1120,7 @@ final class WorldScene: SKScene {
         for (index, plateau) in map.plateaus.enumerated() {
             let rise = plateau.height
             let topZ = Self.topZ(of: plateau.cells)
-            let lips = CGMutablePath(), shadows = CGMutablePath(), creases = CGMutablePath(), treads = CGMutablePath()
+            let lips = CGMutablePath(), shadows = CGMutablePath()
             func line(_ path: CGMutablePath, _ from: CGPoint, _ to: CGPoint) {
                 path.move(to: from)
                 path.addLine(to: to)
@@ -1162,31 +1169,12 @@ final class WorldScene: SKScene {
                     ? [(corner(c, r), 0), (corner(c + 1, r), 0), (corner(c + 1, r + 1), rise), (corner(c, r + 1), rise)]
                     : [(corner(c, r + 1), 0), (corner(c, r), 0), (corner(c + 1, r), rise), (corner(c + 1, r + 1), rise)]
                 let points = corners.map { $0.0 + CGVector(dx: 0, dy: $0.1) }
-                let path = CGMutablePath()
-                path.addLines(between: points)
-                path.closeSubpath()
-                let slope = SKShapeNode(path: path)
-                slope.fillTexture = stone
-                slope.fillColor = UIColor(white: 0.95, alpha: 1)
-                slope.strokeColor = UIColor(white: 0, alpha: 0.22)
-                slope.lineWidth = 1
-                // Under the top: where the top beside it stands in front of it, the top shows.
-                slope.zPosition = topZ - 0.25
-                world.addChild(slope)
-                // Steps across them, foot to head.
-                let steps = 5
-                for step in 1..<steps {
-                    let t = CGFloat(step) / CGFloat(steps)
-                    let left = points[0] + (points[3] - points[0]) * t
-                    let right = points[1] + (points[2] - points[1]) * t
-                    line(creases, left, right)
-                    line(treads, left + CGVector(dx: 0, dy: 1.5), right + CGVector(dx: 0, dy: 1.5))
-                }
+                // Five divisions lie on the original continuous incline.
+                let texture = ramp == .south ? caveSouth : caveWest
+                world.addChild(TerraceSurfaces.face(texture, corners: points, z: topZ - 0.25))
             }
-            stroke(lips, color: UIColor(white: 1, alpha: 0.55), width: 2, z: topZ + 0.1)
-            stroke(shadows, color: UIColor(white: 0, alpha: 0.28), width: 2, z: topZ - 0.45)
-            stroke(creases, color: UIColor(white: 0, alpha: 0.3), width: 1.5, z: topZ - 0.2)
-            stroke(treads, color: UIColor(white: 1, alpha: 0.35), width: 1, z: topZ - 0.2)
+            stroke(lips, texture: cap, opacity: 0.55, width: 2, z: topZ + 0.1)
+            stroke(shadows, texture: foot, opacity: 0.28, width: 2, z: topZ - 0.45)
         }
     }
 
@@ -1233,7 +1221,7 @@ final class WorldScene: SKScene {
 
     private func placeNPCs(_ planned: [(npc: NPCDef, cell: GridPoint)]) {
         for (npc, cell) in planned {
-            let node = Walker(cycle: art.walkCycle(npc.art), label: npc.name)
+            let node = Walker(cycle: art.npcWalkCycle(npc, mapID: def.id), label: npc.name)
             node.idles = !npc.role.isObject
             node.tagMode = .onDemand
             if npc.role == .boss { node.motion = IdleMotion.of(art: npc.art) }
@@ -2454,7 +2442,7 @@ final class WorldScene: SKScene {
                 place += 1
             } else if ally.node.position.distance(to: player.position) < Walker.nameRange {
                 // Waiting for you: they stay put, and turn to watch you come.
-                ally.node.face(Direction(player.position - ally.node.position, current: ally.node.facing))
+                ally.node.face(toward: player.position - ally.node.position)
             }
             ally.node.zPosition = -ally.node.position.y
             if let pet = ally.pet { pet.zPosition = -pet.position.y }
@@ -2549,7 +2537,7 @@ final class WorldScene: SKScene {
             let alongY = CGPoint(x: next.x, y: next.y + step.dy)
             if canStand(at: alongY) { next = alongY }
             player.position = next
-            player.face(Direction(stick, current: player.facing))
+            player.face(toward: stick)
             player.setWalking(true)
         } else if player.path.isEmpty, let place = crowd?.yourPlace {
             // In a party you've joined: along at the back of its line, never off the map.
@@ -2607,7 +2595,7 @@ final class WorldScene: SKScene {
         talkTarget = nil
         player.path = []
         player.setWalking(false)
-        player.face(Direction(node.position - player.position))
+        player.face(toward: node.position - player.position, keepingBias: false)
         onTalk?(npc)
     }
 
@@ -2756,7 +2744,7 @@ final class WorldScene: SKScene {
             // Townsfolk at their posts turn to watch you pass, and glance around otherwise.
             if !npc.def.role.isObject, npc.def.role != .boss {
                 if distance < 130 {
-                    npc.node.face(Direction(player.position - npc.node.position, current: npc.node.facing))
+                    npc.node.face(toward: player.position - npc.node.position)
                 } else if Int.random(in: 0..<12) == 0 {
                     npc.node.face(Direction.allCases.randomElement() ?? .down)
                 }

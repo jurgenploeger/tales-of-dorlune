@@ -30,13 +30,14 @@ struct BattleView: View {
             commands
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .padding(.trailing, 14)
-                .padding(.bottom, 14)
+                .padding(.bottom, controller.phase == .command ? CommandRow.captionRoom : 14)
                 // While a round plays nothing here takes a tap, but Auto's button, to take over.
                 .allowsHitTesting(controller.phase != .animating || controller.isAuto)
 
             if controller.phase == .finished, let result = controller.result {
                 ResultPanel(result: result, session: controller.session,
                             foes: controller.combatants.filter { $0.side == .enemies }.map(\.name), onContinue: controller.leave)
+                    .modalFade()
             }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.75), value: controller.phase)
@@ -69,17 +70,29 @@ struct BattleView: View {
     /// time runs round your face bottom left (`TurnRing`). No boss bar either: the boss's HP is on its
     /// own plate under its feet, as everyone's is (the user, the same day).
     private var topBar: some View {
-        VStack(spacing: 6) {
-            // As tall as the top row at least, so the field below doesn't shift with the message; on
-            // its side the line can run wider.
-            logLine
-                .frame(minHeight: Self.topRowHeight)
-                .frame(maxWidth: verticalSizeClass == .compact ? 520 : 360)
-            if controller.waveCount > 1 {
-                WaveTracker(wave: controller.wave, total: controller.waveCount)
+        Group {
+            if let cast = controller.castNotice, controller.phase != .finished {
+                BattleCastAnnouncement(cast: cast, compact: verticalSizeClass == .compact)
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .topTrailing) {
+                        if controller.waveCount > 1 {
+                            WaveTracker(wave: controller.wave, total: controller.waveCount)
+                        }
+                    }
+            } else {
+                VStack(spacing: 6) {
+                    logLine
+                        .frame(minHeight: Self.topRowHeight)
+                        .frame(maxWidth: verticalSizeClass == .compact ? 520 : 360)
+                    if controller.waveCount > 1 {
+                        WaveTracker(wave: controller.wave, total: controller.waveCount)
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity)
+        // Consecutive casts replace one another immediately, also under Reduce Motion.
+        .transaction { $0.animation = nil }
         .allowsHitTesting(false)
     }
 
@@ -125,7 +138,7 @@ struct BattleView: View {
                 }
             }
             // Fades in, its window popping in as every window does (`popIn`).
-            .transition(.opacity)
+            .modalFade()
         case .stones:
             // Capture with more than one kind of Seal Stone: which to throw, with what each brings.
             ChoiceCard(title: L("Seal Stones"), onBack: controller.back) {
@@ -141,7 +154,7 @@ struct BattleView: View {
                 }
             }
             // Fades in, its window popping in as every window does (`popIn`).
-            .transition(.opacity)
+            .modalFade()
         case .target:
             HStack(spacing: 10) {
                 IconImage(.tap, size: 18).foregroundStyle(HUDStyle.gold)
@@ -160,6 +173,59 @@ struct BattleView: View {
                 .transition(.scale(scale: 0.6, anchor: .bottomTrailing).combined(with: .opacity))
         case .animating, .finished:
             EmptyView()
+        }
+    }
+}
+
+private struct BattleCastAnnouncement: View {
+    let cast: BattleController.CastNotice
+    let compact: Bool
+
+    @Environment(\.displayScale) private var displayScale
+
+    private var compact2x: Bool { compact && displayScale == 2 }
+
+    private var artSize: CGFloat {
+        guard compact else { return 76 }
+        // A 46-point box forces many paintings down to one screen pixel per texel at 2×.
+        return compact2x ? 54 : 46
+    }
+
+    var body: some View {
+        VStack(spacing: compact ? 2 : 4) {
+            painting
+                .frame(width: artSize, height: artSize)
+                .accessibilityHidden(true)
+            Text(cast.skill.name)
+                .font(HUDStyle.title(compact ? 15 : 20))
+                .foregroundStyle(HUDStyle.cream)
+                // Keep the title legible on light terrain with shading confined to its letters.
+                .shadow(color: .black, radius: 0, y: 1)
+                .shadow(color: .black, radius: 1)
+                .multilineTextAlignment(.center)
+                .lineLimit(compact2x ? 1 : 2)
+                .minimumScaleFactor(0.75)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: compact ? 226 : 276)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(cast.skill.name)
+        .accessibilityValue([cast.caster, cast.rank].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    @ViewBuilder
+    private var painting: some View {
+        if let art = cast.skill.art.flatMap(ArtLibrary.shared.trimmedArtImage) {
+            // Enlarge whole source texels at the current screen density.
+            let pixelScale = max(1, floor(artSize * displayScale / max(art.size.width, art.size.height)))
+            Image(uiImage: art)
+                .interpolation(.none)
+                .resizable()
+                .frame(width: art.size.width * pixelScale / displayScale,
+                       height: art.size.height * pixelScale / displayScale)
+        } else {
+            IconImage(cast.skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: artSize * 0.72)
+                .foregroundStyle(HUDStyle.gold)
         }
     }
 }
@@ -343,12 +409,9 @@ private struct LockInStrip: View {
     }
 
     private func face(_ fighter: Combatant, ready: Bool) -> some View {
-        Image(uiImage: ArtLibrary.shared.face(fighter.art))
-            .interpolation(.none)
-            .resizable()
-            .scaledToFit()
-            .padding(3)
-            .frame(width: 32, height: 32)
+        let art = ArtLibrary.shared
+        let image = fighter.isHero ? art.heroPortrait(controller.session.data.hero) : art.face(fighter.art)
+        return AvatarImage(image: image, size: 32, inset: 3)
             .background(Circle().fill(RadialGradient(colors: [HUDStyle.portrait, HUDStyle.portraitRim],
                                                      center: UnitPoint(x: 0.4, y: 0.35), startRadius: 1, endRadius: 22)))
             .clipShape(Circle())
@@ -373,18 +436,25 @@ private struct LockInStrip: View {
 
 /// The time left to choose as a ring round your face in the party's row, upright (`LockInStrip`;
 /// the user, 2026-11-25: "The timer at the top should be incorporated as a circle line around the
-/// little hero avatar in the bottom left corner"): gold on a dark track, emptying from the top as
-/// the time runs, red for the last three seconds, as the pill was. With Reduce Motion it steps a
+/// little hero avatar in the bottom left corner"): a high-contrast arc that empties from the top,
+/// with a distinct finish color for the last three seconds. With Reduce Motion it steps a
 /// whole second at a time instead of sweeping. Unseen while no clock ticks.
 private struct TurnRing: View {
     let deadline: Date?
     /// The whole time a turn gives, in seconds: the ring is full at it.
     let window: TimeInterval
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     /// How far the ring stands out round the 32-point face (its stroke clear of the face's rim).
     static let inset: CGFloat = 6
     private static let lineWidth: CGFloat = 3.5
+
+    private static let separatorWidth: CGFloat = lineWidth + 2
+    private static let lightProgress = Color(red: 69.0 / 255, green: 38.0 / 255, blue: 95.0 / 255)
+    private static let lightUrgent = Color(red: 1, green: 225.0 / 255, blue: 203.0 / 255)
+    private static let warmIvory = Color(red: 1, green: 241.0 / 255, blue: 226.0 / 255)
+    private static let deepPlum = Color(red: 51.0 / 255, green: 33.0 / 255, blue: 63.0 / 255)
 
     var body: some View {
         TimelineView(.animation(minimumInterval: reduceMotion ? 0.25 : nil, paused: deadline == nil)) { context in
@@ -396,11 +466,17 @@ private struct TurnRing: View {
             ZStack {
                 // The carved timer ring (tools/hud_game_art.py), the time left a line along it.
                 Image("WoodTimerRing").resizable().padding(-Self.lineWidth)
-                Circle()
-                    .trim(from: 0, to: share)
-                    .stroke(urgent ? TurnClockPill.urgentRed : HUDStyle.gold,
-                            style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
+                let arc = Circle().trim(from: 0, to: share)
+                let light = colorScheme == .light
+                let progress = light ? Self.lightProgress : HUDStyle.gold
+                let finalSeconds = light ? Self.lightUrgent : TurnClockPill.urgentRed
+                ZStack {
+                    arc.stroke(light && !urgent ? Self.warmIvory : Self.deepPlum,
+                               style: StrokeStyle(lineWidth: Self.separatorWidth, lineCap: .round))
+                    arc.stroke(urgent ? finalSeconds : progress,
+                               style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
+                }
+                .rotationEffect(.degrees(-90))
             }
             .padding(Self.lineWidth / 2)
             .accessibilityElement(children: .ignore)
@@ -744,52 +820,39 @@ private struct MoreMenu: View {
     }
 
     var body: some View {
-        // As the map's menu opens (`GameMenu`): the button grows into the panel from its corner,
-        // up and to the right over the row, the close button on the panel's top right corner
-        // (playtesting 2026-10-30: it opened downward, under the skills).
-        ZStack(alignment: .bottomLeading) {
-            if open {
-                panel
-                    .transition(.scale(scale: 0.4, anchor: .bottomLeading).combined(with: .opacity))
-            } else {
-                button
-                    .transition(.opacity)
+        // As the map's menu opens (`GameMenu`): the rounded More button stays where it is and the
+        // panel opens above it, its foot just clear of the button's top, up and to the right over
+        // the row (the user, 2026-11-30: "the More menu must open above/anchored to the rounded
+        // More button"). A tap on the button again, or the panel's close button, closes it.
+        let face = min(size, size >= 60 ? 46 : 44)
+        let inset = (size - face) / 2
+        return button
+            .overlay(alignment: .bottomLeading) {
+                if open {
+                    panel
+                        .padding(.leading, inset)
+                        .padding(.bottom, inset + face + 6)
+                        .transition(.scale(scale: 0.4, anchor: .bottomLeading).combined(with: .opacity))
+                }
             }
-        }
-        .animation(Self.spring, value: open)
-        .frame(width: size, height: size, alignment: .bottomLeading)
+            .animation(Self.spring, value: open)
+            .frame(width: size, height: size, alignment: .bottomLeading)
     }
 
     private var button: some View {
         PressButton(action: {
             SoundEffects.shared.play(.tap, volume: 0.7)
-            open = true
+            open.toggle()
         }, onHold: onHold) {
-            IconImage(.more, size: size * 0.56)
-                .shadow(color: HUDStyle.frameDark, radius: 0, x: 1, y: 1)
-                .foregroundStyle(.white)
-                .frame(width: size, height: size)
+            // The same round tile and size as the row's other buttons (the user, 2026-12-01).
+            GameRoundTile(tint: RoundTile.commandTint, size: size) {
+                GameControlArt(icon: .more, size: size * RoundTile.inner, inBattle: true)
+            }
         }
-        .accessibilityLabel(L("More"))
-        .background(
-            Circle()
-                .fill(LinearGradient(colors: HUDStyle.tile, startPoint: .top, endPoint: .bottom))
-                .overlay(Circle().strokeBorder(HUDStyle.bevel, lineWidth: 2.5))
-                .overlay(
-                    // The button's gloss.
-                    Ellipse().fill(.white.opacity(0.35))
-                        .frame(width: size * 0.5, height: size * 0.2)
-                        .offset(y: -size * 0.3)
-                )
-        )
-        .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 4)
+        .accessibilityLabel(open ? L("Close More") : L("More"))
+        .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 3)
         .overlay(alignment: .bottom) {
-            Text(L("More"))
-                .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.cream)
-                .shadow(color: .black, radius: 0, x: 1, y: 1)
-                .fixedSize()
-                .offset(y: 15)
+            CommandCaption(title: L("More"), size: size)
         }
     }
 
@@ -812,12 +875,13 @@ private struct MoreMenu: View {
         )
         .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 4)
         .overlay(alignment: .topTrailing) {
-            OrangeCloseButton {
+            let hitSize: CGFloat = 44
+            let corner = OrangeCloseButton.overhang + (hitSize - OrangeCloseButton.controlSize) / 2
+            OrangeCloseButton(minimumHitSize: hitSize) {
                 SoundEffects.shared.play(.tap, volume: 0.7)
                 open = false
             }
-            .accessibilityLabel(L("Close"))
-            .offset(x: OrangeCloseButton.overhang, y: -OrangeCloseButton.overhang)
+            .offset(x: corner, y: -corner)
         }
     }
 
@@ -849,17 +913,11 @@ private struct MoreMenu: View {
             controller.useSkill(skill)
         } label: {
             HStack(spacing: 9) {
-                ZStack {
-                    Circle().fill(Color(uiColor: skill.tileColor))
-                    if let picture = skill.art.flatMap(ArtLibrary.shared.artImage) {
-                        Image(uiImage: picture)
-                            .interpolation(picture.size.width > 64 ? .high : .none)
-                            .resizable()
-                            .scaledToFit()
-                            .padding(2)
+                Group {
+                    if let picture = GameControlArt.approvedImage(skill.id, inBattle: true) {
+                        Image(uiImage: picture).interpolation(.none).resizable().scaledToFit()
                     } else {
-                        IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: 14)
-                            .foregroundStyle(.white)
+                        legacySkillIcon(skill)
                     }
                 }
                 .frame(width: 24, height: 24)
@@ -890,6 +948,21 @@ private struct MoreMenu: View {
         .accessibilityValue(L("{cost} MP", ["cost": cost]))
     }
 
+    /// The skill's own pixel art, straight on the panel, no round behind it (the user, 2026-12-01).
+    @ViewBuilder
+    private func legacySkillIcon(_ skill: SkillDef) -> some View {
+        if let picture = skill.art.flatMap(ArtLibrary.shared.trimmedArtImage) {
+            Image(uiImage: picture)
+                .interpolation(picture.size.width > 64 ? .high : .none)
+                .resizable()
+                .scaledToFit()
+                .shadow(color: .black.opacity(0.85), radius: 1, x: 0, y: 2)
+        } else {
+            IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: 18)
+                .foregroundStyle(HUDStyle.cream)
+        }
+    }
+
     private func row(_ id: String) -> some View {
         let isAuto = id == "auto", isPace = id == "pace"
         let fast = controller.speed > 1
@@ -906,7 +979,8 @@ private struct MoreMenu: View {
             }
         } label: {
             HStack(spacing: 9) {
-                IconImage(isAuto ? .paw : isPace ? .wind : healing ? .heartPlus : info.icon, size: 24)
+                GameControlArt(icon: isAuto ? .paw : isPace ? .wind : healing ? .heartPlus : info.icon,
+                               size: 24, inBattle: true, command: id)
                 Text(isAuto ? L("Auto") : isPace ? L("Pace") : info.title)
                     .font(HUDStyle.font(13))
                     .foregroundStyle(healing ? HUDStyle.green : id == "capture" ? HUDStyle.gold : .white)
@@ -959,6 +1033,20 @@ private struct AutoPlaying: View {
     @State private var turning = false
 
     var body: some View {
+        VStack(alignment: .trailing, spacing: 16) {
+            Text(L("Tap to take over"))
+                .font(HUDStyle.font(10))
+                .foregroundStyle(HUDStyle.cream)
+                .multilineTextAlignment(.trailing)
+                .shadow(color: .black, radius: 0, x: 1, y: 1)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minWidth: 88)
+                .accessibilityHidden(true)
+            control
+        }
+    }
+
+    private var control: some View {
         Button {
             SoundEffects.shared.play(.tap, volume: 0.7)
             onTakeOver()
@@ -978,14 +1066,6 @@ private struct AutoPlaying: View {
                         .stroke(HUDStyle.gold, style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [9, 7]))
                         .frame(width: 104, height: 104)
                         .rotationEffect(.degrees(turning ? 360 : 0))
-                }
-                .overlay(alignment: .top) {
-                    Text(L("Tap to take over"))
-                        .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.cream)
-                        .shadow(color: .black, radius: 0, x: 1, y: 1)
-                        .fixedSize()
-                        .offset(y: -30)
                 }
         }
         .buttonStyle(RoundPressStyle())
@@ -1043,11 +1123,11 @@ private struct CompanionPad: View {
 /// The commands' row along the bottom (`CommandPad`, `CompanionPad`): every button the same size,
 /// evenly spaced; the labels hang below the buttons, outside the layout.
 nonisolated enum CommandRow {
-    static let size: CGFloat = 56
-    static let spacing: CGFloat = 14
-    /// Closed up, for a row too long for a narrow phone upright.
-    static let narrowSize: CGFloat = 42
-    static let narrowSpacing: CGFloat = 8
+    static let size: CGFloat = RoundTile.size
+    static let spacing: CGFloat = 8
+    static let narrowSize: CGFloat = 44
+    static let narrowSpacing: CGFloat = 6
+    static let captionRoom: CGFloat = 24
 }
 
 /// A row of commands with your skills in it (the user, 2026-10-26: skills as buttons in the row,
@@ -1087,7 +1167,7 @@ private struct SkillRow<Lead: View, Tail: View>: View {
 
     /// Room under the sliding skills for their names, which hang below the buttons and would be cut
     /// off there, and above them for their MP badges. Computed: a generic type can't store a static.
-    private static var nameRoom: CGFloat { 18 }
+    private static var nameRoom: CGFloat { CommandRow.captionRoom }
     private static var badgeRoom: CGFloat { 6 }
     /// The biggest a button grows to, filling a row of few.
     private static var largest: CGFloat { 64 }
@@ -1145,7 +1225,8 @@ private struct SkillRow<Lead: View, Tail: View>: View {
         func fitted(_ count: Int) -> CGFloat { (width - CGFloat(count - 1) * gap) / CGFloat(count) }
         var shown = skills.count
         if overflowsToLead {
-            while shown > 0, fitted(1 + shown + others) < CommandRow.narrowSize { shown -= 1 }
+            let preferred: CGFloat = width < 340 ? 52 : 56
+            while shown > 0, fitted(1 + shown + others) < preferred { shown -= 1 }
         }
         let count = 1 + shown + others
         guard fitted(count) >= CommandRow.narrowSize else { return (CommandRow.narrowSize, gap, shown, true, 0) }
@@ -1172,14 +1253,14 @@ private struct SkillRow<Lead: View, Tail: View>: View {
             }
             row(size: CommandRow.size, spacing: CommandRow.spacing, shown: skills.count, slides: false)
                 .onAppear { onSize?(CommandRow.size) }
-            row(size: CommandRow.narrowSize, spacing: CommandRow.narrowSpacing, shown: skills.count, slides: false)
-                .onAppear { onSize?(CommandRow.narrowSize) }
             if overflowsToLead {
-                // One skill fewer at a time, the rest behind More, till the row fits.
+                // Keep full-sized commands when moving the last spells into More.
                 ForEach(Array((0..<skills.count).reversed()), id: \.self) { shown in
-                    row(size: CommandRow.narrowSize, spacing: CommandRow.narrowSpacing, shown: shown, slides: false)
-                        .onAppear { onSize?(CommandRow.narrowSize) }
+                    row(size: CommandRow.size, spacing: CommandRow.spacing, shown: shown, slides: false)
+                        .onAppear { onSize?(CommandRow.size) }
                 }
+                row(size: CommandRow.narrowSize, spacing: CommandRow.narrowSpacing, shown: 0, slides: false)
+                    .onAppear { onSize?(CommandRow.narrowSize) }
             } else {
                 row(size: CommandRow.narrowSize, spacing: CommandRow.narrowSpacing, shown: skills.count, slides: true)
             }
@@ -1263,10 +1344,29 @@ private struct SkillRow<Lead: View, Tail: View>: View {
     }
 }
 
-/// A skill as a round button in the battle's row (`SkillRow`), as big as the commands beside it:
-/// its icon (art/sprites/skill_<id>.png, drawn as light on its tile's colour) cut round in a rim
-/// of that colour, its MP in a badge on the rim and its name under it. Faded and grey when it
-/// can't be used now. Holding it calls `onHold` (its card) instead of `action`.
+/// The same caption sits below skills, ordinary commands and More. Long names can wrap.
+private struct CommandCaption: View {
+    let title: String
+    let size: CGFloat
+    var dimmed = false
+
+    var body: some View {
+        Text(title)
+            .font(HUDStyle.font(10))
+            .foregroundStyle(HUDStyle.cream.opacity(dimmed ? 0.65 : 1))
+            .shadow(color: .black, radius: 1, x: 0, y: 1)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.85)
+            .frame(width: size + 2)
+            .fixedSize(horizontal: false, vertical: true)
+            .alignmentGuide(.bottom) { $0[.top] - 1 }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A freestanding skill pictogram with its MP badge. Holding it opens its details.
 struct SkillCommandButton: View {
     let skill: SkillDef
     let cost: Int
@@ -1285,9 +1385,10 @@ struct SkillCommandButton: View {
         face
             .saturation(usable ? 1 : 0)
             .opacity(usable ? 1 : 0.45)
-            .contentShape(Circle())
-            .scaleEffect(pressed ? 0.9 : 1)
-            .animation(.spring(response: 0.2, dampingFraction: 0.6), value: pressed)
+            .contentShape(Rectangle())
+            .brightness(pressed ? RoundTile.pressedDarken : 0)
+            .offset(y: pressed ? 1 : 0)
+            .animation(.easeOut(duration: 0.08), value: pressed)
             .onTapGesture {
                 if held { held = false } else { action() }
             }
@@ -1301,17 +1402,7 @@ struct SkillCommandButton: View {
                 if pressing { held = false }
             }
             .overlay(alignment: .bottom) {
-                // Its name, as the commands have theirs; a long one cut short (the card has it whole).
-                Text(skill.name)
-                    .font(HUDStyle.font(10))
-                    .foregroundStyle(HUDStyle.cream.opacity(usable ? 1 : 0.6))
-                    .shadow(color: .black, radius: 0, x: 1, y: 1)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .minimumScaleFactor(0.8)
-                    .frame(width: size * 1.15)
-                    .offset(y: 15)
-                    .allowsHitTesting(false)
+                CommandCaption(title: skill.name, size: size, dimmed: !usable)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(skill.name)
@@ -1322,40 +1413,41 @@ struct SkillCommandButton: View {
     }
 
     private var face: some View {
-        ZStack {
-            Circle().fill(Color(uiColor: skill.tileColor))
-            if let picture = skill.art.flatMap(ArtLibrary.shared.artImage) {
+        // The Skills screen's framed tile (the user, 2026-11-30: "glossy boxed skill tiles are the
+        // desired treatment"), with the battle skill's own picture inside. Chosen is a gold rim, not
+        // a glow, and nothing glows when a skill is ready.
+        // Round since 2026-12-01, the same tile as every other battle button (the user: "all buttons
+        // round in this view", the picture a little smaller so it has room round it).
+        let picture = GameControlArt.approvedImage(skill.id, inBattle: true)
+            ?? skill.art.flatMap(ArtLibrary.shared.trimmedArtImage)
+        return GameRoundTile(tint: Color(uiColor: skill.tileColor), size: size) {
+            if let picture {
                 Image(uiImage: picture)
                     .interpolation(picture.size.width > 64 ? .high : .none)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: size * 0.78, height: size * 0.78)
             } else {
-                IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: size * 0.56)
+                IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: size * RoundTile.inner)
                     .foregroundStyle(.white)
-                    .shadow(color: HUDStyle.ink.opacity(0.7), radius: 0, x: 0, y: 1)
-            }
-            // The commands' gloss.
-            Ellipse().fill(.white.opacity(0.28))
-                .frame(width: size * 0.5, height: size * 0.18)
-                .offset(y: -size * 0.3)
-            // The carved skill socket round it (tools/hud_game_art.py), gold inside it while its card shows.
-            Image("WoodSkillSocket").resizable().padding(-size * 0.06)
-            if picked { Circle().strokeBorder(HUDStyle.gold, lineWidth: 3).padding(size * 0.1) }
-        }
-        .frame(width: size, height: size)
-        .shadow(color: .black.opacity(0.4), radius: 4, x: 0, y: 4)
-        .overlay(alignment: .topTrailing) {
-            if cost > 0 {
-                Text(verbatim: String(cost))
-                    .font(HUDStyle.mono(max(8, size * 0.17)))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 3)
-                    .frame(minWidth: size * 0.32, minHeight: size * 0.28)
-                    .background(Capsule().fill(HUDStyle.mp).overlay(Capsule().strokeBorder(.white.opacity(0.85), lineWidth: 1)))
-                    .offset(x: 3, y: -3)
             }
         }
+            .overlay {
+                if picked {
+                    Circle()
+                        .strokeBorder(HUDStyle.gold, lineWidth: max(2, (size * 0.055).rounded()))
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                if cost > 0 {
+                    Text(verbatim: String(cost))
+                        .font(HUDStyle.mono(max(8, size * 0.17)))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 3)
+                        .frame(minWidth: size * 0.32, minHeight: size * 0.28)
+                        .background(Capsule().fill(HUDStyle.mp).overlay(Capsule().strokeBorder(.white.opacity(0.85), lineWidth: 1)))
+                        .offset(x: 3, y: -3)
+                }
+            }
     }
 }
 
@@ -1518,117 +1610,34 @@ struct RoundCommandButton: View {
 
     @State private var pulse = false
 
-    private var colors: [Color] {
-        switch tint {
-        case .primary: [Color(red: 1, green: 0.62, blue: 0.45), Color(red: 0.9, green: 0.3, blue: 0.3)]
-        case .lit: [Color(red: 1, green: 0.92, blue: 0.55), Color(red: 0.98, green: 0.68, blue: 0.2)]
-        case .heal: [Color(red: 0.8, green: 1, blue: 0.75), Color(red: 0.3, green: 0.78, blue: 0.4)]
-        case .normal, .quiet: HUDStyle.tile
-        }
-    }
-
-    /// The HUD's own glossy blue, top to bottom, in its bevel (`FLIconButton`): the everyday
-    /// commands and More, not cream (playtesting 2026-10-24: "the light yellow doesn't work").
-    private var isBlue: Bool { tint == .normal || tint == .quiet }
-
-    /// Buttons that want attention pulse with a coloured glow.
-    private var glow: Color? {
-        switch tint {
-        case .heal: HUDStyle.green
-        default: nil
-        }
-    }
-
-    /// A light button (gold, green), its icon on a pale ground.
-    private var isLight: Bool {
-        switch tint {
-        case .heal, .lit: true
-        case .primary, .normal, .quiet: false
-        }
-    }
-
-    private var foreground: Color {
-        switch tint {
-        case .primary, .normal, .quiet: .white
-        case .heal, .lit: HUDStyle.ink
-        }
-    }
-
-    /// Under an icon: on the blue, the HUD buttons' hard dark blue edge; on a light button a crisp
-    /// warm shadow (a soft dark rim round it looked muddy there).
-    private var iconShadow: (color: Color, radius: CGFloat) {
-        if isBlue { return (HUDStyle.frameDark, 0) }
-        if isLight { return (Color(red: 0.43, green: 0.28, blue: 0.16).opacity(0.4), 0.4) }
-        return (.clear, 0)
-    }
-
-    /// The carved button with its picture (Attack, Items, Run: `WoodArt.button`), for an everyday command.
-    private var wood: String? {
-        text == nil && !isLight ? WoodArt.button(for: icon, inBattle: true) : nil
-    }
-
-    /// An everyday command with no picture of its own (More, Guard): its pixel icon on the plain carved round.
-    private var plainWood: Bool { wood == nil && text == nil && !isLight && tint != .primary }
-
     var body: some View {
         PressButton(action: action, onHold: onHold) {
-            VStack(spacing: 1) {
-                if wood != nil {
-                    EmptyView()
-                } else if let text {
+            GameRoundTile(tint: RoundTile.commandTint, size: size) {
+                if let text {
                     Text(text)
                         .font(HUDStyle.font(size * 0.27))
+                        .foregroundStyle(tint == .lit ? HUDStyle.gold : HUDStyle.cream)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .padding(.horizontal, 4)
                 } else {
-                    // Big: drawn as light, the icons washed out on the cream buttons at two fifths
-                    // of them (playtesting 2026-10-24).
-                    IconImage(icon, size: size * 0.56)
-                        .shadow(color: iconShadow.color, radius: iconShadow.radius, x: isBlue ? 1 : 0, y: 1)
-                }
-                if size >= 80, wood == nil {
-                    Text(title).font(HUDStyle.font(12))
+                    // More too, on the same tile and at the same size as the rest (the user, 2026-12-01).
+                    GameControlArt(icon: icon, size: size * RoundTile.inner, inBattle: true)
                 }
             }
-            .foregroundStyle(plainWood ? HUDStyle.woodText : foreground)
-            .frame(width: size, height: size)
-            .background {
-                if let wood {
-                    Image(wood).resizable()
-                } else if plainWood {
-                    Image("WoodButtonRound").resizable()
-                } else {
-                    Circle()
-                        .fill(isBlue ? AnyShapeStyle(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))
-                                     : AnyShapeStyle(RadialGradient(colors: colors, center: UnitPoint(x: 0.35, y: 0.3), startRadius: 1, endRadius: size * 0.75)))
-                        .overlay(Circle().strokeBorder(isBlue ? AnyShapeStyle(HUDStyle.bevel) : AnyShapeStyle(Color.white.opacity(0.75)),
-                                                       lineWidth: isBlue ? 2.5 : 2))
-                        .overlay(
-                            Ellipse().fill(.white.opacity(0.35))
-                                .frame(width: size * 0.5, height: size * 0.2)
-                                .offset(y: -size * 0.3)
-                        )
-                }
-            }
-            .shadow(color: glow?.opacity(pulse ? 0.9 : 0.3) ?? .black.opacity(0.4),
-                    radius: glow == nil ? 4 : (pulse ? 12 : 5), x: 0, y: glow == nil ? 4 : 0)
+            .shadow(color: tint == .heal ? HUDStyle.green.opacity(pulse ? 0.9 : 0.4) : .clear,
+                    radius: pulse ? 8 : 3)
         }
         .overlay(alignment: .bottom) {
-            if size < 80 || wood != nil {
-                Text(title)
-                    .font(HUDStyle.font(10))
-                    .foregroundStyle(HUDStyle.cream)
-                    .shadow(color: .black, radius: 0, x: 1, y: 1)
-                    .fixedSize()
-                    .offset(y: 15)
-            }
+            CommandCaption(title: title, size: size)
         }
-        .onAppear {
-            guard glow != nil else { return }
-            withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { pulse = true }
-        }
+        .onAppear { updatePulse() }
+        .onChange(of: tint == .heal) { updatePulse() }
         .accessibilityLabel(title)
+    }
+
+    private func updatePulse() {
+        guard tint == .heal else { pulse = false; return }
+        withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { pulse = true }
     }
 }
 
@@ -1644,8 +1653,9 @@ private struct PressButton<Label: View>: View {
     var body: some View {
         label()
             .contentShape(Rectangle())
-            .scaleEffect(pressed ? 0.9 : 1)
-            .animation(.spring(response: 0.2, dampingFraction: 0.6), value: pressed)
+            .brightness(pressed ? RoundTile.pressedDarken : 0)
+            .offset(y: pressed ? 1 : 0)
+            .animation(.easeOut(duration: 0.08), value: pressed)
             .onTapGesture {
                 if held { held = false } else { action() }
             }
@@ -2412,16 +2422,20 @@ struct LevelUpBanner: View {
                 let turn = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 20) / 20
                 // A soft glow, not a stark one: faint where it leaves the medal, mostly gone halfway
                 // out, its wedges' edges blurred into the window's blue.
-                Sunburst(rays: 14)
-                    .fill(RadialGradient(stops: [
-                        .init(color: HUDStyle.gold.opacity(0.38), location: 0.4),
-                        .init(color: HUDStyle.gold.opacity(0.14), location: 0.65),
-                        .init(color: HUDStyle.gold.opacity(0.04), location: 0.85),
-                        .init(color: HUDStyle.gold.opacity(0), location: 1),
-                    ], center: .center, startRadius: 0, endRadius: size * 1.2))
-                    .frame(width: size * 2.4, height: size * 2.4)
-                    .blur(radius: size * 0.04)
-                    .rotationEffect(.degrees(turn * 360))
+                if let rays = ArtLibrary.shared.artImage("level_up_rays") {
+                    Image(uiImage: rays)
+                        .resizable()
+                        .renderingMode(.template)
+                        .foregroundStyle(RadialGradient(stops: [
+                            .init(color: HUDStyle.gold.opacity(0.38), location: 0.4),
+                            .init(color: HUDStyle.gold.opacity(0.14), location: 0.65),
+                            .init(color: HUDStyle.gold.opacity(0.04), location: 0.85),
+                            .init(color: HUDStyle.gold.opacity(0), location: 1),
+                        ], center: .center, startRadius: 0, endRadius: size * 1.2))
+                        .frame(width: size * 2.4, height: size * 2.4)
+                        .blur(radius: size * 0.04)
+                        .rotationEffect(.degrees(turn * 360))
+                }
             }
             // Stars fly off from behind the medal as it lands.
             ForEach(0..<8, id: \.self) { index in
@@ -2430,12 +2444,14 @@ struct LevelUpBanner: View {
                     .offset(burst ? Self.flight(of: index, radius: size) : .zero)
                     .opacity(burst ? 0 : 1)
             }
-            Circle()
-                .fill(RadialGradient(colors: [Color(red: 1, green: 0.97, blue: 0.75), HUDStyle.gold, HUDStyle.orange],
-                                     center: UnitPoint(x: 0.35, y: 0.3), startRadius: 1, endRadius: size * 0.75))
-                .overlay(Circle().strokeBorder(HUDStyle.cream, lineWidth: 2.5))
-                .shadow(color: HUDStyle.gold.opacity(0.9), radius: 10)
-                .frame(width: size, height: size)
+            if let face = ArtLibrary.shared.artImage("level_up_medal") {
+                Image(uiImage: face)
+                    .resizable()
+                    .interpolation(.none)
+                    .accessibilityHidden(true)
+                    .shadow(color: HUDStyle.gold.opacity(0.9), radius: 10)
+                    .frame(width: size, height: size)
+            }
             VStack(spacing: -4) {
                 Text(L("LV")).font(HUDStyle.title(size * 0.19))
                 Text("\(level)")
@@ -2474,26 +2490,6 @@ struct LevelUpBanner: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(Capsule().fill(HUDStyle.ink.opacity(0.7)))
-    }
-}
-
-/// Wedges of light round the middle, like a sunburst.
-private nonisolated struct Sunburst: Shape {
-    var rays = 12
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let radius = max(rect.width, rect.height) / 2
-        let step = 2 * CGFloat.pi / CGFloat(rays)
-        for index in 0..<rays {
-            let angle = step * CGFloat(index)
-            path.move(to: center)
-            path.addArc(center: center, radius: radius, startAngle: Angle(radians: Double(angle - step / 4)),
-                        endAngle: Angle(radians: Double(angle + step / 4)), clockwise: false)
-            path.closeSubpath()
-        }
-        return path
     }
 }
 

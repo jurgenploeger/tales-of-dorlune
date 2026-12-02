@@ -28,6 +28,7 @@ import item_art as ia  # noqa: E402
 import weapon_art as wa  # noqa: E402
 from palette_preview import recolor  # noqa: E402
 from wear_art import MATERIAL, material  # noqa: E402
+from verified_item_icons import VERIFIED_ICONS  # noqa: E402
 
 ROOT = ia.ROOT
 VARIANTS = ROOT / "art-variants"
@@ -106,10 +107,11 @@ def main(argv):
         sheet = argv[argv.index("--sheet") + 1]
     made = []
     for item_id, (shape, mat, tint) in plan().items():
-        c = icon(shape, mat, tint)
-        (ia.SPRITES / f"item_{item_id}.png").write_bytes(c.png())
+        asset = f"item_{item_id}"
+        if asset not in VERIFIED_ICONS:
+            (ia.SPRITES / f"{asset}.png").write_bytes(icon(shape, mat, tint).png())
         made.append(item_id)
-    print(f"wrote {len(made)} armour icons to art/sprites/")
+    print(f"Checked {len(made)} armour icons. Verified inventory PNGs kept.")
     if sheet:
         cols, scale = 8, 4
         cell = ia.SIZE * scale + 4

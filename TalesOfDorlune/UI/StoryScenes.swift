@@ -160,7 +160,7 @@ private struct VignetteHUDView: View {
                                     command("attack", title: L("Attack"), icon: .sword, size: CommandRow.size, tint: .primary)
                                 }
                                 // Room for the titles that hang below the buttons.
-                                .padding(.bottom, 16)
+                                .padding(.bottom, CommandRow.captionRoom)
                                 .scaleEffect(scale, anchor: .bottomTrailing)
                                 .padding(.trailing, 6)
                                 .padding(.bottom, 6)

@@ -1,4 +1,33 @@
+import ImageIO
 import SwiftUI
+
+/// Alpha masks shared by the branded sky and the loading curtain. SwiftUI supplies the day or night tint.
+enum SkyArt: String, CaseIterable {
+    case horizon = "sky_horizon"
+    case far = "sky_cloud_far"
+    case middle = "sky_cloud_middle"
+    case near = "sky_cloud_near"
+    case star = "sky_star"
+
+    static func load(_ item: Self, in bundle: Bundle = .main) -> CGImage? {
+        guard let url = bundle.url(forResource: item.rawValue, withExtension: "png", subdirectory: "art/sky"),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return CGImageSourceCreateImageAtIndex(source, 0, nil)
+    }
+
+    private static let pictures = Dictionary(uniqueKeysWithValues: allCases.compactMap { item in
+        load(item).map { (item, $0) }
+    })
+
+    @ViewBuilder var template: some View {
+        if let picture = Self.pictures[self] {
+            Image(decorative: picture, scale: 1)
+                .renderingMode(.template)
+                .resizable()
+                .interpolation(.high)
+        }
+    }
+}
 
 /// Tales of Dorlune's own colours, the logo's and the app icon's exactly (the Figma brand guidelines list
 /// them, page 03 Colour): the logo's gold, and midnight (the night sky's navy) for lettering and
@@ -134,8 +163,11 @@ struct TalesOfDorluneSky: View {
                 if night {
                     ForEach(Self.stars.indices, id: \.self) { index in
                         let star = Self.stars[index]
-                        Circle()
-                            .fill(.white.opacity(0.85))
+                        SkyArt.star.template
+                            .foregroundStyle(.white.opacity(0.85))
+                            .frame(width: star.size, height: star.size)
+                            // The tapered star needs a larger core to keep its glow at 2–3.5 points.
+                            .scaleEffect(1.24)
                             .frame(width: star.size, height: star.size)
                             .shadow(color: .white.opacity(0.6), radius: star.size)
                             .position(x: proxy.size.width * star.x, y: proxy.size.height * star.y)
@@ -144,8 +176,8 @@ struct TalesOfDorluneSky: View {
 
                 ForEach(Self.puffs.indices, id: \.self) { index in
                     let puff = Self.puffs[index]
-                    Circle()
-                        .fill(night ? Brand.moonCloud.opacity(0.92) : .white.opacity(0.88))
+                    SkyArt.horizon.template
+                        .foregroundStyle(night ? Brand.moonCloud.opacity(0.92) : .white.opacity(0.88))
                         .frame(width: side * puff.size, height: side * puff.size)
                         .position(x: proxy.size.width * puff.x, y: proxy.size.height + side * puff.size * 0.12)
                 }
