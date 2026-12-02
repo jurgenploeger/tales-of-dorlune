@@ -164,9 +164,10 @@ struct NPCDialogView: View {
         // screen's height (at least one).
         let pixelsHigh = max(1, (picture.cgImage?.height ?? Int(picture.size.height)))
         let pixelsWide = max(1, (picture.cgImage?.width ?? Int(picture.size.width)))
-        // 15% less than it was (the user, 2026-12-02: "a bit smaller"): 38% of the height before, the nearest
-        // whole scale to 85% of that now.
-        let whole = max(1, Int((proxy.size.height * 0.38 * 0.85 / CGFloat(pixelsHigh)).rounded()))
+        // About 0.6 times what it was (the user, 2026-12-02: "still way too big", 0.9.279's 15% rounded back to
+        // the same whole scale): 38% of the screen's height before, 23% now (a fifth or so), at the nearest
+        // whole scale to that, at least one.
+        let whole = max(1, Int((proxy.size.height * 0.38 * 0.6 / CGFloat(pixelsHigh)).rounded()))
         let height = CGFloat(pixelsHigh * whole), width = CGFloat(pixelsWide * whole)
         return VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
@@ -222,22 +223,27 @@ struct NPCDialogView: View {
         .overlay { if parchment { window.strokeBorder(HUDStyle.ink, lineWidth: 2) } else { WoodFrame() } }
         .overlay(alignment: .topLeading) {
             if parchment {
-                // Standing on the box's top edge, inset from its corner as a modal window's tabs are, its feet
-                // flaring into the edge (`NameTab`): one shape with the box, the same fill and line, none
-                // along the box's edge under it (the user, 2026-12-02). A long name wraps, never truncated, and
-                // keeps clear of the close button.
-                Text(npc.name)
-                    .font(HUDStyle.title(15))
-                    .foregroundStyle(HUDStyle.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, NameTab.flare + 14)
-                    .padding(.vertical, 6)
-                    .background(NameTab(fill: Self.parchmentColor, line: HUDStyle.ink))
-                    .padding(.leading, HUDStyle.windowRadius)
-                    .padding(.trailing, HUDStyle.windowRadius + OrangeCloseButton.overhang + 24)
-                    .alignmentGuide(.top) { $0[.bottom] }
-                    .accessibilityAddTraits(.isHeader)
+                // A line of no height along the box's top edge, the name tab's foot on it: the tab stands wholly
+                // above the box (an `alignmentGuide` on it did nothing here, and it sat inside the box). It's
+                // inset from the box's corner as a modal window's tabs are, its feet flaring into the edge
+                // (`NameTab`): one shape with the box, the same fill and line, none along the box's edge under
+                // it (the user, 2026-12-02). A long name wraps, never truncated, clear of the close button.
+                Color.clear
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 0)
+                    .overlay(alignment: .bottomLeading) {
+                        Text(npc.name)
+                            .font(HUDStyle.title(15))
+                            .foregroundStyle(HUDStyle.ink)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, NameTab.flare + 14)
+                            .padding(.vertical, 6)
+                            .background(NameTab(fill: Self.parchmentColor, line: HUDStyle.ink))
+                            .padding(.leading, HUDStyle.windowRadius)
+                            .padding(.trailing, HUDStyle.windowRadius + OrangeCloseButton.overhang + 24)
+                            .accessibilityAddTraits(.isHeader)
+                    }
             }
         }
         // The close button over its corner; none while a boss has you cornered.
