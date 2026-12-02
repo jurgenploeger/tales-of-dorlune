@@ -62,6 +62,15 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   half on the line (`GroundTiles.seamBlend`, `pixelShare`, `ArtLibrary.blendedIn`, the pair's one pattern so both sides
   meet); a snow border keeps its patches and snow (`snowOver`), and roads, ponds, shores and patches theirs. The scenery still comes in patches.
   The world map (`WorldAtlas`) shows every land's minimap where it lies (`WorldOverview`, cached on disk).
+  Since 0.9.279 both are pixel art (the user, 2026-12-02, after a cosy painted town map: "really correct with the actual
+  world", "it should be pixel art"): `MapArt.illustrate`, 3 pixels a cell (`MapArt.scale`), from the land's one-pixel
+  overview grown by AdvMAME3x (kinds, and on land colours, so water, roads, coast and two lands' grounds round off), a
+  sand rim, foam and paler shallows by the sea, a pale bank round the water, a road's edge darker on the grass, and the
+  land's plan's own trees, bushes, rocks and buildings as little lit pictures with a deep outline and a shadow (the world
+  map's background layouts plan their lands too, `WorldOverview.prepare`; caves keep one pixel a cell). Its places are
+  round pins (`MinimapIcon`, `MapPinArt`): a dark brown carved ring (the user's pick), a disc in the kind's colour, a point
+  whose tip is on the spot; on the world map a person's shows their portrait's face, a quest's "!" or "?" over it.
+  `tools/map_art_preview.py` mirrors the drawing (trees scattered, hills flat); keep the two in step.
   The continent is one scene (`ContinentScene`, docs/continuous-world.md): `World` holds which land owns each world
   cell and where you can walk; each land near you is laid out, planned (`LandPlanner`) and drawn a 32-cell chunk at a
   time round you, its ground by `GroundTiles`, its hills and shore by `HillArt.painter`, what it sets down and its

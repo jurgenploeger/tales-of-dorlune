@@ -596,7 +596,7 @@ struct WorldAtlas: View {
                     DropdownRow(title: kind.title, selected: selected) {
                         Group {
                             if let badge = kind.badge {
-                                MinimapIcon(kind: badge, compact: false)
+                                MinimapIcon(kind: badge, compact: false, pointed: false)
                             } else {
                                 MapPOIArt("all")
                             }
@@ -652,6 +652,8 @@ struct WorldAtlas: View {
         let cell: GridPoint
         /// A badge's icon, as on the minimap.
         var badge: GameSession.MinimapMark.Kind? = nil
+        /// Whose badge it is (their NPC art), for their portrait on its pin (`MapPin`).
+        var art: String? = nil
         /// How many badges it stands for: more than one is a group, shown as its number.
         var count = 1
         /// Its cell's middle on the picture (`spot(of:)`), filled in by `spotted`.
@@ -693,7 +695,7 @@ struct WorldAtlas: View {
                 guard let kind = session.minimapKind(for: npc), order.contains(kind), filter.shows(kind),
                       let spot = spots[npc.id] else { continue }
                 found.append(Mark(id: "badge \(land.def.id) \(npc.id)", kind: .badge, place: land.def.id,
-                                  cell: GridPoint(col: land.origin.col + spot.col, row: land.origin.row + spot.row), badge: kind))
+                                  cell: GridPoint(col: land.origin.col + spot.col, row: land.origin.row + spot.row), badge: kind, art: npc.art))
             }
         }
         // What you lost when you fell, where it lies (`LostPile`), in whichever land.
@@ -853,7 +855,7 @@ struct WorldAtlas: View {
                     .allowsHitTesting(false)
                     .accessibilityLabel(L("{count} places", ["count": mark.count]))
             } else if let kind = mark.badge {
-                MinimapIcon(kind: kind, compact: false)
+                MinimapIcon(kind: kind, compact: false, art: mark.art)
                     .frame(width: Self.badgeSize, height: Self.badgeSize)
                     .allowsHitTesting(false)
             }
@@ -958,22 +960,25 @@ struct WorldAtlas: View {
 
     // MARK: The picture
 
-    /// The continent in one picture, a pixel a cell, north up: the sea, and each land's own map (a
+    /// The continent in one picture, `MapArt.scale` pixels a cell, north up: the sea, and each land's own map (a
     /// rough patch of its ground's colour until that's drawn), faded where you haven't been, fogged
     /// where a dark land's still unseen.
     private func compose() -> CGImage? {
         let (low, columns, rows) = bounds
+        // `MapArt.scale` pixels a cell, as the lands' pictures are drawn (`MapArt`).
+        let scale = MapArt.scale, k = CGFloat(MapArt.scale)
         guard columns > 0, rows > 0,
-              let context = CGContext(data: nil, width: columns, height: rows, bitsPerComponent: 8, bytesPerRow: columns * 4,
+              let context = CGContext(data: nil, width: columns * scale, height: rows * scale, bitsPerComponent: 8, bytesPerRow: columns * scale * 4,
                                       space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         else { return nil }
         context.interpolationQuality = .none
         let sea = Self.seaColor
         context.setFillColor(red: CGFloat(sea.r) / 255, green: CGFloat(sea.g) / 255, blue: CGFloat(sea.b) / 255, alpha: 1)
-        context.fill(CGRect(x: 0, y: 0, width: columns, height: rows))
+        context.fill(CGRect(x: 0, y: 0, width: CGFloat(columns) * k, height: CGFloat(rows) * k))
         for land in lands {
             let def = land.def
-            let rect = CGRect(x: land.origin.col - low.col, y: land.origin.row - low.row, width: def.width, height: def.height)
+            let rect = CGRect(x: CGFloat(land.origin.col - low.col) * k, y: CGFloat(land.origin.row - low.row) * k,
+                              width: CGFloat(def.width) * k, height: CGFloat(def.height) * k)
             guard var image = overview.images[def.id] else {
                 // Its shape in a colour from its ground, till it's drawn.
                 let tint = Self.tint(of: def)
