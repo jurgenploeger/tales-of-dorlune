@@ -1459,6 +1459,12 @@ def verify(maps, lands, world):
                             problems.append(f"world.json: a river runs within {river} cells of the hill {land_id}'s road "
                                             f"into {exit['to']} ends at")
                             break
+                # The mountain rises over whatever's there (`WorldMap.raiseGate`): a house set down in its
+                # room stood up its face (the user, 2026-12-02; `place_hamlets.py` keeps them clear).
+                room = set(gate_cells(foot, into, GATE_ROOM))
+                for (bx, by), what in content_spots(land):
+                    if what.startswith("building") and (middle[0] + bx, middle[1] + by) in room:
+                        problems.append(f"maps.json: {land_id}'s {what} stands on the hill its road into {exit['to']} ends at")
             hub = land.get("hub") or [0, 0]
             stops = [hub] + road.get("via", [])
             points = [(middle[0] + x, middle[1] + y) for x, y in stops] + [(here[0] - dx * last, here[1] - dy * last)]

@@ -861,6 +861,8 @@ nonisolated final class WorldMap: @unchecked Sendable {
         }
         let tile = ground[cell.row][cell.col]
         guard tile != .path, tile != .water else { return false }
+        // Nor where the road as drawn covers it, past the cells it painted (`isUnderDrawnRoad`).
+        guard !isUnderDrawnRoad(cell) else { return false }
         guard max(abs(cell.col - center.col), abs(cell.row - center.row)) > 2 else { return false }
         // Nothing in the way right beside tall grass: a big mossy rock stood in the middle of a
         // patch, spreading over the cells round its own (the user, 2026-11-19).
@@ -870,6 +872,62 @@ nonisolated final class WorldMap: @unchecked Sendable {
             return false
         }
         return true
+    }
+
+    /// How far a carved road's drawn edge lies past the half width it painted (`GroundTiles.roadVerge`; keep
+    /// the two in step).
+    static let drawnRoadVerge = 0.2
+
+    /// The cells whose middle the roads as drawn cover, for `roadSpots.count` spots (`isUnderDrawnRoad`).
+    private var drawnRoad: (count: Int, cells: Set<GridPoint>)?
+
+    /// Whether a carved road as it's drawn (`ArtLibrary.organicTile`: its spots' half widths and verge, the
+    /// roads rounded into each other where they meet, `roadFillet`) covers `cell`'s middle, or comes within
+    /// a little of it. The sand spreads past the cells it painted, along its curves and most where two
+    /// roads meet, and a bush stood on the road there (the user, 2026-12-02: "There's a scene item on the
+    /// road"). Worked out again whenever more roads have been carved.
+    func isUnderDrawnRoad(_ cell: GridPoint) -> Bool {
+        // Out in the open lands only, as `LandPlanner.rootsOnRoad`: a cave's tunnels and a town's streets are all
+        // road, and their props stand by them by design (LandPlanTests.everyPropIsSetDown).
+        guard def.theme.cave == nil, def.town == nil else { return false }
+        if drawnRoad?.count != roadSpots.count { drawnRoad = (roadSpots.count, drawnRoadCells()) }
+        return drawnRoad?.cells.contains(cell) ?? false
+    }
+
+    private func drawnRoadCells() -> Set<GridPoint> {
+        let fillet = ArtLibrary.roadFillet
+        // Within this of the edge counts as on it: a prop's foot is wider than a point.
+        let margin = 0.15
+        var near: [GridPoint: [Int]] = [:]
+        for (index, spot) in roadSpots.enumerated() {
+            let reach = spot.half + Self.drawnRoadVerge + fillet / 4 + margin
+            for col in Int((spot.x - reach).rounded(.down))...Int((spot.x + reach).rounded(.down)) {
+                for row in Int((spot.y - reach).rounded(.down))...Int((spot.y + reach).rounded(.down)) {
+                    let dx = Double(col) + 0.5 - spot.x, dy = Double(row) + 0.5 - spot.y
+                    guard (dx * dx + dy * dy).squareRoot() < reach else { continue }
+                    near[GridPoint(col: col, row: row), default: []].append(index)
+                }
+            }
+        }
+        var cells: Set<GridPoint> = []
+        for (cell, indices) in near {
+            let x = Double(cell.col) + 0.5, y = Double(cell.row) + 0.5
+            // Each road's depth the deepest of its spots, the roads' rounded together (as `organicTile`).
+            var joined = -Double.infinity, own = -Double.infinity
+            var road = roadSpots[indices[0]].road
+            for index in indices {
+                let spot = roadSpots[index]
+                if spot.road != road {
+                    joined = ArtLibrary.smoothMax(joined, own, fillet)
+                    own = -.infinity
+                    road = spot.road
+                }
+                let dx = x - spot.x, dy = y - spot.y
+                own = max(own, spot.half + Self.drawnRoadVerge - (dx * dx + dy * dy).squareRoot())
+            }
+            if ArtLibrary.smoothMax(joined, own, fillet) > -margin { cells.insert(cell) }
+        }
+        return cells
     }
 
     /// Whether something in the way in `cell` leaves the cells you can walk to round it joined: they
@@ -919,6 +977,28 @@ nonisolated final class WorldMap: @unchecked Sendable {
         }
         return false
     }
+
+    /// The cells a landmark stands on (maps.json decor with a `size`, `LandPlanner.planDecor`), for `nearLandmark`.
+    private(set) var landmarkCells: Set<GridPoint> = []
+
+    func reserveLandmark(_ cells: [GridPoint]) { landmarkCells.formUnion(cells) }
+
+    /// Whether a landmark stands within `landmarkClear` cells of `cell`: nothing in the way (a tree, a boulder) grows
+    /// there, so it stands in a clearing of its own (the user, 2026-12-02: the seed sail by Windswept Downs "is now
+    /// being hidden by trees"). Wider than a building's ring, as a landmark is meant to be seen.
+    func nearLandmark(_ cell: GridPoint) -> Bool {
+        guard !landmarkCells.isEmpty else { return false }
+        let reach = Self.landmarkClear
+        for dr in -reach...reach {
+            for dc in -reach...reach where landmarkCells.contains(GridPoint(col: cell.col + dc, row: cell.row + dr)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// How many cells round a landmark nothing in the way grows (`nearLandmark`).
+    static let landmarkClear = 3
 
     func randomFreeCell(within radius: Int, using rng: inout SeededRandom) -> GridPoint? {
         for _ in 0..<400 {

@@ -113,6 +113,7 @@ final class GroundTiles {
 
     /// How far a carved road's drawn edge lies past the half width it painted its cells to (`carve`):
     /// as wide as its cells drew it before, when each was rounded off a third of a cell past its middle.
+    /// `WorldMap.drawnRoadVerge` is the same, for keeping scenery off the road as drawn: keep the two in step.
     private static let roadVerge = 0.2
 
     /// The spots along the land's carved roads (`WorldMap.roadSpots`) whose drawn edge reaches into

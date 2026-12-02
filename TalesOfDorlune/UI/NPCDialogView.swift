@@ -166,28 +166,28 @@ struct NPCDialogView: View {
         let pixelsWide = max(1, (picture.cgImage?.width ?? Int(picture.size.width)))
         let whole = max(1, Int((proxy.size.height * 0.38 / CGFloat(pixelsHigh)).rounded(.down)))
         let height = CGFloat(pixelsHigh * whole), width = CGFloat(pixelsWide * whole)
-        let overlap: CGFloat = 14
-        return VStack(alignment: .trailing, spacing: 0) {
+        return VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
                 .allowsHitTesting(false)
-            // Standing on the box's top edge, bottom anchored (feet), over its right side so the name tab
-            // on the left stays clear.
+            // Standing on the box's top edge (the user, 2026-12-02: "left aligned and correctly pinned above the
+            // conversation box"), at its left, in line with what's said in it, and turned to face right, into the
+            // box, whichever way it was drawn. The name tab stands over its foot (`bubble`).
             Image(uiImage: picture)
                 .interpolation(.none)
                 .resizable()
                 .frame(width: width, height: height)
-                // In from the right so the box's close button stays clear of it.
-                .padding(.trailing, 64 + screen.safeAreaInsets.trailing)
-                .padding(.bottom, -overlap)
-                .zIndex(1)
+                .scaleEffect(x: -1, y: 1)
+                .padding(.leading, screen.safeAreaInsets.leading + HUDMargins.side + HUDStyle.windowInset)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             bubble(maxHeight: proxy.size.height * 0.5, speakerRoom: 0, speakerRise: 0)
                 .padding(.leading, screen.safeAreaInsets.leading + HUDMargins.side)
                 .padding(.trailing, screen.safeAreaInsets.trailing + HUDMargins.side)
                 .padding(.bottom, bottom)
+                // Over the picture, so the name tab stands in front of its foot.
+                .zIndex(1)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
     }
 
     private func bubble(maxHeight: CGFloat, speakerRoom: CGFloat, speakerRise: CGFloat) -> some View {
@@ -227,22 +227,12 @@ struct NPCDialogView: View {
                     .padding(.vertical, 5)
                     .background(UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10).fill(Self.parchmentColor))
                     .overlay(UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10).strokeBorder(HUDStyle.ink, lineWidth: 2))
-                    .offset(x: 12, y: -30)
+                    // Standing on the box's top edge, its border over the box's, its left in line with what's
+                    // said in the box (the user, 2026-12-02: "The name should correctly align with the
+                    // conversation box"), whatever the name's size.
+                    .alignmentGuide(.top) { $0[.bottom] - 2 }
+                    .alignmentGuide(.leading) { $0[.leading] - HUDStyle.windowInset }
                     .accessibilityAddTraits(.isHeader)
-            }
-        }
-        .overlay(alignment: .bottomTrailing) {
-            // Advance: a small arrow at the box's foot, which reads on (a quest giver's pages) or is done.
-            if parchment {
-                Image(systemName: "arrowtriangle.right.fill")
-                    .font(.system(size: 14))
-                    .foregroundStyle(HUDStyle.ink)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-                    .onTapGesture { if npc.role != .quests { onClose() } }
-                    .accessibilityLabel(L("Next"))
-                    .accessibilityAddTraits(.isButton)
-                    .opacity(npc.role == .quests ? 0 : 1)
             }
         }
         // The close button over its corner; none while a boss has you cornered.
@@ -908,7 +898,58 @@ private struct QuestConversation: View {
         }
     }
 
+    /// Between a quest giver's pages: in the parchment conversations only an arrow at the foot, which reads on,
+    /// and none on the last page (the user, 2026-12-02: the arrow "we should show in all conversations replacing
+    /// the previous/next buttons"; not where there is no next); Confirm still takes a question's answer.
+    @ViewBuilder
     private func navigation(index: Int, count: Int) -> some View {
+        if DebugLaunch.parchmentDialogue {
+            HStack(spacing: 8) {
+                Spacer(minLength: 0)
+                if let button = confirm(index: index, count: count) {
+                    button
+                } else if index < count - 1 {
+                    Button { turn(from: index, by: 1, of: count) } label: {
+                        Image(systemName: "arrowtriangle.right.fill")
+                            .font(.system(size: 14))
+                            .foregroundStyle(HUDStyle.ink)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L("Next"))
+                }
+            }
+        } else {
+            classicNavigation(index: index, count: count)
+        }
+    }
+
+    /// On a question's page, Confirm, once an answer's picked; nil on any other page.
+    private func confirm(index: Int, count: Int) -> AnyView? {
+        guard index == count - 1, let quest = session.currentQuest(from: giver.id),
+              session.status(of: quest) == .available, let question = quest.question else { return nil }
+        let answer = question.answers.first { $0.text == picked }
+        return AnyView(
+            Button {
+                guard let answer else { return }
+                session.acceptQuest(quest.id, answer: answer)
+                begin(L("{answer}… a fine answer. Here are your gifts. Hatch that egg and come show me!", ["answer": answer.text]))
+            } label: {
+                HStack(spacing: 5) {
+                    Text(L("Confirm"))
+                    IconImage(.check, size: 12)
+                }
+            }
+            .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
+            .opacity(answer == nil ? 0 : 1)
+            .disabled(answer == nil)
+            .accessibilityHidden(answer == nil)
+        )
+    }
+
+    /// Back, the page dots and Next, in the classic glass conversations (debug flag `classicdialog`).
+    private func classicNavigation(index: Int, count: Int) -> some View {
         HStack(spacing: 8) {
             // Back from the second page on (the onboarding's carousel does the same).
             Button { turn(from: index, by: -1, of: count) } label: { Label(L("Back"), icon: .arrowLeft, size: 12) }

@@ -384,11 +384,16 @@ final class LandPlanner {
             let footprint = max(1, Int(sprite.size.width / WorldMap.tileSize * 0.75))
             if let size = decor.size, size.count == 2, size[0] > 0, size[1] > 0 {
                 // A landmark: its whole footprint, anchor first, east and north of it.
+                var cells: [GridPoint] = []
                 for dr in 0..<size[1] {
                     for dc in 0..<size[0] {
-                        map.occupy(GridPoint(col: anchor.col + dc, row: anchor.row + dr), blocking: blocking)
+                        let cell = GridPoint(col: anchor.col + dc, row: anchor.row + dr)
+                        map.occupy(cell, blocking: blocking)
+                        cells.append(cell)
                     }
                 }
+                // Kept in sight: nothing in the way grows round it (`WorldMap.nearLandmark`).
+                map.reserveLandmark(cells)
             } else {
                 for dc in 0..<footprint {
                     map.occupy(GridPoint(col: anchor.col + dc - footprint / 2, row: anchor.row), blocking: blocking)
@@ -1167,6 +1172,7 @@ final class LandPlanner {
                     guard map.isFreeForScenery(cell, insideFence: placement.within != nil, blocking: placement.blocking),
                           index == 0 || suits(placement, cell),
                           !placement.blocking || (placement.within == nil && placement.near != nil) || !map.nearBuilding(cell),
+                          !placement.blocking || !map.nearLandmark(cell),
                           map.foreign[cell] == nil, !isCoast(cell), !placement.blocking || roomOnIsland(cell),
                           gap == 0 || !nearPath(cell, within: gap),
                           placement.near.map({ isNear(cell, $0) }) ?? true else { continue }

@@ -7,7 +7,8 @@ x, y out from the land's middle). This adds two or three hamlets to each, four o
 hamlet, along its roads: a few cells either side of the road (`OFFSET`), a few cells apart along it
 (`SPACING`), out from the hub where the road runs through the land (`REACH`). Each spot is held to
 `world_layout.py`'s rules for what's set down by hand: on the land and `CONTENT_MARGIN` from its
-edge, clear of its rivers, and kept from what's already there. The game then finds each one's plot
+edge, clear of its rivers and of the mountain over each road's cave mouth (`GATE_KEEP`), and kept
+from what's already there. The game then finds each one's plot
 near the spot (`WorldMap.placeOwnBuildings`, off the road, within 12 cells).
 
 What stands in a hamlet is the land's own buildings (`POOLS`, else what the land already has, its
@@ -42,6 +43,7 @@ REACH = (14, 70)     # cells from the hub along a road a hamlet may start
 KEEP = 9             # cells from anything already set down by hand (not buildings)
 KEEP_BUILDING = 6    # cells from another building
 APART = 22           # cells between two hamlets' first houses
+GATE_KEEP = 4        # cells from the room of the mountain a road into a cave ends at (`world_layout.GATE_ROOM`)
 
 # One-offs: landmarks, shrines, guild halls and the like, never copied into a hamlet.
 UNIQUE = {"town_gate", "emerald_spire", "star_observatory", "moonwell", "lake_shrine", "water_shrine",
@@ -116,12 +118,25 @@ def plan(data, world):
         crossings = {to: (x0 + r["at"][0], y0 + r["at"][1]) for to, r in roads.items()}
         routes = {to: r.get("via") for to, r in roads.items()}
         intos = {to: r["into"] for to, r in roads.items() if "into" in r}
+        # The mountain each road into a cave ends at (`world_layout.cave_gates`, `WorldMap.raiseGate`) rises
+        # over whatever's there: kept clear of its room, so no house stands up its face (the user, 2026-12-02).
+        gates = set()
+        for to, r in roads.items():
+            if "into" in r:
+                foot = wl.gate_foot((x0 + r["at"][0], y0 + r["at"][1]), r["into"])
+                for gx, gy in wl.gate_cells(foot, r["into"], wl.GATE_ROOM):
+                    for i in range(-GATE_KEEP, GATE_KEEP + 1):
+                        for j in range(-GATE_KEEP, GATE_KEEP + 1):
+                            if i * i + j * j <= GATE_KEEP * GATE_KEEP:
+                                gates.add((gx + i, gy + j))
         lines = [stops for what, stops in wl.road_lines(lid, land, middle, crossings, routes, intos) if "road" in what]
 
         def fits(spot):
             x, y = spot
             m = wl.CONTENT_MARGIN
             if not all((x + i, y + j) in cells for i in range(-m, m + 1) for j in range(-m, m + 1)):
+                return False
+            if spot in gates:
                 return False
             r = wl.RIVER_CONTENT + m
             if any((x + i, y + j) in water for i in range(-r, r + 1) for j in range(-r, r + 1)):

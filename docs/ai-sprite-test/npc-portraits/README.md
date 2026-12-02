@@ -42,3 +42,16 @@ ox's and Stardust's lower snouts reach row 113). `results_all_87.png`: each spri
 `results_emotions_sample.png`: ten with all four faces. They keep who each is (hair, ears, beard, clothes,
 species). Not in the game yet: the speech window shows the walking sprite big; wiring a portrait per NPC art and a
 mood per line is the next step.
+
+## Batch 10: the paused dwarves as humans (2026-12-02)
+
+The user, 2026-12-02: "Trader Bo doesn't have a NPC pixelart yet". While dwarves are paused
+(`Content.pausedAppearanceRaces`), 22 dwarf townsfolk walk about as humans (`GameSession.temporaryHumanNPCLooks`),
+and their dwarf portraits no longer fit, so the speech window showed their walking sprite big. `batch10_humans/`:
+each one's old portrait (`NN_<id>_dwarf.png`), the approved anchors, Trader Bo as he looks in the game now, and
+`PROMPT.txt` with the list filled in. Attach all of it to a new chat in the project and paste `PROMPT.txt`.
+
+When the zip is back: its PNGs (`portrait_<id>_human_<mood>.png`) go in `art-variants/npc_portraits/`, then
+`python3 tools/portrait_art.py` (portraits.json already maps each art to its `_human` portrait). The game shows a
+paused dwarf's human portrait (`ArtLibrary.npcConversationPortrait`), and the walking sprite while there's none.
+

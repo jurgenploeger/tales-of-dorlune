@@ -6950,13 +6950,13 @@
           "hamlet": true
         },
         {
-          "art": "apothecary",
+          "art": "witch_hut",
           "x": 12,
           "y": 42,
           "hamlet": true
         },
         {
-          "art": "witch_hut",
+          "art": "apothecary",
           "x": 1,
           "y": 46,
           "hamlet": true
@@ -6969,30 +6969,12 @@
         },
         {
           "art": "creaky_mill",
-          "x": 27,
-          "y": 12,
-          "hamlet": true
-        },
-        {
-          "art": "apothecary",
-          "x": 33,
-          "y": 4,
+          "x": -37,
+          "y": 8,
           "hamlet": true
         },
         {
           "art": "witch_hut",
-          "x": 38,
-          "y": 16,
-          "hamlet": true
-        },
-        {
-          "art": "crooked_house",
-          "x": -37,
-          "y": 9,
-          "hamlet": true
-        },
-        {
-          "art": "creaky_mill",
           "x": -37,
           "y": 20,
           "hamlet": true
@@ -7000,19 +6982,37 @@
         {
           "art": "apothecary",
           "x": -43,
+          "y": 11,
+          "hamlet": true
+        },
+        {
+          "art": "crooked_house",
+          "x": -49,
+          "y": 12,
+          "hamlet": true
+        },
+        {
+          "art": "creaky_mill",
+          "x": 19,
           "y": 10,
           "hamlet": true
         },
         {
           "art": "witch_hut",
-          "x": 8,
-          "y": -16,
+          "x": 25,
+          "y": 1,
+          "hamlet": true
+        },
+        {
+          "art": "apothecary",
+          "x": 31,
+          "y": 4,
           "hamlet": true
         },
         {
           "art": "crooked_house",
-          "x": 6,
-          "y": -22,
+          "x": 8,
+          "y": -16,
           "hamlet": true
         }
       ]
@@ -10114,19 +10114,19 @@
           "hamlet": true
         },
         {
-          "art": "snow_cabin",
+          "art": "moon_teahouse",
           "x": 7,
           "y": 33,
           "hamlet": true
         },
         {
-          "art": "moon_teahouse",
+          "art": "star_dome",
           "x": -3,
           "y": 34,
           "hamlet": true
         },
         {
-          "art": "star_dome",
+          "art": "snow_cabin",
           "x": 7,
           "y": 39,
           "hamlet": true
@@ -10138,27 +10138,27 @@
           "hamlet": true
         },
         {
-          "art": "snow_cabin",
-          "x": 25,
-          "y": -1,
-          "hamlet": true
-        },
-        {
           "art": "moon_teahouse",
-          "x": 27,
-          "y": -12,
+          "x": 8,
+          "y": -30,
           "hamlet": true
         },
         {
           "art": "star_dome",
-          "x": 31,
-          "y": -2,
+          "x": -3,
+          "y": -30,
+          "hamlet": true
+        },
+        {
+          "art": "snow_cabin",
+          "x": 6,
+          "y": -36,
           "hamlet": true
         },
         {
           "art": "stone_hut",
-          "x": 33,
-          "y": -12,
+          "x": -4,
+          "y": -36,
           "hamlet": true
         }
       ]
@@ -10770,39 +10770,39 @@
           "y": -18
         },
         {
-          "art": "house",
+          "art": "house_purple",
           "x": 11,
           "y": -12,
           "hamlet": true
         },
         {
-          "art": "chime_cottage",
+          "art": "thatched_cottage",
           "x": 3,
           "y": -19,
           "hamlet": true
         },
         {
-          "art": "house_purple",
+          "art": "timber_house",
           "x": 16,
           "y": -23,
           "hamlet": true
         },
         {
-          "art": "thatched_cottage",
-          "x": -41,
-          "y": -2,
-          "hamlet": true
-        },
-        {
-          "art": "timber_house",
-          "x": -32,
-          "y": 1,
-          "hamlet": true
-        },
-        {
           "art": "house",
-          "x": -42,
-          "y": 4,
+          "x": -34,
+          "y": -13,
+          "hamlet": true
+        },
+        {
+          "art": "chime_cottage",
+          "x": -40,
+          "y": -13,
+          "hamlet": true
+        },
+        {
+          "art": "house_purple",
+          "x": -46,
+          "y": -14,
           "hamlet": true
         }
       ],
@@ -14451,7 +14451,7 @@
           "y": 6
         },
         {
-          "art": "raft_teahouse",
+          "art": "lotus_pagoda",
           "x": -34,
           "y": -13,
           "hamlet": true
@@ -14469,21 +14469,21 @@
           "hamlet": true
         },
         {
-          "art": "lotus_pagoda",
+          "art": "raft_teahouse",
           "x": -45,
           "y": -4,
           "hamlet": true
         },
         {
-          "art": "raft_teahouse",
+          "art": "lotus_pagoda",
           "x": -46,
           "y": -15,
           "hamlet": true
         },
         {
           "art": "lily_cottage",
-          "x": -12,
-          "y": -15,
+          "x": -18,
+          "y": -14,
           "hamlet": true
         }
       ]
@@ -19491,12 +19491,6 @@
           "hamlet": true
         },
         {
-          "art": "house_green",
-          "x": -24,
-          "y": -12,
-          "hamlet": true
-        },
-        {
           "art": "emerald_shop",
           "x": -20,
           "y": -23,
@@ -19506,6 +19500,12 @@
           "art": "forest_lodge",
           "x": -28,
           "y": -17,
+          "hamlet": true
+        },
+        {
+          "art": "house_green",
+          "x": 21,
+          "y": -11,
           "hamlet": true
         }
       ],

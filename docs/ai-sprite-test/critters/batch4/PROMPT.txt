@@ -1,0 +1,14 @@
+Redraw the cows and sheep of my game, Tales of Dorlune, bigger: a cute top-down fantasy RPG for iPhone (pixel-art world, chibi characters, bright and cosy). They graze round the farms. Beside the hero they look too small: size_reference.png shows, at 6×, the hero (31 pixels tall), today's cow (17 tall) and sheep (16 tall), and the new canvases as yellow boxes. A cow should stand about four fifths of the hero's height (about 25 pixels from hooves to the top of its head) and a sheep about two thirds (about 20). The attached _8x pictures are each frame as it is now: keep their look, colours, faces and poses (they're liked), just drawn larger with more detail, not scaled up.
+
+Style rules, all of them matter:
+- Real pixel art on the exact canvas listed (width × height), transparent, alpha 0 or 255 only, no anti-aliasing, no blur. Drawn at that size, pixel by pixel: never today's frame enlarged, as every pixel must be the same size as the hero's.
+- A one-pixel outline in a deep shade of each part's own colour, never pure black; lit from the top left, three or four tones a colour, warm hue-shifted shadows; 8 to 20 colours a critter.
+- Seen from slightly above and to the side, as the game's world is; facing right (the game flips them to walk left).
+- Every frame of a critter on the same canvas with its hooves on the same bottom row (the canvas's last row or one above) and its body in the same place, only what moves moving (legs, the head going down to graze), so the frames loop without it jumping. The brown cow is the same drawing as the black-and-white one, only recoloured.
+- Original drawings only: nothing copied from another game or asset pack.
+
+1. critter_cow: a black-and-white spotted cow. Canvas 45 × 33 pixels. Frames: graze, stand, step.
+2. critter_cow_brown: the same cow, brown and white. Canvas 45 × 33 pixels. Frames: graze, stand, step.
+3. critter_sheep: a fluffy white sheep, dark face and legs. Canvas 33 × 25 pixels. Frames: graze, stand, step.
+
+For each critter: its frames as 1× PNGs named exactly as listed with the frame added (critter_cow_stand.png, critter_cow_graze.png) and an exact 8× nearest-neighbour preview of each (…_8x.png). At the end: a contact sheet of every frame side by side on mid-grey, and at 1× on a grass green beside the hero from size_reference.png, and a zip of it all.
