@@ -275,6 +275,10 @@ final class CanopyShade {
 
 /// The shade's drawing (`CanopyShade`), on any thread: only values in and pixels out.
 nonisolated enum CanopyPainter {
+    /// Half how deep a gate's shade lies up the screen: the gate goes back `TownFence.gateThickness` (0.35) of a
+    /// cell at right angles to its line, `c / 2` of it up the screen (`TownFence.gate`), and its shade lies as deep.
+    /// Two points, from before gates had depth, read as a sliver (the user, 2026-12-02: "too thin"). Keep in step.
+    static let gateDepth = CGFloat(0.5).squareRoot() * WorldMap.tileSize / 2 * 0.35 / 2 + 1.5
     /// How far the ground is pulled into shade at its darkest, by an object's foot (playtesting
     /// 2026-11-14: in hard steps, a core and a one-pixel rim, it was too stark).
     static let core = 0.62
@@ -316,7 +320,8 @@ nonisolated enum CanopyPainter {
         let walls: Bool
         /// Standing in the town's wall (the wall, its gates, its towers): its shade isn't cut off there.
         let throughWalls: Bool
-        /// Thin as a gate's arch: each run laid as a band two points deep, not a round.
+        /// Thin as a gate's arch: each run laid as a band as deep as the gate (`gateDepth`), set back from its
+        /// front as a building's are, not a round as deep as it's wide.
         let thin: Bool
         let tallest: CGFloat
         let widest: CGFloat
@@ -364,13 +369,13 @@ nonisolated enum CanopyPainter {
                 // moved along the ground by the slice's height above the foot, and lighter the
                 // higher the slice, so the shade fades toward its tip.
                 let cx = caster.foot.x + slice.dx + job.fall.dx * slice.up - left
-                // A gate's arch is thin: each run a band two points deep (`Caster.thin`).
-                let ry = caster.thin ? min(2, max(0.5, slice.half / 2)) : max(0.5, slice.half / 2)
+                // A gate's arch: each run a band as deep as the gate goes back into the screen (`Caster.thin`).
+                let ry = caster.thin ? min(gateDepth, max(0.5, slice.half / 2)) : max(0.5, slice.half / 2)
                 // A building is a block: each slice its cross-section, a round as deep as it is wide,
                 // set back from its front so none lies out in front of its base (as rounds about its
                 // foot, one did, playtesting 2026-11-16; as thin bands, it cast only slivers at midday,
                 // the user, 2026-11-18).
-                let cy = top - (caster.foot.y + job.fall.dy * slice.up) - (caster.walls && !caster.thin ? ry : 0)
+                let cy = top - (caster.foot.y + job.fall.dy * slice.up) - (caster.walls ? ry : 0)
                 let depth = 1 - tipFade * Float(min(1, slice.up / tallest))
                 if fill(&mask, side: full, cx: cx, cy: cy, rx: slice.half, ry: ry, depth: depth) { any = true }
             }

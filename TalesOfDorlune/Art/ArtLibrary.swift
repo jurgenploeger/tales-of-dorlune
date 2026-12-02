@@ -2274,7 +2274,9 @@ final class ArtLibrary {
 
     /// Illustrated bust for the speech window. Temporary human replacements keep their current look.
     func npcConversationPortrait(_ id: String) -> UIImage? {
-        guard GameSession.temporaryHumanNPCArt(id) == nil else { return nil }
+        // A paused dwarf, shown as a human (`GameSession.temporaryHumanNPCArt`): their human portrait
+        // (docs/ai-sprite-test/npc-portraits, batch 10), else none and their walking sprite stands in.
+        guard GameSession.temporaryHumanNPCArt(id) == nil else { return artImage("portrait_\(id)_human_neutral") }
         return artImage("portrait_\(id)_neutral")
     }
 

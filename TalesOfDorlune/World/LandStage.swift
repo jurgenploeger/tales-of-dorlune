@@ -931,7 +931,12 @@ final class LandStage {
         position.y += map.height(at: map.center(of: cell))
         node.position = position
         node.zPosition = -ground
-        shade(node, standingOn: cell)
+        // Not a building: its walls are drawn lit already, and it stands on a level its lot was cleared on,
+        // so a slope's shade under its one cell (or a face beside it) dimmed the whole house (the user,
+        // 2026-12-02: a cottage on a hill by a cave stood out darker).
+        if wind.flatMap({ art.asset($0)?.kind }) != "building" {
+            shade(node, standingOn: cell)
+        }
         if let wind, let frames = art.windFrames(wind, texture: sprite.texture) {
             // Timed by where it stands on the continent, so the wind runs on across the border.
             WindField.shared.add(node, frames: frames, at: CGPoint(x: position.x + shift.dx, y: position.y + shift.dy), land: world)
