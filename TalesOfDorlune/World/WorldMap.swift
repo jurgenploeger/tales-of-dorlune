@@ -978,6 +978,28 @@ nonisolated final class WorldMap: @unchecked Sendable {
         return false
     }
 
+    /// The cells a landmark stands on (maps.json decor with a `size`, `LandPlanner.planDecor`), for `nearLandmark`.
+    private(set) var landmarkCells: Set<GridPoint> = []
+
+    func reserveLandmark(_ cells: [GridPoint]) { landmarkCells.formUnion(cells) }
+
+    /// Whether a landmark stands within `landmarkClear` cells of `cell`: nothing in the way (a tree, a boulder) grows
+    /// there, so it stands in a clearing of its own (the user, 2026-12-02: the seed sail by Windswept Downs "is now
+    /// being hidden by trees"). Wider than a building's ring, as a landmark is meant to be seen.
+    func nearLandmark(_ cell: GridPoint) -> Bool {
+        guard !landmarkCells.isEmpty else { return false }
+        let reach = Self.landmarkClear
+        for dr in -reach...reach {
+            for dc in -reach...reach where landmarkCells.contains(GridPoint(col: cell.col + dc, row: cell.row + dr)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// How many cells round a landmark nothing in the way grows (`nearLandmark`).
+    static let landmarkClear = 3
+
     func randomFreeCell(within radius: Int, using rng: inout SeededRandom) -> GridPoint? {
         for _ in 0..<400 {
             let cell = GridPoint(col: center.col + Int.random(in: -radius...radius, using: &rng),
