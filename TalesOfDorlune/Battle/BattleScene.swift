@@ -2118,11 +2118,12 @@ final class BattleActor: SKNode {
         }
     }
 
-    /// Eligible opponents show the warm rune. Ineligible fighters retain their resting marker.
+    /// Eligible opponents show the warm rune; the rest of the time it's hidden (the user, 2026-12-02: "When it's not my
+    /// turn to pick, the orange circles around the opponents can be hidden"), their contact shadow still under them.
     func setHighlighted(_ highlighted: Bool) {
         if let opposingTargetRune {
-            opposingTargetRune.colorBlendFactor = highlighted ? 0 : 0.85
-            opposingTargetRune.alpha = highlighted ? 1 : 0.55
+            opposingTargetRune.colorBlendFactor = 0
+            opposingTargetRune.alpha = highlighted ? 1 : 0
             return
         }
         guard let ring else { return }

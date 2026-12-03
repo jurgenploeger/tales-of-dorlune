@@ -46,10 +46,10 @@ final class ContinentScene: SKScene {
         let sunk: Set<GridPoint>
         /// Whether it comes down to the sea anywhere, so has a bank along it (`drawBank`).
         let coastal: Bool
-        /// Its minimap, one pixel a cell (`WorldScene.overview`), made when it's first wanted; and
-        /// remembered for the world map and the lands round it (`WorldOverview`).
+        /// Its minimap, `MapArt.scale` pixels a cell with its own trees and buildings (`MapArt`), made when it's
+        /// first wanted; and remembered for the world map and the lands round it (`WorldOverview`).
         lazy var overview: CGImage = {
-            let image = WorldScene.overview(of: self.map, art: ArtLibrary.shared)
+            let image = WorldScene.illustrated(of: self.map, plan: self.stage.plan, art: ArtLibrary.shared)
             WorldOverview.shared.remember(self.def.id, image, spots: WorldOverview.spots(of: self.map))
             return image
         }()
@@ -1592,20 +1592,24 @@ final class ContinentScene: SKScene {
         let margin = 40
         let columns = def.width + margin * 2, rows = def.height + margin * 2
         let own = land.overview
-        guard let context = CGContext(data: nil, width: columns, height: rows, bitsPerComponent: 8, bytesPerRow: columns * 4,
+        // `MapArt.scale` pixels a cell, as the lands' pictures are (a smaller one, a cave's, stretched to fit).
+        let k = CGFloat(MapArt.scale)
+        guard let context = CGContext(data: nil, width: columns * MapArt.scale, height: rows * MapArt.scale, bitsPerComponent: 8,
+                                      bytesPerRow: columns * MapArt.scale * 4,
                                       space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         else { return nil }
         context.interpolationQuality = .none
         let sea = WorldMap.seaColor
         context.setFillColor(red: CGFloat(sea.r) / 255, green: CGFloat(sea.g) / 255, blue: CGFloat(sea.b) / 255, alpha: 1)
-        context.fill(CGRect(x: 0, y: 0, width: columns, height: rows))
+        context.fill(CGRect(x: 0, y: 0, width: CGFloat(columns) * k, height: CGFloat(rows) * k))
         let drawn = WorldOverview.shared.images
         // Lands not drawn yet in their ground's colour, till the continent lays them out and hands
         // their pictures over (`Land.overview`), and the minimap's drawn again. Not laid out for the
         // world map meanwhile: one layout at a time (`MapLayouts`), and the land you walk into
         // waited behind them.
         for (other, offset) in Continent.lands(near: def, within: margin) {
-            let frame = CGRect(x: offset.col + margin, y: offset.row + margin, width: other.width, height: other.height)
+            let frame = CGRect(x: CGFloat(offset.col + margin) * k, y: CGFloat(offset.row + margin) * k,
+                               width: CGFloat(other.width) * k, height: CGFloat(other.height) * k)
             if let image = drawn[other.id] {
                 context.draw(image, in: frame)
                 continue
@@ -1614,7 +1618,7 @@ final class ContinentScene: SKScene {
             let color = PixelColor(r: UInt8(red * 255), g: UInt8(green * 255), b: UInt8(blue * 255))
             if let shape = WorldScene.silhouette(of: other, color: color) { context.draw(shape, in: frame) }
         }
-        context.draw(own, in: CGRect(x: margin, y: margin, width: def.width, height: def.height))
+        context.draw(own, in: CGRect(x: CGFloat(margin) * k, y: CGFloat(margin) * k, width: CGFloat(def.width) * k, height: CGFloat(def.height) * k))
         guard let made = context.makeImage() else { return nil }
         let picture = WorldScene.MinimapPicture(image: UIImage(cgImage: made), origin: GridPoint(col: -margin, row: -margin),
                                                 columns: columns, rows: rows)

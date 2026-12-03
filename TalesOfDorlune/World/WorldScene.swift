@@ -1793,7 +1793,7 @@ final class WorldScene: SKScene {
             let cell = map.cell(at: npc.node.position)
             guard !npc.node.isHidden, seen(cell) else { return nil }
             guard let kind = session.minimapKind(for: npc.def) else { return nil }
-            return GameSession.MinimapMark(cell: cell, kind: kind)
+            return GameSession.MinimapMark(cell: cell, kind: kind, art: npc.def.art)
         }
         // What you lost, where it lies.
         let lost = pileNodes.sorted { $0.key.uuidString < $1.key.uuidString }
@@ -1891,27 +1891,35 @@ final class WorldScene: SKScene {
         return picture
     }
 
-    /// `image` with every cell you haven't seen painted the minimap window's own dark blue.
+    /// `image` with every cell you haven't seen painted the minimap window's own dark blue: one pixel a cell, or
+    /// `MapArt.scale` (or any whole number of pixels a cell, the same across and down).
     static func fog(_ image: UIImage, seen: Data?, columns: Int, rows: Int) -> UIImage {
-        guard let source = image.cgImage, source.width == columns, source.height == rows,
-              let context = CGContext(data: nil, width: columns, height: rows, bitsPerComponent: 8, bytesPerRow: columns * 4,
+        guard let source = image.cgImage, columns > 0, rows > 0, source.width % columns == 0 else { return image }
+        let k = source.width / columns
+        let width = columns * k, height = rows * k
+        guard k > 0, source.height == height,
+              let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
                                       space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
               let data = context.data
         else { return image }
-        context.draw(source, in: CGRect(x: 0, y: 0, width: columns, height: rows))
-        let pixels = data.bindMemory(to: UInt8.self, capacity: columns * rows * 4)
+        context.draw(source, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let pixels = data.bindMemory(to: UInt8.self, capacity: width * height * 4)
         for row in 0..<rows {
             for col in 0..<columns {
                 let index = row * columns + col
                 if let seen, index / 8 < seen.count, seen[index / 8] & UInt8(1 << (index % 8)) != 0 { continue }
                 // The bitmap's rows run north to south; the grid's count up from the south.
-                let pixel = ((rows - 1 - row) * columns + col) * 4
-                // Not where it's clear: a land next door's, in this one's box.
-                guard pixels[pixel + 3] > 0 else { continue }
-                pixels[pixel] = 13
-                pixels[pixel + 1] = 31
-                pixels[pixel + 2] = 56
-                pixels[pixel + 3] = 255
+                for dy in 0..<k {
+                    for dx in 0..<k {
+                        let pixel = (((rows - 1 - row) * k + dy) * width + col * k + dx) * 4
+                        // Not where it's clear: a land next door's, in this one's box.
+                        guard pixels[pixel + 3] > 0 else { continue }
+                        pixels[pixel] = 13
+                        pixels[pixel + 1] = 31
+                        pixels[pixel + 2] = 56
+                        pixels[pixel + 3] = 255
+                    }
+                }
             }
         }
         guard let output = context.makeImage() else { return image }
@@ -1921,9 +1929,17 @@ final class WorldScene: SKScene {
     /// One pixel per tile, for the HUD minimap (and the world map, `WorldOverview`).
     private(set) lazy var minimap: UIImage = {
         let image = Self.overview(of: map, art: art)
-        if Continent.origin(of: def) != nil { WorldOverview.shared.remember(def.id, image, spots: WorldOverview.spots(of: map)) }
+        if Continent.origin(of: def) != nil {
+            WorldOverview.shared.remember(def.id, MapArt.illustrate(base: image, map: map, plan: nil, art: art), spots: WorldOverview.spots(of: map))
+        }
         return UIImage(cgImage: image)
     }()
+
+    /// A land's picture for the world map and the minimap: `overview` drawn as pixel art, `MapArt.scale` pixels a
+    /// cell, with its trees and buildings where `plan` set them down (`MapArt`).
+    static func illustrated(of map: WorldMap, plan: LandPlan?, art: ArtLibrary) -> CGImage {
+        MapArt.illustrate(base: overview(of: map, art: art), map: map, plan: plan, art: art)
+    }
 
     /// A map one pixel a cell, in its own (palette-graded) tiles, averaged: a purple wood looks
     /// purple here too. Graded with the map's palette itself: the HUD asks for the minimap as soon as

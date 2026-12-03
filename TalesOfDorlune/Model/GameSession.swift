@@ -114,6 +114,8 @@ final class GameSession {
         enum Kind { case quest, questNew, questReady, healer, shop, smith, weaver, barber, bank, guild, chest, stairsDown, stairsUp, waystone, lost }
         let cell: GridPoint
         let kind: Kind
+        /// Whose it is (their NPC art), for their portrait on its pin (`MapPin`); none for a thing.
+        var art: String? = nil
     }
     /// Recent system messages, shown Fairyland Online-style in the HUD.
     private(set) var log: [LogLine] = []
