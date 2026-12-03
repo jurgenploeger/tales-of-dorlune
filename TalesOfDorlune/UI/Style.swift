@@ -29,6 +29,9 @@ enum HUDStyle {
     /// Deep brown, the carved wood's darkest: dark text on light buttons, outlines.
     static let ink = Color(red: 0.24, green: 0.14, blue: 0.05)
     static let orange = Color(red: 0.98, green: 0.52, blue: 0.16)
+    /// A fight or another risky action's button (Fight!, Rematch!, Remove friend): the glossy capsule
+    /// warmed red (`PixelButtonStyle`).
+    static let danger = Color(red: 1, green: 0.55, blue: 0.5)
     /// The close button's lit top and shaded foot, either side of `orange`.
     static let closeLight = Color(red: 1, green: 0.75, blue: 0.4)
     static let closeDeep = Color(red: 0.75, green: 0.3, blue: 0.05)
@@ -612,6 +615,16 @@ struct OrangeCloseButton: View {
             Image("WoodClose")
                 .resizable()
                 .frame(width: 30, height: 30)
+                // Glossy (the user, 2026-12-03): a shine across the enamel's top and a dark rim round
+                // it, on the one close button every window uses.
+                .overlay {
+                    Ellipse()
+                        .fill(LinearGradient(colors: [.white.opacity(0.6), .white.opacity(0)], startPoint: .top, endPoint: .bottom))
+                        .frame(width: 13, height: 7)
+                        .offset(y: -5)
+                        .allowsHitTesting(false)
+                }
+                .overlay { Circle().strokeBorder(Color(red: 0.25, green: 0.1, blue: 0.02).opacity(0.85), lineWidth: 1.2) }
                 .frame(width: minimumHitSize, height: minimumHitSize)
                 .contentShape(Rectangle())
         }
@@ -957,31 +970,35 @@ struct PixelButtonStyle: ButtonStyle {
     var primary = false
 
     /// The carved capsule for this tint (tools/hud_game_art.py): gold, or the plain birch for the cream and
-    /// dim ones; nil for a colour of its own (red to undo, green, orange), drawn as before.
-    private var wood: Bool? {
-        if tint == HUDStyle.gold { return true }
-        if tint == HUDStyle.buttonFace || tint == HUDStyle.cream || tint == HUDStyle.dim { return false }
-        return nil
+    /// dim ones. Every other colour (red to undo or fight, green, orange) is the same glossy gold capsule
+    /// washed in it (`wash`), never a flat one of its own (the user, 2026-12-03: "it should use the style
+    /// we have for every other button").
+    private var wood: Bool {
+        !(tint == HUDStyle.buttonFace || tint == HUDStyle.cream || tint == HUDStyle.dim)
+    }
+
+    /// The colour laid over the gold capsule (multiplied), half way to white so the carving still shows;
+    /// nil for the gold and birch ones themselves.
+    private var wash: Color? {
+        guard wood, tint != HUDStyle.gold else { return nil }
+        var r: CGFloat = 1, g: CGFloat = 1, b: CGFloat = 1, a: CGFloat = 1
+        UIColor(tint).getRed(&r, green: &g, blue: &b, alpha: &a)
+        // The gold's own yellow taken back out where the tint has none, so a red reads red.
+        return Color(red: min(1, 0.45 + r * 0.6), green: min(1, 0.35 + g * 0.65), blue: min(1, 0.55 + b * 0.6))
     }
 
     func makeBody(configuration: Configuration) -> some View {
         let label = configuration.label
             .labelStyle(ButtonLabelStyle())
             .font(HUDStyle.font(primary ? 18 : compact ? 11 : 13))
-            .foregroundStyle(wood == false ? HUDStyle.woodText : HUDStyle.ink)
+            .foregroundStyle(!wood ? HUDStyle.woodText : HUDStyle.ink)
             .padding(.vertical, primary ? 15 : compact ? 6 : 9)
-        return Group {
-            if wood != nil {
-                WoodCapsuleContent {
-                    label
-                        .multilineTextAlignment(.center)
-                        .lineLimit(4)
-                        .minimumScaleFactor(0.75)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } else {
-                label.padding(.horizontal, primary ? 24 : compact ? 12 : 16)
-            }
+        return WoodCapsuleContent {
+            label
+                .multilineTextAlignment(.center)
+                .lineLimit(4)
+                .minimumScaleFactor(0.75)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .contentShape(Rectangle())
         .background { face(pressed: configuration.isPressed) }
@@ -995,18 +1012,10 @@ struct PixelButtonStyle: ButtonStyle {
 extension PixelButtonStyle {
     @ViewBuilder
     private func face(pressed: Bool) -> some View {
-        if let gold = wood {
-            WoodThreeSlice.capsule(gold: gold, pressed: pressed)
-                .opacity(tint == HUDStyle.dim ? 0.8 : 1)
-                .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: pressed ? 0 : 2)
-        } else {
-            // Only the face casts the shadow, under the button. The outline goes on after it: a
-            // shadow on both draws the outline's again inside the face, 3 pt below its top edge.
-            Capsule()
-                .fill(LinearGradient(colors: [HUDStyle.buttonShine, tint, tint.opacity(0.85)], startPoint: .top, endPoint: .bottom))
-                .shadow(color: .black.opacity(0.35), radius: 0, x: 0, y: pressed ? 0 : 3)
-                .overlay(Capsule().strokeBorder(HUDStyle.frameDark.opacity(0.7), lineWidth: 1.5))
-        }
+        WoodThreeSlice.capsule(gold: wood, pressed: pressed)
+            .colorMultiply(wash ?? .white)
+            .opacity(tint == HUDStyle.dim ? 0.8 : 1)
+            .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: pressed ? 0 : 2)
     }
 }
 

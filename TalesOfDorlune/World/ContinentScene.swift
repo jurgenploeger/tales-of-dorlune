@@ -636,7 +636,7 @@ final class ContinentScene: SKScene {
             player.setWalking(true)
             sliding = false
         } else if onIce, player.path.isEmpty, slide.dx * slide.dx + slide.dy * slide.dy > 36 {
-            // Let go on ice, you slide on a moment (about 0.4 s, half that with Reduce Motion), along
+            // Let go on ice, you slide on a moment (about 0.75 s, half that with Reduce Motion), along
             // what you can't go through, and stop at once against it.
             if !sliding {
                 sliding = true
@@ -659,10 +659,17 @@ final class ContinentScene: SKScene {
             player.walk(toward: place.spot, going: place.going, dt: dt) { [unowned self] in self.canStand(at: $0) && !self.leadsAway($0) }
             player.zPosition = depth(at: player.position)
         } else {
+            let was = player.position
             player.setWalking(player.followPath(dt: dt) || !player.path.isEmpty)
             player.zPosition = depth(at: player.position)
+            // Walking where you tapped on ice, you carry your way on and glide a little where it ends.
+            if onIce, dt > 0 {
+                let moved = CGVector(dx: (player.position.x - was.x) / CGFloat(dt), dy: (player.position.y - was.y) / CGFloat(dt))
+                if moved.dx * moved.dx + moved.dy * moved.dy > 36 { slide = moved; sliding = false }
+            }
         }
-        if !pushed, !sliding || slide.dx * slide.dx + slide.dy * slide.dy <= 36 {
+        // Off the ice, or slowed to a stop, your glide's over.
+        if !pushed, !onIce || slide.dx * slide.dx + slide.dy * slide.dy <= 36 {
             slide = .zero
             sliding = false
         }
@@ -770,8 +777,8 @@ final class ContinentScene: SKScene {
     private var sliding = false
     /// How quickly your feet take you where you push on ice (a second's share), and how long you slide
     /// on after letting go.
-    private static let iceGrip: CGFloat = 4
-    private static let iceSlide: CGFloat = 0.4
+    private static let iceGrip: CGFloat = 2.2
+    private static let iceSlide: CGFloat = 0.75
 
     /// Whether you can step onto a point from where you stand: onto ground you can walk on (on a land
     /// not laid out yet, anywhere but its rivers and lakes, `World.isWalkable`), and over a border

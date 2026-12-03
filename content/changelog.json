@@ -2,6 +2,17 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
+      "version": "0.9.286",
+      "date": "2026-12-03",
+      "title": "Slippery ice and joined-up roads",
+      "notes": [
+        "Ice is slippery: you glide a little after you stop, and can't walk through a bridge from the ice.",
+        "Roads run on without a gap where Rosen Lake meets Moonglow, and curve smoothly onto bridges.",
+        "The Fallen Star looks angry now, and its Fight! button matches the rest of the game.",
+        "Text in conversations stays clear of the close button, and gold words are easier to read."
+      ]
+    },
+    {
       "version": "0.9.285",
       "date": "2026-12-03",
       "title": "Cows, cottages and softer nights",
