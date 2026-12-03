@@ -10,7 +10,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.9.299"
+    MARKETING_VERSION: "0.9.300"
     CURRENT_PROJECT_VERSION: "1"
 
 targets:
