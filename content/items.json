@@ -321,6 +321,64 @@
       "accent": "#D9B060"
     },
     {
+      "id": "outfit_traveller",
+      "icon": "shield-check",
+      "art": "item_outfit_traveller",
+      "name": "Traveller's Outfit",
+      "type": "armor",
+      "level": 3,
+      "price": 120,
+      "stats": {
+        "defense": 5,
+        "hp": 8
+      },
+      "description": "A teal tunic and sturdy boots for the open road. Worn whole, over everything but your weapon.",
+      "outfit": "traveller",
+      "dyeable": true,
+      "hides": ["head", "legs", "gloves", "boots", "cape", "necklace", "accessory"],
+      "recolor": [
+        {
+          "hue": [
+            85,
+            170
+          ],
+          "minSaturation": 0.3,
+          "to": 178,
+          "saturation": 0.75,
+          "value": 0.85
+        }
+      ]
+    },
+    {
+      "id": "outfit_steel",
+      "icon": "shield-plus",
+      "art": "item_outfit_steel",
+      "name": "Steel Outfit",
+      "type": "armor",
+      "level": 12,
+      "price": 260,
+      "stats": {
+        "defense": 8,
+        "hp": 12
+      },
+      "description": "Steel armour with an open-faced helmet, fitted to move in. Worn whole, over everything but your weapon.",
+      "outfit": "steel",
+      "dyeable": true,
+      "hides": ["head", "legs", "gloves", "boots", "cape", "necklace", "accessory"],
+      "recolor": [
+        {
+          "hue": [
+            85,
+            170
+          ],
+          "minSaturation": 0.3,
+          "to": 210,
+          "saturation": 0.15,
+          "value": 0.8
+        }
+      ]
+    },
+    {
       "id": "chain_mail",
       "bareHead": true,
       "recolor": [

@@ -343,6 +343,9 @@ struct WindowTitle: View {
         self.onClose = onClose
     }
 
+    /// Room for the frame's carved corner leaf, past the window's inset, before a title on the bar.
+    static let cornerLeaf: CGFloat = 8
+
     private var text: Text {
         guard let detail else { return Text(title) }
         let tint = detailTint ?? (bar ? HUDStyle.barText.opacity(0.75) : HUDStyle.dim)
@@ -373,7 +376,9 @@ struct WindowTitle: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, leadingInset)
+            // On the bar, clear of the frame's carved leaf in the window's top-left corner: at the
+            // content's 16 the Inventory's "I" touched it (the designer, 2026-12-03).
+            .padding(.leading, leadingInset + (bar ? Self.cornerLeaf : 0))
             // The close button sits over the window's corner (playtesting 2026-10-25: "Put all the
             // close buttons overlayed top right of the modals"): its room kept clear here.
             .padding(.trailing, OrangeCloseButton.room + 8 + trailingRoom)
@@ -964,6 +969,7 @@ struct ButtonLabelStyle: LabelStyle {
 }
 
 struct PixelButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var colorScheme
     var tint: Color = HUDStyle.buttonFace
     var compact = false
     /// A screen's main choice (the title screen's Continue and New game): bigger lettering and room.
@@ -1013,6 +1019,9 @@ extension PixelButtonStyle {
     @ViewBuilder
     private func face(pressed: Bool) -> some View {
         WoodThreeSlice.capsule(gold: wood, pressed: pressed)
+            // A washed capsule (Fight!, Remove friend) on the light gold in both looks: the dark gold under
+            // the red wash came out a dull maroon with no gloss (the designer, 2026-12-03, Dark Mode).
+            .environment(\.colorScheme, wash == nil ? colorScheme : .light)
             .colorMultiply(wash ?? .white)
             .opacity(tint == HUDStyle.dim ? 0.8 : 1)
             .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: pressed ? 0 : 2)

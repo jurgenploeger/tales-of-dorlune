@@ -123,6 +123,15 @@ final class GroundTiles {
         // Every other spot, half a cell apart at most: closer, a tile's every pixel measured to twice
         // as many for an edge no smoother.
         for (index, spot) in map.roadSpots.enumerated() where index % 2 == 0 {
+            // Not a spot on a cell of this land's that isn't road any more (a road's old end taken up
+            // where a bridge was moved, `WorldMap.meetRoad`): its edge, drawn over the ground next to
+            // road and cut off a cell further on, showed as steps of road with square corners (the
+            // Pixelart Designer, 2026-12-03, south-west of Rosen Lake's stone bridge).
+            // Only roads at least as wide as a cell's half diagonal, whose own cell was always painted
+            // (a footpath's smoothed line runs between its cells).
+            let middle = GridPoint(col: Int(spot.x.rounded(.down)), row: Int(spot.y.rounded(.down)))
+            if spot.half >= 0.75, map.contains(middle), map.owns(middle), map.ground[middle.row][middle.col] != .path,
+               !map.bridgeCells.contains(middle) { continue }
             // As far again as where two roads' edges round into each other (`ArtLibrary.roadFillet`):
             // every cell near a junction knows both, or the rounding stopped at a cell's edge.
             let reach = spot.half + Self.roadVerge + 0.1 + ArtLibrary.roadFillet / 4
@@ -255,7 +264,11 @@ final class GroundTiles {
         guard !wet else { return group }
         // A snowy land's road keeps its trodden snow: snowed over too once it showed, it came out in
         // squares of fresh snow down it (the user's screenshot, 2026-12-03, Briarmere).
-        let melting = Self.snowy(map.def) && !band && patched && !road
+        // Only a cell the road itself runs through: one beside it (a grass patch whose 3×3 has road, and no
+        // road spot of its own) melted no snow and showed as a hard green block (the designer, 2026-12-03,
+        // Snow White Forest and Rosen Lake's briar hamlet).
+        let trodden = road && map.contains(cell) && map.ground[cell.row][cell.col] == .path
+        let melting = Self.snowy(map.def) && !band && patched && !trodden
         guard melting || (!snowSeams.isEmpty && !(Self.snowy(map.def) && !band)) else { return group }
         var corners: [GridPoint: Double] = [:]
         var any = false
@@ -276,7 +289,7 @@ final class GroundTiles {
         // On the snowy land too: its cells on the edge of its box (the band's, `grounds`) snowed over
         // whole, road and all, and left a straight strip of fresh snow between the two roads.
         let bare = road ? roadSpots[cell] ?? [] : []
-        if road, bare.isEmpty, Self.snowy(map.def) { return group }
+        if trodden, bare.isEmpty, Self.snowy(map.def) { return group }
         let front: (Double, Double) -> Double = { x, y in
             if bare.contains(where: { spot in
                 let dx = x - spot.x, dy = y - spot.y

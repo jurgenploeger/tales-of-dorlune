@@ -514,7 +514,8 @@ private struct BarberPanel: View {
         // of the vertical space"): your hero big and turning, then every style and every colour at
         // once, each on a plate of its own, then the fee.
         VStack(alignment: .leading, spacing: 12) {
-            TurntablePreview(look: look, race: race, size: 168)
+            // In an outfit the hero turns in it (its sheets draw the hair short or long), as the game shows them.
+            TurntablePreview(look: look, race: race, size: 168, outfit: session.equipped(.armor), weapon: session.equipped(.weapon))
                 .frame(maxWidth: .infinity)
             StylePicker(look: $look, race: race, wraps: true)
                 .padding(12)

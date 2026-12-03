@@ -67,6 +67,13 @@ struct DyeWindow: View {
                         }
                         if let item {
                             outcome(item, result: result)
+                            // An outfit's main and trim in one colour (or amber with golden) read as one cloth.
+                            if item.outfit != nil, let result, OutfitArt.merges(main: result.dyeID, trim: result.trimDyeID) {
+                                Text(L("Its main colour and trim would blend together: a different dye shows the trim."))
+                                    .font(HUDStyle.font(11))
+                                    .foregroundStyle(HUDStyle.dim)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                         HStack(spacing: 10) {
                             if let item, item.isDyed, let chosen {
@@ -126,11 +133,31 @@ struct DyeWindow: View {
     private func parts(_ trim: Bool) -> some View {
         HStack(spacing: 8) {
             ForEach([false, true], id: \.self) { each in
-                Button(each ? L("Trim") : L("Main")) { trimming = each }
+                Button(each ? L("Trim") : L("Main")) {
+                    trimming = each
+                    if let item = piece.flatMap({ session.content.item($0.itemID) }) { suggest(for: item, trim: each) }
+                }
                     .buttonStyle(PixelButtonStyle(tint: each == trim ? HUDStyle.gold : HUDStyle.dim, compact: true))
                     .accessibilityAddTraits(each == trim ? .isSelected : [])
             }
         }
+    }
+
+    /// On an outfit, picks a dye you carry that stands apart from its other colour (outfits.json
+    /// `dyePairs`, the designer's contrasting pairs, first): two of one dye on main and trim read as one
+    /// cloth. Leaves the pick alone on any other piece, or when the one picked already stands apart.
+    private func suggest(for item: ItemDef, trim: Bool) {
+        guard item.outfit != nil else { return }
+        let carried = Set(session.dyesCarried.map(\.id))
+        let other = trim ? item.dyeID : item.trimDyeID
+        func stands(_ id: String) -> Bool {
+            carried.contains(id) && !OutfitArt.merges(main: trim ? other : id, trim: trim ? id : other)
+        }
+        if let dyeID, stands(dyeID) { return }
+        let pairs = OutfitArt.shared.dyePairs
+        let paired = pairs.first { trim ? $0.main == other : $0.trim == other }.map { trim ? $0.trim : $0.main }
+        let preferred = [paired].compactMap { $0 } + pairs.map { trim ? $0.trim : $0.main }
+        dyeID = preferred.first(where: stands) ?? session.dyesCarried.map(\.id).first(where: stands)
     }
 
     /// Pieces under a heading, each a tile to pick.
@@ -140,7 +167,10 @@ struct DyeWindow: View {
             LazyVGrid(columns: Self.tiles, alignment: .leading, spacing: 8) {
                 ForEach(pieces) { each in
                     if let item = session.content.item(each.itemID) {
-                        tile(item, count: each.worn ? 1 : session.count(of: each.itemID), selected: each == chosen) { piece = each }
+                        tile(item, count: each.worn ? 1 : session.count(of: each.itemID), selected: each == chosen) {
+                            piece = each
+                            suggest(for: item, trim: trimming && item.takesTrim)
+                        }
                     }
                 }
             }

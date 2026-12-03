@@ -918,8 +918,78 @@ for item in items.values():
           and all(isinstance(c, str) and HEX.fullmatch(c) for c in palette),
           f"{where} requires six RGB palette colours")
     check(art.get(item.get("art"), {}).get("kind") == "item", f"{where} needs an inventory icon")
-check(set(leg_sources) == {i["id"] for i in items.values() if i["type"] == "armor"},
+check(set(leg_sources) == {i["id"] for i in items.values() if i["type"] == "armor" and "outfit" not in i},
       "each body armour must have one matching leg item")
+
+# Outfits (items.json `outfit`, OutfitArt, tools/outfit_art.py): body wear in the armour slot drawn as one
+# whole curated sheet set (art/outfits/), which hides the other worn pieces' looks (`hides`; their stats
+# still count). They come with no legwear, hat, sheets or drawn-on cut of their own, and no save converts
+# to or from one.
+OUTFITS = ROOT / "art" / "outfits"
+outfit_manifest = json.loads((OUTFITS / "outfits.json").read_text()) if (OUTFITS / "outfits.json").is_file() else {}
+outfit_anchors = json.loads((OUTFITS / "weapon-anchors.json").read_text()) if (OUTFITS / "weapon-anchors.json").is_file() else {}
+outfit_eyes = json.loads((OUTFITS / "eyes.json").read_text()) if (OUTFITS / "eyes.json").is_file() else {}
+OUTFIT_HIDES = {"head", "legs", "gloves", "boots", "cape", "necklace", "accessory"}
+OUTFIT_HEADINGS = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+dye_ids = sorted(i["id"] for i in items.values() if i.get("dye"))
+for item in items.values():
+    if "outfit" not in item:
+        check(not {"dyeable", "hides"} & item.keys(), f"item {item['id']} → dyeable and hides are an outfit's")
+        continue
+    where = f"item {item['id']} →"
+    entry = outfit_manifest.get("outfits", {}).get(item["outfit"])
+    check(item["type"] == "armor", f"{where} an outfit is body wear (type armor)")
+    check(entry is not None, f"{where} outfit {item['outfit']!r} isn't in art/outfits/outfits.json")
+    check(isinstance(item.get("level"), int) and item.get("price", 0) > 0 and bool(item.get("stats")),
+          f"{where} an outfit needs a level, a price and stats")
+    check(isinstance(item.get("dyeable"), bool), f"{where} dyeable must be true or false")
+    hides = item.get("hides")
+    check(isinstance(hides, list) and set(hides) <= OUTFIT_HIDES and len(hides) == len(set(hides)),
+          f"{where} hides lists slots among {sorted(OUTFIT_HIDES)}")
+    check(not {"sheets", "wear", "headpiece", "bareHead", "tier", "pattern"} & item.keys(),
+          f"{where} an outfit has no sheets, wear, headpiece, bareHead, tier or pattern")
+    check(not any(i.get("matchingArmor") == item["id"] for i in items.values()), f"{where} an outfit has no legwear")
+    check(art.get(item.get("art"), {}).get("kind") == "item", f"{where} needs an inventory icon")
+    check(any(item["id"] in npc.get("stock", []) for npc in npcs.values()), f"{where} no shop sells it")
+    if entry is None:
+        continue
+    prefix = entry["prefix"]
+    for race in outfit_manifest["races"]:
+        for length in sorted(set(outfit_manifest["styleLength"].values()) | {outfit_manifest["defaultLength"]}):
+            stem = f"{prefix}_{length}_{race}"
+            for pose, columns in outfit_manifest["poses"].items():
+                files = [f"native/{stem}_{pose}.png"] + [f"masks/{stem}_{pose}_{kind}.png" for kind in ("skin", "hair", "dye")]
+                if pose == "idle":
+                    files.append(f"native/{stem}_idle_shut.png")
+                    files += [f"masks/{stem}_idle_shut_{kind}.png" for kind in ("skin", "hair", "dye")]
+                for name in files:
+                    path = OUTFITS / name
+                    size = struct.unpack(">II", path.read_bytes()[16:24]) if path.is_file() else None
+                    check(size == (64 * columns, 512), f"{where} art/outfits/{name} missing or not {64 * columns}×512")
+                for heading in OUTFIT_HEADINGS:
+                    for column in range(columns):
+                        key = f"{stem}_{pose}_{heading}_{column}"
+                        hand = outfit_anchors.get(key, {}).get("hand")
+                        check(isinstance(hand, list) and len(hand) == 2 and all(0 <= v < 64 for v in hand),
+                              f"{where} weapon-anchors.json has no hand for {key}")
+                        boxes = outfit_eyes.get(key)
+                        check(isinstance(boxes, list) and all(len(b) == 6 and b[0] >= 0 and b[1] >= 0 and b[0] + b[2] <= 64
+                                                                and b[1] + b[3] <= 64 for b in boxes),
+                              f"{where} eyes.json has no boxes (or an empty list) for {key}")
+                        if pose == "idle" and heading in ("E", "SE", "S", "SW", "W"):
+                            check(bool(boxes), f"{where} {key} shows a face but has no eyes to blink")
+hair_ids = set(json.loads((OUTFITS / "hair-dyes.json").read_text())) if outfit_manifest else set()
+for name, entry in outfit_manifest.get("outfits", {}).items():
+    hair_file = OUTFITS / f"{entry.get('hair', 'hair-dyes')}.json"
+    check(hair_file.is_file() and set(json.loads(hair_file.read_text())) == hair_ids,
+          f"art/outfits/outfits.json → outfit {name}: hair table {hair_file.name} missing or not every hair colour")
+    for channel in ("main", "trim"):
+        dyes = entry.get("dyes", {}).get(channel, {})
+        targets = dyes.get("targets", {})
+        check(sorted(targets) == dye_ids and all(len(t) == len(dyes.get("source", [])) for t in targets.values()),
+              f"art/outfits/outfits.json → outfit {name} dyes.{channel} needs every dye, shade for shade (tools/outfit_art.py import)")
+for main, trim in outfit_manifest.get("dyePairs", []):
+    check(main in dye_ids and trim in dye_ids and main != trim, f"art/outfits/outfits.json → dyePairs {main}/{trim}: two different dyes")
 
 for item in items.values():
     if item["type"] in ("gloves", "boots", "necklace"):

@@ -146,6 +146,9 @@ import SpriteKit
 ///   zoom=<z>       the map opens zoomed as if pinched (0.85 to 2.2; 2 = twice as close)
 ///   walk=dx_dy     once the map is up, the hero walks a loop that way (walk=1_0: east, a step up, west,
 ///                  a step down) over and over, with no fights, so a still catches them mid-stride
+///   glide=dx_dy    once the map is up, push the stick that way 1.2 s, let go 2 s, back, let go (ice glide)
+///   tapwalk=dx_dy  once the map is up, tap the cell that far away, then back, every 5 s
+///   side=k         with bridge=: start k lanes out beside the deck (-k: the other side), on the water
 ///   hour=<h>       the calendar starts at that hour of the day (0-23: 21 for night, 18 for dusk)
 ///   date=<MM-DD>   it's that day (or YYYY-MM-DD) for the festive seasons and the daily gift
 ///                  (rewards.json `seasons`: date=10-31 is Halloween, and with gift, its hat comes too)
@@ -897,7 +900,10 @@ enum DebugLaunch {
                 let bridge = bridges[pick]
                 // A jetty from where it leaves the shore, looking out; a bridge from its middle.
                 let along = !bridge.landsAtEnd ? bridge.start : !bridge.landsAtStart ? bridge.end : (bridge.start + bridge.end) / 2
-                session.playerPosition = grid.center(of: bridge.cell(lane: bridge.lane, along: along))
+                // `side=k` (with bridge=): k lanes off the deck's side instead, out on the water (-k the other side).
+                let side = flags["side"].flatMap { Int($0) } ?? 0
+                let lane = side < 0 ? bridge.lane + side : side > 0 ? bridge.lane + bridge.lanes - 1 + side : bridge.lane
+                session.playerPosition = grid.center(of: bridge.cell(lane: lane, along: along))
             }
         }
         // `lake=N`: out in the middle of the land's Nth lake (on the ice, where it's frozen over).
@@ -1225,6 +1231,46 @@ enum DebugLaunch {
                         for (move, seconds) in legs {
                             coordinator.input.move = move
                             try? await Task.sleep(for: .seconds(seconds))
+                        }
+                    }
+                }
+            }
+        }
+        // `glide=1_0`: push that way 1.2 s, let go 2 s, push back 1.2 s, let go 2 s, over and over
+        // (the glide on ice). `tapwalk=dx_dy`: as if you tapped that many cells away, then back.
+        if let glide = flags["glide"] {
+            let way = glide.split(separator: "_").compactMap { Double($0) }
+            if way.count == 2 {
+                Task {
+                    for _ in 0..<720 where !(coordinator.isReady && coordinator.mapScene.view != nil) {
+                        try? await Task.sleep(for: .milliseconds(250))
+                    }
+                    coordinator.mapScene.holdsEncounters = true
+                    try? await Task.sleep(for: .seconds(2))
+                    while !Task.isCancelled {
+                        for sign in [1.0, -1.0] {
+                            coordinator.input.move = CGVector(dx: way[0] * sign, dy: way[1] * sign)
+                            try? await Task.sleep(for: .milliseconds(1200))
+                            coordinator.input.move = .zero
+                            try? await Task.sleep(for: .seconds(2))
+                        }
+                    }
+                }
+            }
+        }
+        if let tap = flags["tapwalk"] {
+            let way = tap.split(separator: "_").compactMap { Int($0) }
+            if way.count == 2 {
+                Task {
+                    for _ in 0..<720 where !(coordinator.isReady && coordinator.mapScene.view != nil) {
+                        try? await Task.sleep(for: .milliseconds(250))
+                    }
+                    coordinator.mapScene.holdsEncounters = true
+                    try? await Task.sleep(for: .seconds(2))
+                    while !Task.isCancelled {
+                        for sign in [1, -1] {
+                            (coordinator.mapScene as? ContinentScene)?.tapWalkForDebug(way[0] * sign, way[1] * sign)
+                            try? await Task.sleep(for: .seconds(5))
                         }
                     }
                 }

@@ -1344,7 +1344,8 @@ private struct ElementGem {
         case .wood: self.init(light: (0.7, 0.95, 0.45), base: (0.22, 0.56, 0.15), deep: (0.07, 0.3, 0.06))
         case .earth: self.init(light: (0.92, 0.76, 0.5), base: (0.66, 0.43, 0.2), deep: (0.36, 0.2, 0.06))
         case .metal: self.init(light: (1, 1, 1), base: (0.72, 0.76, 0.84), deep: (0.38, 0.42, 0.52), engraved: (0.25, 0.29, 0.4))
-        case .light: self.init(light: (1, 0.99, 0.8), base: (1, 0.82, 0.25), deep: (0.68, 0.45, 0), engraved: (0.52, 0.32, 0))
+        // Engraved darker: (0.52, 0.32, 0) was 3.1 : 1 on its shaded foot; this is 4.9 : 1 there, 7.1 on its gold.
+        case .light: self.init(light: (1, 0.99, 0.8), base: (1, 0.82, 0.25), deep: (0.68, 0.45, 0), engraved: (0.38, 0.21, 0))
         case .dark: self.init(light: (0.8, 0.64, 1), base: (0.48, 0.28, 0.76), deep: (0.2, 0.07, 0.4))
         case .neutral: self.init(light: (1, 1, 1), base: (0.82, 0.84, 0.88), deep: (0.46, 0.49, 0.57), engraved: (0.3, 0.33, 0.4))
         }
