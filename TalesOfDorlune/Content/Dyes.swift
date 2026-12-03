@@ -291,7 +291,9 @@ nonisolated extension ItemDef {
     /// weapons should be dyed") take a dye; a festive hat (`hat`), a cape or a trinket doesn't. A weapon's
     /// icon and its held sprites (`GearArt`) are recoloured toward the dye from their own main colour.
     var canBeDyed: Bool {
-        switch type {
+        // An outfit by its own `dyeable`: main cloth and trim are its dye masks' red and green (OutfitArt).
+        if outfit != nil { return dyeable == true }
+        return switch type {
         case .armor, .gloves, .boots, .weapon: true
         case .head: hat == nil
         default: false
@@ -304,6 +306,7 @@ nonisolated extension ItemDef {
     /// where a sheet has a trim (`DyeDef.trims`: chain mail, a snow cloak, a ranger's hood haven't).
     /// Gloves and boots are one colour.
     var takesTrim: Bool {
+        if outfit != nil { return dyeable == true }
         switch type {
         case .weapon:
             return !DyeDef.oneColour.contains(baseID)

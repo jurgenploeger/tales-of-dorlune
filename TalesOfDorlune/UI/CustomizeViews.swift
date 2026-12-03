@@ -61,6 +61,10 @@ struct TurntablePreview: View {
     let look: Look
     let race: RaceDef
     var size: CGFloat = 164
+    /// An outfit the hero wears (items.json `outfit`) and the weapon in hand: shown in it, as the game
+    /// draws them (the barber's; a new hero wears none).
+    var outfit: ItemDef? = nil
+    var weapon: ItemDef? = nil
     private let order: [Direction] = [.down, .right, .up, .left]
 
     var body: some View {
@@ -68,7 +72,8 @@ struct TurntablePreview: View {
             let step = Int(context.date.timeIntervalSinceReferenceDate / 0.9) % order.count
             Image(uiImage: ArtLibrary.shared.preview(from: race.sheet(for: look.gender), recolor: GameSession.rules(for: look), key: look.key,
                                                      facing: order[step], layers: GameSession.layers(race: race, look: look),
-                                                     chibi: GameSession.townHeroFitting(race: race, look: look)))
+                                                     chibi: GameSession.townHeroFitting(race: race, look: look),
+                                                     outfit: GameSession.outfitFitting(race: race, look: look, armor: outfit, weapon: weapon)))
                 .interpolation(.none)
                 .resizable()
                 .scaledToFit()

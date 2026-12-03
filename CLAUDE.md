@@ -555,6 +555,14 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   Dwarves wear the human head on their own short body (`GRAFT`; run `tools/wear_art.py --heads` and
   `--dwarf-hats` after). Rerun after changing a race's sheet, and look at `--preview` before committing. Gloves, boots and necklaces are painted on by GearOverlay (`tools/gear_preview.py --trinkets`),
   and the festive seasons' hats, masks and scarves and the status capes go on from pieces `tools/wear_art.py` cut out.
+- Outfits (items.json `outfit`, `dyeable`, `hides`; `TalesOfDorlune/Art/OutfitArt.swift`; `tools/outfit_art.py import
+  <package>`): new body wear in the armour slot, the whole hero drawn from curated 64-pixel sheets in `art/outfits/` (per
+  outfit, human or elf, short or long hair: `outfits.json` `styleLength`), at NPC size (36 pixels painted, feet at (32, 61),
+  never the old 35/51 reduction). Skin and hair recoloured by exact lookups on their masks, dyes on the dye mask's main
+  (red) and trim (green) only, the weapon's side sprite laid at each frame's hand (`weapon-anchors.json`, front or behind),
+  blinking from `idle_shut` only where every boxed eye shut (`eyes.json`). Worn, nothing else is drawn (its stats still
+  count); without one every hero is drawn as before, and adventurers and monster drops never pick one. ArtLibrary tries an
+  outfit first (`outfitFittings`). Placeholder art: the 2026-12-03 pilot's revision 4 till revision 5 is cleared.
 - `tools/worn_marks.py`: where gloves and boots go on each hero body, marked once, frame by frame
   (`art/sprites/marks_<body>.png`: red a glove, blue a boot, the paler of each its band), which
   `GearOverlay.trinkets` and `tools/gear_preview.py` paint; found as skin while dressing, a body with white

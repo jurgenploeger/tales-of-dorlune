@@ -96,6 +96,9 @@ final class ArtLibrary {
     private var layerSets: [String: [ArtLayer]] = [:]
     private var chibiFittings: [String: ChibiPreview.Fitting] = [:]
     private var fallbackChibiFittings: [String: ChibiPreview.Fitting] = [:]
+    /// A hero wearing an outfit (items.json `outfit`): drawn from its curated sheets (`OutfitArt`) before
+    /// any other route, and by the routes before it if those sheets can't be had.
+    private var outfitFittings: [String: OutfitArt.Fitting] = [:]
 
     init() {
         do {
@@ -206,7 +209,7 @@ final class ArtLibrary {
     /// the base still supplies the frame size and directions.
     func register(_ id: String, from base: String, recolor rules: [RecolorRule], key: String, gear: GearLook? = nil,
                   layers: [ArtLayer]? = nil, chibi: ChibiPreview.Fitting? = nil,
-                  fallbackChibi: ChibiPreview.Fitting? = nil) {
+                  fallbackChibi: ChibiPreview.Fitting? = nil, outfit: OutfitArt.Fitting? = nil) {
         guard runtime[id]?.key != key else { return }
         let kind = asset(base)?.kind ?? "monster"
         runtime[id] = (ArtAsset(id: id, kind: kind, frame: nil, directions: nil, scale: nil, derive: Derivation(from: base, recolor: rules), faces: nil), key)
@@ -214,6 +217,7 @@ final class ArtLibrary {
         layerSets[id] = layers
         chibiFittings[id] = chibi
         fallbackChibiFittings[id] = fallbackChibi
+        outfitFittings[id] = outfit
         textures[id] = nil
         gradedTextures[id] = nil
         cycles[id] = nil
@@ -243,9 +247,9 @@ final class ArtLibrary {
 
     /// A one-off recoloured portrait for pickers and previews (cached by `key`).
     func preview(from base: String, recolor rules: [RecolorRule], key: String, facing direction: Direction = .down,
-                 layers: [ArtLayer]? = nil, chibi: ChibiPreview.Fitting? = nil) -> UIImage {
-        let id = "preview:" + base + ":" + key + ":" + (layers ?? []).map(\.id).joined(separator: "+")
-        register(id, from: base, recolor: rules, key: key, layers: layers, chibi: chibi)
+                 layers: [ArtLayer]? = nil, chibi: ChibiPreview.Fitting? = nil, outfit: OutfitArt.Fitting? = nil) -> UIImage {
+        let id = "preview:" + base + ":" + key + ":" + (layers ?? []).map(\.id).joined(separator: "+") + (outfit.map { ":" + $0.key } ?? "")
+        register(id, from: base, recolor: rules, key: key, layers: layers, chibi: chibi, outfit: outfit)
         return image(id, facing: direction)
     }
 
@@ -2014,6 +2018,10 @@ final class ArtLibrary {
     }
 
     private func makeWalkCycle(_ id: String) -> WalkCycle {
+        if let outfit = outfitFittings[id], let motion = OutfitArt.shared.motion(outfit) {
+            return motion.cycle(scale: 1)
+        }
+        outfitFittings[id] = nil
         if let fitting = chibiFittings[id], let chibi = fitting.renderer.hero(fitting) {
             let scale = fitting.renderer === ChibiPreview.shared ? ChibiPreview.playerDisplayScale : 1
             return chibi.cycle(scale: scale)
@@ -2220,7 +2228,7 @@ final class ArtLibrary {
         let asset = asset(id)
         let kind = kind(of: id)
         var cgImage: CGImage?
-        if chibiFittings[id] != nil, let chibi = walkCycle(id).chibi,
+        if chibiFittings[id] != nil || outfitFittings[id] != nil, let chibi = walkCycle(id).chibi,
            let face = chibi.idle[ChibiHeading(direction).rawValue].first {
             cgImage = picture(of: face)
         } else if let full = sourceImage(id) {
@@ -2261,7 +2269,10 @@ final class ArtLibrary {
         let middle = Self.headMiddle(of: cgImage, top: Int(box.minY), rows: Int(side)) ?? box.midX
         var rect = CGRect(x: min(max(0, (middle - side / 2).rounded()), max(0, CGFloat(cgImage.width) - side)),
                           y: max(0, box.minY - 1), width: side, height: side)
-        if let fitting = chibiFittings[id], walkCycle(id).chibi != nil {
+        // Still an outfit once drawn: `makeWalkCycle` lets go of one whose sheets couldn't be had.
+        if outfitFittings[id] != nil, walkCycle(id).chibi != nil, outfitFittings[id] != nil {
+            rect = OutfitArt.shared.portraitRect
+        } else if let fitting = chibiFittings[id], walkCycle(id).chibi != nil {
             rect = fitting.model?.portraitRect ?? CGRect(x: 12, y: 6, width: 40, height: 40)
         } else if let plain = plainFrame(id), let body = Self.visibleBounds(of: plain), let head = Self.skinBounds(of: plain) {
             side = max(8, min(body.width, body.height * 0.62).rounded())

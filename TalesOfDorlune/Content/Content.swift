@@ -360,6 +360,15 @@ nonisolated struct ItemDef: Decodable, Identifiable, Sendable {
     /// (art/sprites/hat_<kind>_<race>.png, tools/wear_art.py) recoloured by `tint`; or `hood`, a hide
     /// cloak's (art/sprites/hood_<body>.png) in `color` and `accent`, lined with fur for `pattern` fur.
     let headgear: String?
+    /// An outfit (body wear in the armour slot): the curated whole-hero sheet set it is drawn as
+    /// (art/outfits/outfits.json `outfits`, `OutfitArt`). Worn, the hero is that sheet with the weapon in
+    /// hand; nothing else worn is drawn (`hides`), though every piece's stats still count. Nil for every
+    /// other item, so old armour and saves are drawn and read as before.
+    let outfit: String?
+    /// Whether an outfit takes a dye: its main cloth and its trim (the sheets' dye masks).
+    let dyeable: Bool?
+    /// The slots whose looks an outfit hides while it's worn.
+    let hides: [ItemType]?
 
     /// Native four-direction shells. Cloth cowls that share a mail sheet retain their cloth cut.
     var helmetForm: String? {

@@ -529,7 +529,16 @@ final class GameSession {
         let larger = allowsTownArt ? Self.betaFitting(race: race, look: look, items: items) : nil
         ArtLibrary.shared.register(id, from: race.sheet(for: look.gender), recolor: rules, key: key,
                                    gear: gear, layers: Self.layers(race: race, look: look, armor: armor, hat: hat),
-                                   chibi: larger ?? town, fallbackChibi: larger == nil ? nil : town)
+                                   chibi: larger ?? town, fallbackChibi: larger == nil ? nil : town,
+                                   outfit: outfitFitting(race: race, look: look, armor: armor, weapon: weapon))
+    }
+
+    /// An outfit's fitting (items.json `outfit`, `OutfitArt`): the whole hero drawn from its sheets in
+    /// the look's skin, hair colour and hair length, the outfit's dyes and the weapon in hand; what else
+    /// is worn isn't drawn. Nil without one (or for a race it has no sheets for), and the hero is drawn
+    /// as before.
+    static func outfitFitting(race: RaceDef, look: Look, armor: ItemDef?, weapon: ItemDef?) -> OutfitArt.Fitting? {
+        OutfitArt.shared.fitting(race: race.id, style: style(for: look, race: race), look: look, outfit: armor, weapon: weapon)
     }
 
     private static func betaFitting(race: RaceDef, look: Look, items: [ItemDef]) -> ChibiPreview.Fitting? {
@@ -1427,9 +1436,10 @@ final class GameSession {
     /// level, mostly of the best kind (a third of the time the kind before it). Novices wear tunics
     /// and leather vests. The same adventurer always picks the same, until they outgrow it.
     static func armor(for adventurer: Adventurer) -> ItemDef? {
-        // Never a quest treasure: those are yours alone.
+        // Never a quest treasure: those are yours alone. Never an outfit either: adventurers dress as
+        // they did before outfits came (the same seed, the same armour).
         let wearable = Content.shared.items.filter {
-            $0.type == .armor && ($0.level ?? 1) <= adventurer.level && ($0.classes?.contains(adventurer.classID) ?? true)
+            $0.type == .armor && $0.outfit == nil && ($0.level ?? 1) <= adventurer.level && ($0.classes?.contains(adventurer.classID) ?? true)
                 && !Content.shared.isTreasure($0.id)
         }
         let tiers = Set(wearable.map { $0.level ?? 1 }).sorted(by: >)
@@ -2233,8 +2243,9 @@ final class GameSession {
             }
             return accessories.last
         }
+        // Outfits are a shop's (their tailor's), not spoils: the gear monsters drop stays as it was.
         let pool = content.items.filter {
-            ($0.type == .weapon || $0.type == .armor || ($0.type == .head && $0.headgear != nil)) && !kept.contains($0.id)
+            ($0.type == .weapon || ($0.type == .armor && $0.outfit == nil) || ($0.type == .head && $0.headgear != nil)) && !kept.contains($0.id)
                 && ($0.level ?? 1) <= top && ($0.level ?? 1) > top - span
         }
         let yours = pool.filter { $0.classes?.contains(data.hero.classID) ?? true }

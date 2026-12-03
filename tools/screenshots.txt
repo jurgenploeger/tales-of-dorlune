@@ -43,6 +43,11 @@ barber       | newgame,npc=barber,gold=2000,wares | 8
 # in the bag; the hero in dyed copper on the map; a gem's card with Mix, and the Bag with dyes and a dyed piece.
 dye_window   | newgame,level=12,npc=barber,equip=copper_plate~crimson_dye+copper_gauntlets,bag=copper_plate+copper_helm+azure_dye+crimson_dye+golden_dye,dyeing | 8
 dye_hero     | newgame,class=fighter,level=12,map=meadowbrook,equip=copper_plate~crimson_dye+copper_helm~crimson_dye+copper_gauntlets~azure_dye+copper_boots~azure_dye,hour=12,weather=clear | 8
+# Outfits (items.json `outfit`, OutfitArt): the hero drawn whole from an outfit's sheets on the map, in
+# battle and in the Character window, a dyed one on an elf.
+outfit_hero      | newgame,level=15,map=meadowbrook,equip=outfit_traveller+wooden_sword,hour=12,weather=clear | 8
+outfit_battle    | newgame,level=15,race=elf,style=long,map=sunny_meadow,equip=outfit_steel+iron_axe,battle=1 | 8
+outfit_character | newgame,level=15,race=elf,style=crop,equip=outfit_traveller~crimson_dye~golden_dye+oak_staff,menu=character | 6
 dye_gem_card | newgame,menu=bag,bag=agate+sheepskin,inspect=agate | 8
 dye_bag      | newgame,class=fighter,level=12,menu=bag,bag=amber_dye+olive_dye+emerald_dye+azure_dye+golden_dye+crimson_dye+snow_white_dye+lavender_dye+midnight_dye+copper_plate+copper_plate~crimson_dye+silver_plate~golden_dye+iron_plate~emerald_dye+mage_robe~crimson_dye+copper_hide~midnight_dye+leather_vest~azure_dye | 8
 # Weapons take a dye too (0.9.8): the window with a sword in hand and an axe and staff in the bag, and the
