@@ -940,8 +940,9 @@ private struct QuestConversation: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(L("Next"))
-                    // Down in the box's corner (the user, 2026-12-02: "The arrow should be more to the bottom").
-                    .offset(x: 4, y: 12)
+                    // Down in the box's corner (the user, 2026-12-02: "The arrow should be more to the bottom";
+                    // 2026-12-03, "more in the right corner": its tip about 18 points in from the box's right edge).
+                    .offset(x: 16, y: 16)
                 }
             }
         } else {
