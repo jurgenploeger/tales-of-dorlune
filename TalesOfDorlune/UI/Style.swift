@@ -211,28 +211,18 @@ enum HUDStyle {
 struct ToastLabel: View {
     let text: String
 
+    // The plate from before the carved wood (the user, 2026-12-03: "The toasts should go back to the
+    // pre-HUD style"): ink at 78% in a continuous round, as 0.9.266 and earlier had it.
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            label(lines: 1, sideInset: 20.5)
-                .fixedSize(horizontal: true, vertical: false)
-            // Taller plates have wider end caps.
-            label(lines: nil, sideInset: 26.5)
-        }
-        .background {
-            WoodThreeSlice(name: "WoodToast", left: 0.921, right: 0.921)
-                .environment(\.layoutDirection, .leftToRight)
-        }
-    }
-
-    private func label(lines: Int?, sideInset: CGFloat) -> some View {
         Text(text)
             .font(HUDStyle.font(12))
             .foregroundStyle(HUDStyle.cream)
             .multilineTextAlignment(.center)
-            .lineLimit(lines)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, sideInset)
-            .padding(.vertical, 7)
+            .lineLimit(2)
+            .minimumScaleFactor(0.75)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(HUDStyle.ink.opacity(0.78)))
     }
 }
 
