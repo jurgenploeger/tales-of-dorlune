@@ -242,9 +242,12 @@ final class GroundTiles {
     /// On a snowy land, a cell with its grass patches in it (`patched`) is snowed over too, by
     /// `meltCover` in the land's own snow (the user, 2026-11-25: "This partly melted spots should have
     /// the new treatment as well").
-    private func snowOver(_ group: SKTileGroup, cell: GridPoint, band: Bool, wet: Bool, patched: Bool = false) -> SKTileGroup {
+    private func snowOver(_ group: SKTileGroup, cell: GridPoint, band: Bool, wet: Bool, patched: Bool = false,
+                          road: Bool = false) -> SKTileGroup {
         guard !wet else { return group }
-        let melting = Self.snowy(map.def) && !band && patched
+        // A snowy land's road keeps its trodden snow: snowed over too once it showed, it came out in
+        // squares of fresh snow down it (the user's screenshot, 2026-12-03, Briarmere).
+        let melting = Self.snowy(map.def) && !band && patched && !road
         guard melting || (!snowSeams.isEmpty && !(Self.snowy(map.def) && !band)) else { return group }
         var corners: [GridPoint: Double] = [:]
         var any = false
@@ -349,13 +352,16 @@ final class GroundTiles {
     /// past its border as the land there lays it out (`Blend.shows`), a land next door's own or a
     /// third land's come over onto it. Nil on the sea, or past where the band could reach.
     private func look(_ cell: GridPoint) -> String? {
-        // No land's patches show on another's: their ground comes in pixel by pixel (`seamBlend`), or
-        // across a snow border as the snow's ragged fade over the land that isn't snowy (`snowOver`).
-        // Whole-cell patches there stood in a hard stair of squares (the user's screenshot,
-        // 2026-12-03, Moonwhisper beside the snow).
-        if map.owns(cell) { return map.def.id }
+        if map.owns(cell) {
+            // The land next door's patches show only across a snow border; elsewhere its ground comes in
+            // pixel by pixel instead (`seamBlend`).
+            guard let index = map.foreign[cell] else { return map.def.id }
+            let neighbour = map.seams[index].neighbour
+            guard let other = foreignLand(neighbour), Self.snowy(other.land) != Self.snowy(map.def) else { return map.def.id }
+            return neighbour
+        }
         if let known = lookPast[cell] { return known }
-        let found = map.blend.flatMap { blend in blend.around.owner(cell).map { blend.around.lands[$0] } }
+        let found = map.blend.flatMap { blend in blend.shows(cell).map { blend.around.lands[$0] } }
         lookPast[cell] = found
         return found
     }
@@ -586,7 +592,7 @@ final class GroundTiles {
            let blended = seamBlend(cell, base: base, variant: variant) {
             return (blended, near != 0)
         }
-        return (snowOver(chosen, cell: cell, band: band != nil, wet: pond != 0 || coast != 0, patched: patch != 0), near != 0)
+        return (snowOver(chosen, cell: cell, band: band != nil, wet: pond != 0 || coast != 0, patched: patch != 0, road: road != 0), near != 0)
     }
 
     // MARK: Pond water
