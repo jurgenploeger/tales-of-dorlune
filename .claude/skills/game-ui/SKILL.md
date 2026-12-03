@@ -287,3 +287,8 @@ height, the middle stretches) and the small panels (`WoodPanelFrame`). Since the
 the scroll bars (the system's), the coach arrow (the coach marks have none) and the gold selected dropdown row (the user
 asked for a dark one with white lettering, 2026-11-16), and the banner ribbon (its middle can't stretch cleanly).
 
+Since 0.9.294 (the user, 2026-12-03: "All the buttons in the game that has the HUD style should have the previous
+glossy button style") no button is carved: every round button (`FLIconButton`, the title's, the map's, chat's, the
+close button in orange) is Style A's `GameRoundTile` with `RoundTilePressStyle`, and every text button
+(`PixelButtonStyle`) and the map's filter is the same finish on a capsule (`GlossyCapsule`), in its own tint, dark ink
+on it. Frames, bars, tabs, plates, slots, pills and the joystick stay carved wood.

@@ -695,26 +695,25 @@ private struct TitleRoundButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         VStack(spacing: 6) {
-            Image(configuration.isPressed ? "WoodButtonRoundPressed" : "WoodButtonRound")
-                .resizable()
-                .frame(width: 56, height: 56)
-                .overlay {
-                    if icon == .settings {
-                        Image("TitleSettingsGear")
-                            .resizable()
-                            .interpolation(.none)
-                            .frame(width: 28, height: 28)
-                            .accessibilityHidden(true)
-                    } else {
-                        IconImage(icon, size: 28).foregroundStyle(HUDStyle.woodText)
-                    }
+            // Style A's glossy round (the user, 2026-12-03: every button glossy).
+            GameRoundTile(tint: RoundTile.commandTint, size: 56) {
+                if icon == .settings {
+                    Image("TitleSettingsGear")
+                        .resizable()
+                        .interpolation(.none)
+                        .frame(width: 28, height: 28)
+                        .accessibilityHidden(true)
+                } else {
+                    IconImage(icon, size: 28).foregroundStyle(HUDStyle.cream)
                 }
+            }
+                .brightness(configuration.isPressed ? RoundTile.pressedDarken : 0)
                 .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: configuration.isPressed ? 0 : 2)
                 .overlay(alignment: .topTrailing) {
                     if marked {
                         // Centred on the rim at the top right (its middle 24 pt out at 45°),
                         // half over the button and half off it.
-                        Image("WoodNoticeDot").resizable().frame(width: 15, height: 15)
+                        NoticeDot(size: 14)
                             .offset(x: -1.5, y: 1.5)
                     }
                 }

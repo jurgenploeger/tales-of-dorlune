@@ -483,7 +483,7 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
                 }
                 .overlay(alignment: .topTrailing) {
                     if marked {
-                        Image("WoodNoticeDot").resizable().frame(width: 12, height: 12)
+                        NoticeDot(size: 12)
                             .offset(x: 2, y: -2)
                     }
                 }

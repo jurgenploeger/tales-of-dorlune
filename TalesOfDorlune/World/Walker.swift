@@ -6,6 +6,9 @@ import SpriteKit
 final class Walker: SKNode {
     let sprite: SKSpriteNode
     var walkSpeed: CGFloat = 88
+    /// The hero's walking speed in points a second, stick or tap (88 till 0.9.288; the user,
+    /// 2026-12-03: "decrease the walking speed a bit"). Running is `InputState.runPace` times it.
+    static let heroSpeed: CGFloat = 76
     /// Waypoints still to walk, in world coordinates (tap-to-move).
     var path: [CGPoint] = []
     /// How fast its legs go: 1 walking, more running (`InputState.pace`).

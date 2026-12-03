@@ -10207,7 +10207,7 @@
     },
     {
       "id": "northern_grassland",
-    "decor": [{"art": "seed_sail", "x": -34, "y": -14, "blocking": true, "size": [2, 2]}],
+    "decor": [{"art": "seed_sail", "x": -34, "y": 3, "blocking": true, "size": [2, 2]}],
       "name": "Windswept Downs",
       "crowd": {
         "adventurers": 12

@@ -73,7 +73,10 @@ struct MoreButtonFace: View {
             if GameControlArt.approvedImage(inBattle ? "more" : "menu", inBattle: inBattle) != nil {
                 GameControlArt(icon: .more, size: inBattle ? size : 48, inBattle: inBattle)
             } else {
-                WoodButtonFace(icon: .more, size: size, pressed: pressed)
+                GameRoundTile(tint: RoundTile.commandTint, size: size) {
+                    GameControlArt(icon: .more, size: size * RoundTile.inner, inBattle: inBattle)
+                }
+                .brightness(pressed ? RoundTile.pressedDarken : 0)
             }
         }
         .accessibilityHidden(true)

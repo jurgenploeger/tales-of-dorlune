@@ -447,6 +447,10 @@ final class ArtLibrary {
         /// A road in a town's square: cobbles down its middle, sand and pebbles either side, grass
         /// growing over its edges (`townRoad`, the user's pick from `tools/road_preview.py`, 2026-11-17).
         var cobbled = false
+        /// A town street's cells of the 3×3 (as `mask`) where the road runs on out of the town's square as
+        /// sand: there its cobbles break up into the sand (`townRoad`), where they stopped dead along the
+        /// square's edge (the user, 2026-12-03: "now there is a hard cut").
+        var wild = 0
         /// A carved road's curve near the cell (`WorldMap.roadSpots`), in the cell's coordinates, and
         /// which cells of the 3×3 its carving painted (`curved`, as `mask`): its edge is drawn from the
         /// curve, smooth as a road's, not round the cells it painted (the user, 2026-11-25: "too
@@ -1193,7 +1197,7 @@ final class ArtLibrary {
         let hasWater = layers.contains { $0.style == .water || $0.style == .cut }
         let place = (hasWater ? "@\(cell.col),\(cell.row)#\(variant)" : "") + (pond == nil ? "" : "|pond")
         let curving = layers.contains { !$0.curves.isEmpty }
-        let key = "organic|\(base)|" + layers.map { "\($0.tile):\($0.mask):\($0.style):\($0.from?.land ?? ""):\($0.fade?.key ?? "")" }.joined(separator: "|") + place
+        let key = "organic|\(base)|" + layers.map { "\($0.tile):\($0.mask):\($0.style):\($0.from?.land ?? ""):\($0.fade?.key ?? ""):\($0.wild)" }.joined(separator: "|") + place
             + (curving && !hasWater ? "@\(cell.col),\(cell.row)" : "")
             + (layers.contains { $0.cobbled } ? "|cob\(Self.cobblePhase(cell))" : "")
         if let cached = blended[key] { return cached }
@@ -1381,7 +1385,7 @@ final class ArtLibrary {
                         if layer.cobbled, sand.count == out.count {
                             Self.townRoad(&out, index, x: x, y: y, depth: depth, rim: rim, cell: cell,
                                           speck: Self.speck(px, py, cell), sand: sand, sandMean: sandMean, stone: stone,
-                                          inside: layer.mask == (1 << 9) - 1)
+                                          inside: layer.mask == (1 << 9) - 1, wild: layer.wild, road: texels, size: size)
                             continue
                         }
                         let shade = layer.style == .road && depth < rim ? 0.72 : 1
@@ -1861,7 +1865,8 @@ final class ArtLibrary {
     /// out over its edge in clumps, lit at their tips, with a shadow on the sand past them.
     nonisolated private static func townRoad(_ out: inout [UInt8], _ index: Int, x: Double, y: Double, depth: Double, rim: Double,
                                              cell: GridPoint, speck: Double, sand: [UInt8], sandMean: (Double, Double, Double),
-                                             stone: (Double, Double, Double), inside: Bool) {
+                                             stone: (Double, Double, Double), inside: Bool, wild: Int = 0, road: [UInt8] = [],
+                                             size: Int = 44) {
         let phase = cobblePhase(cell)
         let wx = Double(phase / 4) + x + 0.5, wy = Double(phase % 4) + y + 0.5
         let grassy = Int(out[index + 1]) > Int(out[index]) + 8 && Int(out[index + 1]) > Int(out[index + 2]) + 8
@@ -1911,6 +1916,28 @@ final class ArtLibrary {
         let edge = second - best
         // Down the middle, past its sand; a stone at the edge in or out by a roll of its own.
         let core = depth + 0.1 * (hash(at.0, at.1, 21) - 0.5) > 0.2
+        // Where the street runs on out of the town as sand (`GroundLayer.wild`), over its last cell its
+        // cobbles break up into the wild road's own sand in ragged clusters, the joints filling first and
+        // the stones sinking last, so the two roads meet with no seam.
+        var toWild = 1.0
+        for bit in 0..<9 where wild & (1 << bit) != 0 {
+            toWild = min(toWild, gap(x, y, to: (x: Double(bit % 3 - 1), y: Double(1 - bit / 3))))
+        }
+        let t = min(1, toWild / 0.95)
+        let paved = t * t * (3 - 2 * t)
+        let cluster = paved < 1
+            ? 0.75 * iceNoise(Int((wx * Double(size)).rounded(.down)), Int((wy * Double(size)).rounded(.down)), every: 7)
+                + 0.25 * hash(at.0, at.1, 31)
+            : 1
+        let sandy = road.count == out.count
+        func roadSand() {
+            for c in 0..<3 { out[index + c] = road[index + c] }
+            out[index + 3] = 255
+        }
+        if !core, sandy, cluster < 1 - paved {
+            roadSand()
+            return
+        }
         if core, let stones = roadStones {
             // Retain the source texture's relief while grading the paving for this town.
             let tx = stones.column(at: wx), ty = stones.column(at: -wy)
@@ -1918,6 +1945,16 @@ final class ArtLibrary {
             let light = (0.30 * Double(stones.rgba[index]) + 0.59 * Double(stones.rgba[index + 1])
                          + 0.11 * Double(stones.rgba[index + 2])) / 173
             colour = (stone.0 * light, stone.1 * light, stone.2 * light)
+            if paved < 1, sandy {
+                // The dark joints go to sand first, then the stones, cluster by cluster; a stone's rim
+                // left half sunk in the sand a shade darker.
+                let score = 0.7 * cluster + 0.3 * min(1, max(0, (light - 0.6) / 0.6))
+                if score < 1 - paved { roadSand(); return }
+                if score < 1 - paved + 0.06 { shade *= 0.8 }
+            }
+        } else if core, paved < 1, sandy, cluster < 1 - paved {
+            roadSand()
+            return
         } else if core, edge >= 0.05 {
             if edge < 0.1 {
                 colour = (stone.0 * 0.5, stone.1 * 0.46, stone.2 * 0.44)   // the stone's dark outline

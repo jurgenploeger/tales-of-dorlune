@@ -507,16 +507,15 @@ struct WorldAtlas: View {
     private func mapButton(_ face: some View, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             face
-                .foregroundStyle(HUDStyle.woodText)
+                .foregroundStyle(HUDStyle.cream)
                 // 40 points across, 44 to tap (Apple's least: they were 30).
                 .frame(width: 40, height: 40)
-                // The carved round button (tools/hud_game_art.py), as the HUD's.
-                .background(Image("WoodButtonRound").resizable().frame(width: 44, height: 44))
-                .shadow(color: .black.opacity(0.3), radius: 2, x: 0, y: 1)
+                // Style A's glossy round, as the HUD's (the user, 2026-12-03).
+                .background(GameRoundTile(tint: RoundTile.commandTint, size: 44) { EmptyView() })
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RoundTilePressStyle())
         .accessibilityLabel(label)
     }
 
@@ -539,7 +538,7 @@ struct WorldAtlas: View {
                 .foregroundStyle(HUDStyle.ink)
                 .frame(minHeight: 40)
             }
-            .background(WoodThreeSlice.capsule(gold: true, pressed: filtering))
+            .background(GlossyCapsule(tint: HUDStyle.gold, pressed: filtering))
             .shadow(color: .black.opacity(0.3), radius: 2, x: 0, y: 1)
             // 44 to tap, its face 2 in all round as the round buttons' is, so the row's edges line up.
             .padding(2)
@@ -597,7 +596,7 @@ struct WorldAtlas: View {
                     DropdownRow(title: kind.title, selected: selected) {
                         Group {
                             if let badge = kind.badge {
-                                MinimapIcon(kind: badge, compact: false, pointed: false)
+                                MinimapIcon(kind: badge, compact: true, pointed: false)
                             } else {
                                 MapPOIArt("all")
                             }

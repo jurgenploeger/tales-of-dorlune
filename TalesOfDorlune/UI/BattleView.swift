@@ -73,18 +73,15 @@ struct BattleView: View {
         Group {
             if let cast = controller.castNotice, controller.phase != .finished {
                 BattleCastAnnouncement(cast: cast, compact: verticalSizeClass == .compact)
+                    // No wave pill while a blow plays out: it sat beside the skill's name over the field (the
+                    // user, 2026-12-03: "While attacking, the wave pill can be hidden").
                     .frame(maxWidth: .infinity)
-                    .overlay(alignment: .topTrailing) {
-                        if controller.waveCount > 1 {
-                            WaveTracker(wave: controller.wave, total: controller.waveCount)
-                        }
-                    }
             } else {
                 VStack(spacing: 6) {
                     logLine
                         .frame(minHeight: Self.topRowHeight)
                         .frame(maxWidth: verticalSizeClass == .compact ? 520 : 360)
-                    if controller.waveCount > 1 {
+                    if controller.waveCount > 1, controller.phase != .animating {
                         WaveTracker(wave: controller.wave, total: controller.waveCount)
                     }
                 }

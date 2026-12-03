@@ -117,8 +117,9 @@ struct ChatView: View {
                     }
                 }
                 .frame(width: 38, height: 38)
-                // The carved round button (tools/hud_game_art.py), pressed in while the emotes are open.
-                .background(Image(showsEmotes ? "WoodButtonRoundPressed" : "WoodButtonRound").resizable())
+                // Style A's glossy round (the user, 2026-12-03), a shade darker while the emotes are open.
+                .background(GameRoundTile(tint: RoundTile.commandTint, size: 38) { EmptyView() }
+                    .brightness(showsEmotes ? RoundTile.pressedDarken : 0))
             }
             .buttonStyle(PressScaleStyle())
             .accessibilityLabel(L("Emotes"))
@@ -135,12 +136,12 @@ struct ChatView: View {
                 .onSubmit(send)
             Button(action: send) {
                 IconImage(.arrowRight, size: 18)
-                    .foregroundStyle(HUDStyle.woodText)
+                    .foregroundStyle(HUDStyle.cream)
                     .frame(width: 38, height: 38)
-                    // The carved square button (tools/hud_game_art.py).
-                    .background(Image("WoodSquareButton").resizable())
+                    // Style A's glossy round (the user, 2026-12-03: every button glossy).
+                    .background(GameRoundTile(tint: RoundTile.commandTint, size: 38) { EmptyView() })
             }
-            .buttonStyle(PressScaleStyle())
+            .buttonStyle(RoundTilePressStyle())
             .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
             .accessibilityLabel(L("Send"))
             }

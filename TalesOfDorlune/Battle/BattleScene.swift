@@ -248,8 +248,11 @@ final class BattleScene: SKScene {
             let climb = max(0, companionOffset(facing: .left).dy)
             let longest = (lines(of: controller.enemiesOnField, facing: .right) + lines(of: controller.party, facing: .left)).map(\.count).max() ?? 1
             landscapeStep = longest > 1 ? min(76, max(36, (landscapeCeiling - landscapeFloor - climb) / CGFloat(longest - 1))) : 76
-            arrange(controller.enemiesOnField, around: CGPoint(x: area.minX + area.width * 0.28, y: area.midY + 4), facing: .right)
-            arrange(controller.party, around: CGPoint(x: area.minX + area.width * 0.6, y: area.midY - 24), facing: .left)
+            // The sides well apart, out toward the screen's edges (0.28 and 0.6 till 0.9.300: a boss and your
+            // party met in the middle with room to spare either side, the user, 2026-12-03); `landscapeSides`
+            // keeps the ends clear of the Dynamic Island and the corners.
+            arrange(controller.enemiesOnField, around: CGPoint(x: area.minX + area.width * 0.2, y: area.midY + 4), facing: .right)
+            arrange(controller.party, around: CGPoint(x: area.minX + area.width * 0.72, y: area.midY - 24), facing: .left)
         }
         // A boss stands in a row of its own in front of its wave (`arrange`), its head kept under the
         // HUD and, upright, its feet and nameplate clear of your party's heads.

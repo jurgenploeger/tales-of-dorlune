@@ -197,11 +197,7 @@ struct WorldHUD: View {
                     }
                     .overlay(alignment: .topTrailing) {
                         if session.unreadChat > 0 {
-                            Circle()
-                                .fill(HUDStyle.gold)
-                                .padding(3)
-                                .background { Circle().fill(HUDStyle.ink) }
-                                .frame(width: 16, height: 16)
+                            NoticeDot(size: 14)
                                 .allowsHitTesting(false)
                                 .accessibilityHidden(true)
                         }
@@ -930,9 +926,8 @@ private struct GameMenu: View {
                 .brightness(open ? RoundTile.pressedDarken : 0)
                 .overlay(alignment: .topTrailing) {
                     if !open, items.contains(where: badge) {
-                        Image("WoodNoticeDot").resizable().frame(width: 14, height: 14)
+                        NoticeDot(size: 14)
                             .allowsHitTesting(false)
-                            .accessibilityHidden(true)
                     }
                 }
                 .contentShape(Rectangle())
@@ -994,7 +989,7 @@ private struct GameMenu: View {
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 if badge(tab) {
-                    Image("WoodNoticeDot").resizable().frame(width: 12, height: 12)
+                    NoticeDot(size: 12)
                 }
             }
             .padding(.horizontal, 8)
@@ -1189,10 +1184,12 @@ struct MapPOIArt: View {
 }
 
 /// A point of interest as a pin (the user, 2026-12-02, after a cosy town map: "for the point of interest have these
-/// pin styles", the ring dark brown): a carved dark-wood ring round a disc in the kind's colour, its picture in it, and
-/// a point under it whose tip is on the spot (`MapPinArt`). On the world map (`compact: false`) a person's pin shows
-/// their face (`art`, their portrait), a quest's "!" or "?" over its corner; on the minimap and the cave map, small,
-/// the place's own icon. `pointed: false`, its round head alone (the map filter's rows).
+/// pin styles", the ring dark brown): a dark-wood ring round a disc in the kind's colour, its picture in it, and a
+/// point under it whose tip is on the spot (`MapPin`). On the world map (`compact: false`) a person's pin shows their
+/// face (`art`, their portrait, cut round), a quest's "!" or "?" over its corner; on the minimap and the cave map,
+/// small, the place's own icon. `pointed: false`, its round head alone (the map filter's rows). Drawn smooth, not as
+/// pixel art, a little bigger than before, and a face framed on its head and shoulders over a cream backing (the user,
+/// 2026-12-03: "The pins shouldn't be pixel art, they should also be a bit bigger and the NPC should be better masked").
 struct MinimapIcon: View {
     let kind: GameSession.MinimapMark.Kind
     var compact = true
@@ -1201,19 +1198,17 @@ struct MinimapIcon: View {
     var pointed = true
 
     var body: some View {
-        let pin = MapPinArt.pin(kind: kind, icon: key, art: compact ? nil : art, compact: compact, pointed: pointed)
-        Image(decorative: pin.image, scale: 1)
-            .interpolation(.none)
-            .fixedSize()
+        let face = compact ? nil : art.flatMap { MapPin.face($0) }
+        MapPin(kind: kind, icon: key, compact: compact, pointed: pointed, face: face)
             .overlay(alignment: .topTrailing) {
                 // A face doesn't say "!" or "?": the quest's own little mark over the pin's corner.
-                if pin.face, let flag {
+                if face != nil, let flag {
                     MapPOIArt(flag)
                         .offset(x: 5, y: -4)
                 }
             }
             // Its point's tip on the spot it marks.
-            .offset(y: pointed ? -CGFloat(pin.image.height) / 2 : 0)
+            .offset(y: pointed ? -MapPin.height(compact: compact, pointed: true) / 2 : 0)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: kind == .questNew ? "!" : "?"))
             .accessibilityHidden(kind != .questNew && kind != .questReady)
@@ -1248,152 +1243,136 @@ struct MinimapIcon: View {
     }
 }
 
-/// The map's pins drawn as pixel art, a pixel a point as the map's icons are (`MapPOIArt`), each worked out once:
-/// an outline of deep brown, the ring's carved wood lit from the top left and shaded to the bottom right, a dark
-/// line inside it, the disc in its kind's colour (lit on its upper left half), and the point under it.
-enum MapPinArt {
-    struct Pin {
-        let image: CGImage
-        /// Whether it shows a face, not an icon.
-        let face: Bool
+/// The map's pin, drawn in vectors: a dark-wood ring lit from the top left, a thin dark line inside it, the disc in
+/// its kind's colour with a soft shine, and a point under it, with a soft shadow; a face or the place's icon on the disc.
+struct MapPin: View {
+    let kind: GameSession.MinimapMark.Kind
+    let icon: String
+    let compact: Bool
+    let pointed: Bool
+    let face: UIImage?
+
+    /// The head's width: 22 points on the minimap, 38 on the world map (18 and 28 before, 2026-12-03).
+    static func size(compact: Bool) -> CGFloat { compact ? 22 : 38 }
+    static func point(compact: Bool) -> CGFloat { compact ? 6 : 9 }
+    static func height(compact: Bool, pointed: Bool) -> CGFloat {
+        size(compact: compact) + (pointed ? point(compact: compact) - 2 : 0)
     }
 
-    private static var made: [String: Pin] = [:]
-
-    private static let outline = PixelColor(0x42281A)
-    private static let wood = PixelColor(0x6E4628)
-    private static let woodLit = PixelColor(0x96683F)
-    private static let woodShade = PixelColor(0x56361E)
-    private static let inner = PixelColor(0x2E1C12)
+    private static let outline = Color(red: 0x42 / 255, green: 0x28 / 255, blue: 0x1A / 255)
+    private static let woodLit = Color(red: 0x9A / 255, green: 0x6C / 255, blue: 0x42 / 255)
+    private static let wood = Color(red: 0x6E / 255, green: 0x46 / 255, blue: 0x28 / 255)
+    private static let woodShade = Color(red: 0x4A / 255, green: 0x2E / 255, blue: 0x1A / 255)
+    private static let backing = Color(red: 0xF6 / 255, green: 0xE6 / 255, blue: 0xBE / 255)
 
     /// The disc's colour for each kind of place.
-    private static func disc(_ kind: GameSession.MinimapMark.Kind) -> PixelColor {
-        switch kind {
-        case .quest, .questNew, .questReady: PixelColor(0xF6C85A)
-        case .healer: PixelColor(0xE8788C)
-        case .shop: PixelColor(0x78C478)
-        case .smith: PixelColor(0xECA046)
-        case .weaver: PixelColor(0xD296D2)
-        case .barber: PixelColor(0x78B4E6)
-        case .bank: PixelColor(0xF0D26E)
-        case .guild: PixelColor(0xAA8CDC)
-        case .chest: PixelColor(0xC48C5A)
-        case .stairsDown, .stairsUp: PixelColor(0x9696AA)
-        case .waystone: PixelColor(0x78BEEB)
-        case .lost: PixelColor(0xE26050)
+    private static func disc(_ kind: GameSession.MinimapMark.Kind) -> Color {
+        let hex: Int = switch kind {
+        case .quest, .questNew, .questReady: 0xF6C85A
+        case .healer: 0xE8788C
+        case .shop: 0x78C478
+        case .smith: 0xECA046
+        case .weaver: 0xD296D2
+        case .barber: 0x78B4E6
+        case .bank: 0xF0D26E
+        case .guild: 0xAA8CDC
+        case .chest: 0xC48C5A
+        case .stairsDown, .stairsUp: 0x9696AA
+        case .waystone: 0x78BEEB
+        case .lost: 0xE26050
         }
+        return Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255,
+                     blue: Double(hex & 0xFF) / 255)
     }
 
-    static func pin(kind: GameSession.MinimapMark.Kind, icon: String, art: String?, compact: Bool, pointed: Bool) -> Pin {
-        let key = "\(icon)|\(art ?? "")|\(compact)|\(pointed)"
-        if let known = made[key] { return known }
-        // Across, the ring's width, and the point's height, in pixels: the disc 12 across on the minimap (its icons'
-        // size), 20 on the world map.
-        let size = compact ? 18 : 28, ring = compact ? 1 : 2, point = pointed ? (compact ? 5 : 7) : 0
-        let width = size, height = size + point
-        var pixels = [UInt8](repeating: 0, count: width * height * 4)
-        func put(_ x: Int, _ y: Int, _ color: PixelColor) {
-            guard x >= 0, y >= 0, x < width, y < height else { return }
-            let index = (y * width + x) * 4
-            pixels[index] = color.r
-            pixels[index + 1] = color.g
-            pixels[index + 2] = color.b
-            pixels[index + 3] = 255
-        }
-        let centre = Double(size - 1) / 2, radius = Double(size) / 2
-        // The point, under the ring: narrowing to a pixel at its tip.
-        if point > 0 {
-            let top = size - 3, widest = size / 4
-            for y in top..<height {
-                let step = y - top, span = height - top
-                let half = Int((Double(widest) * Double(span - step) / Double(span)).rounded())
-                for dx in -half...half {
-                    let x = Int(centre.rounded()) + dx - (size % 2 == 0 && dx > 0 ? 1 : 0)
-                    put(x, y, abs(dx) == half || y == height - 1 ? outline : (dx < 0 ? woodLit : wood))
-                }
-            }
-        }
-        // The ring and the disc.
-        var inside: [(x: Int, y: Int)] = []
-        let fill = disc(kind)
-        for y in 0..<size {
-            for x in 0..<size {
-                let dx = Double(x) - centre, dy = Double(y) - centre
-                let depth = radius - (dx * dx + dy * dy).squareRoot()
-                guard depth > 0 else { continue }
-                let toward = (dx + dy) / radius
-                if depth < 1 {
-                    put(x, y, outline)
-                } else if depth < Double(1 + ring) {
-                    put(x, y, toward < -0.45 ? woodLit : toward > 0.45 ? woodShade : wood)
-                } else if depth < Double(2 + ring) {
-                    put(x, y, inner)
-                } else {
-                    put(x, y, toward < 0 ? fill.shaded(1.12) : fill)
-                    inside.append((x, y))
-                }
-            }
-        }
-        // What's in it: their face, else the place's icon, laid on the disc only.
-        let discSize = size - 2 * (2 + ring)
-        var face = false
-        if let art, let portrait = ArtLibrary.shared.npcConversationPortrait(art)?.cgImage,
-           let crop = portrait.cropping(to: CGRect(x: portrait.width * 14 / 128, y: portrait.height * 6 / 160,
-                                                   width: portrait.width * 100 / 128, height: portrait.width * 100 / 128)),
-           let shrunk = shrink(crop, to: discSize) {
-            face = true
-            let offset = 2 + ring
-            let inDisc = Set(inside.map { $0.y * width + $0.x })
-            for y in 0..<discSize {
-                for x in 0..<discSize {
-                    let source = (y * discSize + x) * 4
-                    guard shrunk[source + 3] > 128, inDisc.contains((y + offset) * width + x + offset) else { continue }
-                    let alpha = Double(shrunk[source + 3]) / 255
-                    put(x + offset, y + offset, PixelColor(r: UInt8(min(255, Double(shrunk[source]) / alpha)),
-                                                           g: UInt8(min(255, Double(shrunk[source + 1]) / alpha)),
-                                                           b: UInt8(min(255, Double(shrunk[source + 2]) / alpha))))
-                }
-            }
-        } else if let picture = ArtLibrary.shared.artImage("map_poi_" + icon + (compact ? "_small" : ""))?.cgImage,
-                  let iconPixels = PixelImage.pixels(of: picture, width: picture.width, height: picture.height) {
-            let left = (size - picture.width) / 2, top = (size - picture.height) / 2
-            let inDisc = Set(inside.map { $0.y * width + $0.x })
-            for y in 0..<picture.height {
-                for x in 0..<picture.width {
-                    let source = (y * picture.width + x) * 4
-                    let alpha = iconPixels[source + 3]
-                    guard alpha > 128, inDisc.contains((y + top) * width + x + left) else { continue }
-                    let a = Double(alpha) / 255
-                    put(x + left, y + top, PixelColor(r: UInt8(min(255, Double(iconPixels[source]) / a)),
-                                                      g: UInt8(min(255, Double(iconPixels[source + 1]) / a)),
-                                                      b: UInt8(min(255, Double(iconPixels[source + 2]) / a))))
-                }
-            }
-        }
-        let drawn = PixelImage.make(pixels, width: width, height: height) ?? ArtLibrary.shared.artImage("map_poi_" + icon)?.cgImage
-        guard let image = drawn else {
-            // Never without a picture: a pixel, clear.
-            let blank = PixelImage.make([0, 0, 0, 0], width: 1, height: 1)!
-            return Pin(image: blank, face: false)
-        }
-        let pin = Pin(image: image, face: face)
-        made[key] = pin
-        return pin
+    private static var faces: [String: UIImage] = [:]
+
+    /// Their portrait's head and shoulders, a square from (16, 14) 96 across of its 128 × 160 (the face in the middle,
+    /// the hair round it; the old crop, 100 across from the top, cut many a chin), worked out once.
+    static func face(_ art: String) -> UIImage? {
+        if let known = faces[art] { return known }
+        guard let portrait = ArtLibrary.shared.npcConversationPortrait(art)?.cgImage else { return nil }
+        let unit = Double(portrait.width) / 128
+        let box = CGRect(x: 16 * unit, y: 14 * unit, width: 96 * unit, height: 96 * unit).integral
+        guard let crop = portrait.cropping(to: box) else { return nil }
+        let image = UIImage(cgImage: crop)
+        faces[art] = image
+        return image
     }
 
-    /// `image` shrunk to `side` pixels square, smoothly (its pixels' colours averaged), as premultiplied RGBA.
-    private static func shrink(_ image: CGImage, to side: Int) -> [UInt8]? {
-        guard side > 0 else { return nil }
-        var bytes = [UInt8](repeating: 0, count: side * side * 4)
-        let drawn: Bool = bytes.withUnsafeMutableBytes { buffer in
-            guard let context = CGContext(data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
-                                          space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-            else { return false }
-            context.interpolationQuality = .high
-            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
-            return true
+    var body: some View {
+        let size = Self.size(compact: compact)
+        let ring: CGFloat = compact ? 2.5 : 4
+        let point = Self.point(compact: compact)
+        let fill = Self.disc(kind)
+        ZStack(alignment: .top) {
+            if pointed {
+                PinPoint()
+                    .fill(LinearGradient(colors: [Self.wood, Self.woodShade], startPoint: .leading, endPoint: .trailing))
+                    .overlay(PinPoint().stroke(Self.outline, lineWidth: 1))
+                    .frame(width: size * 0.42, height: point + 2)
+                    .offset(y: size - 4)
+            }
+            ZStack {
+                Circle()
+                    .fill(LinearGradient(colors: [Self.woodLit, Self.wood, Self.woodShade],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                Circle().strokeBorder(Self.outline, lineWidth: 1)
+                Group {
+                    if let face {
+                        Image(uiImage: face)
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFill()
+                            .background(Self.backing)
+                    } else {
+                        ZStack {
+                            Circle().fill(fill)
+                            Circle().fill(LinearGradient(colors: [.white.opacity(0.35), .clear],
+                                                         startPoint: .top, endPoint: .center))
+                            MapPOIIcon(key: icon + (compact ? "_small" : ""), side: (size - 2 * ring) * 0.72)
+                        }
+                    }
+                }
+                .frame(width: size - 2 * ring, height: size - 2 * ring)
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(Self.outline.opacity(0.85), lineWidth: 1))
+            }
+            .frame(width: size, height: size)
         }
-        return drawn ? bytes : nil
+        .frame(width: size, height: Self.height(compact: compact, pointed: pointed), alignment: .top)
+        .shadow(color: .black.opacity(0.35), radius: 1.5, y: 1)
+    }
+}
+
+/// A place's map icon in a pin, scaled to `side` (smoothed: the pin isn't pixel art).
+private struct MapPOIIcon: View {
+    let key: String
+    let side: CGFloat
+
+    var body: some View {
+        if let image = ArtLibrary.shared.artImage("map_poi_" + key) {
+            Image(uiImage: image)
+                .resizable()
+                .interpolation(.medium)
+                .scaledToFit()
+                .frame(width: side, height: side)
+        }
+    }
+}
+
+/// The pin's point: a rounded wedge narrowing to its tip.
+private struct PinPoint: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY),
+                          control: CGPoint(x: rect.maxX - rect.width * 0.2, y: rect.minY + rect.height * 0.55))
+        path.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.minY),
+                          control: CGPoint(x: rect.minX + rect.width * 0.2, y: rect.minY + rect.height * 0.55))
+        path.closeSubpath()
+        return path
     }
 }
 

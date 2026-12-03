@@ -42,6 +42,7 @@ OFFSET = (4, 6)      # cells either side of the road
 REACH = (14, 70)     # cells from the hub along a road a hamlet may start
 KEEP = 9             # cells from anything already set down by hand (not buildings)
 KEEP_BUILDING = 6    # cells from another building
+KEEP_LANDMARK = 14   # cells from a landmark (decor with a `size`), so it stands on its own to be seen (the user, 2026-12-03)
 APART = 22           # cells between two hamlets' first houses
 GATE_KEEP = 4        # cells from the room of the mountain a road into a cave ends at (`world_layout.GATE_ROOM`)
 
@@ -114,6 +115,7 @@ def plan(data, world):
         # Nothing else set down by hand; the hamlets' own and the land's buildings kept apart less.
         others = [(middle[0] + dx, middle[1] + dy) for (dx, dy), what in wl.content_spots(land) if not what.startswith("building")]
         houses = [(middle[0] + b["x"], middle[1] + b["y"]) for b in kept]
+        landmarks = [(middle[0] + d["x"], middle[1] + d.get("y", 0)) for d in land.get("decor") or [] if d.get("size")]
         roads = world["roads"].get(lid, {})
         crossings = {to: (x0 + r["at"][0], y0 + r["at"][1]) for to, r in roads.items()}
         routes = {to: r.get("via") for to, r in roads.items()}
@@ -144,6 +146,8 @@ def plan(data, world):
             if any(math.dist(spot, o) < KEEP for o in others):
                 return False
             if any(math.dist(spot, h) < KEEP_BUILDING for h in houses):
+                return False
+            if any(math.dist(spot, l) < KEEP_LANDMARK for l in landmarks):
                 return False
             return True
 

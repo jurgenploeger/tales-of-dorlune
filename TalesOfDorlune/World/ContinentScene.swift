@@ -25,7 +25,7 @@ final class ContinentScene: SKScene {
     private static let bankSteps = 7
     private let cam = SKCameraNode()
     let player: Walker
-    private let walkSpeed: CGFloat = 88
+    private let walkSpeed = Walker.heroSpeed
     private var lastUpdate: TimeInterval = 0
 
     /// A land near you, laid out and planned: its own map, how its ground is tiled, its hills and
@@ -257,8 +257,6 @@ final class ContinentScene: SKScene {
     /// Chunks drawn before the last battle or cave and not made afresh since (`redraw`): those round
     /// you are as you come back (`didMove`), the rest as you come near them (`lookAround`).
     private var stale: Set<GridPoint> = []
-    private var pinchStartZoom: CGFloat = 1
-    private lazy var pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinched(_:)))
 
     /// `point`: where you start, in the continent's points; none till you're put somewhere (`place`).
     init(session: GameSession, input: InputState, at start: CGPoint? = nil) {
@@ -267,6 +265,7 @@ final class ContinentScene: SKScene {
         self.session = session
         self.input = input
         player = Walker(cycle: ArtLibrary.shared.walkCycle(GameSession.heroArt), label: session.data.hero.name)
+        player.walkSpeed = Walker.heroSpeed
         super.init(size: CGSize(width: 874, height: 402))
         scaleMode = .resizeFill
         anchorPoint = CGPoint(x: 0.5, y: 0.5)
@@ -483,7 +482,6 @@ final class ContinentScene: SKScene {
     }
 
     override func didMove(to view: SKView) {
-        view.addGestureRecognizer(pinch)
         cam.setScale(1 / WorldScene.zoom)
         lastUpdate = 0
         // Back from a battle or a cave: the chunks round you made afresh (`redraw`), and the rest as
@@ -509,17 +507,6 @@ final class ContinentScene: SKScene {
         // Back from a battle, its song again, the victory tune fading out first (it stayed silent
         // till the next land's).
         if let here { MusicPlayer.shared.play(here.music, fade: Self.musicFade) }
-    }
-
-    override func willMove(from view: SKView) {
-        view.removeGestureRecognizer(pinch)
-    }
-
-    /// Pinch to zoom, as on a land of its own (`WorldScene.zoom`, kept from one to the other).
-    @objc private func pinched(_ gesture: UIPinchGestureRecognizer) {
-        if gesture.state == .began { pinchStartZoom = WorldScene.zoom }
-        WorldScene.zoom = min(WorldScene.zoomRange.upperBound, max(WorldScene.zoomRange.lowerBound, pinchStartZoom * gesture.scale))
-        cam.setScale(1 / WorldScene.zoom)
     }
 
     /// Where a land's own points lie in the continent's: its origin, projected.

@@ -144,14 +144,14 @@ final class WorldScene: SKScene {
     /// The lands sharing a border with this one (none for a cave).
     private(set) lazy var neighbours: [Continent.Neighbour] = Continent.neighbours(of: def)
 
-    private let walkSpeed: CGFloat = 88
+    private let walkSpeed = Walker.heroSpeed
     private let talkRange: CGFloat = 50
 
-    /// Pinch to zoom in on the ground around you, or out for a wider view. Kept from map to map.
+    /// How far in the view is. Always 1 in play since 0.9.293: every art pixel at its own size, the
+    /// sharpest the art looks (the user, 2026-12-03: "remove the ability to zoom"); debug launches
+    /// (`zoom=`) may still set it for screenshots.
     static var zoom: CGFloat = 1
     static let zoomRange: ClosedRange<CGFloat> = 0.85...2.2
-    private var pinchStartZoom: CGFloat = 1
-    private lazy var pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinched(_:)))
 
     /// `entry` is the edge the player walked in through, or nil to use the saved position;
     /// `arrival`, a spot to stand on instead (walked across a border before the land was built).
@@ -164,6 +164,7 @@ final class WorldScene: SKScene {
         let player = Walker(cycle: ArtLibrary.shared.walkCycle(GameSession.heroArt), label: session.data.hero.name)
         player.tagMode = .whenStill
         player.fidgets = true
+        player.walkSpeed = Walker.heroSpeed
         self.def = def
         self.session = session
         self.input = input
@@ -218,7 +219,6 @@ final class WorldScene: SKScene {
     required init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     override func didMove(to view: SKView) {
-        view.addGestureRecognizer(pinch)
         cam.setScale(1 / Self.zoom)
         if session.mapName != def.name {
             session.post(L("You arrive at {map}.", ["map": def.name]))
@@ -233,18 +233,8 @@ final class WorldScene: SKScene {
         lastUpdate = 0
     }
 
-    override func willMove(from view: SKView) {
-        view.removeGestureRecognizer(pinch)
-    }
-
-    @objc private func pinched(_ gesture: UIPinchGestureRecognizer) {
-        if gesture.state == .began { pinchStartZoom = Self.zoom }
-        Self.zoom = min(Self.zoomRange.upperBound, max(Self.zoomRange.lowerBound, pinchStartZoom * gesture.scale))
-        cam.setScale(1 / Self.zoom)
-    }
-
     #if DEBUG
-    /// Debug launches (`zoom=2`): the map opens zoomed as if pinched, within the pinch's range.
+    /// Debug launches (`zoom=2`): the map opens zoomed, within `zoomRange`.
     static func zoomForDebug(_ value: CGFloat) {
         zoom = min(zoomRange.upperBound, max(zoomRange.lowerBound, value))
     }
