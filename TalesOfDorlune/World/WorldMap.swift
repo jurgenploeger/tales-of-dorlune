@@ -3941,6 +3941,8 @@ nonisolated final class WorldMap: @unchecked Sendable {
         }
         // The road laid here to meet the bridge, kept when the old end is taken up.
         var laid: Set<GridPoint> = []
+        // This bridge's own approaches' drawn edges (`roadSpots`), from here on.
+        let ownCurves = curvesLaid
         let search = crossing == nil ? 8 : 11
         var joined = 0
         for (end, step) in [(bridge.start - 1, -1), (bridge.end + 1, 1)] {
@@ -4031,6 +4033,44 @@ nonisolated final class WorldMap: @unchecked Sendable {
                 for lane in [bridge.lane - 2, bridge.lane - 1, bridge.lane + bridge.lanes, bridge.lane + bridge.lanes + 1] {
                     let cell = bridge.cell(lane: lane, along: end + step * out)
                     if contains(cell), ground[cell.row][cell.col] == .path { ground[cell.row][cell.col] = .ground }
+                }
+            }
+        }
+        // Beside the straight run off each end, the old road that crossed the river aslant taken up, the
+        // cells and their drawn edge: it widened the way onto the bridge into a wedge of sand along the
+        // bank on one side (the user's screenshot, 2026-12-03: "too much sand path on the right of the
+        // bridge entrance"). Three lanes either side of the deck, as far out as the run goes; what the
+        // run and its join to the road laid stays.
+        // Only the road that crossed here (its drawn middle under the deck, or where it crossed when the
+        // bridge was moved), never another road that runs along the bank near it.
+        let deck = bridge.cells.map { CGPoint(x: CGFloat($0.col) + 0.5, y: CGFloat($0.row) + 0.5) } + (crossing.map { [$0] } ?? [])
+        let crossed = Set(roadSpots.filter { spot in
+            spot.road < ownCurves && deck.contains { hypot(Double($0.x) - spot.x, Double($0.y) - spot.y) < 1.5 }
+        }.map(\.road))
+        func under(_ cell: GridPoint, roads: (Int) -> Bool) -> Bool {
+            let x = Double(cell.col) + 0.5, y = Double(cell.row) + 0.5
+            return roadSpots.contains { roads($0.road) && hypot($0.x - x, $0.y - y) < $0.half + 0.5 }
+        }
+        var beside: Set<GridPoint> = []
+        for (end, step) in [(bridge.start - 1, -1), (bridge.end + 1, 1)] where !crossed.isEmpty {
+            for out in 0..<Self.bridgeApproach {
+                for side in 1...3 {
+                    for lane in [bridge.lane - side, bridge.lane + bridge.lanes - 1 + side] {
+                        let cell = bridge.cell(lane: lane, along: end + step * out)
+                        guard contains(cell), ground[cell.row][cell.col] == .path, !laid.contains(cell),
+                              under(cell, roads: { crossed.contains($0) }),
+                              !under(cell, roads: { !crossed.contains($0) && $0 < ownCurves }) else { continue }
+                        ground[cell.row][cell.col] = .ground
+                        curvedRoad.remove(cell)
+                        beside.insert(cell)
+                    }
+                }
+            }
+        }
+        if !beside.isEmpty {
+            roadSpots.removeAll { spot in
+                crossed.contains(spot.road) && beside.contains { cell in
+                    hypot(Double(cell.col) + 0.5 - spot.x, Double(cell.row) + 0.5 - spot.y) < spot.half + 0.2
                 }
             }
         }
