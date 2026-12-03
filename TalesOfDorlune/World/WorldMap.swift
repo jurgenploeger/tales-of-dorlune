@@ -459,6 +459,8 @@ nonisolated final class WorldMap: @unchecked Sendable {
         lap("tall grass")
         if def.theme.cave == nil { sealPockets() }
         lap("pockets")
+        if def.theme.cave == nil { pruneSpurs() }
+        lap("spurs")
     }
 
     /// Tests only: how long each step of a layout took, in order, while it's set (`LayoutStepTests`),
@@ -4041,6 +4043,84 @@ nonisolated final class WorldMap: @unchecked Sendable {
             }
         }
         for cell in laid where ground[cell.row][cell.col] == .path { curvedRoad.insert(cell) }
+    }
+
+    /// Short spurs of road taken up: where a carved road's drawn stretch (its middle on road cells,
+    /// `roadSpots`) ends within six cells of where it leaves another road and touches nothing there (no
+    /// border, building, place, bridge, landmark or cave), its cells go back to ground, but those under
+    /// another road's edge. Left, they read as a road cut off in the snow (the user, 2026-12-03, Rosen
+    /// Lake: "it just gets cut and has a dead end"). Longer dead ends stay (tools' dead-end scan lists them).
+    private func pruneSpurs() {
+        // Carved roads only, not footpaths (they lead to places, `layFootpaths`).
+        let wide = roadSpots.indices.filter { roadSpots[$0].half >= 0.5 }
+        guard !wide.isEmpty else { return }
+        func cellOf(_ index: Int) -> GridPoint { GridPoint(col: Int(roadSpots[index].x.rounded(.down)), row: Int(roadSpots[index].y.rounded(.down))) }
+        // Drawn, as `GroundTiles` draws it: a wide stretch's middle on road, a narrow one's next to it.
+        func shown(_ index: Int) -> Bool {
+            let cell = cellOf(index)
+            func road(_ cell: GridPoint) -> Bool { contains(cell) && (ground[cell.row][cell.col] == .path || bridgeCells.contains(cell)) }
+            if roadSpots[index].half >= 0.75 { return road(cell) }
+            return (-1...1).contains { dr in (-1...1).contains { dc in road(GridPoint(col: cell.col + dc, row: cell.row + dr)) } }
+        }
+        var anchors = buildingCells.union(landmarkCells).union(bridgeCells).union(gateRock)
+        for place in places { anchors.insert(place.middle) }
+        for lot in lots { anchors.insert(lot.anchor) }
+        for building in buildings { anchors.insert(building.anchor) }
+        func touches(_ index: Int) -> Bool {
+            let cell = cellOf(index)
+            for dr in -3...3 {
+                for dc in -3...3 {
+                    let near = GridPoint(col: cell.col + dc, row: cell.row + dr)
+                    if !contains(near) || !owns(near) || [.away, .sea].contains(ground[near.row][near.col]) || anchors.contains(near) { return true }
+                }
+            }
+            return false
+        }
+        // Runs of shown spots, a road at a time.
+        var runs: [[Int]] = []
+        var run: [Int] = []
+        var last: Int?
+        for index in wide {
+            if let last, roadSpots[last].road != roadSpots[index].road || index != last + 1 || !shown(index) {
+                if run.count > 2 { runs.append(run) }
+                run = []
+            }
+            if shown(index) { run.append(index) }
+            last = index
+        }
+        if run.count > 2 { runs.append(run) }
+        var pruned: Set<Int> = []
+        for run in runs {
+            let road = roadSpots[run[0]].road
+            let others = roadSpots.filter { $0.road != road && $0.half >= 0.22 }
+            func inside(_ index: Int) -> Bool {
+                let spot = roadSpots[index]
+                return others.contains { hypot($0.x - spot.x, $0.y - spot.y) < max($0.half, spot.half) + 0.3 }
+            }
+            for ends in [run, run.reversed()] {
+                guard !touches(ends[0]), !inside(ends[0]) else { continue }
+                guard let met = ends.prefix(24).firstIndex(where: inside), met > 0 else { continue }
+                // And its narrower tail on past the end, off the road cells (drawn still where it's narrow).
+                let outward = ends.count > 1 && ends[1] > ends[0] ? -1 : 1
+                var tail = ends[0] + outward
+                while roadSpots.indices.contains(tail), roadSpots[tail].road == road, !shown(tail) {
+                    pruned.insert(tail)
+                    tail += outward
+                }
+                for index in ends.prefix(met) {
+                    pruned.insert(index)
+                    let spot = roadSpots[index]
+                    for cell in cells(around: CGPoint(x: spot.x, y: spot.y), radius: CGFloat(spot.half) + 0.3)
+                    where ground[cell.row][cell.col] == .path && !bridgeCells.contains(cell) {
+                        let x = Double(cell.col) + 0.5, y = Double(cell.row) + 0.5
+                        guard !others.contains(where: { hypot($0.x - x, $0.y - y) < $0.half + 0.5 }) else { continue }
+                        ground[cell.row][cell.col] = .ground
+                    }
+                }
+            }
+        }
+        // Their middle gone too, so the road's edge doesn't run on over the ground where they were.
+        if !pruned.isEmpty { roadSpots = roadSpots.enumerated().filter { !pruned.contains($0.offset) }.map(\.element) }
     }
 
     /// The half width of the road's drawn edge where the way off a bridge joins the road (`meetRoad`):
