@@ -461,6 +461,8 @@ nonisolated final class WorldMap: @unchecked Sendable {
         lap("pockets")
         if def.theme.cave == nil { pruneSpurs() }
         lap("spurs")
+        if def.town == nil, def.theme.cave == nil { joinLooseEnds() }
+        lap("loose ends")
     }
 
     /// Tests only: how long each step of a layout took, in order, while it's set (`LayoutStepTests`),
@@ -4121,6 +4123,149 @@ nonisolated final class WorldMap: @unchecked Sendable {
         }
         // Their middle gone too, so the road's edge doesn't run on over the ground where they were.
         if !pruned.isEmpty { roadSpots = roadSpots.enumerated().filter { !pruned.contains($0.offset) }.map(\.element) }
+    }
+
+    /// The road's loose ends joined up (the designer's dead-end review, 2026-12-03: "extend to a
+    /// junction, building, NPC or sign, or end with a prop; no rounded tips in open ground"):
+    /// - a camp near a road gets a footpath to it, and its trodden ground a rounded edge (square-ended,
+    ///   off on its own, it read as a stray patch of road);
+    /// - a carved road that still ends touching nothing (`pruneSpurs` took up only the short spurs)
+    ///   goes on as a footpath to the nearest person, local's home, place or building within 14 cells;
+    ///   with none, a cairn stands at its tip.
+    /// Laid after everything else and from no random numbers, so nothing else in the land moves.
+    /// How far short of someone a road led on to them stops: at their feet, not under them.
+    static let arrival = 1.6
+
+    private func joinLooseEnds() {
+        func isRoad(_ cell: GridPoint) -> Bool { contains(cell) && (ground[cell.row][cell.col] == .path || bridgeCells.contains(cell)) }
+        func around(_ middle: GridPoint, _ reach: Double) -> Set<GridPoint> {
+            Set(cells(around: CGPoint(x: Double(middle.col) + 0.5, y: Double(middle.row) + 0.5), radius: CGFloat(reach)))
+        }
+        // Camps first, so a road's end can lead to one.
+        let carved = roadSpots.filter { $0.half >= 0.5 }
+        for place in places where place.def.kind == "camp" {
+            let earth = Set(Self.earth(of: place.def.kind, at: place.middle))
+            // Its trodden ground rounded: a spot on each of its cells (`GroundTiles` draws their round).
+            for cell in earth where isRoad(cell) {
+                roadSpots.append((Double(cell.col) + 0.5, Double(cell.row) + 0.5, 0.95, curvesLaid))
+                curvedRoad.insert(cell)
+            }
+            curvesLaid += 1
+            let middle = CGPoint(x: Double(place.middle.col) + 0.5, y: Double(place.middle.row) + 0.5)
+            guard let near = carved.min(by: { hypot($0.x - middle.x, $0.y - middle.y) < hypot($1.x - middle.x, $1.y - middle.y) }),
+                  hypot(near.x - middle.x, near.y - middle.y) < 12 else { continue }
+            let road = GridPoint(col: Int(near.x.rounded(.down)), row: Int(near.y.rounded(.down)))
+            let bend = (place.middle.col + place.middle.row) % 2 == 0 ? 0.25 : -0.25
+            guard isRoad(road), let way = [bend, -bend, 0].lazy.compactMap({ self.footpath(from: road, to: place.middle, bend: $0, earth: earth) }).first
+            else { continue }
+            for cell in way {
+                ground[cell.row][cell.col] = .path
+                if !occupied.contains(cell) { occupy(cell, blocking: false) }
+            }
+            curveFootpath([road] + way)
+        }
+        // Where a road may end: people, locals' homes, places, buildings' doors.
+        var targets: [GridPoint] = (def.npcs ?? []).filter { $0.summit == nil }.map { spot(of: $0) }
+        targets += (def.locals ?? []).compactMap { spot(of: $0.home) }
+        targets += places.map(\.middle)
+        targets += buildings.map { GridPoint(col: $0.anchor.col, row: $0.anchor.row - 1) }
+        var anchors = buildingCells.union(landmarkCells).union(bridgeCells).union(gateRock)
+        for place in places { anchors.formUnion(Self.earth(of: place.def.kind, at: place.middle)) }
+        // The map's own landmarks (a lamp, a statue): a road ending at one ends somewhere.
+        for decor in def.decor ?? [] where decor.summit == nil { anchors.insert(offset(decor.x, decor.y)) }
+        func cellOf(_ spot: (x: Double, y: Double, half: Double, road: Int)) -> GridPoint {
+            GridPoint(col: Int(spot.x.rounded(.down)), row: Int(spot.y.rounded(.down)))
+        }
+        func touches(_ cell: GridPoint) -> Bool {
+            for dr in -3...3 {
+                for dc in -3...3 {
+                    let near = GridPoint(col: cell.col + dc, row: cell.row + dr)
+                    if !contains(near) || !owns(near) || [.away, .sea].contains(ground[near.row][near.col]) || anchors.contains(near) {
+                        return true
+                    }
+                }
+            }
+            return false
+        }
+        // Each carved road's two ends: its first and last spot on road.
+        var ends: [(spot: (x: Double, y: Double, half: Double, road: Int), back: (x: Double, y: Double))] = []
+        let byRoad = Dictionary(grouping: roadSpots.filter { $0.half >= 0.5 && isRoad(cellOf($0)) }, by: \.road)
+        for (_, spots) in byRoad.sorted(by: { $0.key < $1.key }) where spots.count > 2 {
+            ends.append((spots[0], (spots[min(spots.count - 1, 4)].x, spots[min(spots.count - 1, 4)].y)))
+            ends.append((spots[spots.count - 1], (spots[max(0, spots.count - 5)].x, spots[max(0, spots.count - 5)].y)))
+        }
+        for (end, back) in ends {
+            let cell = cellOf(end)
+            // Already at someone's feet or a place's edge.
+            let arrived = targets.contains { hypot(Double($0.col - cell.col), Double($0.row - cell.row)) <= 2 }
+            guard !arrived, !touches(cell),
+                  !roadSpots.contains(where: { $0.road != end.road && $0.half >= 0.22 && hypot($0.x - end.x, $0.y - end.y) < max($0.half, end.half) + 0.3 })
+            else { continue }
+            // On along its own way, not back over itself: the nearest target ahead of the end.
+            let ahead = (x: end.x - back.x, y: end.y - back.y)
+            let candidates = targets.filter { target in
+                let dx = Double(target.col) + 0.5 - end.x, dy = Double(target.row) + 0.5 - end.y
+                return hypot(dx, dy) < 14 && dx * ahead.x + dy * ahead.y > -0.3 * hypot(dx, dy) * hypot(ahead.x, ahead.y)
+            }.sorted { hypot(Double($0.col) - end.x, Double($0.row) - end.y) < hypot(Double($1.col) - end.x, Double($1.row) - end.y) }
+            var joined = false
+            // Never across a place (a camp's tent stands on its middle: a road over it took the tent away).
+            let placeGround = places.reduce(into: Set<GridPoint>()) { ground, place in
+                ground.formUnion(Self.earth(of: place.def.kind, at: place.middle))
+                ground.formUnion(around(place.middle, 2.5))
+            }
+            for target in candidates {
+                // Straight on to stand before them (a boss's lair is open ground round them, kept clear of
+                // scenery: `reserveLair`), side by side cell to cell, over nothing that blocks the way.
+                let tx = Double(target.col) + 0.5, ty = Double(target.row) + 0.5
+                let length = hypot(tx - end.x, ty - end.y)
+                guard length > Self.arrival else { continue }
+                var way: [GridPoint] = []
+                var clear = true
+                for step in 1...max(1, Int(length * 4)) {
+                    let t = Double(step) / (length * 4)
+                    let x = end.x + (tx - end.x) * t, y = end.y + (ty - end.y) * t
+                    guard hypot(tx - x, ty - y) > Self.arrival else { break }
+                    let next = GridPoint(col: Int(x.rounded(.down)), row: Int(y.rounded(.down)))
+                    guard next != (way.last ?? cell) else { continue }
+                    var squares = [next]
+                    let last = way.last ?? cell
+                    if last.col != next.col, last.row != next.row { squares.insert(GridPoint(col: next.col, row: last.row), at: 0) }
+                    for square in squares {
+                        guard contains(square), owns(square), hillOf[square] == nil, !blocked.contains(square), !placeGround.contains(square),
+                              [.ground, .accent, .path].contains(ground[square.row][square.col]) else { clear = false; break }
+                        way.append(square)
+                    }
+                    if !clear { break }
+                }
+                guard clear, !way.isEmpty else { continue }
+                for step in way {
+                    ground[step.row][step.col] = .path
+                    if !occupied.contains(step) { occupy(step, blocking: false) }
+                    curvedRoad.insert(step)
+                }
+                // The road itself runs on, narrowing to a footpath's width where it arrives.
+                let stop = hypot(tx - end.x, ty - end.y) - Self.arrival
+                let count = max(1, Int(stop * 4))
+                for index in 1...count {
+                    let t = Double(index) / Double(count)
+                    let along = stop * t / length
+                    roadSpots.append((end.x + (tx - end.x) * along, end.y + (ty - end.y) * along,
+                                      end.half + (0.45 - end.half) * t, curvesLaid))
+                }
+                curvesLaid += 1
+                joined = true
+                break
+            }
+            guard !joined else { continue }
+            // None: a cairn at the tip, a cell on past it.
+            let length = max(0.001, hypot(ahead.x, ahead.y))
+            let tip = GridPoint(col: Int((end.x + ahead.x / length * (end.half + 0.8)).rounded(.down)),
+                                row: Int((end.y + ahead.y / length * (end.half + 0.8)).rounded(.down)))
+            guard contains(tip), owns(tip), !isRoad(tip), !occupied.contains(tip), hillOf[tip] == nil,
+                  [.ground, .accent].contains(ground[tip.row][tip.col]) else { continue }
+            occupy(tip, blocking: true)
+            streetDecor.append(("stone_cairn", tip))
+        }
     }
 
     /// The half width of the road's drawn edge where the way off a bridge joins the road (`meetRoad`):
