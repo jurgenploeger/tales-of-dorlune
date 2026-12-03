@@ -537,6 +537,20 @@ final class GroundTiles {
         return Int(hash & 1)
     }
 
+    /// Which cells of the 3×3 round a town street (as `mask`) carry its road on out of the town's square,
+    /// as sand: its cobbles break up into it there (`ArtLibrary.GroundLayer.wild`).
+    private func wildRoad(_ cell: GridPoint, _ road: Int) -> Int {
+        var bits = 0
+        for dy in -1...1 {
+            for dx in -1...1 {
+                let bit = 1 << ((1 - dy) * 3 + dx + 1)
+                guard road & bit != 0, !inTown(GridPoint(col: cell.col + dx, row: cell.row + dy)) else { continue }
+                bits |= bit
+            }
+        }
+        return bits
+    }
+
     /// Whether a cell is in the land's town square (`WorldMap.townSquare`), where its roads are cobbled.
     private func inTown(_ cell: GridPoint) -> Bool {
         guard map.def.town != nil else { return false }
@@ -571,6 +585,7 @@ final class GroundTiles {
         let cobbled = road != 0 && fade == nil && inTown(cell)
         if road != 0 {
             var layer = ArtLibrary.GroundLayer(tile: theme.path, mask: road, style: .road, fade: fade, cobbled: cobbled)
+            if cobbled { layer.wild = wildRoad(cell, road) }
             if !cobbled, let spots = roadSpots[cell] {
                 layer.curves = spots.map {
                     ArtLibrary.RoadSpot(x: $0.x - Double(col) - 0.5, y: $0.y - Double(row) - 0.5, half: $0.half + Self.roadVerge, road: $0.road)
@@ -617,7 +632,7 @@ final class GroundTiles {
             // Shorelines depend on where they are (see organicTile), so each gets its own tile.
             let curving = layers.contains { !$0.curves.isEmpty }
             let place = (pond != 0 || coast != 0 || curving ? "@\(col),\(row)" : "") + (cobbled ? "|cob\(ArtLibrary.cobblePhase(cell))" : "")
-            let key = base + "|" + layers.map { "\($0.style)\($0.mask)\($0.tile)\($0.from?.land ?? "")\($0.fade?.key ?? "")" }.joined(separator: "|") + place
+            let key = base + "|" + layers.map { "\($0.style)\($0.mask)\($0.tile)\($0.from?.land ?? "")\($0.fade?.key ?? "")w\($0.wild)" }.joined(separator: "|") + place
             var tone: ((Double, Double) -> Int)? = nil
             if pond != 0, let field = pondField { tone = { field.tone($0, $1) } }
             let toSea = tone == nil ? nil : seaward, across = tone == nil ? nil : acrossBorder, frozen = tone == nil ? nil : ice
