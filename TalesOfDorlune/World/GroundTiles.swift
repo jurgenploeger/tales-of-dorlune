@@ -138,6 +138,21 @@ final class GroundTiles {
         return near
     }()
 
+    /// Whether a road cell lies wholly inside its carved road's drawn edge (every corner of it within
+    /// a spot's reach), so it can be a plain road tile. One with road all round it but the drawn edge
+    /// crossing it was laid whole anyway, a square of road out past the curve: a stair of squares down
+    /// the snow's road once its colour showed (the user's screenshots, 2026-12-03, Briarmere).
+    private func insideRoad(_ cell: GridPoint) -> Bool {
+        guard let spots = roadSpots[cell], !spots.isEmpty else { return true }
+        let corners = [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)].map { (Double(cell.col) + $0.0, Double(cell.row) + $0.1) }
+        return corners.allSatisfy { corner in
+            spots.contains { spot in
+                let dx = corner.0 - spot.x, dy = corner.1 - spot.y
+                return (dx * dx + dy * dy).squareRoot() < spot.half + Self.roadVerge - 0.1
+            }
+        }
+    }
+
     /// Which cells of the 3×3 around `cell` a carved road painted and are road still (as `mask`).
     private func curvedMask(_ cell: GridPoint) -> Int {
         var bits = 0
@@ -227,9 +242,12 @@ final class GroundTiles {
     /// On a snowy land, a cell with its grass patches in it (`patched`) is snowed over too, by
     /// `meltCover` in the land's own snow (the user, 2026-11-25: "This partly melted spots should have
     /// the new treatment as well").
-    private func snowOver(_ group: SKTileGroup, cell: GridPoint, band: Bool, wet: Bool, patched: Bool = false) -> SKTileGroup {
+    private func snowOver(_ group: SKTileGroup, cell: GridPoint, band: Bool, wet: Bool, patched: Bool = false,
+                          road: Bool = false) -> SKTileGroup {
         guard !wet else { return group }
-        let melting = Self.snowy(map.def) && !band && patched
+        // A snowy land's road keeps its trodden snow: snowed over too once it showed, it came out in
+        // squares of fresh snow down it (the user's screenshot, 2026-12-03, Briarmere).
+        let melting = Self.snowy(map.def) && !band && patched && !road
         guard melting || (!snowSeams.isEmpty && !(Self.snowy(map.def) && !band)) else { return group }
         var corners: [GridPoint: Double] = [:]
         var any = false
@@ -491,7 +509,8 @@ final class GroundTiles {
         let kind = map.ground[row][col]
         guard kind != .sea, kind != .away else { return (nil, false) }
         let full = Self.full
-        let road = mask(cell, .path), pond = mask(cell, .water)
+        // On a cave's rock, no road: the edge of the one at its mouth showed up on the wall above it.
+        let road = map.gateRock.contains(cell) ? 0 : mask(cell, .path), pond = mask(cell, .water)
         let variant = WorldScene.variant(of: cell)
         let patch = patchAccent ? mask(cell, .accent) : 0
         let base = baseTile(cell, kind)
@@ -534,7 +553,7 @@ final class GroundTiles {
             chosen = group("deep|\(waterID)#\(variant)") { art.deepWaterTile(waterID, variant) }
         } else if pond == full, coast == 0, !natural {
             chosen = waterVaries ? plain(waterID, variant) : water
-        } else if road == full, pond == 0, coast == 0, !cobbled {
+        } else if road == full, pond == 0, coast == 0, !cobbled, insideRoad(cell) {
             if let fade {
                 chosen = group("faded|\(theme.path)|\(fade.key)#\(variant)") { art.fadedTile(theme.path, fade: fade, variant: variant) }
             } else {
@@ -573,7 +592,7 @@ final class GroundTiles {
            let blended = seamBlend(cell, base: base, variant: variant) {
             return (blended, near != 0)
         }
-        return (snowOver(chosen, cell: cell, band: band != nil, wet: pond != 0 || coast != 0, patched: patch != 0), near != 0)
+        return (snowOver(chosen, cell: cell, band: band != nil, wet: pond != 0 || coast != 0, patched: patch != 0, road: road != 0), near != 0)
     }
 
     // MARK: Pond water

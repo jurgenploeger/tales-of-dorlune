@@ -504,8 +504,8 @@ struct ContentTests {
                 #expect(map.fords == 0, "map \(def.id): a road fords its river \(map.fords) times, with no room for a bridge")
                 let waits = (def.locals ?? []).contains { $0.home.at == "bridge" || $0.walk?.at == "bridge" }
                 #expect(!waits || map.bridges.contains { $0.kind == .road }, "map \(def.id): no road crosses its river")
-                // The water can't be walked on but over a bridge.
-                #expect(map.river.allSatisfy { map.bridgeCells.contains($0) || !map.isWalkable($0) }, "map \(def.id): you can wade its river")
+                // The water can't be walked on but over a bridge (or as ice on a frozen land).
+                #expect(map.isFrozen || map.river.allSatisfy { map.bridgeCells.contains($0) || !map.isWalkable($0) }, "map \(def.id): you can wade its river")
             }
             for bridge in map.bridges {
                 for cell in bridge.cells where map.contains(cell) && map.ground[cell.row][cell.col] == .water {
@@ -5039,7 +5039,8 @@ struct WorldStoreTests {
                     guard region.owns(cell), world.land(at: there)?.id == land.id else { continue }
                     owned += 1
                     if region.isRiver(cell) { rivers += 1 }
-                    if world.isWalkable(there) == region.isRiver(cell), wrong.count < 5 { wrong.append("\(land.id) \(cell)") }
+                    // A frozen land's rivers are ice you walk on.
+                    if world.isWalkable(there) == (region.isRiver(cell) && !land.frozen), wrong.count < 5 { wrong.append("\(land.id) \(cell)") }
                 }
             }
             for (to, road) in region.roads {

@@ -607,13 +607,23 @@ final class ContinentScene: SKScene {
         // Held two seconds, the stick breaks the hero into a run (`InputState.pace`).
         let pace = input.pace(dt: dt, pushed: pushed, canRun: session.data.hero.mp > 0)
         player.pace = pace
+        let onIce = store.isIce(Self.cell(at: player.position))
         if isInputLocked {
             player.setWalking(false)
+            slide = .zero
         } else if pushed {
             if input.spendRunning(pace: pace, dt: dt, session: session) { player.say(L("Out of MP: too tired to run.")) }
             player.path = []
             talkTarget = nil
-            let step = stick * (walkSpeed * pace * CGFloat(dt))
+            let wanted = stick * (walkSpeed * pace)
+            // On ice your feet only slowly take you where you push (the user, 2026-12-03: "slippery").
+            if onIce {
+                let grip = min(1, CGFloat(dt) * Self.iceGrip)
+                slide = CGVector(dx: slide.dx + (wanted.dx - slide.dx) * grip, dy: slide.dy + (wanted.dy - slide.dy) * grip)
+            } else {
+                slide = wanted
+            }
+            let step = slide * CGFloat(dt)
             var next = player.position
             // Each axis on its own, so you slide along what you can't walk through.
             let alongX = CGPoint(x: next.x + step.dx, y: next.y)
@@ -624,6 +634,26 @@ final class ContinentScene: SKScene {
             player.zPosition = depth(at: next)
             player.face(toward: stick)
             player.setWalking(true)
+            sliding = false
+        } else if onIce, player.path.isEmpty, slide.dx * slide.dx + slide.dy * slide.dy > 36 {
+            // Let go on ice, you slide on a moment (about 0.4 s, half that with Reduce Motion), along
+            // what you can't go through, and stop at once against it.
+            if !sliding {
+                sliding = true
+                SoundEffects.shared.play(.whoosh, volume: 0.25)
+                Haptics.impact(.soft)
+            }
+            let fade = UIAccessibility.isReduceMotionEnabled ? Self.iceSlide / 2 : Self.iceSlide
+            slide = slide * max(0, 1 - CGFloat(dt) / fade)
+            let step = slide * CGFloat(dt)
+            var next = player.position
+            let alongX = CGPoint(x: next.x + step.dx, y: next.y)
+            if canStand(at: alongX) { next = alongX } else { slide.dx = 0 }
+            let alongY = CGPoint(x: next.x, y: next.y + step.dy)
+            if canStand(at: alongY) { next = alongY } else { slide.dy = 0 }
+            player.position = next
+            player.zPosition = depth(at: next)
+            player.setWalking(false)
         } else if player.path.isEmpty, let place = yourPlace() {
             // In a party you've joined: along at the back of its line, never off into a cave or aboard.
             player.walk(toward: place.spot, going: place.going, dt: dt) { [unowned self] in self.canStand(at: $0) && !self.leadsAway($0) }
@@ -631,6 +661,10 @@ final class ContinentScene: SKScene {
         } else {
             player.setWalking(player.followPath(dt: dt) || !player.path.isEmpty)
             player.zPosition = depth(at: player.position)
+        }
+        if !pushed, !sliding || slide.dx * slide.dx + slide.dy * slide.dy <= 36 {
+            slide = .zero
+            sliding = false
         }
         if !isInputLocked {
             checkCell()
@@ -730,6 +764,14 @@ final class ContinentScene: SKScene {
         label.position = CGPoint(x: 0, y: 4)
         back.position = CGPoint(x: 0, y: -size.height / 2 + 230)
     }
+
+    /// Your way across the ice (`isIce`): how fast and which way you're going, in points a second.
+    private var slide = CGVector.zero
+    private var sliding = false
+    /// How quickly your feet take you where you push on ice (a second's share), and how long you slide
+    /// on after letting go.
+    private static let iceGrip: CGFloat = 4
+    private static let iceSlide: CGFloat = 0.4
 
     /// Whether you can step onto a point from where you stand: onto ground you can walk on (on a land
     /// not laid out yet, anywhere but its rivers and lakes, `World.isWalkable`), and over a border

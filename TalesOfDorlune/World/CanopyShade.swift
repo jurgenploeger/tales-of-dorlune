@@ -113,6 +113,27 @@ final class CanopyShade {
         }
     }
 
+    /// A gate across a road (`TownFence.gate`), standing on the diagonal line from its anchor `span`
+    /// along, its depth `back` behind it: its shade cast column by column, each from its own foot on
+    /// that line (or, past the front's ends, on the back's), each pixel as high as it stands above
+    /// it. One foot for the whole picture read the ground's rise along the line as height, so one
+    /// pillar's shade floated off its foot or was lost (the user's screenshot, 2026-12-03, Larkspur's
+    /// gate). The opening stays empty, so the lintel's shade falls through it onto the road.
+    func addGate(_ node: SKSpriteNode, picture: CGImage, span: CGVector, back: CGVector) {
+        let slices = CanopyPainter.gateSlices(of: picture, size: node.size, anchor: node.anchorPoint, span: span, back: back)
+        guard !slices.isEmpty else { return }
+        let caster = CanopyPainter.Caster(foot: node.position, slices: slices, walls: true, throughWalls: true, thin: true)
+        let home = key(at: node.position)
+        casters[home, default: []].append(caster)
+        for dc in -Self.reachChunks...Self.reachChunks {
+            for dr in -Self.reachChunks...Self.reachChunks {
+                let spot = GridPoint(col: home.col + dc, row: home.row + dr)
+                reached.insert(spot)
+                stale.insert(spot)
+            }
+        }
+    }
+
     /// Sprites drawn on a base that lies flat on the ground: only what stands on it casts shade, not
     /// the base (`CanopyPainter.pool`). Named one by one: found by their outline alone, the wide bases
     /// of spires, tents and lamps' plinths, which stand, were taken for flat too.
@@ -306,6 +327,9 @@ nonisolated enum CanopyPainter {
         let dx: CGFloat
         let up: CGFloat
         let half: CGFloat
+        /// How far up the screen from the caster's foot the ground under this slice is: a gate's
+        /// columns each stand on their own spot of its diagonal line (`gateSlices`); 0 for the rest.
+        var ground: CGFloat = 0
     }
 
     /// Something that casts shade: where its foot is, its outline's slices in points, and how tall
@@ -375,7 +399,7 @@ nonisolated enum CanopyPainter {
                 // set back from its front so none lies out in front of its base (as rounds about its
                 // foot, one did, playtesting 2026-11-16; as thin bands, it cast only slivers at midday,
                 // the user, 2026-11-18).
-                let cy = top - (caster.foot.y + job.fall.dy * slice.up) - (caster.walls ? ry : 0)
+                let cy = top - (caster.foot.y + slice.ground + job.fall.dy * slice.up) - (caster.walls ? ry : 0)
                 let depth = 1 - tipFade * Float(min(1, slice.up / tallest))
                 if fill(&mask, side: full, cx: cx, cy: cy, rx: slice.half, ry: ry, depth: depth) { any = true }
             }
@@ -518,6 +542,58 @@ nonisolated enum CanopyPainter {
         let columns = (0..<width).filter { solid(neck, $0) }
         guard let left = columns.first, let right = columns.last else { return nil }
         return (standing, neck, max(0, left - 1)...min(width - 1, right + 1))
+    }
+
+    /// A gate's outline (`CanopyShade.addGate`) as columns two points wide, in points from its anchor:
+    /// each opaque run of a column a slice every two points up, its height above the gate's ground
+    /// line under that column (the front's from the anchor `span` along, past its ends the back's,
+    /// `back` behind it), and that ground's rise in `ground`.
+    static func gateSlices(of picture: CGImage, size: CGSize, anchor: CGPoint, span: CGVector, back: CGVector) -> [Slice] {
+        let w = picture.width, h = picture.height
+        guard w > 0, h > 0, size.width > 0, size.height > 0, abs(span.dx) > 0.5 else { return [] }
+        var pixels = [UInt8](repeating: 0, count: w * h * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.draw(picture, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard drawn else { return [] }
+        let sx = size.width / CGFloat(w), sy = size.height / CGFloat(h)
+        let ax = anchor.x * size.width, ay = anchor.y * size.height
+        let slope = span.dy / span.dx
+        let front = min(0, span.dx)...max(0, span.dx)
+        let behind = min(back.dx, back.dx + span.dx)...max(back.dx, back.dx + span.dx)
+        /// The ground under a point `x` across from the anchor, up the screen from it.
+        func ground(_ x: CGFloat) -> CGFloat {
+            if front.contains(x) { return x * slope }
+            let t = min(max(x, behind.lowerBound), behind.upperBound)
+            return back.dy + (t - back.dx) * slope
+        }
+        var slices: [Slice] = []
+        let band = max(1, Int((2 / sx).rounded()))
+        var col = 0
+        while col < w {
+            let cols = col..<min(w, col + band)
+            let x = (CGFloat(cols.lowerBound + cols.upperBound) / 2) * sx - ax
+            let base = ground(x)
+            let half = CGFloat(cols.count) * sx / 2 + 0.5
+            // Row 0 is the picture's top; every other point up the column, where it's solid.
+            let step = max(1, Int((2 / sy).rounded()))
+            var row = 0
+            while row < h {
+                let solid = cols.contains { pixels[(row * w + $0) * 4 + 3] > 127 }
+                if solid {
+                    let y = (CGFloat(h - row) - 0.5) * sy - ay
+                    let up = y - base
+                    if up >= 0 { slices.append(Slice(dx: x, up: up, half: half, ground: base)) }
+                }
+                row += step
+            }
+            col += band
+        }
+        return slices
     }
 
     /// `picture`'s outline as runs of each row (alpha over half), from where it stands up (`base`),

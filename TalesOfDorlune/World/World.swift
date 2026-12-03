@@ -17,6 +17,8 @@ nonisolated final class World: @unchecked Sendable {
         let origin: GridPoint
         let columns: Int
         let rows: Int
+        /// Its water frozen over (`MapDef.Theme.frozen`): ice you walk on (`isIce`).
+        var frozen = false
     }
 
     /// The lands, in the order `owner` numbers them.
@@ -40,6 +42,8 @@ nonisolated final class World: @unchecked Sendable {
     /// Whether each cell is a river or lake as its land's shape paints it (`Region.isRiver`): where one
     /// runs into the sea, the coast's shallows reach up into its mouth (`ContinentScene.shallowField`).
     private var river: [Bool]
+    /// The lands (by `owner` number) whose water is frozen over (`MapDef.Theme.frozen`).
+    private var frozen: Set<Int> = []
     /// The lands laid out so far (`add`), by index.
     private var laidOut: Set<Int> = []
     /// The harbors' piers, out over the sea (`Region.Road.pierCells`), walked on as the land
@@ -61,6 +65,9 @@ nonisolated final class World: @unchecked Sendable {
         grounds = [UInt8](repeating: 0, count: columns * rows)
         walkable = [Bool](repeating: false, count: columns * rows)
         river = [Bool](repeating: false, count: columns * rows)
+        for (number, item) in lands.enumerated() where item.land.frozen {
+            frozen.insert(number + 1)
+        }
         for (number, item) in lands.enumerated() {
             let land = item.land
             for row in 0..<land.rows {
@@ -70,7 +77,8 @@ nonisolated final class World: @unchecked Sendable {
                           let index = index(GridPoint(col: land.origin.col + col, row: land.origin.row + row)) else { continue }
                     if owner[index] == 0 {
                         owner[index] = UInt8(number + 1)
-                        walkable[index] = !item.region.isRiver(cell)
+                        // A frozen land's rivers and lakes are ice you can walk on (`isIce`).
+                        walkable[index] = !item.region.isRiver(cell) || frozen.contains(number + 1)
                         river[index] = item.region.isRiver(cell)
                     } else {
                         conflicts += 1
@@ -96,7 +104,7 @@ nonisolated final class World: @unchecked Sendable {
         let content = Content.shared
         let lands = content.maps.compactMap { def -> (land: Land, region: Region)? in
             guard let origin = content.world[def.id], let region = content.regions[def.id] else { return nil }
-            return (Land(id: def.id, origin: origin, columns: def.width, rows: def.height), region)
+            return (Land(id: def.id, origin: origin, columns: def.width, rows: def.height, frozen: def.theme.frozen == true), region)
         }
         return World(lands: lands)
     }
@@ -191,6 +199,14 @@ nonisolated final class World: @unchecked Sendable {
     /// Whether a world cell is a river or lake, as its land's shape paints it (`river`).
     func isRiver(_ cell: GridPoint) -> Bool {
         guard let index = index(cell) else { return false }
+        return river[index]
+    }
+
+    /// Whether a world cell is ice: water on a frozen land (Briarmere's lake and river), which you
+    /// can walk on and slide across (`ContinentScene`).
+    func isIce(_ cell: GridPoint) -> Bool {
+        guard let index = index(cell), frozen.contains(Int(owner[index])) else { return false }
+        if grounds[index] > 0 { return grounds[index] == Ground.water.rawValue + 1 }
         return river[index]
     }
 

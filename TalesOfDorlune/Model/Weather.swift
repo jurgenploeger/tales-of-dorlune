@@ -62,6 +62,19 @@ enum Weather: String, CaseIterable {
         }
     }
 
+    /// How much of the wet weather's grey veil lies over the map (`Sky`): a flat slate sheet that
+    /// mixes every colour toward it, so the land goes darker, cooler and less saturated as a whole and
+    /// its light flatter (the user, 2026-12-03: a clear and a stormy afternoon side by side). Lit windows,
+    /// flames and the HUD stand above it.
+    var veil: Double {
+        switch self {
+        case .rain: 0.17
+        case .storm: 0.27
+        case .cloudy: 0.05
+        case .clear, .fog, .snow: 0
+        }
+    }
+
     /// Whether the sun's flare and sunbeams still shine through.
     var sunny: Bool { self == .clear }
 }

@@ -447,6 +447,30 @@ enum PixelShadow {
 
 /// Small generated textures for effects: soft glows, petals, butterflies, the vignette.
 enum SoftTextures {
+    /// A light's pool on the ground at night, in pixel art: an ellipse in three hard steps (no smooth
+    /// fade), brightest in the middle, drawn small and scaled up with nearest filtering, so its
+    /// steps are chunky pixels like the rest of the land (the user, 2026-12-03: warm stepped pools).
+    static let pool: SKTexture = {
+        let w = 40, h = 20
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: format).image { context in
+            let rings: [(reach: Double, alpha: CGFloat)] = [(1.0, 0.14), (0.68, 0.26), (0.38, 0.4)]
+            for y in 0..<h {
+                for x in 0..<w {
+                    let dx = (Double(x) + 0.5 - Double(w) / 2) / (Double(w) / 2)
+                    let dy = (Double(y) + 0.5 - Double(h) / 2) / (Double(h) / 2)
+                    let d = (dx * dx + dy * dy).squareRoot()
+                    guard let ring = rings.last(where: { d <= $0.reach }) else { continue }
+                    UIColor(white: 1, alpha: ring.alpha).setFill()
+                    context.fill(CGRect(x: x, y: y, width: 1, height: 1))
+                }
+            }
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .nearest
+        return texture
+    }()
     static let glow: SKTexture = radial(size: 32, colors: [.white, UIColor(white: 1, alpha: 0)])
     /// A snowflake: white with a pale blue rim, so it still shows against snowy ground.
     static let flake: SKTexture = radial(size: 32, colors: [
