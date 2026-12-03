@@ -562,7 +562,9 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   (red) and trim (green) only, the weapon's side sprite laid at each frame's hand (`weapon-anchors.json`, front or behind),
   blinking from `idle_shut` only where every boxed eye shut (`eyes.json`). Worn, nothing else is drawn (its stats still
   count); without one every hero is drawn as before, and adventurers and monster drops never pick one. ArtLibrary tries an
-  outfit first (`outfitFittings`). Placeholder art: the 2026-12-03 pilot's revision 4 till revision 5 is cleared.
+  outfit first (`outfitFittings`). Art: the 2026-12-03 pilot's revision 6 (cleared): dyes are exact
+  four-shade lookups per outfit (`gear-dye-colors.json`), outfit B has its own hair table under the helmet, and the dye
+  window offers main/trim pairs that stand apart (`dyePairs`; one dye on both, or amber with golden, merge).
 - `tools/worn_marks.py`: where gloves and boots go on each hero body, marked once, frame by frame
   (`art/sprites/marks_<body>.png`: red a glove, blue a boot, the paler of each its band), which
   `GearOverlay.trinkets` and `tools/gear_preview.py` paint; found as skin while dressing, a body with white

@@ -961,6 +961,7 @@ for item in items.values():
                 files = [f"native/{stem}_{pose}.png"] + [f"masks/{stem}_{pose}_{kind}.png" for kind in ("skin", "hair", "dye")]
                 if pose == "idle":
                     files.append(f"native/{stem}_idle_shut.png")
+                    files += [f"masks/{stem}_idle_shut_{kind}.png" for kind in ("skin", "hair", "dye")]
                 for name in files:
                     path = OUTFITS / name
                     size = struct.unpack(">II", path.read_bytes()[16:24]) if path.is_file() else None
@@ -977,10 +978,18 @@ for item in items.values():
                               f"{where} eyes.json has no boxes (or an empty list) for {key}")
                         if pose == "idle" and heading in ("E", "SE", "S", "SW", "W"):
                             check(bool(boxes), f"{where} {key} shows a face but has no eyes to blink")
-for channel in ("main", "trim"):
-    targets = outfit_manifest.get("dyes", {}).get(channel, {}).get("targets", {})
-    check(not outfit_manifest or sorted(targets) == dye_ids,
-          f"art/outfits/outfits.json → dyes.{channel} must have a ramp for every dye (rerun tools/outfit_art.py dyes)")
+hair_ids = set(json.loads((OUTFITS / "hair-dyes.json").read_text())) if outfit_manifest else set()
+for name, entry in outfit_manifest.get("outfits", {}).items():
+    hair_file = OUTFITS / f"{entry.get('hair', 'hair-dyes')}.json"
+    check(hair_file.is_file() and set(json.loads(hair_file.read_text())) == hair_ids,
+          f"art/outfits/outfits.json → outfit {name}: hair table {hair_file.name} missing or not every hair colour")
+    for channel in ("main", "trim"):
+        dyes = entry.get("dyes", {}).get(channel, {})
+        targets = dyes.get("targets", {})
+        check(sorted(targets) == dye_ids and all(len(t) == len(dyes.get("source", [])) for t in targets.values()),
+              f"art/outfits/outfits.json → outfit {name} dyes.{channel} needs every dye, shade for shade (tools/outfit_art.py import)")
+for main, trim in outfit_manifest.get("dyePairs", []):
+    check(main in dye_ids and trim in dye_ids and main != trim, f"art/outfits/outfits.json → dyePairs {main}/{trim}: two different dyes")
 
 for item in items.values():
     if item["type"] in ("gloves", "boots", "necklace"):

@@ -17,10 +17,16 @@ final class OutfitArt {
     static let shared = OutfitArt()
 
     nonisolated struct Manifest: Decodable, Sendable {
-        nonisolated struct Outfit: Decodable, Sendable { let prefix: String }
         nonisolated struct Channel: Decodable, Sendable {
             let source: [String]
             let targets: [String: [String]]
+        }
+        nonisolated struct Outfit: Decodable, Sendable {
+            let prefix: String
+            /// Its hair colours' table (a file in art/outfits/, `hair-dyes` unless its sheets need their own).
+            let hair: String
+            /// Its exact dye lookups, `main` cloth and `trim`: four source shades and each dye's four.
+            let dyes: [String: Channel]
         }
         let version: Int
         let outfits: [String: Outfit]
@@ -29,7 +35,8 @@ final class OutfitArt {
         let styleLength: [String: String]
         let defaultLength: String
         let portrait: [Int]
-        let dyes: [String: Channel]
+        /// Main and trim dye pairs the dye window offers first, colours that stand apart.
+        let dyePairs: [[String]]
     }
 
     nonisolated struct Anchor: Decodable, Sendable {
@@ -63,7 +70,7 @@ final class OutfitArt {
     private lazy var anchors: [String: Anchor]? = read("weapon-anchors")
     private lazy var eyes: [String: [[Int]]]? = read("eyes")
     private lazy var skins: [String: [String: String]]? = read("skin")
-    private lazy var hairDyes: [String: [String: String]]? = read("hair-dyes")
+    private var hairTables: [String: [String: [String: String]]] = [:]
     private var motions: [String: ChibiMotion] = [:]
     private var motionOrder: [String] = []
 
@@ -87,11 +94,11 @@ final class OutfitArt {
     /// `weapon`; nil when it isn't an outfit, or the race, skin, hair or a dye has no sheets or colours
     /// (they're then drawn as before).
     func fitting(race: String, style: String, look: Look, outfit item: ItemDef?, weapon: ItemDef?) -> Fitting? {
-        guard let item, let name = item.outfit, let manifest, manifest.version == 1,
+        guard let item, let name = item.outfit, let manifest, manifest.version == 2,
               let entry = manifest.outfits[name], manifest.races.contains(race),
-              skins?[look.skin] != nil, hairDyes?[look.hair] != nil else { return nil }
-        if let dye = item.dyeID, manifest.dyes["main"]?.targets[dye] == nil { return nil }
-        if let dye = item.trimDyeID, manifest.dyes["trim"]?.targets[dye] == nil { return nil }
+              skins?[look.skin] != nil, hair(entry)?[look.hair] != nil else { return nil }
+        if let dye = item.dyeID, entry.dyes["main"]?.targets[dye] == nil { return nil }
+        if let dye = item.trimDyeID, entry.dyes["trim"]?.targets[dye] == nil { return nil }
         return Fitting(outfit: name, prefix: entry.prefix, race: race, length: length(for: style), skin: look.skin,
                        hair: look.hair, mainDye: item.dyeID, trimDye: item.trimDyeID, weapon: weapon?.type == .weapon ? weapon?.id : nil)
     }
@@ -102,7 +109,7 @@ final class OutfitArt {
         let stem = "\(prefix)_\(length)_\(race)"
         return manifest.poses.allSatisfy { pose, columns in
             let names = ["native/\(stem)_\(pose).png"] + ["skin", "hair", "dye"].map { "masks/\(stem)_\(pose)_\($0).png" }
-                + (pose == "idle" ? ["native/\(stem)_idle_shut.png"] : [])
+                + (pose == "idle" ? ["native/\(stem)_idle_shut.png"] + ["skin", "hair", "dye"].map { "masks/\(stem)_idle_shut_\($0).png" } : [])
             return names.allSatisfy { name in png(name).map { $0.width == columns * Self.cell && $0.height == Self.rows * Self.cell } ?? false }
         }
     }
@@ -111,7 +118,7 @@ final class OutfitArt {
     func motion(_ fitting: Fitting) -> ChibiMotion? {
         if let made = motions[fitting.key] { return made }
         guard let idle = sheet(fitting, pose: "idle"),
-              let shut = sheet(fitting, pose: "idle", shut: true, open: idle),
+              let shut = sheet(fitting, pose: "idle", shut: true),
               let walk = sheet(fitting, pose: "walk"),
               let battle = sheet(fitting, pose: "battle"),
               let idleFrames = textures(idle, columns: 4),
@@ -134,28 +141,26 @@ final class OutfitArt {
         let width: Int
     }
 
-    private func sheet(_ fitting: Fitting, pose: String, shut: Bool = false, open: Sheet? = nil) -> Sheet? {
-        guard let columns = manifest?.poses[pose],
-              let base = png("native/\(fitting.stem)_\(pose)\(shut ? "_shut" : "").png"),
-              let skinMask = png("masks/\(fitting.stem)_\(pose)_skin.png"),
-              let hairMask = png("masks/\(fitting.stem)_\(pose)_hair.png"),
-              let dyeMask = png("masks/\(fitting.stem)_\(pose)_dye.png") else { return nil }
+    private func sheet(_ fitting: Fitting, pose: String, shut: Bool = false) -> Sheet? {
+        let name = "\(fitting.stem)_\(pose)\(shut ? "_shut" : "")"
+        guard let columns = manifest?.poses[pose], let entry = manifest?.outfits[fitting.outfit],
+              let base = png("native/\(name).png"),
+              let skinMask = png("masks/\(name)_skin.png"),
+              let hairMask = png("masks/\(name)_hair.png"),
+              let dyeMask = png("masks/\(name)_dye.png") else { return nil }
         let width = columns * Self.cell, height = Self.rows * Self.cell
         guard [base, skinMask, hairMask, dyeMask].allSatisfy({ $0.width == width && $0.height == height }),
               var pixels = PixelImage.pixels(of: base, width: width, height: height),
               let skin = PixelImage.pixels(of: skinMask, width: width, height: height),
               let hair = PixelImage.pixels(of: hairMask, width: width, height: height),
               let dye = PixelImage.pixels(of: dyeMask, width: width, height: height) else { return nil }
-        // The shut eyes are the native open sheet's but for the lids, which are skin.
-        let unshut: [UInt8]? = shut ? png("native/\(fitting.stem)_idle.png").flatMap { PixelImage.pixels(of: $0, width: width, height: height) } : nil
-        if shut && unshut == nil { return nil }
         let skinMap = Self.lookup(skins?[fitting.skin])
-        let hairMap = Self.lookup(hairDyes?[fitting.hair])
-        let mainMap = channel("main", fitting.mainDye)
-        let trimMap = channel("trim", fitting.trimDye)
+        let hairMap = Self.lookup(self.hair(entry)?[fitting.hair])
+        let mainMap = Self.channel(entry.dyes["main"], fitting.mainDye)
+        let trimMap = Self.channel(entry.dyes["trim"], fitting.trimDye)
         for i in stride(from: 0, to: pixels.count, by: 4) where pixels[i + 3] != 0 {
             let map: [UInt32: UInt32]
-            if skin[i + 3] != 0 || (unshut.map { $0[i..<(i + 4)] != pixels[i..<(i + 4)] } ?? false) {
+            if skin[i + 3] != 0 {
                 map = skinMap
             } else if hair[i + 3] != 0 {
                 map = hairMap
@@ -179,11 +184,30 @@ final class OutfitArt {
         return result
     }
 
-    /// A dye's colours for an outfit's main cloth or trim (outfits.json `dyes`): none undyed.
-    private func channel(_ name: String, _ dye: String?) -> [UInt32: UInt32] {
-        guard let dye, let entry = manifest?.dyes[name], let target = entry.targets[dye],
-              target.count == entry.source.count else { return [:] }
-        return Self.lookup(Dictionary(zip(entry.source, target), uniquingKeysWith: { first, _ in first }))
+    /// A dye's colours for an outfit's main cloth or trim (its outfits.json `dyes`): none undyed.
+    private static func channel(_ entry: Manifest.Channel?, _ dye: String?) -> [UInt32: UInt32] {
+        guard let dye, let entry, let target = entry.targets[dye], target.count == entry.source.count else { return [:] }
+        return lookup(Dictionary(zip(entry.source, target), uniquingKeysWith: { first, _ in first }))
+    }
+
+    /// An outfit's hair colours by saved id (its `hair` table), read once.
+    private func hair(_ entry: Manifest.Outfit) -> [String: [String: String]]? {
+        if let table = hairTables[entry.hair] { return table }
+        let table: [String: [String: String]]? = read(entry.hair)
+        hairTables[entry.hair] = table
+        return table
+    }
+
+    /// Whether a main and a trim dye merge on an outfit (the 2026-12-03 review: two of one dye, or amber
+    /// with golden), so the dye window steers away from it.
+    static func merges(main: String?, trim: String?) -> Bool {
+        guard let main, let trim else { return false }
+        return main == trim || Set([main, trim]) == ["amber_dye", "golden_dye"]
+    }
+
+    /// The main and trim dye pairs that stand apart on an outfit, for the dye window to offer first.
+    var dyePairs: [(main: String, trim: String)] {
+        (manifest?.dyePairs ?? []).compactMap { $0.count == 2 ? ($0[0], $0[1]) : nil }
     }
 
     private static func lookup(_ table: [String: String]?) -> [UInt32: UInt32] {
