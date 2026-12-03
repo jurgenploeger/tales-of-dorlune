@@ -400,6 +400,10 @@ nonisolated final class WorldMap: @unchecked Sendable {
                     if bridge.landsAtEnd { occupy(bridge.cell(lane: lane, along: bridge.end + 1), blocking: false) }
                 }
             }
+            // On ice, the ice round a bridge is shut: you don't walk under its deck, through its rails
+            // or up onto it from the side; you cross it from its ends, on the banks (the user, 2026-12-03:
+            // "you shouldn't be able to walk through a bridge").
+            if isFrozen { shutIceRoundBridges() }
         }
         lap("lakes")
         if def.theme.cave == nil, let ponds { digPonds(ponds, &rng) }
@@ -3690,6 +3694,20 @@ nonisolated final class WorldMap: @unchecked Sendable {
         for cell in river { occupy(cell, blocking: !bridgeCells.contains(cell) && !isFrozen) }
     }
 
+    /// Every ice cell next to a bridge's deck (`bridgeCells`), and its rails' cells, blocked: on a
+    /// frozen land the deck is reached only from its ends, on dry land.
+    private func shutIceRoundBridges() {
+        for cell in bridgeCells {
+            for dr in -1...1 {
+                for dc in -1...1 where dr != 0 || dc != 0 {
+                    let near = GridPoint(col: cell.col + dc, row: cell.row + dr)
+                    guard contains(near), !bridgeCells.contains(near), ground[near.row][near.col] == .water else { continue }
+                    occupy(near, blocking: true)
+                }
+            }
+        }
+    }
+
     /// Cells row by row from the south, west to east in each: an order for cells kept in sets.
     static func inOrder(_ a: GridPoint, _ b: GridPoint) -> Bool {
         (a.row, a.col) < (b.row, b.col)
@@ -3923,19 +3941,23 @@ nonisolated final class WorldMap: @unchecked Sendable {
         var joined = 0
         for (end, step) in [(bridge.start - 1, -1), (bridge.end + 1, 1)] {
             // Only over open ground: not into water, a border, the sea or a land next door's.
-            // As wide as the deck where it meets it, then giving way: a corner off the second
-            // cell out (one side or the other, by where the bridge stands), only its middle on the
-            // third. A square of road as wide as the deck, three cells deep, looked laid with a
-            // ruler (the user, 2026-11-17: "a bit too perfect").
+            // As wide as the deck where it meets it, then giving way: only its middle on the third
+            // cell, its drawn edge narrowing smoothly. A square of road as wide as the deck, three
+            // cells deep, looked laid with a ruler (the user, 2026-11-17: "a bit too perfect").
             let lanes = Array(bridge.lane..<(bridge.lane + bridge.lanes))
-            let dropsFirst = (bridge.lane &+ bridge.start &+ (step > 0 ? 1 : 0)) % 2 == 0
             for out in 0..<Self.bridgeApproach {
                 var across = lanes
-                if lanes.count >= 3, out == 1 { across = dropsFirst ? Array(lanes.dropFirst()) : Array(lanes.dropLast()) }
+                // The second cell out keeps the deck's width: the road's drawn edge narrows over it
+                // smoothly (`roadSpots`, below); with a lane dropped there it stepped in in a square
+                // (the user's screenshot, 2026-12-03, Rosen Lake: "the roads look disconnected").
                 if lanes.count >= 3, out >= 2 { across = Array(lanes.dropFirst().dropLast()) }
                 for lane in across {
                     let cell = bridge.cell(lane: lane, along: end + step * out)
-                    guard contains(cell), owns(cell), ([.ground, .accent, .path] as [Ground]).contains(ground[cell.row][cell.col]) else { continue }
+                    // Water there too (past the bank `bank` filled), as land: where the bridge stood by a
+                    // pool, its end met a strip of bank and the road turned off it at once, a wedge of
+                    // snow between the two (the user's screenshot, 2026-12-03, Rosen Lake).
+                    guard contains(cell), owns(cell), !bridgeCells.contains(cell),
+                          ([.ground, .accent, .path, .water] as [Ground]).contains(ground[cell.row][cell.col]) else { continue }
                     ground[cell.row][cell.col] = .path
                     laid.insert(cell)
                 }
@@ -3968,6 +3990,25 @@ nonisolated final class WorldMap: @unchecked Sendable {
                     }
                 }
             }
+            // Its drawn edge (`roadSpots`): from the deck as wide as it, narrowing to the road it joins.
+            // Without, these cells were drawn whole, squares and stairs of road beside the carved
+            // road's curves (the user's screenshot, 2026-12-03, Rosen Lake: "disconnected").
+            func onLine(_ a: CGFloat) -> CGPoint { bridge.northward ? CGPoint(x: centre, y: a) : CGPoint(x: a, y: centre) }
+            let edge = CGFloat(step > 0 ? end : end + 1) - CGFloat(step) * 0.3
+            let wide = Double(bridge.lanes) / 2 - 0.05
+            var line: [(point: CGPoint, half: Double)] = [(onLine(edge), wide), (onLine(edge + CGFloat(step) * 1.4), wide - 0.25),
+                                                          (foot, Self.bridgeJoinHalf)]
+            if let best { line.append((best.spot, Self.bridgeJoinHalf)) }
+            for (a, b) in zip(line, line.dropFirst()) {
+                let steps = max(1, Int((a.point.distance(to: b.point) * 4).rounded(.up)))
+                for k in 0..<steps {
+                    let t = CGFloat(k) / CGFloat(steps)
+                    roadSpots.append((Double(a.point.x + (b.point.x - a.point.x) * t), Double(a.point.y + (b.point.y - a.point.y) * t),
+                                      a.half + (b.half - a.half) * Double(t), curvesLaid))
+                }
+            }
+            if let last = line.last { roadSpots.append((Double(last.point.x), Double(last.point.y), last.half, curvesLaid)) }
+            curvesLaid += 1
             // No road beside the deck's end: where the bridge stands a little along the river from
             // where the road came to it, the old road still ran to the water beside it, and the
             // road met the deck at a corner (the user, 2026-11-17: "The path doesn't go into the
@@ -3990,7 +4031,12 @@ nonisolated final class WorldMap: @unchecked Sendable {
                 ground[cell.row][cell.col] = .ground
             }
         }
+        for cell in laid where ground[cell.row][cell.col] == .path { curvedRoad.insert(cell) }
     }
+
+    /// The half width of the road's drawn edge where the way off a bridge joins the road (`meetRoad`):
+    /// inside the cells it paints (1.05 round each spot) less `GroundTiles.roadVerge`.
+    static let bridgeJoinHalf = 0.75
 
     /// Big lakes (`theme.lakes`): each a wobbly round of water (`blob`), somewhere with room round
     /// it (`clearance`), cut back to keep two and a half cells off the roads and anything else in

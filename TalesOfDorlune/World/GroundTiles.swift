@@ -269,7 +269,19 @@ final class GroundTiles {
         }
         guard any, let tones = melting ? ownSnowTones : snowTones(cell), let picture = pictures[ObjectIdentifier(group)] else { return group }
         let covers = corners
+        // A road's own surface on the land that isn't snowy stays bare: its road and the snowy land's
+        // meet pixel by pixel at the border (`roadFade`). Snowed over, it ran on pale and the snowy
+        // land's trodden road stopped dead against it in a straight line (the user, 2026-12-03:
+        // "now it has a hard cut"). Its verges snow over with the ground round them.
+        // On the snowy land too: its cells on the edge of its box (the band's, `grounds`) snowed over
+        // whole, road and all, and left a straight strip of fresh snow between the two roads.
+        let bare = road ? roadSpots[cell] ?? [] : []
+        if road, bare.isEmpty, Self.snowy(map.def) { return group }
         let front: (Double, Double) -> Double = { x, y in
+            if bare.contains(where: { spot in
+                let dx = x - spot.x, dy = y - spot.y
+                return (dx * dx + dy * dy).squareRoot() < spot.half + Self.roadVerge - 0.05
+            }) { return 0 }
             let fx = x - 0.5, fy = y - 0.5
             let col = Int(fx.rounded(.down)), row = Int(fy.rounded(.down))
             let tx = fx - Double(col), ty = fy - Double(row)

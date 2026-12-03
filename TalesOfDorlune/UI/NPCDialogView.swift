@@ -212,12 +212,17 @@ struct NPCDialogView: View {
         return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: parchment ? Self.parchmentHeight : min(speakerRoom * 2, maxHeight * 0.8)) {
             // The prototype's name is a tab over the box's corner instead (below).
             if parchment { Color.clear.frame(height: 4) } else { SpeakerPlaque(name: npc.name) }
-            if npc.role == .quests {
-                QuestConversation(session: session, giver: npc, reply: $reply, finished: $finished,
-                                  room: min(260, max(120, maxHeight - 110)))
-            } else {
-                talk(maxHeight: maxHeight)
+            // Clear of the close button over the corner (`OrangeCloseButton.room`) all the way down the right:
+            // a long first line ran under it (the user, 2026-12-03, the Fallen Star).
+            Group {
+                if npc.role == .quests {
+                    QuestConversation(session: session, giver: npc, reply: $reply, finished: $finished,
+                                      room: min(260, max(120, maxHeight - 110)))
+                } else {
+                    talk(maxHeight: maxHeight)
+                }
             }
+            .padding(.trailing, parchment && !cornered ? OrangeCloseButton.room + 6 : 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(parchment ? HUDStyle.ink : HUDStyle.cream)
@@ -269,7 +274,7 @@ struct NPCDialogView: View {
         if cornered, let lore = npc.monster.flatMap(session.content.monster)?.lore {
             Text(lore)
                 .font(HUDStyle.body(12))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(SpeechInk.dim)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -464,12 +469,12 @@ private struct CapePanel: View {
             .buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name).font(HUDStyle.font(12)).foregroundStyle(earned ? HUDStyle.gold : HUDStyle.cream)
-                Text(session.prizeRequirement(prize)).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                Text(session.prizeRequirement(prize)).font(HUDStyle.font(10)).foregroundStyle(SpeechInk.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 4)
             if session.hasCape(prize) {
-                IconImage(.checkCircle, size: 16).foregroundStyle(HUDStyle.gold)
+                IconImage(.checkCircle, size: 16).foregroundStyle(SpeechInk.gold)
             } else if earned {
                 Button(L("Weave it")) {
                     if session.takeCape(prize) {
@@ -478,7 +483,7 @@ private struct CapePanel: View {
                 }
                 .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
             } else {
-                Text(verbatim: "\(progress.have)/\(progress.need)").font(HUDStyle.mono(10)).foregroundStyle(HUDStyle.dim)
+                Text(verbatim: "\(progress.have)/\(progress.need)").font(HUDStyle.mono(10)).foregroundStyle(SpeechInk.dim)
             }
         }
     }
@@ -770,7 +775,7 @@ struct ErrandPanel: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(quest.title).font(HUDStyle.font(12))
                             if let giver = session.content.npc(quest.giver) {
-                                Text(L("A favour for {name}", ["name": giver.name])).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                                Text(L("A favour for {name}", ["name": giver.name])).font(HUDStyle.font(10)).foregroundStyle(SpeechInk.dim)
                             }
                         }
                         Spacer(minLength: 4)
@@ -1236,8 +1241,9 @@ private struct BossPanel: View {
         if session.isBeatenHere(boss) {
             EmptyNote(L("Beaten! It'll be back next time you come by."))
         } else {
+            // The game's one glossy capsule, warmed for a fight (the user, 2026-12-03: not the old flat one).
             Button(session.isDefeated(boss) ? L("Rematch!") : L("Fight!")) { onFight(boss) }
-                .buttonStyle(PixelButtonStyle(tint: Color(red: 1, green: 0.55, blue: 0.5)))
+                .buttonStyle(PixelButtonStyle(tint: HUDStyle.danger))
         }
     }
 
@@ -1247,17 +1253,17 @@ private struct BossPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             if let species {
                 HStack(spacing: 8) {
-                    Text(L("Lv {level} {monster}", ["level": level, "monster": species.name])).foregroundStyle(HUDStyle.gold)
+                    Text(L("Lv {level} {monster}", ["level": level, "monster": species.name])).foregroundStyle(SpeechInk.gold)
                     ElementBadge(element: species.element)
                 }
                 .font(HUDStyle.font(13))
                 if level > session.data.hero.level + 2 {
-                    Text(L("This looks really dangerous at your level…")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.orange)
+                    Text(L("This looks really dangerous at your level…")).font(HUDStyle.font(11)).foregroundStyle(SpeechInk.orange)
                 }
             }
             if let drops = species?.drops, !drops.isEmpty {
                 let names = drops.compactMap { session.content.item($0.item)?.name }
-                Text(L("Rare drops: {items}", ["items": names.joined(separator: ", ")])).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                Text(L("Rare drops: {items}", ["items": names.joined(separator: ", ")])).font(HUDStyle.font(11)).foregroundStyle(SpeechInk.dim)
             }
             if fights { Self.fight(session: session, boss: boss, onFight: onFight) }
         }
@@ -1467,4 +1473,17 @@ private nonisolated struct NameTabShape: Shape {
         }
         return path
     }
+}
+
+
+/// Text colours inside the speech box: on the cream parchment (`DebugLaunch.parchmentDialogue`) the glass's
+/// gold, dim and orange were all but invisible (the user, 2026-12-03, the Fallen Star's "Lv 150" line), so
+/// there they're dark versions, each at least 4.5 : 1 against the parchment (measured: gold 5.8, dim 5.8,
+/// orange 5.4, green 5.6); in the classic glass window, the glass's own.
+enum SpeechInk {
+    private static var parchment: Bool { DebugLaunch.parchmentDialogue }
+    static var gold: Color { parchment ? Color(red: 0.48, green: 0.33, blue: 0) : HUDStyle.gold }
+    static var dim: Color { parchment ? Color(red: 0.42, green: 0.34, blue: 0.25) : HUDStyle.dim }
+    static var orange: Color { parchment ? Color(red: 0.66, green: 0.24, blue: 0) : HUDStyle.orange }
+    static var green: Color { parchment ? Color(red: 0.12, green: 0.42, blue: 0.16) : HUDStyle.green }
 }

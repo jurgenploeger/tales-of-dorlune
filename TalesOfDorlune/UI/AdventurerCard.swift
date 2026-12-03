@@ -71,7 +71,7 @@ struct AdventurerCard: View {
                 }
                 if danger, session.canChallenge(adventurer) {
                     Button { coordinator.challenge(adventurer) } label: { word(L("Duel")) }
-                        .buttonStyle(PixelButtonStyle(tint: Color(red: 1, green: 0.55, blue: 0.5), compact: true))
+                        .buttonStyle(PixelButtonStyle(tint: HUDStyle.danger, compact: true))
                 }
                 if !adventurer.hostile {
                     Button { coordinator.trade(with: adventurer) } label: { word(L("Trade")) }

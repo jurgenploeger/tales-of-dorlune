@@ -205,7 +205,7 @@ struct ProfileWindow: View {
         let danger = coordinator.currentLand.danger == true
         if session.isInParty(person) {
             Button { session.leaveParty(person.id); onClose() } label: { word(L("Remove from party")) }
-                .buttonStyle(PixelButtonStyle(tint: Color(red: 1, green: 0.55, blue: 0.5), compact: true))
+                .buttonStyle(PixelButtonStyle(tint: HUDStyle.danger, compact: true))
                 .padding(.top, 4)
         }
         if here {
@@ -221,7 +221,7 @@ struct ProfileWindow: View {
                     }
                     if danger, session.canChallenge(person) {
                         Button { onClose(); coordinator.challenge(person) } label: { word(L("Duel")) }
-                            .buttonStyle(PixelButtonStyle(tint: Color(red: 1, green: 0.55, blue: 0.5), compact: true))
+                            .buttonStyle(PixelButtonStyle(tint: HUDStyle.danger, compact: true))
                     }
                 }
                 // In a party, only whoever leads it takes up a duel, for them all.
