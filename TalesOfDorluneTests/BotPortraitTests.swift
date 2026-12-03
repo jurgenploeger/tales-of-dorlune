@@ -42,7 +42,10 @@ struct DollAvatarTests {
         #expect(library.npcAvatar(elder.art) !== bust)
         #expect(library.npcConversationPortrait("waystone") == nil)
         if GameSession.temporaryHumanNPCArt("npc_smith") != nil {
-            #expect(library.npcConversationPortrait("npc_smith") == nil)
+            // A paused dwarf shows their human look's portrait (0.9.281), never the dwarf one.
+            let smith = library.npcConversationPortrait("npc_smith")
+            #expect(smith != nil && smith === library.artImage("portrait_npc_smith_human_neutral"))
+            #expect(smith !== library.artImage("portrait_npc_smith_neutral"))
         }
         let resources = Bundle.main.resourceURL!
         let art = resources.appendingPathComponent("art")

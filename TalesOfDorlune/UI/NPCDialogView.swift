@@ -166,11 +166,12 @@ struct NPCDialogView: View {
         let picture = bust ?? art.npcDoll(npc, mapID: session.data.mapID)
         let pixelsHigh = max(1, (picture.cgImage?.height ?? Int(picture.size.height)))
         let pixelsWide = max(1, (picture.cgImage?.width ?? Int(picture.size.width)))
-        // Counted in the screen's own pixels, not whole points (the user, 2026-12-02: "The NPC artwork should be
-        // bigger": at whole points it fell back to one a pixel, 160 points tall), so each art pixel is still a whole
-        // number of the screen's: as many as fit in 38% of the screen's height, at least a point's worth.
+        // Counted in the screen's own pixels, not whole points (at whole points it fell back to one a pixel), so each
+        // art pixel is still a whole number of the screen's, crisp. About 30% of the screen's height (the user,
+        // 2026-12-03, between 0.9.281's fifth, "still way too big" before it, and the other session's 38%), the
+        // nearest whole number of screen pixels to that, at least a point's worth.
         let deviceScale = max(1, displayScale)
-        let devicePixels = max(Int(deviceScale.rounded()), Int((proxy.size.height * 0.38 * deviceScale / CGFloat(pixelsHigh)).rounded(.down)))
+        let devicePixels = max(Int(deviceScale.rounded()), Int((proxy.size.height * 0.30 * deviceScale / CGFloat(pixelsHigh)).rounded()))
         let perPixel = CGFloat(devicePixels) / deviceScale
         let height = CGFloat(pixelsHigh) * perPixel, width = CGFloat(pixelsWide) * perPixel
         return VStack(alignment: .leading, spacing: 0) {
@@ -190,7 +191,9 @@ struct NPCDialogView: View {
             bubble(maxHeight: proxy.size.height * 0.5, speakerRoom: 0, speakerRise: 0)
                 .padding(.leading, screen.safeAreaInsets.leading + HUDMargins.side)
                 .padding(.trailing, screen.safeAreaInsets.trailing + HUDMargins.side)
-                .padding(.bottom, bottom)
+                // Over the home indicator and a gap (the user, 2026-12-02), not touching the screen's foot;
+                // the picture stands on its top edge, so it rises with it.
+                .padding(.bottom, max(bottom, screen.safeAreaInsets.bottom + 8))
                 // Over the picture, so the name tab stands in front of its foot.
                 .zIndex(1)
         }
@@ -208,7 +211,7 @@ struct NPCDialogView: View {
         // its side, no more than most of the room it has.
         return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: parchment ? Self.parchmentHeight : min(speakerRoom * 2, maxHeight * 0.8)) {
             // The prototype's name is a tab over the box's corner instead (below).
-            if parchment { Color.clear.frame(height: 14) } else { SpeakerPlaque(name: npc.name) }
+            if parchment { Color.clear.frame(height: 4) } else { SpeakerPlaque(name: npc.name) }
             if npc.role == .quests {
                 QuestConversation(session: session, giver: npc, reply: $reply, finished: $finished,
                                   room: min(260, max(120, maxHeight - 110)))
@@ -225,21 +228,27 @@ struct NPCDialogView: View {
         .overlay { if parchment { window.strokeBorder(HUDStyle.ink, lineWidth: 2) } else { WoodFrame() } }
         .overlay(alignment: .topLeading) {
             if parchment {
-                Text(npc.name)
-                    .font(HUDStyle.title(15))
-                    .foregroundStyle(HUDStyle.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 5)
-                    .background(UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10).fill(Self.parchmentColor))
-                    .overlay(UnevenRoundedRectangle(topLeadingRadius: 10, topTrailingRadius: 10).strokeBorder(HUDStyle.ink, lineWidth: 2))
-                    // Standing on the box's top edge, its border over the box's, its left in line with what's
-                    // said in the box (the user, 2026-12-02: "The name should correctly align with the
-                    // conversation box"), whatever the name's size.
-                    .alignmentGuide(.top) { $0[.bottom] - 2 }
-                    .alignmentGuide(.leading) { $0[.leading] - HUDStyle.windowInset }
-                    .accessibilityAddTraits(.isHeader)
+                // A line of no height along the box's top edge, the name tab's foot on it: the tab stands wholly
+                // above the box (an `alignmentGuide` on it did nothing here, and it sat inside the box). It's
+                // inset from the box's corner as a modal window's tabs are, its feet flaring into the edge
+                // (`NameTab`): one shape with the box, the same fill and line, none along the box's edge under
+                // it (the user, 2026-12-02). A long name wraps, never truncated, clear of the close button.
+                Color.clear
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 0)
+                    .overlay(alignment: .bottomLeading) {
+                        Text(npc.name)
+                            .font(HUDStyle.title(15))
+                            .foregroundStyle(HUDStyle.ink)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, NameTab.flare + 14)
+                            .padding(.vertical, 6)
+                            .background(NameTab(fill: Self.parchmentColor, line: HUDStyle.ink))
+                            .padding(.leading, HUDStyle.windowRadius)
+                            .padding(.trailing, HUDStyle.windowRadius + OrangeCloseButton.overhang + 24)
+                            .accessibilityAddTraits(.isHeader)
+                    }
             }
         }
         // The close button over its corner; none while a boss has you cornered.
@@ -1414,5 +1423,48 @@ private struct SpeakerPlaque: View {
             .padding(.top, 12)
             .padding(.bottom, 4)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+
+/// The speaker's name tab over the parchment box (`NPCDialogView.bubble`): rounded top corners and feet that flare
+/// out along the box's top edge with reverse curves, as `FlaredTab` does for a window's tabs. Its frame's foot is
+/// the box's top edge; the fill runs a little below it so the box's line doesn't show under the tab, and the
+/// line is the box's own width and colour, centred on the box's.
+private struct NameTab: View {
+    static let flare: CGFloat = 8
+    static let lineWidth: CGFloat = 2
+    let fill: Color
+    let line: Color
+
+    var body: some View {
+        ZStack {
+            NameTabShape(covering: true).fill(fill)
+            NameTabShape(covering: false).stroke(line, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .butt, lineJoin: .round))
+        }
+    }
+}
+
+private nonisolated struct NameTabShape: Shape {
+    /// The fill, closed along the foot a little under the box's line; else the line, open at the foot.
+    let covering: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let flare = NameTab.flare, radius: CGFloat = 12, half = NameTab.lineWidth / 2
+        // The line runs down the middle of the box's own (a 2-point border drawn inside it).
+        let top = rect.minY + half, foot = rect.maxY + half
+        let left = rect.minX + flare, right = rect.maxX - flare
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX - 1, y: foot))
+        path.addArc(tangent1End: CGPoint(x: left, y: foot), tangent2End: CGPoint(x: left, y: top), radius: flare)
+        path.addArc(tangent1End: CGPoint(x: left, y: top), tangent2End: CGPoint(x: right, y: top), radius: radius)
+        path.addArc(tangent1End: CGPoint(x: right, y: top), tangent2End: CGPoint(x: right, y: foot), radius: radius)
+        path.addArc(tangent1End: CGPoint(x: right, y: foot), tangent2End: CGPoint(x: rect.maxX + 1, y: foot), radius: flare)
+        if covering {
+            path.addLine(to: CGPoint(x: rect.maxX + 1, y: foot + 1.5))
+            path.addLine(to: CGPoint(x: rect.minX - 1, y: foot + 1.5))
+            path.closeSubpath()
+        }
+        return path
     }
 }

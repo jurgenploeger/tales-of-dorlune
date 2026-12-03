@@ -107,5 +107,21 @@
  "npc_warrior_human": "portrait_captain_brann_human",
  "npc_washerwoman_wenna": "portrait_washerwoman_wenna",
  "npc_weaver": "portrait_orla_the_weaver",
- "npc_wellkeeper_samira": "portrait_well_keeper_samira"
+ "npc_wellkeeper_samira": "portrait_well_keeper_samira",
+ "boss_big_bad_wolf": "portrait_boss_big_bad_wolf",
+ "boss_drunk_dragon": "portrait_boss_drunk_dragon",
+ "boss_emerald_dragon": "portrait_boss_emerald_dragon",
+ "boss_fallen_star": "portrait_boss_fallen_star",
+ "boss_golden_grunt": "portrait_boss_golden_grunt",
+ "boss_great_wisp": "portrait_boss_great_wisp",
+ "boss_grumpy_oak": "portrait_boss_grumpy_oak",
+ "boss_idreus": "portrait_boss_idreus",
+ "boss_moon_rabbit_queen": "portrait_boss_moon_rabbit_queen",
+ "boss_prism_drake": "portrait_boss_prism_drake",
+ "boss_puppet_king": "portrait_boss_puppet_king",
+ "boss_rat_king": "portrait_boss_rat_king",
+ "boss_rock_monster": "portrait_boss_rock_monster",
+ "boss_silver_lieutenant": "portrait_boss_silver_lieutenant",
+ "boss_tide_dragon": "portrait_boss_tide_dragon",
+ "boss_wolf_leader": "portrait_boss_wolf_leader"
 }
