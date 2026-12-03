@@ -29,12 +29,20 @@ final class Critters {
         var busy: TimeInterval = 0
         /// Seconds until a bird that flew off comes back.
         var away: TimeInterval = 0
+        /// Poses it now and then strikes while it stands about, each for so long: a cow's blink, breath
+        /// and tail flick (`Critters.make`).
+        var idles: [(pose: SKTexture, time: TimeInterval)] = []
+        /// How far its body reaches either side of its feet, in points, where it's broad (a cow): it
+        /// only steps where that much ground either side is good to stand on too.
+        var wide: CGFloat = 0
+        /// How far it strays from home before it heads back.
+        var roam: CGFloat = 90
 
         /// `scale` sizes the whole critter (a crow is a big songbird); `hover` floats it above its
         /// shadow, bobbing, in a soft glow of `glow` (a wisp).
         init(frames: [SKTexture], peck: SKTexture? = nil, flight: SKTexture? = nil, at point: CGPoint,
              reach: CGFloat, height: CGFloat, time: TimeInterval, rest: TimeInterval,
-             scale: CGFloat = 1, hover: CGFloat = 0, glow: UIColor? = nil) {
+             scale: CGFloat = 1, hover: CGFloat = 0, glow: UIColor? = nil, shadowWidth: CGFloat? = nil) {
             self.frames = frames
             self.peck = peck
             self.flight = flight
@@ -46,7 +54,7 @@ final class Critters {
             home = point
             let body = SKSpriteNode(texture: frames[0])
             self.body = body
-            shadow = SKSpriteNode(texture: PixelShadow.contact, size: CGSize(width: body.size.width * 0.9, height: 5))
+            shadow = SKSpriteNode(texture: PixelShadow.contact, size: CGSize(width: shadowWidth ?? body.size.width * 0.9, height: 5))
             body.anchorPoint = CGPoint(x: 0.5, y: 0.1)
             body.zPosition = 0.5
             shadow.color = .black
@@ -139,6 +147,18 @@ final class Critters {
                 }
             } else if critter.rest <= 0 {
                 critter.rest = .random(in: 1.2...5)
+                // A blink, a breath or a flick of the tail while it stands about (only the blink with
+                // Reduce Motion).
+                let idles = UIAccessibility.isReduceMotionEnabled ? Array(critter.idles.prefix(1)) : critter.idles
+                if let idle = idles.randomElement(), Double.random(in: 0..<1) < 0.45 {
+                    let still = critter.frames[0]
+                    let flicks = idle.time < 0.2 ? Int.random(in: 1...2) : 1
+                    let once = SKAction.sequence([.setTexture(idle.pose), .wait(forDuration: idle.time), .setTexture(still),
+                                                  .wait(forDuration: 0.12)])
+                    critter.body.run(.repeat(once, count: flicks), withKey: "hop")
+                    critter.busy = Double(flicks) * (idle.time + 0.12) + 0.2
+                    continue
+                }
                 if let peck = critter.peck, Bool.random() {
                     // A peck or two at the ground instead of a hop.
                     let still = critter.frames[0]
@@ -150,7 +170,7 @@ final class Critters {
                 // A wander, drifting back home once it has strayed.
                 let homeward = critter.home - critter.node.position
                 let angle = CGFloat.random(in: 0..<(2 * CGFloat.pi))
-                let direction = homeward.length > 90 ? homeward.normalized : CGVector(dx: cos(angle), dy: sin(angle) * 0.6)
+                let direction = homeward.length > critter.roam ? homeward.normalized : CGVector(dx: cos(angle), dy: sin(angle) * 0.6)
                 hop(critter, along: direction, running: false, canStand: canStand)
             }
         }
@@ -190,10 +210,30 @@ final class Critters {
             for _ in 0..<12 {
                 let cell = GridPoint(col: farm.col + Int.random(in: -7...7, using: &rng), row: farm.row + Int.random(in: -6...6, using: &rng))
                 let off = max(abs(cell.col - farm.col), abs(cell.row - farm.row)) > WorldMap.placeReach
-                if off, map.isFreeForScenery(cell, blocking: false) { return cell }
+                if off, roomy(kind, cell, map) { return cell }
             }
         }
+        if kind == "cow" {
+            // A cow's about a cell long: the cells round its home free too, so it never stands over a
+            // fence, a wall, a path or a building (a cow came out half again as long, 2026-12-03).
+            for _ in 0..<40 {
+                guard let cell = map.randomFreeCell(blocking: false, using: &rng) else { break }
+                if roomy(kind, cell, map) { return cell }
+            }
+            return nil
+        }
         return map.randomFreeCell(blocking: false, using: &rng)
+    }
+
+    /// Whether a critter can live at `cell`: free for scenery, and for a cow the cells round it too.
+    private static func roomy(_ kind: String, _ cell: GridPoint, _ map: WorldMap) -> Bool {
+        let reach = kind == "cow" ? 1 : 0
+        for dr in -reach...reach {
+            for dc in -reach...reach where !map.isFreeForScenery(GridPoint(col: cell.col + dc, row: cell.row + dr), blocking: false) {
+                return false
+            }
+        }
+        return true
     }
 
     private static func make(_ kind: String, at point: CGPoint, rng: inout SeededRandom) -> Critter? {
@@ -277,9 +317,21 @@ final class Critters {
             // then, their heads down to graze in between, and a trot away when you come close. One cow
             // in three is the brown one.
             let name = kind == "cow" && Int.random(in: 0..<3, using: &rng) == 0 ? "cow_brown" : kind
-            return Critter(frames: [CritterArt.drawn(name + "_stand", SKTexture()), CritterArt.drawn(name + "_step", SKTexture())],
-                           peck: CritterArt.drawn(name + "_graze", SKTexture()), at: point,
-                           reach: 12, height: 0, time: 0.45, rest: .random(in: 2...7, using: &rng))
+            let cow = kind == "cow"
+            // A cow's drawn the size of one (44 × 29 on a 48 × 36 canvas, 2026-12-03: "too small next to
+            // the hero"); its shadow under its body, not the canvas's whole width.
+            let critter = Critter(frames: [CritterArt.drawn(name + "_stand", SKTexture()), CritterArt.drawn(name + "_step", SKTexture())],
+                                  peck: CritterArt.drawn(name + "_graze", SKTexture()), at: point,
+                                  reach: 12, height: 0, time: 0.45, rest: .random(in: 2...7, using: &rng),
+                                  shadowWidth: cow ? 36 : nil)
+            if cow {
+                // Its blink (both eyes), a breath (its back a pixel up, feet still) and a flick of its tail.
+                critter.idles = [(CritterArt.drawn(name + "_blink", SKTexture()), 0.1), (CritterArt.drawn(name + "_breath", SKTexture()), 0.5),
+                                 (CritterArt.drawn(name + "_tail", SKTexture()), 0.13)]
+                critter.wide = 18
+                critter.roam = 40
+            }
+            return critter
         default:
             return nil
         }
@@ -296,6 +348,10 @@ final class Critters {
                                dy: direction.dx * sin(turn) + direction.dy * cos(turn))
             let target = start + way * length
             guard canStand(target), canStand(start + way * (length / 2)) else { continue }
+            if critter.wide > 0 {
+                let side = CGVector(dx: critter.wide, dy: 0)
+                guard canStand(target + side), canStand(target + side * -1) else { continue }
+            }
             let move = SKAction.move(to: target, duration: time)
             move.timingMode = .easeInEaseOut
             critter.node.run(move, withKey: "hop")

@@ -900,6 +900,18 @@ enum DebugLaunch {
                 session.playerPosition = grid.center(of: bridge.cell(lane: bridge.lane, along: along))
             }
         }
+        // `lake=N`: out in the middle of the land's Nth lake (on the ice, where it's frozen over).
+        if let pick = flags["lake"].flatMap({ Int($0) }), let def = Content.shared.map(session.data.mapID) {
+            let grid = WorldMap(def: def)
+            if grid.lakes.indices.contains(pick) {
+                let water = grid.lakes[pick].water
+                let count = Double(max(1, water.count))
+                let mid = (x: water.reduce(0.0) { $0 + Double($1.col) } / count, y: water.reduce(0.0) { $0 + Double($1.row) } / count)
+                if let cell = water.min(by: { hypot(Double($0.col) - mid.x, Double($0.row) - mid.y) < hypot(Double($1.col) - mid.x, Double($1.row) - mid.y) }) {
+                    session.playerPosition = grid.center(of: cell)
+                }
+            }
+        }
         let mouthFlag = flags["mouth"]?.split(separator: ":").map(String.init) ?? []
         if let pick = mouthFlag.first.flatMap({ Int($0) }), let def = Content.shared.map(session.data.mapID) {
             let grid = WorldMap(def: def)

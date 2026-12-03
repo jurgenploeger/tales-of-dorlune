@@ -95,6 +95,9 @@ final class Walker: SKNode {
     /// Where a speech bubble or emote lies in a map's scene: over the night's shade (`Sky`, 43,000)
     /// and the lit windows (`LandStage.addWindows`, 43,100), under a lightning flash (43,500).
     private static let bubbleDepth: CGFloat = 43_300
+    /// Where a name tag lies in a map's scene: over the night's shade and the lit windows, under
+    /// the bubbles (`bubbleDepth`).
+    private static let tagDepth: CGFloat = 43_200
     /// Sample the actual actor texel. Three tones taper the silhouette away from its feet.
     private static let silhouette: SKShader = {
         let shader = SKShader(source: """
@@ -257,6 +260,7 @@ final class Walker: SKNode {
         guard scene is ContinentScene || scene is WorldScene else {
             figure.zPosition = -1
             bubble?.zPosition = 6_000
+            tag?.zPosition = 5_000
             return
         }
         var depth = zPosition + body.zPosition
@@ -269,6 +273,9 @@ final class Walker: SKNode {
         // The bubble over the night's shade and the lit windows: under them it was dimmed, and a
         // building's windows showed through it (the user, 2026-11-20). The nearer walker's on top.
         bubble?.zPosition = Self.bubbleDepth + min(50, max(-50, depth * 0.001)) - (depth - body.zPosition)
+        // The name tag over the night's shade too, in its own colours: under it the yellow went dark
+        // blue on dark ground at night (design review, 2026-12-03). Under the bubbles.
+        tag?.zPosition = Self.tagDepth + min(50, max(-50, depth * 0.001)) - (depth - body.zPosition)
     }
 
     /// `badge`: BOT after the name.

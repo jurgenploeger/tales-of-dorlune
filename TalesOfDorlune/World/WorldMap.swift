@@ -353,7 +353,12 @@ nonisolated final class WorldMap: @unchecked Sendable {
         carvingMainRoads = false
         if let region { roadsPast = crossingCells(region) }
         lap("roads")
-        for trail in def.trails ?? [] { carveTrail(trail, &rng) }
+        for trail in def.trails ?? [] where trail.stub != true { carveTrail(trail, &rng) }
+        for (number, trail) in (def.trails ?? []).filter({ $0.stub == true }).enumerated() {
+            var own = SeededRandom(text: def.id + "/stub/\(number)")
+            let stops = [point(trail.from ?? def.hub ?? [0, 0])] + (trail.via ?? []).map(point) + [point(trail.to)]
+            carve(through: stops, then: [], halfWidth: 0.6, sway: 0, &own)
+        }
         layRivers()
         lap("rivers")
         // Caves dig their ponds first and then a chamber around each one.
@@ -1250,12 +1255,12 @@ nonisolated final class WorldMap: @unchecked Sendable {
     /// `bend`: how far the last stop and the tail move, the stretch from the stop before eased
     /// over to them (`carveRoad`'s `meets`), after the drift's drawn, so it draws the same numbers.
     private func carve(through stops: [CGPoint], then tail: [CGPoint], halfWidth base: CGFloat, bend: CGVector = .zero,
-                       _ rng: inout SeededRandom) {
-        let fenced = def.fence == true
+                       sway wander: CGFloat? = nil, _ rng: inout SeededRandom) {
+        let fenced = def.fence == true || wander == 0
         // Waypoints between the stops, pushed sideways by a smooth random drift.
         var points = [stops[0]]
         var drift: CGFloat = 0
-        let sway: CGFloat = fenced ? 1 : 6
+        let sway: CGFloat = wander ?? (fenced ? 1 : 6)
         // Where the last stretch begins among the points.
         var lastStretch = 0
         for (a, b) in zip(stops, stops.dropFirst()) {

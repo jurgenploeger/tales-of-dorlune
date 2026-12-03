@@ -220,11 +220,19 @@ final class GroundTiles {
         var cover = 0.0
         for entry in snowSeams {
             guard let side = entry.seam.side(cell) else { continue }
-            let amount = entry.here ? 1 : min(1, max(0, 1 - (side - 0.5) / max(1, entry.seam.reach)))
+            // Short of all of it on the border itself, so loose clumps of this land's ground run on up to
+            // the line and the snowy land's own clumps of it meet them there (`seamBlend`).
+            let amount = entry.here ? 1 : min(Self.snowAtBorder, max(0, 1 - (side - 0.5) / max(1, entry.seam.reach)))
             cover = max(cover, amount)
         }
         return cover
     }
+
+    /// How snowed over a land that isn't snowy is on its border with one (`snowCover`).
+    private static let snowAtBorder = 0.86
+    /// How much of a snowy land's own ground is the land next door's on their border, thinning to none
+    /// `snowClumpReach` cells in (`seamBlend`).
+    private static let snowClumps = 0.2, snowClumpReach = 1.8
 
     /// The snow's tones where a cell is snowed over: the snowy land's own, by the nearest band.
     func snowTones(_ cell: GridPoint) -> [(Double, Double, Double)]? {
@@ -304,14 +312,24 @@ final class GroundTiles {
             guard let share = pixelShare(map.seams[index], cell), share > (best?.share ?? 0.005) else { continue }
             best = (index, share)
         }
-        guard let best, let other = foreignLand(map.seams[best.seam].neighbour),
-              Self.snowy(other.land) == Self.snowy(map.def) else { return nil }
+        guard let best, let other = foreignLand(map.seams[best.seam].neighbour) else { return nil }
         let seam = map.seams[best.seam]
+        // Across a snow border only the snowy land draws its side here: a few loose clumps of the land
+        // next door's ground in its snow right by the line (the other side snows over, `snowOver`).
+        let acrossSnow = Self.snowy(other.land) != Self.snowy(map.def)
+        guard !acrossSnow || Self.snowy(map.def) else { return nil }
+        func clumps(_ near: GridPoint) -> Double {
+            guard let side = seam.side(near) else { return 0 }
+            return Self.snowClumps * min(1, max(0, (Self.snowClumpReach - side) / (Self.snowClumpReach - 0.5)))
+        }
+        if acrossSnow, clumps(cell) <= 0.005, (-1...1).allSatisfy({ dr in (-1...1).allSatisfy { clumps(GridPoint(col: cell.col + $0, row: cell.row + dr)) <= 0.005 } }) {
+            return nil
+        }
         var corners: [GridPoint: Double] = [:]
         for dr in -1...1 {
             for dc in -1...1 {
                 let near = GridPoint(col: cell.col + dc, row: cell.row + dr)
-                corners[near] = pixelShare(seam, near) ?? best.share
+                corners[near] = acrossSnow ? clumps(near) : pixelShare(seam, near) ?? best.share
             }
         }
         let own = wang(cell, base: base)
@@ -355,10 +373,10 @@ final class GroundTiles {
         if map.owns(cell) {
             // The land next door's patches show only across a snow border; elsewhere its ground comes in
             // pixel by pixel instead (`seamBlend`).
-            guard let index = map.foreign[cell] else { return map.def.id }
-            let neighbour = map.seams[index].neighbour
-            guard let other = foreignLand(neighbour), Self.snowy(other.land) != Self.snowy(map.def) else { return map.def.id }
-            return neighbour
+            // Nor across a snow border any more: there the snow comes and goes pixel by pixel from both
+            // sides (`snowOver`, `seamBlend`); its whole-cell patches showed as squares (the user,
+            // 2026-12-03: "squares showing instead of the nice pixel progression").
+            return map.def.id
         }
         if let known = lookPast[cell] { return known }
         let found = map.blend.flatMap { blend in blend.shows(cell).map { blend.around.lands[$0] } }

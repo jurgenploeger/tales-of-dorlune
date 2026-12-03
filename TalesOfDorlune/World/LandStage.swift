@@ -617,12 +617,14 @@ final class LandStage {
             panes.append(Pane(node: pane, box: CGRect(x: middle.x - pane.size.width / 2, y: middle.y - pane.size.height / 2,
                                                       width: pane.size.width, height: pane.size.height), foot: node.position.y))
         }
-        // Its warm pool of light on the ground at its foot (`addPool`): a lamp's wide, a house's
-        // just before its door and windows. Crystals keep theirs to their own glow.
-        if !mineral, cut > 0 {
-            let lamp = lights.contains(id)
-            let size = lamp ? CGSize(width: 190, height: 95) : CGSize(width: min(150, node.size.width * 0.9), height: 44)
-            addPool(to: lit, of: node, size: size, colour: colour ?? (lamp ? Self.lampWarm : Self.windowWarm))
+        // Its warm pool of light on the ground at its foot (`addPool`): a street lamp's wide, a house's
+        // just before its door and windows. Props that glow (crystals, glowing mushrooms, lanterns) keep
+        // to their own glow: a pool under each of a wood's hundreds washed it out (the user, 2026-12-03).
+        let glowingProp = colour != nil || (lights.contains(id) && id != "street_lamp")
+        if !mineral, !glowingProp, cut > 0 {
+            let lamp = id == "street_lamp"
+            let size = lamp ? CGSize(width: 170, height: 85) : CGSize(width: min(140, node.size.width * 0.9), height: 42)
+            addPool(to: lit, of: node, size: size, colour: lamp ? Self.lampWarm : Self.windowWarm, strength: lamp ? 0.32 : 0.24)
         }
     }
 
@@ -630,18 +632,18 @@ final class LandStage {
     private static let lampWarm = UIColor(red: 1, green: 190 / 255, blue: 110 / 255, alpha: 1)
     private static let windowWarm = UIColor(red: 1, green: 215 / 255, blue: 150 / 255, alpha: 1)
 
-    /// A light's pool on the ground round its foot at night (the user, 2026-12-03: warm stepped
-    /// pools of light): `SoftTextures.pool`, added to what's under it above the night's shade, in
+    /// A light's pool on the ground round its foot at night (the user, 2026-12-03: warm pools of
+    /// light, then smooth rather than stepped): `SoftTextures.pool`, added to what's under it above the night's shade, in
     /// `lit` (in with the dark, out by day, as its windows are), all at one depth so every pool on
     /// the land draws at once. Under its own lit panes.
     @discardableResult
-    private func addPool(to lit: SKNode, of node: SKSpriteNode, size: CGSize, colour: UIColor) -> SKSpriteNode {
+    private func addPool(to lit: SKNode, of node: SKSpriteNode, size: CGSize, colour: UIColor, strength: CGFloat) -> SKSpriteNode {
         let pool = SKSpriteNode(texture: SoftTextures.pool, size: size)
         pool.position = CGPoint(x: (0.5 - node.anchorPoint.x) * node.size.width, y: 4)
         pool.color = colour
         pool.colorBlendFactor = 1
         pool.blendMode = .add
-        pool.alpha = 0.55
+        pool.alpha = strength
         pool.zPosition = -60
         lit.addChild(pool)
         return pool
@@ -851,10 +853,11 @@ final class LandStage {
         lit.addChild(halo)
         halo.run(.repeatForever(.sequence([.fadeAlpha(to: 0.3, duration: 0.5), .fadeAlpha(to: 0.45, duration: 0.4)])))
         // Its pool on the ground, flickering a step now and then (steady with Reduce Motion).
-        let pool = addPool(to: lit, of: node, size: CGSize(width: min(170, node.size.width * 1.3), height: 80), colour: Self.lampWarm)
+        let pool = addPool(to: lit, of: node, size: CGSize(width: min(160, node.size.width * 1.3), height: 76), colour: Self.lampWarm,
+                           strength: 0.34)
         if !UIAccessibility.isReduceMotionEnabled {
-            pool.run(.repeatForever(.sequence([.wait(forDuration: 0.4, withRange: 0.3), .fadeAlpha(to: 0.45, duration: 0),
-                                               .wait(forDuration: 0.4, withRange: 0.3), .fadeAlpha(to: 0.6, duration: 0)])))
+            let dim = SKAction.fadeAlpha(to: 0.28, duration: 0.25), bright = SKAction.fadeAlpha(to: 0.36, duration: 0.25)
+            pool.run(.repeatForever(.sequence([.wait(forDuration: 0.4, withRange: 0.3), dim, .wait(forDuration: 0.4, withRange: 0.3), bright])))
         }
         // Put out for someone in front only where its flame is (the user, 2026-11-25: the whole
         // building's frame put the forge's fire out while its healer stood anywhere before it).
