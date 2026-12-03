@@ -70,7 +70,7 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   foam and paler shallows by the sea, a pale bank round the water, a road's edge darker on the grass, and one tree for
   each 4-cell square where its plan grew three or more (the world map's background layouts plan their lands too,
   `WorldOverview.prepare`); no houses. Its places are
-  round pins (`MinimapIcon`, `MapPinArt`): a dark brown carved ring (the user's pick), a disc in the kind's colour, a point
+  round pins (`MinimapIcon`, `MapPin`, drawn smooth, not pixel art, since 0.9.297: 38 points on the world map, 22 on the minimap, a face cut from its portrait's head and shoulders on a cream backing): a dark brown carved ring (the user's pick), a disc in the kind's colour, a point
   whose tip is on the spot; on the world map a person's shows their portrait's face, a quest's "!" or "?" over it.
   `tools/map_art_preview.py` mirrors the drawing (trees scattered, hills flat); keep the two in step.
   The continent is one scene (`ContinentScene`, docs/continuous-world.md): `World` holds which land owns each world

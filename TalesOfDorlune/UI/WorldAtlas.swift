@@ -596,7 +596,7 @@ struct WorldAtlas: View {
                     DropdownRow(title: kind.title, selected: selected) {
                         Group {
                             if let badge = kind.badge {
-                                MinimapIcon(kind: badge, compact: false, pointed: false)
+                                MinimapIcon(kind: badge, compact: true, pointed: false)
                             } else {
                                 MapPOIArt("all")
                             }
