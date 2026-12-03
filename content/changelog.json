@@ -2,13 +2,15 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
-      "version": "0.9.282",
+      "version": "0.9.283",
       "date": "2026-12-03",
       "title": "Painted maps and new faces",
       "notes": [
         "The world map and the minimap are soft painted maps of every land's own roads, rivers, coasts and woods.",
         "Places on the maps are round pins, and on the world map people's pins show their faces.",
-        "38 new conversation pictures: Trader Bo, the smiths and other townsfolk, and all 16 bosses."
+        "38 new conversation pictures: Trader Bo, the smiths and other townsfolk, and all 16 bosses.",
+        "Rain and storms now grey the whole land: darker, cooler and wetter, with lamps and fires still glowing.",
+        "Warm pools of light and fireflies at night, sunlight streaks at dawn and dusk, and monsters stand in neat staggered rows in battle."
       ]
     },
     {

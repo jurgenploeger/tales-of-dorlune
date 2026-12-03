@@ -385,7 +385,13 @@ final class BattleController {
         // Small groups are common, the biggest rare (squaring the roll leans it low). Over
         // `maxEnemies`, that many come, each standing for its share of the group (`Combatant.share`).
         let group = lineup.isEmpty ? min(high, low + Int(pow(Double.random(in: 0..<1), 2) * Double(high - low + 1))) : lineup.count
-        let count = min(group, maxEnemies)
+        #if DEBUG
+        // `battle=9`: debug fights may hold up to `formationLimit`, to check the bigger formations.
+        let cap = DebugLaunch.isActive ? max(maxEnemies, min(group, BattleScene.formationLimit)) : maxEnemies
+        #else
+        let cap = maxEnemies
+        #endif
+        let count = min(group, cap)
         let share = Double(group) / Double(max(1, count))
         var enemies: [Combatant] = []
         for index in 0..<count {

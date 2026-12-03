@@ -309,6 +309,8 @@ enum TownFence {
         node.anchorPoint = CGPoint(x: start.x / gateSize.width, y: start.y / gateSize.height)
         node.position = a
         node.zPosition = -(a.y + b.y) / 2
+        // Its line on the ground and its depth, for its shade (`CanopyShade.addGate`).
+        node.userData = ["gateSpan": NSValue(cgVector: span), "gateBack": NSValue(cgVector: back)]
         return node
     }
 

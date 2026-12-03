@@ -31,7 +31,7 @@ final class BattleScene: SKScene {
         self.backdrop = backdrop.map { Self.blur($0, radius: 5) ?? $0 }
         let holder = SKCameraNode()
         skyHolder = holder
-        sky = land.flatMap { Sky(map: $0, camera: holder, start: controller.session.data.startedAt) }
+        sky = land.flatMap { Sky(map: $0, camera: holder, start: controller.session.data.startedAt, streaks: false) }
         super.init(size: size)
         scaleMode = .resizeFill
         anchorPoint = .zero
@@ -273,6 +273,8 @@ final class BattleScene: SKScene {
     private func separateCrowdedOpponents(in area: CGRect) {
         let opponents = controller.enemiesOnField.compactMap { actors[$0.id] }
         guard opponents.count > 5 else { return }
+        // A staggered formation already keeps everyone apart (`arrangeStaggered`).
+        if isPortrait, !opponents.contains(where: \.isBoss) { return }
         let all = opponents + controller.party.compactMap { actors[$0.id] }
         let safe = view?.safeAreaInsets ?? .zero
         let left = safe.left + 4
@@ -396,7 +398,11 @@ final class BattleScene: SKScene {
         let ids = Set(group.map(\.id))
         let followers = group.filter { fighter in fighter.ownerID.map { ids.contains($0) } == true }
         guard !followers.isEmpty else {
-            arrange(rows: rows(of: group), around: center, facing: facing)
+            if isPortrait, !group.contains(where: { actors[$0.id]?.isBoss == true }) {
+                arrangeStaggered(group, around: center, facing: facing)
+            } else {
+                arrange(rows: rows(of: group), around: center, facing: facing)
+            }
             return
         }
         let leaders = group.filter { fighter in !followers.contains { $0.id == fighter.id } }
@@ -415,6 +421,63 @@ final class BattleScene: SKScene {
         for follower in followers {
             guard let index = leaders.firstIndex(where: { $0.id == follower.ownerID }) else { continue }
             place(follower, at: points[index] + behind, facing: facing)
+        }
+    }
+
+    /// The most fighters a side's staggered formation lays out (`arrangeStaggered`).
+    static let formationLimit = 9
+
+    /// How many stand in each row of a staggered formation, the back row first: one row up to three,
+    /// two up to six, three up to nine, neighbouring rows of different lengths where they can be so
+    /// each fighter stands in a gap of the row in front.
+    static func formationRows(_ count: Int) -> [Int] {
+        switch count {
+        case ...0: []
+        case 1...3: [count]
+        case 4: [2, 2]
+        case 5: [3, 2]
+        case 6: [3, 3]
+        case 7: [2, 3, 2]
+        case 8: [3, 2, 3]
+        case 9: [3, 3, 3]
+        default: stride(from: 0, to: count, by: 3).map { min(3, count - $0) }
+        }
+    }
+
+    /// Upright, a side with no companions and no boss in a staggered formation (the user,
+    /// 2026-12-03: "one sitting a bit forward and the next a bit back, so the space is used
+    /// better"): rows centred across the screen, one row behind the other, each fighter in a gap of
+    /// the row in front (rows as long as their neighbours shift half a gap apart), neighbours in a
+    /// row a little forward and back in turn (a gentle V for one row of three). The rows behind
+    /// stand a little smaller. Everyone the same distance apart, nobody on anyone else.
+    private func arrangeStaggered(_ group: [Combatant], around center: CGPoint, facing: Direction) {
+        let counts = Self.formationRows(group.count)
+        guard !counts.isEmpty else { return }
+        let widest = CGFloat(counts.max() ?? 1)
+        let even = counts.count > 1 && Set(counts).count == 1
+        let safe = view?.safeAreaInsets ?? .zero
+        let room = size.width - safe.left - safe.right - 2 * 58
+        let gap = min(132 * fieldScale, room / max(1, widest - 1 + (even ? 0.5 : 0)))
+        let depth = 86 * fieldScale
+        // Monsters' back row up the screen; yours down it, away from the monsters.
+        let away: CGFloat = facing == .down ? 1 : -1
+        var next = group.makeIterator()
+        for (row, count) in counts.enumerated() {
+            let fromMiddle = CGFloat(counts.count - 1) / 2 - CGFloat(row)
+            let shift = even ? (row % 2 == 0 ? -gap / 4 : gap / 4) : 0
+            let behind = CGFloat(counts.count - 1 - row)
+            let scale = fieldScale * (1 - 0.06 * behind)
+            for index in 0..<count {
+                guard let fighter = next.next() else { return }
+                let across = CGFloat(index) - CGFloat(count - 1) / 2
+                let zig: CGFloat = count == 3 && counts.count == 1
+                    ? (index == 1 ? -10 : 0)
+                    : (index % 2 == 0 ? -6 : 6)
+                let point = CGPoint(x: center.x + across * gap + shift,
+                                    y: center.y + away * (fromMiddle * depth + zig * fieldScale))
+                actors[fighter.id]?.place(at: point, facing: facing == .up && isPortrait ? .left : facing,
+                                          northwest: facing == .up && isPortrait, scale: scale)
+            }
         }
     }
 
@@ -476,6 +539,9 @@ final class BattleScene: SKScene {
         let ids = Set(group.map(\.id))
         let followers = group.filter { fighter in fighter.ownerID.map { ids.contains($0) } == true }
         guard !followers.isEmpty else {
+            if isPortrait, !group.contains(where: { actors[$0.id]?.isBoss == true }) {
+                return Self.formationRows(group.count).map { (count: $0, overhang: 0) }
+            }
             return rows(of: group).map { (count: $0.count, overhang: 0) }
         }
         let leaders = group.filter { fighter in !followers.contains { $0.id == fighter.id } }

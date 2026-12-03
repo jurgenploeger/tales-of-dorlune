@@ -776,9 +776,15 @@ final class ArtLibrary {
         let size = image.width
         guard size > 0, image.height == size, tones.count == 5,
               var out = PixelImage.pixels(of: image, width: size, height: size) else { return texture }
+        // What's already snow keeps its own pixel; only what's darker (grass, rock, earth) is snowed
+        // over, ranked among itself. Ranked against a tile's own snow too, a bit of grass in a snowy
+        // cell turned all of its snow into one flat tone, a plain diamond beside the textured cells
+        // round it (the user's screenshot, 2026-12-03, Briarmere).
+        let snowFloor = 255 * (0.3 * tones[0].0 + 0.59 * tones[0].1 + 0.11 * tones[0].2) - 3
         var lums: [Double] = []
         for i in stride(from: 0, to: out.count, by: 4) where out[i + 3] > 0 {
-            lums.append(0.3 * Double(out[i]) + 0.59 * Double(out[i + 1]) + 0.11 * Double(out[i + 2]))
+            let lum = 0.3 * Double(out[i]) + 0.59 * Double(out[i + 1]) + 0.11 * Double(out[i + 2])
+            if lum < snowFloor { lums.append(lum) }
         }
         guard !lums.isEmpty else { return texture }
         lums.sort()
@@ -793,6 +799,7 @@ final class ArtLibrary {
                 guard cover > 0 else { continue }
                 let u = (origin.col + cell.col) * size + px, v = (origin.row + cell.row) * size + (size - 1 - py)
                 let lum = 0.3 * Double(out[index]) + 0.59 * Double(out[index + 1]) + 0.11 * Double(out[index + 2])
+                guard lum < snowFloor else { continue }
                 let rank = min(1, max(0, (lum - lo) / max(hi - lo, 1)))
                 var order = 0.55 * Self.iceNoise(u, v, every: 7) + 0.25 * (1 - rank) + 0.2 * Self.iceNoise(u + 917, v + 331, every: 3)
                 if Self.iceHash(u, v) < 0.006 { order *= 0.3 }

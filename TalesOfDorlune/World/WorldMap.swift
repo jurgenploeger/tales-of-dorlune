@@ -268,6 +268,9 @@ nonisolated final class WorldMap: @unchecked Sendable {
     /// The map's cells a crag's range rises over, kept clear of ponds (and, taken, of scenery and
     /// the other hills).
     private var cragGround: Set<GridPoint> = []
+    /// The cells a cave's hill inland stands up over as rock (above `cragFoot`, `raiseGate`): no road
+    /// is drawn on them, not even the edge of the one ending at its mouth (`GroundTiles`).
+    private(set) var gateRock: Set<GridPoint> = []
     /// The middles of a cave's galleries and tunnels, kept clear of scenery so they stay open.
     private var passages: Set<GridPoint> = []
     private var occupied: Set<GridPoint> = []
@@ -2045,6 +2048,14 @@ nonisolated final class WorldMap: @unchecked Sendable {
             let up = hill.height(atCells: Double(cell.col) + 0.5, Double(cell.row) + 0.5)
             occupy(cell, blocking: up > Self.cragFoot && ground[cell.row][cell.col] != .path)
             cragGround.insert(cell)
+            // The road painted a step past its end, into the mouth, is rock like the rest: its earth,
+            // lifted onto the wall, showed above the mouth (the user's screenshot, 2026-12-03, the Rat
+            // Cavern in the Valley of Fear). You go in from the road's end, the cell before it.
+            if up > Self.cragFoot { gateRock.insert(cell) }
+            if up > Self.cragFoot, ground[cell.row][cell.col] == .path {
+                ground[cell.row][cell.col] = .ground
+                occupy(cell, blocking: true)
+            }
         }
         return hill
     }

@@ -2850,6 +2850,16 @@
       "kind": "building"
     },
     {
+      "id": "toll_house_no_boom",
+      "scale": 1,
+      "kind": "building"
+    },
+    {
+      "id": "toll_boom_nw",
+      "scale": 1,
+      "kind": "prop"
+    },
+    {
       "id": "emerald_shop",
       "scale": 1,
       "kind": "building"
@@ -3899,6 +3909,10 @@
     },
     {
       "id": "windows_toll_house",
+      "kind": "prop"
+    },
+    {
+      "id": "windows_toll_house_no_boom",
       "kind": "prop"
     },
     {
