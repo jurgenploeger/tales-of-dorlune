@@ -2,13 +2,13 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
-      "version": "0.9.284",
+      "version": "0.9.285",
       "date": "2026-12-03",
       "title": "Cows, cottages and softer nights",
       "notes": [
         "Cows are full-sized now, and they blink, breathe and flick their tails.",
         "Lamps and windows glow softly at night again, and names stay readable in the dark.",
-        "Several village houses now face their road, and a few doors got a short path to it.",
+        "Several village houses now face their road, a few doors got a short path to it, and Emerald Road's toll house moved across to face its road.",
         "Snow meets the lands next to it in soft drifts instead of squares, and the garden cottage lost its wheelbarrow."
       ]
     },

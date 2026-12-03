@@ -19526,8 +19526,8 @@
         },
         {
           "art": "toll_house_no_boom",
-          "x": -16,
-          "y": -18,
+          "x": -5,
+          "y": 1,
           "hamlet": true
         },
         {
@@ -19723,8 +19723,8 @@
         },
         {
           "art": "toll_boom_nw",
-          "x": -19,
-          "y": -18,
+          "x": -1,
+          "y": -4,
           "blocking": false
         }
       ]
