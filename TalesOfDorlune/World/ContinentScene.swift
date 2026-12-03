@@ -257,8 +257,6 @@ final class ContinentScene: SKScene {
     /// Chunks drawn before the last battle or cave and not made afresh since (`redraw`): those round
     /// you are as you come back (`didMove`), the rest as you come near them (`lookAround`).
     private var stale: Set<GridPoint> = []
-    private var pinchStartZoom: CGFloat = 1
-    private lazy var pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinched(_:)))
 
     /// `point`: where you start, in the continent's points; none till you're put somewhere (`place`).
     init(session: GameSession, input: InputState, at start: CGPoint? = nil) {
@@ -484,7 +482,6 @@ final class ContinentScene: SKScene {
     }
 
     override func didMove(to view: SKView) {
-        view.addGestureRecognizer(pinch)
         cam.setScale(1 / WorldScene.zoom)
         lastUpdate = 0
         // Back from a battle or a cave: the chunks round you made afresh (`redraw`), and the rest as
@@ -510,17 +507,6 @@ final class ContinentScene: SKScene {
         // Back from a battle, its song again, the victory tune fading out first (it stayed silent
         // till the next land's).
         if let here { MusicPlayer.shared.play(here.music, fade: Self.musicFade) }
-    }
-
-    override func willMove(from view: SKView) {
-        view.removeGestureRecognizer(pinch)
-    }
-
-    /// Pinch to zoom, as on a land of its own (`WorldScene.zoom`, kept from one to the other).
-    @objc private func pinched(_ gesture: UIPinchGestureRecognizer) {
-        if gesture.state == .began { pinchStartZoom = WorldScene.zoom }
-        WorldScene.zoom = min(WorldScene.zoomRange.upperBound, max(WorldScene.zoomRange.lowerBound, pinchStartZoom * gesture.scale))
-        cam.setScale(1 / WorldScene.zoom)
     }
 
     /// Where a land's own points lie in the continent's: its origin, projected.
