@@ -243,7 +243,7 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
 - ChatGPT's art in the game since 0.9.266 (2026-11-28; docs/ai-sprite-test/, copied as drawn from `art-variants/`):
   the carved-wood HUD (`tools/hud_game_art.py` cuts ChatGPT's 1280-pixel pieces to 3 pixels a point into
   `Assets.xcassets/Wood/`, each with its Dark Mode twin as the catalog's dark appearance; `TalesOfDorlune/UI/WoodArt.swift`:
-  `WoodFrame` over every window, `WoodButtonFace` for the round buttons with their enamel pictures, the close button,
+  `WoodFrame` over every window, (till 0.9.294, when every button became Style A's glossy `GameRoundTile` or `GlossyCapsule`: the user, 2026-12-03) `WoodButtonFace` for the round buttons with their enamel pictures, the close button,
   minimap ring and compass, joystick and portrait ring; since 0.9.267 `WoodThreeSlice`, pieces stretched along their length (caps by
   height): the title bar, the open tab (walnut in both looks), the text buttons' capsules (`PixelButtonStyle` gold and plain;
   red, green and orange as before), the speaker's plaque, the pills (`WoodPillBody`) and the hero's plate (`HeroPlateRow`,

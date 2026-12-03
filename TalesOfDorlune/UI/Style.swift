@@ -616,24 +616,16 @@ struct OrangeCloseButton: View {
 
     var body: some View {
         Button(action: action) {
-            // The carved close button (tools/hud_game_art.py), its orange enamel cross.
-            Image("WoodClose")
-                .resizable()
-                .frame(width: 30, height: 30)
-                // Glossy (the user, 2026-12-03): a shine across the enamel's top and a dark rim round
-                // it, on the one close button every window uses.
-                .overlay {
-                    Ellipse()
-                        .fill(LinearGradient(colors: [.white.opacity(0.6), .white.opacity(0)], startPoint: .top, endPoint: .bottom))
-                        .frame(width: 13, height: 7)
-                        .offset(y: -5)
-                        .allowsHitTesting(false)
-                }
-                .overlay { Circle().strokeBorder(Color(red: 0.25, green: 0.1, blue: 0.02).opacity(0.85), lineWidth: 1.2) }
-                .frame(width: minimumHitSize, height: minimumHitSize)
-                .contentShape(Rectangle())
+            // Style A's glossy round in orange, a white cross on it (the user, 2026-12-03: every button glossy).
+            GameRoundTile(tint: HUDStyle.orange, size: 30) {
+                IconImage(.close, size: 14)
+                    .foregroundStyle(.white)
+                    .shadow(color: HUDStyle.ink.opacity(0.6), radius: 0, x: 0, y: 1)
+            }
+            .frame(width: minimumHitSize, height: minimumHitSize)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(WoodPressStyle(pressed: "WoodClosePressed", size: 30))
+        .buttonStyle(RoundTilePressStyle())
         .frame(width: max(Self.controlSize, minimumHitSize), height: max(Self.controlSize, minimumHitSize))
         .contentShape(Rectangle())
         .accessibilityLabel(L("Close"))
@@ -732,6 +724,36 @@ struct RoundTilePressStyle: ButtonStyle {
     }
 }
 
+/// Style A on a capsule (the user, 2026-12-03: every button in the HUD's style glossy, as the round ones
+/// are): `GameRoundTile`'s finish (its tint, a shine from the top, a dark edge, a light rim inside it, a
+/// highlight across its top) on the text buttons (`PixelButtonStyle`) and the map's filter. Pressed, a
+/// shade darker.
+struct GlossyCapsule: View {
+    let tint: Color
+    var pressed = false
+
+    var body: some View {
+        GeometryReader { proxy in
+            let height = proxy.size.height, width = proxy.size.width
+            let edge = max(1, (height * 0.05).rounded())
+            Capsule()
+                .fill(tint)
+                .overlay(Capsule().fill(LinearGradient(colors: [.white.opacity(0.35), .clear, .black.opacity(0.22)],
+                                                       startPoint: .top, endPoint: .bottom)))
+                .overlay(Capsule().strokeBorder(HUDStyle.ink.opacity(0.9), lineWidth: edge))
+                .overlay(Capsule().inset(by: edge).strokeBorder(.white.opacity(0.85), lineWidth: 1.5))
+                .overlay(alignment: .top) {
+                    Capsule().fill(.white.opacity(0.28))
+                        .frame(width: max(0, width - height * 0.9), height: height * 0.2)
+                        .padding(.top, height * 0.1)
+                }
+                .brightness(pressed ? RoundTile.pressedDarken : 0)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Glossy square toolbar button (Fairyland Online's top-right / hotbar icons), optionally captioned.
 struct FLIconButton: View {
     let icon: GameIcon
@@ -745,11 +767,8 @@ struct FLIconButton: View {
 
     var body: some View {
         Group {
-            if freestanding {
-                button.buttonStyle(RoundTilePressStyle())
-            } else {
-                button.buttonStyle(WoodRoundButtonStyle(icon: icon, size: size))
-            }
+            // Style A everywhere (the user, 2026-12-03), freestanding or in a window.
+            button.buttonStyle(RoundTilePressStyle())
         }
         .accessibilityLabel(label)
     }
@@ -776,16 +795,11 @@ struct FLIconButton: View {
 
     private var tile: some View {
         Group {
-            if freestanding {
-                // Style A's round tile, as in battle (the user, 2026-12-01).
-                GameRoundTile(tint: RoundTile.commandTint, size: size) {
-                    GameControlArt(icon: icon, size: size * RoundTile.inner)
-                }
-                .contentShape(Circle())
-            } else {
-                WoodButtonFace(icon: icon, size: size)
-                    .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2)
+            // Style A's round tile, as in battle (the user, 2026-12-01; every round button, 2026-12-03).
+            GameRoundTile(tint: RoundTile.commandTint, size: size) {
+                GameControlArt(icon: icon, size: size * RoundTile.inner)
             }
+            .contentShape(Circle())
         }
             .overlay(alignment: .topTrailing) {
                 // On the rim, where the round's corner would be.
@@ -969,35 +983,22 @@ struct ButtonLabelStyle: LabelStyle {
 }
 
 struct PixelButtonStyle: ButtonStyle {
-    @Environment(\.colorScheme) private var colorScheme
     var tint: Color = HUDStyle.buttonFace
     var compact = false
     /// A screen's main choice (the title screen's Continue and New game): bigger lettering and room.
     var primary = false
 
-    /// The carved capsule for this tint (tools/hud_game_art.py): gold, or the plain birch for the cream and
-    /// dim ones. Every other colour (red to undo or fight, green, orange) is the same glossy gold capsule
-    /// washed in it (`wash`), never a flat one of its own (the user, 2026-12-03: "it should use the style
-    /// we have for every other button").
-    private var wood: Bool {
+    /// Whether it's in a colour of its own (gold, red to undo or fight, green, orange); the cream and dim
+    /// ones are on the light button face. Either way Style A's glossy capsule (`GlossyCapsule`).
+    private var coloured: Bool {
         !(tint == HUDStyle.buttonFace || tint == HUDStyle.cream || tint == HUDStyle.dim)
-    }
-
-    /// The colour laid over the gold capsule (multiplied), half way to white so the carving still shows;
-    /// nil for the gold and birch ones themselves.
-    private var wash: Color? {
-        guard wood, tint != HUDStyle.gold else { return nil }
-        var r: CGFloat = 1, g: CGFloat = 1, b: CGFloat = 1, a: CGFloat = 1
-        UIColor(tint).getRed(&r, green: &g, blue: &b, alpha: &a)
-        // The gold's own yellow taken back out where the tint has none, so a red reads red.
-        return Color(red: min(1, 0.45 + r * 0.6), green: min(1, 0.35 + g * 0.65), blue: min(1, 0.55 + b * 0.6))
     }
 
     func makeBody(configuration: Configuration) -> some View {
         let label = configuration.label
             .labelStyle(ButtonLabelStyle())
             .font(HUDStyle.font(primary ? 18 : compact ? 11 : 13))
-            .foregroundStyle(!wood ? HUDStyle.woodText : HUDStyle.ink)
+            .foregroundStyle(HUDStyle.ink)
             .padding(.vertical, primary ? 15 : compact ? 6 : 9)
         return WoodCapsuleContent {
             label
@@ -1018,11 +1019,8 @@ struct PixelButtonStyle: ButtonStyle {
 extension PixelButtonStyle {
     @ViewBuilder
     private func face(pressed: Bool) -> some View {
-        WoodThreeSlice.capsule(gold: wood, pressed: pressed)
-            // A washed capsule (Fight!, Remove friend) on the light gold in both looks: the dark gold under
-            // the red wash came out a dull maroon with no gloss (the designer, 2026-12-03, Dark Mode).
-            .environment(\.colorScheme, wash == nil ? colorScheme : .light)
-            .colorMultiply(wash ?? .white)
+        // Style A's glossy capsule in its own tint (the user, 2026-12-03), the light ones on the button face.
+        GlossyCapsule(tint: coloured ? tint : HUDStyle.buttonFace, pressed: pressed)
             .opacity(tint == HUDStyle.dim ? 0.8 : 1)
             .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: pressed ? 0 : 2)
     }
