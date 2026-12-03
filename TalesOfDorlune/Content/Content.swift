@@ -886,6 +886,10 @@ nonisolated struct MapDef: Decodable, Identifiable, Sendable {
         let to: [Int]
         let from: [Int]?
         let via: [[Int]]?
+        /// A short path from a house's door round to the road behind it (design review, 2026-12-03:
+        /// doors facing away from the road): narrow, without the trails' wander, and drawn with its
+        /// own random numbers, so the rest of the land comes out as it did.
+        let stub: Bool?
     }
 
     nonisolated struct Building: Decodable, Sendable {
