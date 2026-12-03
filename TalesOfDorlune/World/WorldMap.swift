@@ -268,6 +268,8 @@ nonisolated final class WorldMap: @unchecked Sendable {
     /// The map's cells a crag's range rises over, kept clear of ponds (and, taken, of scenery and
     /// the other hills).
     private var cragGround: Set<GridPoint> = []
+    /// Whether its water is frozen over and walked on (`MapDef.Theme.frozen`: Briarmere, Snow White Forest).
+    var isFrozen: Bool { def.theme.frozen == true }
     /// The cells a cave's hill inland stands up over as rock (above `cragFoot`, `raiseGate`): no road
     /// is drawn on them, not even the edge of the one ending at its mouth (`GroundTiles`).
     private(set) var gateRock: Set<GridPoint> = []
@@ -3679,7 +3681,8 @@ nonisolated final class WorldMap: @unchecked Sendable {
             fords += 1
         }
         river = cells.filter { ground[$0.row][$0.col] == .water }
-        for cell in river { occupy(cell, blocking: !bridgeCells.contains(cell)) }
+        // Frozen over, you walk on it (the user, 2026-12-03: walkable, slippery ice).
+        for cell in river { occupy(cell, blocking: !bridgeCells.contains(cell) && !isFrozen) }
     }
 
     /// Cells row by row from the south, west to east in each: an order for cells kept in sets.
@@ -4051,7 +4054,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
                 }
                 if !island.isEmpty { islands -= 1 }
                 let lake = lakeWater
-                for cell in lake { occupy(cell, blocking: !bridgeCells.contains(cell)) }
+                for cell in lake { occupy(cell, blocking: !bridgeCells.contains(cell) && !isFrozen) }
                 lakes.append((lake, island))
                 ponds.append(lake.sorted(by: Self.inOrder))
                 break
