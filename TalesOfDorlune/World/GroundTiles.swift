@@ -147,6 +147,15 @@ final class GroundTiles {
         return near
     }()
 
+    /// Whether a carved road's drawn edge reaches into a cell (some spot's edge within its square).
+    private func reachedByRoad(_ cell: GridPoint) -> Bool {
+        guard let spots = roadSpots[cell] else { return false }
+        return spots.contains { spot in
+            let dx = max(0, abs(Double(cell.col) + 0.5 - spot.x) - 0.5), dy = max(0, abs(Double(cell.row) + 0.5 - spot.y) - 0.5)
+            return (dx * dx + dy * dy).squareRoot() < spot.half + Self.roadVerge - 0.05
+        }
+    }
+
     /// Whether a road cell lies wholly inside its carved road's drawn edge (every corner of it within
     /// a spot's reach), so it can be a plain road tile. One with road all round it but the drawn edge
     /// crossing it was laid whole anyway, a square of road out past the curve: a stair of squares down
@@ -568,12 +577,19 @@ final class GroundTiles {
         let full = Self.full
         // On a cave's rock, no road: the edge of the one at its mouth showed up on the wall above it.
         let road = map.gateRock.contains(cell) ? 0 : mask(cell, .path), pond = mask(cell, .water)
+        // A cell with no road in its 3×3 that a carved road's drawn edge still reaches (a road wider than
+        // its painted cells, round a cell left ground): drawn with that edge too. Without, it was the one
+        // tile there with no road layer, a square of plain ground (or of the land next door's, blended in)
+        // in the middle of the road (the user's screenshot, 2026-12-03, Swan Lake: "a glitch square").
+        let edged = road == 0 && pond == 0 && ([.ground, .accent, .border] as [Ground]).contains(kind) && !map.gateRock.contains(cell)
+            && !inTown(cell) && reachedByRoad(cell)
+        let roadLayer = road != 0 || edged
         let variant = WorldScene.variant(of: cell)
         let patch = patchAccent ? mask(cell, .accent) : 0
         let base = baseTile(cell, kind)
         var layers: [ArtLibrary.GroundLayer] = []
         // The grounds across the band first, under everything of this land's.
-        let fade = road == 0 || map.seams.isEmpty ? nil : roadFade(cell)
+        let fade = !roadLayer || map.seams.isEmpty ? nil : roadFade(cell)
         // Under a road whose ground comes in pixel by pixel (`Fade.ground`), not the band's patches too.
         let band = map.seams.isEmpty || fade?.ground != nil ? nil : grounds(cell, base: base)
         if let band { layers += band }
@@ -583,7 +599,7 @@ final class GroundTiles {
         if patch != 0, let accent = theme.accent { layers.append(.init(tile: accent, mask: patch, style: .patch)) }
         // In a town's square its roads are cobbled (`ArtLibrary.GroundLayer.cobbled`); out in the wild, sand.
         let cobbled = road != 0 && fade == nil && inTown(cell)
-        if road != 0 {
+        if roadLayer {
             var layer = ArtLibrary.GroundLayer(tile: theme.path, mask: road, style: .road, fade: fade, cobbled: cobbled)
             if cobbled { layer.wild = wildRoad(cell, road) }
             if !cobbled, let spots = roadSpots[cell] {
@@ -626,7 +642,7 @@ final class GroundTiles {
             chosen = wang(cell, base: base)
         } else if let rich = theme.lush, lush == full, layers.count == 1 {
             chosen = plain(rich, variant)
-        } else if let accent = theme.accent, patch == full, road == 0, pond == 0, coast == 0 {
+        } else if let accent = theme.accent, patch == full, !roadLayer, pond == 0, coast == 0 {
             chosen = plain(accent, variant)
         } else {
             // Shorelines depend on where they are (see organicTile), so each gets its own tile.
@@ -646,11 +662,11 @@ final class GroundTiles {
         // countryside round its wall is `.border`, not `.ground`: left out, its side of every border
         // stayed a hard line while the land next door blended its own (the user, 2026-11-26, Ingothold).
         let plainKind = map.ground[row][col] == .ground || (map.ground[row][col] == .border && map.isCountryside(cell))
-        if !map.seams.isEmpty, road == 0, pond == 0, coast == 0, lush == 0, patch == 0, plainKind,
+        if !map.seams.isEmpty, !roadLayer, pond == 0, coast == 0, lush == 0, patch == 0, plainKind,
            let blended = seamBlend(cell, base: base, variant: variant) {
             return (blended, near != 0)
         }
-        return (snowOver(chosen, cell: cell, band: band != nil, wet: pond != 0 || coast != 0, patched: patch != 0, road: road != 0), near != 0)
+        return (snowOver(chosen, cell: cell, band: band != nil, wet: pond != 0 || coast != 0, patched: patch != 0, road: roadLayer), near != 0)
     }
 
     // MARK: Pond water
