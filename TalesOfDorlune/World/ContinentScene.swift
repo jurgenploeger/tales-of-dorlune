@@ -847,6 +847,12 @@ final class ContinentScene: SKScene {
 
     /// Walks you to `ground` (the continent's points) the shortest way within reach, to the very
     /// spot if you can stand on it; `marked`, with the tap's mark where you'll stop.
+    /// Debug `tapwalk=dx_dy`: as if you tapped the cell that far from where you stand.
+    func tapWalkForDebug(_ dx: Int, _ dy: Int) {
+        let here = Self.cell(at: player.position)
+        walk(to: Self.center(of: GridPoint(col: here.col + dx, row: here.row + dy)), marked: true)
+    }
+
     private func walk(to ground: CGPoint, marked: Bool) {
         let tapped = Self.cell(at: ground)
         guard let start = store.nearestWalkable(to: Self.cell(at: player.position), within: 2),
