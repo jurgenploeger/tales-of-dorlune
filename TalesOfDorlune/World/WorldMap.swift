@@ -4003,8 +4003,17 @@ nonisolated final class WorldMap: @unchecked Sendable {
                 let steps = max(1, Int((a.point.distance(to: b.point) * 4).rounded(.up)))
                 for k in 0..<steps {
                     let t = CGFloat(k) / CGFloat(steps)
-                    roadSpots.append((Double(a.point.x + (b.point.x - a.point.x) * t), Double(a.point.y + (b.point.y - a.point.y) * t),
-                                      a.half + (b.half - a.half) * Double(t), curvesLaid))
+                    let point = CGPoint(x: a.point.x + (b.point.x - a.point.x) * t, y: a.point.y + (b.point.y - a.point.y) * t)
+                    let half = a.half + (b.half - a.half) * Double(t)
+                    roadSpots.append((Double(point.x), Double(point.y), half, curvesLaid))
+                    // Every cell its drawn edge reaches is road, or the edge was cut off square at a cell
+                    // that wasn't: the corners left stepped beside the bridge (the Pixelart Designer,
+                    // 2026-12-03). Past the edge such a cell draws its ground (`GroundTiles`).
+                    for cell in cells(around: point, radius: CGFloat(half) + 0.75)
+                    where !bridgeCells.contains(cell) && ([.ground, .accent, .path] as [Ground]).contains(ground[cell.row][cell.col]) {
+                        ground[cell.row][cell.col] = .path
+                        laid.insert(cell)
+                    }
                 }
             }
             if let last = line.last { roadSpots.append((Double(last.point.x), Double(last.point.y), last.half, curvesLaid)) }

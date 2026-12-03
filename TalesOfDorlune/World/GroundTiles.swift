@@ -123,6 +123,15 @@ final class GroundTiles {
         // Every other spot, half a cell apart at most: closer, a tile's every pixel measured to twice
         // as many for an edge no smoother.
         for (index, spot) in map.roadSpots.enumerated() where index % 2 == 0 {
+            // Not a spot on a cell of this land's that isn't road any more (a road's old end taken up
+            // where a bridge was moved, `WorldMap.meetRoad`): its edge, drawn over the ground next to
+            // road and cut off a cell further on, showed as steps of road with square corners (the
+            // Pixelart Designer, 2026-12-03, south-west of Rosen Lake's stone bridge).
+            // Only roads at least as wide as a cell's half diagonal, whose own cell was always painted
+            // (a footpath's smoothed line runs between its cells).
+            let middle = GridPoint(col: Int(spot.x.rounded(.down)), row: Int(spot.y.rounded(.down)))
+            if spot.half >= 0.75, map.contains(middle), map.owns(middle), map.ground[middle.row][middle.col] != .path,
+               !map.bridgeCells.contains(middle) { continue }
             // As far again as where two roads' edges round into each other (`ArtLibrary.roadFillet`):
             // every cell near a junction knows both, or the rounding stopped at a cell's edge.
             let reach = spot.half + Self.roadVerge + 0.1 + ArtLibrary.roadFillet / 4
