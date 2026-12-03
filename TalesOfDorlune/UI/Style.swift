@@ -744,6 +744,23 @@ struct GlossyCapsule: View {
     }
 }
 
+/// The one notice dot (something new behind it), on every button, tab and row that has news: a gold
+/// glossy dot in a dark ring, Style A's finish (the user, 2026-12-03: "The notification dots are not
+/// consistent now": Chat had a gold dot of its own, the menu the carved wood one).
+struct NoticeDot: View {
+    var size: CGFloat = 14
+
+    var body: some View {
+        Circle()
+            .fill(HUDStyle.gold)
+            .overlay(Circle().fill(LinearGradient(colors: [.white.opacity(0.45), .clear], startPoint: .top, endPoint: .center)))
+            .padding(max(2, (size * 0.18).rounded()))
+            .background { Circle().fill(HUDStyle.ink) }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Glossy square toolbar button (Fairyland Online's top-right / hotbar icons), optionally captioned.
 struct FLIconButton: View {
     let icon: GameIcon
@@ -794,7 +811,7 @@ struct FLIconButton: View {
             .overlay(alignment: .topTrailing) {
                 // On the rim, where the round's corner would be.
                 if badge {
-                    Image("WoodNoticeDot").resizable().frame(width: 14, height: 14)
+                    NoticeDot(size: 14)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }

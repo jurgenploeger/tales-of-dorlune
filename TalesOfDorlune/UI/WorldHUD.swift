@@ -197,11 +197,7 @@ struct WorldHUD: View {
                     }
                     .overlay(alignment: .topTrailing) {
                         if session.unreadChat > 0 {
-                            Circle()
-                                .fill(HUDStyle.gold)
-                                .padding(3)
-                                .background { Circle().fill(HUDStyle.ink) }
-                                .frame(width: 16, height: 16)
+                            NoticeDot(size: 14)
                                 .allowsHitTesting(false)
                                 .accessibilityHidden(true)
                         }
@@ -930,9 +926,8 @@ private struct GameMenu: View {
                 .brightness(open ? RoundTile.pressedDarken : 0)
                 .overlay(alignment: .topTrailing) {
                     if !open, items.contains(where: badge) {
-                        Image("WoodNoticeDot").resizable().frame(width: 14, height: 14)
+                        NoticeDot(size: 14)
                             .allowsHitTesting(false)
-                            .accessibilityHidden(true)
                     }
                 }
                 .contentShape(Rectangle())
@@ -994,7 +989,7 @@ private struct GameMenu: View {
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 if badge(tab) {
-                    Image("WoodNoticeDot").resizable().frame(width: 12, height: 12)
+                    NoticeDot(size: 12)
                 }
             }
             .padding(.horizontal, 8)
