@@ -144,7 +144,7 @@ final class WorldScene: SKScene {
     /// The lands sharing a border with this one (none for a cave).
     private(set) lazy var neighbours: [Continent.Neighbour] = Continent.neighbours(of: def)
 
-    private let walkSpeed: CGFloat = 88
+    private let walkSpeed = Walker.heroSpeed
     private let talkRange: CGFloat = 50
 
     /// Pinch to zoom in on the ground around you, or out for a wider view. Kept from map to map.
@@ -164,6 +164,7 @@ final class WorldScene: SKScene {
         let player = Walker(cycle: ArtLibrary.shared.walkCycle(GameSession.heroArt), label: session.data.hero.name)
         player.tagMode = .whenStill
         player.fidgets = true
+        player.walkSpeed = Walker.heroSpeed
         self.def = def
         self.session = session
         self.input = input

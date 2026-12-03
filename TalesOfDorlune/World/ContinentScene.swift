@@ -25,7 +25,7 @@ final class ContinentScene: SKScene {
     private static let bankSteps = 7
     private let cam = SKCameraNode()
     let player: Walker
-    private let walkSpeed: CGFloat = 88
+    private let walkSpeed = Walker.heroSpeed
     private var lastUpdate: TimeInterval = 0
 
     /// A land near you, laid out and planned: its own map, how its ground is tiled, its hills and
@@ -267,6 +267,7 @@ final class ContinentScene: SKScene {
         self.session = session
         self.input = input
         player = Walker(cycle: ArtLibrary.shared.walkCycle(GameSession.heroArt), label: session.data.hero.name)
+        player.walkSpeed = Walker.heroSpeed
         super.init(size: CGSize(width: 874, height: 402))
         scaleMode = .resizeFill
         anchorPoint = CGPoint(x: 0.5, y: 0.5)
