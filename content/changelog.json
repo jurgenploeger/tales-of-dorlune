@@ -2,6 +2,18 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
+      "version": "0.9.287",
+      "date": "2026-12-03",
+      "title": "Two outfits and tidier roads",
+      "notes": [
+        "Two new outfits, the Traveller's Outfit and the Steel Outfit: they dress your hero head to toe and take a main and a trim dye.",
+        "The dye window suggests colours that stand apart, and says when the main colour and trim would blend together.",
+        "Snowy lands no longer show bright green blocks beside their roads, and camps sit on rounded ground.",
+        "Roads that stopped just short of someone now lead right up to them.",
+        "Fight! keeps its shine in Dark Mode, the Light badge is easier to read, and window titles stay clear of the frame's leaf."
+      ]
+    },
+    {
       "version": "0.9.286",
       "date": "2026-12-03",
       "title": "Slippery ice and joined-up roads",
