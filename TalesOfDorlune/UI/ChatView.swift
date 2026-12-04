@@ -31,7 +31,8 @@ struct ChatView: View {
                 .onTapGesture(perform: onClose)
 
             VStack(spacing: 0) {
-                WindowTitle(L("Chat · {map}", ["map": session.mapName]), onClose: onClose)
+                // No dot after Chat before you're in a land (the design review, 2026-12-04: "Chat ·").
+                WindowTitle(session.mapName.isEmpty ? L("Chat") : L("Chat · {map}", ["map": session.mapName]), onClose: onClose)
                 ScrollViewReader { reader in
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 6) {

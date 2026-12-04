@@ -1219,7 +1219,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
     }
 
     /// In a walled town, where its road out through `edge` runs dead straight from its street through the
-    /// gate and on a few cells past the town's square, before it turns for the stops after (`rest`): it
+    /// gate and on up to six cells past the town's square, before it turns for the stops after (`rest`): it
     /// bent inside, its cells two wide through a three-cell gate and its sand off to one side of the
     /// cobbles outside it (the user's screenshots, 2026-12-04: "the dirt road is exactly as wide as the
     /// cobblestone path"). None where the road leaves another way, or its next stop is inside the square.
@@ -1238,8 +1238,11 @@ nonisolated final class WorldMap: @unchecked Sendable {
         let ahead = (next.x - hub.x) * out.dx + (next.y - hub.y) * out.dy
         guard toEdge > CGFloat(Self.townBorder) + 3, ahead > toEdge + 2 else { return [] }
         let inside = hub + out * (toEdge - CGFloat(Self.townBorder) - 2)
-        let past = hub + out * toEdge, beyond = hub + out * min(toEdge + 3, ahead - 1)
-        return [inside, past, beyond]
+        // Six cells on past the square where there's room: the drawn edge is the mean of the spots either
+        // side (`rounded`), so a turn any nearer pulled the sand off line with the cobbles at the gate.
+        let run = min(toEdge + 6, ahead - 1)
+        let past = hub + out * toEdge, beyond = hub + out * run
+        return run > toEdge + 3 ? [inside, past, hub + out * (toEdge + 3), beyond] : [inside, past, beyond]
     }
 
     /// The turns a road to a cave's mouth takes round the mountain its mouth is in (`raiseGate`) when
