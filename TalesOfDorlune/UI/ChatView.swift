@@ -35,6 +35,10 @@ struct ChatView: View {
                 ScrollViewReader { reader in
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 6) {
+                            // Only what people say is here (2026-12-04), so a quiet map's chat can be empty.
+                            if session.chat.isEmpty {
+                                EmptyNote(L("No one has said anything here yet. Say hello!"))
+                            }
                             ForEach(session.chat) { line in
                                 ChatLineView(line: line) { person in
                                     withAnimation(ModalMotion.fade) { profile = person }
