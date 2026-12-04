@@ -74,6 +74,10 @@ enum MapArt {
         func mask(_ test: (Kind) -> Bool) -> [Float] { field { test(kinds[$0]) ? Float(1) : Float(0) } }
         let awayMask = mask { $0 == .away }
         let seaMask = mask { $0 == .sea }
+        // How much sea round a pixel for its shallows, counting what's off the land's picture as sea: two lands'
+        // seas meet along their pictures' edges, and each paled toward its own, a pale stroke running out from
+        // the coast where they met (IMG_8195, the user, 2026-12-04: "remove the line sticking out").
+        let openSeaMask = mask { $0 == .sea || $0 == .away }
         let waterMask = mask { $0 == .water }
         let pathMask = mask { $0 == .path }
         let bridgeMask = mask { $0 == .bridge }
@@ -153,7 +157,7 @@ enum MapArt {
                         set(index, (x / 2 + y / 3) % 4 != 3 ? Self.foam : sea)
                     } else {
                         // The shallows, paler the nearer the land (where the sea's own shape is less than whole).
-                        let shallow = Double(max(0, min(1, (0.98 - seaMask[index]) * 6)))
+                        let shallow = Double(max(0, min(1, (0.98 - openSeaMask[index]) * 6)))
                         set(index, mix(sea, Self.foam, 0.3 * shallow))
                     }
                 }

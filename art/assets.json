@@ -5411,45 +5411,12 @@
     {
       "id": "monster_snowman_shadow",
       "kind": "monster",
-      "derive": {
-        "from": "monster_snowman",
-        "recolor": [
-          {
-            "hue": [
-              290,
-              20
-            ],
-            "minSaturation": 0.25,
-            "to": 273.3,
-            "spread": 0.8,
-            "saturation": 0.8,
-            "value": 0.6
-          },
-          {
-            "minSaturation": 0,
-            "maxSaturation": 0.05,
-            "to": 258,
-            "saturation": 12,
-            "value": 0.42
-          },
-          {
-            "hue": [
-              180,
-              300
-            ],
-            "minSaturation": 0.05,
-            "to": 262,
-            "spread": 0.5,
-            "saturation": 2.2,
-            "value": 0.36
-          },
-          {
-            "minSaturation": 0,
-            "to": 262,
-            "saturation": 2.0,
-            "value": 0.4
-          }
-        ]
+      "request": {
+        "prompt": "three dirty grey-blue snowballs, tilted hostile head, amber eyes, hooked twig hands, chibi monster (drawn in ChatGPT, 2026-12-04; not a recolour)",
+        "prompt_style": "rd_plus__low_res",
+        "width": 40,
+        "height": 40,
+        "remove_bg": true
       }
     },
     {

@@ -632,7 +632,13 @@ struct WorldAtlas: View {
             return
         }
         // A cave's mark first, small as it is; else the land under the tap.
-        if let cave = marks.first(where: { $0.kind == .cave && point(of: $0.spot, in: size).distance(to: location) < 18 }) {
+        // Its pin's head stands over the mouth (`view(of:)`): a tap on the head or the mouth.
+        let head = MapPin.height(compact: false, pointed: true) - MapPin.size(compact: false) / 2
+        if let cave = marks.first(where: { mark in
+            guard mark.kind == .cave else { return false }
+            let at = point(of: mark.spot, in: size)
+            return at.distance(to: location) < 18 || CGPoint(x: at.x, y: at.y - head).distance(to: location) < 22
+        }) {
             selected = cave.place
             return
         }
@@ -864,14 +870,22 @@ struct WorldAtlas: View {
                 .frame(width: Self.badgeSize, height: Self.badgeSize)
                 .allowsHitTesting(false)
         case .cave:
+            // A pin like every other place's, its point on the cave's mouth (IMG_8205, 2026-12-04: "caves get
+            // pins on the map like other places"; a small dark mouth alone was lost on the snow), its name under it.
             let known = session.hasVisited(mark.place)
-            VStack(spacing: 1) {
-                MapPOIArt(selected == mark.place ? "cave_selected" : "cave")
+            let height = MapPin.height(compact: false, pointed: true)
+            ZStack {
+                MapPin(kind: .stairsDown, icon: selected == mark.place ? "cave_selected" : "cave", compact: false, pointed: true, face: nil)
+                    .offset(y: -height / 2)
                 if framing.scale >= 1.2 || selected == mark.place {
                     label(known ? Content.shared.map(mark.place)?.name ?? "" : "???", size: 11, color: .white.opacity(known ? 1 : 0.6))
+                        .fixedSize()
+                        .offset(y: 10)
                 }
             }
             .allowsHitTesting(false)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(known ? Content.shared.map(mark.place)?.name ?? "" : L("Undiscovered place"))
         case .land:
             if let def = Content.shared.map(mark.place) {
                 let state = status(of: def)
@@ -910,11 +924,11 @@ struct WorldAtlas: View {
                 let reach = (Self.badgeSize + (mark.count > 1 ? 4 : 0)) / 2 + 1
                 obstacles.append(CGRect(x: at.x - reach, y: at.y - reach, width: reach * 2, height: reach * 2))
             case .cave:
-                // The dot over its name, when its name shows (`view(of:)`).
+                // Its pin over the mouth, and its name under it when that shows (`view(of:)`).
                 let named = framing.scale >= 1.2 || selected == mark.place
-                let width: CGFloat = named ? max(14, Self.guessedWidth(of: Content.shared.map(mark.place)?.name ?? "???", size: 11)) : 14
-                let height: CGFloat = named ? 28 : 14
-                obstacles.append(CGRect(x: at.x - width / 2, y: at.y - height / 2, width: width, height: height))
+                let pin = MapPin.size(compact: false), height = MapPin.height(compact: false, pointed: true)
+                let width: CGFloat = named ? max(pin, Self.guessedWidth(of: Content.shared.map(mark.place)?.name ?? "???", size: 11)) : pin
+                obstacles.append(CGRect(x: at.x - width / 2, y: at.y - height, width: width, height: height + (named ? 18 : 0)))
             case .land:
                 break
             }

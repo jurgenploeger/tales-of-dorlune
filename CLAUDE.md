@@ -556,15 +556,18 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   `--dwarf-hats` after). Rerun after changing a race's sheet, and look at `--preview` before committing. Gloves, boots and necklaces are painted on by GearOverlay (`tools/gear_preview.py --trinkets`),
   and the festive seasons' hats, masks and scarves and the status capes go on from pieces `tools/wear_art.py` cut out.
 - Outfits (items.json `outfit`, `dyeable`, `hides`; `TalesOfDorlune/Art/OutfitArt.swift`; `tools/outfit_art.py import
-  <package>`): new body wear in the armour slot, the whole hero drawn from curated 64-pixel sheets in `art/outfits/` (per
-  outfit, human or elf, short or long hair: `outfits.json` `styleLength`), at NPC size (36 pixels painted, feet at (32, 61),
-  never the old 35/51 reduction). Skin and hair recoloured by exact lookups on their masks, dyes on the dye mask's main
-  (red) and trim (green) only, the weapon's side sprite laid at each frame's hand (`weapon-anchors.json`, front or behind),
-  blinking from `idle_shut` only where every boxed eye shut (`eyes.json`). Worn, nothing else is drawn (its stats still
-  count); without one every hero is drawn as before, and adventurers and monster drops never pick one. ArtLibrary tries an
-  outfit first (`outfitFittings`). Art: the 2026-12-03 pilot's revision 6 (cleared): dyes are exact
-  four-shade lookups per outfit (`gear-dye-colors.json`), outfit B has its own hair table under the helmet, and the dye
-  window offers main/trim pairs that stand apart (`dyePairs`; one dye on both, or amber with golden, merge).
+  <package>…`, one package with every outfit or one per outfit): new body wear in the armour slot, the whole hero drawn from
+  curated 64-pixel sheets in `art/outfits/` (per outfit, human or elf, short or long hair: `outfits.json` `styleLength`),
+  48 pixels painted standing (feet at (32, 61), never the old 35/51 reduction), idle at 900 ms and walk at 83 ms (each
+  outfit's `cadence`). The starter outfit (`starter`, prefix c, no item) is the hero in nothing but the starter tunic
+  (`GameSession.starterTunic`) with nothing else worn. Skin and hair recoloured by exact lookups on their masks, dyes on the
+  dye mask's main (red) and trim (green) only; no weapon in hand on the 48-pixel sheets yet (`weapon-anchors.json` kept for
+  when that's designed); blinking from `idle_shut` only where every boxed eye shut (`eyes.json`; B rev 3's long-haired humans facing SW have none,
+  `OUTFIT_BLINK_OWED`). Worn, nothing else is drawn (its stats still count); a race or look with no sheets is drawn as before,
+  and adventurers and monster drops never pick one. ArtLibrary tries an outfit first (`outfitFittings`). Art (2026-12-04):
+  A rev 3 (Traveller's), B rev 3 (Steel), C rev 6 (starter); dyes are exact four-shade lookups per outfit
+  (`gear-dye-colors.json`), outfit B has its own hair table under the helmet, and the dye window offers main/trim pairs that
+  stand apart (`dyePairs`; one dye on both, or amber with golden, merge).
 - `tools/worn_marks.py`: where gloves and boots go on each hero body, marked once, frame by frame
   (`art/sprites/marks_<body>.png`: red a glove, blue a boot, the paler of each its band), which
   `GearOverlay.trinkets` and `tools/gear_preview.py` paint; found as skin while dressing, a body with white

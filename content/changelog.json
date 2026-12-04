@@ -2,6 +2,18 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
+      "version": "0.9.303",
+      "date": "2026-12-04",
+      "title": "Bigger heroes, Shadow Snowman and cave pins",
+      "notes": [
+        "Your hero is drawn bigger and sharper: a new starter look, and the Traveller's and Steel Outfits redrawn to match.",
+        "The Shadow Snowman has its own drawing: three dirty grey snowballs with amber eyes and twig hands.",
+        "Caves have pins on the world map, like every other place.",
+        "Paths that stopped just short of a road now run on into it.",
+        "The world map's sea no longer shows a pale line where two lands meet."
+      ]
+    },
+    {
       "version": "0.9.302",
       "date": "2026-12-04",
       "title": "Straight roads out of town",

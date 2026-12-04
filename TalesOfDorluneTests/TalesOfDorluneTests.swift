@@ -4149,30 +4149,27 @@ struct RulesTests {
         session.announce("Dawn breaks over Dorlune.")
         session.postChat("lol", from: "Momo", kind: .adventurer)
         session.startChat(on: "Ingothold")
-        // The game's own notices stay; the map's own chatter starts over.
-        #expect(session.chat.map(\.kind) == [.announcement, .system])
+        // The game's announcements stay; the map's own chatter starts over, with no "You entered" line (0.9.302).
+        #expect(session.chat.map(\.kind) == [.announcement])
         #expect(session.log.contains { $0.kind == .announcement })
     }
 
-    /// What happens to you toasts on the map, then lives in the chat (`GameSession.post`; playtesting
-    /// 2026-10-24): seen as it toasted, so not unread, and kept from map to map like announcements.
-    @Test func noticesLiveInTheChat() {
+    /// What happens to you toasts on the map and stays in the log, not the chat (0.9.302, the user: the chat is
+    /// for what people say and the land's news): seen as it toasted, so nothing unread.
+    @Test func noticesToastButStayOutOfTheChat() {
         let session = GameSession.newGame(name: "Test", raceID: "human")
         session.startChat(on: "Meadowbrook")
         session.post("+120 EXP  +40 gold", .reward)
-        #expect(session.chat.last?.kind == .notice)
-        #expect(session.chat.last?.tone == .reward)
+        #expect(!session.chat.contains { $0.kind == .notice })
         #expect(session.unreadChat == 0)
         #expect(session.log.last?.text == "+120 EXP  +40 gold")
-        // A battle's pay, shown on its result card, goes to the chat without a toast.
         session.post("Found Copper Gauntlets!", .reward, toast: false)
-        #expect(session.chat.last?.text == "Found Copper Gauntlets!")
-        #expect(session.log.last?.text == "+120 EXP  +40 gold")
+        #expect(!session.chat.contains { $0.text == "Found Copper Gauntlets!" })
         session.announce("Dawn breaks over Dorlune.")
-        // An announcement is in the chat once, not again as a notice.
+        // An announcement is in the chat once.
         #expect(session.chat.filter { $0.text == "Dawn breaks over Dorlune." }.count == 1)
         session.startChat(on: "Ingothold")
-        #expect(session.chat.map(\.kind) == [.notice, .notice, .announcement, .system])
+        #expect(session.chat.map(\.kind) == [.announcement])
     }
 
     @Test func aRareSightingMakesItTurnUpMoreOften() throws {
@@ -5155,6 +5152,39 @@ struct LandPlanTests {
                 guard map.contains(cell), !map.inTownSquare(cell) else { continue }
                 #expect(map.ground[cell.row][cell.col] != .path && !drawn.contains(cell),
                         "\(def.id): \(placement.art) at \(cell.col - map.center.col),\(cell.row - map.center.row) stands on a road")
+            }
+        }
+    }
+
+    /// No road or path stops just short of another (IMG_8200, 2026-12-04: a winding path ended in the
+    /// grass a step from the road): each path's two ends lie on another's drawn sand, or well away
+    /// (`WorldMap.runShortPathsOn`).
+    @Test func noPathStopsShortOfARoad() async {
+        for def in content.maps where def.theme.cave == nil {
+            let (map, _) = await planned(def)
+            let curves = Dictionary(grouping: map.roadSpots, by: \.road)
+            for (number, spots) in curves {
+                // A trail's or footpath's (a road's ends are where it leaves the land, or a town's street).
+                guard let first = spots.first, let last = spots.last, first.half < 1 else { continue }
+                for end in [first, last] {
+                    // An end at the foot of a hill's trail or at a bridge goes on up the hill or over it.
+                    let foot = GridPoint(col: Int(end.x), row: Int(end.y))
+                    let joins = (-2...2).contains { dr in (-2...2).contains { dc in
+                        let cell = GridPoint(col: foot.col + dc, row: foot.row + dr)
+                        return map.hillIndex(at: cell) != nil || map.bridgeCells.contains(cell)
+                    } }
+                    guard !joins else { continue }
+                    // One that ends at a place to find (a camp, a well) is where it was going.
+                    guard !map.places.contains(where: { hypot(Double($0.middle.col) + 0.5 - end.x, Double($0.middle.row) + 0.5 - end.y) < 3.5 })
+                    else { continue }
+                    var gap = Double.infinity
+                    for (other, theirs) in curves where other != number {
+                        for spot in theirs {
+                            gap = min(gap, hypot(spot.x - end.x, spot.y - end.y) - spot.half - end.half)
+                        }
+                    }
+                    #expect(!(gap > 0.3 && gap < 4), "\(def.id): curve \(number) ends at \(Int(end.x) - map.center.col),\(Int(end.y) - map.center.row), \(String(format: "%.1f", gap)) cells short of a road")
+                }
             }
         }
     }

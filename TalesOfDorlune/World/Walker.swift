@@ -357,7 +357,8 @@ final class Walker: SKNode {
         guard !isWalking else { return }
         if let chibi = cycle.chibi {
             let frames = eyesShut ? chibi.blink : chibi.idle
-            sprite.texture = frames[heading.rawValue][idleFrame]
+            let row = frames[heading.rawValue]
+            if !row.isEmpty { sprite.texture = row[min(idleFrame, row.count - 1)] }
             return
         }
         guard let open = cycle.frames(facing).first else { return }
@@ -836,7 +837,7 @@ final class Walker: SKNode {
     private var strideSpeed: CGFloat {
         guard cycle.chibi != nil else { return pace }
         let running = (pace - 1) / (InputState.runPace - 1)
-        return 1 + running * (ChibiMotion.walkTime / ChibiMotion.runTime - 1)
+        return 1 + running * ((cycle.chibi?.walkStep ?? ChibiMotion.walkTime) / ChibiMotion.runTime - 1)
     }
 
     private func animate() {
@@ -857,7 +858,7 @@ final class Walker: SKNode {
             return
         }
         if frames.count > 1 {
-            let interval = cycle.chibi == nil ? 0.16 : ChibiMotion.walkTime
+            let interval = cycle.chibi?.walkStep ?? 0.16
             sprite.run(.repeatForever(.animate(with: frames, timePerFrame: interval)), withKey: "walk")
         } else {
             let up = SKAction.moveBy(x: 0, y: 5, duration: 0.13)
@@ -874,9 +875,9 @@ final class Walker: SKNode {
     private func breathe() {
         guard idles else { return }
         if cycle.chibi != nil {
-            let step = SKAction.sequence([.wait(forDuration: ChibiMotion.idleTime), .run { [weak self] in
+            let step = SKAction.sequence([.wait(forDuration: cycle.chibi?.idleStep ?? ChibiMotion.idleTime), .run { [weak self] in
                 guard let self else { return }
-                idleFrame = (idleFrame + 1) % 4
+                idleFrame = (idleFrame + 1) % max(1, cycle.chibi?.idle[heading.rawValue].count ?? 4)
                 showPose()
             }])
             sprite.run(.sequence([.wait(forDuration: breathOffset), .repeatForever(step)]), withKey: "idle")

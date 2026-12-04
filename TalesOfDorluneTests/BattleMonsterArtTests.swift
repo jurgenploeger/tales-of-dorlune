@@ -9,6 +9,8 @@ struct BattleMonsterArtTests {
     @Test(arguments: [
         "monster_black_kong", "monster_snowman", "monster_phantom", "monster_dream_phantom",
         "monster_ore_golem", "monster_wood_monkey",
+        // Drawn on its own since 0.9.303, no longer a recolour of the Snowman's.
+        "monster_snowman_shadow",
     ])
     func sidePosesUseNativeFrames(_ id: String) throws {
         let library = ArtLibrary.shared
@@ -16,7 +18,7 @@ struct BattleMonsterArtTests {
         try checkProfiles(of: library.walkCycle(id), against: sheet)
     }
 
-    @Test(arguments: ["monster_black_kong_mint", "monster_snowman_shadow", "monster_phantom_frosted"])
+    @Test(arguments: ["monster_black_kong_mint", "monster_phantom_frosted"])
     func recoloredMonstersUseTheirBaseProfiles(_ id: String) throws {
         let library = ArtLibrary.shared
         let derive = try #require(library.asset(id)?.derive)
