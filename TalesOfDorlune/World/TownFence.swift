@@ -3,7 +3,7 @@ import SpriteKit
 /// A town's fence as one continuous picket fence round its square: the picket art is slanted onto
 /// each edge's diagonal so neighbouring pieces join up and turn at the corners, and a stone gate
 /// arch stands over every road that runs through it. A city's is a wall of stone instead, round
-/// towers at its corners, either side of each gate and along it between (`stone`).
+/// towers at its corners and along it between, none beside a gate (`stone`).
 enum TownFence {
     /// Pickets are drawn one picture per cell, this tall (points).
     private static let height: CGFloat = 21
@@ -39,8 +39,8 @@ enum TownFence {
             world.addChild(node)
         }
 
-        // A city wall's towers: at its corners and either side of each gate, and along each straight
-        // stretch between, no two closer than half the stretch they're spread along.
+        // A city wall's towers: at its corners and along each straight stretch between, no two closer than
+        // half the stretch they're spread along; none beside a gate.
         if stone, let tower = art.gradedTile("city_tower", palette: palette) {
             let texture = SKTexture(cgImage: tower)
             texture.filteringMode = .nearest
@@ -57,11 +57,17 @@ enum TownFence {
                 else if east && north { candidates.append((1, cell)) }
                 else if along % towerEvery == 0 { candidates.append((2, cell)) }
             }
-            var spots: [GridPoint] = []
+            // No tower either side of a gate: its arch's posts stand there, the wall running straight into
+            // them (the user, 2026-12-04: "with this entrance there does not need to be two wall towers").
+            // A gate's ends still keep the other towers 3 cells off.
+            var spots: [GridPoint] = [], gateEnds: [GridPoint] = []
             for candidate in candidates.sorted(by: { $0.rank != $1.rank ? $0.rank < $1.rank : WorldMap.inOrder($0.cell, $1.cell) }) {
                 let cell = candidate.cell
-                let room = candidate.rank == 0 ? 1 : 3   // a gate's two ends may be 2 apart, across a narrow road
-                guard spots.allSatisfy({ max(abs($0.col - cell.col), abs($0.row - cell.row)) > room }) else { continue }
+                if candidate.rank == 0 {
+                    gateEnds.append(cell)
+                    continue
+                }
+                guard (spots + gateEnds).allSatisfy({ max(abs($0.col - cell.col), abs($0.row - cell.row)) > 3 }) else { continue }
                 spots.append(cell)
             }
             for cell in spots {
