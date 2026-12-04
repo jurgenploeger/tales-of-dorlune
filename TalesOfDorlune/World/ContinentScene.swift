@@ -550,7 +550,7 @@ final class ContinentScene: SKScene {
 
     /// How the ground at `point` (in the continent's points, on the ground's plane) takes a print
     /// (`Footprints`), or nil where it takes none: only a snow or sand land's own plain ground, standing
-    /// `lift` high (the flat, or a raised level's top; not a slope, a face, a mountain's stairs, a path,
+    /// `lift` high (the flat, the gentle rise at a hill's foot, or a raised level's top; not a face, a mountain's stairs, a path,
     /// a patch, the shore or anything in the way).
     private func printLook(at point: CGPoint, lift: CGFloat) -> Footprints.Look? {
         let cell = Self.cell(at: point)
@@ -559,8 +559,10 @@ final class ContinentScene: SKScene {
         let local = GridPoint(col: cell.col - land.place.origin.col, row: cell.row - land.place.origin.row)
         guard local.row >= 0, local.row < land.map.ground.count, local.col >= 0, local.col < land.map.ground[local.row].count,
               land.map.ground[local.row][local.col] == .ground, land.map.isWalkable(local), !land.map.trailCells.contains(local),
-              abs(land.map.height(at: CGPoint(x: point.x - land.shift.dx, y: point.y - land.shift.dy)) - lift) < 1.5,
-              lift == 0 || lift > 4 else { return nil }
+              abs(land.map.height(at: CGPoint(x: point.x - land.shift.dx, y: point.y - land.shift.dy)) - lift) < 1.5 else { return nil }
+        // On the gentle rise at a hill's foot too (the user, 2026-12-04: "When walking close to this hill, the
+        // snow steps are not showing"): `Footprints.update` asks round each print as well, so a steep face,
+        // where the ground there isn't that high, still takes none.
         return Footprints.look(for: land.def)
     }
 
