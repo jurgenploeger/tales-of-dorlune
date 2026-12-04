@@ -4191,7 +4191,7 @@
             "blocking": false,
             "cluster": 4,
             "sway": true,
-            "within": 11
+            "within": 14
           },
           {
             "art": "lilac_tree",

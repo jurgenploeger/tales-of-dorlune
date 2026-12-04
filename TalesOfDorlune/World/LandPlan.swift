@@ -1252,7 +1252,7 @@ final class LandPlanner {
         let size = art.sprite(id).size
         // Out in the open lands only: a cave's tunnels and a town's streets are all road, and their
         // props stand by them by design (LandPlanTests.everyPropIsSetDown).
-        guard def.theme.cave == nil, def.town == nil,
+        guard def.theme.cave == nil, !map.inTownSquare(cell),
               size.height * scale >= Self.tallEnough, !map.roadSpots.isEmpty else { return false }
         let foot = map.base(of: cell) + (nudge ?? .zero)
         // The trunk's foot and its roots either side: a narrow ellipse on the ground.
