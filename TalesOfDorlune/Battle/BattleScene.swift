@@ -1919,7 +1919,8 @@ final class BattleActor: SKNode {
     private func showChibiIdle() {
         guard let chibi = cycle.chibi, sprite.action(forKey: "attack") == nil else { return }
         let frames = chibiEyesShut ? chibi.blink : chibi.idle
-        sprite.texture = frames[chibiHeading.rawValue][chibiIdleFrame]
+        let row = frames[chibiHeading.rawValue]
+        if !row.isEmpty { sprite.texture = row[min(chibiIdleFrame, row.count - 1)] }
     }
 
     private var idleMotion: IdleMotion?
@@ -1931,9 +1932,9 @@ final class BattleActor: SKNode {
         if cycle.chibi != nil {
             chibiIdleFrame = 0
             showChibiIdle()
-            let step = SKAction.sequence([.wait(forDuration: ChibiMotion.idleTime), .run { [weak self] in
+            let step = SKAction.sequence([.wait(forDuration: cycle.chibi?.idleStep ?? ChibiMotion.idleTime), .run { [weak self] in
                 guard let self else { return }
-                chibiIdleFrame = (chibiIdleFrame + 1) % 4
+                chibiIdleFrame = (chibiIdleFrame + 1) % max(1, cycle.chibi?.idle.first?.count ?? 4)
                 showChibiIdle()
             }])
             sprite.run(.sequence([.wait(forDuration: idleDelay), .repeatForever(step)]), withKey: "idle")

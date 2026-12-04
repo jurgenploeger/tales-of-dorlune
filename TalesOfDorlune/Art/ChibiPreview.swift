@@ -36,6 +36,9 @@ struct ChibiMotion {
     static let idleTime: TimeInterval = 0.3
     static let walkTime: TimeInterval = 0.083
     static let runTime: TimeInterval = 0.05
+    /// This motion's own beats (an outfit's `cadence`; the 48-pixel sheets idle at 0.9 s), else the above.
+    var idleStep: TimeInterval = ChibiMotion.idleTime
+    var walkStep: TimeInterval = ChibiMotion.walkTime
 
     var cycle: WalkCycle { cycle(scale: 1) }
 

@@ -2,14 +2,16 @@
 """Hero outfits (items.json `outfit`): curated whole-hero sheets, brought into art/outfits/.
 
 An outfit is body wear in the armour slot drawn as one complete 64-pixel sheet per outfit, race (human,
-elf) and hair length (short, long), at NPC size (36 pixels painted, feet at (32, 61), `ChibiMotion.anchor`):
+elf) and hair length (short, long), 48 pixels painted standing (feet at (32, 61), `ChibiMotion.anchor`):
 idle 4 columns, walk 8, battle-ready 6, rows N, NE, E, SE, S, SW, W, NW, with `idle_shut` (baked shut
 eyes) for the blink, and white skin and hair masks and a red (main cloth) / green (trim) dye mask for
 every sheet. The game recolours them (`OutfitArt`): skin and hair by exact source-colour lookups on
-their masks only, an outfit's dyes on its dye mask only, and lays the weapon in hand at the frame's hand
-(`weapon-anchors.json`, in front of or behind the body per frame). Nothing else is drawn over them.
+their masks only, an outfit's dyes on its dye mask only. `starter` (prefix c) has no item: it's the hero
+with nothing worn. The weapon anchors are kept but not used yet (2026-12-04: no weapon in hand on the
+48-pixel sheets until that's designed).
 
-    python3 tools/outfit_art.py import <review package>   # copy a cleared package into art/outfits/
+    python3 tools/outfit_art.py import <review package>…  # copy cleared packages into art/outfits/
+                                                          # (one with every outfit, or one per outfit)
     python3 tools/outfit_art.py icons                     # the outfits' item icons (art/assets.json derive)
 
 The package is the designer's review folder (native/, masks/ with the shut-eye masks, weapon-anchors.json,
@@ -26,7 +28,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "art" / "outfits"
-PREFIXES = {"traveller": "a", "steel": "b"}
+PREFIXES = {"traveller": "a", "steel": "b", "starter": "c"}
 RACES = ("human", "elf")
 LENGTHS = ("short", "long")
 POSES = {"idle": 4, "walk": 8, "battle": 6}
@@ -55,7 +57,7 @@ def frame_keys():
                     yield f"{stem}_{pose}_{heading}_{column}"
 
 
-KEYS = {"traveller": "outfit_a", "steel": "outfit_b"}
+KEYS = {"traveller": "outfit_a", "steel": "outfit_b", "starter": "outfit_c"}
 
 
 def gear_dyes(package: pathlib.Path, name: str) -> dict:
@@ -82,17 +84,35 @@ def write_json(path: pathlib.Path, data) -> None:
     path.write_text(json.dumps(data, separators=(",", ":"), sort_keys=True) + "\n")
 
 
-def manifest(package: pathlib.Path, hair_tables: dict) -> dict:
+def cadence(package: pathlib.Path) -> dict | None:
+    """The sheets' own beat where the package's manifest gives one (the 48-pixel sheets: idle 900 ms), as
+    OutfitArt's `cadence`; their columns are already in play order (`sourceSlots`)."""
+    path = package / "manifest.json"
+    if not path.exists():
+        return None
+    timings = json.loads(path.read_text()).get("timingsMS") or {}
+    beat = {}
+    for pose, key in (("idle", "idleMs"), ("walk", "walkMs")):
+        frames = timings.get(pose) or []
+        if frames and len(set(frames)) == 1:
+            beat[key] = frames[0]
+    return beat or None
+
+
+def manifest(packages: dict, hair_tables: dict) -> dict:
+    package = next(iter(packages.values()))
     proposals = package / "dye-window-default-proposals.json"
     pairs = json.loads(proposals.read_text())["suggestedDefaults"] if proposals.exists() else DYE_PAIRS
     return {
         "version": 2,
         "about": "Curated hero outfits (items.json `outfit`), tools/outfit_art.py. Sheets "
                  "native/<prefix>_<length>_<race>_<pose>.png, 64-pixel cells, rows N NE E SE S SW W NW, "
-                 "feet at (32, 61); masks/<same>_{skin,hair,dye}.png. From the 2026-12-03 pilot: "
-                 f"{package.name}.",
-        "outfits": {name: {"prefix": prefix, "hair": hair_tables.get(name, "hair-dyes"), "dyes": gear_dyes(package, name)}
-                    for name, prefix in PREFIXES.items()},
+                 "feet at (32, 61); masks/<same>_{skin,hair,dye}.png. From "
+                 + ", ".join(sorted({f"{p.parent.name}/{p.name}" for p in packages.values()})) + ".",
+        "outfits": {name: {"prefix": PREFIXES[name], "hair": hair_tables.get(name, "hair-dyes"),
+                           "dyes": gear_dyes(packages[name], name)}
+                    | ({"cadence": cadence(packages[name])} if cadence(packages[name]) else {})
+                    for name in packages},
         "races": list(RACES),
         "poses": POSES,
         # The saved hairstyles (content/appearance.json `styles`, and a race's own) by the hair length
@@ -102,8 +122,9 @@ def manifest(package: pathlib.Path, hair_tables: dict) -> dict:
             "tousled": "short", "long": "long", "ponytail": "long", "shoulder": "long", "braids": "long",
         },
         "defaultLength": "short",
-        # The HUD portrait's square (x, y, side) in a 64-pixel cell, as the town chibi heroes'.
-        "portrait": [17, 19, 30],
+        # The HUD portrait's square (x, y, side) in a 64-pixel cell: the 48-pixel head, top of the hair (y 13)
+        # to the chin (y 38), with a little shoulder.
+        "portrait": [17, 12, 30],
         # Main and trim pairs the dye window offers first: two of one dye (or amber with golden) merge.
         "dyePairs": [[pair["main"], pair["trim"]] for pair in pairs],
     }
@@ -115,50 +136,80 @@ DYE_PAIRS = [{"main": "azure_dye", "trim": "golden_dye"}, {"main": "crimson_dye"
              {"main": "midnight_dye", "trim": "golden_dye"}]
 
 
-def import_package(package: pathlib.Path) -> None:
-    for part in ("native", "masks", "weapon-anchors.json", "eyes.json", "skin.json", "hair-dyes.json", "gear-dye-colors.json"):
-        if not (package / part).exists():
-            sys.exit(f"{package}: missing {part}")
-    anchors = json.loads((package / "weapon-anchors.json").read_text())
-    eyes = json.loads((package / "eyes.json").read_text())["frames"]
-    missing = [key for key in frame_keys() if key not in anchors or key not in eyes]
-    if missing:
-        sys.exit(f"{len(missing)} frames without an anchor or eyes, e.g. {missing[:3]}")
+def import_package(*given: pathlib.Path) -> None:
+    """Every outfit from the packages given: a package holds those whose dye lookups (gear-dye-colors.json
+    `outfit_<prefix>`) it has; a later package's outfit replaces an earlier one's."""
+    packages = {}
+    for package in given:
+        for part in ("native", "masks", "weapon-anchors.json", "skin.json", "hair-dyes.json", "gear-dye-colors.json"):
+            if not (package / part).exists():
+                sys.exit(f"{package}: missing {part}")
+        held = json.loads((package / "gear-dye-colors.json").read_text())
+        for name, key in KEYS.items():
+            if key in held:
+                packages[name] = package
+    if not packages:
+        sys.exit("no outfit in the packages given")
+    skins = {json.dumps(json.loads((p / "skin.json").read_text())["sourceRGBToTargetBySaveID"], sort_keys=True) for p in packages.values()}
+    if len(skins) != 1:
+        sys.exit("the packages' skin tables differ: one skin.json serves every outfit")
+    anchors, eyes = {}, {}
+    for name, package in packages.items():
+        prefix = PREFIXES[name]
+        theirs = json.loads((package / "weapon-anchors.json").read_text())
+        # The frames' eyes: eyes-frame-manifest.json (the 48-pixel packages), else eyes.json `frames`.
+        framed = package / "eyes-frame-manifest.json"
+        frames = json.loads((framed if framed.exists() else package / "eyes.json").read_text())["frames"]
+        keys = [key for key in frame_keys() if key.startswith(prefix + "_")]
+        missing = [key for key in keys if key not in theirs or key not in frames]
+        if missing:
+            sys.exit(f"{name}: {len(missing)} frames without an anchor or eyes, e.g. {missing[:3]}")
+        anchors.update({key: value for key, value in theirs.items() if key.startswith(prefix + "_")})
+        eyes.update({key: value for key, value in frames.items() if key.startswith(prefix + "_")})
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "native").mkdir(parents=True)
     (OUT / "masks").mkdir()
-    for stem in stems():
-        for pose, columns in POSES.items():
-            names = [(f"native/{stem}_{pose}.png", "native")]
-            if pose == "idle":
-                names.append((f"native/{stem}_idle_shut.png", "native"))
-            names += [(f"masks/{stem}_{pose}_{kind}.png", "masks") for kind in ("skin", "hair", "dye")]
-            if pose == "idle":
-                # The shut-eye sheets' own masks: their lids are skin.
-                names += [(f"masks/{stem}_idle_shut_{kind}.png", "masks") for kind in ("skin", "hair", "dye")]
-            for name, folder in names:
-                source = package / name
-                if not source.is_file():
-                    sys.exit(f"{source}: missing")
-                if png_size(source) != (64 * columns, 512):
-                    sys.exit(f"{source}: {png_size(source)}, not {(64 * columns, 512)}")
-                shutil.copyfile(source, OUT / name)
+    for name, package in packages.items():
+        for length in LENGTHS:
+            for race in RACES:
+                stem = f"{PREFIXES[name]}_{length}_{race}"
+                for pose, columns in POSES.items():
+                    names = [(f"native/{stem}_{pose}.png", "native")]
+                    if pose == "idle":
+                        names.append((f"native/{stem}_idle_shut.png", "native"))
+                    names += [(f"masks/{stem}_{pose}_{kind}.png", "masks") for kind in ("skin", "hair", "dye")]
+                    if pose == "idle":
+                        # The shut-eye sheets' own masks: their lids are skin.
+                        names += [(f"masks/{stem}_idle_shut_{kind}.png", "masks") for kind in ("skin", "hair", "dye")]
+                    for file, folder in names:
+                        source = package / file
+                        if not source.is_file():
+                            sys.exit(f"{source}: missing")
+                        if png_size(source) != (64 * columns, 512):
+                            sys.exit(f"{source}: {png_size(source)}, not {(64 * columns, 512)}")
+                        shutil.copyfile(source, OUT / file)
     write_json(OUT / "weapon-anchors.json",
                {key: {"hand": value["hand"], "front": value["drawOrder"] == "front"} for key, value in anchors.items()})
     write_json(OUT / "eyes.json", {key: value["boxes"] for key, value in eyes.items()})
-    skin = json.loads((package / "skin.json").read_text())
-    write_json(OUT / "skin.json", skin["sourceRGBToTargetBySaveID"])
-    write_json(OUT / "hair-dyes.json", json.loads((package / "hair-dyes.json").read_text()))
-    # An outfit's own hair colours where its sheets need them (a helmet's shade): hair-dyes-outfit-<prefix>.json.
+    write_json(OUT / "skin.json", json.loads(skins.pop()))
+    # Each outfit's hair colours: one table for all where the packages agree, else each its own.
+    tables = {name: json.loads((package / "hair-dyes.json").read_text()) for name, package in packages.items()}
     hair_tables = {}
-    for name, prefix in PREFIXES.items():
-        own = package / f"hair-dyes-outfit-{prefix}.json"
+    shared = next(iter(tables.values()))
+    write_json(OUT / "hair-dyes.json", shared)
+    for name, table in tables.items():
+        if table != shared:
+            write_json(OUT / f"hair-dyes-{PREFIXES[name]}.json", table)
+            hair_tables[name] = f"hair-dyes-{PREFIXES[name]}"
+    # An outfit's own hair colours where its sheets need them (a helmet's shade): hair-dyes-outfit-<prefix>.json.
+    for name, package in packages.items():
+        own = package / f"hair-dyes-outfit-{PREFIXES[name]}.json"
         if own.exists():
-            write_json(OUT / f"hair-dyes-{prefix}.json", json.loads(own.read_text()))
-            hair_tables[name] = f"hair-dyes-{prefix}"
-    write_json(OUT / "outfits.json", manifest(package, hair_tables))
-    print(f"art/outfits: {sum(1 for _ in OUT.rglob('*.png'))} sheets and masks")
+            write_json(OUT / f"hair-dyes-{PREFIXES[name]}.json", json.loads(own.read_text()))
+            hair_tables[name] = f"hair-dyes-{PREFIXES[name]}"
+    write_json(OUT / "outfits.json", manifest(packages, hair_tables))
+    print(f"art/outfits: {sum(1 for _ in OUT.rglob('*.png'))} sheets and masks, outfits {sorted(packages)}")
 
 
 def icons() -> None:
@@ -181,8 +232,8 @@ def icons() -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "import":
-        import_package(pathlib.Path(sys.argv[2]).expanduser())
+    if len(sys.argv) >= 3 and sys.argv[1] == "import":
+        import_package(*(pathlib.Path(arg).expanduser() for arg in sys.argv[2:]))
     elif len(sys.argv) == 2 and sys.argv[1] == "icons":
         icons()
     else:

@@ -529,15 +529,24 @@ final class GameSession {
         ArtLibrary.shared.register(id, from: race.sheet(for: look.gender), recolor: rules, key: key,
                                    gear: gear, layers: Self.layers(race: race, look: look, armor: armor, hat: hat),
                                    chibi: larger ?? town, fallbackChibi: larger == nil ? nil : town,
-                                   outfit: outfitFitting(race: race, look: look, armor: armor, weapon: weapon))
+                                   outfit: outfitFitting(race: race, look: look, armor: armor, weapon: weapon,
+                                                         plain: isHero && worn.isEmpty && cape == nil))
     }
 
+    /// The tunic a new hero starts in (`newGame`): worn with nothing else, they're drawn in the starter outfit.
+    static let starterTunic = "cloth_tunic"
+
     /// An outfit's fitting (items.json `outfit`, `OutfitArt`): the whole hero drawn from its sheets in
-    /// the look's skin, hair colour and hair length, the outfit's dyes and the weapon in hand; what else
-    /// is worn isn't drawn. Nil without one (or for a race it has no sheets for), and the hero is drawn
-    /// as before.
-    static func outfitFitting(race: RaceDef, look: Look, armor: ItemDef?, weapon: ItemDef?) -> OutfitArt.Fitting? {
-        OutfitArt.shared.fitting(race: race.id, style: style(for: look, race: race), look: look, outfit: armor, weapon: weapon)
+    /// the look's skin, hair colour and hair length and the outfit's dyes; what else is worn isn't drawn.
+    /// The hero (not a townsperson or another adventurer) with nothing on but the starter tunic, or nothing at
+    /// all, and nothing else worn (`plain`): the starter outfit (the user, 2026-12-04: "C is the starter look when nothing is worn"). No weapon in
+    /// hand on the 48-pixel sheets yet (their anchors wait for a design of their own, 2026-12-04). Nil
+    /// otherwise, or for a race or look with no sheets, and the hero is drawn as before.
+    static func outfitFitting(race: RaceDef, look: Look, armor: ItemDef?, weapon: ItemDef?, plain: Bool = true) -> OutfitArt.Fitting? {
+        let style = style(for: look, race: race)
+        if let fitting = OutfitArt.shared.fitting(race: race.id, style: style, look: look, outfit: armor, weapon: nil) { return fitting }
+        guard plain, armor == nil || armor?.id == starterTunic else { return nil }
+        return OutfitArt.shared.starterFitting(race: race.id, style: style, look: look)
     }
 
     private static func betaFitting(race: RaceDef, look: Look, items: [ItemDef]) -> ChibiPreview.Fitting? {

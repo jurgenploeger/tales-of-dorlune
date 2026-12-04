@@ -931,6 +931,9 @@ outfit_anchors = json.loads((OUTFITS / "weapon-anchors.json").read_text()) if (O
 outfit_eyes = json.loads((OUTFITS / "eyes.json").read_text()) if (OUTFITS / "eyes.json").is_file() else {}
 OUTFIT_HIDES = {"head", "legs", "gloves", "boots", "cape", "necklace", "accessory"}
 OUTFIT_HEADINGS = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+# Frames whose faces don't blink, each with why. Outfit B rev 3's long-haired humans facing SW: the far eye's edge
+# can't be told from the hair round it, so the Pixelart Designer left their blink off (2026-12-04).
+OUTFIT_BLINK_OWED = {f"b_long_human_idle_SW_{column}": "B rev 3: far eye ambiguous" for column in range(4)}
 dye_ids = sorted(i["id"] for i in items.values() if i.get("dye"))
 for item in items.values():
     if "outfit" not in item:
@@ -958,6 +961,13 @@ for item in items.values():
         for length in sorted(set(outfit_manifest["styleLength"].values()) | {outfit_manifest["defaultLength"]}):
             stem = f"{prefix}_{length}_{race}"
             for pose, columns in outfit_manifest["poses"].items():
+                # An outfit's own sheet widths (`cadence`, the 48-pixel sheets), else the manifest's.
+                cadence = entry.get("cadence") or {}
+                columns = (cadence.get("columns") or {}).get(pose, columns)
+                for key in ("walk", "idle"):
+                    if pose == key and cadence.get(key) is not None:
+                        check(bool(cadence[key]) and all(0 <= c < columns for c in cadence[key]),
+                              f"{where} cadence {key} order {cadence[key]} outside its {columns} columns")
                 files = [f"native/{stem}_{pose}.png"] + [f"masks/{stem}_{pose}_{kind}.png" for kind in ("skin", "hair", "dye")]
                 if pose == "idle":
                     files.append(f"native/{stem}_idle_shut.png")
@@ -976,7 +986,7 @@ for item in items.values():
                         check(isinstance(boxes, list) and all(len(b) == 6 and b[0] >= 0 and b[1] >= 0 and b[0] + b[2] <= 64
                                                                 and b[1] + b[3] <= 64 for b in boxes),
                               f"{where} eyes.json has no boxes (or an empty list) for {key}")
-                        if pose == "idle" and heading in ("E", "SE", "S", "SW", "W"):
+                        if pose == "idle" and heading in ("E", "SE", "S", "SW", "W") and key not in OUTFIT_BLINK_OWED:
                             check(bool(boxes), f"{where} {key} shows a face but has no eyes to blink")
 hair_ids = set(json.loads((OUTFITS / "hair-dyes.json").read_text())) if outfit_manifest else set()
 for name, entry in outfit_manifest.get("outfits", {}).items():

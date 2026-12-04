@@ -870,7 +870,7 @@ struct WalkingSprite: View {
 
     var body: some View {
         let cycle = ArtLibrary.shared.walkCycle(art)
-        let interval = cycle.chibi == nil ? Self.frameTime : ChibiMotion.walkTime
+        let interval = cycle.chibi?.walkStep ?? Self.frameTime
         TimelineView(.periodic(from: .now, by: interval)) { context in
             let tick = Int(context.date.timeIntervalSinceReferenceDate / interval)
             if let chibi = cycle.chibi {

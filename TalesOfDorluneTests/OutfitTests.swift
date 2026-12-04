@@ -64,10 +64,13 @@ struct OutfitTests {
         #expect(after.heroStats == before.heroStats)
         #expect(after.data.inventory == before.data.inventory)
         #expect(GameSession.lookKey(for: loaded.hero) == GameSession.lookKey(for: save.hero))
-        // No old armour is an outfit, so none is drawn through the outfit sheets.
+        // No old armour is an outfit, so none is drawn through the outfit sheets; the starter tunic alone
+        // is the starter outfit, and with anything else on it's drawn as before.
         let human = Content.shared.race("human")
         for armour in Content.shared.items where armour.type == .armor && armour.outfit == nil {
-            #expect(GameSession.outfitFitting(race: human, look: .standard, armor: armour, weapon: nil) == nil)
+            let fitting = GameSession.outfitFitting(race: human, look: .standard, armor: armour, weapon: nil)
+            #expect(armour.id == GameSession.starterTunic ? fitting?.outfit == OutfitArt.starter : fitting == nil, "\(armour.id)")
+            #expect(GameSession.outfitFitting(race: human, look: .standard, armor: armour, weapon: nil, plain: false) == nil)
         }
     }
 
@@ -93,9 +96,10 @@ struct OutfitTests {
             let cycle = ArtLibrary.shared.walkCycle(GameSession.heroArt)
             let chibi = try #require(cycle.chibi)
             #expect(cycle.size == ChibiMotion.size)
-            // NPC size: 36 painted rows standing, 35 breathing in; never the old 35/51 reduction.
+            // 48 painted rows standing, 47 breathing out; never the old 35/51 reduction.
             let standing = paintedHeight(chibi.idle[ChibiHeading.south.rawValue][0])
-            #expect((35...36).contains(standing), "painted \(standing) rows")
+            #expect((47...48).contains(standing), "painted \(standing) rows")
+            #expect(abs(chibi.idleStep - 0.9) < 0.0001 && abs(chibi.walkStep - 0.083) < 0.0001)
             #expect(heroFrame() != plain)
 
             session.equip("chain_mail")
@@ -143,6 +147,10 @@ struct OutfitTests {
         }
     }
 
+    /// Faces that don't blink (tools/check_content.py `OUTFIT_BLINK_OWED`): Outfit B rev 3's long-haired humans
+    /// facing SW, the far eye too unclear to box (2026-12-04, the Pixelart Designer).
+    private static let blinkOwed: Set<String> = ["outfit_steel human long southwest"]
+
     @Test func outfitsBlinkWithBothEyesOrNone() throws {
         for outfit in outfits {
             for raceID in ["human", "elf"] {
@@ -152,18 +160,47 @@ struct OutfitTests {
                     let fitting = try #require(GameSession.outfitFitting(race: Content.shared.race(raceID), look: look,
                                                                           armor: outfit, weapon: nil))
                     let motion = try #require(OutfitArt.shared.motion(fitting))
-                    // Facing you or side on the eyes shut; from behind there are none to shut.
-                    for heading in [ChibiHeading.east, .south, .west, .southeast, .southwest] {
+                    // Facing you or side on the eyes shut; from straight behind there are none to shut (half turned
+                    // away, NE and NW, the 48-pixel sheets show an eye, and it blinks).
+                    for heading in [ChibiHeading.east, .south, .west, .southeast, .southwest]
+                    where !Self.blinkOwed.contains("\(outfit.id) \(raceID) \(style) \(heading)") {
                         let shut = (0..<4).filter { pixels(motion.blink[heading.rawValue][$0]) != pixels(motion.idle[heading.rawValue][$0]) }
                         #expect(!shut.isEmpty, "\(outfit.id) \(raceID) \(style) \(heading) never blinks")
                     }
-                    for heading in [ChibiHeading.north, .northeast, .northwest] {
+                    for heading in [ChibiHeading.north] {
                         for column in 0..<4 {
                             #expect(pixels(motion.blink[heading.rawValue][column]) == pixels(motion.idle[heading.rawValue][column]))
                         }
                     }
                 }
             }
+        }
+    }
+
+    /// A new hero, in nothing but the starter tunic, is drawn in the starter outfit (the user, 2026-12-04: "C is
+    /// the starter look when nothing is worn"); anything else worn, or a race with no sheets, keeps the old art.
+    @Test func aNewHeroWearsTheStarterOutfit() throws {
+        for raceID in ["human", "elf"] {
+            let session = GameSession.newGame(name: "New", raceID: raceID)
+            #expect(session.equipped(.armor)?.id == GameSession.starterTunic)
+            session.applyLook()
+            let cycle = ArtLibrary.shared.walkCycle(GameSession.heroArt)
+            let chibi = try #require(cycle.chibi, "\(raceID) has no outfit motion")
+            let standing = paintedHeight(chibi.idle[ChibiHeading.south.rawValue][0])
+            #expect((47...48).contains(standing), "\(raceID) painted \(standing) rows")
+            let fitting = try #require(GameSession.outfitFitting(race: session.heroAppearanceRace, look: session.data.hero.look ?? .standard,
+                                                                  armor: session.equipped(.armor), weapon: nil))
+            #expect(fitting.outfit == OutfitArt.starter && fitting.weapon == nil)
+            for length in ["short", "long"] {
+                #expect(OutfitArt.shared.hasSheets(outfit: OutfitArt.starter, race: raceID, length: length))
+            }
+        }
+        // A veteran's save (chain mail, a coif and the rest) is drawn as before.
+        let veteran = GameSession(data: veteran())
+        veteran.unequip(.armor)
+        #expect(GameSession.outfitFitting(race: veteran.heroAppearanceRace, look: .standard, armor: nil, weapon: nil, plain: false) == nil)
+        if let dwarf = Content.shared.races.first(where: { $0.id == "dwarf" }) {
+            #expect(GameSession.outfitFitting(race: dwarf, look: .standard, armor: nil, weapon: nil) == nil)
         }
     }
 

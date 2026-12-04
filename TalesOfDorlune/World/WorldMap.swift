@@ -462,6 +462,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
         if def.theme.cave == nil { pruneSpurs() }
         lap("spurs")
         if def.town == nil, def.theme.cave == nil { joinLooseEnds() }
+        if def.theme.cave == nil { runShortPathsOn() }
         lap("loose ends")
     }
 
@@ -1434,6 +1435,55 @@ nonisolated final class WorldMap: @unchecked Sendable {
                 if carvingMainRoads { mainRoads.insert(cell) }
                 if carvingCurve { curvedRoad.insert(cell) }
                 fenceCells.removeAll { $0 == cell }   // gate
+            }
+        }
+    }
+
+    /// A trail's or footpath's end that stops a step or three short of another road runs on into it, straight,
+    /// so no path ends in the grass beside the road it was heading for (IMG_8200, the user, 2026-12-04: a
+    /// winding path stopped a cell short; carved cell by cell they met, but the road's drawn sand, rounded
+    /// at its bends, and the path's narrower sand didn't). Only paths narrower than a road, laid last; not
+    /// over water, a hill, a bridge or what's built.
+    private func runShortPathsOn() {
+        let curves = Dictionary(grouping: roadSpots, by: \.road)
+        func blocked(_ cell: GridPoint) -> Bool {
+            guard contains(cell) else { return true }
+            let kind = ground[cell.row][cell.col]
+            return kind == .water || kind == .sea || hillOf[cell] != nil || bridgeCells.contains(cell)
+                || (kind != .path && occupied.contains(cell))
+        }
+        for number in curves.keys.sorted() {
+            guard let spots = curves[number], let first = spots.first, let last = spots.last, first.half < 1 else { continue }
+            for end in [first, last] {
+                // Every other road's spot within reach, nearest first.
+                var near: [(x: Double, y: Double, gap: Double)] = []
+                var touching = false
+                for (other, theirs) in curves where other != number {
+                    for spot in theirs {
+                        let gap = hypot(spot.x - end.x, spot.y - end.y) - spot.half - end.half
+                        if gap <= 0.3 { touching = true }
+                        if gap < 4 { near.append((spot.x, spot.y, gap)) }
+                    }
+                }
+                guard !touching, !near.isEmpty else { continue }
+                near.sort { $0.gap < $1.gap }
+                // The nearest it can run to in a straight line, into that road's middle so the sands overlap.
+                for target in near.prefix(80) {
+                    let length = hypot(target.x - end.x, target.y - end.y)
+                    let steps = max(1, Int(length * 4))
+                    let points = (0...steps).map { step -> (x: Double, y: Double) in
+                        let t = Double(step) / Double(steps)
+                        return (end.x + (target.x - end.x) * t, end.y + (target.y - end.y) * t)
+                    }
+                    guard !points.contains(where: { blocked(GridPoint(col: Int($0.x), row: Int($0.y))) }) else { continue }
+                    for point in points {
+                        roadSpots.append((point.x, point.y, end.half, curvesLaid))
+                        paintRoad(around: CGPoint(x: point.x, y: point.y), radius: 0.6)
+                        tallGrass.remove(GridPoint(col: Int(point.x), row: Int(point.y)))
+                    }
+                    curvesLaid += 1
+                    break
+                }
             }
         }
     }

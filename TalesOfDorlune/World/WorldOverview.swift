@@ -136,9 +136,9 @@ final class WorldOverview {
 
     /// How the lands are drawn on it: one more each time that changes (each land its own shape now,
     /// clear where a land next door's is, `Region`; its people's spots kept with it since 5; pixel art,
-    /// three pixels a cell with its trees and buildings, since 6, `MapArt`), so the
-    /// pictures kept are drawn afresh even in the same build.
-    private static let look = 6
+    /// three pixels a cell with its trees and buildings, since 6, `MapArt`; the sea's shallows by the land
+    /// only since 7), so the pictures kept are drawn afresh even in the same build.
+    private static let look = 7
 
     /// This build of the game and its maps: the version, the build, how they're drawn (`look`) and
     /// a hash of the maps and the continent (FNV-1a).
