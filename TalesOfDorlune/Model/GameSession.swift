@@ -171,8 +171,9 @@ final class GameSession {
 
     func startChat(on mapName: String) {
         // The game's notices and what's happened to you lately stay; what people said starts over.
-        let kept = chat.filter { $0.kind == .announcement || $0.kind == .notice }.suffix(20)
-        chat = Array(kept) + [ChatLine(speaker: "", text: L("You entered {map}.", ["map": mapName]), kind: .system)]
+        // The game's notices stay; what people said starts over. No line for where you are: the chat is
+        // for what people say (the user, 2026-12-04: "remove any non-chat related messages from here").
+        chat = Array(chat.filter { $0.kind == .announcement }.suffix(20))
         unreadChat = 0
     }
 
@@ -193,19 +194,17 @@ final class GameSession {
 
     @ObservationIgnored var sighting: Sighting?
 
-    /// Something that just happened (`LogLine`): a toast on the map for a few seconds (`WorldHUD`),
-    /// then kept in the chat (playtesting 2026-10-24: it piled up in the top-left corner). Seen as it
-    /// toasts, so it doesn't count as unread; an announcement is in the chat already (`announce`).
-    /// `toast: false` for what a window has just shown (a battle's pay, on its result card): only
-    /// the chat keeps it (playtesting 2026-10-24).
+    /// Something that just happened (`LogLine`): a toast on the map for a few seconds (`WorldHUD`;
+    /// playtesting 2026-10-24: it piled up in the top-left corner), never in the chat (2026-12-04).
+    /// `toast: false` for what a window has just shown (a battle's pay, on its result card).
     func post(_ text: String, _ kind: LogLine.Kind = .system, toast: Bool = true) {
         if toast {
             log.append(LogLine(text: text, kind: kind))
             if log.count > 12 { log.removeFirst(log.count - 12) }
         }
-        guard kind != .announcement else { return }
-        chat.append(ChatLine(speaker: "", text: text, kind: .notice, tone: kind))
-        if chat.count > 80 { chat.removeFirst(chat.count - 80) }
+        // Not in the chat: your loot, EXP, gold, travel and zone news filled it, pushing what people said
+        // off the screen (the user, 2026-12-04: "remove any non-chat related messages from here"). They
+        // toast here, and a battle's pay is on its result card.
     }
     /// Last known position on the current map (saved with the game).
     @ObservationIgnored var playerPosition: CGPoint?

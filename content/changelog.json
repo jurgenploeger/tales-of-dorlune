@@ -2,6 +2,17 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
+      "version": "0.9.302",
+      "date": "2026-12-04",
+      "title": "Straight roads out of town",
+      "notes": [
+        "Roads leave a walled town straight through its gate, as wide as the cobbles, with no dents beside the arch.",
+        "Gate posts no longer stand as towers, and no flowers or rocks grow on a road.",
+        "The chat shows only what people say and the land's news, and says so when nobody has spoken yet.",
+        "Footprints show at a hill's foot, and the tripod on Windswept Downs' cave hill is no longer dark."
+      ]
+    },
+    {
       "version": "0.9.301",
       "date": "2026-12-03",
       "title": "Two outfits and tidier roads",

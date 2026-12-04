@@ -5133,6 +5133,32 @@ struct LandPlanTests {
         }
     }
 
+    /// No bush, rock or tree of a land's theme stands on a road as it's drawn, past its painted cells too
+    /// (`WorldMap.isUnderDrawnRoad`), in every open land and on a town's grass outside its fence (the user,
+    /// 2026-12-04: a flowering bush on Meadowbrook's road north, "there is still this scenery on the road").
+    @Test func noThemePropStandsOnARoad() async {
+        for def in content.maps where def.theme.cave == nil {
+            let (map, plan) = await planned(def)
+            // The roads as drawn, worked out here on their own: each spot's half width and its verge.
+            var drawn: Set<GridPoint> = []
+            for spot in map.roadSpots {
+                let reach = spot.half + WorldMap.drawnRoadVerge
+                for col in Int((spot.x - reach).rounded(.down))...Int((spot.x + reach).rounded(.down)) {
+                    for row in Int((spot.y - reach).rounded(.down))...Int((spot.y + reach).rounded(.down))
+                    where hypot(Double(col) + 0.5 - spot.x, Double(row) + 0.5 - spot.y) < reach {
+                        drawn.insert(GridPoint(col: col, row: row))
+                    }
+                }
+            }
+            for placement in plan.props where placement.land == nil {
+                let cell = placement.cell
+                guard map.contains(cell), !map.inTownSquare(cell) else { continue }
+                #expect(map.ground[cell.row][cell.col] != .path && !drawn.contains(cell),
+                        "\(def.id): \(placement.art) at \(cell.col - map.center.col),\(cell.row - map.center.row) stands on a road")
+            }
+        }
+    }
+
     /// What keeps near something stands near it: every mushroom planted under the trees within reach
     /// of one (`LandPlanner.isNear`).
     @Test func propsKeepNearWhatTheyAsk() async throws {

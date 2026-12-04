@@ -906,10 +906,19 @@ nonisolated final class WorldMap: @unchecked Sendable {
     /// road"). Worked out again whenever more roads have been carved.
     func isUnderDrawnRoad(_ cell: GridPoint) -> Bool {
         // Out in the open lands only, as `LandPlanner.rootsOnRoad`: a cave's tunnels and a town's streets are all
-        // road, and their props stand by them by design (LandPlanTests.everyPropIsSetDown).
-        guard def.theme.cave == nil, def.town == nil else { return false }
+        // road, and their props stand by them by design (LandPlanTests.everyPropIsSetDown). A town's grass outside
+        // its fence is open land, its roads carved as anywhere: a bush stood on the road there (the user,
+        // 2026-12-04: "there is still this scenery on the road").
+        guard def.theme.cave == nil, !inTownSquare(cell) else { return false }
         if drawnRoad?.count != roadSpots.count { drawnRoad = (roadSpots.count, drawnRoadCells()) }
         return drawnRoad?.cells.contains(cell) ?? false
+    }
+
+    /// Whether `cell` is inside a fenced town's fence (its streets, plaza and plots), not the grass ring
+    /// outside it or the countryside round.
+    func inTownSquare(_ cell: GridPoint) -> Bool {
+        guard def.town != nil else { return false }
+        return !contains(cell) || ground[cell.row][cell.col] != .border
     }
 
     private func drawnRoadCells() -> Set<GridPoint> {
@@ -1197,14 +1206,43 @@ nonisolated final class WorldMap: @unchecked Sendable {
             // the turns it found through the middle of the land, straight over the line at the end.
             let out = Self.outward(exit.edge)
             let end = CGPoint(x: CGFloat(road.at.col) + 0.5 + out.dx / 2, y: CGFloat(road.at.row) + 0.5 + out.dy / 2)
-            let stops = [point(def.hub ?? [0, 0])] + road.via.map(point) + [end + out * -5]
+            let rest = road.via.map(point) + [end + out * -5]
+            let stops = [point(def.hub ?? [0, 0])] + throughGate(exit.edge, before: rest) + rest
             carve(through: stops, then: [end], halfWidth: 1.05, &rng)
             return
         }
         let end = roadEnd(exit.edge, at: exit.at ?? 0)
         let approach = end.point + end.inward * 5
-        let stops = [point(def.hub ?? [0, 0])] + (exit.via ?? []).map(point) + [approach]
+        let rest = (exit.via ?? []).map(point) + [approach]
+        let stops = [point(def.hub ?? [0, 0])] + throughGate(exit.edge, before: rest) + rest
         carve(through: stops, then: [end.point], halfWidth: 1.05, &rng)
+    }
+
+    /// In a walled town, where its road out through `edge` runs dead straight from its street through the
+    /// gate and on up to six cells past the town's square, before it turns for the stops after (`rest`): it
+    /// bent inside, its cells two wide through a three-cell gate and its sand off to one side of the
+    /// cobbles outside it (the user's screenshots, 2026-12-04: "the dirt road is exactly as wide as the
+    /// cobblestone path"). None where the road leaves another way, or its next stop is inside the square.
+    private func throughGate(_ edge: Edge, before rest: [CGPoint]) -> [CGPoint] {
+        guard def.fence == true, def.town != nil, let next = rest.first else { return [] }
+        let hub = point(def.hub ?? [0, 0])
+        let square = townSquare
+        let out = Self.outward(edge)
+        let toEdge: CGFloat = switch edge {
+        case .east: CGFloat(square.origin.col + square.width) - hub.x
+        case .west: hub.x - CGFloat(square.origin.col)
+        case .north: CGFloat(square.origin.row + square.height) - hub.y
+        case .south: hub.y - CGFloat(square.origin.row)
+        }
+        // Its next stop past the gate, the way it leaves.
+        let ahead = (next.x - hub.x) * out.dx + (next.y - hub.y) * out.dy
+        guard toEdge > CGFloat(Self.townBorder) + 3, ahead > toEdge + 2 else { return [] }
+        let inside = hub + out * (toEdge - CGFloat(Self.townBorder) - 2)
+        // Six cells on past the square where there's room: the drawn edge is the mean of the spots either
+        // side (`rounded`), so a turn any nearer pulled the sand off line with the cobbles at the gate.
+        let run = min(toEdge + 6, ahead - 1)
+        let past = hub + out * toEdge, beyond = hub + out * run
+        return run > toEdge + 3 ? [inside, past, hub + out * (toEdge + 3), beyond] : [inside, past, beyond]
     }
 
     /// The turns a road to a cave's mouth takes round the mountain its mouth is in (`raiseGate`) when
@@ -1268,7 +1306,10 @@ nonisolated final class WorldMap: @unchecked Sendable {
         // Waypoints between the stops, pushed sideways by a smooth random drift.
         var points = [stops[0]]
         var drift: CGFloat = 0
-        let sway: CGFloat = wander ?? (fenced ? 1 : 6)
+        // A walled town's roads run dead straight down its streets (no drift), so the cobbles keep one
+        // width out through the gate; drifting a cell either way they notched the street and its gate
+        // (the user's screenshots, 2026-12-04: "the path straight here instead of the dent").
+        let sway: CGFloat = wander ?? (def.fence == true ? 0 : fenced ? 1 : 6)
         // Where the last stretch begins among the points.
         var lastStretch = 0
         for (a, b) in zip(stops, stops.dropFirst()) {

@@ -975,7 +975,10 @@ final class LandStage {
         // so a slope's shade under its one cell (or a face beside it) dimmed the whole house (the user,
         // 2026-12-02: a cottage on a hill by a cave stood out darker).
         if wind.flatMap({ art.asset($0)?.kind }) != "building" {
-            shade(node, standingOn: cell)
+            // A wide prop takes the brightest light under it: its one foot cell on a cliff's edge put the
+            // whole of a tripod on a cave's hill in the steep face's shade (the iOS App Designer, 2026-12-04).
+            let reach = max(0, Int((node.size.width / WorldMap.tileSize / 2).rounded(.down)))
+            shade(node, standingOn: cell, reach: reach)
         }
         if let wind, let frames = art.windFrames(wind, texture: sprite.texture) {
             // Timed by where it stands on the continent, so the wind runs on across the border.
@@ -1003,20 +1006,27 @@ final class LandStage {
     }
 
     /// Darkens scenery on a hill's shaded side with the ground there, as `WorldScene.shade` does, by
-    /// the midday sun.
-    private func shade(_ node: SKSpriteNode, standingOn cell: GridPoint) {
+    /// the midday sun; one `reach` cells wide in each direction by the lightest of the cells it spans.
+    private func shade(_ node: SKSpriteNode, standingOn cell: GridPoint, reach: Int = 0) {
         guard let index = map.hillIndex(at: cell) else { return }
         let hill = map.hills[index]
-        let x = Double(cell.col) + 0.5, y = Double(cell.row) + 0.5, e = 0.25
-        let gx = Double(hill.height(atCells: x + e, y) - hill.height(atCells: x - e, y)) / (2 * e)
-        let gy = Double(hill.height(atCells: x, y + e) - hill.height(atCells: x, y - e)) / (2 * e)
         let tile = Double(WorldMap.tileSize)
         let ambient = hill.isCrag || hill.hasMountain ? HillLooks.cragShade : HillArt.ambient(rocky: map.rockiness)
-        let light = HillArt.sunlight(hx: gx / tile / 0.866, hy: gy / tile / 0.866, ambient: ambient, sun: .noon)
-        guard light.shade < 1 else { return }
-        let shadowed = min(1, max(0, (0.15 - light.lambert) / 0.15))
+        var darkness: Double?
+        for dr in -reach...reach {
+            for dc in -reach...reach {
+                let x = Double(cell.col + dc) + 0.5, y = Double(cell.row + dr) + 0.5, e = 0.25
+                let gx = Double(hill.height(atCells: x + e, y) - hill.height(atCells: x - e, y)) / (2 * e)
+                let gy = Double(hill.height(atCells: x, y + e) - hill.height(atCells: x, y - e)) / (2 * e)
+                let light = HillArt.sunlight(hx: gx / tile / 0.866, hy: gy / tile / 0.866, ambient: ambient, sun: .noon)
+                let shadowed = min(1, max(0, (0.15 - light.lambert) / 0.15))
+                let here = light.shade < 1 ? Double(1 - light.shade) * (0.6 + 0.4 * shadowed) : 0
+                darkness = min(darkness ?? here, here)
+            }
+        }
+        guard let darkness, darkness > 0 else { return }
         node.color = .black
-        node.colorBlendFactor = CGFloat((1 - light.shade) * (0.6 + 0.4 * shadowed))
+        node.colorBlendFactor = CGFloat(darkness)
     }
 
     /// How far up its picture a sprite's lowest opaque pixel sits (0...1), so scenery drawn with
