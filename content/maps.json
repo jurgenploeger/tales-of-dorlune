@@ -1709,7 +1709,7 @@
         "graceSteps": 8,
         "levels": [
           1,
-          4
+          2
         ],
         "groupSize": [
           1,
@@ -2292,8 +2292,8 @@
         "rate": 0.07,
         "graceSteps": 7,
         "levels": [
-          8,
-          18
+          4,
+          9
         ],
         "groupSize": [
           1,
@@ -2909,8 +2909,8 @@
         "rate": 0.08,
         "graceSteps": 6,
         "levels": [
-          14,
-          28
+          7,
+          14
         ],
         "groupSize": [
           1,
@@ -3690,8 +3690,8 @@
         "rate": 0.075,
         "graceSteps": 6,
         "levels": [
-          14,
-          28
+          7,
+          14
         ],
         "groupSize": [
           1,
@@ -3915,7 +3915,7 @@
           "y": -38,
           "greeting": "Hrmph. Stop smiling at me. STOP IT.",
           "monster": "grumpy_oak",
-          "level": 28,
+          "level": 14,
           "lair": [
             {
               "art": "tree_stump",
@@ -5468,7 +5468,7 @@
           "y": 51,
           "greeting": "Grrr… what big eyes you have. All the better to FIGHT you with!",
           "monster": "big_bad_wolf",
-          "level": 92,
+          "level": 46,
           "lair": [
             {
               "art": "ice_boulder",
@@ -5615,8 +5615,8 @@
         "rate": 0.075,
         "graceSteps": 6,
         "levels": [
-          71,
-          92
+          36,
+          46
         ],
         "groupSize": [
           3,
@@ -6197,8 +6197,8 @@
         "rate": 0.075,
         "graceSteps": 6,
         "levels": [
-          21,
-          35
+          11,
+          18
         ],
         "groupSize": [
           2,
@@ -6714,8 +6714,8 @@
         "rate": 0.075,
         "graceSteps": 6,
         "levels": [
-          31,
-          48
+          16,
+          24
         ],
         "groupSize": [
           2,
@@ -6811,7 +6811,7 @@
           "y": 5,
           "greeting": "Ooooh, follow the pretty light... just a little further... hee hee!",
           "monster": "great_wisp",
-          "level": 48,
+          "level": 24,
           "lair": [
             {
               "art": "tombstone",
@@ -7247,7 +7247,7 @@
           "y": 33,
           "greeting": "Squeak! Who dares enter MY cavern? Bow to the king!",
           "monster": "rat_king",
-          "level": 58,
+          "level": 29,
           "lair": [
             {
               "art": "barrels",
@@ -7346,8 +7346,8 @@
         "rate": 0.075,
         "graceSteps": 6,
         "levels": [
-          41,
-          58
+          21,
+          29
         ],
         "groupSize": [
           2,
@@ -8661,7 +8661,7 @@
           "y": 48,
           "greeting": "*hic* Heyyy… you wanna piece of this? *hic*",
           "monster": "drunk_dragon",
-          "level": 78,
+          "level": 39,
           "lair": [
             {
               "art": "oasis_palm",
@@ -8801,8 +8801,8 @@
         "rate": 0.075,
         "graceSteps": 6,
         "levels": [
-          55,
-          75
+          28,
+          38
         ],
         "groupSize": [
           2,
@@ -9347,8 +9347,8 @@
         "rate": 0.075,
         "graceSteps": 6,
         "levels": [
-          68,
-          88
+          34,
+          44
         ],
         "groupSize": [
           2,
@@ -9919,8 +9919,8 @@
         "rate": 0.075,
         "graceSteps": 6,
         "levels": [
-          85,
-          105
+          43,
+          53
         ],
         "groupSize": [
           3,
@@ -10009,7 +10009,7 @@
           "summit": 0,
           "greeting": "Who stole my moon-mochi? Was it YOU? Hop to it and face me!",
           "monster": "moon_rabbit_queen",
-          "level": 105,
+          "level": 53,
           "lair": [
             {
               "art": "moon_lantern_post",
@@ -10773,8 +10773,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          3,
-          10
+          2,
+          5
         ],
         "groupSize": [
           1,
@@ -11093,8 +11093,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          10,
-          20
+          5,
+          10
         ],
         "groupSize": [
           1,
@@ -11117,7 +11117,7 @@
           "y": 14,
           "greeting": "The Gilded King's treasure is mine! Mine, mine, MINE!",
           "monster": "golden_grunt",
-          "level": 20,
+          "level": 10,
           "lair": [
             {
               "art": "wooden_crates",
@@ -11766,8 +11766,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          16,
-          28
+          8,
+          14
         ],
         "groupSize": [
           1,
@@ -12337,8 +12337,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          24,
-          36
+          12,
+          18
         ],
         "groupSize": [
           2,
@@ -12363,7 +12363,7 @@
           "summit": 0,
           "greeting": "Grrr... the sheep's lambs are ours. Turn back, little hero.",
           "monster": "wolf_leader",
-          "level": 36,
+          "level": 18,
           "lair": [
             {
               "art": "standing_stone",
@@ -13866,8 +13866,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          30,
-          44
+          15,
+          22
         ],
         "groupSize": [
           2,
@@ -14414,8 +14414,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          38,
-          52
+          19,
+          26
         ],
         "groupSize": [
           2,
@@ -14937,8 +14937,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          48,
-          62
+          24,
+          31
         ],
         "groupSize": [
           2,
@@ -15028,7 +15028,7 @@
           "summit": 0,
           "greeting": "Dance! Dance for your king, forever and ever!",
           "monster": "puppet_king",
-          "level": 62,
+          "level": 31,
           "lair": [
             {
               "art": "marionette",
@@ -15548,8 +15548,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          58,
-          72
+          29,
+          36
         ],
         "groupSize": [
           2,
@@ -16119,8 +16119,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          70,
-          86
+          35,
+          43
         ],
         "groupSize": [
           3,
@@ -16209,7 +16209,7 @@
           "summit": 0,
           "greeting": "Rrrrmmmbbllle... sleep... everyone... sleep...",
           "monster": "rock_monster",
-          "level": 86,
+          "level": 43,
           "lair": [
             {
               "art": "boulder",
@@ -16740,8 +16740,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          105,
-          125
+          53,
+          63
         ],
         "groupSize": [
           3,
@@ -16781,7 +16781,7 @@
           "y": 38,
           "greeting": "The goddess's treasure has a guardian, and it is me.",
           "monster": "idreus",
-          "level": 125,
+          "level": 63,
           "lair": [
             {
               "art": "standing_stone",
@@ -17356,8 +17356,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          120,
-          140
+          60,
+          70
         ],
         "groupSize": [
           3,
@@ -17954,8 +17954,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          135,
-          155
+          68,
+          78
         ],
         "groupSize": [
           3,
@@ -18412,8 +18412,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          150,
-          170
+          75,
+          85
         ],
         "groupSize": [
           3,
@@ -18451,7 +18451,7 @@
           "y": 7,
           "greeting": "The lake keeps its secrets. So will your bones.",
           "monster": "tide_dragon",
-          "level": 170,
+          "level": 85,
           "lair": [
             {
               "art": "wall_pillar",
@@ -18836,8 +18836,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          165,
-          185
+          83,
+          93
         ],
         "groupSize": [
           3,
@@ -18861,7 +18861,7 @@
           "y": 14,
           "greeting": "The Silver Wraith sends his regards.",
           "monster": "silver_lieutenant",
-          "level": 185,
+          "level": 93,
           "lair": [
             {
               "art": "wall_pillar",
@@ -19476,8 +19476,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          180,
-          200
+          90,
+          100
         ],
         "groupSize": [
           3,
@@ -19578,7 +19578,7 @@
           "y": -28,
           "greeting": "At the end of the road, a dragon. Of course there is.",
           "monster": "emerald_dragon",
-          "level": 200,
+          "level": 100,
           "lair": [
             {
               "art": "wall_pillar",
@@ -20175,8 +20175,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          128,
-          148
+          64,
+          74
         ],
         "groupSize": [
           2,
@@ -20360,7 +20360,7 @@
           "summit": 0,
           "greeting": "The light on the hill flares as you come near, humming like a lost song.",
           "monster": "fallen_star",
-          "level": 150,
+          "level": 75,
           "lair": [
             {
               "art": "star_crystal",
@@ -20649,8 +20649,8 @@
         "rate": 0.06,
         "graceSteps": 8,
         "levels": [
-          150,
-          162
+          75,
+          81
         ],
         "groupSize": [
           2,
@@ -20852,8 +20852,8 @@
         "rate": 0.07,
         "graceSteps": 6,
         "levels": [
-          160,
-          172
+          80,
+          86
         ],
         "groupSize": [
           3,
@@ -21079,7 +21079,7 @@
           "y": 8,
           "greeting": "Light ripples across a coil of crystal scales. Something vast lifts its head, and every crystal in the cave flares at once.",
           "monster": "prism_drake",
-          "level": 180,
+          "level": 90,
           "lair": [
             {
               "art": "crystal_spire",
@@ -21164,8 +21164,8 @@
         "rate": 0.065,
         "graceSteps": 6,
         "levels": [
-          168,
-          180
+          84,
+          90
         ],
         "groupSize": [
           3,

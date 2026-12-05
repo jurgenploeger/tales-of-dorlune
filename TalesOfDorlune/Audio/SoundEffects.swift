@@ -10,6 +10,8 @@ nonisolated enum GameSettings {
     static let soundEffectsKey = "soundEffects"
     static let footstepsKey = "footsteps"
     static let hapticsKey = "haptics"
+    /// The joystick on the map, or none: you walk by tapping where to go (the user, 2026-12-05).
+    static let showJoystickKey = "showJoystick"
     /// The light follows the clock through night and day; off, it's always daytime (`Sky`).
     static let dayAndNightKey = "dayAndNight"
     /// The weather comes and goes; off, the sky stays clear (`Weather.on`).

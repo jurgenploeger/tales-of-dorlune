@@ -62,7 +62,8 @@ struct SkillChoices: View {
     @ViewBuilder
     private func toLearn(_ learnable: [SkillDef], shown: SkillDef?) -> some View {
         ForEach(learnable) { skill in
-            SkillTileButton(session: session, skill: skill, isNew: true, isSelected: skill.id == shown?.id, owner: owner) { selected = skill.id }
+            SkillTileButton(session: session, skill: skill, isNew: true, isSelected: skill.id == shown?.id, owner: owner,
+                            showsColumn: grouped) { selected = skill.id }
         }
     }
 
@@ -84,7 +85,8 @@ struct SkillChoices: View {
     @ViewBuilder
     private func knownTiles(_ known: [SkillDef], shown: SkillDef?) -> some View {
         ForEach(Array(known.enumerated()), id: \.element.id) { index, skill in
-            SkillTileButton(session: session, skill: skill, isNew: false, isSelected: skill.id == shown?.id, owner: owner) { selected = skill.id }
+            SkillTileButton(session: session, skill: skill, isNew: false, isSelected: skill.id == shown?.id, owner: owner,
+                            showsColumn: grouped) { selected = skill.id }
                 // Held and dragged onto another, it takes that one's place: your order is the
                 // battle row's (`GameSession.heroSkills`).
                 .draggable(skill.id) { SkillIcon(skill: skill, size: 54) }
@@ -106,7 +108,7 @@ struct SkillChoices: View {
         Text(owner == nil ? L("Hold a skill and drag it to reorder. In battle the first ones are buttons of their own; the rest wait behind More.")
              : L("Hold a skill and drag it to reorder: in battle its row shows them in this order."))
             .font(HUDStyle.font(10))
-            .foregroundStyle(HUDStyle.dim)
+            .foregroundStyle(HUDStyle.textDim)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -135,7 +137,7 @@ struct SkillChoices: View {
                     // Your hero's new skills come from the guild master (greyed till then).
                     Text(L("New skills are learned at your guild, a skill point each. {hint}", ["hint": session.guildHint]))
                         .font(HUDStyle.body(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -168,6 +170,9 @@ private struct SkillTileButton: View {
     let isSelected: Bool
     /// Whose skill: the hero's (nil) or a companion's (`SkillChoices.owner`).
     let owner: UUID?
+    /// Its level as a column of sockets over it (`SkillGauge(upright:)`): on the Skills page (the user,
+    /// 2026-12-05, after Kingdom Rush Origins' hero skills). One still to learn has its sockets empty.
+    var showsColumn = false
     let onTap: () -> Void
 
     var body: some View {
@@ -179,6 +184,12 @@ private struct SkillTileButton: View {
             : (!atGuild || session.isNewSkill(skill.id) ? L("NEW") : nil)
         Button(action: onTap) {
             VStack(spacing: 4) {
+                if showsColumn {
+                    SkillGauge(level: isNew ? 0 : level, upright: true)
+                        .saturation(atGuild ? 0.15 : 1)
+                        .opacity(atGuild ? 0.55 : 1)
+                        .padding(.bottom, 6)
+                }
                 SkillIcon(skill: skill, size: 54)
                     .saturation(atGuild ? 0.15 : 1)
                     .opacity(atGuild ? 0.55 : 1)
@@ -214,7 +225,7 @@ private struct SkillTileButton: View {
                     }
                 Text(skill.name)
                     .font(HUDStyle.font(10))
-                    .foregroundStyle(isSelected ? HUDStyle.gold : (atGuild ? HUDStyle.dim : HUDStyle.cream))
+                    .foregroundStyle(isSelected ? HUDStyle.textGold : (atGuild ? HUDStyle.textDim : HUDStyle.text))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .padding(.top, 4)
@@ -253,7 +264,7 @@ private struct SkillDetail: View {
                     if let description = skill.description {
                         Text(description)
                             .font(HUDStyle.body(10))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -274,7 +285,7 @@ private struct SkillDetail: View {
                     // Your hero learns new skills from the guild master, not here.
                     Text(session.guildHint)
                         .font(HUDStyle.body(10))
-                        .foregroundStyle(HUDStyle.gold)
+                        .foregroundStyle(HUDStyle.textGold)
                         .multilineTextAlignment(.trailing)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if isNew {
@@ -343,16 +354,16 @@ struct LevelUpCard: View {
             VStack(spacing: 2) {
                 Text(title)
                     .font(HUDStyle.title(owner == nil ? 26 : 22))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                     .multilineTextAlignment(.center)
                 Text(hint(points))
                     .font(HUDStyle.body(12))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .multilineTextAlignment(.center)
             }
             // The grid scrolls; the skill tapped stays in sight under it, Learn or raise on it.
             SkillChoices(session: session, gridHeight: 210, owner: owner)
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
             Button(points > 0 ? L("Decide later") : L("Done"), action: onDone)
                 .buttonStyle(PixelButtonStyle(tint: points > 0 ? HUDStyle.cream : HUDStyle.gold))
         }
@@ -368,28 +379,27 @@ struct LevelUpCard: View {
     }
 }
 
-/// A skill's progress: ten segments in a little bar that fill as you raise it, warming from bronze
-/// through silver to gold, and glowing in rainbow colours once mastered. Past mastery the bar fills
-/// again toward the next milestone (`GameSession.skillRank`: Heroic at 20, Epic, Mythic, Legendary at
-/// 50) in that milestone's colour, its name and the level under it. Its label sits under it, so the bar
-/// fits at the end of a skill's row.
+/// A skill's progress: five segments, one a level (the user, 2026-12-05), lit gold as you raise it and
+/// glowing in rainbow colours once mastered, its label under it so the bar fits at the end of a
+/// skill's row; or upright, a column of sockets over a skill's tile. Skills don't grow past mastery
+/// any more, so the paths for a growing skill (`growing`, `rankColor`) no longer show.
 struct SkillGauge: View {
     let level: Int
+    /// Upright and with no label: the column of sockets over a skill's tile on the Skills page (the user,
+    /// 2026-12-05, after Kingdom Rush Origins' hero skills), filling from the bottom, each dark till its
+    /// level is reached.
+    var upright = false
+    /// The column's width, upright.
+    var columnWidth: CGFloat = 32
+    /// How many sockets the column has, upright: one a level, five (the user, 2026-12-05: "max 5 bars
+    /// per skill", in both orientations). Fewer would make each stand for several levels, part-lit.
+    var sockets = GameSession.maxSkillLevel
 
     private var mastered: Bool { level >= GameSession.maxSkillLevel }
     private var rank: Int { GameSession.skillRank(level) }
     /// Past mastery and on the way to the next milestone (or at one, the bar full in its colour).
     private var growing: Bool { level > GameSession.maxSkillLevel }
     private var legendary: Bool { level >= GameSession.skillLevelCap }
-
-    /// Bronze for the first steps, then silver, then gold.
-    private func color(for step: Int) -> Color {
-        switch step {
-        case ...3: Color(red: 0.85, green: 0.55, blue: 0.3)
-        case 4...6: Color(red: 0.8, green: 0.85, blue: 0.92)
-        default: HUDStyle.gold
-        }
-    }
 
     /// The colour of the milestone a growing skill is filling toward (or has just reached).
     private var rankColor: Color {
@@ -402,7 +412,7 @@ struct SkillGauge: View {
         }
     }
 
-    /// How many of the ten segments are filled.
+    /// How many of the five segments are filled.
     private var filled: Int {
         guard growing else { return level }
         return level % 10 == 0 ? 10 : level % 10
@@ -419,17 +429,96 @@ struct SkillGauge: View {
                                   Color(red: 0.75, green: 0.55, blue: 1)]
 
     var body: some View {
+        Group {
+            if upright { column } else { bar }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(mastered && !growing ? L("Mastered")
+                            : growing ? L("{rank}, level {level} of {max}", ["rank": GameSession.skillRankName(rank) ?? L("Mastered"), "level": level, "max": GameSession.skillLevelCap])
+                            : L("Level {level} of {max}", ["level": level, "max": GameSession.maxSkillLevel]))
+    }
+
+    /// Mastered, and Legendary: the whole gauge shimmers in rainbow colours.
+    private var shimmers: Bool { mastered && (!growing || legendary) }
+
+    /// Upright: the ten sockets stacked, the first at the foot, in a dark frame (gold once mastered).
+    private var column: some View {
+        let count = max(1, min(sockets, GameSession.maxSkillLevel))
+        return VStack(spacing: 2) {
+            ForEach(Array((1...count).reversed()), id: \.self) { index in
+                socket(index, of: count, height: 6)
+            }
+        }
+        .padding(2.5)
+        .overlay {
+            if shimmers {
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(LinearGradient(colors: Self.rainbow, startPoint: .bottom, endPoint: .top))
+                    .opacity(0.75)
+                    .blendMode(.screen)
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: 4).fill(HUDStyle.ink.opacity(0.85)))
+        .offPaper()
+        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(mastered ? HUDStyle.gold : .white.opacity(0.3), lineWidth: 1))
+        .shadow(color: mastered ? (growing && !legendary ? rankColor : HUDStyle.gold).opacity(0.7) : .clear, radius: 4)
+    }
+
+    /// One socket of `count`, the first at the foot, standing for its share of the ten levels: lit in
+    /// gold with a subtle glow, paler at its top (the user, 2026-12-05, after Kingdom Rush Origins'
+    /// trained levels), a rank's colour past mastery; part lit from the left when only part of its
+    /// share is reached (half, at an odd level of five sockets); else sunk and dark.
+    private func socket(_ index: Int, of count: Int, height: CGFloat) -> some View {
+        let share = Double(GameSession.maxSkillLevel) / Double(count)
+        let lit = min(1, max(0, (Double(filled) - Double(index - 1) * share) / share))
+        let width = columnWidth - 5
+        let glow = growing ? rankColor : Self.socketGold[1]
+        let fill: AnyShapeStyle = growing ? AnyShapeStyle(rankColor)
+            : AnyShapeStyle(LinearGradient(colors: Self.socketGold, startPoint: .top, endPoint: .bottom))
+        return RoundedRectangle(cornerRadius: 1.2)
+            .fill(Color.black.opacity(0.6))
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(HUDStyle.well)
+                    .frame(height: 0.5)
+                    .padding(.horizontal, 1.5)
+            }
+            .overlay(alignment: .leading) {
+                if lit > 0 {
+                    RoundedRectangle(cornerRadius: 1.2)
+                        .fill(fill)
+                        .overlay(alignment: .top) {
+                            Rectangle()
+                                .fill(.white.opacity(0.4))
+                                .frame(height: 1)
+                                .padding(.horizontal, 1.5)
+                        }
+                        .frame(width: width * CGFloat(lit))
+                        .shadow(color: glow.opacity(0.7), radius: 2.5)
+                }
+            }
+            .frame(width: width, height: height)
+    }
+
+    /// A lit socket's gold, top to bottom: pale gold to a warm orange.
+    private static let socketGold = [Color(red: 1, green: 0.86, blue: 0.45), Color(red: 1, green: 0.7, blue: 0.2),
+                                     Color(red: 0.93, green: 0.55, blue: 0.12)]
+
+    /// Lying down, with its label under it: a skill's row.
+    private var bar: some View {
         VStack(alignment: .trailing, spacing: 3) {
             HStack(spacing: 1.5) {
                 ForEach(1...GameSession.maxSkillLevel, id: \.self) { step in
                     RoundedRectangle(cornerRadius: 1.5)
-                        .fill(step <= filled ? (growing ? rankColor : color(for: step)) : Color.white.opacity(0.12))
-                        .frame(width: 7, height: 8)
+                        .fill(step <= filled
+                              ? AnyShapeStyle(LinearGradient(colors: Self.socketGold, startPoint: .top, endPoint: .bottom))
+                              : AnyShapeStyle(Color.white.opacity(0.12)))
+                        .frame(width: 14, height: 8)
                 }
             }
             .padding(2)
             .overlay {
-                if mastered && (!growing || legendary) {
+                if shimmers {
                     // Mastered, and Legendary: the whole bar shimmers in rainbow colours.
                     RoundedRectangle(cornerRadius: 3)
                         .fill(LinearGradient(colors: Self.rainbow, startPoint: .leading, endPoint: .trailing))
@@ -438,15 +527,12 @@ struct SkillGauge: View {
                 }
             }
             .background(RoundedRectangle(cornerRadius: 3).fill(HUDStyle.ink.opacity(0.8)))
+            .offPaper()
             .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(mastered ? HUDStyle.gold : .white.opacity(0.35), lineWidth: 1))
             .shadow(color: mastered ? (growing && !legendary ? rankColor : HUDStyle.gold).opacity(0.7) : .clear, radius: 4)
             Text(label)
                 .font(HUDStyle.font(10))
-                .foregroundStyle(mastered ? HUDStyle.gold : HUDStyle.cream)
+                .foregroundStyle(mastered ? HUDStyle.textGold : HUDStyle.text)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(mastered && !growing ? L("Mastered")
-                            : growing ? L("{rank}, level {level} of {max}", ["rank": GameSession.skillRankName(rank) ?? L("Mastered"), "level": level, "max": GameSession.skillLevelCap])
-                            : L("Level {level} of {max}", ["level": level, "max": GameSession.maxSkillLevel]))
     }
 }

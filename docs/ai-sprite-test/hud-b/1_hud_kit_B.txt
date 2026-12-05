@@ -1,0 +1,32 @@
+Attached: (1) a mock-up of my game's Bag window in the new look I want, drawn with CSS as a stand-in, and (2) a screenshot of the game's HUD today, phone on its side, in carved birch wood. Redraw the HUD as a kit in the mock-up's look, as finished game art.
+
+The game is a cute top-down fantasy RPG for iPhone (pixel-art world, chibi heroes, bright and cosy, a tribute to the 2007 MMO Fairyland Online).
+
+The look, "Cream & Gold": warm parchment cream faces (#FFF4DF to #FFF0CB), frames of golden honey (#FFE1A1 to #F2BF63) with a soft quilted diamond texture, a warm brown outline (#765334, deep #3D251F for the darkest line), small four-point gold sparkles (✦) as the only ornament, plates for titles in a rich chocolate brown (#8A6040 to #5E3D24) edged in gold. Main buttons a glossy sky blue (#8FD0FF to #1F6FE0) with a bright shine on their top half and a white rim, the second kind a glossy rose pink (#FFA3C2 to #C9416D). Soft, rounded, friendly, like a storybook binder with brass rings: no wood grain, no carving, no stone, no metal plates.
+
+Draw each piece on its own transparent PNG, 1280 × 1280, the piece centred:
+1. hero_portrait_ring.png: a round portrait ring of golden honey, its middle empty and transparent (the game puts the hero's face there), the ring about an eighth of its width, a thin cream inner rim. A small round cream socket on its lower left for the level number, plain. About 72 points across on screen.
+2. hero_plate.png: the plate the ring overlaps at its left end: a long low cream plate, about 3 : 1, rounded ends, a golden honey border, three plain sunk grooves stacked on its right two-thirds for HP, MP and XP (each about a fifth of its height, rounded ends, a pale brown inside), room above them for the name. Its middle must stretch sideways: its long edges plain, any sparkles only at its ends. About 200 × 70 points.
+3. pill_plate.png: a small chocolate-brown pill for a number, about 3 : 1, a round golden socket at its left end overhanging it a little (the game puts a coin, sun or moon there), its middle plain. About 26 points tall.
+4. button_round.png and button_round_pressed.png: a round button, a golden honey rim with a cream inner ring, its face a plain soft cream dome, empty (the picture comes later). Pressed: the same sunk a step, its face a shade darker, the light on the rim's inside. About 56 points across.
+5. button_round_blue.png and its _pressed: the same with the glossy sky-blue face, for the main battle command.
+6. skill_socket.png: a round socket for a spell in battle, a golden rim a touch richer than the button's, two tiny sparkles on it, its middle empty and transparent. About 52 points across.
+7. joystick_base.png: a big round base, about 140 points across: a golden honey rim, a cream dish inside, four small chocolate arrowheads at north, east, south and west.
+8. joystick_knob.png: its knob, about 56 points: a glossy sky-blue dome with a white rim and one small gold sparkle near its top left.
+9. minimap_frame.png: a round minimap frame, about 143 points, its window 0.8 of its width and fully transparent; golden honey with the quilted texture, a cream inner rim, four small sparkles at its quarters.
+10. compass_medallion.png and compass_needle.png: a small cream medallion with a golden rim, about 42 points, and its needle, red on its north half, cream on its south.
+
+Rules, all of them matter:
+- Match the attached mock-up's colours and softness; they should sit beside it as one game.
+- Front-on and flat, no perspective, no tilt.
+- Lit from the top left. A clear warm brown outline round every piece, 3 px at this size, so cream holds its edge over grass and sand.
+- Hard edges: alpha only 0 or 255, about 40 colours a piece. No blur, glow or drop shadow outside the piece.
+- No text, letters, numbers, icons, logos, faces or pictures in any empty part. Nothing copied from another game or its website: all original shapes.
+- Every empty middle (portrait, skill socket, minimap window) fully transparent.
+
+Dark Mode, at the same time: for every PNG above also give <name>_dark.png:
+- The very same drawing: same canvas, same silhouette and alpha pixel for pixel, so the game can swap one for the other.
+- Only the colours change: cream faces become a deep warm cocoa (about #3A2A22 to #4A3428), golden honey a deeper amber, still clearly gold; the outline a step deeper. Blue and pink stay bright.
+- Sunk grooves darker still, so light text and coloured bars read in them.
+
+Also give a contact sheet of all of them on a mid-green background, the dark twins in a second row on deep navy, and an asset_checks.json: each piece's canvas, bounding box, colour count, alpha values, centre, inner and outer diameters of the round ones, the plates' stretch rectangles and cap insets, and the grooves' rectangles. Zip it all.

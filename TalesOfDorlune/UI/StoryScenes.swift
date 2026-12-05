@@ -116,7 +116,7 @@ private struct VignetteHUDView: View {
                         // place at once, as in a fight; only its coming and going fades.
                         Text(banner)
                             .font(HUDStyle.font(max(9, 13 * scale)))
-                            .foregroundStyle(HUDStyle.cream)
+                            .foregroundStyle(HUDStyle.text)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .padding(.horizontal, 10)
@@ -171,18 +171,18 @@ private struct VignetteHUDView: View {
                         VStack(spacing: 4) {
                             Text(L("Victory!"))
                                 .font(HUDStyle.title(15))
-                                .foregroundStyle(HUDStyle.gold)
+                                .foregroundStyle(HUDStyle.textGold)
                             HStack(spacing: 10) {
                                 Label { Text(L("+{exp} EXP", ["exp": reward.exp])) } icon: { IconImage(.star, size: 11).foregroundStyle(HUDStyle.exp) }
                                 Label { Text(verbatim: "+\(reward.gold)") } icon: { IconImage(.coins, size: 11).foregroundStyle(HUDStyle.coin) }
                             }
                             .labelStyle(CompactLabelStyle())
                             .font(HUDStyle.font(11))
-                            .foregroundStyle(HUDStyle.cream)
+                            .foregroundStyle(HUDStyle.text)
                         }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 8)
-                        .background(HUDStyle.panel)
+                        .paperPanel()
                         // Where the monsters stood, clear of you and your LEVEL UP!.
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                         .padding(.leading, 18)
@@ -1045,10 +1045,10 @@ final class StoryScene: SKScene {
     /// what it paid.
     private func victoryClip() -> SKAction {
         if fight != .won { setUpFight(.won) }
-        hud.banner = L("{name} reached level {level}!", ["name": L("Hero"), "level": 13])
+        hud.banner = L("{name} reached level {level}!", ["name": L("Hero"), "level": 7])
         return .sequence([
             .wait(forDuration: 0.3),
-            .run { [weak self] in self?.levelUp(to: 13) },
+            .run { [weak self] in self?.levelUp(to: 7) },
             .wait(forDuration: 1.7),
             .run { [weak self] in self?.hud.victory = VignetteHUD.Reward(exp: 46, gold: 18) },
             .wait(forDuration: 2.6),
@@ -1088,20 +1088,20 @@ final class StoryScene: SKScene {
         switch id {
         case 0:
             let stats = Stats(hp: 132, mp: 64, attack: 18, defense: 15, magic: 36, speed: 14)
-            var hero = Combatant(id: 0, side: .party, source: .hero, name: L("Hero"), art: "player_walk", level: 12,
+            var hero = Combatant(id: 0, side: .party, source: .hero, name: L("Hero"), art: "player_walk", level: 6,
                                  element: .neutral, stats: stats, hp: stats.hp, mp: stats.mp, skills: ["fire_bolt"], captureRate: 0)
             hero.classID = "mage"
             hero.raceID = "human"
             return hero
         case 1:
             guard let species = content.monster("pineapple") else { return nil }
-            let stats = species.stats(at: 10)
-            var companion = Combatant(id: 1, side: .party, source: .pet(UUID()), name: species.name, art: species.art, level: 10,
+            let stats = species.stats(at: 5)
+            var companion = Combatant(id: 1, side: .party, source: .pet(UUID()), name: species.name, art: species.art, level: 5,
                                       element: species.element, stats: stats, hp: stats.hp, mp: stats.mp, skills: species.skills, captureRate: 0)
             companion.ownerID = 0
             return companion
         case 10, 11:
-            let (speciesID, level) = id == 10 ? ("golden_hamster", 7) : ("bunny", 6)
+            let (speciesID, level) = id == 10 ? ("golden_hamster", 4) : ("bunny", 3)
             guard let species = content.monster(speciesID) else { return nil }
             let stats = species.stats(at: level)
             return Combatant(id: id, side: .enemies, source: .wild(speciesID), name: species.name, art: species.art, level: level,
@@ -1116,7 +1116,7 @@ final class StoryScene: SKScene {
     private static func boss(_ id: String) -> Combatant? {
         let content = Content.shared
         guard let species = content.monster(id) else { return nil }
-        let level = content.boss(fighting: id)?.level ?? 50
+        let level = content.boss(fighting: id)?.level ?? 25
         let stats = species.stats(at: level)
         return Combatant(id: 100, side: .enemies, source: .wild(id), name: species.name, art: species.art, level: level,
                          element: species.element, stats: stats, hp: stats.hp, mp: stats.mp, skills: species.skills, captureRate: 0)

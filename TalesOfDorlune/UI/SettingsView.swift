@@ -45,6 +45,7 @@ struct SettingsView: View {
     @AppStorage(GameSettings.soundEffectsKey) private var soundEffects = true
     @AppStorage(GameSettings.footstepsKey) private var footsteps = true
     @AppStorage(GameSettings.hapticsKey) private var haptics = true
+    @AppStorage(GameSettings.showJoystickKey) private var showJoystick = true
     @AppStorage(GameSettings.dayAndNightKey) private var dayAndNight = true
     @AppStorage(GameSettings.weatherKey) private var weather = true
     @AppStorage(GameSettings.curveNightKey) private var curveNight = false
@@ -82,9 +83,9 @@ struct SettingsView: View {
                             Text(localizer.current.name)
                             Spacer(minLength: 6)
                             Text(choosingLanguage ? L("Done") : L("Change"))
-                                .foregroundStyle(HUDStyle.gold)
+                                .foregroundStyle(HUDStyle.textGold)
                             IconImage(.chevronDown, size: 14)
-                                .foregroundStyle(HUDStyle.gold)
+                                .foregroundStyle(HUDStyle.textGold)
                                 .rotationEffect(.degrees(choosingLanguage ? 180 : 0))
                         }
                         .contentShape(Rectangle())
@@ -109,7 +110,7 @@ struct SettingsView: View {
                     }
                     Text(L("System follows your phone's Light or Dark Mode."))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -117,7 +118,7 @@ struct SettingsView: View {
                     Text(L("Tales of Dorlune {version}", ["version": Self.version]))
                     Text(L("Art made with Retro Diffusion, icons by Iconaut (MIT). Music and sound effects are synthesized in the game."))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             case .sound:
@@ -133,22 +134,29 @@ struct SettingsView: View {
                     .onChange(of: soundEffects) { _, on in if on { SoundEffects.shared.play(.coins) } }
                 }
             case .gameplay:
+                section(L("Controls"), icon: .tap) {
+                    Toggle(L("Show the joystick"), isOn: $showJoystick)
+                    Text(L("Off, tap the map where you want to walk."))
+                        .font(HUDStyle.font(10))
+                        .foregroundStyle(HUDStyle.textDim)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 section(L("Battle"), icon: .paw) {
                     Toggle(L("Choose your companion's moves"), isOn: $commandCompanion)
                     Text(L("After your own choice, tell your companion what to do. Off, it fights on its own."))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                     TurnTimerRow(seconds: $turnTimer)
                     Text(L("How long you have to pick each move before your hero attacks on their own. With VoiceOver or Switch Control on, there's no clock."))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
                     // The same switches as Pace and Auto behind More in a fight, kept from fight to fight.
                     Toggle(L("Double-speed fights"), isOn: Binding(get: { battleSpeed > 1 }, set: { battleSpeed = $0 ? 2 : 1 }))
                     Toggle(L("Auto in easy fights"), isOn: $autoBattle)
                     Text(L("Easy fights are against wild monsters at least {count} levels below you. Both switches are also behind More in a fight.", ["count": BattleController.autoLevelGap]))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             case .saves:
@@ -183,7 +191,7 @@ struct SettingsView: View {
                         }
                         Text(L("Your progress also saves by itself every few seconds."))
                             .font(HUDStyle.font(10))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                         Button {
                             session.save()
                             if let contents = try? JSONEncoder().encode(session.data) {
@@ -200,7 +208,7 @@ struct SettingsView: View {
                         }
                         Text(L("Keep a copy in Files or iCloud Drive, for a new phone or in case the app is deleted. Bring it back with Import a backup on the title screen."))
                             .font(HUDStyle.font(10))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -213,7 +221,7 @@ struct SettingsView: View {
                         .buttonStyle(PixelButtonStyle(compact: true))
                         Text(L("A backup from Files or iCloud Drive comes back as a game of its own, next to your others."))
                             .font(HUDStyle.font(10))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -230,17 +238,17 @@ struct SettingsView: View {
                     Toggle(L("Day and night"), isOn: $dayAndNight)
                     Text(L("Off, it's always daytime."))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                     if dayAndNight {
                         Toggle(L("Richer night colours (test)"), isOn: $curveNight)
                         Text(L("Dusk and night keep their colours and contrast. It may slow the game: switch it off if it does."))
                             .font(HUDStyle.font(10))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                     }
                     Toggle(L("Weather"), isOn: $weather)
                     Text(L("Off, the sky stays clear: no rain, storms, fog or snow."))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -250,20 +258,20 @@ struct SettingsView: View {
                     Toggle(L("Show frame rate"), isOn: $devStats)
                     Text(L("Frames a second, nodes and draw calls, in the corner of the map and fights."))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
                     Toggle(L("Frame timing"), isOn: $devTiming)
                         .onChange(of: devTiming) { _, on in FrameTiming.isOn = on }
                     Text(L("How long each part of the map's frame takes, in milliseconds, over the joystick."))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(GameSettings.devParts, id: \.self) { part in
                         Toggle(Self.devTitle(part), isOn: devBinding(part))
                     }
                     Text(L("Trees in the wind, shade, footprints and frame rate change at once. The rest changes in lands drawn after it: go back to the title and continue."))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
                     if testHeroesShown, let onSetUpTestHeroes {
                         Button {
@@ -278,9 +286,9 @@ struct SettingsView: View {
                         } message: {
                             Text(testHeroesMessage)
                         }
-                        Text(L("Three level 200 heroes, one of each class, to test with. Only in TestFlight and Xcode."))
+                        Text(L("Three level 100 heroes, one of each class, to test with. Only in TestFlight and Xcode."))
                             .font(HUDStyle.font(10))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -292,7 +300,7 @@ struct SettingsView: View {
                     section(L("Danger zone"), icon: .close) {
                         Text(L("Deleting a game can't be undone."))
                             .font(HUDStyle.font(10))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                         Button {
                             confirmDelete = true
                         } label: {
@@ -313,7 +321,7 @@ struct SettingsView: View {
             }
         }
         .font(HUDStyle.font(12))
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
         .tint(HUDStyle.gold)
         .toggleStyle(PixelSwitchStyle())
     }
@@ -322,9 +330,9 @@ struct SettingsView: View {
     private var testHeroesMessage: String {
         let plan = TestHeroes.plan()
         guard let kept = plan.kept else {
-            return L("There's no game of {hero}'s, so none is deleted: three level 200 heroes are added, one of each class.", ["hero": TestHeroes.keptName])
+            return L("There's no game of {hero}'s, so none is deleted: three level 100 heroes are added, one of each class.", ["hero": TestHeroes.keptName])
         }
-        return L("{hero}'s game is kept and raised to level 200, {count} other games are deleted for good, and a level 200 hero is added for each other class.", ["hero": kept.hero.name, "count": plan.deleted.count])
+        return L("{hero}'s game is kept and raised to level 100, {count} other games are deleted for good, and a level 100 hero is added for each other class.", ["hero": kept.hero.name, "count": plan.deleted.count])
     }
 
     /// A group of settings: its name over it with a gold rule, as every window's groups are
@@ -336,7 +344,7 @@ struct SettingsView: View {
             HStack(spacing: 8) {
                 Text(title)
                     .font(HUDStyle.title(13))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                     .fixedSize()
                 HUDStyle.gold.opacity(0.3).frame(height: 1)
             }
@@ -431,9 +439,9 @@ private struct PillChoices<Value: Hashable>: View {
                         .lineLimit(1)
                         .fixedSize()
                         .padding(.horizontal, 12)
-                        .foregroundStyle(chosen ? HUDStyle.ink : HUDStyle.cream)
+                        .foregroundStyle(chosen ? PaperInk.fixed(HUDStyle.ink) : HUDStyle.text)
                         .frame(maxWidth: filling ? .infinity : nil, minHeight: minimumHeight)
-                        .background(Capsule().fill(chosen ? HUDStyle.gold : HUDStyle.ink.opacity(0.5)))
+                        .background(Capsule().fill(chosen ? HUDStyle.gold : HUDStyle.groove))
                         .overlay(Capsule().strokeBorder(HUDStyle.cream.opacity(chosen ? 0 : 0.4), lineWidth: 1))
                         .contentShape(Capsule())
                 }

@@ -1,0 +1,22 @@
+Attached: two screenshots of my game's world today in pixel art (today_groves_meadow.png, today_river_bridge_land.png), and enlarged pixel sprites from it: the hero's walk sheet (rows: walking away, left, towards you, right), two trees and a house. I'm testing whether the game should move from pixel art to hand-drawn 2D cartoon art. Redraw it in that style, as finished game art.
+
+The game is Tales of Dorlune, a cute top-down fantasy RPG for iPhone (chibi heroes, bright and cosy, a tribute to the 2007 MMO Fairyland Online). Camera: the same as the screenshots, looking down from high up at about 60 degrees, three-quarter view, no perspective (things far away are as big as things near).
+
+The style: hand-drawn 2D cartoon game art, as in mobile strategy and tower-defence games of the 2010s:
+- Smooth, clean edges at full resolution: NOT pixel art, no visible pixel grid, no dithering.
+- A bold dark outline round every object (deep brown or dark green, never pure black), thicker on the outside, thinner on details inside.
+- Cel shading: each colour in 2 or 3 hard steps of light and shade, lit from the top left, with a few bright highlights. No soft airbrushed gradients, no photo textures, no 3D render look.
+- Chunky, rounded, slightly exaggerated shapes: trees as fat clumps of leaves, houses a bit squat and crooked, the hero with a big head (about a third of her height).
+- Bright, saturated, warm storybook colours; grass a rich green with darker tufts and a few flowers; the road warm sand with pebbles at its edges.
+- Original art only: don't copy any existing game's characters, buildings, interface or exact look.
+
+Deliver:
+1. scene_meadow.png, 2622 × 1206: the first screenshot's meadow redrawn in this style, the same layout (a sandy road curving from the bottom middle to the top right, groves of round trees, purple blossom trees on the left, a small round thatched hut, a sheep, the hero standing in the middle facing you). No HUD, no text, no names over anyone.
+2. scene_lake.png, 2622 × 1206: the second screenshot's lake shore and wooden jetty, two people on it, no HUD, no speech bubble, no text.
+3. Separate sprites, each on a fully transparent background with clean edges (no halo, no shadow on the ground, nothing half see-through except the outline's anti-aliased edge), at the size each is drawn in the scenes:
+   - hero_down.png, hero_up.png, hero_left.png: the hero standing, facing towards you, away and to the left; the same girl as the walk sheet (long ginger hair in a high ponytail, green tunic with a brown belt, brown boots). About 160 pixels tall.
+   - hero_walk_down.png: a strip of 4 frames side by side of her walking towards you, the same size and foot line in every frame, so I can see if walk cycles hold up.
+   - tree.png (a round leafy tree, like the attached ones), blossom_tree.png (purple), bush.png, house.png (a small cottage like the attached one), sheep.png.
+4. tile_grass.png and tile_path.png, 512 × 512: ground that tiles seamlessly in every direction, in the same style (flat, from above, a few tufts and pebbles, no objects).
+5. compare.png: today's first screenshot beside your scene_meadow.png, the same size.
+Zip it all.

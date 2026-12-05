@@ -17,7 +17,7 @@ struct HatSwapTests {
     @Test func swappingAHelmForTheSantaHatRedrawsTheHero() throws {
         var save = GameSession.newGame(name: "Synthetic hero", raceID: "human").data
         save.hero.classID = "fighter"
-        save.hero.level = 200
+        save.hero.level = 100
         let outfit: [ItemType: String] = [
             .armor: "goldleaf_plate", .head: "goldleaf_helm", .gloves: "goldleaf_gauntlets", .boots: "goldleaf_boots",
             .necklace: "goldleaf_pendant", .accessory: "goldleaf_ring", .weapon: "goldleaf_blade",

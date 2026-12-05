@@ -11,10 +11,77 @@ extension Color {
     }
 }
 
-/// Fairyland Online's look: glossy light-blue bevelled frames, deep-blue glass windows,
-/// tan info plates, yellow outlined names and orange close buttons. In Dark Mode the light
-/// surfaces (frames, plates, buttons) dim and the glass goes deeper, like the same
-/// windows at night; the lettering on them stays as it is.
+extension Color {
+    /// A colour from its hex code, as the brand's and the mock-ups' are written (0x3D251F).
+    nonisolated init(hex: UInt32) {
+        self.init(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+    }
+}
+
+private nonisolated struct OnPaperKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Whether what's drawn here stands on a window's paper (`gameWindow`, `paperPanel`): text in
+    /// `PaperInk` reads dark on it in the light look. Off again on what's set on the paper in a dark
+    /// colour of its own (a button, a badge, a plate: `offPaper()`).
+    nonisolated var onPaper: Bool {
+        get { self[OnPaperKey.self] }
+        set { self[OnPaperKey.self] = newValue }
+    }
+}
+
+/// A text colour that follows what it stands on: `paper` on a window's cream paper in the light look,
+/// `glass` (the HUD's light colours) on the cocoa of Dark Mode and off the paper (`HUDStyle.text`).
+nonisolated struct PaperInk: ShapeStyle {
+    let glass: Color
+    let paper: Color
+
+    func resolve(in environment: EnvironmentValues) -> Color.Resolved {
+        (environment.onPaper && environment.colorScheme == .light ? paper : glass).resolve(in: environment)
+    }
+    /// One colour on and off the paper alike (dark ink on a light plate, a fixed tint).
+    static func fixed(_ color: Color) -> PaperInk { PaperInk(glass: color, paper: color) }
+}
+
+extension PaperInk {
+    /// The paper's version of a HUD text colour passed along as a `Color` (a row's tint, a chat line's):
+    /// `HUDStyle.text` for cream, `textGold` for gold and so on; any other colour as it is.
+    @MainActor static func matching(_ color: Color) -> PaperInk {
+        switch color {
+        case HUDStyle.cream: HUDStyle.text
+        case HUDStyle.dim: HUDStyle.textDim
+        case HUDStyle.gold: HUDStyle.textGold
+        case HUDStyle.green: HUDStyle.textGreen
+        case HUDStyle.orange: HUDStyle.textOrange
+        default: fixed(color)
+        }
+    }
+}
+
+extension View {
+    /// Text here stands on the paper (see `PaperInk`).
+    func onPaper() -> some View { environment(\.onPaper, true) }
+    /// Text here stands on something dark set on the paper (a chocolate plate, a glossy button), not the paper.
+    func offPaper() -> some View { environment(\.onPaper, false) }
+
+    /// A panel of the windows' paper in its honey frame behind this, `shape` (the HUD's small panels,
+    /// a speech bubble), its text on the paper.
+    func paperPanel(_ shape: some InsettableShape) -> some View {
+        background(HUDStyle.panel(shape: shape)).onPaper()
+    }
+
+    /// The same as a window's shape.
+    func paperPanel() -> some View { paperPanel(HUDStyle.windowShape) }
+}
+
+/// The game's look since 0.9.306, "Cream & Gold" (the user, 2026-12-05, after Fairyland Online's relaunch
+/// page: "implement the new look", docs/ai-sprite-test/hud-b): windows of warm cream paper in a quilted frame
+/// of golden honey, a chocolate title bar edged in gold, glossy sky-blue main buttons and rose-pink ones,
+/// four-point gold sparkles. In Dark Mode the paper turns a deep cocoa and the honey a deeper amber.
+/// Text on the paper is dark brown, on the cocoa cream: `text`, `textDim`, `textGold`, `textGreen`
+/// (`PaperInk`) follow whichever they stand on.
 enum HUDStyle {
     static let cream = Color(red: 1, green: 0.97, blue: 0.88)
     static let gold = Color(red: 1, green: 0.84, blue: 0.28)
@@ -38,10 +105,37 @@ enum HUDStyle {
     /// The dark track under a bar's fill (at 85%).
     static let barTrack = Color(red: 0.12, green: 0.07, blue: 0.04)
 
-    // The carved birch (Dark Mode: walnut) of the HUD's wood (tools/hud_game_art.py, the user's pick, 2026-11-27).
-    static let frameLight = Color.adaptive(light: Color(red: 0.97, green: 0.9, blue: 0.76), dark: Color(red: 0.62, green: 0.5, blue: 0.4))
-    static let frameMid = Color.adaptive(light: Color(red: 0.86, green: 0.68, blue: 0.45), dark: Color(red: 0.45, green: 0.34, blue: 0.26))
-    static let frameDark = Color.adaptive(light: Color(red: 0.44, green: 0.26, blue: 0.1), dark: Color(red: 0.2, green: 0.13, blue: 0.09))
+    // The golden honey of the windows' frames (#FFE1A1 to #F2BF63, edged #AE7D4F; Dark Mode a deeper
+    // amber, still clearly gold), direction B (the user, 2026-12-05).
+    static let frameLight = Color.adaptive(light: Color(hex: 0xFFE1A1), dark: Color(hex: 0xD9A24A))
+    static let frameMid = Color.adaptive(light: Color(hex: 0xF2BF63), dark: Color(hex: 0xB07A2E))
+    static let frameDark = Color.adaptive(light: Color(hex: 0xAE7D4F), dark: Color(hex: 0x6A4520))
+    /// The windows' paper and the line round what's set on it (a card, a slot, a field): #E8C38A,
+    /// and its shade under a raised one, #D9A35E.
+    static let paperLine = Color.adaptive(light: Color(hex: 0xE8C38A), dark: Color(hex: 0x8A6236))
+    static let paperShade = Color.adaptive(light: Color(hex: 0xD9A35E), dark: Color(hex: 0x241811))
+    /// A card or slot on the paper: white fading to cream; Dark Mode a cocoa a step lighter than the pane.
+    static let cardTop = Color.adaptive(light: .white, dark: Color(hex: 0x56402F))
+    static let cardFoot = Color.adaptive(light: Color(hex: 0xFFF3CE), dark: Color(hex: 0x4A3428))
+    /// The chocolate of the title bar and the plates for titles (#8A6040 to #5E3D24).
+    static let chocolate = [Color.adaptive(light: Color(hex: 0x8A6040), dark: Color(hex: 0x6E4A30)),
+                            Color.adaptive(light: Color(hex: 0x5E3D24), dark: Color(hex: 0x45291A))]
+    /// The deepest line, round a button or a badge (#3D251F).
+    static let outline = Color(hex: 0x3D251F)
+    /// The glossy sky blue of a main button (`PixelButtonStyle`'s gold tint) and the rose pink of a risky
+    /// or second one (its `danger`): their base colours, white text 4.7 : 1 on either.
+    static let skyBlue = Color(hex: 0x1F6FE0)
+    static let rosePink = Color(hex: 0xC9416D)
+
+    /// Text on a window's paper or off it (`PaperInk`): dark on the cream paper, the old light colours on
+    /// the cocoa of Dark Mode and anywhere off the paper (the HUD over the map, a dark plate). Each dark
+    /// one 4.5 : 1 or more against the paper's palest and deepest cream (measured: text 12.5, dim 6.1,
+    /// gold 5.2, green 5.8, orange 5.4).
+    static let text = PaperInk(glass: cream, paper: Color(hex: 0x3D251F))
+    static let textDim = PaperInk(glass: dim, paper: Color(hex: 0x765334))
+    static let textGold = PaperInk(glass: gold, paper: Color(hex: 0x8A5A10))
+    static let textGreen = PaperInk(glass: green, paper: Color(hex: 0x1F6B2A))
+    static let textOrange = PaperInk(glass: orange, paper: Color(hex: 0xA8430A))
     static let plate = Color.adaptive(light: Color(red: 0.97, green: 0.88, blue: 0.64), dark: Color(red: 0.78, green: 0.68, blue: 0.48))
     static let plateDark = Color.adaptive(light: Color(red: 0.55, green: 0.41, blue: 0.18), dark: Color(red: 0.34, green: 0.24, blue: 0.09))
     /// A plate's lit top edge and its shaded foot.
@@ -78,7 +172,8 @@ enum HUDStyle {
     /// rounded title face there; the title and loading screens keep `display`. Labels stay in
     /// `font`, body copy in `body`.
     static func title(_ size: CGFloat) -> Font {
-        .custom("AlloDorlune-Bold", fixedSize: size)
+        // Dorlune Title, Fredoka cut at weight 640 (tools/title_font.py; direction B, the user, 2026-12-05).
+        .custom("DorluneTitle-SemiBold", fixedSize: size)
     }
 
     /// Every other label (names in a row, buttons, prices, rewards, chips, notes on a control) in
@@ -122,18 +217,18 @@ enum HUDStyle {
     /// glass under it (the user, 2026-11-11: "make the gradient less dark at the bottom, because now
     /// it almost looks like it merges with the darker bg below"). Ending in the bevel's dark, it was
     /// 1.1 : 1 against the glass's top; ending in its middle blue, 4.2 : 1.
-    static let barGradient = LinearGradient(colors: [frameLight, frameMid], startPoint: .top, endPoint: .bottom)
+    static let barGradient = LinearGradient(colors: chocolate, startPoint: .top, endPoint: .bottom)
     /// Lettering on the title bar: dark ink on its light blue (7.5 : 1 or more; white was 1.1 : 1 at
     /// its top, under the 3 : 1 large text needs, WCAG 1.4.3: "when the header just has a white
     /// title, the contrast is not enough"); white in Dark Mode, where the bar is a deeper blue.
-    static let barText = Color.adaptive(light: ink, dark: .white)
+    static let barText = Color(hex: 0xFFF4DF)
     /// Its 1-point shadow: a pale highlight under dark ink (pressed into the bar), a dark one under white.
-    static let barTextShadow = Color.adaptive(light: .white.opacity(0.55), dark: frameDark)
+    static let barTextShadow = Color(hex: 0x3D251F)
 
     /// The deep-blue glass of the windows (deeper still, nearly midnight, in Dark Mode).
     static let glass = LinearGradient(
-        colors: [Color.adaptive(light: glassTopLight.opacity(0.93), dark: glassTopDark.opacity(0.95)),
-                 Color.adaptive(light: glassFootLight.opacity(0.95), dark: glassFootDark.opacity(0.96))],
+        colors: [Color.adaptive(light: glassTopLight, dark: glassTopDark),
+                 Color.adaptive(light: glassFootLight, dark: glassFootDark)],
         startPoint: .top, endPoint: .bottom
     )
     /// The glass at a window's top, solid: the tab you're on (`PageTabs`) is the window's own glass.
@@ -141,12 +236,12 @@ enum HUDStyle {
     /// The glass at a window's foot, solid: what lies over the foot of a window is its own blue
     /// (the chat's bar, `ChatView`).
     static let glassFoot = Color.adaptive(light: glassFootLight, dark: glassFootDark)
-    // A deep walnut pane in both looks, under the carved frame (`WoodFrame`): the windows' cream text
-    // keeps its contrast (the art's own pane, parchment in the light look, would need dark text).
-    private static let glassTopLight = Color(red: 0.34, green: 0.23, blue: 0.16)
-    private static let glassTopDark = Color(red: 0.24, green: 0.17, blue: 0.14)
-    private static let glassFootLight = Color(red: 0.24, green: 0.16, blue: 0.11)
-    private static let glassFootDark = Color(red: 0.14, green: 0.09, blue: 0.07)
+    // The windows' paper: warm cream fading warmer toward its foot (#FFFEF8 to #FFF0CB); a deep warm
+    // cocoa in Dark Mode (#4A3428 to #3A2A22), where the text is light again (`PaperInk`).
+    private static let glassTopLight = Color(hex: 0xFFFEF8)
+    private static let glassTopDark = Color(hex: 0x4A3428)
+    private static let glassFootLight = Color(hex: 0xFFF0CB)
+    private static let glassFootDark = Color(hex: 0x3A2A22)
 
     /// Every window's corners: round and smooth (continuous, as iOS draws its own), 22 points
     /// (playtesting 2026-10-26: at 10 everything felt too sharp).
@@ -173,16 +268,19 @@ enum HUDStyle {
     static func panel(shape: some InsettableShape) -> some View {
         shape
             .fill(glass)
-            .overlay(WoodPanelFrame())
+            .overlay(HoneyFrame(shape: shape, width: 5))
             .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
     }
 
     /// The HUD menu's face (the round menu button, its panel, the sort panel: `ItemSortMenu`): the
     /// HUD's blue tile with its bevel.
     static func panelSurface(_ shape: some InsettableShape) -> some View {
-        // The carved dropdown (`WoodDropdown`, tools/hud_game_art.py), walnut for its cream rows.
-        Image("WoodDropdown")
-            .resizable(capInsets: EdgeInsets(top: 40.0 / 3, leading: 40.0 / 3, bottom: 40.0 / 3, trailing: 40.0 / 3))
+        // A card of the paper in a honey line, its shade under it (direction B, the user, 2026-12-05); what's
+        // on it reads as on the paper (`onPaper()` on the content).
+        shape
+            .fill(LinearGradient(colors: [HUDStyle.cardTop, HUDStyle.cardFoot], startPoint: .top, endPoint: .bottom))
+            .overlay(shape.strokeBorder(HUDStyle.frameMid, lineWidth: 2))
+            .shadow(color: HUDStyle.outline.opacity(0.35), radius: 4, x: 0, y: 2)
     }
 
     /// A window's frame, the same on every window and dialog: the glossy light-blue bevel with a
@@ -216,13 +314,14 @@ struct ToastLabel: View {
     var body: some View {
         Text(text)
             .font(HUDStyle.font(12))
-            .foregroundStyle(HUDStyle.cream)
+            .foregroundStyle(HUDStyle.text)
             .multilineTextAlignment(.center)
             .lineLimit(2)
             .minimumScaleFactor(0.75)
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(HUDStyle.ink.opacity(0.78)))
+            .offPaper()
     }
 }
 
@@ -262,7 +361,7 @@ struct StatBar: View {
                 }
         }
         .font(HUDStyle.font(labelSize))
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
         .animation(.easeOut(duration: 0.25), value: value)
     }
 }
@@ -290,7 +389,13 @@ struct GlossyBar: View {
                 .offset(x: inset, y: inset)
         }
         .frame(height: height)
-        .background(WoodThreeSlice(name: "WoodGroove", left: 0.68, right: 0.68))
+        // A groove sunk in the paper (direction B): a pale brown inside, its shade along the top.
+        .background(
+            Capsule()
+                .fill(HUDStyle.groove)
+                .overlay(Capsule().stroke(HUDStyle.outline.opacity(0.35), lineWidth: 1).blur(radius: 0.5).offset(y: 0.75).clipShape(Capsule()))
+                .overlay(Capsule().strokeBorder(HUDStyle.paperShade, lineWidth: 1))
+        )
     }
 }
 
@@ -338,16 +443,17 @@ struct WindowTitle: View {
 
     private var text: Text {
         guard let detail else { return Text(title) }
-        let tint = detailTint ?? (bar ? HUDStyle.barText.opacity(0.75) : HUDStyle.dim)
-        return Text(title) + Text("  " + detail).font(HUDStyle.font(13)).foregroundStyle(tint)
+        let tint = detailTint ?? (bar ? HUDStyle.barText.opacity(0.8) : HUDStyle.dim)
+        return Text(title) + Text("  " + detail).font(HUDStyle.font(13)).foregroundStyle(PaperInk.matching(tint))
     }
 
     var body: some View {
         HStack(spacing: 8) {
+            if bar { Sparkle(size: 12) }
             text
                 .font(HUDStyle.title(bar ? 17 : 18))
-                .foregroundStyle(bar ? HUDStyle.barText : HUDStyle.gold)
-                .shadow(color: bar ? HUDStyle.barTextShadow : HUDStyle.frameDark, radius: 0, x: 0, y: 1)
+                .foregroundStyle(bar ? PaperInk(glass: HUDStyle.barText, paper: HUDStyle.barText) : HUDStyle.textGold)
+                .shadow(color: bar ? HUDStyle.barTextShadow : .clear, radius: 0, x: 0, y: 1.5)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
@@ -389,8 +495,15 @@ struct WindowBar: View {
     var sageInlay = false
 
     var body: some View {
-        // The carved title bar (tools/hud_game_art.py), its moon and leaf at the left, its star at the right.
-        WoodThreeSlice.titleBar(sageInlay: sageInlay)
+        // Chocolate edged in gold (direction B, the user, 2026-12-05), lit faintly along its top.
+        Rectangle()
+            .fill(HUDStyle.barGradient)
+            .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(0.14)).frame(height: 1) }
+            .overlay(alignment: .bottom) {
+                if foot { Rectangle().fill(HUDStyle.frameMid).frame(height: 2) }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -407,15 +520,20 @@ struct GlassCard: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        // The carved list panel sunk into the pane (`WoodInset`, tools/hud_game_art.py), walnut in both looks.
-        Image("WoodInset")
-            .resizable(capInsets: EdgeInsets(top: 40.0 / 3, leading: 40.0 / 3, bottom: 40.0 / 3, trailing: 40.0 / 3))
+        // A white card on the paper fading to cream, in the paper's honey line, its shade under it
+        // (direction B, the user, 2026-12-05); a cocoa a step lighter than the pane in Dark Mode.
+        shape
+            .fill(LinearGradient(colors: [HUDStyle.cardTop, HUDStyle.cardFoot], startPoint: .top, endPoint: .bottom))
+            .background(shape.fill(HUDStyle.paperShade).offset(y: 2))
             .overlay {
                 if gold {
-                    shape.fill(HUDStyle.gold.opacity(0.08))
-                    shape.strokeBorder(HUDStyle.gold.opacity(0.75), lineWidth: 1.5)
+                    shape.fill(HUDStyle.frameLight.opacity(0.35))
+                    shape.strokeBorder(HUDStyle.frameMid, lineWidth: 2)
                 } else if lit {
-                    shape.fill(Color.white.opacity(0.06))
+                    shape.fill(HUDStyle.frameLight.opacity(0.18))
+                    shape.strokeBorder(HUDStyle.paperLine, lineWidth: 2)
+                } else {
+                    shape.strokeBorder(HUDStyle.paperLine, lineWidth: 2)
                 }
             }
     }
@@ -459,10 +577,11 @@ extension GroupedRows where Data.Element: Identifiable, ID == Data.Element.ID {
 /// The line between two rows of a `GroupedRows`.
 struct Hairline: View {
     var body: some View {
-        // The carved row divider (tools/hud_game_art.py).
-        WoodThreeSlice(name: "WoodRowDivider", left: 1.8, right: 1.8)
+        // A dashed honey line (direction B, the user, 2026-12-05).
+        DashedRule()
+            .stroke(HUDStyle.paperLine, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 4]))
             .frame(height: 2)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 10)
     }
 }
 
@@ -473,7 +592,7 @@ extension View {
         padding(.horizontal, 12)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(gold ? HUDStyle.gold.opacity(0.12) : lit ? Color.white.opacity(0.05) : Color.clear)
+            .background(gold ? HUDStyle.frameLight.opacity(0.35) : lit ? HUDStyle.frameLight.opacity(0.15) : Color.clear)
     }
 
     /// A row on a sunk plate of its own (`GlassCard`), for one that stands alone (a quest as its giver
@@ -656,19 +775,32 @@ struct WindowCloseKey: PreferenceKey {
     }
 }
 
-/// Style A (the user, 2026-12-01): every round game button's face, in battle and on the world HUD: a
-/// glossy round in `tint`, a dark edge and a light rim inside it, the skills' boxed tile's finish on a
-/// circle, a soft shadow under it to lift it off the scene (no coloured glow); its pixel art
-/// `RoundTile.inner` of it across, so there's room round it.
+/// Every round game button's face, in battle and on the world HUD (the user, 2026-12-05, after Kingdom
+/// Rush Origins' round buttons): a rim of the HUD's warm wood lit from the top (lighter and thinner than
+/// its first dark iron, the user, 2026-12-05), a glint along its top, a light tan band round a sunk disc in `tint` (lighter in its middle, darker to its edge, the rim's
+/// shadow along its top), the picture big on the disc and cut to it, a soft shadow under it all. It
+/// was Style A before (2026-12-01): a glossy round in `tint` with a thin dark edge and a white rim.
 nonisolated enum RoundTile {
     /// One size for every round button, HUD and battle alike (at least 44 points to tap).
     static let size: CGFloat = 56
-    /// The picture's share of the tile, with padding round it.
-    static let inner: CGFloat = 0.6
+    /// The picture's share of the tile: nearly all of the disc inside the rim.
+    static let inner: CGFloat = 0.66
+    /// The rim's share of the tile, each side.
+    static let rim: CGFloat = 0.085
     /// Attack, Items, Capture, More, Chat, Bag: the HUD's warm wood.
     @MainActor static var commandTint: Color { HUDStyle.tile[1] }
     /// Pressed: a shade darker and a point lower.
     static let pressedDarken: Double = -0.12
+    /// The line round the outside and between the rim and the band.
+    static let outline = Color(red: 0.22, green: 0.13, blue: 0.06)
+    /// The rim's wood, top to bottom: the HUD's brown (`HUDStyle.tile`), a touch lighter.
+    static let wood = [Color(red: 0.72, green: 0.55, blue: 0.37), Color(red: 0.55, green: 0.38, blue: 0.24),
+                       Color(red: 0.36, green: 0.24, blue: 0.15)]
+    /// The light tan band round the disc, top to bottom.
+    static let band = [Color(red: 0.94, green: 0.85, blue: 0.66), Color(red: 0.8, green: 0.65, blue: 0.45),
+                       Color(red: 0.59, green: 0.44, blue: 0.28)]
+    /// The glint along the rim's top.
+    static let glint = Color(red: 1, green: 0.96, blue: 0.9)
 }
 
 struct GameRoundTile<Picture: View>: View {
@@ -676,27 +808,56 @@ struct GameRoundTile<Picture: View>: View {
     let size: CGFloat
     @ViewBuilder let picture: () -> Picture
 
-    private var edge: CGFloat { max(1, (size * 0.035).rounded()) }
+    private var line: CGFloat { max(1.5, size * 0.025) }
+    private var rim: CGFloat { size * RoundTile.rim }
+    private var band: CGFloat { max(1, size * 0.028) }
+    /// The coloured disc inside the band.
+    private var disc: CGFloat { size - 2 * (line + rim) }
 
     var body: some View {
-        Circle()
-            .fill(tint)
-            .overlay(Circle().fill(LinearGradient(colors: [.white.opacity(0.35), .clear, .black.opacity(0.22)],
-                                                  startPoint: .top, endPoint: .bottom)))
-            .overlay(Circle().strokeBorder(HUDStyle.ink.opacity(0.9), lineWidth: edge))
-            .overlay(Circle().inset(by: edge).strokeBorder(.white.opacity(0.85), lineWidth: 1.5))
-            .overlay(alignment: .top) {
-                Capsule().fill(.white.opacity(0.28))
-                    .frame(width: size * 0.5, height: size * 0.18)
-                    .padding(.top, size * 0.09)
-            }
-            .shadow(color: .black.opacity(0.4), radius: 3, x: 0, y: 2)
-            .overlay {
+        ZStack {
+            Circle()
+                .fill(RoundTile.outline)
+                .shadow(color: .black.opacity(0.45), radius: 3, x: 0, y: 2)
+            Circle()
+                .fill(LinearGradient(stops: [.init(color: RoundTile.wood[0], location: 0),
+                                             .init(color: RoundTile.wood[1], location: 0.45),
+                                             .init(color: RoundTile.wood[2], location: 1)],
+                                     startPoint: .top, endPoint: .bottom))
+                .padding(line)
+            // A glint along the rim's top (a circle's path starts at its right and runs down first).
+            Circle()
+                .inset(by: line + 1)
+                .trim(from: 0.56, to: 0.94)
+                .stroke(RoundTile.glint.opacity(0.45), style: StrokeStyle(lineWidth: max(1, size * 0.02), lineCap: .round))
+            Circle()
+                .fill(RoundTile.outline)
+                .frame(width: disc + 2 * (band + 1), height: disc + 2 * (band + 1))
+            Circle()
+                .fill(LinearGradient(colors: RoundTile.band, startPoint: .top, endPoint: .bottom))
+                .frame(width: disc + 2 * band, height: disc + 2 * band)
+            ZStack {
+                Circle().fill(tint)
+                Circle().fill(RadialGradient(stops: [.init(color: .white.opacity(0.18), location: 0),
+                                                     .init(color: .clear, location: 0.45),
+                                                     .init(color: .black.opacity(0.38), location: 1)],
+                                             center: UnitPoint(x: 0.5, y: 0.42), startRadius: 0, endRadius: disc * 0.58))
                 picture()
                     .frame(width: size * RoundTile.inner, height: size * RoundTile.inner)
+                    // On its own dark disc, not the paper.
+                    .offPaper()
+                // The rim's shadow along the disc's top: it's sunk in the wood.
+                Circle()
+                    .stroke(.black.opacity(0.5), lineWidth: size * 0.06)
+                    .blur(radius: size * 0.025)
+                    .offset(y: size * 0.03)
+                    .allowsHitTesting(false)
             }
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
+            .frame(width: disc, height: disc)
+            .clipShape(Circle())
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 
@@ -721,6 +882,8 @@ struct RoundTilePressStyle: ButtonStyle {
 struct GlossyCapsule: View {
     let tint: Color
     var pressed = false
+    /// The line round it, outside its white rim: the tint's own deep shade on a coloured one (direction B).
+    var outline: Color = HUDStyle.outline
 
     var body: some View {
         GeometryReader { proxy in
@@ -730,8 +893,8 @@ struct GlossyCapsule: View {
                 .fill(tint)
                 .overlay(Capsule().fill(LinearGradient(colors: [.white.opacity(0.35), .clear, .black.opacity(0.22)],
                                                        startPoint: .top, endPoint: .bottom)))
-                .overlay(Capsule().strokeBorder(HUDStyle.ink.opacity(0.9), lineWidth: edge))
-                .overlay(Capsule().inset(by: edge).strokeBorder(.white.opacity(0.85), lineWidth: 1.5))
+                .overlay(Capsule().strokeBorder(outline, lineWidth: edge + 0.5))
+                .overlay(Capsule().inset(by: edge + 0.5).strokeBorder(.white.opacity(0.95), lineWidth: 2))
                 .overlay(alignment: .top) {
                     Capsule().fill(.white.opacity(0.28))
                         .frame(width: max(0, width - height * 0.9), height: height * 0.2)
@@ -826,13 +989,16 @@ struct PixelSwitchStyle: ToggleStyle {
         HStack(spacing: 10) {
             configuration.label
             Spacer(minLength: 0)
-            // The carved switch (tools/hud_game_art.py): its leafy green groove on, the bare wood off.
-            Image(configuration.isOn ? "WoodSwitchOn" : "WoodSwitchOff")
-                .resizable()
+            // Glossy sky blue on, the honey groove off; a cream knob (direction B, the user, 2026-12-05).
+            Capsule()
+                .fill(configuration.isOn ? AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x8FD0FF), HUDStyle.skyBlue], startPoint: .top, endPoint: .bottom))
+                                         : AnyShapeStyle(HUDStyle.groove))
+                .overlay(Capsule().strokeBorder(configuration.isOn ? Color(hex: 0x1557C0) : HUDStyle.paperShade, lineWidth: 2))
                 .frame(width: 52, height: 30)
                 .overlay(alignment: configuration.isOn ? .trailing : .leading) {
-                    Image("WoodSwitchKnob")
-                        .resizable()
+                    Circle()
+                        .fill(LinearGradient(colors: [.white, Color(hex: 0xFFF0CB)], startPoint: .top, endPoint: .bottom))
+                        .overlay(Circle().strokeBorder(HUDStyle.frameDark, lineWidth: 1.5))
                         .frame(width: 24, height: 24)
                         .shadow(color: .black.opacity(0.3), radius: 1, x: 0, y: 1)
                         .padding(.horizontal, 3)
@@ -1001,11 +1167,32 @@ struct PixelButtonStyle: ButtonStyle {
         !(tint == HUDStyle.buttonFace || tint == HUDStyle.cream || tint == HUDStyle.dim)
     }
 
+    /// The main buttons are glossy sky blue and the risky ones rose pink, with white lettering (direction B,
+    /// the user, 2026-12-05): the gold tint and `danger`.
+    private var lightText: Bool { tint == HUDStyle.gold || tint == HUDStyle.danger }
+
+    /// The face's colour: sky blue for gold, rose pink for danger, the light face for the light ones.
+    private var faceTint: Color {
+        if tint == HUDStyle.gold { return HUDStyle.skyBlue }
+        if tint == HUDStyle.danger { return HUDStyle.rosePink }
+        return coloured ? tint : HUDStyle.buttonFace
+    }
+
+    /// The line round it: the face's own deep shade.
+    private var outline: Color {
+        if tint == HUDStyle.gold { return Color(hex: 0x1557C0) }
+        if tint == HUDStyle.danger { return Color(hex: 0xA8325A) }
+        return coloured ? HUDStyle.outline : HUDStyle.frameDark
+    }
+
     func makeBody(configuration: Configuration) -> some View {
         let label = configuration.label
             .labelStyle(ButtonLabelStyle())
             .font(HUDStyle.font(primary ? 18 : compact ? 11 : 13))
-            .foregroundStyle(HUDStyle.ink)
+            .foregroundStyle(lightText ? Color.white : HUDStyle.ink)
+            .shadow(color: lightText ? outline : .clear, radius: 0, x: 0, y: 1.5)
+            // A light face reads as the paper (dark text in `PaperInk`), a blue or pink one as a dark plate.
+            .environment(\.onPaper, !lightText)
             .padding(.vertical, primary ? 15 : compact ? 6 : 9)
         return WoodCapsuleContent {
             label
@@ -1027,9 +1214,9 @@ extension PixelButtonStyle {
     @ViewBuilder
     private func face(pressed: Bool) -> some View {
         // Style A's glossy capsule in its own tint (the user, 2026-12-03), the light ones on the button face.
-        GlossyCapsule(tint: coloured ? tint : HUDStyle.buttonFace, pressed: pressed)
+        GlossyCapsule(tint: faceTint, pressed: pressed, outline: outline)
             .opacity(tint == HUDStyle.dim ? 0.8 : 1)
-            .shadow(color: .black.opacity(0.3), radius: 0, x: 0, y: pressed ? 0 : 2)
+            .shadow(color: outline.opacity(0.9), radius: 0, x: 0, y: pressed ? 0 : 3)
     }
 }
 
@@ -1111,10 +1298,10 @@ struct NoticeBar: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            IconImage(icon, size: 16).foregroundStyle(tint)
+            IconImage(icon, size: 16).foregroundStyle(PaperInk.matching(tint))
             Text(text)
                 .font(HUDStyle.body(12))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -1144,7 +1331,7 @@ struct EmptyNote: View {
     var body: some View {
         Text(text)
             .font(HUDStyle.font(size))
-            .foregroundStyle(HUDStyle.dim)
+            .foregroundStyle(HUDStyle.textDim)
             .multilineTextAlignment(.center)
             .lineSpacing(3)
             .fixedSize(horizontal: false, vertical: true)
@@ -1183,9 +1370,10 @@ extension View {
     /// window's shape, and the frame drawn over it all the way round, and its title's close button
     /// (`WindowTitle`) over the corner. Every modal and dialog uses it.
     func gameWindow(_ shape: some InsettableShape) -> some View {
-        clipShape(shape)
-            .background(shape.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2))
-            .overlay(WoodFrame())
+        onPaper()
+            .clipShape(shape)
+            .background(shape.fill(HUDStyle.glass).shadow(color: HUDStyle.outline.opacity(0.4), radius: 9, x: 0, y: 5))
+            .overlay(HoneyFrame(shape: shape))
             // Its title's close button, over the corner; the window's own, not passed on to one
             // it sits in.
             .overlayPreferenceValue(WindowCloseKey.self, alignment: .topTrailing) { close in
@@ -1250,5 +1438,80 @@ private struct MenuWindowMargins: ViewModifier {
             .padding(.top, HUDMargins.side)
             .padding(.bottom, HUDMargins.bottom(onItsSide: onItsSide))
             .ignoresSafeArea(.container, edges: HUDMargins.bottomEdge(onItsSide: onItsSide))
+    }
+}
+
+
+// MARK: - Direction B, "Cream & Gold" (the user, 2026-12-05)
+
+extension HUDStyle {
+    /// A groove sunk in the paper (a bar's track, a switch off): a pale brown; deep cocoa in Dark Mode.
+    static let groove = Color.adaptive(light: Color(hex: 0xEAD7B5), dark: Color(hex: 0x2A1C16))
+    /// A faint well on the paper (behind a portrait, an unpicked choice): honey, a little white in Dark Mode.
+    static let well = Color.adaptive(light: Color(hex: 0xF2BF63).opacity(0.2), dark: Color.white.opacity(0.08))
+}
+
+/// A window's frame (`gameWindow`, `HUDStyle.panel`): a band of golden honey round its paper, quilted in a
+/// faint diamond, edged outside in a warm brown with a cream glint inside that edge, and a honey line where it
+/// meets the paper. 9 points on a window, 5 on the HUD's small panels.
+struct HoneyFrame<S: InsettableShape>: View {
+    let shape: S
+    var width: CGFloat = 9
+
+    var body: some View {
+        ZStack {
+            shape.strokeBorder(LinearGradient(colors: [HUDStyle.frameLight, HUDStyle.frameMid], startPoint: .top, endPoint: .bottom),
+                               lineWidth: width)
+            Quilt(spacing: width > 6 ? 10 : 7)
+                .stroke(Color.white.opacity(0.22), lineWidth: 1.2)
+                .mask(shape.strokeBorder(Color.black, lineWidth: width))
+            shape.inset(by: width).strokeBorder(HUDStyle.paperShade, lineWidth: 1.5)
+            shape.strokeBorder(HUDStyle.frameDark, lineWidth: 2.5)
+            shape.inset(by: 2.5).strokeBorder(Color(hex: 0xFFF4DF).opacity(0.7), lineWidth: 1)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The honey frame's quilting: lines both ways on the diagonal, `spacing` apart.
+nonisolated struct Quilt: Shape {
+    var spacing: CGFloat = 10
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let reach = rect.width + rect.height
+        var offset: CGFloat = -rect.height
+        while offset < reach {
+            path.move(to: CGPoint(x: rect.minX + offset, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.minX + offset + rect.height, y: rect.maxY))
+            path.move(to: CGPoint(x: rect.minX + offset + rect.height, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.minX + offset, y: rect.maxY))
+            offset += spacing
+        }
+        return path
+    }
+}
+
+/// A line across the middle of its frame, for a dashed rule (`Hairline`, `SectionTitle`).
+nonisolated struct DashedRule: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
+    }
+}
+
+/// The look's one ornament: a small four-point gold sparkle (✦), beside a title.
+struct Sparkle: View {
+    var size: CGFloat = 12
+    var color = Color(hex: 0xFFE687)
+
+    var body: some View {
+        Text("\u{2726}")
+            .font(.system(size: size, weight: .bold))
+            .foregroundStyle(PaperInk.matching(color))
+            .accessibilityHidden(true)
     }
 }

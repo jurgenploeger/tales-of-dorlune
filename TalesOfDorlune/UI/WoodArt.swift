@@ -24,15 +24,11 @@ enum WoodArt {
     }
 }
 
-/// A window's carved frame, over its pane: corners 21 points, each rail one carved motif tiled whole
-/// (`WoodWindowFrame`, a nine-slice; its pane cut out).
+/// A window's frame, over its paper: the honey frame (`HoneyFrame`) since 0.9.306; the carved
+/// `WoodWindowFrame` before it.
 struct WoodFrame: View {
     var body: some View {
-        Image("WoodWindowFrame")
-            .resizable(capInsets: EdgeInsets(top: 64.0 / 3, leading: 64.0 / 3, bottom: 64.0 / 3, trailing: 64.0 / 3),
-                       resizingMode: .tile)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        HoneyFrame(shape: HUDStyle.windowShape)
     }
 }
 
@@ -133,7 +129,7 @@ struct GameControlArt: View {
                     .frame(width: size, height: size)
             } else {
                 IconImage(icon, size: size * 0.82)
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
             }
         }
         .shadow(color: .black.opacity(0.85), radius: 1, x: 0, y: 2)
@@ -215,8 +211,8 @@ struct WoodThreeSlice: View {
     /// The speaker's name plaque over the speech window.
     static var plaque: WoodThreeSlice { WoodThreeSlice(name: "WoodPlaque", left: 0.614, right: 0.614) }
     /// A HUD pill: its round socket for a picture at the left (as wide as it's tall), the number's groove after it.
-    static var pill: WoodThreeSlice { WoodThreeSlice(name: "WoodPill", left: 1.106, right: 0.575) }
-    static var heroPlate: WoodThreeSlice { WoodThreeSlice(name: "WoodHeroPlate", left: 1.117, right: 0.452) }
+    static var pill: WoodThreeSlice { WoodThreeSlice(name: "WoodPill", left: 1.148, right: 0.626) }
+    static var heroPlate: WoodThreeSlice { WoodThreeSlice(name: "WoodHeroPlate", left: 1.235, right: 0.596) }
 }
 
 /// Space measured inside the carved rims at the rendered height. A wrapped label has a taller
@@ -245,14 +241,10 @@ struct WoodCapsuleContent: Layout {
     }
 }
 
-/// A HUD panel's carved frame, half the windows' (`WoodPanelFrame`: corners 11 points).
+/// A HUD panel's frame, thinner than a window's (`HoneyFrame`, 5 points).
 struct WoodPanelFrame: View {
     var body: some View {
-        Image("WoodPanelFrame")
-            .resizable(capInsets: EdgeInsets(top: 32.0 / 3, leading: 32.0 / 3, bottom: 32.0 / 3, trailing: 32.0 / 3),
-                       resizingMode: .tile)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        HoneyFrame(shape: HUDStyle.hudPanelShape, width: 5)
     }
 }
 

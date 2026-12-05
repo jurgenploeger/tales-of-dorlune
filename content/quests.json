@@ -96,7 +96,7 @@
       "requires": [
         "new_friend"
       ],
-      "minLevel": 20,
+      "minLevel": 10,
       "description": "Long ago a star fell by Meadowbrook's well, and its light still sleeps in a Wishing Seal: a stone that never fails. Befriend three more monsters, show me you'll be kind to them, and it's yours.",
       "objective": {
         "type": "capture",
@@ -116,7 +116,7 @@
       "id": "choose_path",
       "title": "Choose Your Path",
       "giver": "elder",
-      "description": "Reach level 10, then speak to a guild master in town to choose your path: Fighter, Mage or Beast Tamer.",
+      "description": "Reach level 5, then speak to a guild master in town to choose your path: Fighter, Mage or Beast Tamer.",
       "objective": {
         "type": "chooseClass"
       },
@@ -134,7 +134,7 @@
       "requires": [
         "jelly_trouble"
       ],
-      "minLevel": 8,
+      "minLevel": 4,
       "description": "Pineapple Sprouts have taken over Pineapple Shore, south of Meadowbrook. Defeat 5.",
       "objective": {
         "type": "defeat",
@@ -153,7 +153,7 @@
       "requires": [
         "pineapple_harvest"
       ],
-      "minLevel": 14,
+      "minLevel": 7,
       "description": "Something bounces in the dark of Twilight Woods, east of Sunny Meadow. Defeat 3 Bouncy Buns.",
       "objective": {
         "type": "defeat",
@@ -188,7 +188,7 @@
           "ether"
         ]
       },
-      "minLevel": 18
+      "minLevel": 9
     },
     {
       "id": "forest_friends",
@@ -211,7 +211,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 14
+      "minLevel": 7
     },
     {
       "id": "city_errands",
@@ -233,7 +233,7 @@
           "flame_fleece_vest"
         ]
       },
-      "minLevel": 21
+      "minLevel": 11
     },
     {
       "id": "valley_lights",
@@ -256,7 +256,7 @@
           "moon_seal"
         ]
       },
-      "minLevel": 31
+      "minLevel": 16
     },
     {
       "id": "rat_king",
@@ -278,7 +278,7 @@
           "pipers_ring"
         ]
       },
-      "minLevel": 45
+      "minLevel": 23
     },
     {
       "id": "dragon_hangover",
@@ -300,7 +300,7 @@
           "dragon_tooth_charm"
         ]
       },
-      "minLevel": 65
+      "minLevel": 33
     },
     {
       "id": "crystal_hearts",
@@ -322,7 +322,7 @@
           "crystal_heart_pendant"
         ]
       },
-      "minLevel": 71
+      "minLevel": 36
     },
     {
       "id": "wolf_hunt",
@@ -344,7 +344,7 @@
           "woodcutters_coat"
         ]
       },
-      "minLevel": 82
+      "minLevel": 41
     },
     {
       "id": "lost_lambs",
@@ -364,7 +364,7 @@
           "potion"
         ]
       },
-      "minLevel": 4
+      "minLevel": 2
     },
     {
       "id": "shell_snatchers",
@@ -383,7 +383,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 8
+      "minLevel": 4
     },
     {
       "id": "three_little_pigs",
@@ -403,7 +403,7 @@
           "ether"
         ]
       },
-      "minLevel": 14
+      "minLevel": 7
     },
     {
       "id": "moonlight_thieves",
@@ -423,7 +423,7 @@
           "hi_ether"
         ]
       },
-      "minLevel": 18
+      "minLevel": 9
     },
     {
       "id": "frog_prince",
@@ -442,7 +442,7 @@
           "golden_ball_charm"
         ]
       },
-      "minLevel": 21
+      "minLevel": 11
     },
     {
       "id": "ugly_duckling",
@@ -462,7 +462,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 24
+      "minLevel": 12
     },
     {
       "id": "lion_and_mouse",
@@ -483,7 +483,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 35
+      "minLevel": 18
     },
     {
       "id": "puss_in_boots",
@@ -505,7 +505,7 @@
           "hi_ether"
         ]
       },
-      "minLevel": 55
+      "minLevel": 28
     },
     {
       "id": "stormy_crystals",
@@ -525,7 +525,7 @@
           "hi_ether"
         ]
       },
-      "minLevel": 68
+      "minLevel": 34
     },
     {
       "id": "melting_friends",
@@ -545,7 +545,7 @@
           "hi_ether"
         ]
       },
-      "minLevel": 71
+      "minLevel": 36
     },
     {
       "id": "night_flight",
@@ -564,7 +564,7 @@
           "stardust_ring"
         ]
       },
-      "minLevel": 85
+      "minLevel": 43
     },
     {
       "id": "slime_gold",
@@ -584,7 +584,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 16
+      "minLevel": 8
     },
     {
       "id": "lambs_in_distress",
@@ -604,7 +604,7 @@
           "ether"
         ]
       },
-      "minLevel": 24
+      "minLevel": 12
     },
     {
       "id": "wolf_leader",
@@ -624,7 +624,7 @@
           "howlmaster_hood"
         ]
       },
-      "minLevel": 32,
+      "minLevel": 16,
       "requires": [
         "lambs_in_distress"
       ]
@@ -647,7 +647,7 @@
           "hi_ether"
         ]
       },
-      "minLevel": 22
+      "minLevel": 11
     },
     {
       "id": "wishes_of_a_duckling",
@@ -667,7 +667,7 @@
           "hi_ether"
         ]
       },
-      "minLevel": 34
+      "minLevel": 17
     },
     {
       "id": "some_love_and_happiness",
@@ -688,7 +688,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 40
+      "minLevel": 20
     },
     {
       "id": "animals_home",
@@ -708,7 +708,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 50
+      "minLevel": 25
     },
     {
       "id": "puppet_king",
@@ -728,7 +728,7 @@
           "puppeteers_cowl"
         ]
       },
-      "minLevel": 56,
+      "minLevel": 28,
       "requires": [
         "animals_home"
       ]
@@ -751,7 +751,7 @@
           "heart_seal"
         ]
       },
-      "minLevel": 60
+      "minLevel": 30
     },
     {
       "id": "treasures_of_shiria",
@@ -773,7 +773,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 110,
+      "minLevel": 55,
       "requires": [
         "mystery_of_fantasy_ore"
       ]
@@ -799,7 +799,7 @@
           "hi_ether"
         ]
       },
-      "minLevel": 72
+      "minLevel": 36
     },
     {
       "id": "rock_monster",
@@ -818,7 +818,7 @@
           "craghulk_gauntlets"
         ]
       },
-      "minLevel": 80,
+      "minLevel": 40,
       "requires": [
         "sleeping_sophia"
       ]
@@ -828,7 +828,7 @@
       "title": "No More Nightmares",
       "giver": "thomas",
       "description": "Every night more Dream Phantoms come, and every night the town dreams worse. A few won't do it. Beat 30, and maybe Dozywick will have one good night's sleep.",
-      "minLevel": 86,
+      "minLevel": 43,
       "difficulty": 4,
       "objective": {
         "type": "defeat",
@@ -865,7 +865,7 @@
           "hi_ether"
         ]
       },
-      "minLevel": 120,
+      "minLevel": 60,
       "requires": [
         "treasures_of_shiria"
       ]
@@ -890,7 +890,7 @@
           "hi_ether"
         ]
       },
-      "minLevel": 135
+      "minLevel": 68
     },
     {
       "id": "tide_dragon",
@@ -910,7 +910,7 @@
           "wavecrest_scale_helm"
         ]
       },
-      "minLevel": 155,
+      "minLevel": 78,
       "requires": [
         "temple_below"
       ]
@@ -933,7 +933,7 @@
           "hi_ether"
         ]
       },
-      "minLevel": 170
+      "minLevel": 85
     },
     {
       "id": "crystal_widows",
@@ -955,13 +955,13 @@
           "hi_potion"
         ]
       },
-      "minLevel": 165
+      "minLevel": 83
     },
     {
       "id": "emerald_dragon",
       "title": "At the End of the Road",
       "giver": "emerald_guard",
-      "description": "The Emerald Dragon waits at the gate of the Emerald City. Only a hero near level 200 should try.",
+      "description": "The Emerald Dragon waits at the gate of the Emerald City. Only a hero near level 100 should try.",
       "objective": {
         "type": "defeat",
         "target": "emerald_dragon",
@@ -976,7 +976,7 @@
           "emerald_heart_ring"
         ]
       },
-      "minLevel": 190,
+      "minLevel": 95,
       "requires": [
         "silver_demon"
       ]
@@ -986,7 +986,7 @@
       "title": "Shadow Apes on the Road",
       "giver": "emerald_guard",
       "description": "The Mint Shadow Apes have taken the last stretch of the Emerald Road, and they throw anyone who comes near into the poppies. Only the strongest get through. Beat 25 of them.",
-      "minLevel": 196,
+      "minLevel": 98,
       "difficulty": 4,
       "objective": {
         "type": "defeat",
@@ -1026,7 +1026,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 21
+      "minLevel": 11
     },
     {
       "id": "great_wisp",
@@ -1049,14 +1049,14 @@
           "ether"
         ]
       },
-      "minLevel": 41
+      "minLevel": 21
     },
     {
       "id": "living_legend",
       "title": "Living Legend",
       "giver": "elder",
-      "minLevel": 200,
-      "description": "Level 200! In all my years I've never seen anyone climb so high. There's no level past this one, but there is gold: Meadowbrook's oldest oak drops a leaf of gold once in a hundred years, and I've kept every one for a hero just like you. Take these first. When you're ready, I have two more tasks worthy of you.",
+      "minLevel": 100,
+      "description": "Level 100! In all my years I've never seen anyone climb so high. There's no level past this one, but there is gold: Meadowbrook's oldest oak drops a leaf of gold once in a hundred years, and I've kept every one for a hero just like you. Take these first. When you're ready, I have two more tasks worthy of you.",
       "objective": {
         "type": "reachLevel",
         "count": 200
@@ -1074,7 +1074,7 @@
       "id": "goldleaf_warden",
       "title": "The Warden, Once More",
       "giver": "elder",
-      "minLevel": 200,
+      "minLevel": 100,
       "requires": [
         "living_legend"
       ],
@@ -1101,7 +1101,7 @@
       "id": "goldleaf_dragon",
       "title": "The Dragon at the Top",
       "giver": "elder",
-      "minLevel": 200,
+      "minLevel": 100,
       "requires": [
         "goldleaf_warden"
       ],
@@ -1145,7 +1145,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 95
+      "minLevel": 48
     },
     {
       "id": "models_wanted",
@@ -1276,7 +1276,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 100
+      "minLevel": 50
     },
     {
       "id": "thunder_on_the_steppe",
@@ -1296,7 +1296,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 106,
+      "minLevel": 53,
       "requires": [
         "four_oxen"
       ]
@@ -1320,7 +1320,7 @@
           "hi_ether"
         ]
       },
-      "minLevel": 114,
+      "minLevel": 57,
       "requires": [
         "thunder_on_the_steppe"
       ]
@@ -1343,7 +1343,7 @@
           "hi_ether"
         ]
       },
-      "minLevel": 124
+      "minLevel": 62
     },
     {
       "id": "persimmons_for_all",
@@ -1364,7 +1364,7 @@
           "hi_potion"
         ]
       },
-      "minLevel": 130,
+      "minLevel": 65,
       "requires": [
         "monkey_and_crab"
       ]
@@ -1374,7 +1374,7 @@
       "title": "Wool for the Lambs",
       "giver": "mother_sheep",
       "description": "The golden hamsters pulled tufts of wool from my lambs to line their burrows, and now the poor dears shiver at night. Bring me 5 Tufts of Wool from the hamsters and I'll knit them new coats.",
-      "minLevel": 5,
+      "minLevel": 3,
       "requires": [
         "lost_lambs"
       ],
@@ -1406,7 +1406,7 @@
       "title": "A Flute for Shelly",
       "giver": "old_shelly",
       "description": "A mud eagle carried off my driftwood flute, the one that calls my grandchildren home. Carve me a new one! The wood crabs hoard driftwood: win a piece from them, then carve it with 2 White Poplar from your bag.",
-      "minLevel": 10,
+      "minLevel": 5,
       "requires": [
         "shell_snatchers"
       ],
@@ -1439,7 +1439,7 @@
       "title": "A Spare Sail",
       "giver": "captain_brine",
       "description": "Captain Brine won't cross open water without a spare sail: the winds past the reef tore the Gull's last one to ribbons. The fire crabs drag washed-up sailcloth into their burrows. Win back 4 Sailcloth Scraps from them.",
-      "minLevel": 122,
+      "minLevel": 61,
       "objective": {
         "type": "bring",
         "target": "sailcloth_scrap",
@@ -1467,7 +1467,7 @@
       "title": "A Figurehead for the Gull",
       "giver": "captain_brine",
       "description": "No sailor crosses to Starfall Isle without a figurehead to watch the stars. The wood monkeys hoard Starwood in their grove: win a piece, then carve the figurehead yourself with 3 Red Yew from your bag.",
-      "minLevel": 124,
+      "minLevel": 62,
       "requires": [
         "a_spare_sail"
       ],
@@ -1500,7 +1500,7 @@
       "title": "The Star Chart",
       "giver": "captain_brine",
       "description": "The chart to Starfall Isle blew apart in the same storm. One piece landed in an old chest on Sneezle Sands, an Earth Lion on the Hidden Steppe carried off another, and a Mint Shadow Ape ran off with the third. Find all three, piece the chart together and bring it to Captain Brine.",
-      "minLevel": 126,
+      "minLevel": 63,
       "requires": [
         "a_figurehead_for_the_gull"
       ],
@@ -1540,7 +1540,7 @@
       "id": "lanterns_of_glimmerbough",
       "title": "The Lanterns of Glimmerbough",
       "giver": "mother_lumen",
-      "minLevel": 136,
+      "minLevel": 68,
       "description": "Starmoths drink the light from Glimmerbough's lanterns, and each night the village grows a little darker. Win back 6 pinches of Starlight Dust from their wings, so Pip can light them again.",
       "objective": {
         "type": "bring",
@@ -1570,7 +1570,7 @@
       "id": "sleeping_moonflowers",
       "title": "The Sleeping Moonflowers",
       "giver": "mother_lumen",
-      "minLevel": 140,
+      "minLevel": 70,
       "description": "Nebula Puffs drift down from the hills at dusk and settle on our moonflowers until they wilt. Drive off 12 of them, and the flowers can open again.",
       "objective": {
         "type": "defeat",
@@ -1592,7 +1592,7 @@
       "id": "the_crystal_garden",
       "title": "The Crystal Garden",
       "giver": "pip_lamplighter",
-      "minLevel": 140,
+      "minLevel": 70,
       "description": "Crystal Quills keep digging up the crystals I grow my lantern glass from. Teach 10 of them to dig somewhere else!",
       "objective": {
         "type": "defeat",
@@ -1612,7 +1612,7 @@
       "id": "a_lantern_for_lune",
       "title": "A Lantern for the Stargazer",
       "giver": "pip_lamplighter",
-      "minLevel": 144,
+      "minLevel": 72,
       "requires": [
         "the_crystal_garden"
       ],
@@ -1654,7 +1654,7 @@
       "id": "the_fallen_star",
       "title": "The Fallen Star",
       "giver": "mother_lumen",
-      "minLevel": 148,
+      "minLevel": 74,
       "requires": [
         "lanterns_of_glimmerbough",
         "sleeping_moonflowers"
@@ -1678,7 +1678,7 @@
       "id": "glimmerdeep_crabs",
       "title": "Into the Glimmerdeep",
       "giver": "pip_lamplighter",
-      "minLevel": 150,
+      "minLevel": 75,
       "requires": [
         "the_fallen_star"
       ],
@@ -1701,7 +1701,7 @@
       "id": "glimmerstone_lanterns",
       "title": "Lanterns That Never Go Out",
       "giver": "mother_lumen",
-      "minLevel": 154,
+      "minLevel": 77,
       "requires": [
         "glimmerdeep_crabs"
       ],
@@ -1733,7 +1733,7 @@
       "id": "the_prism_drake",
       "title": "The Prism Drake",
       "giver": "mother_lumen",
-      "minLevel": 172,
+      "minLevel": 86,
       "requires": [
         "glimmerstone_lanterns"
       ],
@@ -1758,7 +1758,7 @@
       "title": "Hamsters in the Granary",
       "giver": "miller_rosie",
       "description": "Golden Hamsters have found my granary, and they've been stuffing their cheeks all week. Shoo four of them off before there's no flour left for Cloverdale's bread!",
-      "minLevel": 2,
+      "minLevel": 1,
       "objective": {
         "type": "defeat",
         "target": "golden_hamster",
@@ -1781,7 +1781,7 @@
       "requires": [
         "cloverdale_hamsters"
       ],
-      "minLevel": 3,
+      "minLevel": 2,
       "objective": {
         "type": "defeat",
         "target": "yellow_butterfly",
@@ -1801,7 +1801,7 @@
       "title": "Honey for Tilly",
       "giver": "beekeeper_barnaby",
       "description": "Tilly the Toymaker in Prismhaven glues her toys together with honey, if you can believe it. She's run out. Take her this jar, slowly, and come and tell me she got it.",
-      "minLevel": 14,
+      "minLevel": 7,
       "objective": {
         "type": "deliver",
         "target": "toymaker",
@@ -1827,7 +1827,7 @@
       "requires": [
         "cloverdale_clover"
       ],
-      "minLevel": 4,
+      "minLevel": 2,
       "objective": {
         "type": "bring",
         "target": "seed_pouch",
@@ -1856,7 +1856,7 @@
       "title": "A Letter for the Mayor",
       "giver": "miller_rosie",
       "description": "Could you take this letter to Mayor Poppy in Prismhaven? Don't peek! It's about the flour for the city's festival cakes. She'll want to write back, so bring me her answer.",
-      "minLevel": 14,
+      "minLevel": 7,
       "objective": {
         "type": "deliver",
         "target": "mayor",
@@ -1881,7 +1881,7 @@
       "title": "Socks on the Hedgehogs",
       "giver": "washerwoman_wenna",
       "description": "A gust took my whole washing line last night! Now the Hedgehogs are trundling round the Downs with my socks stuck on their spines. Bring back five socks. Odd ones are fine.",
-      "minLevel": 5,
+      "minLevel": 3,
       "objective": {
         "type": "bring",
         "target": "stray_sock",
@@ -1914,7 +1914,7 @@
       "requires": [
         "thistledown_socks"
       ],
-      "minLevel": 6,
+      "minLevel": 3,
       "objective": {
         "type": "capture",
         "target": "golden_hamster",
@@ -1941,7 +1941,7 @@
       "requires": [
         "thistledown_hamster"
       ],
-      "minLevel": 8,
+      "minLevel": 4,
       "objective": {
         "type": "defeat",
         "target": "bunny",
@@ -1961,7 +1961,7 @@
       "title": "Crabs in the Nets",
       "giver": "netmender_oskar",
       "description": "The Wood Crabs have found my nets, and they snip through the knots faster than I can tie them. Send six of them scuttling, and I'll have these nets mended before the tide.",
-      "minLevel": 9,
+      "minLevel": 5,
       "objective": {
         "type": "defeat",
         "target": "wood_crab",
@@ -1984,7 +1984,7 @@
       "requires": [
         "cove_crabs"
       ],
-      "minLevel": 11,
+      "minLevel": 6,
       "objective": {
         "type": "bring",
         "target": "silver_fish",
@@ -2016,7 +2016,7 @@
       "requires": [
         "cove_fish"
       ],
-      "minLevel": 14,
+      "minLevel": 7,
       "objective": {
         "type": "bring",
         "target": "shell_lantern",
@@ -2047,7 +2047,7 @@
       "title": "Gold in the Goo",
       "giver": "foreman_dobbs",
       "description": "The Golden Slimes swallow every nugget we dig up, then wobble off with them! Pop five of them and bring the gold back. Goldie will want to weigh it, of course.",
-      "minLevel": 12,
+      "minLevel": 6,
       "objective": {
         "type": "bring",
         "target": "gold_nugget",
@@ -2080,7 +2080,7 @@
       "requires": [
         "grotto_nuggets"
       ],
-      "minLevel": 15,
+      "minLevel": 8,
       "objective": {
         "type": "defeat",
         "target": "mud_slime",
@@ -2100,7 +2100,7 @@
       "title": "Shells for the Lanterns",
       "giver": "lampwright_fenwick",
       "description": "My lantern glass has run out, so I make do with Dark Beetle shells. Polished up, they glow a lovely violet. Bring me six, and Duskhollow stays lit.",
-      "minLevel": 18,
+      "minLevel": 9,
       "objective": {
         "type": "bring",
         "target": "beetle_shell",
@@ -2129,7 +2129,7 @@
       "title": "Werewolves at the Woodpile",
       "giver": "charcoal_hettie",
       "description": "Something knocks over my woodpile every night and howls about it. Werewolves, five of them at least. Teach them some manners, and my kilns can burn again.",
-      "minLevel": 21,
+      "minLevel": 11,
       "objective": {
         "type": "defeat",
         "target": "werewolf",
@@ -2149,7 +2149,7 @@
       "title": "The Werewolf Pack",
       "giver": "charcoal_hettie",
       "description": "A whole pack of Werewolves has moved into the woods, and they howl at my kiln all night. This is no job for a beginner. Beat 20 of them, and the woods might sleep again.",
-      "minLevel": 27,
+      "minLevel": 14,
       "difficulty": 4,
       "objective": {
         "type": "defeat",
@@ -2175,7 +2175,7 @@
         "dusk_shells",
         "dusk_woodpile"
       ],
-      "minLevel": 24,
+      "minLevel": 12,
       "objective": {
         "type": "defeat",
         "target": "night_monkey",
@@ -2195,7 +2195,7 @@
       "title": "Wake the Dusk Waystone",
       "giver": "lampwright_fenwick",
       "description": "There's an old waystone past my workshop. Awake, it'll carry you to any town you've been to, and to any other waystone that's awake. But the Dark Beetles have crawled all over it and smothered its glow. Clear away 8 of them and it'll wake.",
-      "minLevel": 22,
+      "minLevel": 11,
       "objective": {
         "type": "defeat",
         "target": "dark_beetle",
@@ -2211,7 +2211,7 @@
       "title": "Oil for the Candles",
       "giver": "lampwright_fenwick",
       "description": "Chandler Mabbott in Shiverdell makes a candle that never burns down, and I make the oil that glows. We trade. Take him this flask, through the woods and the valley, and bring back what he gives you.",
-      "minLevel": 30,
+      "minLevel": 15,
       "objective": {
         "type": "deliver",
         "target": "chandler_mabbott",
@@ -2235,7 +2235,7 @@
       "title": "Monkeys in the Orchard",
       "giver": "orchard_moss",
       "description": "The Wood Monkeys raid my trees every morning and run off with the best apples. Win six back from them. I'd like to save a few for the fair.",
-      "minLevel": 16,
+      "minLevel": 8,
       "objective": {
         "type": "bring",
         "target": "crisp_apple",
@@ -2265,7 +2265,7 @@
       "title": "Hog Wild",
       "giver": "cooper_beatrix",
       "description": "The Wood Hogs dig up truffles all over the forest and gobble them before anyone else gets a sniff. Bring me five, and I'll brew Hollyhock's famous Truffle Cider. It's an acquired taste.",
-      "minLevel": 19,
+      "minLevel": 10,
       "objective": {
         "type": "bring",
         "target": "forest_truffle",
@@ -2299,7 +2299,7 @@
         "holly_apples",
         "holly_truffles"
       ],
-      "minLevel": 23,
+      "minLevel": 12,
       "objective": {
         "type": "defeat",
         "target": "flame_sheep",
@@ -2319,7 +2319,7 @@
       "title": "Sticky Fingers",
       "giver": "confectioner_clementine",
       "description": "The Candy Puffs have been licking my sugar crystals clean off the rocks! Pop five of them and bring the crystals back. I need them for Peppermint Row's rock candy.",
-      "minLevel": 18,
+      "minLevel": 9,
       "objective": {
         "type": "bring",
         "target": "sugar_crystal",
@@ -2348,7 +2348,7 @@
       "title": "Toffee Too Hot",
       "giver": "toffee_tibbs",
       "description": "Toffee's all about the heat, and the Flame Sheep keep wandering through my kitchen and burning every batch! Herd six of them away from Peppermint Row.",
-      "minLevel": 21,
+      "minLevel": 11,
       "objective": {
         "type": "defeat",
         "target": "flame_sheep",
@@ -2372,7 +2372,7 @@
         "pepper_crystals",
         "pepper_sheep"
       ],
-      "minLevel": 25,
+      "minLevel": 13,
       "objective": {
         "type": "bring",
         "target": "rock_candy_crown",
@@ -2402,7 +2402,7 @@
       "title": "Croaking Under the Boardwalk",
       "giver": "eelcatcher_ida",
       "description": "The Blue Treefrogs croak under the boardwalks all night, and nobody in Bogbottom has slept in a week. Quiet six of them down, and we'll all thank you. In the morning. After a nap.",
-      "minLevel": 26,
+      "minLevel": 13,
       "objective": {
         "type": "defeat",
         "target": "blue_treefrog",
@@ -2422,7 +2422,7 @@
       "title": "Mud for the Poultice",
       "giver": "herbalist_mungo",
       "description": "Mud Slimes are made of the best mud in the swamp, the warm, healing kind. Bring me five dollops for my poultices. Don't ask how I found out.",
-      "minLevel": 28,
+      "minLevel": 14,
       "objective": {
         "type": "bring",
         "target": "healing_mud",
@@ -2455,7 +2455,7 @@
         "bog_frogs",
         "bog_mud"
       ],
-      "minLevel": 31,
+      "minLevel": 16,
       "objective": {
         "type": "defeat",
         "target": "water_slug",
@@ -2475,7 +2475,7 @@
       "title": "Little Red's Basket",
       "giver": "little_red",
       "description": "I was taking a basket of honey muffins to Grandmother when the Earth Wolves knocked me over and ran off with them! Get five muffins back. Grandmother can tell if one's missing. She counts.",
-      "minLevel": 27,
+      "minLevel": 14,
       "objective": {
         "type": "bring",
         "target": "honey_muffin",
@@ -2507,7 +2507,7 @@
       "requires": [
         "woodsend_basket"
       ],
-      "minLevel": 30,
+      "minLevel": 15,
       "objective": {
         "type": "defeat",
         "target": "flame_wolf",
@@ -2530,7 +2530,7 @@
       "requires": [
         "woodsend_window"
       ],
-      "minLevel": 33,
+      "minLevel": 17,
       "objective": {
         "type": "defeat",
         "target": "werewolf",
@@ -2550,7 +2550,7 @@
       "title": "Frogs in the Ferry",
       "giver": "ferrywoman_brigid",
       "description": "The Treefrogs have taken to jumping into my ferry halfway across, and one of them steered us into the reeds yesterday! Clear eight of them off the lake so Reedwater can cross in peace.",
-      "minLevel": 32,
+      "minLevel": 16,
       "objective": {
         "type": "defeat",
         "target": "treefrog",
@@ -2570,7 +2570,7 @@
       "title": "Wisp-Light Thread",
       "giver": "lacemaker_linnet",
       "description": "My finest lace is stitched with thread spun from wisp-light. The Wisps drift over the lake at dusk, trailing it behind them. Bring me five skeins of their glow.",
-      "minLevel": 36,
+      "minLevel": 18,
       "objective": {
         "type": "bring",
         "target": "wisp_silk",
@@ -2603,7 +2603,7 @@
         "reedwater_frogs",
         "reedwater_thread"
       ],
-      "minLevel": 40,
+      "minLevel": 20,
       "objective": {
         "type": "bring",
         "target": "swan_lace_veil",
@@ -2633,7 +2633,7 @@
       "title": "Lions at the Lantern Fence",
       "giver": "bellringer_prue",
       "description": "The Earth Lions prowl round our lantern fence every night, roaring at the candles. Send six of them back to the hills, and Candlewick's children can sleep again.",
-      "minLevel": 34,
+      "minLevel": 17,
       "objective": {
         "type": "defeat",
         "target": "earth_lion",
@@ -2653,7 +2653,7 @@
       "title": "Horn Lanterns",
       "giver": "chandler_mabbott",
       "description": "In Shiverdell a candle needs a horn lantern round it, or the first gust and the first Wisp put it out. Bring me five horns from the Bulls. They grow new ones, don't worry.",
-      "minLevel": 38,
+      "minLevel": 19,
       "objective": {
         "type": "bring",
         "target": "bull_horn",
@@ -2684,7 +2684,7 @@
       "title": "The Amber Werewolf",
       "giver": "chandler_mabbott",
       "description": "There's a rare Werewolf in Shiverdell with fur like amber, and it eats my candles, wax and all. You'll be lucky to see one. Beat 6 of them and I'll believe in luck.",
-      "minLevel": 46,
+      "minLevel": 23,
       "difficulty": 4,
       "objective": {
         "type": "defeat",
@@ -2710,7 +2710,7 @@
         "candle_lions",
         "candle_horns"
       ],
-      "minLevel": 44,
+      "minLevel": 22,
       "objective": {
         "type": "bring",
         "target": "bell_clapper",
@@ -2739,7 +2739,7 @@
       "title": "The Waystone in the Mist",
       "giver": "bellringer_prue",
       "description": "The waystone by my bell went dark the night the Wisps came. They drink its light, the greedy things. Chase off 8 Wisps and I'll ring it awake. Then it'll take you anywhere you've been, and back here again.",
-      "minLevel": 38,
+      "minLevel": 19,
       "objective": {
         "type": "defeat",
         "target": "wisp",
@@ -2755,7 +2755,7 @@
       "title": "Too Many Rats",
       "giver": "ratcatcher_bodkin",
       "description": "The Fire Rats breed faster than I can count, and I count fast. Thin them out, ten of them, and the camp might last the week.",
-      "minLevel": 44,
+      "minLevel": 22,
       "objective": {
         "type": "defeat",
         "target": "fire_rat",
@@ -2779,7 +2779,7 @@
       "requires": [
         "ratcatch_rats"
       ],
-      "minLevel": 50,
+      "minLevel": 25,
       "objective": {
         "type": "bring",
         "target": "snake_scale",
@@ -2808,7 +2808,7 @@
       "title": "Sprites in the Dew",
       "giver": "dewdrop_sorrel",
       "description": "The Lotus Sprites drink the morning dew before I can gather it, and dew is all we tiny folk drink! Win back six Dew Pearls from them. They're round, and very, very clean.",
-      "minLevel": 40,
+      "minLevel": 20,
       "objective": {
         "type": "bring",
         "target": "dew_pearl",
@@ -2837,7 +2837,7 @@
       "title": "Slugs on the Lily Pads",
       "giver": "mayor_pipkin",
       "description": "The Water Slugs are eating the lily pads, and half of Lilypad Landing lives on lily pads! Send eight of the gluttons packing before we're all swimming.",
-      "minLevel": 44,
+      "minLevel": 22,
       "objective": {
         "type": "defeat",
         "target": "water_slug",
@@ -2861,7 +2861,7 @@
         "lily_dew",
         "lily_slugs"
       ],
-      "minLevel": 48,
+      "minLevel": 24,
       "objective": {
         "type": "bring",
         "target": "lotus_lantern",
@@ -2891,7 +2891,7 @@
       "title": "Beetles in the Workshop",
       "giver": "toymender_otto",
       "description": "Dark Beetles bore into my wood and turn good puppets into sieves. Squash eight of them before they reach the workshop, and Stringwood's toys are safe.",
-      "minLevel": 50,
+      "minLevel": 25,
       "objective": {
         "type": "defeat",
         "target": "dark_beetle",
@@ -2911,7 +2911,7 @@
       "title": "Cut Strings",
       "giver": "puppeteer_gianna",
       "description": "The runaway puppets still trail their golden strings, and every string is a little bit of magic. Snip six of them free and bring them back to me.",
-      "minLevel": 54,
+      "minLevel": 27,
       "objective": {
         "type": "bring",
         "target": "golden_string",
@@ -2944,7 +2944,7 @@
         "string_beetles",
         "string_strings"
       ],
-      "minLevel": 58,
+      "minLevel": 29,
       "objective": {
         "type": "defeat",
         "target": "wooden_puppet",
@@ -2964,7 +2964,7 @@
       "title": "Lizards in the Well",
       "giver": "wellkeeper_samira",
       "description": "The Black Lizards climb down into the well to cool off, and then they won't climb out! Chase eight of them away before the caravans arrive thirsty.",
-      "minLevel": 58,
+      "minLevel": 29,
       "objective": {
         "type": "defeat",
         "target": "black_lizard",
@@ -2984,7 +2984,7 @@
       "title": "Sand in the Waystone",
       "giver": "wellkeeper_samira",
       "description": "The waystone near my well used to hum. Now it's quiet: the Light Snakes coil round it to soak up its warmth. Drive away 8 of them and it'll sing again, and carry travellers across the sand in a single step.",
-      "minLevel": 62,
+      "minLevel": 31,
       "objective": {
         "type": "defeat",
         "target": "light_snake",
@@ -3000,7 +3000,7 @@
       "title": "A Cure for the Camels",
       "giver": "wellkeeper_samira",
       "description": "My camels won't drink, and they're always thirsty. Herbalist Mungo in the Frog Swamp knows every cure there is. Take him a flask of my well water to look at, and bring back whatever he says will help.",
-      "minLevel": 58,
+      "minLevel": 29,
       "objective": {
         "type": "deliver",
         "target": "herbalist_mungo",
@@ -3025,7 +3025,7 @@
       "title": "Wicks of Light",
       "giver": "lampseller_kasim",
       "description": "A lamp burns brightest with a Light Hedgehog's quill for a wick. They shed them all over the dunes, but only when you've given them a good reason. Bring me five.",
-      "minLevel": 63,
+      "minLevel": 32,
       "objective": {
         "type": "bring",
         "target": "sun_quill",
@@ -3058,7 +3058,7 @@
         "mirage_lizards",
         "mirage_quills"
       ],
-      "minLevel": 68,
+      "minLevel": 34,
       "objective": {
         "type": "bring",
         "target": "genie_lamp",
@@ -3088,7 +3088,7 @@
       "title": "Violet in the Dunes",
       "giver": "lampseller_kasim",
       "description": "The Violet Black Lizards are the rarest thing in the desert, rarer than a genie with manners. Their scales make the finest lamp-glass. Beat 8 of them, if you can find that many.",
-      "minLevel": 72,
+      "minLevel": 36,
       "difficulty": 4,
       "objective": {
         "type": "defeat",
@@ -3111,7 +3111,7 @@
       "title": "Hot Crabs",
       "giver": "harbourmaster_fitch",
       "description": "Fire Crabs climb aboard every raft that comes in and set the ropes smouldering. Clear eight of them off the wharf before something important catches.",
-      "minLevel": 61,
+      "minLevel": 31,
       "objective": {
         "type": "defeat",
         "target": "fire_crab",
@@ -3131,7 +3131,7 @@
       "title": "Lizard-Licked Ore",
       "giver": "smelter_bruna",
       "description": "The Mining Lizards lick the ore off the rafts like it's candy, then wander off with a mouthful. Bring me back six lumps of Raw Ore, and my forge can roar again.",
-      "minLevel": 65,
+      "minLevel": 33,
       "objective": {
         "type": "bring",
         "target": "raw_ore",
@@ -3164,7 +3164,7 @@
         "wharf_crabs",
         "wharf_ore"
       ],
-      "minLevel": 70,
+      "minLevel": 35,
       "objective": {
         "type": "defeat",
         "target": "ore_golem",
@@ -3184,7 +3184,7 @@
       "title": "Stones That Float",
       "giver": "prospector_flint",
       "description": "The Floating Stones drift over our diggings and drop on whoever's below. Bring ten of them down for good, and Geode Hollow can dig without hard hats. Well, with fewer.",
-      "minLevel": 72,
+      "minLevel": 36,
       "objective": {
         "type": "defeat",
         "target": "floating_stone",
@@ -3204,7 +3204,7 @@
       "title": "Crawler Gems",
       "giver": "gemcutter_iolanthe",
       "description": "The Gem Crawlers swallow the rough gems we dig up and wear them on their backs. Win six of them back for my wheel.",
-      "minLevel": 77,
+      "minLevel": 39,
       "objective": {
         "type": "bring",
         "target": "rough_gem",
@@ -3238,7 +3238,7 @@
         "geode_stones",
         "geode_gems"
       ],
-      "minLevel": 82,
+      "minLevel": 41,
       "objective": {
         "type": "bring",
         "target": "prism_lamp",
@@ -3269,7 +3269,7 @@
       "title": "Bad Bedtime Stories",
       "giver": "nightowl_nettie",
       "description": "The Phantoms drift through our walls every night and whisper bedtime stories, and they're terrible stories! Send eight of them off, so Wakewell can stay awake in peace.",
-      "minLevel": 74,
+      "minLevel": 37,
       "objective": {
         "type": "defeat",
         "target": "phantom",
@@ -3289,7 +3289,7 @@
       "title": "Beans for the Roaster",
       "giver": "roaster_bastian",
       "description": "The Poison Skeletons raided my bean sacks! Skeletons don't sleep either, so they drink a lot of coffee. Rattle them till they drop my beans, and bring me six handfuls.",
-      "minLevel": 78,
+      "minLevel": 39,
       "objective": {
         "type": "bring",
         "target": "coffee_beans",
@@ -3319,7 +3319,7 @@
       "title": "Coffee for the Dwarfs",
       "giver": "roaster_bastian",
       "description": "The dwarfs in the Snow White Forest work through the winter nights and they've run out of coffee. Foreman Barrowby ordered my darkest roast. Take him this sack. He said he'd send something back for my trouble.",
-      "minLevel": 76,
+      "minLevel": 38,
       "objective": {
         "type": "deliver",
         "target": "foreman_barrowby",
@@ -3348,7 +3348,7 @@
         "wake_phantoms",
         "wake_beans"
       ],
-      "minLevel": 84,
+      "minLevel": 42,
       "objective": {
         "type": "bring",
         "target": "sweet_dream",
@@ -3377,7 +3377,7 @@
       "title": "A Waystone That Won't Wake",
       "giver": "nightowl_nettie",
       "description": "Even our waystone has nodded off! The Poison Skeletons rattle round it all night and nobody gets a wink. Rattle 8 of them to pieces and it might open an eye. Awake, it'll take you anywhere you've been.",
-      "minLevel": 78,
+      "minLevel": 39,
       "objective": {
         "type": "defeat",
         "target": "poison_skeleton",
@@ -3393,7 +3393,7 @@
       "title": "Bears at the Woodpile",
       "giver": "foreman_barrowby",
       "description": "The Frost Bears come down to our woodpile and breathe frost all over it, and not one log will catch. Send eight of them back up the mountain, and the seven hearths can burn on dry wood.",
-      "minLevel": 75,
+      "minLevel": 38,
       "objective": {
         "type": "defeat",
         "target": "frost_bear",
@@ -3413,7 +3413,7 @@
       "title": "Frost Apples",
       "giver": "housekeeper_blanche",
       "description": "The Snowmen roll through the orchard and the apples freeze right into them. Frost Apples are the sweetest thing in the forest! Bring me five for the dwarfs' pie. Don't worry, they're not poisoned.",
-      "minLevel": 80,
+      "minLevel": 40,
       "objective": {
         "type": "bring",
         "target": "frost_apple",
@@ -3447,7 +3447,7 @@
         "hearth_bears",
         "hearth_apples"
       ],
-      "minLevel": 88,
+      "minLevel": 44,
       "objective": {
         "type": "defeat",
         "target": "frost_bear",
@@ -3467,7 +3467,7 @@
       "title": "Apes in the Rice",
       "giver": "festival_selene",
       "description": "The Shadow Apes raided the store of Moon Rice we keep for the festival mochi! Win six sacks back from them, or the Moon-Viewing Night will have nothing to eat.",
-      "minLevel": 88,
+      "minLevel": 44,
       "objective": {
         "type": "bring",
         "target": "moon_rice",
@@ -3497,7 +3497,7 @@
       "title": "Rattling on the Steps",
       "giver": "stargazer_bellamy",
       "description": "Every night the Poison Skeletons climb our steps, rattling so loudly I can't hear myself think, let alone the stars. Send ten of them clattering back down the hill.",
-      "minLevel": 92,
+      "minLevel": 46,
       "objective": {
         "type": "defeat",
         "target": "poison_skeleton",
@@ -3521,7 +3521,7 @@
         "silvermoon_rice",
         "silvermoon_bones"
       ],
-      "minLevel": 97,
+      "minLevel": 49,
       "objective": {
         "type": "bring",
         "target": "mochi_tray",
@@ -3552,7 +3552,7 @@
       "title": "Fire in the Grass",
       "giver": "elder_kestrel",
       "description": "When the Blaze Bulls stampede, the tall grass catches light behind them, and Tallgrass is made of grass. Turn ten of them before the whole steppe goes up.",
-      "minLevel": 108,
+      "minLevel": 54,
       "objective": {
         "type": "defeat",
         "target": "red_bull",
@@ -3572,7 +3572,7 @@
       "title": "The Waystone in the Tall Grass",
       "giver": "elder_kestrel",
       "description": "My grandmother's grandmother crossed the whole world in one step, through the waystone in the tall grass. The Mint Black Widows have spun it shut. Cut through 10 of them and it'll open for you too.",
-      "minLevel": 112,
+      "minLevel": 56,
       "objective": {
         "type": "defeat",
         "target": "mint_black_widow",
@@ -3588,7 +3588,7 @@
       "title": "Manes for the Drums",
       "giver": "drummaker_saba",
       "description": "A Tallgrass drum is trimmed with an Earth Lion's mane, so it roars when you beat it. Bring me five tufts. The lions grow it back, and they're vain about it.",
-      "minLevel": 112,
+      "minLevel": 56,
       "objective": {
         "type": "bring",
         "target": "lion_mane",
@@ -3622,7 +3622,7 @@
         "tallgrass_bulls",
         "tallgrass_manes"
       ],
-      "minLevel": 118,
+      "minLevel": 59,
       "objective": {
         "type": "bring",
         "target": "great_drum",
@@ -3653,7 +3653,7 @@
       "title": "Crabs in the Salt Pans",
       "giver": "saltpanner_morrow",
       "description": "The Fire Crabs scuttle through my salt pans and boil the water dry before the salt can set. Chase ten of them back to the rocks.",
-      "minLevel": 125,
+      "minLevel": 63,
       "objective": {
         "type": "defeat",
         "target": "fire_crab",
@@ -3673,7 +3673,7 @@
       "title": "Peppers Gone Missing",
       "giver": "pepper_ginger",
       "description": "The Wood Monkeys stripped my whole pepper patch, and now they sit in the trees sneezing at me. Win six Fire Peppers back. Don't rub your eyes after.",
-      "minLevel": 128,
+      "minLevel": 64,
       "objective": {
         "type": "bring",
         "target": "fire_pepper",
@@ -3707,7 +3707,7 @@
         "pepper_crabs",
         "pepper_peppers"
       ],
-      "minLevel": 133,
+      "minLevel": 67,
       "objective": {
         "type": "bring",
         "target": "sneezing_powder",
@@ -3738,7 +3738,7 @@
       "title": "Bears on the Ice",
       "giver": "icecarver_sigrun",
       "description": "The Frost Bears wander out onto the ice and sit on our fishing holes till they freeze over. Shoo ten of them back to the shore, and Icemoor can fish again.",
-      "minLevel": 138,
+      "minLevel": 69,
       "objective": {
         "type": "defeat",
         "target": "frost_bear",
@@ -3758,7 +3758,7 @@
       "title": "Something Wobbly for the Soup",
       "giver": "soupwife_margery",
       "description": "My secret? A spoonful of Temple Jelly thickens a soup like nothing else, and it keeps you warm all night. Bring me six frozen chunks. Don't tell anyone what's in it.",
-      "minLevel": 143,
+      "minLevel": 72,
       "objective": {
         "type": "bring",
         "target": "frozen_jelly",
@@ -3787,7 +3787,7 @@
       "title": "The Lion in the Frost",
       "giver": "soupwife_margery",
       "description": "A lion with frost in its mane prowls round Briarmere, and it's knocked my soup pot over three times. They're rare, and they're fierce. Beat 8 of them and you'll eat for free here forever.",
-      "minLevel": 155,
+      "minLevel": 78,
       "difficulty": 4,
       "objective": {
         "type": "defeat",
@@ -3815,7 +3815,7 @@
         "icemoor_bears",
         "icemoor_soup"
       ],
-      "minLevel": 150,
+      "minLevel": 75,
       "objective": {
         "type": "bring",
         "target": "ice_swan",
@@ -3846,7 +3846,7 @@
       "title": "The Frozen Waystone",
       "giver": "icecarver_sigrun",
       "description": "There's a waystone under all this ice, and the Frosted Phantoms keep it frozen. Send 10 of them packing and I'll chip it free. A waystone that's awake will take you to any town or waystone you've been to.",
-      "minLevel": 145,
+      "minLevel": 73,
       "objective": {
         "type": "defeat",
         "target": "frosted_phantom",
@@ -3862,7 +3862,7 @@
       "title": "An Ice Rose for Blanche",
       "giver": "icecarver_sigrun",
       "description": "Housekeeper Blanche in the Snow White Forest once fed me soup when I was lost in the snow. I carved her a rose out of ice that will never melt. Will you take it to her, and come back to tell me what she said?",
-      "minLevel": 136,
+      "minLevel": 68,
       "objective": {
         "type": "deliver",
         "target": "housekeeper_blanche",
@@ -3887,7 +3887,7 @@
       "title": "Thieves on the Steps",
       "giver": "shrinekeeper_ondine",
       "description": "The Gem Crawlers climb the shrine steps at low tide and pry the pearls out of the walls. Send ten of them scuttling back into the deep.",
-      "minLevel": 152,
+      "minLevel": 76,
       "objective": {
         "type": "defeat",
         "target": "gem_crawler",
@@ -3907,7 +3907,7 @@
       "title": "Pearls for the Pilgrims' Stew",
       "giver": "innkeeper_bartholomew",
       "description": "Every Temple Jelly carries a little pearl in its middle, and my stew isn't the same without one. Bring me six. The pilgrims say it's the pearls that give them their second wind.",
-      "minLevel": 158,
+      "minLevel": 79,
       "objective": {
         "type": "bring",
         "target": "jelly_pearl",
@@ -3940,7 +3940,7 @@
         "pilgrim_crawlers",
         "pilgrim_pearls"
       ],
-      "minLevel": 164,
+      "minLevel": 82,
       "objective": {
         "type": "bring",
         "target": "offering_shell",
@@ -3970,7 +3970,7 @@
       "title": "Crystal Silk",
       "giver": "spinner_arachne",
       "description": "The Crystal Widows spin the finest thread in all the land, and they guard it jealously. Win six skeins from them, and I'll weave something the whole hollow will whisper about.",
-      "minLevel": 168,
+      "minLevel": 84,
       "objective": {
         "type": "bring",
         "target": "crystal_silk",
@@ -4002,7 +4002,7 @@
       "requires": [
         "hollow_silk"
       ],
-      "minLevel": 176,
+      "minLevel": 88,
       "objective": {
         "type": "defeat",
         "target": "black_widow",
@@ -4022,7 +4022,7 @@
       "title": "Pegasi in the Poppies",
       "giver": "poppyfarmer_dell",
       "description": "The Emerald Pegasi land in my poppy field to graze, then fall asleep in it and squash every flower. Wake ten of them up and send them flying.",
-      "minLevel": 182,
+      "minLevel": 91,
       "objective": {
         "type": "defeat",
         "target": "emerald_pegasus",
@@ -4042,7 +4042,7 @@
       "title": "The Waystone Among the Poppies",
       "giver": "poppyfarmer_dell",
       "description": "There's a waystone in my poppy field, nodding off like everyone else round here. The Starry Fire Bears trample about it and scorch the poppies. Beat 10 of them and it'll wake right up, ready to take you anywhere you've been.",
-      "minLevel": 186,
+      "minLevel": 93,
       "objective": {
         "type": "defeat",
         "target": "starry_fire_bear",
@@ -4058,7 +4058,7 @@
       "title": "Cloud Glass",
       "giver": "spectacle_fennimore",
       "description": "The finest lenses are ground from Cloud Glass, the little golden drops a Golden Cloud rains when it's beaten. Bring me six, and I can finally fill my orders.",
-      "minLevel": 188,
+      "minLevel": 94,
       "objective": {
         "type": "bring",
         "target": "cloud_glass",
@@ -4092,7 +4092,7 @@
         "greenglass_pegasi",
         "greenglass_glass"
       ],
-      "minLevel": 195,
+      "minLevel": 98,
       "objective": {
         "type": "bring",
         "target": "emerald_spectacles",
@@ -4122,7 +4122,7 @@
       "id": "a_map_of_the_deep",
       "title": "A Map of the Deep",
       "giver": "pip_lamplighter",
-      "minLevel": 152,
+      "minLevel": 76,
       "requires": [
         "glimmerdeep_crabs"
       ],
@@ -4145,7 +4145,7 @@
       "title": "The Waystone Under the Stars",
       "giver": "pip_lamplighter",
       "description": "There's a waystone up here in the meadow, and the Lantern Sprites keep stealing its glow for their lanterns. It's gone all dim and sleepy. Catch 10 of them and give the light back, and it'll wake up and take you anywhere you've been, no boat needed.",
-      "minLevel": 130,
+      "minLevel": 65,
       "objective": {
         "type": "defeat",
         "target": "lantern_sprite",

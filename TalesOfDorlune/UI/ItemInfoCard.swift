@@ -56,13 +56,13 @@ struct ItemInfoCard: View {
                         if let armor = item.matchingArmor.flatMap(session.content.item) {
                             Text(L("Matches {item}.", ["item": armor.name]))
                                 .font(HUDStyle.body(12))
-                                .foregroundStyle(HUDStyle.cream)
+                                .foregroundStyle(HUDStyle.text)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         if let text = item.description, !text.isEmpty {
                             Text(text)
                                 .font(HUDStyle.body(12))
-                                .foregroundStyle(HUDStyle.cream)
+                                .foregroundStyle(HUDStyle.text)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         // What it is and does, on one plate sunk into the glass, what it's worth under
@@ -74,7 +74,7 @@ struct ItemInfoCard: View {
                                 section(L("Quest treasure")) {
                                     Text(origin(of: quest))
                                         .font(HUDStyle.font(12))
-                                        .foregroundStyle(HUDStyle.cream)
+                                        .foregroundStyle(HUDStyle.text)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                             } else if let place = session.content.chestHolding(item.id).flatMap({ session.content.home(ofNPC: $0.id) }) {
@@ -82,7 +82,7 @@ struct ItemInfoCard: View {
                                     Text(L("Only in the treasure chest at the top of {place}. No monster drops it and no shop sells it.",
                                            ["place": place.name]))
                                         .font(HUDStyle.font(12))
-                                        .foregroundStyle(HUDStyle.cream)
+                                        .foregroundStyle(HUDStyle.text)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                             } else if let prize = session.content.prize(for: item.id), let weaver = session.weaver {
@@ -93,11 +93,11 @@ struct ItemInfoCard: View {
                                         Text(L("{requirement}, and {weaver} in {town} will weave it for you. No one else has one to give.",
                                                ["requirement": session.prizeRequirement(prize), "weaver": weaver.npc.name, "town": weaver.land.name]))
                                             .font(HUDStyle.font(12))
-                                            .foregroundStyle(HUDStyle.cream)
+                                            .foregroundStyle(HUDStyle.text)
                                             .fixedSize(horizontal: false, vertical: true)
                                         Text(L("So far: {have} of {need}", ["have": progress.have, "need": progress.need]))
                                             .font(HUDStyle.font(11))
-                                            .foregroundStyle(session.hasEarned(prize) ? HUDStyle.gold : HUDStyle.dim)
+                                            .foregroundStyle(session.hasEarned(prize) ? HUDStyle.textGold : HUDStyle.textDim)
                                     }
                                 }
                             }
@@ -179,18 +179,18 @@ struct ItemInfoCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name)
                     .font(HUDStyle.title(17))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                 // Its rarity in its colour before what kind it is (a common one says nothing).
                 let rarity = Content.shared.rarity(of: item.id)
                 HStack(spacing: 5) {
                     if let color = rarity.color {
                         Text(rarity.name)
                             .font(HUDStyle.font(11))
-                            .foregroundStyle(color)
+                            .foregroundStyle(PaperInk.matching(color))
                     }
                     Text(kind)
                         .font(HUDStyle.font(11))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                 }
             }
             Spacer(minLength: 0)
@@ -204,13 +204,13 @@ struct ItemInfoCard: View {
         let issue = onUnequip == nil && banking == nil ? session.equipIssue(item) : nil
         return VStack(alignment: .trailing, spacing: 6) {
             if let issue {
-                Text(issue).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.orange)
+                Text(issue).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textOrange)
             }
             if let note {
-                Text(note).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                Text(note).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
             }
             if fromBag, let kept = keptBack {
-                Text(kept).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                Text(kept).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
             }
             if (fromBag || onUnequip != nil || onEquip != nil),
                let legs = session.claimableLegwear(for: item) {
@@ -433,10 +433,10 @@ struct ItemInfoCard: View {
     private func requirement(_ met: Bool, _ text: String) -> some View {
         HStack(spacing: 6) {
             IconImage(met ? .checkCircle : .lock, size: 14)
-                .foregroundStyle(met ? HUDStyle.green : HUDStyle.orange)
+                .foregroundStyle(met ? HUDStyle.textGreen : HUDStyle.textOrange)
             Text(text)
                 .font(HUDStyle.font(12))
-                .foregroundStyle(met ? HUDStyle.cream : HUDStyle.orange)
+                .foregroundStyle(met ? HUDStyle.text : HUDStyle.textOrange)
         }
     }
 
@@ -448,7 +448,7 @@ struct ItemInfoCard: View {
     private var comparison: some View {
         let worn = session.equipped(item.type)
         if worn?.id == item.id {
-            Text(L("You're wearing one.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+            Text(L("You're wearing one.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
         } else if let worn {
             let gained: Stats = item.stats ?? Stats.zero
             let lost: Stats = worn.stats ?? Stats.zero
@@ -462,11 +462,11 @@ struct ItemInfoCard: View {
                     HStack(spacing: 6) {
                         Text(L("Compare"))
                             .font(HUDStyle.font(11))
-                            .foregroundStyle(HUDStyle.gold)
+                            .foregroundStyle(HUDStyle.textGold)
                         Spacer(minLength: 6)
                         verdict(gain)
                         IconImage(.chevronDown, size: 14)
-                            .foregroundStyle(HUDStyle.gold)
+                            .foregroundStyle(HUDStyle.textGold)
                             .rotationEffect(.degrees(comparing ? 180 : 0))
                     }
                     .padding(.horizontal, 10)
@@ -481,9 +481,9 @@ struct ItemInfoCard: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(L("Instead of your {item}", ["item": worn.name]))
                             .font(HUDStyle.font(11))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                         if change.isEmpty {
-                            Text(L("The same stats.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                            Text(L("The same stats.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
                         } else {
                             chips(change)
                         }
@@ -492,7 +492,7 @@ struct ItemInfoCard: View {
                 }
             }
         } else {
-            Text(L("You have no {type} on.", ["type": item.type.displayName.midSentence])).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+            Text(L("You have no {type} on.", ["type": item.type.displayName.midSentence])).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
         }
     }
 
@@ -502,15 +502,15 @@ struct ItemInfoCard: View {
         if gain > 0.001 {
             Label(L("Better"), icon: .arrowUp, size: 12)
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.green)
+                .foregroundStyle(HUDStyle.textGreen)
         } else if gain < -0.001 {
             Label(L("Worse"), icon: .arrowDown, size: 12)
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.orange)
+                .foregroundStyle(HUDStyle.textOrange)
         } else {
             Text(L("About the same"))
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
         }
     }
 
@@ -526,14 +526,14 @@ struct ItemInfoCard: View {
         if let species = item.hatches, !species.isEmpty {
             let names = species.compactMap { session.content.monster($0)?.name }.joined(separator: ", ")
             section(L("Hatches")) {
-                Text(names).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.cream)
+                Text(names).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.text)
             }
         }
         if item.toy == true, let raise = item.stats, !Self.parts(of: raise).isEmpty {
             section(L("Raises a companion's stats for good")) { chips(Self.parts(of: raise)) }
             Text(L("Up to {count} toys a companion. Give it from your Bag.", ["count": GameSession.toysPerCompanion]))
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
         }
     }
 
@@ -542,12 +542,12 @@ struct ItemInfoCard: View {
         let parts = session.ingredients(of: item).map(\.material.name).joined(separator: ", ")
         return VStack(alignment: .leading, spacing: 10) {
             section(L("Mixed from")) {
-                Text(parts).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.cream)
+                Text(parts).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.text)
             }
             section(L("Used for")) {
                 Text(L("A weaver or a barber dyes one piece of armour, a hat, gloves or boots with it."))
                     .font(HUDStyle.font(12))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -569,7 +569,7 @@ struct ItemInfoCard: View {
                     Text(lands.isEmpty ? L("Monsters of level {level} and up", ["level": level])
                                        : L("Monsters of level {level} and up, in {lands}", ["level": level, "lands": named]))
                         .font(HUDStyle.font(12))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -578,7 +578,7 @@ struct ItemInfoCard: View {
                 section(L("Sold by")) {
                     Text(sellers.joined(separator: ", "))
                         .font(HUDStyle.font(12))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -586,14 +586,14 @@ struct ItemInfoCard: View {
                 section(L("Mixes into")) {
                     Text(L("{dye}, with a Sheepskin, in your Bag", ["dye": dye.name]))
                         .font(HUDStyle.font(12))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             section(L("A smith forges it into")) {
                 Text(uses.isEmpty ? L("Nothing yet.") : shown)
                     .font(HUDStyle.font(12))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -634,7 +634,7 @@ struct ItemInfoCard: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: 3) {
             ForEach(footerLines, id: \.self) { line in
-                Text(line).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                Text(line).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
             }
         }
     }
@@ -663,7 +663,7 @@ struct ItemInfoCard: View {
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(title).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.gold)
+            Text(title).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGold)
             content()
         }
     }
@@ -679,13 +679,13 @@ struct ItemInfoCard: View {
 
     private func chip(_ label: String, _ value: Int) -> some View {
         let sign: String = value >= 0 ? "+\(value)" : "−\(-value)"
-        let amount: Text = Text(sign).foregroundStyle(value >= 0 ? HUDStyle.green : HUDStyle.orange)
-        let text: Text = Text(label + " ").foregroundStyle(HUDStyle.cream) + amount
+        let amount: Text = Text(sign).foregroundStyle(value >= 0 ? HUDStyle.textGreen : HUDStyle.textOrange)
+        let text: Text = Text(label + " ").foregroundStyle(HUDStyle.text) + amount
         return text
             .font(HUDStyle.font(11))
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(Capsule().fill(.white.opacity(0.08)))
+            .background(Capsule().fill(HUDStyle.well))
     }
 
     /// A piece of gear in one line: "Lv 100 · DEF +38 · HP +100".

@@ -2,8 +2,30 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
-      "version": "0.9.303",
-      "date": "2026-12-04",
+      "version": "0.9.306",
+      "date": "2026-12-05",
+      "title": "A cream and gold look",
+      "notes": [
+        "Windows are warm cream paper in a golden frame, under a chocolate title bar, with a new rounded font for titles.",
+        "Main buttons are glossy sky blue and risky ones rose pink; lists, item slots, switches, tags and bars match.",
+        "In Dark Mode the paper turns a deep cocoa.",
+        "A new logo, and your hero's plate, the minimap, joystick and pills in cream and gold too."
+      ]
+    },
+    {
+      "version": "0.9.305",
+      "date": "2026-12-05",
+      "title": "Level 100 and five-level skills",
+      "notes": [
+        "Levels now go to 100: each one counts for two of the old ones, and your hero, companions and friends moved over with you.",
+        "Skills have five levels, shown as gold sockets, and your hero earns a skill point every five levels.",
+        "Your skills went back to level 1 once, their points yours to spend again.",
+        "Round buttons have a lighter wooden rim, and in battle they match the HUD's buttons, the skills scrolling sideways."
+      ]
+    },
+    {
+      "version": "0.9.304",
+      "date": "2026-12-05",
       "title": "Bigger heroes, Shadow Snowman and cave pins",
       "notes": [
         "Your hero is drawn bigger and sharper: a new starter look, and the Traveller's and Steel Outfits redrawn to match.",

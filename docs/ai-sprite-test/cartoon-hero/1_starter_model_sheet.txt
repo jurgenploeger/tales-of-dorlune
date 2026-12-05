@@ -1,0 +1,42 @@
+Attached:
+(1) today_starter_4x8.png: my game's hero today in the starter outfit, pixel art. Four rows: short hair human, short hair elf, long hair human, long hair elf. Eight columns, the directions she faces: away (N), away-right (NE), right (E), towards-right (SE), towards you (S), towards-left (SW), left (W), away-left (NW).
+(2) scale_lineup.png: how big things are in the world today and how big I want them, in points (the hero stays 48).
+(3) cartoon_style_*.png: your own earlier test of the hand-drawn cartoon style I want: keep this style.
+
+Redraw the hero in the starter outfit in the cartoon style, as a model sheet: the master drawing every later outfit will be checked against.
+
+The game is Tales of Dorlune, a cute top-down fantasy RPG for iPhone (bright, cosy, chibi), a tribute to the 2007 MMO Fairyland Online. Camera: from high up at about 60 degrees, three-quarter view, no perspective.
+
+The hero:
+- One hero, not a boy or a girl: no lashes, make-up, lipstick or chest shape; the same face and body in all four.
+- The same face in all four: round, big friendly green eyes, a small nose and mouth, pale warm skin.
+- Ginger hair (as in the attached sheet, not your test's ponytail). Short: tousled, spiky on top, to the ears. Long: wavy, to the shoulders, loose.
+- Human: rounded ears. Elf: long pointed ears sticking out sideways and up; nothing else differs.
+- Short and long differ only in the hair.
+- The starter outfit, as in the attached sheet: a green tunic with short sleeves and a small gold clasp on each shoulder, a brown belt with a small buckle, brown trousers, brown boots. Plain, no cape, no weapon.
+- Chibi proportions: the head about a third of the height.
+
+Size and canvas, exactly:
+- 3 pixels a point. The hero is 48 points tall, so 144 pixels from the soles to the top of the hair (an elf's ear tips may go higher).
+- Each pose in a 192 x 192 cell, the feet's midpoint at (96, 183) in every cell, so cells line up for animation.
+- Transparent background, clean anti-aliased edges, no shadow on the ground, no glow.
+
+The style (as your test):
+- Smooth hand-drawn 2D cartoon at full resolution, not pixel art: no pixel grid, no dithering.
+- A bold dark brown outline round the figure, thinner on details inside.
+- Cel shading: each colour in 2 or 3 hard steps, lit from the top left, a few bright highlights. No soft gradients, no 3D render look.
+- Each colour region (skin, hair, tunic, trim, belt, trousers, boots) in its own flat tones, so the game can recolour hair, skin and the tunic.
+
+Deliver:
+1. starter_short_human.png, starter_short_elf.png, starter_long_human.png, starter_long_elf.png: each 1536 x 192, the eight directions standing still in the order N, NE, E, SE, S, SW, W, NW, one 192 cell each.
+2. For each of those four, three masks the same size, white where the part is and transparent elsewhere: _hair.png (hair only, not the outline round it), _skin.png (face, ears, arms, hands), _dye.png (red where the tunic's main cloth is, green where its trim and clasps are).
+3. scale_lineup.png, 2400 x 700: the hero (short hair human, facing you) standing on one ground line beside a bush, a picket fence, a small round tree, a big tree, a thatched cottage with its door, a town gate and a piece of stone city wall, in the same style, each drawn exactly at the proposed size in the attached lineup at 3 pixels a point (bush 72 pixels tall, fence 87, tree 288, big tree 432, cottage 396, gate 258, city wall 201). The cottage's door about 1.3 times the hero's height.
+4. contact.png: the four sheets stacked on a mid-green background.
+5. checks.json: for every cell, the bounding box and the feet's midpoint; for every sheet, the colour count of each mask region.
+
+Rules, all of them matter:
+- The face and hair are the same drawing in every direction of a sheet, and the face the same drawing across all four sheets: this sheet is what every later outfit is held to.
+- Facing right (E, NE, SE) is the mirror of facing left only where it would look right: a mirrored face is fine, but the clasps and buckle must stay where they are.
+- No text, numbers or labels on any sheet.
+- Original art only: nothing copied from any existing game.
+Zip it all.

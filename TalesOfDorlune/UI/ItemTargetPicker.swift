@@ -38,7 +38,7 @@ struct ItemTargetPicker: View {
                     VStack(alignment: .leading, spacing: 8) {
                         header
                         if count > 1 {
-                            Text(L("How many?")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.gold)
+                            Text(L("How many?")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGold)
                             AmountPicker(amount: $amount, typing: $typing, maximum: count)
                                 .padding(.bottom, 4)
                         }
@@ -59,7 +59,7 @@ struct ItemTargetPicker: View {
             .padding(20)
             .popIn()
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
         .onChange(of: count) { _, now in amount = min(amount, max(1, now)) }
     }
 
@@ -71,7 +71,7 @@ struct ItemTargetPicker: View {
                 // What it does, until something's been used; then what came of it.
                 Text(note ?? effect)
                     .font(HUDStyle.font(10))
-                    .foregroundStyle(note == nil ? HUDStyle.dim : HUDStyle.green)
+                    .foregroundStyle(note == nil ? HUDStyle.textDim : HUDStyle.textGreen)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -131,19 +131,19 @@ struct ItemTargetPicker: View {
         return Button { use(on: target, times: facts.uses) } label: {
             HStack(spacing: 10) {
                 SpriteImage(art: facts.art, size: 40)
-                    .background(Circle().fill(.white.opacity(0.06)))
+                    .background(Circle().fill(HUDStyle.well))
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(facts.name).font(HUDStyle.font(13))
-                        Text(L("Lv {level}", ["level": facts.level])).font(HUDStyle.font(10).monospacedDigit()).foregroundStyle(HUDStyle.dim)
+                        Text(L("Lv {level}", ["level": facts.level])).font(HUDStyle.font(10).monospacedDigit()).foregroundStyle(HUDStyle.textDim)
                         if facts.hp <= 0 {
-                            Text(L("Fainted")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.orange)
+                            Text(L("Fainted")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textOrange)
                         }
                     }
                     if isToy, case .pet(let pet) = target {
                         Text(toys(of: pet))
                             .font(HUDStyle.font(10))
-                            .foregroundStyle(HUDStyle.green)
+                            .foregroundStyle(HUDStyle.textGreen)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         if (item.heal ?? 0) > 0 {
@@ -156,12 +156,12 @@ struct ItemTargetPicker: View {
                 }
                 Spacer(minLength: 4)
                 if !facts.helps {
-                    Text(L("Full")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                    Text(L("Full")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textDim)
                 } else if chosen > 1 {
                     // How many a tap uses here, when it's more than one.
                     Text("×\(facts.uses)")
                         .font(HUDStyle.mono(13))
-                        .foregroundStyle(HUDStyle.gold)
+                        .foregroundStyle(HUDStyle.textGold)
                         .accessibilityLabel(isToy ? L("Gives {count}", ["count": facts.uses]) : L("Uses {count}", ["count": facts.uses]))
                 }
             }

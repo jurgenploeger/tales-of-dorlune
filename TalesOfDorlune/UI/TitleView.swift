@@ -327,7 +327,7 @@ struct TitleView: View {
             VStack(alignment: .leading, spacing: 12) {
                 LookEditor(name: $name, look: $look, raceID: raceID)
 
-                Text(L("Race")).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.dim)
+                Text(L("Race")).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.textDim)
                 AdaptiveStack(spacing: 10) {
                     ForEach(Content.shared.playableRaces) { race in
                         RaceCard(race: race, selected: race.id == raceID)
@@ -352,7 +352,7 @@ struct TitleView: View {
             }
             .padding(16)
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
         .frame(maxWidth: 640)
         .gameWindow()
         .popIn()
@@ -459,7 +459,7 @@ private struct ChangelogPanel: View {
                     .padding(.vertical, 12)
             }
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
         .frame(maxWidth: 720, maxHeight: .infinity)
         .gameWindow()
         .popIn()
@@ -509,11 +509,11 @@ private struct ChangelogPanel: View {
     private func header(_ release: ReleaseNote, isOpen: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
-                Text("v\(release.version)").font(HUDStyle.display(16)).foregroundStyle(HUDStyle.gold)
+                Text("v\(release.version)").font(HUDStyle.display(16)).foregroundStyle(HUDStyle.textGold)
                 Spacer()
-                Text(release.date).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                Text(release.date).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textDim)
                 IconImage(isOpen ? .chevronUp : .chevronDown, size: 12)
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
             }
             Text(release.title).font(HUDStyle.font(13))
                 .multilineTextAlignment(.leading)
@@ -525,7 +525,7 @@ private struct ChangelogPanel: View {
     private func lines(_ release: ReleaseNote) -> some View {
         ForEach(release.notes, id: \.self) { note in
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("•").foregroundStyle(HUDStyle.gold)
+                Text("•").foregroundStyle(HUDStyle.textGold)
                 Text(note).font(HUDStyle.body(11)).fixedSize(horizontal: false, vertical: true)
             }
             .font(HUDStyle.font(11))
@@ -547,7 +547,7 @@ private struct ChangelogPanel: View {
             // "2 / 17", like the tour's steps: short enough beside the buttons in every language.
             Text(verbatim: "\(page + 1) / \(pageCount)")
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
                 .accessibilityLabel(L("Page {page} of {count}", ["page": page + 1, "count": pageCount]))
             Spacer(minLength: 0)
             Button {
@@ -704,7 +704,7 @@ private struct TitleRoundButtonStyle: ButtonStyle {
                         .frame(width: 28, height: 28)
                         .accessibilityHidden(true)
                 } else {
-                    IconImage(icon, size: 28).foregroundStyle(HUDStyle.cream)
+                    IconImage(icon, size: 28).foregroundStyle(HUDStyle.text)
                 }
             }
                 .brightness(configuration.isPressed ? RoundTile.pressedDarken : 0)
@@ -746,12 +746,12 @@ private struct RaceCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(race.name).font(HUDStyle.font(14)).foregroundStyle(selected ? HUDStyle.gold : HUDStyle.cream)
-            Text(race.description).font(HUDStyle.body(10)).foregroundStyle(HUDStyle.dim)
+            Text(race.name).font(HUDStyle.font(14)).foregroundStyle(selected ? HUDStyle.textGold : HUDStyle.text)
+            Text(race.description).font(HUDStyle.body(10)).foregroundStyle(HUDStyle.textDim)
                 .fixedSize(horizontal: false, vertical: true)
             Text(L("HP {hp} · MP {mp} · ATK {attack} · DEF {defense} · MAG {magic} · SPD {speed}", ["hp": race.base.hp, "mp": race.base.mp, "attack": race.base.attack, "defense": race.base.defense, "magic": race.base.magic, "speed": race.base.speed]))
                 .font(HUDStyle.font(9))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)

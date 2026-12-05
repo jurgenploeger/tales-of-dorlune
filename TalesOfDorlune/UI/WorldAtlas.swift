@@ -507,7 +507,7 @@ struct WorldAtlas: View {
     private func mapButton(_ face: some View, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             face
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(PaperInk.fixed(HUDStyle.cream))
                 // 40 points across, 44 to tap (Apple's least: they were 30).
                 .frame(width: 40, height: 40)
                 // Style A's glossy round, as the HUD's (the user, 2026-12-03).
@@ -852,7 +852,7 @@ struct WorldAtlas: View {
                 Text(verbatim: "\(mark.count)")
                     .font(HUDStyle.font(12))
                     .monospacedDigit()
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                     .frame(width: 20)
@@ -893,7 +893,7 @@ struct WorldAtlas: View {
                 // Out where the whole continent shows, only where you are and what you tapped.
                 if framing.scale >= 0.45 || state == .here || selected == def.id {
                     HStack(spacing: 3) {
-                        if known, def.fence == true { IconImage(.star, size: 12).foregroundStyle(HUDStyle.gold) }
+                        if known, def.fence == true { IconImage(.star, size: 12).foregroundStyle(HUDStyle.textGold) }
                         // White and bigger, so they read over any land (playtesting 2026-10-26: gold
                         // names over the meadows couldn't be read, and they were too small).
                         label(known ? def.name : "???", size: 14, color: .white.opacity(known ? 1 : 0.7))
@@ -965,7 +965,7 @@ struct WorldAtlas: View {
     private func label(_ text: String, size: CGFloat, color: Color) -> some View {
         Text(text)
             .font(HUDStyle.title(size))
-            .foregroundStyle(color)
+            .foregroundStyle(PaperInk.matching(color))
             .lineLimit(1)
             .fixedSize()
             .shadow(color: HUDStyle.ink, radius: 0, x: 1, y: 1)
@@ -1068,7 +1068,7 @@ struct MapCompass: View {
     var body: some View {
         let turn = heading.radians
         let north = isometric ? atan2(-1.0, 0.5) + turn : atan2(sin(turn), cos(turn) * Double(squash))
-        let canvas = size * 1280 / 1033
+        let canvas = size * 1280 / 1080
         ZStack {
             Image(decorative: "WoodCompass").resizable().frame(width: canvas, height: canvas)
             Image(decorative: "WoodNeedle").resizable().frame(width: canvas, height: canvas)

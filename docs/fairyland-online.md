@@ -124,6 +124,30 @@ Not to be confused with **Fairyland Journey**, Lager's new 3D game on Steam (202
 - Pet modes, intimacy thresholds and capture items.
 - Anything ToM changed from the 2007–2019 game.
 
+## FairyLand Online Global Edition (2026)
+
+Lager Network Technologies is also bringing FO back as **FairyLand Online Global Edition**, published through
+RocketGames and coming to Steam (site: flg.rocketgames.com.tw/en/event/flg_cb/index, read 2026-12-05).
+- Its closed beta started on 25 November 2026 at 08:00 UTC; progress is wiped after it.
+- Pre-registration rewards are redeemable until 31 December 2027.
+- Its feature art ("Relive the Classics", "Self-Sufficiency": life skills and crafting) shows the game as it plays.
+
+**What FO looks like** (from those screenshots): it isn't pixel art. It's real-time 3D under a fixed, high
+three-quarter camera: low-poly characters, monsters and props with smooth, painted textures, chunky rounded
+shapes (mushroom trees, swirled leaves), real cast shadows, and a ground of tiled painted grass and paving.
+Tales of Dorlune's pixel art is our own choice, not FO's. The user wants to explore that look too
+(2026-12-05). Explore it in mock-ups first; nothing changes in the game till the user picks.
+
+## Watchlist
+
+Check these for news when FO's systems or look come up, and add what you verify above, with its date:
+- [FairyLand Online Global Edition](https://flg.rocketgames.com.tw/en/event/flg_cb/index): Lager's Steam
+  relaunch, with its closed beta, launch news and feature art.
+- [Tales of Mysteria wiki](https://talesofmysteria.com/wiki): not read yet (blocked in the cloud).
+- [FairyLand Online Global Edition](https://flg.rocketgames.com.tw/en/event/flg_cb/index) (Steam relaunch, closed beta 2026-11-25)
+- [Fairyland Journey on Steam](https://store.steampowered.com/app/4144910/Fairyland_Journey/): Lager's
+  other game, a different one.
+
 ## World
 
 The continent of Mysteria (H):
@@ -877,8 +901,13 @@ No advanced classes.
   Skills tab shows it greyed with where to go (`guildHint`), and NEW only while a level-up or joining the
   guild has just unlocked it (`Hero.newSkills`, `isNewSkill`). Raising a skill you know is still done
   anywhere. Companions learn on the Companions page as before.
-- Skill levels (ours): a skill point a level, one to learn a skill and one for each step up; ten steps to
-  Mastered (×1.8 damage, ×1 when learned, a point of MP a step). Since 0.7.72 your hero's skills keep growing
+- Skill levels (ours): since 0.9.305 (the user, 2026-12-05: "I want heroes to reach max lvl 100. Every 5
+  levels they earn a skill point to spend") five levels, learning a skill is level 1 and four points raise it
+  to Mastered (×1.8 damage, `maxSkillLevel`, `skillBoost`), shown as five gold sockets (`SkillGauge`); your
+  hero earns a point every five levels (`levelsPerSkillPoint`), companions still one a level; nothing grows past
+  mastery, so the ranks below are gone (`skillRank` is 0 or 1). Saves from before had every skill set back to
+  level 1, its points free again (`halveLevelsIfNeeded`). Before 0.9.305: a skill point a level, one to learn a
+  skill and one for each step up; ten steps to Mastered (×1.8 damage, ×1 when learned, a point of MP a step). Since 0.7.72 your hero's skills keep growing
   past it, to level 50 (playtesting 2026-10-23: "you should be able to continuously improve these skills,
   every level it becomes stronger and at certain milestones the animation in battles becomes grander"):
   1.5% of a fresh skill's strength a level (×2.4 at 50), a point of MP every five, and a milestone every ten
@@ -1170,7 +1199,12 @@ the Wishing Seal, which stays the Monster Book's last reward.
   memory (2026-10-04); check the rates on the ToM wiki.
 - **PK drops:** a player beaten in PvP drops their items. From a playtester's memory (2026-10-04);
   not in any source reachable from a cloud session. Check on the ToM wiki.
-- **Level cap 200, and no rebirth.** FO does have rebirth (the 2026 video), and we had it too until 0.7.26
+- **Level cap 100 (FO's is 200), and no rebirth.** Since 0.9.305 (the user, 2026-12-05) levels go to 100,
+  each one two of FO's: every level in the content halved (rounded up, `tools/halve_levels.py`), class and
+  monster growth doubled, EXP to the next level the two old levels' together (`expToNext`), a monster's EXP and
+  gold per level doubled, and the level gaps the game measures (the tougher battle theme 3 levels up, Auto 3
+  below, seals, drops, quest difficulty, the crowd) halved; saves from before halved once
+  (`GameSession.halveLevelsIfNeeded`). What follows was written at 200, read each level as half. FO does have rebirth (the 2026 video), and we had it too until 0.7.26
   (from level 101, back to level 1 with some strength kept). Since 0.7.27 it's gone (ours, playtesting
   2026-10-17: "Remove the thing that you reborn. The limit is just level 200. There should be armor and
   other wearable items for level 200 for prestige"): level 200 is the top, and the prize there is the

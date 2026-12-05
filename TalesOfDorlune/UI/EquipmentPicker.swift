@@ -90,7 +90,7 @@ struct EquipmentPicker: View {
                     .zIndex(1)
             }
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
     }
 
     /// Equip or Unequip on the card: done, so back to the Character tab, which shows the change.
@@ -120,7 +120,7 @@ struct EquipmentPicker: View {
                 if let bonus = item.stats?.bonusSummary, !bonus.isEmpty {
                     Text(bonus)
                         .font(HUDStyle.font(9))
-                        .foregroundStyle(HUDStyle.green)
+                        .foregroundStyle(HUDStyle.textGreen)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                 }

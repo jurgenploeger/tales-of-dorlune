@@ -126,7 +126,7 @@ struct MenuView: View {
                 .zIndex(2)
             }
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
         // The HUD's tracked quest opens once: the menu's Quests opens on the list next time.
         .onAppear { session.questToOpen = nil }
     }
@@ -361,8 +361,8 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
                             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.row)) } action: { places[item] = $0 }
                             .overlay(alignment: .trailing) {
                                 if index + 1 < pages.count, item != page, pages[index + 1] != page {
-                                    // The carved divider between two closed tabs.
-                                    Image("WoodTabDivider").resizable().frame(width: 3, height: 20)
+                                    // A faint line between two closed tabs.
+                                    Rectangle().fill(HUDStyle.barText.opacity(0.25)).frame(width: 1, height: 18)
                                         .padding(.bottom, 4)
                                         .offset(x: 1.5)
                                 }
@@ -425,8 +425,11 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
     @ViewBuilder
     private var highlight: some View {
         if let place = places[page] {
-            // The carved open tab (tools/hud_game_art.py), walnut as the page it opens onto.
-            WoodThreeSlice.tab
+            // The page's own paper, flaring into the bar, edged in honey (direction B, the user, 2026-12-05).
+            ZStack {
+                FlaredTab().fill(HUDStyle.glassTop)
+                FlaredTab(open: true).stroke(HUDStyle.frameMid, lineWidth: 1.5)
+            }
                 .frame(width: place.width + 2 * FlaredTab.flare, height: place.height)
             .offset(x: place.minX - FlaredTab.flare, y: place.minY)
             .allowsHitTesting(false)
@@ -460,8 +463,8 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
                 .fixedSize()
                 // The one you're on in gold on the glass; the others in the title bar's lettering
                 // (`HUDStyle.barText`), readable on its light blue.
-                .foregroundStyle(selected ? HUDStyle.gold : HUDStyle.barText)
-                .shadow(color: selected ? .clear : HUDStyle.barTextShadow, radius: 0, x: 0, y: 1)
+                .foregroundStyle(selected ? HUDStyle.textGold : PaperInk(glass: HUDStyle.barText, paper: HUDStyle.barText))
+                .shadow(color: selected ? .clear : HUDStyle.barTextShadow, radius: 0, x: 0, y: 1.5)
                 .padding(.horizontal, 13)
                 // Every tab as tall, so a name stays where it is as the glass slides under it (the user,
                 // 2026-11-16: "The labels shouldn't move in y position from inactive and active").
@@ -642,7 +645,7 @@ private struct PageCorner: View {
 
     var body: some View {
         ZStack {
-            PageFillet(edge: edge, open: false).fill(HUDStyle.frameMid)
+            PageFillet(edge: edge, open: false).fill(HUDStyle.chocolate[1])
             PageFillet(edge: edge, open: true).stroke(HUDStyle.frameLight.opacity(0.8), lineWidth: 1.5)
         }
         .frame(width: PageFillet.side, height: PageFillet.radius)
@@ -731,7 +734,7 @@ private struct HowItWorks: View {
         if open {
             Text(text)
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
             Button {
@@ -745,7 +748,7 @@ private struct HowItWorks: View {
                         .rotationEffect(.degrees(-90))
                 }
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
                 .frame(minHeight: 34)
                 .contentShape(Rectangle())
             }
@@ -774,7 +777,7 @@ struct ExplainWindow: View {
                         ForEach(Array(text.split(separator: "\n").enumerated()), id: \.offset) { _, paragraph in
                             Text(String(paragraph))
                                 .font(HUDStyle.body(12))
-                                .foregroundStyle(HUDStyle.cream)
+                                .foregroundStyle(HUDStyle.text)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -787,7 +790,7 @@ struct ExplainWindow: View {
             .popIn()
             .padding(24)
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
         .accessibilityAction(.escape, onClose)
     }
 }
@@ -800,13 +803,24 @@ struct SectionTitle: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text((detail.map { text + " · " + $0 } ?? text).uppercased())
-                .font(HUDStyle.title(11))
-                .foregroundStyle(HUDStyle.gold)
-                .monospacedDigit()
-                .fixedSize()
-            // The carved rule (tools/hud_game_art.py), its star by the name.
-            WoodThreeSlice(name: "WoodSectionRule", left: 1.484, right: 0.39).frame(height: 9)
+            // A cream tag in a honey line, a sparkle either side, and a dashed rule on (direction B).
+            HStack(spacing: 5) {
+                Sparkle(size: 8, color: HUDStyle.frameMid)
+                Text((detail.map { text + " · " + $0 } ?? text).uppercased())
+                    .font(HUDStyle.title(11))
+                    .tracking(1)
+                    .foregroundStyle(HUDStyle.textGold)
+                    .monospacedDigit()
+                    .fixedSize()
+                Sparkle(size: 8, color: HUDStyle.frameMid)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(HUDStyle.cardFoot))
+            .overlay(Capsule().strokeBorder(HUDStyle.frameMid, lineWidth: 1.5))
+            DashedRule()
+                .stroke(HUDStyle.paperLine, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 4]))
+                .frame(height: 2)
         }
         .padding(.top, 4)
         .accessibilityElement(children: .combine)
@@ -870,11 +884,11 @@ private struct CharacterTab: View {
                 }
                 Text("\(session.heroAppearanceRace.name) · \(session.heroClass.name)")
                     .font(HUDStyle.font(12))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                 if session.canChooseClass {
                     Text(L("Ready to choose a path! Visit a guild master in Meadowbrook."))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.green)
+                        .foregroundStyle(HUDStyle.textGreen)
                         .multilineTextAlignment(.center)
                         .frame(width: 170)
                 }
@@ -907,7 +921,7 @@ private struct CharacterTab: View {
                 // Everything known is mastered: points wait for the next skill the class unlocks.
                 Text(L("{count} saved for your next skill", ["count": session.unspentSkillPoints]))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
             }
             if session.heroSkills.isEmpty && session.learnableSkills.isEmpty {
                 EmptyNote(session.skillHint, size: 11)
@@ -924,7 +938,7 @@ private struct CharacterTab: View {
                                 .saturation(0.2)
                                 .opacity(0.55)
                             Text(skill.name)
-                                .foregroundStyle(HUDStyle.dim)
+                                .foregroundStyle(HUDStyle.textDim)
                             Spacer()
                             Text(L("Lv {level}", ["level": unlock.level]))
                                 .font(HUDStyle.font(10))
@@ -943,7 +957,7 @@ private struct CharacterTab: View {
                     withAnimation(.easeOut(duration: 0.2)) { showsAllUpcoming.toggle() }
                 }
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1030,9 +1044,9 @@ struct StatCell: View {
     var body: some View {
         HStack(spacing: size * 0.45) {
             if let icon {
-                IconImage(icon, size: (size * 1.15).rounded()).foregroundStyle(tint)
+                IconImage(icon, size: (size * 1.15).rounded()).foregroundStyle(PaperInk.matching(tint))
             }
-            Text(name).foregroundStyle(HUDStyle.dim)
+            Text(name).foregroundStyle(HUDStyle.textDim)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 4)
@@ -1078,7 +1092,7 @@ private struct PaperDoll: View {
                 .strokeBorder(.white.opacity(0.08), lineWidth: 2)
                 .frame(width: Self.radius * 2, height: Self.radius * 2)
             WalkingSprite(art: GameSession.heroArt, size: 128, weapon: session.equipped(.weapon))
-                .background(Circle().fill(.white.opacity(0.06)))
+                .background(Circle().fill(HUDStyle.well))
             ForEach(Self.ring, id: \.slot) { place in
                 let angle = place.angle * Double.pi / 180
                 DollSlot(session: session, slot: place.slot, selected: selectedSlot == place.slot) { change(place.slot) }
@@ -1132,7 +1146,7 @@ private struct DollSlot: View {
 
             Text(slot.displayName)
                 .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: PaperDoll.slot.width)
@@ -1162,7 +1176,7 @@ struct WornDoll: View {
                 .strokeBorder(.white.opacity(0.08), lineWidth: 2)
                 .frame(width: radius * 2, height: radius * 2)
             WalkingSprite(art: art, size: 128, weapon: weapon)
-                .background(Circle().fill(.white.opacity(0.06)))
+                .background(Circle().fill(HUDStyle.well))
             ForEach(PaperDoll.ring, id: \.slot) { place in
                 let angle = place.angle * Double.pi / 180
                 piece(place.slot)
@@ -1194,7 +1208,7 @@ struct WornDoll: View {
                 }
                 Text(type.displayName)
                     .font(HUDStyle.font(9))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(width: Self.size + 14)
@@ -1227,14 +1241,14 @@ struct CompanionDoll: View {
                 .strokeBorder(.white.opacity(0.08), lineWidth: 2)
                 .frame(width: radius * 2, height: radius * 2)
             SpriteImage(art: art, size: 128)
-                .background(Circle().fill(.white.opacity(0.06)))
+                .background(Circle().fill(HUDStyle.well))
             ForEach(Array(skills.prefix(Self.angles.count).enumerated()), id: \.offset) { index, skill in
                 let angle = Self.angles[index] * Double.pi / 180
                 VStack(spacing: 3) {
                     SkillIcon(skill: skill, size: 44)
                     Text(skill.name)
                         .font(HUDStyle.font(9))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .frame(width: 58)
@@ -1535,7 +1549,7 @@ private struct FriendsTab: View {
                 // The sort's panel over the friends under it.
                 .zIndex(1)
                 if others.isEmpty {
-                    Text(L("No friends match.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                    Text(L("No friends match.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
                 } else {
                     GroupedRows(others) { FriendRow(session: session, friend: $0, onOpen: onOpen) }
                 }
@@ -1615,7 +1629,7 @@ private struct FriendRow: View {
                 }
                 Text(L("Lv {level} {race} {class}", ["level": friend.level, "race": session.content.appearanceRace(friend.raceID).name, "class": session.content.classDef(friend.classID).name]))
                     .font(HUDStyle.font(10))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
                 // Their companion shows beside them; no line naming it too (the user, 2026-11-19).
                 place
             }
@@ -1650,7 +1664,7 @@ private struct FriendRow: View {
         } else {
             Text(L("Party full"))
                 .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
         }
     }
 
@@ -1661,12 +1675,12 @@ private struct FriendRow: View {
         if let spot = session.whereabouts(of: friend) {
             Text(L("Waiting for you at {map}", ["map": spot]))
                 .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.orange)
+                .foregroundStyle(HUDStyle.textOrange)
         } else if !session.isInParty(friend) {
             Text(FriendMapWindow.whereabouts(of: friend, session: session))
                 .font(HUDStyle.font(10))
                 // Dim whether they're on or not: the ONLINE badge says that already (the user, 2026-11-19).
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -1750,10 +1764,10 @@ struct FriendMapWindow: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(L("Lv {level} {race} {class}", ["level": friend.level, "race": session.content.appearanceRace(friend.raceID).name, "class": session.content.classDef(friend.classID).name]))
                                 .font(HUDStyle.font(11))
-                                .foregroundStyle(HUDStyle.dim)
+                                .foregroundStyle(HUDStyle.textDim)
                             Text(caption)
                                 .font(HUDStyle.font(12))
-                                .foregroundStyle(HUDStyle.cream)
+                                .foregroundStyle(HUDStyle.text)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
@@ -1764,7 +1778,7 @@ struct FriendMapWindow: View {
                             .frame(height: 220)
                         Text(def.name)
                             .font(HUDStyle.font(12))
-                            .foregroundStyle(HUDStyle.gold)
+                            .foregroundStyle(HUDStyle.textGold)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -1775,7 +1789,7 @@ struct FriendMapWindow: View {
             .popIn()
             .padding(24)
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
         .accessibilityAction(.escape, onClose)
         .onAppear {
             if let mapID { overview.prepare(first: [mapID]) }
@@ -1884,7 +1898,7 @@ private struct CompanionCard: View {
                 if let kind = renamed(species) {
                     Text(kind)
                         .font(HUDStyle.font(12))
-                        .foregroundStyle(HUDStyle.gold)
+                        .foregroundStyle(HUDStyle.textGold)
                 }
                 status(isActive: isActive)
                 notes(stats: stats, isActive: isActive, hint: true)
@@ -1922,9 +1936,9 @@ private struct CompanionCard: View {
             if let element = species?.element { ElementBadge(element: element) }
             Button { editing = true } label: {
                 IconImage(.edit, size: 12)
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .frame(width: 26, height: 26)
-                    .background(Circle().fill(.white.opacity(0.1)))
+                    .background(Circle().fill(HUDStyle.well))
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
@@ -1941,7 +1955,7 @@ private struct CompanionCard: View {
             let tint = resting ? HUDStyle.orange : HUDStyle.green
             Label(resting ? L("Chosen, resting") : L("Following you"), icon: resting ? GameIcon.heart : .checkCircle)
                 .font(HUDStyle.font(11))
-                .foregroundStyle(tint)
+                .foregroundStyle(PaperInk.matching(tint))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
                 .background(Capsule().fill(tint.opacity(0.15)))
@@ -1959,7 +1973,7 @@ private struct CompanionCard: View {
             // A fainted companion stays off the map and out of fights until it's healed.
             Text(isActive ? L("Fainted: it can't follow you or fight until it's healed.") : L("Fainted: heal it before it comes along."))
                 .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.orange)
+                .foregroundStyle(HUDStyle.textOrange)
                 .fixedSize(horizontal: false, vertical: true)
             if let potion {
                 Button(L("Give it a {item} ({count} left)", ["item": potion.name, "count": session.count(of: potion.id)])) { session.use(potion.id, onPet: pet.id) }
@@ -1967,19 +1981,19 @@ private struct CompanionCard: View {
             } else {
                 Text(L("No potions in your bag: a healer in town can help."))
                     .font(HUDStyle.font(10))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
             }
         }
         // Toys it has played with, and what they've added for good.
         if let toys = pet.toys, toys > 0 {
             Text(L("Toys {count}/{max}: {bonus}", ["count": toys, "max": GameSession.toysPerCompanion, "bonus": (pet.toyStats ?? .zero).bonusSummary]))
                 .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
                 .fixedSize(horizontal: false, vertical: true)
         } else if hint, !session.bagToys.isEmpty {
             Text(L("Give it a toy from your Bag."))
                 .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -1991,7 +2005,7 @@ private struct CompanionCard: View {
         if points > 0 {
             Text(points == 1 ? L("1 skill point to spend") : L("{count} skill points to spend", ["count": points]))
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
         }
     }
 
@@ -2007,13 +2021,13 @@ private struct CompanionCard: View {
                         SkillIcon(skill: skill, size: 18)
                         Text(skill.name)
                             .font(HUDStyle.font(10))
-                            .foregroundStyle(HUDStyle.cream)
+                            .foregroundStyle(HUDStyle.text)
                             .lineLimit(1)
                     }
                     .padding(.leading, 3)
                     .padding(.trailing, 9)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(.white.opacity(0.07)))
+                    .background(Capsule().fill(HUDStyle.well))
                     .contentShape(Capsule())
                     .draggable(skill.id) { SkillIcon(skill: skill, size: 28) }
                     .dropDestination(for: String.self) { ids, _ in
@@ -2044,17 +2058,17 @@ private struct CompanionCard: View {
     private func card(species: MonsterDef?, stats: Stats, isActive: Bool) -> some View {
         HStack(alignment: .top, spacing: 10) {
             SpriteImage(art: session.artID(for: pet), size: 64)
-                .background(Circle().fill(.white.opacity(0.06)))
+                .background(Circle().fill(HUDStyle.well))
             VStack(alignment: .leading, spacing: 5) {
                 nameLine(species: species, size: 14)
                 Text(renamed(species).map { L("{species} · Lv {level}", ["species": $0, "level": pet.level]) } ?? L("Lv {level}", ["level": pet.level]))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                 StatBar(label: L("HP"), value: pet.hp, maximum: stats.hp, color: HUDStyle.hp)
                 StatBar(label: L("EXP"), value: pet.exp, maximum: GameSession.expToNext(level: pet.level), color: HUDStyle.exp)
                 Text(L("ATK {attack} · DEF {defense} · MAG {magic} · SPD {speed}", ["attack": stats.attack, "defense": stats.defense, "magic": stats.magic, "speed": stats.speed]))
                     .font(HUDStyle.font(10))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
                 notes(stats: stats, isActive: isActive, hint: false)
                 chips()
                 skillPoints()
@@ -2120,14 +2134,14 @@ private struct BagTab: View {
             if full || !session.forTrade.isEmpty || note != nil {
                 HStack {
                     if full {
-                        Text(L("Full: bank something")).foregroundStyle(HUDStyle.orange)
+                        Text(L("Full: bank something")).foregroundStyle(HUDStyle.textOrange)
                     }
                     if !session.forTrade.isEmpty {
                         Label(L("{count} for trade", ["count": session.forTrade.count]), icon: .coins)
-                            .foregroundStyle(HUDStyle.gold)
+                            .foregroundStyle(HUDStyle.textGold)
                     }
                     Spacer()
-                    if let note { Text(note).foregroundStyle(HUDStyle.green) }
+                    if let note { Text(note).foregroundStyle(HUDStyle.textGreen) }
                 }
                 .font(HUDStyle.font(12))
             }
@@ -2242,14 +2256,14 @@ private struct HatchView: View {
                     SpriteImage(art: session.artID(for: pet), size: 110)
                         .transition(.scale(scale: 0.2).combined(with: .opacity))
                     IconImage(.sparkles, size: 40)
-                        .foregroundStyle(HUDStyle.gold)
+                        .foregroundStyle(HUDStyle.textGold)
                         .offset(x: 44, y: -40)
                 }
             }
             .frame(height: 120)
             Text(stage < 2 ? L("Something is hatching…") : L("{name} hatched! Your first companion.", ["name": pet.name]))
                 .font(HUDStyle.font(14))
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
             if stage >= 2 {
                 Button(L("Hello, {name}!", ["name": pet.name]), action: onDone)
                     .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
@@ -2361,7 +2375,7 @@ private struct QuestsTab: View {
             // How far through the game's quests you are, as the Monster Book counts its monsters.
             Text(L("Completed {count} of {total} quests", ["count": session.completedQuests.count, "total": session.content.quests.count]))
                 .font(HUDStyle.font(12))
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
             // Sort as the Bag's is: the panel in the HUD menu's look, no system menu.
             HStack(spacing: 8) {
                 ItemSearchField(text: $search)
@@ -2385,7 +2399,7 @@ private struct QuestsTab: View {
             if session.activeQuests.isEmpty {
                 EmptyNote(L("No active quests. Elder Oak in Meadowbrook always needs help."))
             } else if active.isEmpty {
-                Text(L("No quests match.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                Text(L("No quests match.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
             } else {
                 GroupedRows(active) { QuestListRow(session: session, quest: $0, onOpen: onOpen) }
             }
@@ -2393,7 +2407,7 @@ private struct QuestsTab: View {
         if !completed.isEmpty || shelf == .done {
             SectionTitle(text: L("Completed"), detail: completed.isEmpty ? nil : "\(completed.count)")
             if completed.isEmpty {
-                Text(L("No quests match.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                Text(L("No quests match.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
             } else {
                 GroupedRows(completed) { QuestListRow(session: session, quest: $0, onOpen: onOpen) }
             }
@@ -2477,7 +2491,7 @@ struct QuestRow: View {
                     // its own: side by side a long name and "Done! Report back" each broke in two
                     // (the user, 2026-11-17: "These quest cards look a mess").
                     if case .active(let progress, let goal) = session.status(of: quest), quest.objective.type != .deliver {
-                        Text("\(progress)/\(goal)").foregroundStyle(HUDStyle.gold).monospacedDigit().fixedSize()
+                        Text("\(progress)/\(goal)").foregroundStyle(HUDStyle.textGold).monospacedDigit().fixedSize()
                     }
                 }
                 .font(HUDStyle.font(12))
@@ -2486,19 +2500,19 @@ struct QuestRow: View {
                     // A favour: who it's for, as there's nothing to count.
                     Text(L("Take it to {name}", ["name": quest.objective.target.flatMap(session.content.npc)?.name ?? ""]))
                         .font(HUDStyle.font(11))
-                        .foregroundStyle(HUDStyle.gold)
+                        .foregroundStyle(HUDStyle.textGold)
                 case .ready:
-                    Text(L("Done! Report back")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.green)
+                    Text(L("Done! Report back")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGreen)
                 default: EmptyView()
                 }
                 if showsGiver, let giver = session.content.npc(quest.giver) {
                     let home = session.content.home(ofNPC: quest.giver)?.name
                     Text(home.map { L("From {name} · {place}", ["name": giver.name, "place": $0]) } ?? L("From {name}", ["name": giver.name]))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.gold.opacity(0.85))
+                        .foregroundStyle(HUDStyle.textGold.opacity(0.85))
                 }
                 if showsDescription {
-                    Text(quest.description).font(HUDStyle.body(11)).foregroundStyle(HUDStyle.dim)
+                    Text(quest.description).font(HUDStyle.body(11)).foregroundStyle(HUDStyle.textDim)
                 }
                 if showsGiver && expanded {
                     QuestRewardsView(session: session, quest: quest, earned: false)
@@ -2545,7 +2559,7 @@ struct DifficultyBadge: View {
             Text(difficulty.title)
         }
         .font(HUDStyle.font(9))
-        .foregroundStyle(color)
+        .foregroundStyle(PaperInk.matching(color))
         .padding(.horizontal, 5)
         .padding(.vertical, 2)
         .background(Capsule().fill(color.opacity(0.16)))
@@ -2571,7 +2585,7 @@ private struct QuestNumber: View {
     var body: some View {
         Text(L("#{number}", ["number": number]))
             .font(HUDStyle.mono(10))
-            .foregroundStyle(HUDStyle.gold.opacity(0.85))
+            .foregroundStyle(HUDStyle.textGold.opacity(0.85))
             .accessibilityLabel(L("Quest {number}", ["number": number]))
     }
 }
@@ -2604,22 +2618,22 @@ private struct QuestListRow: View {
                     QuestNumber(number: session.questNumber(quest))
                     Text(quest.title)
                         .font(HUDStyle.font(13))
-                        .foregroundStyle(finished ? HUDStyle.dim : HUDStyle.cream)
+                        .foregroundStyle(finished ? HUDStyle.textDim : HUDStyle.text)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                     progress(status)
                 }
                 Spacer(minLength: 6)
                 if finished {
-                    IconImage(.badgeCheck, size: 14).foregroundStyle(HUDStyle.green)
+                    IconImage(.badgeCheck, size: 14).foregroundStyle(HUDStyle.textGreen)
                 } else if session.isTracked(quest) {
                     // Followed on the HUD (Track, in its window).
-                    IconImage(.map, size: 14).foregroundStyle(HUDStyle.gold)
+                    IconImage(.map, size: 14).foregroundStyle(HUDStyle.textGold)
                         .accessibilityLabel(L("Tracked"))
                 }
                 IconImage(.chevronDown, size: 14)
                     .rotationEffect(.degrees(-90))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
             }
             .groupRow(gold: status == .ready)
             .contentShape(Rectangle())
@@ -2637,7 +2651,7 @@ private struct QuestListRow: View {
         case .active where quest.objective.type == .deliver:
             Text(L("Take it to {name}", ["name": quest.objective.target.flatMap(session.content.npc)?.name ?? ""]))
                 .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
                 .fixedSize(horizontal: false, vertical: true)
         case .active(let done, let goal):
             HStack(spacing: 6) {
@@ -2646,14 +2660,14 @@ private struct QuestListRow: View {
                 Text(verbatim: "\(done)/\(goal)")
                     .font(HUDStyle.font(10))
                     .monospacedDigit()
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                     .fixedSize()
             }
             .padding(.top, 2)
         case .ready:
             Text(L("Done! Report back"))
                 .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.green)
+                .foregroundStyle(HUDStyle.textGreen)
         default:
             EmptyView()
         }
@@ -2685,7 +2699,7 @@ struct QuestWindow: View {
                         follow
                         Text(quest.description)
                             .font(HUDStyle.body(12))
-                            .foregroundStyle(HUDStyle.cream)
+                            .foregroundStyle(HUDStyle.text)
                             .fixedSize(horizontal: false, vertical: true)
                         // The section's title says which: what it pays, or what you earned.
                         let earned = session.status(of: quest) == .completed
@@ -2702,7 +2716,7 @@ struct QuestWindow: View {
             .padding(24)
             .popIn()
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
         .accessibilityAction(.escape, onBack)
     }
 
@@ -2719,7 +2733,7 @@ struct QuestWindow: View {
                     GiverFace(npcID: quest.giver, size: 32)
                     Text(home.map { L("From {name} · {place}", ["name": giver.name, "place": $0]) } ?? L("From {name}", ["name": giver.name]))
                         .font(HUDStyle.font(11))
-                        .foregroundStyle(HUDStyle.gold.opacity(0.85))
+                        .foregroundStyle(HUDStyle.textGold.opacity(0.85))
                 }
             }
         }
@@ -2756,7 +2770,7 @@ struct QuestWindow: View {
         })) {
             Text(L("Track"))
                 .font(HUDStyle.font(12))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
                 .lineLimit(1)
                 .fixedSize()
         }
@@ -2785,23 +2799,23 @@ struct QuestWindow: View {
         case .active where quest.objective.type == .deliver:
             Text(L("Take it to {name}", ["name": quest.objective.target.flatMap(session.content.npc)?.name ?? ""]))
                 .font(HUDStyle.font(12))
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
         case .active(let done, let goal):
             HStack(spacing: 8) {
                 GlossyBar(fraction: CGFloat(done) / CGFloat(max(goal, 1)), color: HUDStyle.gold, height: GlossyBar.progress)
                 Text("\(done)/\(goal)")
                     .font(HUDStyle.font(12))
                     .monospacedDigit()
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
             }
         case .ready:
             Text(L("Done! Report back"))
                 .font(HUDStyle.font(12))
-                .foregroundStyle(HUDStyle.green)
+                .foregroundStyle(HUDStyle.textGreen)
         case .completed:
             Label(L("Completed"), icon: .badgeCheck, size: 12)
                 .font(HUDStyle.font(12))
-                .foregroundStyle(HUDStyle.green)
+                .foregroundStyle(HUDStyle.textGreen)
         default:
             EmptyView()
         }
@@ -2856,7 +2870,7 @@ struct QuestRewardLine: View {
             }
         }
         .font(HUDStyle.font(10))
-        .foregroundStyle(HUDStyle.dim)
+        .foregroundStyle(HUDStyle.textDim)
     }
 }
 
@@ -2909,7 +2923,7 @@ struct QuestRewardsView: View {
             if heading {
                 Text(earned ? L("You earned") : L("Reward"))
                     .font(HUDStyle.font(10))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
             }
             // A label that doesn't fit moves whole onto the next row, never breaking inside itself (the
             // user, 2026-11-11: "+1 skill point" wrapped onto two lines beside the EXP).
@@ -2928,19 +2942,19 @@ struct QuestRewardsView: View {
                 }
             }
             .font(HUDStyle.font(12))
-            .foregroundStyle(HUDStyle.cream)
+            .foregroundStyle(HUDStyle.text)
             ForEach(items) { entry in
                 HStack(spacing: 6) {
                     ItemIcon(item: entry.item, size: 22)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(entry.count > 1 ? "\(entry.item.name) ×\(entry.count)" : entry.item.name)
                             .font(HUDStyle.font(11))
-                            .foregroundStyle(HUDStyle.cream)
+                            .foregroundStyle(HUDStyle.text)
                         // A quest treasure: what it is, since you can't see one anywhere else first.
                         if session.content.isQuestTreasure(entry.item.id) {
                             Text(L("Quest treasure") + " · " + ItemInfoCard.summary(of: entry.item))
                                 .font(HUDStyle.font(9))
-                                .foregroundStyle(HUDStyle.gold)
+                                .foregroundStyle(HUDStyle.textGold)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -2949,17 +2963,17 @@ struct QuestRewardsView: View {
             ForEach(charts, id: \.self) { place in
                 Label(L("A map of the {place}: every level of it on your minimap"), icon: .map, size: 14)
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
             }
             ForEach(roads, id: \.self) { road in
                 Label(earned ? L("Opened the road {road}", ["road": road]) : L("Opens the road {road}", ["road": road]), icon: .map, size: 14)
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
             }
         }
         .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 6).fill(HUDStyle.ink.opacity(0.35)))
+        .background(RoundedRectangle(cornerRadius: 6).fill(HUDStyle.well))
     }
 }
 

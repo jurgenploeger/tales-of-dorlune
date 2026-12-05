@@ -56,7 +56,7 @@ extension GameSession {
             guard (def.crowd?.adventurers ?? 0) > 0 else { return false }
             if def.fence == true { return true }
             guard let levels = def.encounters?.levels, let low = levels.first, let high = levels.last else { return false }
-            return ((low - 10)...(high + 13)).contains(level)
+            return ((low - 5)...(high + 7)).contains(level)
         }.map { $0.id }
     }
 }

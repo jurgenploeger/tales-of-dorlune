@@ -118,7 +118,7 @@ struct ChatView: View {
                 Group {
                     // The bubble an emote pops up in, as it looks over your head.
                     if let picture = Emote.happy.bubble ?? Emote.happy.image {
-                        Image(uiImage: picture).resizable().scaledToFit().frame(width: 28, height: 26)
+                        Image(uiImage: picture).resizable().scaledToFit().frame(width: 24, height: 22)
                     }
                 }
                 .frame(width: 38, height: 38)
@@ -130,18 +130,18 @@ struct ChatView: View {
             .accessibilityLabel(L("Emotes"))
             TextField(L("Say something…"), text: $draft)
                 .font(HUDStyle.font(13))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
                 .tint(HUDStyle.gold)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 10)
-                // The carved text field (tools/hud_game_art.py), walnut for cream lettering.
-                .background(WoodThreeSlice(name: "WoodTextField", left: 0.709, right: 0.709))
+                // A white field in a honey line (direction B, the user, 2026-12-05).
+                .background(Capsule().fill(HUDStyle.cardTop).overlay(Capsule().strokeBorder(HUDStyle.paperLine, lineWidth: 2)))
                 .focused($typing)
                 .submitLabel(.send)
                 .onSubmit(send)
             Button(action: send) {
                 IconImage(.arrowRight, size: 18)
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(PaperInk.fixed(HUDStyle.cream))
                     .frame(width: 38, height: 38)
                     // Style A's glossy round (the user, 2026-12-03: every button glossy).
                     .background(GameRoundTile(tint: RoundTile.commandTint, size: 38) { EmptyView() })
@@ -212,6 +212,7 @@ struct ChatView: View {
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 14).fill(HUDStyle.ink.opacity(0.55)))
+        .offPaper()
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
@@ -275,7 +276,7 @@ struct ChatLineView: View {
             ruled {
                 Text(line.text)
                     .font(HUDStyle.body(11))
-                    .foregroundStyle(color)
+                    .foregroundStyle(PaperInk.matching(color))
                     .multilineTextAlignment(.center)
             }
         case .announcement:
@@ -283,10 +284,10 @@ struct ChatLineView: View {
             // Centred on a soft gold plate, no rim, as round as the window's cards (the user, 2026-11-16).
             HStack(alignment: .top, spacing: 7) {
                 IconImage(.sparkles, size: 14)
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                 Text(line.text)
                     .font(HUDStyle.body(12))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -301,10 +302,10 @@ struct ChatLineView: View {
             ruled {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     IconImage(ChatLineView.icon(of: line.tone ?? .system), size: 11)
-                        .foregroundStyle(color)
+                        .foregroundStyle(PaperInk.matching(color))
                     Text(line.text)
                         .font(HUDStyle.body(11))
-                        .foregroundStyle(color)
+                        .foregroundStyle(PaperInk.matching(color))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -319,7 +320,7 @@ struct ChatLineView: View {
                         who {
                             Text(line.speaker)
                                 .font(HUDStyle.font(12))
-                                .foregroundStyle(color)
+                                .foregroundStyle(PaperInk.matching(color))
                                 .lineLimit(1)
                         }
                         if let badge = line.badge {
@@ -328,12 +329,12 @@ struct ChatLineView: View {
                         Spacer(minLength: 6)
                         Text(line.time, format: .dateTime.hour().minute())
                             .font(HUDStyle.font(10))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                             .monospacedDigit()
                     }
                     Text(line.text)
                         .font(HUDStyle.body(12))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }

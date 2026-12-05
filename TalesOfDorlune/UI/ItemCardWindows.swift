@@ -32,7 +32,7 @@ struct ItemSubWindow<Inner: View>: View {
                             ItemIcon(item: item, size: 36, count: session.count(of: item.id))
                             Text(subtitle)
                                 .font(HUDStyle.font(11))
-                                .foregroundStyle(HUDStyle.dim)
+                                .foregroundStyle(HUDStyle.textDim)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                         }
@@ -50,7 +50,7 @@ struct ItemSubWindow<Inner: View>: View {
             .padding(24)
             .popIn()
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
     }
 }
 
@@ -70,7 +70,7 @@ struct ItemDropWindow: View {
         ItemSubWindow(title: L("Drop {item}", ["item": item.name]), session: session, item: item,
                       subtitle: L("It lies where you stand for a while: yours to pick back up, then anyone's."),
                       onClose: { onClose(false) }) {
-            Text(L("How many?")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.gold)
+            Text(L("How many?")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGold)
             AmountPicker(amount: $amount, typing: $typing, maximum: held)
             if !typing {
                 HStack(spacing: 10) {
@@ -142,12 +142,12 @@ struct ItemDealWindow: View {
                       subtitle: selling ? L("{gold}g each. You have {count}.", ["gold": price, "count": session.count(of: item.id)])
                                         : L("{gold}g each. You have {coins} gold.", ["gold": price, "coins": session.data.gold]),
                       onClose: onClose) {
-            Text(L("How many?")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.gold)
+            Text(L("How many?")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGold)
             AmountPicker(amount: $amount, typing: $typing, maximum: most.count)
             if let why = most.why {
                 Text(why)
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !typing {
@@ -155,11 +155,11 @@ struct ItemDealWindow: View {
                     HStack(spacing: 5) {
                         Text(L("Total"))
                             .font(HUDStyle.font(11))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                         IconImage(.coins, size: 14)
                         Text(total.formatted())
                             .font(HUDStyle.mono(13))
-                            .foregroundStyle(HUDStyle.gold)
+                            .foregroundStyle(HUDStyle.textGold)
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(L("Total: {gold} gold", ["gold": total]))
@@ -210,15 +210,15 @@ struct ItemTradeWindow: View {
                       subtitle: L("Adventurers about come over with offers: your price if they'll pay it, else what they would."),
                       onClose: onClose) {
             if !typingAmount {
-                Text(L("Price for one")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.gold)
+                Text(L("Price for one")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGold)
                 AmountPicker(amount: $price, typing: $typingPrice, maximum: GameSession.maxTradePrice, coins: true)
                 Text(L("A shop pays {gold}g. Adventurers pay up to {top}g.", ["gold": GameSession.sellPrice(of: item), "top": top]))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(price > top ? HUDStyle.orange : HUDStyle.dim)
+                    .foregroundStyle(price > top ? HUDStyle.textOrange : HUDStyle.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !typingPrice {
-                Text(L("How many?")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.gold)
+                Text(L("How many?")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGold)
                 AmountPicker(amount: $amount, typing: $typingAmount, maximum: held)
             }
             if !typingPrice && !typingAmount {
@@ -226,7 +226,7 @@ struct ItemTradeWindow: View {
                 if full {
                     Text(L("Up to {count} kinds of thing can be up for trade at once.", ["count": GameSession.maxForTrade]))
                         .font(HUDStyle.font(11))
-                        .foregroundStyle(HUDStyle.orange)
+                        .foregroundStyle(HUDStyle.textOrange)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 HStack(spacing: 10) {

@@ -23,8 +23,12 @@ struct IconTile: View {
     }
 
     private var woodSlot: some View {
-        Image("WoodSlot")
-            .resizable()
+        // A white slot fading to cream in a honey line, its shade under it (direction B, the user, 2026-12-05).
+        let shape = RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
+        return shape
+            .fill(LinearGradient(colors: [HUDStyle.cardTop, HUDStyle.cardFoot], startPoint: .top, endPoint: .bottom))
+            .background(shape.fill(HUDStyle.paperShade).offset(y: 2))
+            .overlay(shape.strokeBorder(HUDStyle.paperLine, lineWidth: 2))
             .frame(width: size, height: size)
             .overlay {
                 if let picture {
@@ -139,10 +143,11 @@ struct PaddedItemTile: View {
                     Text(count > 99 ? 99.formatted() + "+" : count.formatted())
                         .font(HUDStyle.font(10))
                         .monospacedDigit()
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                         .padding(.horizontal, 3)
                         .frame(minWidth: 19, minHeight: 18)
                         .background(Capsule().fill(HUDStyle.ink))
+                        .offPaper()
                         .overlay { Capsule().strokeBorder(HUDStyle.cream.opacity(0.8)) }
                         .fixedSize()
                         .offset(x: 4, y: -4)
@@ -161,6 +166,7 @@ struct PaddedItemTile: View {
                     IconImage(.coins, size: 11)
                         .padding(2)
                         .background(Circle().fill(HUDStyle.ink.opacity(0.85)))
+                        .offPaper()
                         .padding(3)
                 } else if let item, !empty, Content.shared.isTreasure(item.id) {
                     TreasureBadge(size: 14).padding(3)
@@ -235,7 +241,7 @@ struct GoldPill: View {
             if let picture = ArtLibrary.shared.artImage(CoinsTile.art(for: 1)) {
                 Image(uiImage: picture).resizable().interpolation(.none)
             } else {
-                IconImage(.coins, size: size * 1.4).foregroundStyle(HUDStyle.gold)
+                IconImage(.coins, size: size * 1.4).foregroundStyle(HUDStyle.textGold)
             }
         }
             .accessibilityElement(children: .ignore)
@@ -256,7 +262,7 @@ struct GoldReward: View {
                 if let picture = ArtLibrary.shared.artImage(CoinsTile.art(for: 1)) {
                     Image(uiImage: picture).resizable().interpolation(.none)
                 } else {
-                    IconImage(.coins, size: coin * 0.8).foregroundStyle(HUDStyle.gold)
+                    IconImage(.coins, size: coin * 0.8).foregroundStyle(HUDStyle.textGold)
                 }
             }
             .frame(width: coin, height: coin)
@@ -293,7 +299,7 @@ struct ArtPill: View {
                 Image(uiImage: image).resizable().interpolation(.none).scaledToFit()
                     .frame(maxWidth: image.size.width, maxHeight: image.size.height)
             } else {
-                IconImage(fallback, size: size * 1.4).foregroundStyle(HUDStyle.gold)
+                IconImage(fallback, size: size * 1.4).foregroundStyle(HUDStyle.textGold)
             }
         }
     }
@@ -316,7 +322,8 @@ struct WoodPillBody<Picture: View>: View {
             Text(text)
                 .font(HUDStyle.mono(max(10, size - 1)))
                 .monospacedDigit()
-                .foregroundStyle(HUDStyle.woodText)
+                // Cream on the pill's chocolate, in both looks (kit B).
+                .foregroundStyle(HUDStyle.barText)
                 .lineLimit(1)
                 .fixedSize()
                 // Leave clearance beyond the icon socket and before the right cap's leaf.
@@ -391,11 +398,12 @@ struct CountBadge: View {
         Text("\(count)")
             .font(HUDStyle.font(10))
             .monospacedDigit()
-            .foregroundStyle(HUDStyle.woodText)
+            .foregroundStyle(.white)
             .padding(.horizontal, 5)
             .frame(minWidth: 20, minHeight: 20)
-            // The carved round badge (tools/hud_game_art.py).
-            .background(Image("WoodCountBadge").resizable())
+            // Rose pink with a white rim, as an app's badge (direction B, the user, 2026-12-05).
+            .background(Capsule().fill(LinearGradient(colors: [Color(hex: 0xFF8FB1), HUDStyle.rosePink], startPoint: .top, endPoint: .bottom)))
+            .overlay(Capsule().strokeBorder(.white, lineWidth: 2))
             .shadow(color: .black.opacity(0.35), radius: 1, x: 0, y: 1)
             .fixedSize()
     }

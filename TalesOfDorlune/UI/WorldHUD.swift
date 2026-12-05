@@ -29,6 +29,8 @@ struct WorldHUD: View {
     let coordinator: GameCoordinator
     /// The menu button opened into its list of pages (`GameMenu`).
     @State private var menuOpen = DebugLaunch.opensHUDMenu
+    /// Settings → Gameplay → Controls: hidden, a tap on the map walks you there as before.
+    @AppStorage(GameSettings.showJoystickKey) private var showJoystick = true
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     /// The joystick and the buttons opposite it as far up from the screen's foot (the user, 2026-11-28:
     /// "equal margins from the screen edge").
@@ -130,14 +132,16 @@ struct WorldHUD: View {
                     .onTapGesture { menuOpen = false }
             }
 
-            JoystickView(input: coordinator.input)
-                .coachTarget(.joystick)
-                .stepsAside(controlsHidden || following)
-                // As far in from the edge as every other control (the HUD's own 8 points; playtesting
-                // 2026-10-17: it sat twice as far in as the toolbar opposite).
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                .padding(.bottom, bottomGap.joystick)
-                .ignoresSafeArea(.container, edges: bottomEdge)
+            if showJoystick {
+                JoystickView(input: coordinator.input)
+                    .coachTarget(.joystick)
+                    .stepsAside(controlsHidden || following)
+                    // As far in from the edge as every other control (the HUD's own 8 points; playtesting
+                    // 2026-10-17: it sat twice as far in as the toolbar opposite).
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                    .padding(.bottom, bottomGap.joystick)
+                    .ignoresSafeArea(.container, edges: bottomEdge)
+            }
 
             VStack(alignment: .trailing, spacing: 10) {
                 if let id = session.nearbyNPC, let npc = Content.shared.npc(id) {
@@ -372,18 +376,19 @@ private struct HeroPlateRow: View {
     var body: some View {
         let plateWidth: CGFloat = TopLeft.width - Self.plateX
         let plateY: CGFloat = (HeroRing.side - Self.plateHeight) / 2
-        // The plate's pixels to points (its drawing is 376 tall, from row 452, its caps fixed).
-        let k: CGFloat = Self.plateHeight / 376
-        let grooveX: CGFloat = Self.plateX + 386 * k
-        let grooveWidth: CGFloat = Self.plateX + plateWidth - 138 * k - grooveX
+        // The plate's pixels to points (kit B's drawing is 396 tall, from row 442 and column 58, its caps
+        // fixed; its grooves' fills from column 437 to 85 short of its right end, `asset_checks.json`).
+        let k: CGFloat = Self.plateHeight / 396
+        let grooveX: CGFloat = Self.plateX + 379 * k
+        let grooveWidth: CGFloat = Self.plateX + plateWidth - 85 * k - grooveX
         let nameX: CGFloat = grooveX + GrooveBar.labelInset
         let nameWidth: CGFloat = grooveWidth - 2 * GrooveBar.labelInset
-        let grooveHeight: CGFloat = 53 * k
-        let hpY: CGFloat = plateY + 109 * k
+        let grooveHeight: CGFloat = 52 * k
+        let hpY: CGFloat = plateY + 125 * k
         let nameHeight: CGFloat = 16
         let nameY: CGFloat = hpY - nameHeight - 1
-        let mpY: CGFloat = plateY + 190 * k
-        let xpY: CGFloat = plateY + 269 * k
+        let mpY: CGFloat = plateY + 205 * k
+        let xpY: CGFloat = plateY + 285 * k
         ZStack(alignment: .topLeading) {
             WoodThreeSlice.heroPlate
                 .frame(width: plateWidth, height: Self.plateHeight)
@@ -461,9 +466,9 @@ private struct GrooveBar: View {
     }
 }
 
-/// Your face in the carved ring (`WoodPortraitRing`, its window 779 of the ring's 1041 pixels), the
-/// whole ring inside `side` square (its drawing, socket and all, is 1122 by 1083), and your level on a
-/// badge over the socket carved at its lower left, growing with its digits.
+/// Your face in the ring (`WoodPortraitRing`, kit B: its window 750 of the ring's 1000 pixels, moved to the
+/// canvas's middle by tools/hud_game_art.py), the whole ring inside `side` square (its drawing, socket and
+/// all, is 1020 square), and your level on a badge over the socket at its lower left, growing with its digits.
 private struct HeroRing: View {
     let face: UIImage
     let level: Int
@@ -473,15 +478,15 @@ private struct HeroRing: View {
     static let side: CGFloat = 72
 
     var body: some View {
-        let k: CGFloat = Self.side / 1122
+        let k: CGFloat = Self.side / 1020
         let canvas: CGFloat = 1280 * k
         // The ring's middle (the canvas's) from the middle of its drawing's box, which sits in the square's.
-        let centre = CGSize(width: 40.5 * k, height: -17.5 * k)
-        let window: CGFloat = 779 * k
-        // The socket's middle, (184, 1053) on the canvas, in the square, and the badge's offset from its
+        let centre = CGSize(width: 10 * k, height: -10 * k)
+        let window: CGFloat = 750 * k
+        // The socket's middle, (265, 1015) on the canvas, in the square, and the badge's offset from its
         // bottom-left corner (the badge 17 by 15 at least, centred on it, never past the square's left).
-        let socketX: CGFloat = (184 - 640) * k + centre.width + Self.side / 2
-        let socketY: CGFloat = (1053 - 640) * k + centre.height + Self.side / 2
+        let socketX: CGFloat = (265 - 640) * k + centre.width + Self.side / 2
+        let socketY: CGFloat = (1015 - 640) * k + centre.height + Self.side / 2
         let badgeX: CGFloat = max(0, socketX - 8.5)
         let badgeY: CGFloat = socketY + 7.5 - Self.side
         let badgeFill = Color.adaptive(light: Color(red: 0.97, green: 0.9, blue: 0.76), dark: Color(red: 0.2, green: 0.13, blue: 0.09))
@@ -592,7 +597,7 @@ private struct FoldedParty: View {
             .padding(.vertical, 4)
             // As wide as the faces and the arrow (playtesting 2026-10-30: "The width of the bar of the
             // party should be auto width"), not the row above's.
-            .background(HUDStyle.panel(shape: HUDStyle.hudPanelShape))
+            .paperPanel(HUDStyle.hudPanelShape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L("Show your whole party"))
@@ -638,7 +643,7 @@ private struct PartyMemberRow: View {
         let grooveStart = Self.height * Self.leftCap - 1
         let grooveWidth = width - grooveStart - Self.height * Self.rightCap
         let nameText = Text(verbatim: name).foregroundStyle(HUDStyle.nameYellow)
-        let detailText = Text(verbatim: detail).foregroundStyle(HUDStyle.cream)
+        let detailText = Text(verbatim: detail).foregroundStyle(HUDStyle.text)
         return WoodThreeSlice(name: "WoodPartyFrame", left: Self.leftCap, right: Self.rightCap)
             .frame(width: width, height: Self.height)
             .overlay(alignment: .leading) {
@@ -691,9 +696,9 @@ private struct Portrait: View {
             .clipShape(Circle())
             .overlay {
                 if size > 40 {
-                    // Your face in the carved ring (`WoodPortraitRing`, its window 779 of its 1041 pixels),
-                    // your level in the socket carved on its lower left.
-                    let canvas = size * 1280 / 779
+                    // Your face in the ring (`WoodPortraitRing`, its window 750 of its 1000 pixels),
+                    // your level in the socket on its lower left.
+                    let canvas = size * 1280 / 750
                     Image("WoodPortraitRing")
                         .resizable()
                         .frame(width: canvas, height: canvas)
@@ -703,7 +708,7 @@ private struct Portrait: View {
                                 .foregroundStyle(HUDStyle.ink)
                                 .lineLimit(1)
                                 .fixedSize()
-                                .offset(x: -456.0 / 1280 * canvas, y: 413.0 / 1280 * canvas)
+                                .offset(x: -375.0 / 1280 * canvas, y: 375.0 / 1280 * canvas)
                         }
                         .allowsHitTesting(false)
                 } else {
@@ -779,10 +784,10 @@ private struct TrackedQuestPlate: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     IconImage(MenuTab.quests.icon, size: 11)
-                        .foregroundStyle(HUDStyle.gold)
+                        .foregroundStyle(HUDStyle.textGold)
                     Text(quest.title)
                         .font(HUDStyle.font(11))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -793,13 +798,13 @@ private struct TrackedQuestPlate: View {
                         Text(verbatim: "\(done)/\(goal)")
                             .font(HUDStyle.font(10))
                             .monospacedDigit()
-                            .foregroundStyle(HUDStyle.gold)
+                            .foregroundStyle(HUDStyle.textGold)
                             .fixedSize()
                     }
                 } else if let step = session.nextStep(of: quest) {
                     Text(step)
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(ready ? HUDStyle.green : HUDStyle.gold)
+                        .foregroundStyle(ready ? HUDStyle.textGreen : HUDStyle.textGold)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -809,7 +814,7 @@ private struct TrackedQuestPlate: View {
             .padding(.vertical, 6)
             .frame(width: Self.width, alignment: .leading)
             .frame(minHeight: 34)
-            .background(HUDStyle.panel(shape: HUDStyle.hudPanelShape))
+            .paperPanel(HUDStyle.hudPanelShape)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleStyle())
@@ -830,14 +835,14 @@ private struct JoinedPartyPlate: View {
     var body: some View {
         HStack(spacing: 6) {
             IconImage(.users, size: 13)
-                .foregroundStyle(HUDStyle.green)
+                .foregroundStyle(HUDStyle.textGreen)
             VStack(alignment: .leading, spacing: 0) {
                 Text(L("In {name}'s party", ["name": leader.name]))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                 Text(L("{count} of them, and you", ["count": count]))
                     .font(HUDStyle.font(9))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -853,7 +858,7 @@ private struct JoinedPartyPlate: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
         .frame(width: TopLeft.width)
-        .background(HUDStyle.panel(shape: HUDStyle.hudPanelShape))
+        .paperPanel(HUDStyle.hudPanelShape)
     }
 }
 
@@ -959,6 +964,7 @@ private struct GameMenu: View {
         .padding(.horizontal, 4)
         .frame(width: HUDMargins.width)
         .background(Self.surface(RoundedRectangle(cornerRadius: HUDMargins.radius)))
+        .onPaper()
         .overlay(alignment: .topTrailing) {
             OrangeCloseButton {
                 SoundEffects.shared.play(.tap, volume: 0.7)
@@ -1054,7 +1060,7 @@ private struct MinimapWindow: View {
     private let size: CGFloat = 118
     /// The carved ring round it (`WoodMinimapRing`), and the picture it's drawn on, its pendant and all.
     private let ring: CGFloat = 143
-    private var ringCanvas: CGFloat { ring * 1280 / 1127 }
+    private var ringCanvas: CGFloat { ring * 1280 / 1080 }
     private let zoom: CGFloat = 5
     /// The rotated map layer must be big enough to cover the window's corners.
     private let layer: CGFloat = 420
@@ -1107,7 +1113,6 @@ private struct MinimapWindow: View {
         .overlay {
             Image("WoodMinimapRing")
                 .resizable()
-                .overlay { Image(decorative: "WoodMinimapSage").resizable() }
                 .frame(width: ringCanvas, height: ringCanvas)
                 .allowsHitTesting(false)
         }
@@ -1156,7 +1161,7 @@ private struct WoodCompass: View {
     let size: CGFloat
 
     var body: some View {
-        let canvas = size * 1280 / 1033
+        let canvas = size * 1280 / 1080
         ZStack {
             Image("WoodCompass").resizable().frame(width: canvas, height: canvas)
             Image("WoodNeedle").resizable().frame(width: canvas, height: canvas)

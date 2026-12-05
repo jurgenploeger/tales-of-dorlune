@@ -32,8 +32,8 @@ settings_dark | newgame,menu=settings,weather=clear,dark | 8
 meadowbrook_dark | newgame,dark                  | 8
 land_banner  | newgame,map=sunny_meadow,weather=clear,hour=12 | 1
 land_banner_land | newgame,map=sunny_meadow,landscape,weather=clear,hour=12 | 1
-desert_homes | newgame,level=60,map=genie_desert,weather=clear,hour=12 | 8
-glimmerbough | newgame,level=80,map=starfall_isle,weather=clear,hour=12 | 8
+desert_homes | newgame,level=30,map=genie_desert,weather=clear,hour=12 | 8
+glimmerbough | newgame,level=40,map=starfall_isle,weather=clear,hour=12 | 8
 battle_dark  | newgame,map=sunny_meadow,battle,dark | 15
 npc_dark     | newgame,npc=elder,dark            | 8
 battle_ru    | newgame,lang=ru,map=sunny_meadow,battle | 15
@@ -41,30 +41,30 @@ npc_ko       | newgame,lang=ko,npc=elder         | 8
 barber       | newgame,npc=barber,gold=2000,wares | 8
 # Dyeing armour (playtesting 2026-10-30): the barber's Dye armour window, a dyed plate worn, plates and dyes
 # in the bag; the hero in dyed copper on the map; a gem's card with Mix, and the Bag with dyes and a dyed piece.
-dye_window   | newgame,level=12,npc=barber,equip=copper_plate~crimson_dye+copper_gauntlets,bag=copper_plate+copper_helm+azure_dye+crimson_dye+golden_dye,dyeing | 8
-dye_hero     | newgame,class=fighter,level=12,map=meadowbrook,equip=copper_plate~crimson_dye+copper_helm~crimson_dye+copper_gauntlets~azure_dye+copper_boots~azure_dye,hour=12,weather=clear | 8
+dye_window   | newgame,level=6,npc=barber,equip=copper_plate~crimson_dye+copper_gauntlets,bag=copper_plate+copper_helm+azure_dye+crimson_dye+golden_dye,dyeing | 8
+dye_hero     | newgame,class=fighter,level=6,map=meadowbrook,equip=copper_plate~crimson_dye+copper_helm~crimson_dye+copper_gauntlets~azure_dye+copper_boots~azure_dye,hour=12,weather=clear | 8
 # Outfits (items.json `outfit`, OutfitArt): the hero drawn whole from an outfit's sheets on the map, in
 # battle and in the Character window, a dyed one on an elf.
-outfit_hero      | newgame,level=15,map=meadowbrook,equip=outfit_traveller+wooden_sword,hour=12,weather=clear | 8
-outfit_battle    | newgame,level=15,race=elf,style=long,map=sunny_meadow,equip=outfit_steel+iron_axe,battle=1 | 8
-outfit_character | newgame,level=15,race=elf,style=crop,equip=outfit_traveller~crimson_dye~golden_dye+oak_staff,menu=character | 6
+outfit_hero      | newgame,level=8,map=meadowbrook,equip=outfit_traveller+wooden_sword,hour=12,weather=clear | 8
+outfit_battle    | newgame,level=8,race=elf,style=long,map=sunny_meadow,equip=outfit_steel+iron_axe,battle=1 | 8
+outfit_character | newgame,level=8,race=elf,style=crop,equip=outfit_traveller~crimson_dye~golden_dye+oak_staff,menu=character | 6
 dye_gem_card | newgame,menu=bag,bag=agate+sheepskin,inspect=agate | 8
-dye_bag      | newgame,class=fighter,level=12,menu=bag,bag=amber_dye+olive_dye+emerald_dye+azure_dye+golden_dye+crimson_dye+snow_white_dye+lavender_dye+midnight_dye+copper_plate+copper_plate~crimson_dye+silver_plate~golden_dye+iron_plate~emerald_dye+mage_robe~crimson_dye+copper_hide~midnight_dye+leather_vest~azure_dye | 8
+dye_bag      | newgame,class=fighter,level=6,menu=bag,bag=amber_dye+olive_dye+emerald_dye+azure_dye+golden_dye+crimson_dye+snow_white_dye+lavender_dye+midnight_dye+copper_plate+copper_plate~crimson_dye+silver_plate~golden_dye+iron_plate~emerald_dye+mage_robe~crimson_dye+copper_hide~midnight_dye+leather_vest~azure_dye | 8
 # Weapons take a dye too (0.9.8): the window with a sword in hand and an axe and staff in the bag, and the
 # hero holding a dyed sword.
-dye_weapons  | newgame,class=fighter,level=40,npc=barber,equip=steel_sword~crimson_dye,bag=steel_axe+oak_staff~azure_dye+golden_dye+emerald_dye,dyeing | 8
-dye_held     | newgame,class=fighter,level=40,map=meadowbrook,equip=steel_sword~crimson_dye,hour=12,weather=clear | 8
+dye_weapons  | newgame,class=fighter,level=20,npc=barber,equip=steel_sword~crimson_dye,bag=steel_axe+oak_staff~azure_dye+golden_dye+emerald_dye,dyeing | 8
+dye_held     | newgame,class=fighter,level=20,map=meadowbrook,equip=steel_sword~crimson_dye,hour=12,weather=clear | 8
 # Snow White keeps its shading (0.9.22): a white plate's shadows and edge, not one white blob.
-dye_white    | newgame,class=fighter,level=40,map=meadowbrook,equip=silver_plate~snow_white_dye+silver_helm~snow_white_dye+silver_gauntlets~snow_white_dye,hour=12,weather=clear | 8
+dye_white    | newgame,class=fighter,level=20,map=meadowbrook,equip=silver_plate~snow_white_dye+silver_helm~snow_white_dye+silver_gauntlets~snow_white_dye,hour=12,weather=clear | 8
 # Dyed axes keep their handles; gold and white keep their depth (0.9.22): an axe in hand, and axes and
 # swords in the bag in Crimson, Golden and Snow White.
-dye_axe      | newgame,class=fighter,level=150,map=meadowbrook,equip=starfall_axe~crimson_dye,hour=12,weather=clear | 8
-dye_axe_bag  | newgame,class=fighter,level=150,menu=bag,bag=starfall_axe+starfall_axe~crimson_dye+starfall_axe~golden_dye+starfall_axe~snow_white_dye+battle_axe~crimson_dye+twin_blade_axe~golden_dye+steel_sword~golden_dye+steel_sword~snow_white_dye | 8
+dye_axe      | newgame,class=fighter,level=75,map=meadowbrook,equip=starfall_axe~crimson_dye,hour=12,weather=clear | 8
+dye_axe_bag  | newgame,class=fighter,level=75,menu=bag,bag=starfall_axe+starfall_axe~crimson_dye+starfall_axe~golden_dye+starfall_axe~snow_white_dye+battle_axe~crimson_dye+twin_blade_axe~golden_dye+steel_sword~golden_dye+steel_sword~snow_white_dye | 8
 # A trim takes a second dye (0.9.8): the window on Trim with a two-colour plate worn, the hero in midnight
 # plate trimmed in gold, a two-colour sword in hand, and an elf wizard's robe and hat trimmed.
-dye_trim_window | newgame,class=fighter,level=40,npc=barber,equip=copper_plate~crimson_dye~golden_dye+iron_longsword~~golden_dye,bag=copper_helm+leather_vest+golden_dye+azure_dye+snow_white_dye,dyeing=trim | 8
-dye_trim_hero   | newgame,class=fighter,level=40,map=meadowbrook,equip=copper_plate~midnight_dye~golden_dye+copper_helm~midnight_dye~golden_dye+iron_longsword~midnight_dye~golden_dye,hour=12,weather=clear | 8
-dye_trim_robe   | newgame,race=elf,class=mage,level=40,map=meadowbrook,equip=copper_robe~crimson_dye~snow_white_dye+copper_hat~crimson_dye~snow_white_dye+oak_staff~emerald_dye~golden_dye,hour=12,weather=clear | 8
+dye_trim_window | newgame,class=fighter,level=20,npc=barber,equip=copper_plate~crimson_dye~golden_dye+iron_longsword~~golden_dye,bag=copper_helm+leather_vest+golden_dye+azure_dye+snow_white_dye,dyeing=trim | 8
+dye_trim_hero   | newgame,class=fighter,level=20,map=meadowbrook,equip=copper_plate~midnight_dye~golden_dye+copper_helm~midnight_dye~golden_dye+iron_longsword~midnight_dye~golden_dye,hour=12,weather=clear | 8
+dye_trim_robe   | newgame,race=elf,class=mage,level=20,map=meadowbrook,equip=copper_robe~crimson_dye~snow_white_dye+copper_hat~crimson_dye~snow_white_dye+oak_staff~emerald_dye~golden_dye,hour=12,weather=clear | 8
 # A banker's word, Open the bank under it; and the bank in its own window, the bag over the bank.
 banker       | newgame,npc=meadow_banker,bag=potion+seal_stone,gold=500 | 8
 bank         | newgame,bank=meadow_banker,bag=potion+seal_stone,gold=500 | 8
@@ -100,17 +100,17 @@ continent_rocky_night | newgame,map=crystal_mountain,at=9_1,weather=clear,hour=2
 # 2026-10-21: a see-through blue block went about with a party there, a companion's size).
 # The companion's face in its badge, centred on its head (0.9.23): a Poison Skeleton's spark beside its
 # skull pulled the crop off it.
-pet_badge_skeleton | newgame,level=40,map=sunny_meadow,pet=poison_skeleton,weather=clear,hour=12 | 6
-pet_dusk_frost_bear | newgame,level=163,map=snow_white_forest,pet=frost_bear,weather=clear,hour=18 | 6
-pet_dusk_snowman | newgame,level=163,map=snow_white_forest,pet=snowman,weather=clear,hour=18 | 6
-pet_dusk_shadow_snowman | newgame,level=163,map=snow_white_forest,pet=shadow_snowman,weather=clear,hour=18 | 6
-pet_dusk_temple_jelly | newgame,level=163,map=snow_white_forest,pet=temple_jelly,weather=clear,hour=18 | 6
-pet_dusk_frosted_phantom | newgame,level=163,map=snow_white_forest,pet=frosted_phantom,weather=clear,hour=18 | 6
-pet_dusk_frosted_earth_lion | newgame,level=163,map=snow_white_forest,pet=frosted_earth_lion,weather=clear,hour=18 | 6
-pet_dusk_frost_puff | newgame,level=163,map=snow_white_forest,pet=frost_puff,weather=clear,hour=18 | 6
-pet_dusk_gem_crawler | newgame,level=163,map=snow_white_forest,pet=gem_crawler,weather=clear,hour=18 | 6
-pet_dusk_crimson_gem_crawler | newgame,level=163,map=snow_white_forest,pet=crimson_gem_crawler,weather=clear,hour=18 | 6
-pet_dusk_azure_golden_cloud | newgame,level=163,map=snow_white_forest,pet=azure_golden_cloud,weather=clear,hour=18 | 6
+pet_badge_skeleton | newgame,level=20,map=sunny_meadow,pet=poison_skeleton,weather=clear,hour=12 | 6
+pet_dusk_frost_bear | newgame,level=82,map=snow_white_forest,pet=frost_bear,weather=clear,hour=18 | 6
+pet_dusk_snowman | newgame,level=82,map=snow_white_forest,pet=snowman,weather=clear,hour=18 | 6
+pet_dusk_shadow_snowman | newgame,level=82,map=snow_white_forest,pet=shadow_snowman,weather=clear,hour=18 | 6
+pet_dusk_temple_jelly | newgame,level=82,map=snow_white_forest,pet=temple_jelly,weather=clear,hour=18 | 6
+pet_dusk_frosted_phantom | newgame,level=82,map=snow_white_forest,pet=frosted_phantom,weather=clear,hour=18 | 6
+pet_dusk_frosted_earth_lion | newgame,level=82,map=snow_white_forest,pet=frosted_earth_lion,weather=clear,hour=18 | 6
+pet_dusk_frost_puff | newgame,level=82,map=snow_white_forest,pet=frost_puff,weather=clear,hour=18 | 6
+pet_dusk_gem_crawler | newgame,level=82,map=snow_white_forest,pet=gem_crawler,weather=clear,hour=18 | 6
+pet_dusk_crimson_gem_crawler | newgame,level=82,map=snow_white_forest,pet=crimson_gem_crawler,weather=clear,hour=18 | 6
+pet_dusk_azure_golden_cloud | newgame,level=82,map=snow_white_forest,pet=azure_golden_cloud,weather=clear,hour=18 | 6
 continent_rocky | newgame,map=crystal_mountain,at=9_1,weather=clear,hour=12 | 8
 continent_rocky_coast | newgame,map=crystal_mountain,at=-31_-75,weather=clear,hour=12 | 8
 continent_swamp_edge | newgame,map=sunny_meadow,at=18_-56,weather=clear,hour=12 | 8
@@ -129,31 +129,31 @@ mountain_face   | newgame,map=valley_of_fear,hill=tallest,face,landscape,weather
 # a picket fence, a low stone wall, a row of the land's own props (lanterns, an avenue; along Frog
 # Swamp's roads, which run corner to corner, rows only); and a range
 # that may have no trail up it.
-road_fade      | newgame,level=30,map=frog_swamp,near=valley_of_fear,weather=clear,hour=12 | 8
-road_fade_land | newgame,level=30,map=frog_swamp,near=valley_of_fear,landscape,weather=clear,hour=12 | 8
+road_fade      | newgame,level=15,map=frog_swamp,near=valley_of_fear,weather=clear,hour=12 | 8
+road_fade_land | newgame,level=15,map=frog_swamp,near=valley_of_fear,landscape,weather=clear,hour=12 | 8
 roadside_fence | newgame,map=sunny_meadow,roadside=fence,weather=clear,hour=12 | 8
-roadside_wall  | newgame,level=60,map=genie_desert,roadside=wall,weather=clear,hour=12 | 8
-roadside_row   | newgame,level=20,map=twilight_woods,roadside=row,weather=clear,hour=12 | 8
+roadside_wall  | newgame,level=30,map=genie_desert,roadside=wall,weather=clear,hour=12 | 8
+roadside_row   | newgame,level=10,map=twilight_woods,roadside=row,weather=clear,hour=12 | 8
 roadside_land  | newgame,map=swan_lake,roadside=row,landscape,weather=clear,hour=12 | 8
-roadside_swamp | newgame,level=30,map=frog_swamp,roadside=row,landscape,weather=clear,hour=12 | 8
+roadside_swamp | newgame,level=15,map=frog_swamp,roadside=row,landscape,weather=clear,hour=12 | 8
 hill_bare      | newgame,map=sunny_meadow,hill=1,face,weather=clear,hour=12 | 8
 # A terraced range's slopes drawn on the screen's pixels, not stretched up it (0.9.240; the user, 2026-11-26:
 # "We use a lot of stretched pixel art", Lotus Land's ramps in streaks): its faces and the ramps behind them.
-slope_lotus      | newgame,level=40,map=lotus_land,hill=0,face,weather=clear,hour=12 | 8
-slope_lotus_back | newgame,level=40,map=lotus_land,hill=0,weather=clear,hour=12 | 8
+slope_lotus      | newgame,level=20,map=lotus_land,hill=0,face,weather=clear,hour=12 | 8
+slope_lotus_back | newgame,level=20,map=lotus_land,hill=0,weather=clear,hour=12 | 8
 # Ingothold's countryside meeting Shiverdell: both sides blend pixel by pixel, and the road across too
 # (0.9.237, 0.9.238; the user, 2026-11-26: "In the land border it's still a hard line").
-border_ingothold | newgame,level=60,map=goldburg,border=valley_of_fear,weather=clear,hour=12 | 8
+border_ingothold | newgame,level=30,map=goldburg,border=valley_of_fear,weather=clear,hour=12 | 8
 # Glimmerbough's fairy tree houses drawn at their own size (0.9.244, ChatGPT's), by day and their windows lit at night.
-fairy_houses       | newgame,level=80,map=starfall_isle,at=4_4,weather=clear,hour=12 | 8
-fairy_houses_night | newgame,level=80,map=starfall_isle,at=4_4,weather=clear,hour=23 | 8
+fairy_houses       | newgame,level=40,map=starfall_isle,at=4_4,weather=clear,hour=12 | 8
+fairy_houses_night | newgame,level=40,map=starfall_isle,at=4_4,weather=clear,hour=23 | 8
 # The countryside round the towns and cities, as full as the lands round it (playtesting 2026-10-15),
 # and a road into a city lined.
-countryside_city | newgame,level=60,map=goldburg,at=-50_0,weather=clear,hour=12 | 8
+countryside_city | newgame,level=30,map=goldburg,at=-50_0,weather=clear,hour=12 | 8
 # Ingothold's road into the Genie Desert at the line (playtesting 2026-10-16: it stepped there).
-road_crossing  | newgame,level=60,map=goldburg,at=44_-46,weather=clear,hour=17 | 8
+road_crossing  | newgame,level=30,map=goldburg,at=44_-46,weather=clear,hour=17 | 8
 countryside_village | newgame,map=meadowbrook,at=-60_10,weather=clear,hour=12 | 8
-roadside_city  | newgame,level=60,map=rainbow_city,roadside=row,weather=clear,hour=12 | 8
+roadside_city  | newgame,level=30,map=rainbow_city,roadside=row,weather=clear,hour=12 | 8
 # Back on the map after a won fight, the lands round you laid out meanwhile: playtesting saw a
 # chunk's ground gone after one, the sea showing through under its scenery.
 after_battle_rocky | newgame,map=crystal_mountain,at=9_1,battle,win,back,weather=clear,hour=12 | 25
@@ -163,7 +163,7 @@ border_gate  | newgame,map=sunny_meadow,border=frog_swamp,landscape,weather=clea
 border_rocks | newgame,map=sunny_meadow,border=pineapple_shore,landscape,weather=clear,hour=12 | 6
 border_fence | newgame,map=frog_swamp,border=twilight_woods,landscape,weather=clear,hour=12 | 6
 # Snow coming over a green land by a snowy one's border, the trees there capped (2026-11-25).
-snow_border | newgame,level=60,map=swan_lake,border=snow_white_forest,landscape,weather=clear,hour=12 | 6
+snow_border | newgame,level=30,map=swan_lake,border=snow_white_forest,landscape,weather=clear,hour=12 | 6
 border_sand  | newgame,map=frog_swamp,border=goldburg_lake,weather=clear,hour=12 | 6
 # The swamp's border with the dark woods once roads join the two (both quests done): its fence gone,
 # you walk over anywhere, and the two grounds meet along a winding line, each one's trees on its own.
@@ -207,70 +207,70 @@ storm_night  | newgame,map=frog_swamp,hour=23,weather=storm   | 15
 fog          | newgame,map=twilight_woods,hour=8,weather=fog  | 15
 # Larkspur at 4 a.m.: its pale lavender haze and tint darkened by the night like the rest, not a
 # bright veil over it (playtesting 2026-10-25: "kinda misty").
-night_larkspur | newgame,level=60,map=bluebird,hour=4,weather=clear | 10
+night_larkspur | newgame,level=30,map=bluebird,hour=4,weather=clear | 10
 snowfall     | newgame,map=snow_white_forest,hour=14,weather=snow | 15
-battle_timer | newgame,level=44,class=fighter,learn=bash+first_aid+power_strike+whirlwind,map=rat_cavern,battle=2,turntimer=40 | 15
-battle_auto  | newgame,level=60,class=fighter,pet=pineapple,friends=2,map=sunny_meadow,battle=3,auto,fast | 1
+battle_timer | newgame,level=22,class=fighter,learn=bash+first_aid+power_strike+whirlwind,map=rat_cavern,battle=2,turntimer=40 | 15
+battle_auto  | newgame,level=30,class=fighter,pet=pineapple,friends=2,map=sunny_meadow,battle=3,auto,fast | 1
 # A row with few skills yet: More at the left end, the rest closed up at the right (playtesting 2026-11-01).
-battle_few_skills | newgame,level=12,class=fighter,learn=bash,map=sunny_meadow,battle=2 | 15
-battle_more  | newgame,level=30,class=fighter,pet=pineapple,map=sunny_meadow,battle=2,more,turntimer=40 | 15
-battle_more_land | newgame,level=30,class=fighter,pet=pineapple,map=sunny_meadow,battle=2,more,turntimer=40,landscape | 15
+battle_few_skills | newgame,level=6,class=fighter,learn=bash,map=sunny_meadow,battle=2 | 15
+battle_more  | newgame,level=15,class=fighter,pet=pineapple,map=sunny_meadow,battle=2,more,turntimer=40 | 15
+battle_more_land | newgame,level=15,class=fighter,pet=pineapple,map=sunny_meadow,battle=2,more,turntimer=40,landscape | 15
 # The bull companions in portrait, facing northwest (their idle and attack diagonals; the white
 # outline played there, 2026-11-30); and a row of all three bulls as foes.
-bull_blaze_pet  | newgame,level=60,class=fighter,pet=red_bull,map=valley_of_fear,battle=2,turntimer=40 | 15
-bull_shadow_pet | newgame,level=60,class=fighter,pet=shadow_red_bull,map=valley_of_fear,battle=2,turntimer=40 | 15
-bull_black_pet  | newgame,level=60,class=fighter,pet=black_bull,map=valley_of_fear,battle=2,turntimer=40 | 15
-bull_foes       | newgame,level=60,class=fighter,map=valley_of_fear,battle=3,foes=red_bull:40+shadow_red_bull:40+black_bull:40 | 15
+bull_blaze_pet  | newgame,level=30,class=fighter,pet=red_bull,map=valley_of_fear,battle=2,turntimer=40 | 15
+bull_shadow_pet | newgame,level=30,class=fighter,pet=shadow_red_bull,map=valley_of_fear,battle=2,turntimer=40 | 15
+bull_black_pet  | newgame,level=30,class=fighter,pet=black_bull,map=valley_of_fear,battle=2,turntimer=40 | 15
+bull_foes       | newgame,level=30,class=fighter,map=valley_of_fear,battle=3,foes=red_bull:20+shadow_red_bull:20+black_bull:20 | 15
 character    | newgame,menu=character            | 8
-character_weapon | newgame,level=40,class=fighter,equip=iron_plate+steel_sword,menu=character | 8
-character_gear | newgame,level=70,class=fighter,equip=dragon_mail+battle_axe+dragonhide_gauntlets+phoenix_amulet+cloudstep_boots+power_band,menu=character | 8
-character_gear_land | newgame,level=70,class=fighter,equip=dragon_mail+battle_axe+dragonhide_gauntlets+phoenix_amulet+cloudstep_boots+power_band,menu=character,landscape | 8
+character_weapon | newgame,level=20,class=fighter,equip=iron_plate+steel_sword,menu=character | 8
+character_gear | newgame,level=35,class=fighter,equip=dragon_mail+battle_axe+dragonhide_gauntlets+phoenix_amulet+cloudstep_boots+power_band,menu=character | 8
+character_gear_land | newgame,level=35,class=fighter,equip=dragon_mail+battle_axe+dragonhide_gauntlets+phoenix_amulet+cloudstep_boots+power_band,menu=character,landscape | 8
 # Level 200 is the top (0.7.27, playtesting 2026-10-17: "The limit is just level 200. There should be
 # armor and other wearable items for level 200 for prestige"): the Goldleaf gear on each guild and race,
 # the gold name at 200, Elder Oak's quests (and no rebirth panel), and a piece's card in the bag.
-goldleaf_fighter | newgame,level=200,class=fighter,equip=goldleaf_plate+goldleaf_blade+goldleaf_gauntlets+goldleaf_pendant+goldleaf_boots+goldleaf_ring,menu=character | 8
-goldleaf_mage    | newgame,level=200,class=mage,equip=goldleaf_robe+goldleaf_staff+goldleaf_pendant+goldleaf_ring,menu=character | 8
-goldleaf_elf     | newgame,race=elf,level=200,class=tamer,equip=goldleaf_plate+goldleaf_whip,weather=clear,hour=12 | 8
-goldleaf_dwarf   | newgame,race=dwarf,level=200,class=fighter,equip=goldleaf_plate+goldleaf_axe,weather=clear,hour=12 | 8
-goldleaf_name    | newgame,level=200,class=mage,equip=goldleaf_robe+goldleaf_staff,weather=clear,hour=12,landscape | 8
-quest_living_legend | newgame,level=200,class=fighter,npc=elder,done=hope_of_meadowbrook+jelly_trouble+new_friend+wish_upon_a_star+choose_path+pineapple_harvest+bouncy_menace+swamp_song+forest_friends+valley_lights+rat_king+slime_gold+grumpy_oak+great_wisp | 8
-quest_goldleaf_dragon | newgame,level=200,class=fighter,npc=elder,done=hope_of_meadowbrook+jelly_trouble+new_friend+wish_upon_a_star+choose_path+pineapple_harvest+bouncy_menace+swamp_song+forest_friends+valley_lights+rat_king+slime_gold+grumpy_oak+great_wisp+living_legend+goldleaf_warden | 8
-goldleaf_card    | newgame,level=200,class=fighter,bag=goldleaf_plate,menu=bag,inspect=goldleaf_plate | 8
+goldleaf_fighter | newgame,level=100,class=fighter,equip=goldleaf_plate+goldleaf_blade+goldleaf_gauntlets+goldleaf_pendant+goldleaf_boots+goldleaf_ring,menu=character | 8
+goldleaf_mage    | newgame,level=100,class=mage,equip=goldleaf_robe+goldleaf_staff+goldleaf_pendant+goldleaf_ring,menu=character | 8
+goldleaf_elf     | newgame,race=elf,level=100,class=tamer,equip=goldleaf_plate+goldleaf_whip,weather=clear,hour=12 | 8
+goldleaf_dwarf   | newgame,race=dwarf,level=100,class=fighter,equip=goldleaf_plate+goldleaf_axe,weather=clear,hour=12 | 8
+goldleaf_name    | newgame,level=100,class=mage,equip=goldleaf_robe+goldleaf_staff,weather=clear,hour=12,landscape | 8
+quest_living_legend | newgame,level=100,class=fighter,npc=elder,done=hope_of_meadowbrook+jelly_trouble+new_friend+wish_upon_a_star+choose_path+pineapple_harvest+bouncy_menace+swamp_song+forest_friends+valley_lights+rat_king+slime_gold+grumpy_oak+great_wisp | 8
+quest_goldleaf_dragon | newgame,level=100,class=fighter,npc=elder,done=hope_of_meadowbrook+jelly_trouble+new_friend+wish_upon_a_star+choose_path+pineapple_harvest+bouncy_menace+swamp_song+forest_friends+valley_lights+rat_king+slime_gold+grumpy_oak+great_wisp+living_legend+goldleaf_warden | 8
+goldleaf_card    | newgame,level=100,class=fighter,bag=goldleaf_plate,menu=bag,inspect=goldleaf_plate | 8
 character_spare | newgame,bag=leather_gloves+shell_pendant,menu=character | 8
-character_title_bronze | newgame,level=12,title=apprentice,menu=character | 8
-character_title_legend | newgame,level=160,title=legend,menu=character | 8
-companions   | newgame,level=5,menu=companions   | 8
-companions_active | newgame,level=60,pet=jelly,menu=companions | 8
-companions_many | newgame,level=80,pet=emerald_pegasus+water_slug+jelly,toys=10,bag=toy_ball,menu=companions | 8
+character_title_bronze | newgame,level=6,title=apprentice,menu=character | 8
+character_title_legend | newgame,level=80,title=legend,menu=character | 8
+companions   | newgame,level=3,menu=companions   | 8
+companions_active | newgame,level=30,pet=jelly,menu=companions | 8
+companions_many | newgame,level=40,pet=emerald_pegasus+water_slug+jelly,toys=10,bag=toy_ball,menu=companions | 8
 landscape    | newgame,map=rainbow_city,landscape | 8
 rat_cavern   | newgame,map=rat_cavern            | 8
-cave_dark    | newgame,level=44,class=fighter,pet=pineapple,friends=2,map=rat_cavern | 15
+cave_dark    | newgame,level=22,class=fighter,pet=pineapple,friends=2,map=rat_cavern | 15
 behind_wall  | newgame,map=rat_cavern,at=-5_5        | 8
 # Inside a cave where you come in from each land (from=<land>): on the side you walked into its mouth
 # from, north into the Gooey Grotto and the Hollow from Emerald Road (in at their south side), north into
 # the Rat Cavern from Shiverdell (south) and east from Lotus Land (west).
-cave_in_downs   | newgame,level=12,map=slime_cave,from=northern_grassland | 8
-cave_in_valley  | newgame,level=30,map=rat_cavern,from=valley_of_fear | 8
-cave_in_lotus   | newgame,level=40,map=rat_cavern,from=lotus_land | 8
-cave_in_emerald | newgame,level=190,map=mysterious_cave,from=emerald_road | 8
+cave_in_downs   | newgame,level=6,map=slime_cave,from=northern_grassland | 8
+cave_in_valley  | newgame,level=15,map=rat_cavern,from=valley_of_fear | 8
+cave_in_lotus   | newgame,level=20,map=rat_cavern,from=lotus_land | 8
+cave_in_emerald | newgame,level=95,map=mysterious_cave,from=emerald_road | 8
 # The Whispering Hollow's map (playtesting 2026-11-01): twice as long, Moonglow's mouth on the west and
 # Emerald Road's at the far east end, the road running the length of it through the village.
-cave_hollow_map | newgame,level=176,map=mysterious_cave,from=moonglow,worldmap | 12
+cave_hollow_map | newgame,level=88,map=mysterious_cave,from=moonglow,worldmap | 12
 # Deeper caves (playtesting 2026-10-18: "you should be able to go deeper in a cave, similar to
 # runescape", then "only the new land should have 2 deeper cave levels with the drake in the deepest"):
 # by the Glimmerdeep's ladder down, on each level under it by its stairs back up, and the drake at the bottom.
-cave_ladder        | newgame,level=160,map=glimmerdeep,from=glimmerdeep_depths | 8
-depths_glimmer     | newgame,level=162,map=glimmerdeep_depths,from=glimmerdeep | 8
-depths_glimmer_map | newgame,level=162,map=glimmerdeep_depths,from=glimmerdeep,worldmap | 12
-depths_ladder      | newgame,level=162,map=glimmerdeep_depths,from=glimmerdeep_heart | 8
-depths_heart       | newgame,level=165,map=glimmerdeep_heart,from=glimmerdeep_depths | 8
-depths_battle      | newgame,level=162,class=fighter,map=glimmerdeep_depths,from=glimmerdeep,battle=4 | 15
-pet_late_a | newgame,level=150,map=starfall_isle,pet=nebula_puff,weather=clear,hour=12 | 8
-pet_late_b | newgame,level=150,map=rosen_lake,pet=frost_bear,weather=clear,hour=12 | 8
-pet_late_c | newgame,level=150,map=glimmerdeep,pet=crystal_widow | 8
+cave_ladder        | newgame,level=80,map=glimmerdeep,from=glimmerdeep_depths | 8
+depths_glimmer     | newgame,level=81,map=glimmerdeep_depths,from=glimmerdeep | 8
+depths_glimmer_map | newgame,level=81,map=glimmerdeep_depths,from=glimmerdeep,worldmap | 12
+depths_ladder      | newgame,level=81,map=glimmerdeep_depths,from=glimmerdeep_heart | 8
+depths_heart       | newgame,level=83,map=glimmerdeep_heart,from=glimmerdeep_depths | 8
+depths_battle      | newgame,level=81,class=fighter,map=glimmerdeep_depths,from=glimmerdeep,battle=4 | 15
+pet_late_a | newgame,level=75,map=starfall_isle,pet=nebula_puff,weather=clear,hour=12 | 8
+pet_late_b | newgame,level=75,map=rosen_lake,pet=frost_bear,weather=clear,hour=12 | 8
+pet_late_c | newgame,level=75,map=glimmerdeep,pet=crystal_widow | 8
 # Its whole map once Pip's A Map of the Deep is done (playtesting 2026-10-19), and Pip offering it.
-depths_charted     | newgame,level=162,map=glimmerdeep_depths,from=glimmerdeep,done=the_fallen_star+glimmerdeep_crabs+a_map_of_the_deep,worldmap | 12
-quest_pip_map      | newgame,level=152,map=starfall_isle,at=3_-28,npc=pip_lamplighter,done=lanterns_of_glimmerbough+sleeping_moonflowers+the_crystal_garden+a_lantern_for_lune+the_fallen_star+glimmerdeep_crabs,weather=clear,hour=12 | 8
+depths_charted     | newgame,level=81,map=glimmerdeep_depths,from=glimmerdeep,done=the_fallen_star+glimmerdeep_crabs+a_map_of_the_deep,worldmap | 12
+quest_pip_map      | newgame,level=76,map=starfall_isle,at=3_-28,npc=pip_lamplighter,done=lanterns_of_glimmerbough+sleeping_moonflowers+the_crystal_garden+a_lantern_for_lune+the_fallen_star+glimmerdeep_crabs,weather=clear,hour=12 | 8
 behind_tree  | newgame,map=smiling_forest,at=0_-14   | 15
 intro_story  | intro                             | 6
 intro_shadows | intro=2                          | 6
@@ -289,51 +289,51 @@ intro_ja     | intro,lang=ja                     | 6
 # <name>.mp4, e.g. `intro_play_film | intro=4,record=60 | 2` (How to play from its start). Films run
 # about 140 MB a minute, so add one for a dispatched run and take it out again.
 coach        | newgame,coach                     | 9
-gear_plate   | newgame,level=30,equip=dragon_mail+wooden_sword+ruby_ring      | 8
-gear_cloak   | newgame,level=30,equip=snow_cloak+oak_staff+speed_boots        | 8
+gear_plate   | newgame,level=15,equip=dragon_mail+wooden_sword+ruby_ring      | 8
+gear_cloak   | newgame,level=15,equip=snow_cloak+oak_staff+speed_boots        | 8
 hair_elf     | newgame,race=elf,style=spiky,menu=character                    | 8
 face_female  | newgame,gender=female                                          | 8
 face_elf_male | newgame,race=elf,gender=male                                  | 8
-hood_dwarf   | newgame,race=dwarf,level=30,equip=ranger_cloak                 | 8
+hood_dwarf   | newgame,race=dwarf,level=15,equip=ranger_cloak                 | 8
 # Gloves, boots and necklaces show on the hero in their colours, and armour with its own walk sheet keeps
 # the hair below the helmet or hood (0.7.28, playtesting 2026-10-17: "Gauntlets, boots and necklaces should
 # also change the appearance"; "The armors and colours should be more distinct for every gender, race").
-trinkets_her   | newgame,gender=female,level=60,equip=falcon_gloves+traveler_boots+phoenix_amulet,weather=clear,hour=12 | 8
-trinkets_char  | newgame,gender=female,level=70,class=fighter,equip=dragon_mail+dragonhide_gauntlets+speed_boots+phoenix_amulet+battle_axe,menu=character | 8
-plate_her      | newgame,gender=female,level=70,class=fighter,equip=iron_plate+dragonhide_gauntlets+cloudstep_boots+amber_amulet,weather=clear,hour=12 | 8
-plate_elf      | newgame,race=elf,level=70,class=fighter,equip=dragon_mail+falcon_gloves+speed_boots+moonstone_pendant,weather=clear,hour=12 | 8
-cloak_dwarf_her | newgame,race=dwarf,gender=female,level=80,equip=snow_cloak+iron_gauntlets+speed_boots+shell_pendant,weather=clear,hour=12 | 8
+trinkets_her   | newgame,gender=female,level=30,equip=falcon_gloves+traveler_boots+phoenix_amulet,weather=clear,hour=12 | 8
+trinkets_char  | newgame,gender=female,level=35,class=fighter,equip=dragon_mail+dragonhide_gauntlets+speed_boots+phoenix_amulet+battle_axe,menu=character | 8
+plate_her      | newgame,gender=female,level=35,class=fighter,equip=iron_plate+dragonhide_gauntlets+cloudstep_boots+amber_amulet,weather=clear,hour=12 | 8
+plate_elf      | newgame,race=elf,level=35,class=fighter,equip=dragon_mail+falcon_gloves+speed_boots+moonstone_pendant,weather=clear,hour=12 | 8
+cloak_dwarf_her | newgame,race=dwarf,gender=female,level=40,equip=snow_cloak+iron_gauntlets+speed_boots+shell_pendant,weather=clear,hour=12 | 8
 # Armour tiers like RuneScape's (0.7.29, playtesting 2026-10-17: "There should be all kinds of colors for
 # different armor levels, just like in runescape"): a set in each guild's cut, the colour telling the level.
-tiers_fighter  | newgame,level=125,class=fighter,equip=ruby_plate+ruby_gauntlets+ruby_boots,menu=character | 8
-tiers_onyx_her | newgame,gender=female,level=45,class=fighter,equip=onyx_plate+onyx_gauntlets+onyx_boots,weather=clear,hour=12 | 8
-tiers_mage     | newgame,race=elf,level=150,class=mage,equip=amethyst_robe+amethyst_gauntlets+amethyst_boots,weather=clear,hour=12 | 8
-tiers_tamer    | newgame,race=dwarf,gender=female,level=80,class=tamer,equip=jade_hide+jade_gauntlets+jade_boots,weather=clear,hour=12 | 8
-tiers_sapphire | newgame,race=elf,gender=male,level=60,class=fighter,equip=sapphire_plate+sapphire_gauntlets+sapphire_boots,weather=clear,hour=12 | 8
-tiers_shop     | newgame,level=60,npc=goldburg_shop,wares | 8
+tiers_fighter  | newgame,level=63,class=fighter,equip=ruby_plate+ruby_gauntlets+ruby_boots,menu=character | 8
+tiers_onyx_her | newgame,gender=female,level=23,class=fighter,equip=onyx_plate+onyx_gauntlets+onyx_boots,weather=clear,hour=12 | 8
+tiers_mage     | newgame,race=elf,level=75,class=mage,equip=amethyst_robe+amethyst_gauntlets+amethyst_boots,weather=clear,hour=12 | 8
+tiers_tamer    | newgame,race=dwarf,gender=female,level=40,class=tamer,equip=jade_hide+jade_gauntlets+jade_boots,weather=clear,hour=12 | 8
+tiers_sapphire | newgame,race=elf,gender=male,level=30,class=fighter,equip=sapphire_plate+sapphire_gauntlets+sapphire_boots,weather=clear,hour=12 | 8
+tiers_shop     | newgame,level=30,npc=goldburg_shop,wares | 8
 # The stronger ethers (playtesting 2026-11-01): Mega-Ether and Max-Ether in Glimmerbough's shop.
-shop_ethers    | newgame,level=140,npc=glimmer_shop,wares | 8
+shop_ethers    | newgame,level=70,npc=glimmer_shop,wares | 8
 # Festive seasons and their hats, like RuneScape's holiday events (0.7.30, playtesting 2026-10-17: "Also
 # add festive items like party, halloween, Christmas and Easter"): the season's first gift brings a hat
 # (`date=` sets the day), the hats on every body, and the crowd wearing them in town.
-festive_gift   | newgame,level=30,map=meadowbrook,date=10-31,gift | 10
-festive_halloween | newgame,level=30,map=meadowbrook,date=10-31,equip=green_halloween_mask,weather=clear,hour=20 | 8
-festive_party  | newgame,gender=female,level=40,map=rainbow_city,date=01-01,equip=purple_party_hat,weather=clear,hour=12 | 8
-festive_christmas | newgame,race=dwarf,level=60,map=meadowbrook,date=12-24,equip=santa_hat+copper_hide,weather=snow,hour=12 | 8
-festive_easter | newgame,race=elf,gender=female,level=20,map=meadowbrook,date=2027-03-28,equip=bunny_ears,weather=clear,hour=12 | 8
-festive_char   | newgame,race=elf,gender=male,level=60,class=fighter,date=01-01,equip=sapphire_plate+yellow_party_hat+sapphire_gauntlets+sapphire_boots,menu=character | 8
+festive_gift   | newgame,level=15,map=meadowbrook,date=10-31,gift | 10
+festive_halloween | newgame,level=15,map=meadowbrook,date=10-31,equip=green_halloween_mask,weather=clear,hour=20 | 8
+festive_party  | newgame,gender=female,level=20,map=rainbow_city,date=01-01,equip=purple_party_hat,weather=clear,hour=12 | 8
+festive_christmas | newgame,race=dwarf,level=30,map=meadowbrook,date=12-24,equip=santa_hat+copper_hide,weather=snow,hour=12 | 8
+festive_easter | newgame,race=elf,gender=female,level=10,map=meadowbrook,date=2027-03-28,equip=bunny_ears,weather=clear,hour=12 | 8
+festive_char   | newgame,race=elf,gender=male,level=30,class=fighter,date=01-01,equip=sapphire_plate+yellow_party_hat+sapphire_gauntlets+sapphire_boots,menu=character | 8
 # Worn gear drawn by Retro Diffusion (0.7.43, playtesting 2026-10-19: "The blue robe and chain mail look bad. Also hats,
 # weapons and capes look bad"): a robe and chain mail with walk sheets of their own, a cape, a scarf and a crown cut
 # out of reference sheets and fitted to each body (tools/wear_art.py).
-wear_robe_scarf | newgame,race=elf,gender=female,level=60,class=mage,date=12-24,equip=sapphire_robe+red_christmas_scarf+santa_hat+storyleaf_cape,menu=character | 8
-wear_chain_crown | newgame,race=dwarf,level=30,class=fighter,date=01-01,equip=gilded_chain_mail+red_party_hat+monster_book_cape,weather=clear,hour=12 | 8
-wear_mask_human | newgame,level=30,class=fighter,date=10-31,equip=chain_mail+blue_halloween_mask,menu=character | 8
+wear_robe_scarf | newgame,race=elf,gender=female,level=30,class=mage,date=12-24,equip=sapphire_robe+red_christmas_scarf+santa_hat+storyleaf_cape,menu=character | 8
+wear_chain_crown | newgame,race=dwarf,level=15,class=fighter,date=01-01,equip=gilded_chain_mail+red_party_hat+monster_book_cape,weather=clear,hour=12 | 8
+wear_mask_human | newgame,level=15,class=fighter,date=10-31,equip=chain_mail+blue_halloween_mask,menu=character | 8
 # A mask on a deep skin tone (2026-10-19: "The mask front view shows a gap in the face": the face wasn't found on it).
-wear_mask_deep | newgame,level=90,class=fighter,skin=deep,date=10-31,equip=woodcutters_coat+red_halloween_mask,menu=character | 8
+wear_mask_deep | newgame,level=45,class=fighter,skin=deep,date=10-31,equip=woodcutters_coat+red_halloween_mask,menu=character | 8
 # Masks on dwarves (2026-10-24: "The mask is not placed correctly": a spiky fringe's highlight and a glint on mail passed
 # for eyes, and the mask slid off the face or sat on the beard).
-wear_mask_dwarf | newgame,race=dwarf,gender=female,style=spiky,hair=blue,level=30,class=tamer,date=10-31,equip=copper_hide+green_halloween_mask,menu=character | 8
-wear_mask_beard | newgame,race=dwarf,level=30,class=fighter,date=10-31,equip=chain_mail+blue_halloween_mask,menu=character | 8
+wear_mask_dwarf | newgame,race=dwarf,gender=female,style=spiky,hair=blue,level=15,class=tamer,date=10-31,equip=copper_hide+green_halloween_mask,menu=character | 8
+wear_mask_beard | newgame,race=dwarf,level=15,class=fighter,date=10-31,equip=chain_mail+blue_halloween_mask,menu=character | 8
 hair_blue    | newgame,hair=blue                                              | 8
 hair_elf_male | newgame,race=elf,gender=male,hair=black,menu=character        | 8
 hair_dwarf_female | newgame,race=dwarf,gender=female,hair=white                | 8
@@ -346,49 +346,49 @@ look_male_dwarf | titlepage=create,race=dwarf,gender=male,hair=black | 6
 # braids to their palest strands, and Golden Plate gold on a dwarf.
 colours_ponytail | newgame,gender=female,hair=black,weather=clear,hour=12 | 8
 colours_braids   | newgame,race=dwarf,gender=female,hair=black,weather=clear,hour=12 | 8
-colours_plate_dwarf | newgame,race=dwarf,level=40,equip=golden_plate,weather=clear,hour=12 | 8
+colours_plate_dwarf | newgame,race=dwarf,level=20,equip=golden_plate,weather=clear,hour=12 | 8
 elf_crop     | newgame,race=elf,style=crop,hair=brown                          | 8
-item_info    | newgame,level=12,npc=shop,info=iron_axe                           | 8
-item_info_fighter | newgame,level=40,class=fighter,equip=iron_axe,npc=rainbow_shop,info=steel_sword | 8
+item_info    | newgame,level=6,npc=shop,info=iron_axe                           | 8
+item_info_fighter | newgame,level=20,class=fighter,equip=iron_axe,npc=rainbow_shop,info=steel_sword | 8
 item_info_material | newgame,npc=shop,info=bronze_ingot                         | 8
-equip_change | newgame,class=fighter,level=16,equip=leather_vest,bag=cloth_tunic+chain_mail+silk_robe+mossy_leather_vest+dragon_mail,menu=character,change=armor | 8
-equip_detail | newgame,class=fighter,level=16,equip=leather_vest,bag=cloth_tunic+chain_mail+silk_robe+dragon_mail,menu=character,change=armor,inspect=chain_mail | 8
-equip_locked | newgame,class=fighter,level=16,equip=leather_vest,bag=cloth_tunic+chain_mail+silk_robe+dragon_mail,menu=character,change=armor,inspect=dragon_mail | 8
+equip_change | newgame,class=fighter,level=8,equip=leather_vest,bag=cloth_tunic+chain_mail+silk_robe+mossy_leather_vest+dragon_mail,menu=character,change=armor | 8
+equip_detail | newgame,class=fighter,level=8,equip=leather_vest,bag=cloth_tunic+chain_mail+silk_robe+dragon_mail,menu=character,change=armor,inspect=chain_mail | 8
+equip_locked | newgame,class=fighter,level=8,equip=leather_vest,bag=cloth_tunic+chain_mail+silk_robe+dragon_mail,menu=character,change=armor,inspect=dragon_mail | 8
 # Better gear in the bag: the gold upgrade arrow on its slot, and in the gear list (sorted Best for
 # you, with search and Can wear) and the Bag (search, sort, kinds).
-gear_upgrade | newgame,class=fighter,level=40,equip=bronze_broadsword,bag=silver_sword+luna_axe+wooden_sword+cloth_tunic,menu=character | 8
-gear_find    | newgame,class=fighter,level=40,equip=bronze_broadsword,bag=silver_sword+luna_axe+wooden_sword+luna_staff+battle_axe+bronze_sword,menu=character,change=weapon | 8
-bag_find     | newgame,class=fighter,level=40,equip=bronze_broadsword,bag=silver_sword+luna_axe+wooden_sword+cloth_tunic+potion+seal_stone,menu=bag | 8
+gear_upgrade | newgame,class=fighter,level=20,equip=bronze_broadsword,bag=silver_sword+luna_axe+wooden_sword+cloth_tunic,menu=character | 8
+gear_find    | newgame,class=fighter,level=20,equip=bronze_broadsword,bag=silver_sword+luna_axe+wooden_sword+luna_staff+battle_axe+bronze_sword,menu=character,change=weapon | 8
+bag_find     | newgame,class=fighter,level=20,equip=bronze_broadsword,bag=silver_sword+luna_axe+wooden_sword+cloth_tunic+potion+seal_stone,menu=bag | 8
 # The item icons redrawn in the clean look (docs/pixel-style.md, Item icons) beside RD's Potion and the
 # grained ones: the seal stones, the clover and a heap of coins; and the coin piles in the bank.
 clean_icons  | newgame,menu=bag,bag=potion+seal_stone+moon_seal+heart_seal+star_seal+wishing_seal+lucky_clover+ether+iron_axe+homeward_feather,gold=20000 | 8
 clean_coins  | newgame,bank=meadow_banker,bag=potion+seal_stone+lucky_clover,gold=60 | 8
-armour_bag   | newgame,class=fighter,level=200,menu=bag,bag=cloth_tunic+leather_vest+chain_mail+iron_plate+dragon_mail+mage_robe+ranger_cloak+snow_cloak+tamer_jacket+copper_hide+ruby_plate+jade_robe+golden_dragon_mail+mossy_leather_vest+sapphire_hide+rose_snow_cloak | 8
+armour_bag   | newgame,class=fighter,level=100,menu=bag,bag=cloth_tunic+leather_vest+chain_mail+iron_plate+dragon_mail+mage_robe+ranger_cloak+snow_cloak+tamer_jacket+copper_hide+ruby_plate+jade_robe+golden_dragon_mail+mossy_leather_vest+sapphire_hide+rose_snow_cloak | 8
 # A quest giver with nothing left says why and points to work elsewhere; the high-level quest givers.
-quest_giver_done | newgame,class=fighter,level=103,map=swan_lake,done=wishes_of_a_duckling,npc=swan_keeper | 8
-quest_old_ox     | newgame,class=fighter,level=103,map=secret_plain,npc=old_ox | 8
-quest_little_crab | newgame,class=fighter,level=125,map=hachoo_island,npc=little_crab | 8
+quest_giver_done | newgame,class=fighter,level=52,map=swan_lake,done=wishes_of_a_duckling,npc=swan_keeper | 8
+quest_old_ox     | newgame,class=fighter,level=52,map=secret_plain,npc=old_ox | 8
+quest_little_crab | newgame,class=fighter,level=63,map=hachoo_island,npc=little_crab | 8
 # Quest treasures: gear only a quest gives. Its card (gold frame, where it comes from), the treasures
 # a save that finished those quests gets by post, in the Bag and on the map, and one on offer.
-treasure_card    | newgame,class=fighter,level=100,menu=bag,bag=oxhide_mail,inspect=oxhide_mail | 8
+treasure_card    | newgame,class=fighter,level=50,menu=bag,bag=oxhide_mail,inspect=oxhide_mail | 8
 # Rarity on each slot's rim (0.9.86): common, uncommon, rare, epic and legendary side by side, and a rare item's card.
-rarity_bag   | newgame,class=fighter,level=200,menu=bag,bag=potion+iron_longsword+toy_bear+lioras_hat+goldleaf_blade+wishing_seal+star_seal+oxhide_mail+bronze_sword+pet_egg | 8
-rarity_card  | newgame,class=fighter,level=200,menu=bag,bag=toy_bear+potion,inspect=toy_bear | 8
+rarity_bag   | newgame,class=fighter,level=100,menu=bag,bag=potion+iron_longsword+toy_bear+lioras_hat+goldleaf_blade+wishing_seal+star_seal+oxhide_mail+bronze_sword+pet_egg | 8
+rarity_card  | newgame,class=fighter,level=100,menu=bag,bag=toy_bear+potion,inspect=toy_bear | 8
 # A potion's card in the Bag: Drop, Trade and Use under it (playtesting 2026-10-26), and the window
 # each opens over it: how many to drop; a price and how many to put up for trade; who gets it, and how
 # many; upright and on its side.
 drop_card        | newgame,menu=bag,bag=potion+potion,inspect=potion | 8
 item_drop        | newgame,menu=bag,bag=potion+potion,inspect=potion,itemwindow=drop | 8
 item_trade       | newgame,menu=bag,bag=potion+potion,inspect=potion,itemwindow=trade | 8
-item_use         | newgame,level=30,pet=jelly,hp=0.4,bag=potion+potion+potion+ether,menu=bag,inspect=potion,use=potion | 8
+item_use         | newgame,level=15,pet=jelly,hp=0.4,bag=potion+potion+potion+ether,menu=bag,inspect=potion,use=potion | 8
 item_card_de     | newgame,menu=bag,bag=potion+potion+iron_axe,inspect=iron_axe,lang=de | 8
 item_trade_land  | newgame,menu=bag,bag=potion+potion,inspect=potion,itemwindow=trade,landscape | 8
 item_drop_land   | newgame,menu=bag,bag=potion+potion,inspect=potion,itemwindow=drop,landscape | 8
 # The Bag as one grid, six to a row upright (playtesting 2026-10-26), its count after the title, and
 # its Sort panel; the bank the same, upright and on its side.
-bag_grid         | newgame,class=fighter,level=40,equip=bronze_broadsword,bag=silver_sword+luna_axe+wooden_sword+cloth_tunic+potion+potion+seal_stone+ether+hi_potion+iron_axe+bronze_ingot+bamboo+homeward_feather+toy_ball,menu=bag,gold=250 | 8
-bag_grid_land    | newgame,class=fighter,level=40,equip=bronze_broadsword,bag=silver_sword+luna_axe+wooden_sword+cloth_tunic+potion+potion+seal_stone+ether+hi_potion+iron_axe+bronze_ingot+bamboo+homeward_feather+toy_ball,menu=bag,gold=250,landscape | 8
-bag_sort         | newgame,class=fighter,level=40,bag=silver_sword+potion+seal_stone+ether+iron_axe,menu=bag,sortopen | 8
+bag_grid         | newgame,class=fighter,level=20,equip=bronze_broadsword,bag=silver_sword+luna_axe+wooden_sword+cloth_tunic+potion+potion+seal_stone+ether+hi_potion+iron_axe+bronze_ingot+bamboo+homeward_feather+toy_ball,menu=bag,gold=250 | 8
+bag_grid_land    | newgame,class=fighter,level=20,equip=bronze_broadsword,bag=silver_sword+luna_axe+wooden_sword+cloth_tunic+potion+potion+seal_stone+ether+hi_potion+iron_axe+bronze_ingot+bamboo+homeward_feather+toy_ball,menu=bag,gold=250,landscape | 8
+bag_sort         | newgame,class=fighter,level=20,bag=silver_sword+potion+seal_stone+ether+iron_axe,menu=bag,sortopen | 8
 bank_grid        | newgame,bank=meadow_banker,bag=potion+seal_stone+ether+iron_axe+bamboo+silver_sword+hi_potion,gold=500 | 8
 bank_grid_land   | newgame,bank=meadow_banker,bag=potion+seal_stone+ether+iron_axe+bamboo+silver_sword+hi_potion,gold=500,landscape | 8
 # Progressive disclosure (0.9.1): the Quests' Sort in the Bag's panel; a bank card's Delete behind "…",
@@ -396,9 +396,9 @@ bank_grid_land   | newgame,bank=meadow_banker,bag=potion+seal_stone+ether+iron_a
 # sell at a shop; Settings' Advanced tab, in the game and on the title screen.
 quests_sort      | newgame,menu=quests,sortopen | 8
 # A Hard quest (a boss's) shows its skill point in its rewards (0.9.46).
-quest_skill_point | newgame,level=25,taken=grumpy_oak,menu=quests | 8
+quest_skill_point | newgame,level=13,taken=grumpy_oak,menu=quests | 8
 bank_card        | newgame,bank=meadow_banker,bag=potion+potion+potion+seal_stone,gold=500,inspect=potion | 8
-equip_compare    | newgame,class=fighter,level=16,equip=leather_vest,bag=cloth_tunic+chain_mail+silk_robe+dragon_mail,menu=character,change=armor,inspect=chain_mail,compare | 8
+equip_compare    | newgame,class=fighter,level=8,equip=leather_vest,bag=cloth_tunic+chain_mail+silk_robe+dragon_mail,menu=character,change=armor,inspect=chain_mail,compare | 8
 shop_buy_many    | newgame,npc=shop,gold=500,deal=potion | 8
 shop_sell_many   | newgame,npc=shop,bag=bamboo+bamboo+bamboo+bamboo+bamboo,sell=bamboo | 8
 shop_buy_many_land | newgame,npc=shop,gold=500,deal=potion,landscape | 8
@@ -406,307 +406,307 @@ settings_advanced | newgame,menu=settings,sub=advanced,weather=clear | 8
 title_settings_advanced | titlepage=settings,sub=advanced | 6
 # What you drop lies on the ground as the things themselves, very small, in a heap.
 pile_drop        | newgame,map=meadowbrook,bag=potion+potion+ether+iron_axe+seal_stone+homeward_feather,drop=potion+ether+iron_axe+seal_stone+homeward_feather,hour=12,weather=clear | 12
-treasure_bag     | newgame,class=fighter,level=103,done=four_oxen+wolf_hunt+puppet_king+rat_king+puss_in_boots+crystal_hearts,menu=bag | 8
-treasure_post    | newgame,class=fighter,level=103,done=four_oxen+wolf_hunt+puppet_king | 8
-treasure_offer   | newgame,class=fighter,level=72,map=sleepy_town,npc=thomas | 8
+treasure_bag     | newgame,class=fighter,level=52,done=four_oxen+wolf_hunt+puppet_king+rat_king+puss_in_boots+crystal_hearts,menu=bag | 8
+treasure_post    | newgame,class=fighter,level=52,done=four_oxen+wolf_hunt+puppet_king | 8
+treasure_offer   | newgame,class=fighter,level=36,map=sleepy_town,npc=thomas | 8
 # Bosses in their lairs (maps.json `lair`, `lairRing`, `lairApproach`, LandPlanner.planLair; playtesting
 # 2026-10-23: they stood about on open ground; 2026-10-24: a sign post and an empty space), from the end of
 # their trail, at their land's edge, on a summit or in a cave; and the wolf's sign where its trail starts.
 # Grand landmarks drawn in code (2026-10-24: "bigger visuals for buildings and mystical constructions"): the
 # Emerald Spire at the head of Emerald Road's street, Starfall Isle's Star Observatory and Moonwell.
-grand_spire  | newgame,level=200,map=emerald_road,at=1_-21,weather=clear,hour=12 | 8
-grand_observatory | newgame,level=150,map=starfall_isle,at=-1_-10,weather=clear,hour=12 | 8
-grand_moonwell | newgame,level=150,map=starfall_isle,at=13_-2,weather=clear,hour=12 | 8
-lair_oak     | newgame,level=30,map=smiling_forest,at=-66_-37,weather=clear,hour=12 | 8
-lair_wolf    | newgame,level=95,map=snow_white_forest,at=24_47,weather=clear,hour=12 | 8
-lair_wolf_sign | newgame,level=95,map=snow_white_forest,at=2_5,weather=clear,hour=12 | 8
-lair_wisp    | newgame,level=50,map=valley_of_fear,at=74_3,weather=clear,hour=12 | 8
-lair_dragon  | newgame,level=80,map=genie_desert,at=74_46,weather=clear,hour=12 | 8
-lair_morvane | newgame,level=130,map=secret_plain,at=-13_34,weather=clear,hour=12 | 8
+grand_spire  | newgame,level=100,map=emerald_road,at=1_-21,weather=clear,hour=12 | 8
+grand_observatory | newgame,level=75,map=starfall_isle,at=-1_-10,weather=clear,hour=12 | 8
+grand_moonwell | newgame,level=75,map=starfall_isle,at=13_-2,weather=clear,hour=12 | 8
+lair_oak     | newgame,level=15,map=smiling_forest,at=-66_-37,weather=clear,hour=12 | 8
+lair_wolf    | newgame,level=48,map=snow_white_forest,at=24_47,weather=clear,hour=12 | 8
+lair_wolf_sign | newgame,level=48,map=snow_white_forest,at=2_5,weather=clear,hour=12 | 8
+lair_wisp    | newgame,level=25,map=valley_of_fear,at=74_3,weather=clear,hour=12 | 8
+lair_dragon  | newgame,level=40,map=genie_desert,at=74_46,weather=clear,hour=12 | 8
+lair_morvane | newgame,level=65,map=secret_plain,at=-13_34,weather=clear,hour=12 | 8
 # The waystone (tools/prop_art.py, 0.9.6): asleep, faded, then woken by its quest.
-waystone_asleep | newgame,level=20,map=twilight_woods,at=15_5,weather=clear,hour=12 | 8
-waystone_awake  | newgame,level=20,map=twilight_woods,at=15_5,done=dusk_waystone,weather=clear,hour=12 | 8
+waystone_asleep | newgame,level=10,map=twilight_woods,at=15_5,weather=clear,hour=12 | 8
+waystone_awake  | newgame,level=10,map=twilight_woods,at=15_5,done=dusk_waystone,weather=clear,hour=12 | 8
 # Starfall Isle's, in the north meadow by Pip the Lamplighter (playtesting 2026-11-01): the island's
 # way home with no boat once its quest wakes it.
-waystone_starfall | newgame,level=140,map=starfall_isle,at=-6_-24,done=starfall_waystone,weather=clear,hour=12 | 10
+waystone_starfall | newgame,level=70,map=starfall_isle,at=-6_-24,done=starfall_waystone,weather=clear,hour=12 | 10
 # A waystone's light taking you (0.9.26, WaystoneMagic): the ring of runes, the stone flaring and motes
 # rising, then the pillar as you turn to light.
-waystone_magic   | newgame,level=20,map=twilight_woods,at=15_5,done=dusk_waystone,weather=clear,hour=12,waystone=0.8 | 8
-waystone_vanish  | newgame,level=20,map=twilight_woods,at=15_5,done=dusk_waystone,weather=clear,hour=12,waystone=1.3 | 8
-lair_tide    | newgame,level=170,map=water_temple,at=-37_6,weather=clear,hour=12 | 8
-lair_emerald | newgame,level=200,map=emerald_road,at=29_-24,weather=clear,hour=12 | 8
-lair_rock    | newgame,level=90,map=sleepy_town,summit=0,weather=clear,hour=12 | 8
-lair_wolf_peak | newgame,level=40,map=wolf_lair,summit=0,weather=clear,hour=12 | 8
-lair_rat     | newgame,level=60,map=rat_cavern,at=56_28 | 8
-skills       | newgame,level=60,class=fighter,learn=bash+first_aid+power_strike+whirlwind,menu=character,sub=skills | 8
-skills_learn | newgame,level=20,class=mage,menu=character,sub=skills             | 8
-boss_oak     | newgame,level=28,map=smiling_forest,at=-66_-36,npc=oak_grove   | 15
-boss_emerald | newgame,level=190,map=emerald_road,at=30_-25                   | 10
-boss_fight   | newgame,level=60,class=fighter,map=rat_cavern,boss=rat_throne | 25
-boss_wave    | newgame,level=60,class=fighter,map=rat_cavern,boss=rat_throne,wave=3 | 25
-boss_wave_land | newgame,level=60,class=fighter,map=rat_cavern,boss=rat_throne,wave=3,landscape | 25
-boss_fight_emerald | newgame,level=200,class=fighter,map=emerald_road,boss=emerald_gate | 25
-boss_fight_tide | newgame,level=170,class=fighter,map=water_temple,boss=temple_depths | 25
-boss_fight_morvane | newgame,level=125,class=fighter,map=secret_plain,boss=treasure_of_queen | 25
-boss_fight_grotto | newgame,level=20,class=fighter,map=slime_cave,boss=slime_throne | 25
-boss_story   | newgame,level=60,class=fighter,map=rat_cavern,boss=rat_throne,win | 35
-boss_story_landscape | newgame,level=60,class=fighter,map=rat_cavern,boss=rat_throne,win,landscape | 35
-battle_companion | newgame,level=30,class=tamer,pet=pineapple,map=sunny_meadow,battle=2,orders | 15
-battle_afflict | newgame,level=30,class=mage,map=sunny_meadow,battle=3,afflict | 15
-party_full   | newgame,level=43,class=fighter,pet=pineapple,friends=4,map=twilight_woods | 15
+waystone_magic   | newgame,level=10,map=twilight_woods,at=15_5,done=dusk_waystone,weather=clear,hour=12,waystone=0.8 | 8
+waystone_vanish  | newgame,level=10,map=twilight_woods,at=15_5,done=dusk_waystone,weather=clear,hour=12,waystone=1.3 | 8
+lair_tide    | newgame,level=85,map=water_temple,at=-37_6,weather=clear,hour=12 | 8
+lair_emerald | newgame,level=100,map=emerald_road,at=29_-24,weather=clear,hour=12 | 8
+lair_rock    | newgame,level=45,map=sleepy_town,summit=0,weather=clear,hour=12 | 8
+lair_wolf_peak | newgame,level=20,map=wolf_lair,summit=0,weather=clear,hour=12 | 8
+lair_rat     | newgame,level=30,map=rat_cavern,at=56_28 | 8
+skills       | newgame,level=30,class=fighter,learn=bash+first_aid+power_strike+whirlwind,menu=character,sub=skills | 8
+skills_learn | newgame,level=10,class=mage,menu=character,sub=skills             | 8
+boss_oak     | newgame,level=14,map=smiling_forest,at=-66_-36,npc=oak_grove   | 15
+boss_emerald | newgame,level=95,map=emerald_road,at=30_-25                   | 10
+boss_fight   | newgame,level=30,class=fighter,map=rat_cavern,boss=rat_throne | 25
+boss_wave    | newgame,level=30,class=fighter,map=rat_cavern,boss=rat_throne,wave=3 | 25
+boss_wave_land | newgame,level=30,class=fighter,map=rat_cavern,boss=rat_throne,wave=3,landscape | 25
+boss_fight_emerald | newgame,level=100,class=fighter,map=emerald_road,boss=emerald_gate | 25
+boss_fight_tide | newgame,level=85,class=fighter,map=water_temple,boss=temple_depths | 25
+boss_fight_morvane | newgame,level=63,class=fighter,map=secret_plain,boss=treasure_of_queen | 25
+boss_fight_grotto | newgame,level=10,class=fighter,map=slime_cave,boss=slime_throne | 25
+boss_story   | newgame,level=30,class=fighter,map=rat_cavern,boss=rat_throne,win | 35
+boss_story_landscape | newgame,level=30,class=fighter,map=rat_cavern,boss=rat_throne,win,landscape | 35
+battle_companion | newgame,level=15,class=tamer,pet=pineapple,map=sunny_meadow,battle=2,orders | 15
+battle_afflict | newgame,level=15,class=mage,map=sunny_meadow,battle=3,afflict | 15
+party_full   | newgame,level=22,class=fighter,pet=pineapple,friends=4,map=twilight_woods | 15
 # On its side: your face, the folded party and the gold in one row, the toasts under it (2026-10-30).
-party_full_land | newgame,level=43,class=fighter,pet=pineapple,friends=4,map=twilight_woods,landscape | 15
+party_full_land | newgame,level=22,class=fighter,pet=pineapple,friends=4,map=twilight_woods,landscape | 15
 # The top-left faces (2026-10-26): your face big beside the only stats block, yours (HP, MP and XP),
 # your companion's face small on its bottom-right corner, a button of its own; upright, on its side,
 # dark, in French; with no companion (no small face); and with friends under it, folded and open.
-party_frames | newgame,level=30,class=fighter,pet=pineapple,map=sunny_meadow,weather=clear,hour=12 | 8
-party_frames_solo | newgame,level=30,class=fighter,map=sunny_meadow,weather=clear,hour=12 | 8
-party_frames_friends | newgame,level=43,class=fighter,pet=pineapple,friends=2,map=sunny_meadow,unfold,weather=clear,hour=12 | 8
-party_frames_land | newgame,level=30,class=fighter,pet=pineapple,map=sunny_meadow,landscape,weather=clear,hour=12 | 8
-party_frames_dark | newgame,level=30,class=fighter,pet=pineapple,map=sunny_meadow,dark,weather=clear,hour=12 | 8
-party_frames_fr | newgame,lang=fr,level=30,class=fighter,pet=pineapple,map=sunny_meadow,weather=clear,hour=12 | 8
-battle_party | newgame,level=43,class=fighter,pet=pineapple,friends=4,map=sunny_meadow,battle=3 | 15
+party_frames | newgame,level=15,class=fighter,pet=pineapple,map=sunny_meadow,weather=clear,hour=12 | 8
+party_frames_solo | newgame,level=15,class=fighter,map=sunny_meadow,weather=clear,hour=12 | 8
+party_frames_friends | newgame,level=22,class=fighter,pet=pineapple,friends=2,map=sunny_meadow,unfold,weather=clear,hour=12 | 8
+party_frames_land | newgame,level=15,class=fighter,pet=pineapple,map=sunny_meadow,landscape,weather=clear,hour=12 | 8
+party_frames_dark | newgame,level=15,class=fighter,pet=pineapple,map=sunny_meadow,dark,weather=clear,hour=12 | 8
+party_frames_fr | newgame,lang=fr,level=15,class=fighter,pet=pineapple,map=sunny_meadow,weather=clear,hour=12 | 8
+battle_party | newgame,level=22,class=fighter,pet=pineapple,friends=4,map=sunny_meadow,battle=3 | 15
 # Your party's faces bottom left while you choose, each ticked as that one locks in their move: with
 # 40 seconds to choose, some of your friends have and some haven't yet.
-battle_lockin | newgame,level=43,class=fighter,pet=pineapple,friends=4,map=sunny_meadow,battle=3,turntimer=40 | 15
-battle_crowd | newgame,level=43,class=fighter,pet=pineapple,friends=4,map=sunny_meadow,battle=5 | 15
-party_menu   | newgame,level=43,class=fighter,pet=pineapple,friends=4,menu=friends | 8
+battle_lockin | newgame,level=22,class=fighter,pet=pineapple,friends=4,map=sunny_meadow,battle=3,turntimer=40 | 15
+battle_crowd | newgame,level=22,class=fighter,pet=pineapple,friends=4,map=sunny_meadow,battle=5 | 15
+party_menu   | newgame,level=22,class=fighter,pet=pineapple,friends=4,menu=friends | 8
 # A friend tapped: their land's map, where they are (0.9.78).
-friend_map   | newgame,level=60,pals=10,menu=friends,weather=clear,hour=12,friendmap | 10
+friend_map   | newgame,level=30,pals=10,menu=friends,weather=clear,hour=12,friendmap | 10
 # A fourth friend joins through their card's buttons (debug invite=n), in town and in a cave.
-invite_town  | newgame,level=49,class=fighter,pet=pineapple,friends=3,map=goldburg,invite=1 | 12
-invite_cave  | newgame,level=49,class=fighter,pet=pineapple,friends=3,map=rat_cavern,invite=1 | 12
+invite_town  | newgame,level=25,class=fighter,pet=pineapple,friends=3,map=goldburg,invite=1 | 12
+invite_cave  | newgame,level=25,class=fighter,pet=pineapple,friends=3,map=rat_cavern,invite=1 | 12
 # Anyone can join your party, friend or not (playtesting 2026-10-26): a stranger joins as a guest.
-invite_guest | newgame,level=49,class=fighter,pet=pineapple,friends=2,map=goldburg,invite=1,guest | 12
-party_away   | newgame,level=43,class=fighter,pet=pineapple,friends=2,away=1,map=twilight_woods,unfold | 15
-profile_away | newgame,level=43,class=fighter,friends=2,away=1,map=twilight_woods,profile=friend | 15
-hero_down    | newgame,level=43,class=fighter,friends=1,map=sunny_meadow,battle=2,herodown | 30
-goldburg_market | newgame,level=40,class=fighter,map=goldburg | 15
-goldburg_market_landscape | newgame,level=40,class=fighter,map=goldburg,landscape | 15
-chat_community | newgame,level=40,class=fighter,map=goldburg,announce,chat | 25
+invite_guest | newgame,level=25,class=fighter,pet=pineapple,friends=2,map=goldburg,invite=1,guest | 12
+party_away   | newgame,level=22,class=fighter,pet=pineapple,friends=2,away=1,map=twilight_woods,unfold | 15
+profile_away | newgame,level=22,class=fighter,friends=2,away=1,map=twilight_woods,profile=friend | 15
+hero_down    | newgame,level=22,class=fighter,friends=1,map=sunny_meadow,battle=2,herodown | 30
+goldburg_market | newgame,level=20,class=fighter,map=goldburg | 15
+goldburg_market_landscape | newgame,level=20,class=fighter,map=goldburg,landscape | 15
+chat_community | newgame,level=20,class=fighter,map=goldburg,announce,chat | 25
 # Your face in the top-left corner opens the Hero window; a friend's, their own window as big, with
 # a Hero and a Companion page (just the Hero page, under their name, for one without a companion).
-profile_hero | newgame,level=30,class=fighter,equip=iron_axe+leather_vest,pet=pineapple,profile=hero | 8
-profile_friend | newgame,level=43,class=fighter,pet=pineapple,friends=4,unfold,profile=friend | 8
-profile_friend_pet | newgame,level=43,class=fighter,pet=pineapple,friends=4,unfold,profile=friend,sub=companion | 8
-profile_friend_alone | newgame,level=43,class=fighter,pet=pineapple,friends=2,unfold,profile=friend2 | 8
-profile_pet  | newgame,level=30,class=tamer,pet=pineapple,profile=pet | 8
-talk_npc     | newgame,level=43,class=fighter,pet=pineapple,friends=2,map=lotus_land,npc=thumbelina | 15
+profile_hero | newgame,level=15,class=fighter,equip=iron_axe+leather_vest,pet=pineapple,profile=hero | 8
+profile_friend | newgame,level=22,class=fighter,pet=pineapple,friends=4,unfold,profile=friend | 8
+profile_friend_pet | newgame,level=22,class=fighter,pet=pineapple,friends=4,unfold,profile=friend,sub=companion | 8
+profile_friend_alone | newgame,level=22,class=fighter,pet=pineapple,friends=2,unfold,profile=friend2 | 8
+profile_pet  | newgame,level=15,class=tamer,pet=pineapple,profile=pet | 8
+talk_npc     | newgame,level=22,class=fighter,pet=pineapple,friends=2,map=lotus_land,npc=thumbelina | 15
 edge_fog     | newgame,map=sunny_meadow,at=80_0                 | 15
 edge_town    | newgame,map=meadowbrook,at=0_-28                  | 8
 closed_road  | newgame,map=goldburg,at=0_-26                     | 8
 # Raised ground: a town terrace (its stairs, and up on top) and hills out in the fields.
-terrace_stairs | newgame,level=40,map=goldburg,at=terrace,hour=12,weather=clear | 8
-terrace_top    | newgame,level=40,map=goldburg,at=11_17           | 8
+terrace_stairs | newgame,level=20,map=goldburg,at=terrace,hour=12,weather=clear | 8
+terrace_top    | newgame,level=20,map=goldburg,at=11_17           | 8
 # The sandstone terraces' shade, long in the evening (`CanopyShade.addBlock`, 2026-11-17).
-terrace_evening | newgame,level=40,map=goldburg,at=terrace,hour=17,weather=clear | 8
-terrace_morning | newgame,level=40,map=goldburg,at=terrace,hour=9,weather=clear | 8
-terrace_side  | newgame,level=40,map=goldburg,at=terrace_side,hour=12,weather=clear | 8
+terrace_evening | newgame,level=20,map=goldburg,at=terrace,hour=17,weather=clear | 8
+terrace_morning | newgame,level=20,map=goldburg,at=terrace,hour=9,weather=clear | 8
+terrace_side  | newgame,level=20,map=goldburg,at=terrace_side,hour=12,weather=clear | 8
 # Standing just behind a terrace: hidden behind its top (the user, 2026-11-18: "It shows me through the wall").
-terrace_back  | newgame,level=40,map=goldburg,at=terrace_back,hour=12,weather=clear | 8
+terrace_back  | newgame,level=20,map=goldburg,at=terrace_back,hour=12,weather=clear | 8
 hill_meadow    | newgame,map=sunny_meadow,hill=0                  | 8
 hill_top       | newgame,map=sunny_meadow,hill=0,ontop            | 8
-hill_twilight  | newgame,level=20,map=twilight_woods,hill=0,weather=clear,hour=12 | 8
-hill_desert_mesa | newgame,level=60,map=genie_desert,hill=1,weather=clear,hour=12 | 8
-hill_rosen     | newgame,level=140,map=rosen_lake,hill=0,weather=clear,hour=12 | 8
+hill_twilight  | newgame,level=10,map=twilight_woods,hill=0,weather=clear,hour=12 | 8
+hill_desert_mesa | newgame,level=30,map=genie_desert,hill=1,weather=clear,hour=12 | 8
+hill_rosen     | newgame,level=70,map=rosen_lake,hill=0,weather=clear,hour=12 | 8
 # Terraces in the rest of the wild lands (2026-11-17): a swamp, a dark valley, a beach and the snow.
-hill_swamp     | newgame,level=30,map=frog_swamp,hill=0,weather=clear,hour=12 | 8
-hill_valley    | newgame,level=60,map=valley_of_fear,hill=0,weather=clear,hour=12 | 8
-hill_beach     | newgame,level=10,map=pineapple_shore,hill=0,weather=clear,hour=12 | 8
-hill_snow      | newgame,level=100,map=snow_white_forest,hill=0,weather=clear,hour=12 | 8
-hill_candy     | newgame,level=60,map=candy_mountain,hill=1       | 8
-hill_desert    | newgame,level=60,map=genie_desert,hill=0         | 8
-hill_crystal   | newgame,level=90,map=crystal_mountain,hill=0     | 8
-hill_mountain  | newgame,level=90,map=crystal_mountain,hill=tallest | 8
-hill_peak      | newgame,level=90,map=crystal_mountain,hill=tallest,ontop | 8
-hill_snow      | newgame,level=40,map=snow_white_forest,hill=tallest | 8
+hill_swamp     | newgame,level=15,map=frog_swamp,hill=0,weather=clear,hour=12 | 8
+hill_valley    | newgame,level=30,map=valley_of_fear,hill=0,weather=clear,hour=12 | 8
+hill_beach     | newgame,level=5,map=pineapple_shore,hill=0,weather=clear,hour=12 | 8
+hill_snow      | newgame,level=50,map=snow_white_forest,hill=0,weather=clear,hour=12 | 8
+hill_candy     | newgame,level=30,map=candy_mountain,hill=1       | 8
+hill_desert    | newgame,level=30,map=genie_desert,hill=0         | 8
+hill_crystal   | newgame,level=45,map=crystal_mountain,hill=0     | 8
+hill_mountain  | newgame,level=45,map=crystal_mountain,hill=tallest | 8
+hill_peak      | newgame,level=45,map=crystal_mountain,hill=tallest,ontop | 8
+hill_snow      | newgame,level=20,map=snow_white_forest,hill=tallest | 8
 hill_range_land | newgame,map=sunny_meadow,hill=0,landscape        | 8
 # Mountains (`Hill.Lobe.front`, `Spurs`): from a few cells out in front of each map's tallest summit,
 # looking up its face.
-mountain_crystal | newgame,level=90,map=crystal_mountain,hill=tallest,face,hour=12,weather=clear | 8
-mountain_crystal_land | newgame,level=90,map=crystal_mountain,hill=tallest,face,landscape,zoom=0.85,hour=12,weather=clear | 8
-mountain_snow  | newgame,level=80,map=snow_white_forest,hill=tallest,face,hour=12,weather=clear | 8
-mountain_candy_land | newgame,level=26,map=candy_mountain,hill=tallest,face,landscape,zoom=0.85,hour=12,weather=clear | 8
-mountain_puppet | newgame,level=55,map=puppet_hill,hill=tallest,face,hour=12,weather=clear | 8
-mountain_evening | newgame,level=90,map=crystal_mountain,hill=tallest,face,hour=16,weather=clear | 8
+mountain_crystal | newgame,level=45,map=crystal_mountain,hill=tallest,face,hour=12,weather=clear | 8
+mountain_crystal_land | newgame,level=45,map=crystal_mountain,hill=tallest,face,landscape,zoom=0.85,hour=12,weather=clear | 8
+mountain_snow  | newgame,level=40,map=snow_white_forest,hill=tallest,face,hour=12,weather=clear | 8
+mountain_candy_land | newgame,level=13,map=candy_mountain,hill=tallest,face,landscape,zoom=0.85,hour=12,weather=clear | 8
+mountain_puppet | newgame,level=28,map=puppet_hill,hill=tallest,face,hour=12,weather=clear | 8
+mountain_evening | newgame,level=45,map=crystal_mountain,hill=tallest,face,hour=16,weather=clear | 8
 # The trees' long morning shadows down a slope in shade: dark, not streaks of light (0.4.14).
-mountain_candy_morning | newgame,level=26,map=candy_mountain,hill=tallest,face,hour=7,weather=clear | 8
+mountain_candy_morning | newgame,level=13,map=candy_mountain,hill=tallest,face,hour=7,weather=clear | 8
 # Hills on every land (0.4.10): dunes on the shore, the woods' rolling hills, a swamp's low rises, and the
 # mountains of Shiverdell, Sneezle Sands and Big Bad Wolf's Lair.
-hill_shore     | newgame,level=12,map=pineapple_shore,hill=0,hour=12,weather=clear | 8
-hill_woods_land | newgame,level=20,map=twilight_woods,hill=0,landscape,hour=12,weather=clear | 8
-hill_swamp     | newgame,level=25,map=frog_swamp,hill=0,hour=12,weather=clear | 8
-mountain_valley | newgame,level=40,map=valley_of_fear,hill=tallest,face,hour=12,weather=clear | 8
-mountain_isle_land | newgame,level=125,map=hachoo_island,hill=tallest,face,landscape,zoom=0.85,hour=12,weather=clear | 8
-mountain_wolf  | newgame,level=30,map=wolf_lair,hill=tallest,face,hour=12,weather=clear | 8
+hill_shore     | newgame,level=6,map=pineapple_shore,hill=0,hour=12,weather=clear | 8
+hill_woods_land | newgame,level=10,map=twilight_woods,hill=0,landscape,hour=12,weather=clear | 8
+hill_swamp     | newgame,level=13,map=frog_swamp,hill=0,hour=12,weather=clear | 8
+mountain_valley | newgame,level=20,map=valley_of_fear,hill=tallest,face,hour=12,weather=clear | 8
+mountain_isle_land | newgame,level=63,map=hachoo_island,hill=tallest,face,landscape,zoom=0.85,hour=12,weather=clear | 8
+mountain_wolf  | newgame,level=15,map=wolf_lair,hill=tallest,face,hour=12,weather=clear | 8
 # Up on the summits (`NPCDef.summit`): the bosses that moved up, the treasure chests, Pebble on Crystal
 # Mountain's second peak and Mister Frost on Snow White Forest's.
-summit_moon    | newgame,level=100,map=moonglow,summit=0,hour=12,weather=clear | 8
-summit_puppet  | newgame,level=60,map=puppet_hill,summit=0,hour=12,weather=clear | 8
-summit_wolf_land | newgame,level=34,map=wolf_lair,summit=0,landscape,hour=12,weather=clear | 8
-summit_chest_crystal | newgame,level=85,map=crystal_mountain,summit=0,hour=12,weather=clear | 8
-summit_pebble  | newgame,level=85,map=crystal_mountain,summit=1,hour=12,weather=clear | 8
-summit_snow    | newgame,level=85,map=snow_white_forest,summit=0,hour=12,weather=clear | 8
-summit_candy_land | newgame,level=26,map=candy_mountain,summit=0,landscape,hour=12,weather=clear | 8
-summit_treasure | newgame,class=fighter,level=90,map=crystal_mountain,menu=bag,bag=crystal_crown_pendant+frostpeak_boots+gumdrop_star_charm,inspect=crystal_crown_pendant | 8
+summit_moon    | newgame,level=50,map=moonglow,summit=0,hour=12,weather=clear | 8
+summit_puppet  | newgame,level=30,map=puppet_hill,summit=0,hour=12,weather=clear | 8
+summit_wolf_land | newgame,level=17,map=wolf_lair,summit=0,landscape,hour=12,weather=clear | 8
+summit_chest_crystal | newgame,level=43,map=crystal_mountain,summit=0,hour=12,weather=clear | 8
+summit_pebble  | newgame,level=43,map=crystal_mountain,summit=1,hour=12,weather=clear | 8
+summit_snow    | newgame,level=43,map=snow_white_forest,summit=0,hour=12,weather=clear | 8
+summit_candy_land | newgame,level=13,map=candy_mountain,summit=0,landscape,hour=12,weather=clear | 8
+summit_treasure | newgame,class=fighter,level=45,map=crystal_mountain,menu=bag,bag=crystal_crown_pendant+frostpeak_boots+gumdrop_star_charm,inspect=crystal_crown_pendant | 8
 # The sun through the day (`Sun`): low in the east in the morning (shadows toward you), over the upper
 # left at midday, low in the west in the afternoon (shadows away from you), the moon at night.
 sun_morning    | newgame,map=sunny_meadow,hill=0,hour=7,weather=clear  | 8
 sun_noon       | newgame,map=sunny_meadow,hill=0,hour=12,weather=clear | 8
 sun_evening    | newgame,map=sunny_meadow,hill=0,hour=16,weather=clear | 8
 sun_moon       | newgame,map=sunny_meadow,hill=0,hour=22,weather=clear | 8
-sun_mountain_morning | newgame,level=90,map=crystal_mountain,hill=tallest,hour=8,weather=clear | 8
-sun_mountain_evening | newgame,level=90,map=crystal_mountain,hill=tallest,hour=16,weather=clear | 8
+sun_mountain_morning | newgame,level=45,map=crystal_mountain,hill=tallest,hour=8,weather=clear | 8
+sun_mountain_evening | newgame,level=45,map=crystal_mountain,hill=tallest,hour=16,weather=clear | 8
 # Lakes and rivers (`WorldMap.layRivers`, `digLakes`): a road's bridge over the meadow's river, a lake's
 # footbridge out to its island and its jetty, the swamp's lakes, Briarmere's river and lake, and the
 # snowmelt running on over the border from the Snow White Forest into Swan Lake.
 river_bridge   | newgame,map=sunny_meadow,bridge=0,hour=10,weather=clear | 8
 river_bridge_land | newgame,map=sunny_meadow,bridge=1,hour=10,weather=clear,landscape | 8
-lake_island    | newgame,level=60,map=swan_lake,bridge=0,hour=10,weather=clear | 8
-lake_jetty     | newgame,level=60,map=swan_lake,bridge=1,hour=10,weather=clear | 8
+lake_island    | newgame,level=30,map=swan_lake,bridge=0,hour=10,weather=clear | 8
+lake_jetty     | newgame,level=30,map=swan_lake,bridge=1,hour=10,weather=clear | 8
 meadow_jetty   | newgame,map=sunny_meadow,jetty=0,hour=10,weather=clear | 8
-lake_swamp     | newgame,level=20,map=frog_swamp,bridge=0,hour=10,weather=clear | 8
-lake_briarmere_land | newgame,level=110,map=rosen_lake,bridge=1,hour=10,weather=clear,landscape | 8
+lake_swamp     | newgame,level=10,map=frog_swamp,bridge=0,hour=10,weather=clear | 8
+lake_briarmere_land | newgame,level=55,map=rosen_lake,bridge=1,hour=10,weather=clear,landscape | 8
 # Briarmere's road bridge over its river, where its road meets the pool round the river's spring: across
 # the water, not along its edge over the snow (playtesting 2026-10-24).
-bridge_briarmere | newgame,level=110,map=rosen_lake,bridge=0,hour=10,weather=clear,landscape | 8
-river_forest   | newgame,level=26,map=smiling_forest,bridge=0,hour=10,weather=clear | 8
-river_border   | newgame,level=60,map=swan_lake,at=16_50,hour=10,weather=clear | 8
+bridge_briarmere | newgame,level=55,map=rosen_lake,bridge=0,hour=10,weather=clear,landscape | 8
+river_forest   | newgame,level=13,map=smiling_forest,bridge=0,hour=10,weather=clear | 8
+river_border   | newgame,level=30,map=swan_lake,at=16_50,hour=10,weather=clear | 8
 # Where three lands meet (Swan Lake, Sunny Meadow, the Twilight Woods), each land's ground runs on over
 # the borders in patches without stopping dead along them (playtesting 2026-10-16); and the island in
 # Swan Lake open to walk about on, a few trees round its shore.
-seam_three     | newgame,level=60,map=swan_lake,at=-64_-32,hour=10,weather=clear | 8
-seam_three_land | newgame,level=60,map=swan_lake,at=-64_-34,hour=10,weather=clear,landscape | 8
-lake_island_open | newgame,level=60,map=swan_lake,at=-58_-12,hour=10,weather=clear | 8
+seam_three     | newgame,level=30,map=swan_lake,at=-64_-32,hour=10,weather=clear | 8
+seam_three_land | newgame,level=30,map=swan_lake,at=-64_-34,hour=10,weather=clear,landscape | 8
+lake_island_open | newgame,level=30,map=swan_lake,at=-58_-12,hour=10,weather=clear | 8
 # Lotus Land's road beside the Rat Cavern's mountain, where it looked odd at night (playtesting 2026-10-16).
-gate_lotus_side | newgame,level=126,map=lotus_land,at=-4_-8,hour=0,weather=clear | 8
-gate_lotus_side_day | newgame,level=126,map=lotus_land,at=-4_-8,hour=12,weather=clear | 8
+gate_lotus_side | newgame,level=63,map=lotus_land,at=-4_-8,hour=0,weather=clear | 8
+gate_lotus_side_day | newgame,level=63,map=lotus_land,at=-4_-8,hour=12,weather=clear | 8
 # Adventurers travelling together, as you do with your party (crowd.json `groupChance`), in town, with the
 # card of the one nearest saying how many there are.
 bot_group      | newgame,map=meadowbrook,group,hour=12,weather=clear | 10
 # Partying up with adventurers (0.7.18): joining a group, walking at the back of its line with the plate
 # under your party; a friend turning down your invite; friends heading off after a while (stay=s).
-bot_join       | newgame,level=20,map=meadowbrook,group,joinparty,hour=12,weather=clear | 14
-bot_declined   | newgame,level=45,class=fighter,map=wolf_lair,meet=1,declined | 12
-bot_goodbye    | newgame,level=49,class=fighter,friends=2,map=sunny_meadow,stay=5,hour=12,weather=clear | 11
+bot_join       | newgame,level=10,map=meadowbrook,group,joinparty,hour=12,weather=clear | 14
+bot_declined   | newgame,level=23,class=fighter,map=wolf_lair,meet=1,declined | 12
+bot_goodbye    | newgame,level=25,class=fighter,friends=2,map=sunny_meadow,stay=5,hour=12,weather=clear | 11
 # Status capes (rewards.json `prizes`): one on your back (its emblem and trim), over plate from the side,
 # the weaver's list with two to weave, the cape's slot on the paper doll, and a cape's card.
-cape_back      | newgame,level=60,map=meadowbrook,equip=swan_lake_cape,facing=up,hour=12,weather=clear | 8
-cape_plate     | newgame,class=fighter,level=60,map=sunny_meadow,equip=iron_plate+bossbane_cape,facing=left,hour=12,weather=clear | 8
-cape_weaver    | newgame,level=60,map=meadowbrook,beaten=sunny_meadow+northern_grassland,npc=weaver,hour=12,weather=clear,wares | 8
-cape_doll      | newgame,level=60,map=meadowbrook,equip=storyleaf_cape,menu=character | 8
-cape_card      | newgame,level=60,map=meadowbrook,bag=quest_cape,menu=bag,inspect=quest_cape | 8
+cape_back      | newgame,level=30,map=meadowbrook,equip=swan_lake_cape,facing=up,hour=12,weather=clear | 8
+cape_plate     | newgame,class=fighter,level=30,map=sunny_meadow,equip=iron_plate+bossbane_cape,facing=left,hour=12,weather=clear | 8
+cape_weaver    | newgame,level=30,map=meadowbrook,beaten=sunny_meadow+northern_grassland,npc=weaver,hour=12,weather=clear,wares | 8
+cape_doll      | newgame,level=30,map=meadowbrook,equip=storyleaf_cape,menu=character | 8
+cape_card      | newgame,level=30,map=meadowbrook,bag=quest_cape,menu=bag,inspect=quest_cape | 8
 # Where a road leads into a cave it ends inland, at a rocky hill with the cave's dark mouth in a wall
 # of rock turned toward you (playtesting 2026-10-16: the caves stood at the edge of the maps, out in
 # the sea); and at night, the butterflies and the sparkles dimmed with the rest.
-gate_downs     | newgame,level=12,map=northern_grassland,mouth=0,weather=clear,hour=12 | 8
-gate_downs_land | newgame,level=12,map=northern_grassland,mouth=0,landscape,weather=clear,hour=12 | 8
-gate_valley    | newgame,level=30,map=valley_of_fear,mouth=0,weather=clear,hour=12 | 8
-gate_lotus     | newgame,level=40,map=lotus_land,mouth=0,weather=clear,hour=12 | 8
-gate_moon      | newgame,level=100,map=moonglow,mouth=0,hour=16,weather=clear | 8
-gate_emerald_land | newgame,level=190,map=emerald_road,mouth=0,landscape,weather=clear,hour=12 | 8
-gate_night     | newgame,level=12,map=northern_grassland,mouth=0,weather=clear,hour=23 | 8
+gate_downs     | newgame,level=6,map=northern_grassland,mouth=0,weather=clear,hour=12 | 8
+gate_downs_land | newgame,level=6,map=northern_grassland,mouth=0,landscape,weather=clear,hour=12 | 8
+gate_valley    | newgame,level=15,map=valley_of_fear,mouth=0,weather=clear,hour=12 | 8
+gate_lotus     | newgame,level=20,map=lotus_land,mouth=0,weather=clear,hour=12 | 8
+gate_moon      | newgame,level=50,map=moonglow,mouth=0,hour=16,weather=clear | 8
+gate_emerald_land | newgame,level=95,map=emerald_road,mouth=0,landscape,weather=clear,hour=12 | 8
+gate_night     | newgame,level=6,map=northern_grassland,mouth=0,weather=clear,hour=23 | 8
 # Nearer the mouth (mouth=0:3), so it's mid-screen with the mountain over it: its face and its ridges.
-gate_downs_near | newgame,level=12,map=northern_grassland,mouth=0:3,weather=clear,hour=12 | 8
-gate_downs_near_land | newgame,level=12,map=northern_grassland,mouth=0:3,landscape,weather=clear,hour=12 | 8
-gate_valley_near | newgame,level=30,map=valley_of_fear,mouth=0:3,weather=clear,hour=12 | 8
-gate_moon_near_land | newgame,level=100,map=moonglow,mouth=0:3,landscape,hour=16,weather=clear | 8
+gate_downs_near | newgame,level=6,map=northern_grassland,mouth=0:3,weather=clear,hour=12 | 8
+gate_downs_near_land | newgame,level=6,map=northern_grassland,mouth=0:3,landscape,weather=clear,hour=12 | 8
+gate_valley_near | newgame,level=15,map=valley_of_fear,mouth=0:3,weather=clear,hour=12 | 8
+gate_moon_near_land | newgame,level=50,map=moonglow,mouth=0:3,landscape,hour=16,weather=clear | 8
 # A harbor where a road meets the sea: a pier out to a ship moored at its end, walked aboard to sail
 # over to Starfall Isle, an island of fallen starlight out east of Sneezle Sands (`WorldMap.harbors`),
 # its own harbor, its crystal glades by day and by night, and Captain Brine at Sneezle Sands.
-harbor_sneezle | newgame,level=130,map=hachoo_island,harbor=0,weather=clear,hour=12 | 8
-harbor_sneezle_land | newgame,level=130,map=hachoo_island,harbor=0,landscape,weather=clear,hour=12 | 8
-harbor_starfall | newgame,level=135,map=starfall_isle,harbor=0,weather=clear,hour=12 | 8
-starfall       | newgame,level=135,map=starfall_isle,weather=clear,hour=11 | 8
-starfall_land  | newgame,level=135,map=starfall_isle,landscape,weather=clear,hour=11 | 8
-starfall_night | newgame,level=135,map=starfall_isle,landscape,weather=clear,hour=22 | 8
+harbor_sneezle | newgame,level=65,map=hachoo_island,harbor=0,weather=clear,hour=12 | 8
+harbor_sneezle_land | newgame,level=65,map=hachoo_island,harbor=0,landscape,weather=clear,hour=12 | 8
+harbor_starfall | newgame,level=68,map=starfall_isle,harbor=0,weather=clear,hour=12 | 8
+starfall       | newgame,level=68,map=starfall_isle,weather=clear,hour=11 | 8
+starfall_land  | newgame,level=68,map=starfall_isle,landscape,weather=clear,hour=11 | 8
+starfall_night | newgame,level=68,map=starfall_isle,landscape,weather=clear,hour=22 | 8
 # Glimmerbough, the fairy tree village at Starfall Isle's heart (playtesting 2026-10-16: "something worthy
 # to do on Starfall Isle"): its tree houses, lanterns and fairy folk by day and by night, Mother Lumen's
 # quests, the island's new monsters in battle, and the Fallen Star on its hill, fought and calmed.
-glimmerbough   | newgame,level=140,map=starfall_isle,at=0_3,weather=clear,hour=12 | 8
-glimmerbough_land | newgame,level=140,map=starfall_isle,at=0_3,landscape,weather=clear,hour=12 | 8
-glimmerbough_night | newgame,level=140,map=starfall_isle,at=0_3,landscape,weather=clear,hour=22 | 8
-quest_lumen    | newgame,level=148,map=starfall_isle,at=-1_5,npc=mother_lumen,done=lanterns_of_glimmerbough+sleeping_moonflowers,weather=clear,hour=12 | 8
-battle_starfall | newgame,level=140,map=starfall_isle,battle=5 | 15
-boss_fallen_star | newgame,level=150,class=mage,map=starfall_isle,boss=fallen_star_hill | 25
-boss_fallen_star_win | newgame,level=150,class=mage,map=starfall_isle,boss=fallen_star_hill,win | 35
+glimmerbough   | newgame,level=70,map=starfall_isle,at=0_3,weather=clear,hour=12 | 8
+glimmerbough_land | newgame,level=70,map=starfall_isle,at=0_3,landscape,weather=clear,hour=12 | 8
+glimmerbough_night | newgame,level=70,map=starfall_isle,at=0_3,landscape,weather=clear,hour=22 | 8
+quest_lumen    | newgame,level=74,map=starfall_isle,at=-1_5,npc=mother_lumen,done=lanterns_of_glimmerbough+sleeping_moonflowers,weather=clear,hour=12 | 8
+battle_starfall | newgame,level=70,map=starfall_isle,battle=5 | 15
+boss_fallen_star | newgame,level=75,class=mage,map=starfall_isle,boss=fallen_star_hill | 25
+boss_fallen_star_win | newgame,level=75,class=mage,map=starfall_isle,boss=fallen_star_hill,win | 35
 # The Glimmerdeep, a crystal cave under Starfall Isle (playtesting 2026-10-17: "a crystal cave you can
 # explore with a new boss"): its mouth south of Glimmerbough, inside as you come in from the island, its
 # crystal-singer, its monsters in battle, Pip's and Mother Lumen's quests, and the Prism Drake fought and calmed.
-gate_starfall  | newgame,level=150,map=starfall_isle,mouth=0,weather=clear,hour=12 | 8
-gate_starfall_near_land | newgame,level=150,map=starfall_isle,mouth=0:3,landscape,weather=clear,hour=12 | 8
-glimmerdeep    | newgame,level=152,map=glimmerdeep,from=starfall_isle | 8
-glimmerdeep_land | newgame,level=152,map=glimmerdeep,from=starfall_isle,landscape | 8
-glimmerdeep_singer | newgame,level=152,map=glimmerdeep,at=0_0 | 8
-glimmerdeep_lair | newgame,level=158,map=glimmerdeep,at=0_10 | 8
-battle_glimmerdeep | newgame,level=152,map=glimmerdeep,battle=5 | 15
-quest_pip_glimmerdeep | newgame,level=150,map=starfall_isle,at=3_-28,npc=pip_lamplighter,done=lanterns_of_glimmerbough+sleeping_moonflowers+the_crystal_garden+a_lantern_for_lune+the_fallen_star,weather=clear,hour=12 | 8
-quest_lumen_drake | newgame,level=158,map=starfall_isle,at=-1_5,npc=mother_lumen,done=lanterns_of_glimmerbough+sleeping_moonflowers+the_crystal_garden+a_lantern_for_lune+the_fallen_star+glimmerdeep_crabs+glimmerstone_lanterns,weather=clear,hour=12 | 8
+gate_starfall  | newgame,level=75,map=starfall_isle,mouth=0,weather=clear,hour=12 | 8
+gate_starfall_near_land | newgame,level=75,map=starfall_isle,mouth=0:3,landscape,weather=clear,hour=12 | 8
+glimmerdeep    | newgame,level=76,map=glimmerdeep,from=starfall_isle | 8
+glimmerdeep_land | newgame,level=76,map=glimmerdeep,from=starfall_isle,landscape | 8
+glimmerdeep_singer | newgame,level=76,map=glimmerdeep,at=0_0 | 8
+glimmerdeep_lair | newgame,level=79,map=glimmerdeep,at=0_10 | 8
+battle_glimmerdeep | newgame,level=76,map=glimmerdeep,battle=5 | 15
+quest_pip_glimmerdeep | newgame,level=75,map=starfall_isle,at=3_-28,npc=pip_lamplighter,done=lanterns_of_glimmerbough+sleeping_moonflowers+the_crystal_garden+a_lantern_for_lune+the_fallen_star,weather=clear,hour=12 | 8
+quest_lumen_drake | newgame,level=79,map=starfall_isle,at=-1_5,npc=mother_lumen,done=lanterns_of_glimmerbough+sleeping_moonflowers+the_crystal_garden+a_lantern_for_lune+the_fallen_star+glimmerdeep_crabs+glimmerstone_lanterns,weather=clear,hour=12 | 8
 # Quest givers talk a page at a time, one quest at a time (playtesting 2026-10-25): the story's first
 # page with Back and Next, its last with the quest and Accept, and the elder while you're on his quest.
-quest_talk_first | newgame,level=158,map=starfall_isle,at=-1_5,npc=mother_lumen,done=lanterns_of_glimmerbough+sleeping_moonflowers+the_crystal_garden+a_lantern_for_lune+the_fallen_star+glimmerdeep_crabs+glimmerstone_lanterns,talk=2,weather=clear,hour=12 | 8
-quest_talk_last | newgame,level=158,map=starfall_isle,at=-1_5,npc=mother_lumen,done=lanterns_of_glimmerbough+sleeping_moonflowers+the_crystal_garden+a_lantern_for_lune+the_fallen_star+glimmerdeep_crabs+glimmerstone_lanterns,talk=last,weather=clear,hour=12 | 8
-boss_prism_drake | newgame,level=160,class=fighter,map=glimmerdeep_heart,boss=prism_drake_lair | 25
-boss_prism_drake_win | newgame,level=160,class=fighter,map=glimmerdeep_heart,boss=prism_drake_lair,win | 35
-quest_captain  | newgame,level=126,map=hachoo_island,harbor=0,npc=captain_brine,done=a_spare_sail+a_figurehead_for_the_gull,weather=clear,hour=12 | 8
+quest_talk_first | newgame,level=79,map=starfall_isle,at=-1_5,npc=mother_lumen,done=lanterns_of_glimmerbough+sleeping_moonflowers+the_crystal_garden+a_lantern_for_lune+the_fallen_star+glimmerdeep_crabs+glimmerstone_lanterns,talk=2,weather=clear,hour=12 | 8
+quest_talk_last | newgame,level=79,map=starfall_isle,at=-1_5,npc=mother_lumen,done=lanterns_of_glimmerbough+sleeping_moonflowers+the_crystal_garden+a_lantern_for_lune+the_fallen_star+glimmerdeep_crabs+glimmerstone_lanterns,talk=last,weather=clear,hour=12 | 8
+boss_prism_drake | newgame,level=80,class=fighter,map=glimmerdeep_heart,boss=prism_drake_lair | 25
+boss_prism_drake_win | newgame,level=80,class=fighter,map=glimmerdeep_heart,boss=prism_drake_lair,win | 35
+quest_captain  | newgame,level=63,map=hachoo_island,harbor=0,npc=captain_brine,done=a_spare_sail+a_figurehead_for_the_gull,weather=clear,hour=12 | 8
 # Quests that ask you to bring something, not only to beat monsters (playtesting 2026-10-16, after
 # RuneScape's): the Carve button on a quest's piece once the bag holds the rest, and a quest asking for wool.
-quest_carve    | newgame,level=12,map=pineapple_shore,taken=a_flute_for_shelly,bag=driftwood_piece+poplar+poplar,menu=bag,inspect=driftwood_piece | 8
-quest_bring    | newgame,level=6,map=sunny_meadow,done=lost_lambs,taken=wool_for_the_lambs,bag=tuft_of_wool+tuft_of_wool,menu=quests | 8
+quest_carve    | newgame,level=6,map=pineapple_shore,taken=a_flute_for_shelly,bag=driftwood_piece+poplar+poplar,menu=bag,inspect=driftwood_piece | 8
+quest_bring    | newgame,level=3,map=sunny_meadow,done=lost_lambs,taken=wool_for_the_lambs,bag=tuft_of_wool+tuft_of_wool,menu=quests | 8
 # The villages of the early lands (0.7.23, playtesting 2026-10-17: "little villages or communities with characters
 # and their own stories or quests, similar to RuneScape"): standing in each one at noon, a quest giver's
 # dialog, Gooey Grotto's camp and a village in landscape.
-village_sunny_meadow        | newgame,level=4,map=sunny_meadow,at=-11_5,weather=clear,hour=12 | 10
-village_northern_grassland  | newgame,level=8,map=northern_grassland,at=-12_-17,weather=clear,hour=12 | 10
-village_pineapple_shore     | newgame,level=14,map=pineapple_shore,at=6_-13,weather=clear,hour=12 | 10
-village_slime_cave          | newgame,level=15,map=slime_cave,at=2_-2,weather=clear,hour=12 | 10
-village_twilight_woods      | newgame,level=24,map=twilight_woods,at=17_-4,weather=clear,hour=12 | 10
-village_smiling_forest      | newgame,level=23,map=smiling_forest,at=-32_-23,weather=clear,hour=12 | 10
-village_candy_mountain      | newgame,level=25,map=candy_mountain,at=14_-16,weather=clear,hour=12 | 10
-village_frog_swamp          | newgame,level=31,map=frog_swamp,at=-9_-28,weather=clear,hour=12 | 10
-village_wolf_lair           | newgame,level=33,map=wolf_lair,at=-13_2,weather=clear,hour=12 | 10
-village_land                | newgame,level=25,map=candy_mountain,at=14_-16,landscape,weather=clear,hour=12 | 10
-quest_rosie                 | newgame,level=4,map=sunny_meadow,at=10_-49,npc=miller_rosie,done=cloverdale_hamsters+cloverdale_clover,weather=clear,hour=12 | 8
-quest_little_red            | newgame,level=27,map=wolf_lair,at=-7_4,npc=little_red,weather=clear,hour=12 | 8
+village_sunny_meadow        | newgame,level=2,map=sunny_meadow,at=-11_5,weather=clear,hour=12 | 10
+village_northern_grassland  | newgame,level=4,map=northern_grassland,at=-12_-17,weather=clear,hour=12 | 10
+village_pineapple_shore     | newgame,level=7,map=pineapple_shore,at=6_-13,weather=clear,hour=12 | 10
+village_slime_cave          | newgame,level=8,map=slime_cave,at=2_-2,weather=clear,hour=12 | 10
+village_twilight_woods      | newgame,level=12,map=twilight_woods,at=17_-4,weather=clear,hour=12 | 10
+village_smiling_forest      | newgame,level=12,map=smiling_forest,at=-32_-23,weather=clear,hour=12 | 10
+village_candy_mountain      | newgame,level=13,map=candy_mountain,at=14_-16,weather=clear,hour=12 | 10
+village_frog_swamp          | newgame,level=16,map=frog_swamp,at=-9_-28,weather=clear,hour=12 | 10
+village_wolf_lair           | newgame,level=17,map=wolf_lair,at=-13_2,weather=clear,hour=12 | 10
+village_land                | newgame,level=13,map=candy_mountain,at=14_-16,landscape,weather=clear,hour=12 | 10
+quest_rosie                 | newgame,level=2,map=sunny_meadow,at=10_-49,npc=miller_rosie,done=cloverdale_hamsters+cloverdale_clover,weather=clear,hour=12 | 8
+quest_little_red            | newgame,level=14,map=wolf_lair,at=-7_4,npc=little_red,weather=clear,hour=12 | 8
 # The villages of the middle lands (0.7.24): standing in each one at noon, Wakewell by night and two quest givers.
-village_swan_lake           | newgame,level=40,map=swan_lake,at=-14_-5,weather=clear,hour=12 | 10
-village_valley_of_fear      | newgame,level=44,map=valley_of_fear,at=-10_-13,weather=clear,hour=12 | 10
-village_rat_cavern          | newgame,level=50,map=rat_cavern,at=-11_-8,weather=clear,hour=12 | 10
-village_lotus_land          | newgame,level=48,map=lotus_land,at=-23_7,weather=clear,hour=12 | 10
-village_puppet_hill         | newgame,level=58,map=puppet_hill,at=1_11,weather=clear,hour=12 | 10
-village_genie_desert        | newgame,level=68,map=genie_desert,at=0_17,weather=clear,hour=12 | 10
-village_goldburg_lake       | newgame,level=70,map=goldburg_lake,at=-14_-3,weather=clear,hour=12 | 10
-village_crystal_mountain    | newgame,level=82,map=crystal_mountain,at=-14_-4,weather=clear,hour=12 | 10
-village_sleepy_town         | newgame,level=84,map=sleepy_town,at=-10_-20,weather=clear,hour=12 | 10
-village_snow_white_forest   | newgame,level=88,map=snow_white_forest,at=8_-12,weather=clear,hour=12 | 10
-village_wakewell_night      | newgame,level=84,map=sleepy_town,at=-10_-20,landscape,weather=clear,hour=22 | 10
-quest_pipkin                | newgame,level=48,map=lotus_land,at=14_21,npc=mayor_pipkin,done=lily_dew+lily_slugs,weather=clear,hour=12 | 8
-quest_blanche               | newgame,level=80,map=snow_white_forest,at=3_-10,npc=housekeeper_blanche,weather=clear,hour=12 | 8
+village_swan_lake           | newgame,level=20,map=swan_lake,at=-14_-5,weather=clear,hour=12 | 10
+village_valley_of_fear      | newgame,level=22,map=valley_of_fear,at=-10_-13,weather=clear,hour=12 | 10
+village_rat_cavern          | newgame,level=25,map=rat_cavern,at=-11_-8,weather=clear,hour=12 | 10
+village_lotus_land          | newgame,level=24,map=lotus_land,at=-23_7,weather=clear,hour=12 | 10
+village_puppet_hill         | newgame,level=29,map=puppet_hill,at=1_11,weather=clear,hour=12 | 10
+village_genie_desert        | newgame,level=34,map=genie_desert,at=0_17,weather=clear,hour=12 | 10
+village_goldburg_lake       | newgame,level=35,map=goldburg_lake,at=-14_-3,weather=clear,hour=12 | 10
+village_crystal_mountain    | newgame,level=41,map=crystal_mountain,at=-14_-4,weather=clear,hour=12 | 10
+village_sleepy_town         | newgame,level=42,map=sleepy_town,at=-10_-20,weather=clear,hour=12 | 10
+village_snow_white_forest   | newgame,level=44,map=snow_white_forest,at=8_-12,weather=clear,hour=12 | 10
+village_wakewell_night      | newgame,level=42,map=sleepy_town,at=-10_-20,landscape,weather=clear,hour=22 | 10
+quest_pipkin                | newgame,level=24,map=lotus_land,at=14_21,npc=mayor_pipkin,done=lily_dew+lily_slugs,weather=clear,hour=12 | 8
+quest_blanche               | newgame,level=40,map=snow_white_forest,at=3_-10,npc=housekeeper_blanche,weather=clear,hour=12 | 8
 # The villages of the late lands (0.7.25): standing in each one at noon, Icemoor by night and two quest givers.
-village_moonglow            | newgame,level=97,map=moonglow,at=-7_-16,weather=clear,hour=12 | 10
-village_secret_plain        | newgame,level=118,map=secret_plain,at=-23_-9,weather=clear,hour=12 | 10
-village_hachoo_island       | newgame,level=133,map=hachoo_island,at=-6_-16,weather=clear,hour=12 | 10
-village_rosen_lake          | newgame,level=150,map=rosen_lake,at=14_-9,weather=clear,hour=12 | 10
-village_water_temple        | newgame,level=164,map=water_temple,at=-13_2,weather=clear,hour=12 | 10
-village_mysterious_cave     | newgame,level=176,map=mysterious_cave,at=-1_-6,weather=clear,hour=12 | 10
-village_emerald_road        | newgame,level=195,map=emerald_road,at=1_-18,weather=clear,hour=12 | 10
-village_icemoor_night       | newgame,level=150,map=rosen_lake,at=14_-9,landscape,weather=clear,hour=22 | 10
-quest_selene                | newgame,level=97,map=moonglow,at=-40_-7,npc=festival_selene,done=silvermoon_rice+silvermoon_bones,weather=clear,hour=12 | 8
-quest_fennimore             | newgame,level=195,map=emerald_road,at=-5_-16,npc=spectacle_fennimore,done=greenglass_pegasi+greenglass_glass,weather=clear,hour=12 | 8
+village_moonglow            | newgame,level=49,map=moonglow,at=-7_-16,weather=clear,hour=12 | 10
+village_secret_plain        | newgame,level=59,map=secret_plain,at=-23_-9,weather=clear,hour=12 | 10
+village_hachoo_island       | newgame,level=67,map=hachoo_island,at=-6_-16,weather=clear,hour=12 | 10
+village_rosen_lake          | newgame,level=75,map=rosen_lake,at=14_-9,weather=clear,hour=12 | 10
+village_water_temple        | newgame,level=82,map=water_temple,at=-13_2,weather=clear,hour=12 | 10
+village_mysterious_cave     | newgame,level=88,map=mysterious_cave,at=-1_-6,weather=clear,hour=12 | 10
+village_emerald_road        | newgame,level=98,map=emerald_road,at=1_-18,weather=clear,hour=12 | 10
+village_icemoor_night       | newgame,level=75,map=rosen_lake,at=14_-9,landscape,weather=clear,hour=22 | 10
+quest_selene                | newgame,level=49,map=moonglow,at=-40_-7,npc=festival_selene,done=silvermoon_rice+silvermoon_bones,weather=clear,hour=12 | 8
+quest_fennimore             | newgame,level=98,map=emerald_road,at=-5_-16,npc=spectacle_fennimore,done=greenglass_pegasi+greenglass_glass,weather=clear,hour=12 | 8
 # Nobody hidden behind the scenery (playtesting 2026-10-31: Fennimore stood behind the shop, only
 # his name showing): he's moved where nothing hides him; nothing fades.
-fennimore_in_view           | newgame,level=195,map=emerald_road,at=-3_-15,weather=clear,hour=12 | 8
+fennimore_in_view           | newgame,level=98,map=emerald_road,at=-3_-15,weather=clear,hour=12 | 8
 # The people who live on the maps (`MapDef.Local`, `Crowd`): a couple of steps from one, who starts on
 # their story (a fisher at the end of a jetty, a girl at a bridge, a farmer among his things, a dancer
 # on an island, a mapmaker up a mountain, a mole by a cave's mouth, a tin man), in German and Japanese too.
 local_fisher   | newgame,map=sunny_meadow,local=0,hour=10,weather=clear | 8
 local_bridge   | newgame,map=sunny_meadow,local=1,hour=10,weather=clear | 8
 local_farm_land | newgame,map=sunny_meadow,local=2,hour=10,weather=clear,landscape | 8
-local_woods    | newgame,level=26,map=smiling_forest,local=0,hour=10,weather=clear | 8
-local_island   | newgame,level=40,map=swan_lake,local=0,hour=10,weather=clear | 8
-local_summit   | newgame,level=85,map=crystal_mountain,local=1,hour=12,weather=clear | 8
-local_mouth    | newgame,level=40,map=lotus_land,local=1,hour=10,weather=clear | 8
-local_tin_land | newgame,level=190,map=emerald_road,local=0,hour=10,weather=clear,landscape | 8
+local_woods    | newgame,level=13,map=smiling_forest,local=0,hour=10,weather=clear | 8
+local_island   | newgame,level=20,map=swan_lake,local=0,hour=10,weather=clear | 8
+local_summit   | newgame,level=43,map=crystal_mountain,local=1,hour=12,weather=clear | 8
+local_mouth    | newgame,level=20,map=lotus_land,local=1,hour=10,weather=clear | 8
+local_tin_land | newgame,level=95,map=emerald_road,local=0,hour=10,weather=clear,landscape | 8
 local_town     | newgame,map=meadowbrook,local=0 | 8
 local_de       | newgame,map=sunny_meadow,local=1,lang=de,hour=10,weather=clear | 8
 local_ja       | newgame,map=sunny_meadow,local=1,lang=ja,hour=10,weather=clear | 8
@@ -714,149 +714,147 @@ local_ja       | newgame,map=sunny_meadow,local=1,lang=ja,hour=10,weather=clear 
 # Briarmere's lakeside shrine (Liora's temple, tools/building_art.py), Ambrose's tower, Hermit Orrin's hut,
 # Dozywick's houses, Meadowbrook's three guilds (the Wildfolk Lodge, the Warrior Guild's hall, the Arcane
 # Circle's tower), Prismhaven's plaza; the Bell-Ringer's tower, the Gemcutter's workshop, Ondine's shrine.
-place_shrine   | newgame,level=140,map=rosen_lake,at=2_0,hour=10,weather=clear | 8
-place_tower    | newgame,level=60,map=goldburg_lake,at=2_0,hour=10,weather=clear | 8
-place_hermit   | newgame,level=55,map=puppet_hill,at=2_-6,hour=10,weather=clear | 8
-place_dozywick_land | newgame,level=75,map=sleepy_town,at=2_0,hour=10,weather=clear,landscape | 8
+place_shrine   | newgame,level=70,map=rosen_lake,at=2_0,hour=10,weather=clear | 8
+place_tower    | newgame,level=30,map=goldburg_lake,at=2_0,hour=10,weather=clear | 8
+place_hermit   | newgame,level=28,map=puppet_hill,at=2_-6,hour=10,weather=clear | 8
+place_dozywick_land | newgame,level=38,map=sleepy_town,at=2_0,hour=10,weather=clear,landscape | 8
 place_guilds   | newgame,map=meadowbrook,at=-10_-11 | 8
-place_bell_tower | newgame,level=44,map=valley_of_fear,at=-15_-10,weather=clear,hour=12 | 8
-place_gem_workshop | newgame,level=82,map=crystal_mountain,at=-20_-1,weather=clear,hour=12 | 8
-place_water_shrine | newgame,level=164,map=water_temple,at=-23_-4,weather=clear,hour=12 | 8
+place_bell_tower | newgame,level=22,map=valley_of_fear,at=-15_-10,weather=clear,hour=12 | 8
+place_gem_workshop | newgame,level=41,map=crystal_mountain,at=-20_-1,weather=clear,hour=12 | 8
+place_water_shrine | newgame,level=82,map=water_temple,at=-23_-4,weather=clear,hour=12 | 8
 place_plaza_land | newgame,map=rainbow_city,at=0_1,landscape | 8
-twilight     | newgame,level=40,map=twilight_woods                 | 15
-battle_big   | newgame,level=60,class=fighter,learn=bash+first_aid+power_strike+whirlwind,hp=0.3,map=genie_desert,battle=10 | 15
-battle_arrange | newgame,level=60,class=fighter,learn=bash+first_aid+power_strike+whirlwind,map=genie_desert,battle=10,arrange | 15
-battle_big_landscape | newgame,level=60,map=genie_desert,battle=10,landscape | 15
-battle_timer_land | newgame,level=44,class=fighter,pet=pineapple,friends=2,map=smiling_forest,battle=2,turntimer=40,landscape | 15
-levelup      | newgame,level=9,levelup,map=sunny_meadow,battle=1,win           | 30
-levelup_landscape | newgame,level=9,levelup,map=sunny_meadow,battle=1,win,landscape | 30
+twilight     | newgame,level=20,map=twilight_woods                 | 15
+battle_big   | newgame,level=30,class=fighter,learn=bash+first_aid+power_strike+whirlwind,hp=0.3,map=genie_desert,battle=10 | 15
+battle_arrange | newgame,level=30,class=fighter,learn=bash+first_aid+power_strike+whirlwind,map=genie_desert,battle=10,arrange | 15
+battle_big_landscape | newgame,level=30,map=genie_desert,battle=10,landscape | 15
+battle_timer_land | newgame,level=22,class=fighter,pet=pineapple,friends=2,map=smiling_forest,battle=2,turntimer=40,landscape | 15
+levelup      | newgame,level=5,levelup,map=sunny_meadow,battle=1,win           | 30
+levelup_landscape | newgame,level=5,levelup,map=sunny_meadow,battle=1,win,landscape | 30
 # A high-level fighter's Level Up card (0.9.25): five skills, the grid scrolling and the skill tapped with
 # its raise button pinned under it, above Decide later.
-levelup_many | newgame,class=fighter,level=120,levelup,map=sunny_meadow,battle=1,win | 30
-levelup_many_landscape | newgame,class=fighter,level=120,levelup,map=sunny_meadow,battle=1,win,landscape | 30
-duel_spoils  | newgame,level=30,map=valley_of_fear,duel,win              | 30
+levelup_many | newgame,class=fighter,level=60,levelup,map=sunny_meadow,battle=1,win | 30
+levelup_many_landscape | newgame,class=fighter,level=60,levelup,map=sunny_meadow,battle=1,win,landscape | 30
+duel_spoils  | newgame,level=15,map=valley_of_fear,duel,win              | 30
 # Challenging someone in a party takes on the whole party (playtesting 2026-11-01).
-duel_party   | newgame,level=60,friends=2,map=valley_of_fear,duel=party   | 15
+duel_party   | newgame,level=30,friends=2,map=valley_of_fear,duel=party   | 15
 # Spell effects, frozen mid-cast (fxstop: seconds into the cast; the battle runs at 3% speed till then).
-fx_stone     | newgame,level=60,class=mage,map=sunny_meadow,battle=3,cast=stone_spike:1,fxstop=0.58 | 42
-fx_stone_top | newgame,level=60,class=mage,map=sunny_meadow,battle=3,cast=stone_spike:9,fxstop=1.14 | 60
-fx_fire      | newgame,level=60,class=mage,map=sunny_meadow,battle=3,cast=fire_bolt:7,fxstop=0.95   | 58
-fx_leaves    | newgame,level=60,class=mage,map=sunny_meadow,battle=3,cast=leaf_storm:5,fxstop=1.2   | 64
-fx_water     | newgame,level=60,class=mage,map=sunny_meadow,battle=3,cast=bubble:5,fxstop=0.88      | 55
-fx_mythic    | newgame,level=160,class=mage,map=sunny_meadow,battle=3,cast=fire_bolt:40,fxstop=1.7 | 60
-fx_legendary | newgame,level=200,class=mage,map=sunny_meadow,battle=3,cast=fire_bolt:50,fxstop=1.7 | 60
+fx_stone     | newgame,level=30,class=mage,map=sunny_meadow,battle=3,cast=stone_spike:1,fxstop=0.58 | 42
+fx_stone_top | newgame,level=30,class=mage,map=sunny_meadow,battle=3,cast=stone_spike:5,fxstop=1.14 | 60
+fx_fire      | newgame,level=30,class=mage,map=sunny_meadow,battle=3,cast=fire_bolt:4,fxstop=0.95   | 58
+fx_leaves    | newgame,level=30,class=mage,map=sunny_meadow,battle=3,cast=leaf_storm:3,fxstop=1.2   | 64
+fx_water     | newgame,level=30,class=mage,map=sunny_meadow,battle=3,cast=bubble:3,fxstop=0.88      | 55
 # Special attacks land in a flare (SkillFlares.swift), frozen just after the blow lands.
-fx_flare_fire   | newgame,level=60,class=mage,map=sunny_meadow,battle=3,cast=fire_bolt:7,fxstop=1.0     | 60
-fx_flare_leaves | newgame,level=60,class=mage,map=sunny_meadow,battle=3,cast=leaf_storm:9,fxstop=1.52   | 74
-fx_flare_strike | newgame,level=60,class=fighter,map=sunny_meadow,battle=3,cast=power_strike:9,fxstop=0.8 | 50
-fx_flare_whirl  | newgame,level=60,class=fighter,map=sunny_meadow,battle=3,cast=whirlwind:9,fxstop=1.26  | 66
+fx_flare_fire   | newgame,level=30,class=mage,map=sunny_meadow,battle=3,cast=fire_bolt:4,fxstop=1.0     | 60
+fx_flare_leaves | newgame,level=30,class=mage,map=sunny_meadow,battle=3,cast=leaf_storm:5,fxstop=1.52   | 74
+fx_flare_strike | newgame,level=30,class=fighter,map=sunny_meadow,battle=3,cast=power_strike:5,fxstop=0.8 | 50
+fx_flare_whirl  | newgame,level=30,class=fighter,map=sunny_meadow,battle=3,cast=whirlwind:5,fxstop=1.26  | 66
 # The Fighter's and Beast Tamer's later skills (playtesting 2026-11-01, Phase 1), each frozen as it lands.
-fx_charge       | newgame,level=150,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=charge:4,fxstop=0.55 | 50
-fx_rush         | newgame,level=150,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=rush:4,fxstop=0.7 | 50
-fx_impact       | newgame,level=150,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=impact:4,fxstop=0.6 | 50
-fx_combo        | newgame,level=150,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=double_combo:4,fxstop=0.74 | 50
-fx_whip         | newgame,level=150,class=tamer,pet=pineapple,map=sunny_meadow,battle=3,cast=dodge_whip:4,fxstop=0.5 | 50
-fx_lore         | newgame,level=150,class=tamer,pet=pineapple,map=sunny_meadow,battle=3,cast=beast_lore:4,fxstop=0.82 | 50
-fx_super_boost  | newgame,level=150,class=tamer,pet=pineapple,map=sunny_meadow,battle=3,cast=super_boost:4,fxstop=0.6 | 50
-fx_full_heal    | newgame,level=150,class=tamer,pet=pineapple,hp=0.3,map=sunny_meadow,battle=3,cast=full_heal:4,fxstop=0.8 | 50
-fx_beast_impact | newgame,level=150,class=tamer,pet=pineapple,map=sunny_meadow,battle=3,cast=beast_impact:4,fxstop=0.62 | 50
-skills_fighter_late | newgame,level=150,class=fighter,learn=bash+first_aid+protection+power_strike+whirlwind+berserk+charge+rush+impact+double_combo,menu=character,sub=skills | 8
+fx_charge       | newgame,level=75,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=charge:2,fxstop=0.55 | 50
+fx_rush         | newgame,level=75,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=rush:2,fxstop=0.7 | 50
+fx_impact       | newgame,level=75,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=impact:2,fxstop=0.6 | 50
+fx_combo        | newgame,level=75,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=double_combo:2,fxstop=0.74 | 50
+fx_whip         | newgame,level=75,class=tamer,pet=pineapple,map=sunny_meadow,battle=3,cast=dodge_whip:2,fxstop=0.5 | 50
+fx_lore         | newgame,level=75,class=tamer,pet=pineapple,map=sunny_meadow,battle=3,cast=beast_lore:2,fxstop=0.82 | 50
+fx_super_boost  | newgame,level=75,class=tamer,pet=pineapple,map=sunny_meadow,battle=3,cast=super_boost:2,fxstop=0.6 | 50
+fx_full_heal    | newgame,level=75,class=tamer,pet=pineapple,hp=0.3,map=sunny_meadow,battle=3,cast=full_heal:2,fxstop=0.8 | 50
+fx_beast_impact | newgame,level=75,class=tamer,pet=pineapple,map=sunny_meadow,battle=3,cast=beast_impact:2,fxstop=0.62 | 50
+skills_fighter_late | newgame,level=75,class=fighter,learn=bash+first_aid+protection+power_strike+whirlwind+berserk+charge+rush+impact+double_combo,menu=character,sub=skills | 8
 # The Mage's later spells (Phase 3) and what companions learn growing up (Phase 2).
-fx_fountain     | newgame,level=150,class=mage,map=sunny_meadow,battle=3,cast=dancing_fountain:4,fxstop=0.62 | 50
-fx_lance        | newgame,level=150,class=mage,map=sunny_meadow,battle=3,cast=spiritual_lance:4,fxstop=0.6 | 50
-fx_meteor       | newgame,level=150,class=mage,map=sunny_meadow,battle=3,cast=meteor_blast:4,fxstop=0.97 | 50
-skills_mage_late | newgame,level=150,class=mage,learn=fire_bolt+curse+recovery+stone_spike+leaf_storm+dancing_fountain+spiritual_lance+meteor_blast,menu=character,sub=skills | 8
-companions_learned | newgame,level=135,pet=wisp,menu=companions | 8
-skills_tamer_late   | newgame,level=150,class=tamer,pet=pineapple,learn=bash+first_aid+wild_call+animal_training+revive+mend_beast+boost+dodge_whip+beast_lore+super_boost+full_heal+beast_impact,menu=character,sub=skills | 8
+fx_fountain     | newgame,level=75,class=mage,map=sunny_meadow,battle=3,cast=dancing_fountain:2,fxstop=0.62 | 50
+fx_lance        | newgame,level=75,class=mage,map=sunny_meadow,battle=3,cast=spiritual_lance:2,fxstop=0.6 | 50
+fx_meteor       | newgame,level=75,class=mage,map=sunny_meadow,battle=3,cast=meteor_blast:2,fxstop=0.97 | 50
+skills_mage_late | newgame,level=75,class=mage,learn=fire_bolt+curse+recovery+stone_spike+leaf_storm+dancing_fountain+spiritual_lance+meteor_blast,menu=character,sub=skills | 8
+companions_learned | newgame,level=68,pet=wisp,menu=companions | 8
+skills_tamer_late   | newgame,level=75,class=tamer,pet=pineapple,learn=bash+first_aid+wild_call+animal_training+revive+mend_beast+boost+dodge_whip+beast_lore+super_boost+full_heal+beast_impact,menu=character,sub=skills | 8
 # The blow itself (BattleActor.swing, playtesting 2026-11-01): the sword drawn back and up as the
 # hero sets off, then brought down through the blow as they arrive, the body leaning into it.
-swing_back  | newgame,level=60,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=power_strike:9,fxstop=0.66 | 50
-swing_blow  | newgame,level=60,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=power_strike:9,fxstop=0.73 | 50
-swing_after | newgame,level=60,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=power_strike:9,fxstop=0.78 | 50
+swing_back  | newgame,level=30,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=power_strike:5,fxstop=0.66 | 50
+swing_blow  | newgame,level=30,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=power_strike:5,fxstop=0.73 | 50
+swing_after | newgame,level=30,class=fighter,equip=steel_sword,map=sunny_meadow,battle=3,cast=power_strike:5,fxstop=0.78 | 50
 # The top skills' grand strokes (skills.json `grand`): Power Strike's and Whirlwind's crescent of light
 # sweeping through the foes as the blow lands, Leaf Storm's pillars falling onto them, over the rune
 # circles a skill that reaches a whole side opens under everyone it will reach.
-fx_crescent       | newgame,level=60,class=fighter,map=sunny_meadow,battle=3,cast=power_strike:9,fxstop=0.86 | 52
-fx_crescent_whirl | newgame,level=60,class=fighter,map=sunny_meadow,battle=3,cast=whirlwind:9,fxstop=1.32   | 66
-fx_pillar         | newgame,level=60,class=mage,map=sunny_meadow,battle=3,cast=leaf_storm:9,fxstop=0.92    | 56
+fx_crescent       | newgame,level=30,class=fighter,map=sunny_meadow,battle=3,cast=power_strike:5,fxstop=0.86 | 52
+fx_crescent_whirl | newgame,level=30,class=fighter,map=sunny_meadow,battle=3,cast=whirlwind:5,fxstop=1.32   | 66
+fx_pillar         | newgame,level=30,class=mage,map=sunny_meadow,battle=3,cast=leaf_storm:5,fxstop=0.92    | 56
 # Whirlwind's pirouette, frozen a quarter of the way in: the hero turned round on the spot, not tipped over.
-whirl_spin      | newgame,level=20,class=fighter,map=sunny_meadow,battle=3,cast=whirlwind:1,fxstop=0.15 | 20
-party_folded | newgame,level=43,class=fighter,pet=pineapple,friends=2,map=twilight_woods | 15
-party_open   | newgame,level=43,class=fighter,pet=pineapple,friends=2,map=twilight_woods,unfold | 15
-party_pet    | newgame,level=43,class=fighter,pet=pineapple,map=twilight_woods | 15
-party_landscape | newgame,level=43,class=fighter,pet=pineapple,friends=2,map=meadowbrook,landscape | 8
+whirl_spin      | newgame,level=10,class=fighter,map=sunny_meadow,battle=3,cast=whirlwind:1,fxstop=0.15 | 20
+party_folded | newgame,level=22,class=fighter,pet=pineapple,friends=2,map=twilight_woods | 15
+party_open   | newgame,level=22,class=fighter,pet=pineapple,friends=2,map=twilight_woods,unfold | 15
+party_pet    | newgame,level=22,class=fighter,pet=pineapple,map=twilight_woods | 15
+party_landscape | newgame,level=22,class=fighter,pet=pineapple,friends=2,map=meadowbrook,landscape | 8
 quests       | newgame,menu=quests                                 | 8
 # The quest taken last at the top; the Hundred-Toy Shelf's six toys wrap under its gold and EXP
 # (playtesting 2026-10-16: they squeezed them into a column of single letters).
-quests_many  | newgame,level=127,taken=great_wisp+the_hundred_toy_shelf+monkey_and_crab,menu=quests | 8
+quests_many  | newgame,level=64,taken=great_wisp+the_hundred_toy_shelf+monkey_and_crab,menu=quests | 8
 # A quest from the list in its own window, Back on its bar: its story and rewards (0.9.76).
-quest_card   | newgame,level=127,taken=great_wisp+the_hundred_toy_shelf+monkey_and_crab,menu=quests,questcard=monkey_and_crab | 8
-quests_finder | newgame,level=127,done=hope_of_meadowbrook+jelly_trouble+new_friend+wish_upon_a_star+choose_path+pineapple_harvest,taken=great_wisp+the_hundred_toy_shelf+monkey_and_crab,menu=quests | 8
+quest_card   | newgame,level=64,taken=great_wisp+the_hundred_toy_shelf+monkey_and_crab,menu=quests,questcard=monkey_and_crab | 8
+quests_finder | newgame,level=64,done=hope_of_meadowbrook+jelly_trouble+new_friend+wish_upon_a_star+choose_path+pineapple_harvest,taken=great_wisp+the_hundred_toy_shelf+monkey_and_crab,menu=quests | 8
 # The first world map lays every land out in the background (later ones read them back from disk).
 worldmap     | newgame,worldmap                                    | 180
 # Who's where, in every land you've been to (playtesting 2026-10-21: the world map's badges).
-worldmap_badges | newgame,level=60,visited=all,worldmap               | 180
+worldmap_badges | newgame,level=30,visited=all,worldmap               | 180
 # Turned as you see the land in the game (the compass's tap, playtesting 2026-11-01): north up and
 # to the left, east up and to the right.
-worldmap_seen | newgame,level=60,visited=all,worldmap,turn=-45       | 180
+worldmap_seen | newgame,level=30,visited=all,worldmap,turn=-45       | 180
 # The world map on its side: its title and the time over the top, where you are along the bottom,
 # the pale compass (playtesting 2026-10-26).
 worldmap_night_land | newgame,worldmap,landscape,hour=22            | 180
 # North up, then twisted 35 degrees as with two fingers: the compass turned with it, a quarter turn
 # between its points, the names and badges upright; the window's blue over a blur along the top and
 # bottom, the zoom buttons over it all, and no line about the place under the map (playtesting 2026-10-26).
-worldmap_turned | newgame,level=60,visited=all,worldmap,turn=35     | 30
+worldmap_turned | newgame,level=30,visited=all,worldmap,turn=35     | 30
 # The menu's windows open as plain windows, their titles plain gold text and their tabs without
 # icons, whole, scrolling sideways in a long language (playtesting 2026-10-26).
 character_de_land | newgame,lang=de,menu=character,sub=titles,landscape | 8
-companions_ru | newgame,level=5,lang=ru,menu=companions               | 8
+companions_ru | newgame,level=3,lang=ru,menu=companions               | 8
 settings_fr_land | newgame,lang=fr,menu=settings,sub=saves,landscape  | 8
 monster_book | newgame,book                                        | 8
 # Its Search and Sort (playtesting 2026-10-31), the orders open.
 monster_book_sort | newgame,book,sortopen | 8
-bounties     | newgame,level=12,map=northern_grassland,bounties=1,menu=quests,sub=daily | 8
-quests_dot   | newgame,level=12,map=northern_grassland,bounties=1,menu=quests | 8
-titles       | newgame,level=60,class=fighter,title=veteran,menu=character,sub=titles | 8
-daily_gift   | newgame,level=30,map=meadowbrook,gift=7             | 10
+bounties     | newgame,level=6,map=northern_grassland,bounties=1,menu=quests,sub=daily | 8
+quests_dot   | newgame,level=6,map=northern_grassland,bounties=1,menu=quests | 8
+titles       | newgame,level=30,class=fighter,title=veteran,menu=character,sub=titles | 8
+daily_gift   | newgame,level=15,map=meadowbrook,gift=7             | 10
 # Play as a player would (debug `demo`), filmed for the App Store preview (record=seconds, saved as <name>.mp4).
-gameplay     | newgame,demo,record=58,level=12,class=mage,learn=fire_bolt+curse,pet=jelly,bag=seal_stone+seal_stone,map=sunny_meadow,at=3_3 | 2
-gameplay_candy | newgame,demo,record=58,level=26,class=mage,learn=fire_bolt+poison+curse,pet=pineapple,bag=seal_stone+seal_stone,map=candy_mountain | 2
+gameplay     | newgame,demo,record=58,level=6,class=mage,learn=fire_bolt+curse,pet=jelly,bag=seal_stone+seal_stone,map=sunny_meadow,at=3_3 | 2
+gameplay_candy | newgame,demo,record=58,level=13,class=mage,learn=fire_bolt+poison+curse,pet=pineapple,bag=seal_stone+seal_stone,map=candy_mountain | 2
 # Fights over the map they're on, for the store slides.
-battle_candy | newgame,level=26,class=mage,pet=pineapple,map=candy_mountain,battle=3 | 15
-battle_forest | newgame,level=26,class=fighter,pet=pineapple,friends=2,map=smiling_forest,battle=4 | 15
-battle_shore | newgame,level=18,class=tamer,pet=jelly,map=pineapple_shore,battle=3 | 15
-battle_moonglow | newgame,level=100,class=mage,pet=pineapple,friends=2,map=moonglow,battle=5 | 15
-fx_fire_candy | newgame,level=60,class=mage,map=candy_mountain,battle=3,cast=fire_bolt:7,fxstop=0.95 | 58
-fx_leaves_forest | newgame,level=60,class=mage,map=smiling_forest,battle=3,cast=leaf_storm:5,fxstop=0.8 | 52
+battle_candy | newgame,level=13,class=mage,pet=pineapple,map=candy_mountain,battle=3 | 15
+battle_forest | newgame,level=13,class=fighter,pet=pineapple,friends=2,map=smiling_forest,battle=4 | 15
+battle_shore | newgame,level=9,class=tamer,pet=jelly,map=pineapple_shore,battle=3 | 15
+battle_moonglow | newgame,level=50,class=mage,pet=pineapple,friends=2,map=moonglow,battle=5 | 15
+fx_fire_candy | newgame,level=30,class=mage,map=candy_mountain,battle=3,cast=fire_bolt:4,fxstop=0.95 | 58
+fx_leaves_forest | newgame,level=30,class=mage,map=smiling_forest,battle=3,cast=leaf_storm:3,fxstop=0.8 | 52
 # The Seal Stone at work (seal=ok|fail, frozen fxstop seconds into the ~5.5 s seal, played at 20% speed).
-seal_glide   | newgame,level=12,map=sunny_meadow,battle=1,seal=ok,fxstop=0.6     | 14
-seal_spiral  | newgame,level=12,map=sunny_meadow,battle=1,seal=ok,fxstop=1.45    | 18
-seal_pulse   | newgame,level=12,map=candy_mountain,battle=1,seal=ok,fxstop=3.05  | 26
-seal_sealed  | newgame,level=12,map=sunny_meadow,battle=1,seal=ok,fxstop=4.4     | 32
-seal_broken  | newgame,level=12,map=smiling_forest,battle=1,seal=fail,fxstop=4.4 | 32
+seal_glide   | newgame,level=6,map=sunny_meadow,battle=1,seal=ok,fxstop=0.6     | 14
+seal_spiral  | newgame,level=6,map=sunny_meadow,battle=1,seal=ok,fxstop=1.45    | 18
+seal_pulse   | newgame,level=6,map=candy_mountain,battle=1,seal=ok,fxstop=3.05  | 26
+seal_sealed  | newgame,level=6,map=sunny_meadow,battle=1,seal=ok,fxstop=4.4     | 32
+seal_broken  | newgame,level=6,map=smiling_forest,battle=1,seal=fail,fxstop=4.4 | 32
 # For the App Store slides: the hero in the best armour (Snow Cloak) and in golden Dragon Mail.
-store_moonglow | newgame,level=100,class=mage,pet=pineapple,friends=2,map=moonglow,battle=5,equip=snow_cloak | 15
-store_levelup | newgame,level=9,levelup,map=candy_mountain,battle=1,win,equip=golden_dragon_mail | 30
+store_moonglow | newgame,level=50,class=mage,pet=pineapple,friends=2,map=moonglow,battle=5,equip=snow_cloak | 15
+store_levelup | newgame,level=5,levelup,map=candy_mountain,battle=1,win,equip=golden_dragon_mail | 30
 # App Store slides, landscape (tools/store_slides.py adds the captions and exports the store sizes).
 # The world's scenes pick its showpieces (the user, 2026-10-25: "pick more interesting maps"): Starfall
 # Isle's tree houses in Glimmerbough, Prismhaven's walled plaza, the bridge over Briarmere's frozen lake,
 # and the road up to the Emerald Spire. The social covers (tools/social_art.py) use them too.
 # `clean`: no frame counter, and the whole screen without the Dynamic Island's black mask.
-store_land_battle  | newgame,level=60,class=mage,pet=pineapple,friends=2,map=candy_mountain,battle=6,cast=fire_bolt:9:2,fxstop=1.28,landscape,clean | 72
-store_land_seal    | newgame,level=12,pet=bunny,map=sunny_meadow,battle=1,seal=ok,fxstop=4.4,landscape,clean | 40
-store_land_explore | newgame,level=43,class=fighter,friends=2,map=starfall_isle,at=0_2,landscape,clean,nohud | 12
-store_land_anywhere | newgame,level=30,class=mage,pet=bunny,map=rosen_lake,bridge=0,landscape,clean,nohud | 12
-store_land_boss    | newgame,level=95,class=fighter,pet=pineapple,friends=2,map=snow_white_forest,boss=wolf_den,wave=3,landscape,clean | 16
-store_land_night   | newgame,level=100,class=fighter,pet=pineapple,friends=2,map=moonglow,battle=5,cast=power_strike:9:2,fxstop=1.14,equip=snow_cloak,landscape,clean | 74
-store_land_town    | newgame,level=40,class=fighter,map=rainbow_city,at=0_1,landscape,clean,nohud | 15
-store_land_levelup | newgame,level=9,levelup,pet=pineapple,map=candy_mountain,battle=1,win,equip=golden_dragon_mail,landscape,clean | 30
+store_land_battle  | newgame,level=30,class=mage,pet=pineapple,friends=2,map=candy_mountain,battle=6,cast=fire_bolt:5:2,fxstop=1.28,landscape,clean | 72
+store_land_seal    | newgame,level=6,pet=bunny,map=sunny_meadow,battle=1,seal=ok,fxstop=4.4,landscape,clean | 40
+store_land_explore | newgame,level=22,class=fighter,friends=2,map=starfall_isle,at=0_2,landscape,clean,nohud | 12
+store_land_anywhere | newgame,level=15,class=mage,pet=bunny,map=rosen_lake,bridge=0,landscape,clean,nohud | 12
+store_land_boss    | newgame,level=48,class=fighter,pet=pineapple,friends=2,map=snow_white_forest,boss=wolf_den,wave=3,landscape,clean | 16
+store_land_night   | newgame,level=50,class=fighter,pet=pineapple,friends=2,map=moonglow,battle=5,cast=power_strike:5:2,fxstop=1.14,equip=snow_cloak,landscape,clean | 74
+store_land_town    | newgame,level=20,class=fighter,map=rainbow_city,at=0_1,landscape,clean,nohud | 15
+store_land_levelup | newgame,level=5,levelup,pet=pineapple,map=candy_mountain,battle=1,win,equip=golden_dragon_mail,landscape,clean | 30
 # A companion at your heels: zoomed in as if pinched, the hero walking a loop (walk=) so the still catches
 # them mid-stride. The moment varies from run to run; if it catches them turning, run it again.
-store_land_companion | newgame,level=70,class=tamer,equip=azure_dragon_mail,pet=fire_bear,map=emerald_road,at=1_-20,zoom=1.4,walk=1_0,landscape,clean,nohud | 8
+store_land_companion | newgame,level=35,class=tamer,equip=azure_dragon_mail,pet=fire_bear,map=emerald_road,at=1_-20,zoom=1.4,walk=1_0,landscape,clean,nohud | 8
 store_land_looks   | titlepage=create,landscape,clean | 10
 # Larkspur: its square in landscape (the healer, market and tailor all in view) and the terrace up north.
-larkspur         | newgame,level=30,map=bluebird,weather=clear,landscape | 8
-larkspur_terrace | newgame,level=30,map=bluebird,at=0_11,weather=clear,nohud | 8
+larkspur         | newgame,level=15,map=bluebird,weather=clear,landscape | 8
+larkspur_terrace | newgame,level=15,map=bluebird,at=0_11,weather=clear,nohud | 8
 # The hero's speech bubble in Prismhaven (its tail is part of the outline).
 bubble         | newgame,map=rainbow_city,say=Welcome traveller! | 6
 feather        | newgame,map=sunny_meadow,feather | 6
@@ -864,69 +862,69 @@ feather        | newgame,map=sunny_meadow,feather | 6
 travel_pick    | newgame,map=sunny_meadow,travel | 6
 # A Waystone Shard (0.9.27): its own choice, the waystones you've woken; a feather's is towns alone. And
 # the shard in the bag.
-travel_shard   | newgame,level=40,map=sunny_meadow,travel=shard,done=dusk_waystone | 6
+travel_shard   | newgame,level=20,map=sunny_meadow,travel=shard,done=dusk_waystone | 6
 # Touching a waystone: the other waystones woken and no towns (playtesting 2026-11-01: "You should only
 # be going between waystones"); the one you're by left out.
-travel_waystone | newgame,level=150,map=twilight_woods,travel=waystone,done=dusk_waystone+shiverdell_waystone+starfall_waystone | 6
+travel_waystone | newgame,level=75,map=twilight_woods,travel=waystone,done=dusk_waystone+shiverdell_waystone+starfall_waystone | 6
 shard_bag      | newgame,menu=bag,bag=waystone_shard+waystone_shard+homeward_feather+potion,inspect=waystone_shard | 8
 # A stranger's card on a danger map: Befriend, Trade and Duel on one line, in English and in French (its longest words).
-card_duel    | newgame,level=45,class=fighter,map=wolf_lair,meet=1 | 10
-card_duel_fr | newgame,level=45,class=fighter,map=wolf_lair,meet=1,lang=fr | 10
+card_duel    | newgame,level=23,class=fighter,map=wolf_lair,meet=1 | 10
+card_duel_fr | newgame,level=23,class=fighter,map=wolf_lair,meet=1,lang=fr | 10
 # Seal Stones in a fight's Items list, with three monsters standing (any of them can be sealed now).
-battle_items      | newgame,level=30,bag=seal_stone+seal_stone,map=sunny_meadow,battle=3,items | 15
+battle_items      | newgame,level=15,bag=seal_stone+seal_stone,map=sunny_meadow,battle=3,items | 15
 # The commands in one row along the bottom, all one size, More at the left end (2026-10-26): with
 # Capture and Items (low on HP) out in the row too, upright and on its side. Each skill a button of
 # its own between More and the rest, the time to choose in a pill at the top (turntimer); `skills`
 # holds the first one down for its card (level, MP, what it does). Too many to fit, they close up,
 # then slide sideways between More and Attack; without the MP for them they're grey (mp=).
-battle_row        | newgame,level=30,hp=0.3,bag=seal_stone+seal_stone,map=sunny_meadow,battle=3,turntimer=40 | 15
-battle_row_land   | newgame,level=30,hp=0.3,bag=seal_stone+seal_stone,map=sunny_meadow,battle=3,landscape,turntimer=40 | 15
-battle_skills     | newgame,level=60,class=fighter,learn=bash+first_aid+power_strike+whirlwind,map=sunny_meadow,battle=3,skills,turntimer=40 | 15
-battle_skills_land | newgame,level=60,class=fighter,learn=bash+first_aid+power_strike+whirlwind,map=sunny_meadow,battle=3,skills,landscape,turntimer=40 | 15
-battle_skills_many | newgame,level=60,class=mage,learn=fire_bolt+stone_spike+leaf_storm+curse+poison+recovery+blessing+bubble,map=sunny_meadow,battle=3,turntimer=40 | 15
-battle_skills_many_land | newgame,level=60,class=mage,learn=fire_bolt+stone_spike+leaf_storm+curse+poison+recovery+blessing+bubble,map=sunny_meadow,battle=3,landscape | 15
-battle_skills_low | newgame,level=60,class=mage,learn=fire_bolt+stone_spike+leaf_storm+recovery+bubble,mp=0.05,map=sunny_meadow,battle=3 | 15
+battle_row        | newgame,level=15,hp=0.3,bag=seal_stone+seal_stone,map=sunny_meadow,battle=3,turntimer=40 | 15
+battle_row_land   | newgame,level=15,hp=0.3,bag=seal_stone+seal_stone,map=sunny_meadow,battle=3,landscape,turntimer=40 | 15
+battle_skills     | newgame,level=30,class=fighter,learn=bash+first_aid+power_strike+whirlwind,map=sunny_meadow,battle=3,skills,turntimer=40 | 15
+battle_skills_land | newgame,level=30,class=fighter,learn=bash+first_aid+power_strike+whirlwind,map=sunny_meadow,battle=3,skills,landscape,turntimer=40 | 15
+battle_skills_many | newgame,level=30,class=mage,learn=fire_bolt+stone_spike+leaf_storm+curse+poison+recovery+blessing+bubble,map=sunny_meadow,battle=3,turntimer=40 | 15
+battle_skills_many_land | newgame,level=30,class=mage,learn=fire_bolt+stone_spike+leaf_storm+curse+poison+recovery+blessing+bubble,map=sunny_meadow,battle=3,landscape | 15
+battle_skills_low | newgame,level=30,class=mage,learn=fire_bolt+stone_spike+leaf_storm+recovery+bubble,mp=0.05,map=sunny_meadow,battle=3 | 15
 # The time to choose running out: red, its seconds beating (the clock starts once everyone is in,
 # so a second or two of the nine are left by the shot).
-battle_clock_urgent | newgame,level=30,map=sunny_meadow,battle=3,turntimer=9 | 8
+battle_clock_urgent | newgame,level=15,map=sunny_meadow,battle=3,turntimer=9 | 8
 # Every window in landscape (402 pt tall on the simulator): nothing may run off the top or bottom.
-worldmap_land     | newgame,level=30,map=pineapple_shore,visited=all,worldmap,landscape | 8
-cavemap      | newgame,level=152,map=glimmerdeep,from=starfall_isle,worldmap | 12
-cavemap_rats | newgame,level=20,map=rat_cavern,worldmap | 12
-character_land    | newgame,level=40,class=fighter,equip=iron_plate+steel_sword,menu=character,landscape | 8
-skills_land       | newgame,level=60,class=fighter,learn=bash+first_aid+power_strike+whirlwind,menu=character,sub=skills,landscape | 8
-equip_change_land | newgame,class=fighter,level=16,equip=leather_vest,bag=cloth_tunic+chain_mail+silk_robe+mossy_leather_vest+dragon_mail,menu=character,change=armor,landscape | 8
-equip_detail_land | newgame,class=fighter,level=16,equip=leather_vest,bag=cloth_tunic+chain_mail+silk_robe+dragon_mail,menu=character,change=armor,inspect=chain_mail,landscape | 8
+worldmap_land     | newgame,level=15,map=pineapple_shore,visited=all,worldmap,landscape | 8
+cavemap      | newgame,level=76,map=glimmerdeep,from=starfall_isle,worldmap | 12
+cavemap_rats | newgame,level=10,map=rat_cavern,worldmap | 12
+character_land    | newgame,level=20,class=fighter,equip=iron_plate+steel_sword,menu=character,landscape | 8
+skills_land       | newgame,level=30,class=fighter,learn=bash+first_aid+power_strike+whirlwind,menu=character,sub=skills,landscape | 8
+equip_change_land | newgame,class=fighter,level=8,equip=leather_vest,bag=cloth_tunic+chain_mail+silk_robe+mossy_leather_vest+dragon_mail,menu=character,change=armor,landscape | 8
+equip_detail_land | newgame,class=fighter,level=8,equip=leather_vest,bag=cloth_tunic+chain_mail+silk_robe+dragon_mail,menu=character,change=armor,inspect=chain_mail,landscape | 8
 look_land         | titlepage=create,landscape | 8
-party_menu_land   | newgame,level=43,class=fighter,pet=pineapple,friends=4,menu=friends,landscape | 8
+party_menu_land   | newgame,level=22,class=fighter,pet=pineapple,friends=4,menu=friends,landscape | 8
 monster_book_land | newgame,book,landscape | 8
-bag_land          | newgame,level=30,bag=seal_stone+seal_stone+iron_axe,menu=bag,landscape | 8
+bag_land          | newgame,level=15,bag=seal_stone+seal_stone+iron_axe,menu=bag,landscape | 8
 quests_land       | newgame,menu=quests,landscape | 8
-bounties_land     | newgame,level=12,map=northern_grassland,bounties=1,menu=quests,sub=daily,landscape | 8
+bounties_land     | newgame,level=6,map=northern_grassland,bounties=1,menu=quests,sub=daily,landscape | 8
 settings_land     | newgame,menu=settings,weather=clear,landscape | 8
 npc_land          | newgame,npc=elder,landscape | 8
-shop_land         | newgame,level=12,npc=shop,landscape | 8
+shop_land         | newgame,level=6,npc=shop,landscape | 8
 # What the shop has, in its own window from the dialog's View the wares (2026-10-30).
-shop_wares        | newgame,level=12,npc=shop,wares | 8
-shop_wares_land   | newgame,level=12,npc=shop,wares,landscape | 8
-item_info_land    | newgame,level=12,npc=shop,info=iron_axe,landscape | 8
-smith_land        | newgame,level=30,npc=smith,landscape,wares | 8
-smith_ingot       | newgame,level=90,class=fighter,map=goldburg,npc=goldburg_smith,wares | 8
-smith_ingot_de    | newgame,level=90,class=fighter,map=goldburg,npc=goldburg_smith,lang=de,wares | 8
-healer_land       | newgame,level=30,hp=0.5,npc=healer,landscape | 8
-guild_portrait    | newgame,level=10,npc=guild_journeyman,light | 8
-guild_underlevel  | newgame,level=9,npc=guild_diviner,lang=de | 8
-guild_land        | newgame,level=10,npc=guild_warrior,landscape | 8
-boss_oak_land     | newgame,level=28,map=smiling_forest,at=-66_-36,npc=oak_grove,landscape | 15
-talk_npc_land     | newgame,level=43,class=fighter,pet=pineapple,friends=2,map=lotus_land,npc=thumbelina,landscape | 15
-profile_hero_land | newgame,level=30,class=fighter,equip=iron_axe+leather_vest,pet=pineapple,profile=hero,landscape | 8
-profile_friend_land | newgame,level=43,class=fighter,pet=pineapple,friends=4,unfold,profile=friend,landscape | 8
-profile_friend_pet_land | newgame,level=43,class=fighter,pet=pineapple,friends=4,unfold,profile=friend,sub=companion,landscape | 8
-profile_pet_land  | newgame,level=30,class=tamer,pet=pineapple,profile=pet,landscape | 8
-card_land         | newgame,level=45,class=fighter,map=wolf_lair,meet=1,landscape | 10
-invite_land       | newgame,level=49,class=fighter,pet=pineapple,friends=3,map=goldburg,invite=1,landscape | 12
-chat_land         | newgame,level=40,class=fighter,map=goldburg,announce,chat,landscape | 25
-daily_gift_land   | newgame,level=30,map=meadowbrook,gift=7,landscape | 10
+shop_wares        | newgame,level=6,npc=shop,wares | 8
+shop_wares_land   | newgame,level=6,npc=shop,wares,landscape | 8
+item_info_land    | newgame,level=6,npc=shop,info=iron_axe,landscape | 8
+smith_land        | newgame,level=15,npc=smith,landscape,wares | 8
+smith_ingot       | newgame,level=45,class=fighter,map=goldburg,npc=goldburg_smith,wares | 8
+smith_ingot_de    | newgame,level=45,class=fighter,map=goldburg,npc=goldburg_smith,lang=de,wares | 8
+healer_land       | newgame,level=15,hp=0.5,npc=healer,landscape | 8
+guild_portrait    | newgame,level=5,npc=guild_journeyman,light | 8
+guild_underlevel  | newgame,level=5,npc=guild_diviner,lang=de | 8
+guild_land        | newgame,level=5,npc=guild_warrior,landscape | 8
+boss_oak_land     | newgame,level=14,map=smiling_forest,at=-66_-36,npc=oak_grove,landscape | 15
+talk_npc_land     | newgame,level=22,class=fighter,pet=pineapple,friends=2,map=lotus_land,npc=thumbelina,landscape | 15
+profile_hero_land | newgame,level=15,class=fighter,equip=iron_axe+leather_vest,pet=pineapple,profile=hero,landscape | 8
+profile_friend_land | newgame,level=22,class=fighter,pet=pineapple,friends=4,unfold,profile=friend,landscape | 8
+profile_friend_pet_land | newgame,level=22,class=fighter,pet=pineapple,friends=4,unfold,profile=friend,sub=companion,landscape | 8
+profile_pet_land  | newgame,level=15,class=tamer,pet=pineapple,profile=pet,landscape | 8
+card_land         | newgame,level=23,class=fighter,map=wolf_lair,meet=1,landscape | 10
+invite_land       | newgame,level=25,class=fighter,pet=pineapple,friends=3,map=goldburg,invite=1,landscape | 12
+chat_land         | newgame,level=20,class=fighter,map=goldburg,announce,chat,landscape | 25
+daily_gift_land   | newgame,level=15,map=meadowbrook,gift=7,landscape | 10
 coach_land        | newgame,coach,landscape | 9
 title_land        | landscape | 6
 title_saves_land  | saves=3,landscape | 6
@@ -936,52 +934,52 @@ title_create_land | titlepage=create,landscape | 6
 intro_land        | intro,landscape | 6
 intro_play_land   | intro=4,landscape | 6
 intro_world_land  | intro=10,landscape | 6
-battle_land       | newgame,level=30,class=mage,map=sunny_meadow,battle=3,landscape | 15
-battle_companion_land | newgame,level=30,class=tamer,pet=pineapple,map=sunny_meadow,battle=2,orders,landscape | 15
-hero_down_land    | newgame,level=43,class=fighter,friends=1,map=sunny_meadow,battle=2,herodown,landscape | 30
-duel_spoils_land  | newgame,level=30,map=valley_of_fear,duel,win,landscape | 30
+battle_land       | newgame,level=15,class=mage,map=sunny_meadow,battle=3,landscape | 15
+battle_companion_land | newgame,level=15,class=tamer,pet=pineapple,map=sunny_meadow,battle=2,orders,landscape | 15
+hero_down_land    | newgame,level=22,class=fighter,friends=1,map=sunny_meadow,battle=2,herodown,landscape | 30
+duel_spoils_land  | newgame,level=15,map=valley_of_fear,duel,win,landscape | 30
 # Monster cards (0.3.69): the Book with a dozen cards (gold rims), a found card's page, a met monster's card
 # still to find, and a win where every beaten monster leaves its card ("New cards!").
 book_cards        | newgame,cards=12,book                                    | 8
 book_card_page    | newgame,cards=12,book,page=jelly                         | 8
 book_card_missing | newgame,cards=12,book,page=hedgehog                      | 8
-victory_cards     | newgame,level=5,map=sunny_meadow,battle=2,win,card       | 30
+victory_cards     | newgame,level=3,map=sunny_meadow,battle=2,win,card       | 30
 # Upright with every skill a fighter has by 180: the row fits the screen, the battle not stretched past it (2026-10-30).
-battle_many_skills | newgame,level=180,class=fighter,pet=pineapple,friends=4,map=snow_white_forest,battle=3 | 15
+battle_many_skills | newgame,level=90,class=fighter,pet=pineapple,friends=4,map=snow_white_forest,battle=3 | 15
 # A big win: five-figure EXP beside the coins, on one line (2026-10-30).
-victory_big       | newgame,level=179,map=starfall_isle,battle=3,win          | 30
+victory_big       | newgame,level=90,map=starfall_isle,battle=3,win          | 30
 # Companion toys: in the bag, played with (Toys 4/10 on its card), a toy's details in the shop, Tilly the
 # Toymaker's card quests, and Tilly in Prismhaven.
-toys_bag          | newgame,level=30,pet=jelly,bag=toy_soldier+toy_bear+toy_music_box,menu=bag | 8
-bag_card          | newgame,level=30,bag=potion+potion+seal_stone+bronze_ingot+iron_axe,menu=bag,inspect=seal_stone | 8
-bag_potion_card   | newgame,level=30,pet=jelly,bag=potion+potion+hi_potion+seal_stone+toy_soldier+iron_axe+bronze_ingot,menu=bag,inspect=potion | 8
-toys_companion    | newgame,level=30,pet=jelly,toys=4,bag=toy_ball,menu=companions | 8
-toy_info          | newgame,level=30,npc=rainbow_shop,info=toy_music_box     | 8
-bag_use           | newgame,level=30,pet=jelly,hp=0.4,bag=potion+potion+potion+ether,menu=bag,use=potion | 8
-bag_give          | newgame,level=30,pet=jelly,toys=3,bag=toy_ball,menu=bag,use=toy_ball | 8
-toymaker          | newgame,level=20,cards=6,map=rainbow_city,npc=toymaker   | 8
+toys_bag          | newgame,level=15,pet=jelly,bag=toy_soldier+toy_bear+toy_music_box,menu=bag | 8
+bag_card          | newgame,level=15,bag=potion+potion+seal_stone+bronze_ingot+iron_axe,menu=bag,inspect=seal_stone | 8
+bag_potion_card   | newgame,level=15,pet=jelly,bag=potion+potion+hi_potion+seal_stone+toy_soldier+iron_axe+bronze_ingot,menu=bag,inspect=potion | 8
+toys_companion    | newgame,level=15,pet=jelly,toys=4,bag=toy_ball,menu=companions | 8
+toy_info          | newgame,level=15,npc=rainbow_shop,info=toy_music_box     | 8
+bag_use           | newgame,level=15,pet=jelly,hp=0.4,bag=potion+potion+potion+ether,menu=bag,use=potion | 8
+bag_give          | newgame,level=15,pet=jelly,toys=3,bag=toy_ball,menu=bag,use=toy_ball | 8
+toymaker          | newgame,level=10,cards=6,map=rainbow_city,npc=toymaker   | 8
 toymaker_town     | newgame,map=rainbow_city,at=-2_2,clean                   | 10
 # Seal Stones (0.3.70): every kind in the battle's Items list with its odds, aiming a Heart Seal (the odds
 # over each monster), a Heart Seal and a Wishing Seal on their way, and Larkspur's market selling them.
-seal_items        | newgame,level=12,map=sunny_meadow,battle=1,bag=seal_stone+moon_seal+heart_seal+star_seal+wishing_seal,items | 15
-seal_choice       | newgame,level=12,map=sunny_meadow,battle=1,bag=seal_stone+moon_seal+heart_seal+star_seal+wishing_seal,stones | 15
-seal_aim          | newgame,level=12,map=sunny_meadow,battle=2,bag=heart_seal,aim=heart_seal | 15
-seal_heart        | newgame,level=12,map=sunny_meadow,battle=1,seal=ok:heart_seal,fxstop=0.6 | 14
-seal_wishing      | newgame,level=12,map=sunny_meadow,battle=1,seal=ok:wishing_seal,fxstop=1.45 | 18
-seal_shop         | newgame,level=40,npc=bluebird_shop                        | 8
+seal_items        | newgame,level=6,map=sunny_meadow,battle=1,bag=seal_stone+moon_seal+heart_seal+star_seal+wishing_seal,items | 15
+seal_choice       | newgame,level=6,map=sunny_meadow,battle=1,bag=seal_stone+moon_seal+heart_seal+star_seal+wishing_seal,stones | 15
+seal_aim          | newgame,level=6,map=sunny_meadow,battle=2,bag=heart_seal,aim=heart_seal | 15
+seal_heart        | newgame,level=6,map=sunny_meadow,battle=1,seal=ok:heart_seal,fxstop=0.6 | 14
+seal_wishing      | newgame,level=6,map=sunny_meadow,battle=1,seal=ok:wishing_seal,fxstop=1.45 | 18
+seal_shop         | newgame,level=20,npc=bluebird_shop                        | 8
 # The gold on the calendar plate, short from 10,000 up (HUDStyle.short): thousands, then millions,
 # the date beside it on one line.
 hud_gold_k        | newgame,gold=45678,weather=clear,hour=12                  | 8
-hud_gold_m        | newgame,level=125,gold=1457603,weather=clear,hour=22      | 8
+hud_gold_m        | newgame,level=63,gold=1457603,weather=clear,hour=22      | 8
 # The HUD (playtesting 2026-10-24): Chat and the menu button bottom-right, the menu opened into its
 # pages, EXP under the hero's bars, and what just happened toasting under the minimap, then in the chat.
-hud_menu          | newgame,level=40,class=fighter,weather=clear,hour=12,hudmenu | 8
-hud_menu_land     | newgame,level=40,class=fighter,weather=clear,hour=12,hudmenu,landscape | 8
+hud_menu          | newgame,level=20,class=fighter,weather=clear,hour=12,hudmenu | 8
+hud_menu_land     | newgame,level=20,class=fighter,weather=clear,hour=12,hudmenu,landscape | 8
 # The Bag's own button left of Chat (playtesting 2026-10-26), its gold dot for an egg to hatch.
-hud_bag           | newgame,level=40,class=fighter,weather=clear,hour=12,bag=pet_egg | 8
-hud_bag_land      | newgame,level=40,class=fighter,weather=clear,hour=12,bag=pet_egg,landscape | 8
-hud_toasts        | newgame,level=40,class=fighter,weather=clear,hour=12,notices | 12
-chat_notices      | newgame,level=40,class=fighter,weather=clear,hour=12,notices,chat | 16
+hud_bag           | newgame,level=20,class=fighter,weather=clear,hour=12,bag=pet_egg | 8
+hud_bag_land      | newgame,level=20,class=fighter,weather=clear,hour=12,bag=pet_egg,landscape | 8
+hud_toasts        | newgame,level=20,class=fighter,weather=clear,hour=12,notices | 12
+chat_notices      | newgame,level=20,class=fighter,weather=clear,hour=12,notices,chat | 16
 # Settings with footsteps switched off (the darker switch). `quiet` leaves them off, so this runs last.
 settings_quiet | newgame,menu=settings,sub=advanced,weather=clear,quiet | 8
 # Each land's own homes (Retro Diffusion, 2026-10-22): standing just in front of one, at noon.
@@ -1002,26 +1000,26 @@ homes_smiling_forest | newgame,map=smiling_forest,at=5_2,weather=clear,hour=12 |
 homes_crystal_mountain | newgame,map=crystal_mountain,at=-8_6,weather=clear,hour=12 | 8
 homes_secret_plain | newgame,map=secret_plain,at=-27_1,weather=clear,hour=12 | 8
 # Weapons in hand (2026-10-22): upright at the side facing you, a whip's lash hanging down.
-held_whip    | newgame,level=20,class=tamer,equip=leather_vest+cowhide_whip,weather=clear,hour=12 | 8
-character_whip | newgame,level=20,class=tamer,equip=cowhide_whip,menu=character | 8
+held_whip    | newgame,level=10,class=tamer,equip=leather_vest+cowhide_whip,weather=clear,hour=12 | 8
+character_whip | newgame,level=10,class=tamer,equip=cowhide_whip,menu=character | 8
 # Capes the same shape on every body (2026-10-22): from behind, on the bodies the old stretch made boxy.
-cape_dwarf_girl | newgame,race=dwarf,gender=female,level=30,equip=sunny_meadow_cape,facing=up,weather=clear,hour=12 | 8
-cape_elf_girl   | newgame,race=elf,gender=female,level=30,equip=mage_robe+sunny_meadow_cape,facing=up,weather=clear,hour=12 | 8
-cape_hide_cloak | newgame,race=elf,gender=female,level=20,equip=copper_hide,facing=up,weather=clear,hour=12 | 8
-hide_hood_back  | newgame,race=elf,gender=female,level=20,equip=copper_hide+copper_hide_hood,facing=up,weather=clear,hour=12 | 8
-hide_hood_front | newgame,race=dwarf,level=20,equip=jade_hide+jade_hide_hood,facing=down,weather=clear,hour=12 | 8
-cape_front      | newgame,level=30,equip=leather_vest+sunny_meadow_cape,facing=down,weather=clear,hour=12 | 8
+cape_dwarf_girl | newgame,race=dwarf,gender=female,level=15,equip=sunny_meadow_cape,facing=up,weather=clear,hour=12 | 8
+cape_elf_girl   | newgame,race=elf,gender=female,level=15,equip=mage_robe+sunny_meadow_cape,facing=up,weather=clear,hour=12 | 8
+cape_hide_cloak | newgame,race=elf,gender=female,level=10,equip=copper_hide,facing=up,weather=clear,hour=12 | 8
+hide_hood_back  | newgame,race=elf,gender=female,level=10,equip=copper_hide+copper_hide_hood,facing=up,weather=clear,hour=12 | 8
+hide_hood_front | newgame,race=dwarf,level=10,equip=jade_hide+jade_hide_hood,facing=down,weather=clear,hour=12 | 8
+cape_front      | newgame,level=15,equip=leather_vest+sunny_meadow_cape,facing=down,weather=clear,hour=12 | 8
 # Who of your friends is online, and where (playtesting 2026-10-31: "You should be able to see if your
 # friends are online and where they are"), in lands you've been to and those you haven't.
-friends_list         | newgame,level=60,pals=10,menu=friends,weather=clear,hour=12 | 8
+friends_list         | newgame,level=30,pals=10,menu=friends,weather=clear,hour=12 | 8
 # A fairy ring in Windswept Downs (playtesting 2026-10-31: its sparkle read as a floating white
 # cross, and horizontal stripes showed in the grass round it): by day and with the sun low.
-fairy_ring_downs     | newgame,level=12,map=northern_grassland,ring=0,weather=clear,hour=12 | 8
-fairy_ring_downs_eve | newgame,level=12,map=northern_grassland,ring=0,weather=clear,hour=18 | 8
+fairy_ring_downs     | newgame,level=6,map=northern_grassland,ring=0,weather=clear,hour=12 | 8
+fairy_ring_downs_eve | newgame,level=6,map=northern_grassland,ring=0,weather=clear,hour=18 | 8
 # Briarmere's snow meets the rock next door over a few cells, not a checkerboard across the land
 # (playtesting 2026-11-11: "The land in briarmere looks glitched").
-briarmere_border | newgame,level=150,map=rosen_lake,border=moonglow,weather=clear,hour=12 | 8
-briarmere_shrine | newgame,level=150,map=rosen_lake,border=water_temple,weather=clear,hour=12 | 8
+briarmere_border | newgame,level=75,map=rosen_lake,border=moonglow,weather=clear,hour=12 | 8
+briarmere_shrine | newgame,level=75,map=rosen_lake,border=water_temple,weather=clear,hour=12 | 8
 # The shade under the trees (`CanopyShade`, 2026-11-14): short at midday, stretched long at evening,
 # merged into one under the woods with flecks of light; the clearing and path in the sun.
 canopy_noon     | newgame,map=snow_white_forest,landscape,weather=clear,hour=12 | 10
@@ -1033,44 +1031,44 @@ canopy_town     | newgame,map=goldburg,landscape,weather=clear,hour=8 | 10
 # front of its grass; walkers' shadows the trees' shade's colour, wide in profile; a road running
 # straight out of each end of its bridge; and the bands where the swamp, the valley, the dark woods,
 # Puppet Hill and Swan Lake meet, at night, where a straight border showed a hard line.
-shade_houses_afternoon | newgame,level=30,map=meadowbrook,weather=clear,hour=16 | 8
-shade_walkers_snow | newgame,level=150,map=snow_white_forest,weather=clear,hour=15 | 8
-seam_swamp_valley_night | newgame,level=30,map=frog_swamp,border=valley_of_fear,weather=clear,hour=23 | 8
-seam_puppet_swan_night | newgame,level=60,map=puppet_hill,border=swan_lake,weather=clear,hour=23 | 8
-seam_valley_woods_night | newgame,level=60,map=valley_of_fear,border=twilight_woods,weather=clear,hour=23 | 8
+shade_houses_afternoon | newgame,level=15,map=meadowbrook,weather=clear,hour=16 | 8
+shade_walkers_snow | newgame,level=75,map=snow_white_forest,weather=clear,hour=15 | 8
+seam_swamp_valley_night | newgame,level=15,map=frog_swamp,border=valley_of_fear,weather=clear,hour=23 | 8
+seam_puppet_swan_night | newgame,level=30,map=puppet_hill,border=swan_lake,weather=clear,hour=23 | 8
+seam_valley_woods_night | newgame,level=30,map=valley_of_fear,border=twilight_woods,weather=clear,hour=23 | 8
 # The elf companion's face from the side under a hide hood (playtesting 2026-11-16: a gap in it).
-hood_elf_side | newgame,race=elf,gender=female,level=60,class=tamer,equip=amethyst_hide+amethyst_hide_hood,menu=character,facing=left | 8
-hood_elf_side_map | newgame,race=elf,gender=female,level=60,class=tamer,equip=amethyst_hide+amethyst_hide_hood,map=meadowbrook,facing=left,zoom=3,weather=clear,hour=12 | 8
+hood_elf_side | newgame,race=elf,gender=female,level=30,class=tamer,equip=amethyst_hide+amethyst_hide_hood,menu=character,facing=left | 8
+hood_elf_side_map | newgame,race=elf,gender=female,level=30,class=tamer,equip=amethyst_hide+amethyst_hide_hood,map=meadowbrook,facing=left,zoom=3,weather=clear,hour=12 | 8
 # Tabs that don't fit: a chevron on each side with tabs hidden past it, only there (2026-11-16).
 tabs_chevron_ru | newgame,menu=settings,lang=ru | 8
-tabs_chevron_de | newgame,level=40,menu=character,lang=de | 8
-tabs_first_on | newgame,level=40,menu=character | 8
-tabs_first_on_dark | newgame,level=40,menu=character,dark | 8
+tabs_chevron_de | newgame,level=20,menu=character,lang=de | 8
+tabs_first_on | newgame,level=20,menu=character | 8
+tabs_first_on_dark | newgame,level=20,menu=character,dark | 8
 # The night's moonlit haze over its multiply (`Sky.haze`, 2026-11-17): a town with lamps, and the meadow's river.
 night_town   | newgame,map=sunny_meadow,weather=clear,hour=23 | 8
 night_meadow_land | newgame,map=sunny_meadow,landscape,weather=clear,hour=23 | 8
 # Cobbled town streets: cobbles down the middle, sand and pebbles, grass over the edges (`ArtLibrary.townRoad`, 2026-11-17).
 town_streets | newgame,map=meadowbrook,weather=clear,hour=12 | 8
-town_streets_desert | newgame,level=40,map=goldburg,weather=clear,hour=12 | 8
+town_streets_desert | newgame,level=20,map=goldburg,weather=clear,hour=12 | 8
 # Places to find, groves and clearings, broad flower meadows (`WorldMap.layPlaces`, `LandPlanner.grove`, 2026-11-18).
 place_farm    | newgame,map=sunny_meadow,at=place,weather=clear,hour=12 | 8
 place_farm_2  | newgame,map=sunny_meadow,at=place1,weather=clear,hour=12 | 8
 place_ruin    | newgame,map=sunny_meadow,at=place2,weather=clear,hour=12 | 8
-place_woods   | newgame,level=20,map=twilight_woods,at=place,weather=clear,hour=12 | 8
-place_woods_camp | newgame,level=20,map=twilight_woods,at=place2,weather=clear,hour=12 | 8
-place_desert  | newgame,level=60,map=genie_desert,at=place,weather=clear,hour=12 | 8
-place_desert_camp | newgame,level=60,map=genie_desert,at=place2,weather=clear,hour=12 | 8
+place_woods   | newgame,level=10,map=twilight_woods,at=place,weather=clear,hour=12 | 8
+place_woods_camp | newgame,level=10,map=twilight_woods,at=place2,weather=clear,hour=12 | 8
+place_desert  | newgame,level=30,map=genie_desert,at=place,weather=clear,hour=12 | 8
+place_desert_camp | newgame,level=30,map=genie_desert,at=place2,weather=clear,hour=12 | 8
 groves_meadow | newgame,map=sunny_meadow,landscape,nohud,weather=clear,hour=12 | 8
 # The night by a curve on every pixel (Settings → Richer night colours, `ContinentScene.curveNight`, 2026-11-18),
 # beside the same scenes without it; the last puts the setting back for the scenes after.
-night_curve_town | newgame,level=40,map=goldburg,weather=clear,hour=23,curve | 8
+night_curve_town | newgame,level=20,map=goldburg,weather=clear,hour=23,curve | 8
 night_curve_meadow | newgame,map=sunny_meadow,weather=clear,hour=23,curve | 8
 dusk_curve_meadow | newgame,map=sunny_meadow,weather=clear,hour=18,curve | 8
 night_plain_meadow | newgame,map=sunny_meadow,weather=clear,hour=23,nocurve | 8
-place_snow    | newgame,level=100,map=snow_white_forest,at=place,weather=clear,hour=12 | 8
-place_candy   | newgame,level=80,map=candy_mountain,at=place,weather=clear,hour=12 | 8
-place_valley  | newgame,level=60,map=valley_of_fear,at=place,weather=clear,hour=12 | 8
-place_shore   | newgame,level=10,map=pineapple_shore,at=place,weather=clear,hour=12 | 8
+place_snow    | newgame,level=50,map=snow_white_forest,at=place,weather=clear,hour=12 | 8
+place_candy   | newgame,level=40,map=candy_mountain,at=place,weather=clear,hour=12 | 8
+place_valley  | newgame,level=30,map=valley_of_fear,at=place,weather=clear,hour=12 | 8
+place_shore   | newgame,level=5,map=pineapple_shore,at=place,weather=clear,hour=12 | 8
 place_rest    | newgame,map=sunny_meadow,at=place3,weather=clear,hour=12 | 8
 # Lit windows at night (`LandStage.addWindows`, tools/window_art.py, 2026-11-18).
 night_windows | newgame,map=meadowbrook,weather=clear,hour=23,nocurve | 8
@@ -1078,79 +1076,79 @@ night_windows_curve | newgame,map=meadowbrook,weather=clear,hour=23,curve | 8
 night_windows_reset | newgame,map=meadowbrook,weather=clear,hour=12,nocurve | 4
 # The website's phones (website/src/pages/index.astro): the store's scenes held upright, as the game's
 # played, for the homepage's portrait iPhones.
-web_port_seal     | newgame,level=12,pet=bunny,map=sunny_meadow,battle=1,seal=ok,fxstop=4.4,clean | 40
-web_port_battle   | newgame,level=60,class=mage,pet=pineapple,friends=2,map=candy_mountain,battle=6,cast=fire_bolt:9:2,fxstop=1.28,clean | 72
-web_port_town     | newgame,level=40,class=fighter,map=rainbow_city,at=0_1,clean,nohud | 15
-web_port_boss     | newgame,level=95,class=fighter,pet=pineapple,friends=2,map=snow_white_forest,boss=wolf_den,wave=3,clean | 16
-web_port_levelup  | newgame,level=9,levelup,pet=pineapple,map=candy_mountain,battle=1,win,equip=golden_dragon_mail,clean | 30
-web_port_anywhere | newgame,level=30,class=mage,pet=bunny,map=rosen_lake,bridge=0,clean,nohud | 12
-web_port_explore  | newgame,level=43,class=fighter,friends=2,map=starfall_isle,at=0_2,clean,nohud | 12
+web_port_seal     | newgame,level=6,pet=bunny,map=sunny_meadow,battle=1,seal=ok,fxstop=4.4,clean | 40
+web_port_battle   | newgame,level=30,class=mage,pet=pineapple,friends=2,map=candy_mountain,battle=6,cast=fire_bolt:5:2,fxstop=1.28,clean | 72
+web_port_town     | newgame,level=20,class=fighter,map=rainbow_city,at=0_1,clean,nohud | 15
+web_port_boss     | newgame,level=48,class=fighter,pet=pineapple,friends=2,map=snow_white_forest,boss=wolf_den,wave=3,clean | 16
+web_port_levelup  | newgame,level=5,levelup,pet=pineapple,map=candy_mountain,battle=1,win,equip=golden_dragon_mail,clean | 30
+web_port_anywhere | newgame,level=15,class=mage,pet=bunny,map=rosen_lake,bridge=0,clean,nohud | 12
+web_port_explore  | newgame,level=22,class=fighter,friends=2,map=starfall_isle,at=0_2,clean,nohud | 12
 # The Valley of Fear at 139 : 79 by the world map's pin, where the land looked broken (the user, 2026-11-18).
-valley_broken | newgame,level=60,map=valley_of_fear,at=60_-19,hour=9,weather=clear | 8
-valley_broken_wide | newgame,level=60,map=valley_of_fear,at=60_-19,hour=9,weather=clear,zoom=0.85,landscape | 8
-valley_broken_east | newgame,level=60,map=valley_of_fear,at=66_-25,hour=9,weather=clear,zoom=0.85,landscape | 8
+valley_broken | newgame,level=30,map=valley_of_fear,at=60_-19,hour=9,weather=clear | 8
+valley_broken_wide | newgame,level=30,map=valley_of_fear,at=60_-19,hour=9,weather=clear,zoom=0.85,landscape | 8
+valley_broken_east | newgame,level=30,map=valley_of_fear,at=66_-25,hour=9,weather=clear,zoom=0.85,landscape | 8
 # Zoomed all the way in (the user, 2026-11-19: the map went blank, only the sky's blue, as they zoomed in).
-zoom_in_goldburg | newgame,level=200,class=fighter,map=goldburg,zoom=2.2 | 8
-zoom_in_desert | newgame,level=200,class=fighter,map=genie_desert,zoom=2.2 | 8
-zoom_in_curve | newgame,level=200,class=fighter,map=goldburg,zoom=2.2,curve,weather=rain | 8
-zoom_one_curve | newgame,level=200,class=fighter,map=goldburg,zoom=1,curve,weather=rain | 8
+zoom_in_goldburg | newgame,level=100,class=fighter,map=goldburg,zoom=2.2 | 8
+zoom_in_desert | newgame,level=100,class=fighter,map=genie_desert,zoom=2.2 | 8
+zoom_in_curve | newgame,level=100,class=fighter,map=goldburg,zoom=2.2,curve,weather=rain | 8
+zoom_one_curve | newgame,level=100,class=fighter,map=goldburg,zoom=1,curve,weather=rain | 8
 # Walking into another land with the night curve on (the user, 2026-11-19: blank on reaching Shiverdell till
 # they zoomed in, which turns the curve off). The debug line reads the scene's size; `curveguard=off` draws the
 # curve however big it is, to see where it fails.
-curve_border_valley | newgame,level=60,map=valley_of_fear,border=twilight_woods,landscape,weather=clear,hour=23,curve | 12
-curve_border_valley_raw | newgame,level=60,map=valley_of_fear,border=twilight_woods,landscape,weather=clear,hour=23,curve,curveguard=off | 12
+curve_border_valley | newgame,level=30,map=valley_of_fear,border=twilight_woods,landscape,weather=clear,hour=23,curve | 12
+curve_border_valley_raw | newgame,level=30,map=valley_of_fear,border=twilight_woods,landscape,weather=clear,hour=23,curve,curveguard=off | 12
 curve_border_meadow | newgame,map=sunny_meadow,border=frog_swamp,landscape,weather=clear,hour=23,curve | 12
 curve_border_meadow_raw | newgame,map=sunny_meadow,border=frog_swamp,landscape,weather=clear,hour=23,curve,curveguard=off | 12
-curve_town_raw | newgame,level=40,map=goldburg,landscape,weather=clear,hour=23,curve,curveguard=off | 8
+curve_town_raw | newgame,level=20,map=goldburg,landscape,weather=clear,hour=23,curve,curveguard=off | 8
 curve_reset | newgame,map=sunny_meadow,weather=clear,hour=12,nocurve | 4
 # The UI review's improvements (2026-11-19): battle plate and More menu, victory EXP bar, level-up before → after,
 # Bag empty slots, tracked quest, quest progress, Show on map, shop tabs, smith Forge and materials, daily gift days.
-battle_plate      | newgame,level=30,class=fighter,pet=pineapple,map=sunny_meadow,battle=2,turntimer=40 | 15
-battle_plate_land | newgame,level=30,class=fighter,pet=pineapple,map=sunny_meadow,battle=2,turntimer=40,landscape | 15
-battle_more_many  | newgame,level=60,class=fighter,learn=bash+first_aid+power_strike+whirlwind,pet=pineapple,map=sunny_meadow,battle=2,more,turntimer=40 | 15
-victory_mastery   | newgame,level=200,class=fighter,map=starfall_isle,battle=3,win | 30
-bag_room         | newgame,class=fighter,level=40,equip=bronze_broadsword,bag=silver_sword+potion+potion+ether+homeward_feather+cloth_tunic,menu=bag | 8
-bag_room_land    | newgame,class=fighter,level=40,equip=bronze_broadsword,bag=silver_sword+potion+potion+ether+homeward_feather+cloth_tunic,menu=bag,landscape | 8
-quests_progress  | newgame,level=127,taken=great_wisp+the_hundred_toy_shelf+monkey_and_crab,track=monkey_and_crab,menu=quests | 8
-quest_card_track | newgame,level=127,taken=great_wisp+the_hundred_toy_shelf+monkey_and_crab,track=monkey_and_crab,menu=quests,questcard=monkey_and_crab | 8
-quest_card_track_de | newgame,level=127,taken=great_wisp+monkey_and_crab,track=monkey_and_crab,menu=quests,questcard=monkey_and_crab,lang=de | 8
-hud_tracked      | newgame,level=10,track=forest_friends | 8
-hud_tracked_land | newgame,level=10,track=forest_friends,landscape | 8
-worldmap_quest   | newgame,level=30,visited=all,taken=forest_friends,worldmap,mapquest=forest_friends | 180
-smith_material_card | newgame,level=90,class=fighter,map=goldburg,npc=goldburg_smith,wares,info=red_yew | 8
-daily_gift_day3  | newgame,level=30,map=meadowbrook,gift=3 | 10
-daily_gift_day3_land | newgame,level=30,map=meadowbrook,gift=3,landscape | 10
+battle_plate      | newgame,level=15,class=fighter,pet=pineapple,map=sunny_meadow,battle=2,turntimer=40 | 15
+battle_plate_land | newgame,level=15,class=fighter,pet=pineapple,map=sunny_meadow,battle=2,turntimer=40,landscape | 15
+battle_more_many  | newgame,level=30,class=fighter,learn=bash+first_aid+power_strike+whirlwind,pet=pineapple,map=sunny_meadow,battle=2,more,turntimer=40 | 15
+victory_mastery   | newgame,level=100,class=fighter,map=starfall_isle,battle=3,win | 30
+bag_room         | newgame,class=fighter,level=20,equip=bronze_broadsword,bag=silver_sword+potion+potion+ether+homeward_feather+cloth_tunic,menu=bag | 8
+bag_room_land    | newgame,class=fighter,level=20,equip=bronze_broadsword,bag=silver_sword+potion+potion+ether+homeward_feather+cloth_tunic,menu=bag,landscape | 8
+quests_progress  | newgame,level=64,taken=great_wisp+the_hundred_toy_shelf+monkey_and_crab,track=monkey_and_crab,menu=quests | 8
+quest_card_track | newgame,level=64,taken=great_wisp+the_hundred_toy_shelf+monkey_and_crab,track=monkey_and_crab,menu=quests,questcard=monkey_and_crab | 8
+quest_card_track_de | newgame,level=64,taken=great_wisp+monkey_and_crab,track=monkey_and_crab,menu=quests,questcard=monkey_and_crab,lang=de | 8
+hud_tracked      | newgame,level=5,track=forest_friends | 8
+hud_tracked_land | newgame,level=5,track=forest_friends,landscape | 8
+worldmap_quest   | newgame,level=15,visited=all,taken=forest_friends,worldmap,mapquest=forest_friends | 180
+smith_material_card | newgame,level=45,class=fighter,map=goldburg,npc=goldburg_smith,wares,info=red_yew | 8
+daily_gift_day3  | newgame,level=15,map=meadowbrook,gift=3 | 10
+daily_gift_day3_land | newgame,level=15,map=meadowbrook,gift=3,landscape | 10
 # Tall grass you wade through (`GrassField`, theme `tallGrass`, tools/grass_art.py; the user, 2026-11-19, after
 # SpriteCook's interactive tall grass article): standing in the middle of a land's first patch.
 grass_meadow | newgame,map=sunny_meadow,at=grass,landscape,weather=clear,hour=12 | 8
 grass_meadow_close | newgame,map=sunny_meadow,at=grass,zoom=2,weather=clear,hour=12 | 8
-grass_woods | newgame,level=20,map=twilight_woods,at=grass,landscape,weather=clear,hour=12 | 8
-grass_swan | newgame,level=40,map=swan_lake,at=grass1,weather=clear,hour=12 | 8
+grass_woods | newgame,level=10,map=twilight_woods,at=grass,landscape,weather=clear,hour=12 | 8
+grass_swan | newgame,level=20,map=swan_lake,at=grass1,weather=clear,hour=12 | 8
 # Flowers knee-high, planted at 0.55 to 0.7 (the user, 2026-11-19: "a flower shouldn't be just as tall as a tree").
 flowers_meadow | newgame,map=sunny_meadow,landscape,weather=clear,hour=12 | 8
 # Footprints in the snow and the sand (Footprints, look C and S2 from tools/snow_trail_preview.py): the hero
 # walking a loop on snow, a desert and a beach, close up, the prints behind him filling back in.
-snow_trail      | newgame,level=163,map=snow_white_forest,at=5_5,zoom=1.8,walk=1_0,weather=clear,hour=12 | 10
-snow_trail_rosen | newgame,level=163,map=rosen_lake,at=4_-5,zoom=1.8,walk=1_0,weather=clear,hour=12 | 10
+snow_trail      | newgame,level=82,map=snow_white_forest,at=5_5,zoom=1.8,walk=1_0,weather=clear,hour=12 | 10
+snow_trail_rosen | newgame,level=82,map=rosen_lake,at=4_-5,zoom=1.8,walk=1_0,weather=clear,hour=12 | 10
 # On a raised level's top too (2026-11-25): up on a terraced hill in Briarmere, walking.
-snow_trail_hill | newgame,level=163,map=rosen_lake,hill=0,ontop,zoom=1.8,walk=1_0,weather=clear,hour=12 | 10
-sand_trail_desert | newgame,level=163,map=genie_desert,at=5_5,zoom=1.8,walk=1_0,weather=clear,hour=12 | 10
-sand_trail_beach | newgame,level=163,map=pineapple_shore,at=-5_5,zoom=1.8,walk=1_0,weather=clear,hour=12 | 10
+snow_trail_hill | newgame,level=82,map=rosen_lake,hill=0,ontop,zoom=1.8,walk=1_0,weather=clear,hour=12 | 10
+sand_trail_desert | newgame,level=82,map=genie_desert,at=5_5,zoom=1.8,walk=1_0,weather=clear,hour=12 | 10
+sand_trail_beach | newgame,level=82,map=pineapple_shore,at=-5_5,zoom=1.8,walk=1_0,weather=clear,hour=12 | 10
 # The townsfolk's own prints: the hero standing still in Goldburg's sandy square while its people stroll.
-sand_trail_npcs | newgame,level=163,map=goldburg,zoom=1.3,weather=clear,hour=12 | 20
+sand_trail_npcs | newgame,level=82,map=goldburg,zoom=1.3,weather=clear,hour=12 | 20
 gate_ingothold_2 | newgame,map=goldburg,at=gate1,landscape,weather=clear,hour=12 | 6
 gate_larkspur_2  | newgame,map=bluebird,at=gate1,landscape,weather=clear,hour=12 | 6
 city_wall_gate | newgame,map=rainbow_city,at=gate,landscape,weather=clear,hour=12 | 6
-roadside_wall_land | newgame,level=60,map=genie_desert,roadside=wall,landscape,weather=clear,hour=12 | 8
+roadside_wall_land | newgame,level=30,map=genie_desert,roadside=wall,landscape,weather=clear,hour=12 | 8
 # ChatGPT's trees and bushes (docs/ai-sprite-test/trees-bushes) in a few lands.
-trees_snow   | newgame,level=163,map=snow_white_forest,landscape,weather=clear,hour=12 | 8
-trees_swamp  | newgame,level=60,map=frog_swamp,landscape,weather=clear,hour=12 | 8
-trees_candy  | newgame,level=60,map=candy_mountain,landscape,weather=clear,hour=12 | 8
-trees_twilight | newgame,level=30,map=twilight_woods,landscape,weather=clear,hour=12 | 8
+trees_snow   | newgame,level=82,map=snow_white_forest,landscape,weather=clear,hour=12 | 8
+trees_swamp  | newgame,level=30,map=frog_swamp,landscape,weather=clear,hour=12 | 8
+trees_candy  | newgame,level=30,map=candy_mountain,landscape,weather=clear,hour=12 | 8
+trees_twilight | newgame,level=15,map=twilight_woods,landscape,weather=clear,hour=12 | 8
 
 # Private Debug sprite fittings. Use only on a local checkout.
-chibi_human_gear    | newgame,chibi,map=meadowbrook,level=22,class=fighter,equip=iron_helm+starforged_gauntlets+sunny_meadow_cape,menu=character | 8
-chibi_elf_battle    | newgame,chibi,level=22,race=elf,skin=deep,class=mage,battle=1 | 10
+chibi_human_gear    | newgame,chibi,map=meadowbrook,level=11,class=fighter,equip=iron_helm+starforged_gauntlets+sunny_meadow_cape,menu=character | 8
+chibi_elf_battle    | newgame,chibi,level=11,race=elf,skin=deep,class=mage,battle=1 | 10
 chibi_mayor         | newgame,chibi,map=rainbow_city,at=3_-4,npc=mayor | 8
 chibi_fenwick       | newgame,chibi,map=twilight_woods,at=37_41,npc=lampwright_fenwick | 8
 chibi_gianna        | newgame,chibi,map=puppet_hill,at=-31_-10,npc=puppeteer_gianna | 8

@@ -16,6 +16,9 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
 ## Layout
 - `docs/fairyland-online.md`: how the original game (and Tales of Mysteria, its 2026 relaunch) worked, with
   sources, and where we differ. Read it before inventing a system; add facts you verify, with their source.
+  Its *Watchlist* names the sites to check for FO news, among them Lager's Steam relaunch, FairyLand Online
+  Global Edition (flg.rocketgames.com.tw, closed beta 2026-11-25). FO itself is real-time 3D with painted
+  textures, not pixel art: the user wants to explore that look too (2026-12-05), mock-ups first.
 - `docs/continuous-world.md`: the plan for one continuous world (no borders, chunks streamed round you), in steps.
 - `docs/sprite-acceptance.md`: what generated and fitted character art must pass (every body, direction and
   armour), how to check it, and what the Retro Diffusion wearables taught us. Read it before making or fitting any.
@@ -215,13 +218,24 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   each light, dark (its night, lit by the season's lights, `at_night`) and tinted, as the app icon is.
   The game switches to Halloween's all October, Christmas's all December and Easter's while its season runs (`SeasonalIcon.icon`; rewards.json `seasons` for Easter; never in tests or debug launches).
 - `tools/logo_art.py`: the logo (`Logo.png`): the user's own drawing (`PICKED`, `art-variants/logo/picked.png`):
-  since 0.9.265 (2026-11-27) "Tales of" over DORLUNE carved in pale birch, a brown outline (thick and dark since 0.9.266; the thinner one `picked_2026-11-27.png`), green leaves and two carved
+  since 0.9.306 (2026-12-05) Cream & Gold's, ChatGPT's: honey DORLUNE in a thick brown outline under "Tales of" on a
+  chocolate plate, the holes in the plate's letters filled with its brown (`plate_counters`, the user: not see-through;
+  DORLUNE's stay clear; the ribbon twin not picked, `ribbon_2026-12-05.png`); from 0.9.265 (2026-11-27, `picked_2026-11-28.png`) "Tales of" over DORLUNE carved in pale birch, a brown outline (thick and dark since 0.9.266; the thinner one `picked_2026-11-27.png`), green leaves and two carved
   stars, as the carved-wood HUD; before it TALES OF over DORLUNE in gold with a dark plum outline (`picked_2026-11-23.png`). Copied as drawn: its
   faint halo cleared, the small letter holes its background removal left half see-through filled with its ink,
   cropped and scaled to 1904 pixels wide. `--drawn` writes the one before it (Luckiest Guy capitals, styled on
   Neopets' "Tales of Dacardia"), which the store slides' captions still follow. The sky's light sits behind
   DORLUNE (`Brand.raysInLogo`). After changing it: copy it to `website/public/img/logo.png` and rerun
   `tools/social_art.py`.
+- Cream & Gold (0.9.306, the user, 2026-12-05, after FO's relaunch page; docs/ai-sprite-test/hud-b): windows of
+  cream paper in a honey frame (`HoneyFrame`), a chocolate title bar, glossy sky-blue and rose-pink buttons, white
+  cards in a honey line; text in `HUDStyle.text`/`textDim`/`textGold`/… (`PaperInk`, dark on the paper via the
+  `onPaper` environment); titles in Dorlune Title (Fredoka, `tools/title_font.py`). The game-ui skill has the rules.
+  The HUD's own pieces are ChatGPT's kit B (the user's, 2026-12-05; `art-variants/hud/kit_b/`, cut by
+  `tools/hud_game_art.py` into the same `Wood*` names): the portrait ring (moved so its window is the canvas's
+  middle), hero plate, pills (chocolate in both looks, cream figures), round button, spell socket, joystick, minimap
+  ring and compass; its blue battle buttons aren't used yet. The rest of the HUD's carved pieces (party frame, turn
+  timer, toasts) stay till drawn.
 - `tools/allo_font.py`: the game's text font, Allo (Josh Puckett, OFL, `tools/fonts/`) cut to two static instances
   at roundness 60, named Allo Dorlune (`TalesOfDorlune/Resources/Fonts/AlloDorlune-*.ttf`, project.yml `UIAppFonts`;
   the user's pick from a mock-up, 2026-11-18): Body, weight 620 (560 till 2026-11-20, "slightly thicker"), for
@@ -494,7 +508,7 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   stats). `--sheet out.png` writes a contact sheet. Spells are light, not sprites:
   `TalesOfDorlune/Battle/ElementEffects.swift` layers soft glows in each element's colours (`ElementLight`).
 - `tools/coin_art.py`: the coins in the Bag (`item_coins_1` to `_4`, a bigger pile the more you carry,
-  `CoinsTile`), drawn with `pixel_kit` in the clean look at 64 pixels. The bag holds 50 slots at level 1, 100 at level 200 (`GameSession.bagRoom`, `GameSession+Bank.swift`); the
+  `CoinsTile`), drawn with `pixel_kit` in the clean look at 64 pixels. The bag holds 50 slots at level 1, 100 at level 100 (the cap since 0.9.305) (`GameSession.bagRoom`, `GameSession+Bank.swift`); the
   rest goes in a bank (`tools/building_art.py` `bank`, NPC role `bank`), the only place nothing is lost.
 - `tools/hud_icon_art.py`: the pictures on the HUD's pills beside the gold's coin (`ArtPill`): the world map's
   sun and moon (`pill_sun`, `pill_moon`, 18 × 18) and coordinate pin (`pill_pin`, 17 × 17). Fit the retained

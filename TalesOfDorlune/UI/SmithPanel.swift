@@ -43,7 +43,7 @@ struct SmithPanel: View {
         let chosen = line ?? defaultLine
         let level = session.data.hero.level
         // Around the hero's level: a little behind (to catch up) and a little ahead (to aim for).
-        let shown = session.recipes.filter { Self.belongs($0, to: chosen) && ($0.level ?? 1) >= level - 15 && ($0.level ?? 1) <= level + 10 }
+        let shown = session.recipes.filter { Self.belongs($0, to: chosen) && ($0.level ?? 1) >= level - 8 && ($0.level ?? 1) <= level + 5 }
         VStack(alignment: .leading, spacing: 8) {
             // The weapon lines in a row, each name whole, scrolling sideways when they don't all fit
             // (playtesting 2026-10-26: "If it doesn't fit, there should just be a horizontal scroll").
@@ -109,7 +109,7 @@ private struct SmithRecipeRow: View {
             Group {
                 materials
                 if let issue = session.equipIssue(item) {
-                    Text(issue).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.orange)
+                    Text(issue).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textOrange)
                 }
             }
             .padding(.leading, 46)
@@ -134,7 +134,7 @@ private struct SmithRecipeRow: View {
                 Text(L("Need {count} more", ["count": short]))
                     .font(HUDStyle.font(10))
                     .monospacedDigit()
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
                     .lineLimit(1)
                     .fixedSize()
                     .accessibilityHidden(true)
@@ -160,7 +160,7 @@ private struct SmithRecipeRow: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(L("{item}  ·  Lv {level}", ["item": item.name, "level": item.level ?? 1]))
-            Text(item.stats?.bonusSummary ?? "").font(HUDStyle.font(10)).foregroundStyle(HUDStyle.green)
+            Text(item.stats?.bonusSummary ?? "").font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textGreen)
         }
     }
 
@@ -175,7 +175,7 @@ private struct SmithRecipeRow: View {
                         ItemIcon(item: part.material, size: 16)
                         Text("\(part.material.name) \(part.owned)/\(part.needed)")
                             .lineLimit(1)
-                            .foregroundStyle(part.owned >= part.needed ? HUDStyle.green : HUDStyle.dim)
+                            .foregroundStyle(part.owned >= part.needed ? HUDStyle.textGreen : HUDStyle.textDim)
                     }
                     // A small label, a full-size tap (`frame(minHeight:)`), as it's a button now.
                     .padding(.trailing, 4)

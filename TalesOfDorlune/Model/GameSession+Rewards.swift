@@ -415,7 +415,7 @@ extension GameSession {
         }
         let suited = wild.filter { map in
             guard let levels = map.encounters?.levels, let low = levels.first, let high = levels.last else { return false }
-            return low <= level + 2 && high >= level - 6
+            return low <= level + 1 && high >= level - 3
         }
         if !suited.isEmpty { return suited }
         return wild.min { distance($0) < distance($1) }.map { [$0] } ?? []

@@ -1,0 +1,1689 @@
+{
+  "title": "Tales of Dorlune — Cream & Gold, HUD kit B",
+  "coordinates": {
+    "unit": "1× source pixel",
+    "origin": "top left of the uncropped canvas",
+    "bounds_xyxy": "[left, top, right, bottom], right and bottom exclusive",
+    "rect_xywh": "[left, top, width, height]",
+    "centers": "Continuous canvas coordinates. Pixel (x, y) has center (x + 0.5, y + 0.5).",
+    "cap_insets": "Insets from the trimmed alpha bounds and from the full 1280 × 1280 canvas are both supplied.",
+    "inner_diameter": "For open rings this is the clear aperture. For a solid control its role is stated on the entry.",
+    "colour_count": "Distinct visible RGB colours, with transparent pixels excluded."
+  },
+  "verification": {
+    "light_dark_pairs": 13,
+    "runtime_pngs": 26,
+    "verified_8x_previews": 26,
+    "alpha_values": [
+      0,
+      255
+    ],
+    "all_pairs_pixel_registered": true,
+    "all_empty_windows_verified_by_circle_mask": true,
+    "all_horizontal_stretch_bands_pixel_constant": true
+  },
+  "assets": {
+    "hero_portrait_ring.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        130,
+        130,
+        1150,
+        1150
+      ],
+      "bounds_xywh": [
+        130,
+        130,
+        1020,
+        1020
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 387252,
+      "twin": "hero_portrait_ring_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        650,
+        630
+      ],
+      "outer_diameter_px": 1000,
+      "inner_diameter_px": 750,
+      "inner_diameter_role": "transparent portrait window",
+      "nominal_display_width_pt": 72,
+      "transparent_window": {
+        "center_px": [
+          650,
+          630
+        ],
+        "diameter_px": 750,
+        "all_pixels_clear": true,
+        "clear_pixel_count": 441788
+      },
+      "level_socket": {
+        "center_px": [
+          275,
+          1005
+        ],
+        "outer_diameter_px": 290,
+        "face_diameter_px": 230,
+        "content_rect_xywh": [
+          198,
+          953,
+          154,
+          104
+        ]
+      },
+      "preview_8x": {
+        "file": "preview_8x/hero_portrait_ring_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "hero_portrait_ring_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        130,
+        130,
+        1150,
+        1150
+      ],
+      "bounds_xywh": [
+        130,
+        130,
+        1020,
+        1020
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 387252,
+      "twin": "hero_portrait_ring.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        650,
+        630
+      ],
+      "outer_diameter_px": 1000,
+      "inner_diameter_px": 750,
+      "inner_diameter_role": "transparent portrait window",
+      "nominal_display_width_pt": 72,
+      "transparent_window": {
+        "center_px": [
+          650,
+          630
+        ],
+        "diameter_px": 750,
+        "all_pixels_clear": true,
+        "clear_pixel_count": 441788
+      },
+      "level_socket": {
+        "center_px": [
+          275,
+          1005
+        ],
+        "outer_diameter_px": 290,
+        "face_diameter_px": 230,
+        "content_rect_xywh": [
+          198,
+          953,
+          154,
+          104
+        ]
+      },
+      "preview_8x": {
+        "file": "preview_8x/hero_portrait_ring_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "hero_plate.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        58,
+        442,
+        1222,
+        838
+      ],
+      "bounds_xywh": [
+        58,
+        442,
+        1164,
+        396
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 442644,
+      "twin": "hero_plate_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "nominal_display_size_pt": [
+        200,
+        70
+      ],
+      "stretch": {
+        "axis": "horizontal",
+        "stretch_rect_xywh": [
+          547,
+          442,
+          439,
+          396
+        ],
+        "cap_insets_from_bounds_px": {
+          "top": 0,
+          "left": 489,
+          "bottom": 0,
+          "right": 236
+        },
+        "cap_insets_from_canvas_px": {
+          "top": 442,
+          "left": 547,
+          "bottom": 442,
+          "right": 294
+        },
+        "all_columns_identical": true
+      },
+      "name_content_rect_xywh": [
+        439,
+        477,
+        633,
+        71
+      ],
+      "grooves": [
+        {
+          "id": "hp",
+          "rect_xywh": [
+            429,
+            559,
+            716,
+            68
+          ],
+          "fill_rect_xywh": [
+            437,
+            567,
+            700,
+            52
+          ],
+          "radius_px": 34
+        },
+        {
+          "id": "mp",
+          "rect_xywh": [
+            429,
+            639,
+            716,
+            68
+          ],
+          "fill_rect_xywh": [
+            437,
+            647,
+            700,
+            52
+          ],
+          "radius_px": 34
+        },
+        {
+          "id": "xp",
+          "rect_xywh": [
+            429,
+            719,
+            716,
+            68
+          ],
+          "fill_rect_xywh": [
+            437,
+            727,
+            700,
+            52
+          ],
+          "radius_px": 34
+        }
+      ],
+      "preview_8x": {
+        "file": "preview_8x/hero_plate_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "hero_plate_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        58,
+        442,
+        1222,
+        838
+      ],
+      "bounds_xywh": [
+        58,
+        442,
+        1164,
+        396
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 442644,
+      "twin": "hero_plate.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "nominal_display_size_pt": [
+        200,
+        70
+      ],
+      "stretch": {
+        "axis": "horizontal",
+        "stretch_rect_xywh": [
+          547,
+          442,
+          439,
+          396
+        ],
+        "cap_insets_from_bounds_px": {
+          "top": 0,
+          "left": 489,
+          "bottom": 0,
+          "right": 236
+        },
+        "cap_insets_from_canvas_px": {
+          "top": 442,
+          "left": 547,
+          "bottom": 442,
+          "right": 294
+        },
+        "all_columns_identical": true
+      },
+      "name_content_rect_xywh": [
+        439,
+        477,
+        633,
+        71
+      ],
+      "grooves": [
+        {
+          "id": "hp",
+          "rect_xywh": [
+            429,
+            559,
+            716,
+            68
+          ],
+          "fill_rect_xywh": [
+            437,
+            567,
+            700,
+            52
+          ],
+          "radius_px": 34
+        },
+        {
+          "id": "mp",
+          "rect_xywh": [
+            429,
+            639,
+            716,
+            68
+          ],
+          "fill_rect_xywh": [
+            437,
+            647,
+            700,
+            52
+          ],
+          "radius_px": 34
+        },
+        {
+          "id": "xp",
+          "rect_xywh": [
+            429,
+            719,
+            716,
+            68
+          ],
+          "fill_rect_xywh": [
+            437,
+            727,
+            700,
+            52
+          ],
+          "radius_px": 34
+        }
+      ],
+      "preview_8x": {
+        "file": "preview_8x/hero_plate_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "pill_plate.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        80,
+        457,
+        1200,
+        823
+      ],
+      "bounds_xywh": [
+        80,
+        457,
+        1120,
+        366
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 324154,
+      "twin": "pill_plate_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "nominal_display_height_pt": 26,
+      "stretch": {
+        "axis": "horizontal",
+        "stretch_rect_xywh": [
+          500,
+          457,
+          471,
+          366
+        ],
+        "cap_insets_from_bounds_px": {
+          "top": 0,
+          "left": 420,
+          "bottom": 0,
+          "right": 229
+        },
+        "cap_insets_from_canvas_px": {
+          "top": 457,
+          "left": 500,
+          "bottom": 457,
+          "right": 309
+        },
+        "all_columns_identical": true
+      },
+      "content_rect_xywh": [
+        476,
+        548,
+        577,
+        184
+      ],
+      "socket": {
+        "center_px": [
+          263,
+          640
+        ],
+        "outer_diameter_px": 366,
+        "inner_diameter_px": 286,
+        "content_rect_xywh": [
+          168,
+          545,
+          190,
+          190
+        ]
+      },
+      "preview_8x": {
+        "file": "preview_8x/pill_plate_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "pill_plate_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        80,
+        457,
+        1200,
+        823
+      ],
+      "bounds_xywh": [
+        80,
+        457,
+        1120,
+        366
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 324154,
+      "twin": "pill_plate.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "nominal_display_height_pt": 26,
+      "stretch": {
+        "axis": "horizontal",
+        "stretch_rect_xywh": [
+          500,
+          457,
+          471,
+          366
+        ],
+        "cap_insets_from_bounds_px": {
+          "top": 0,
+          "left": 420,
+          "bottom": 0,
+          "right": 229
+        },
+        "cap_insets_from_canvas_px": {
+          "top": 457,
+          "left": 500,
+          "bottom": 457,
+          "right": 309
+        },
+        "all_columns_identical": true
+      },
+      "content_rect_xywh": [
+        476,
+        548,
+        577,
+        184
+      ],
+      "socket": {
+        "center_px": [
+          263,
+          640
+        ],
+        "outer_diameter_px": 366,
+        "inner_diameter_px": 286,
+        "content_rect_xywh": [
+          168,
+          545,
+          190,
+          190
+        ]
+      },
+      "preview_8x": {
+        "file": "preview_8x/pill_plate_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "button_round.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "button_round_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 882,
+      "inner_diameter_role": "usable dome inside the inner rim",
+      "face_center_px": [
+        640,
+        622
+      ],
+      "nominal_display_diameter_pt": 56,
+      "content_rect_xywh": [
+        358,
+        340,
+        564,
+        564
+      ],
+      "state": "normal",
+      "preview_8x": {
+        "file": "preview_8x/button_round_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "button_round_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "button_round.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 882,
+      "inner_diameter_role": "usable dome inside the inner rim",
+      "face_center_px": [
+        640,
+        622
+      ],
+      "nominal_display_diameter_pt": 56,
+      "content_rect_xywh": [
+        358,
+        340,
+        564,
+        564
+      ],
+      "state": "normal",
+      "preview_8x": {
+        "file": "preview_8x/button_round_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "button_round_pressed.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "button_round_pressed_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 882,
+      "inner_diameter_role": "usable dome inside the inner rim",
+      "face_center_px": [
+        640,
+        643
+      ],
+      "nominal_display_diameter_pt": 56,
+      "content_rect_xywh": [
+        358,
+        361,
+        564,
+        564
+      ],
+      "state": "pressed",
+      "preview_8x": {
+        "file": "preview_8x/button_round_pressed_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "button_round_pressed_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 39,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "button_round_pressed.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 882,
+      "inner_diameter_role": "usable dome inside the inner rim",
+      "face_center_px": [
+        640,
+        643
+      ],
+      "nominal_display_diameter_pt": 56,
+      "content_rect_xywh": [
+        358,
+        361,
+        564,
+        564
+      ],
+      "state": "pressed",
+      "preview_8x": {
+        "file": "preview_8x/button_round_pressed_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "button_round_blue.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "button_round_blue_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 870,
+      "inner_diameter_role": "usable dome inside the inner rim",
+      "face_center_px": [
+        640,
+        622
+      ],
+      "nominal_display_diameter_pt": 56,
+      "content_rect_xywh": [
+        358,
+        340,
+        564,
+        564
+      ],
+      "state": "normal",
+      "preview_8x": {
+        "file": "preview_8x/button_round_blue_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "button_round_blue_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "button_round_blue.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 870,
+      "inner_diameter_role": "usable dome inside the inner rim",
+      "face_center_px": [
+        640,
+        622
+      ],
+      "nominal_display_diameter_pt": 56,
+      "content_rect_xywh": [
+        358,
+        340,
+        564,
+        564
+      ],
+      "state": "normal",
+      "preview_8x": {
+        "file": "preview_8x/button_round_blue_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "button_round_blue_pressed.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "button_round_blue_pressed_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 870,
+      "inner_diameter_role": "usable dome inside the inner rim",
+      "face_center_px": [
+        640,
+        643
+      ],
+      "nominal_display_diameter_pt": 56,
+      "content_rect_xywh": [
+        358,
+        361,
+        564,
+        564
+      ],
+      "state": "pressed",
+      "preview_8x": {
+        "file": "preview_8x/button_round_blue_pressed_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "button_round_blue_pressed_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "button_round_blue_pressed.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 870,
+      "inner_diameter_role": "usable dome inside the inner rim",
+      "face_center_px": [
+        640,
+        643
+      ],
+      "nominal_display_diameter_pt": 56,
+      "content_rect_xywh": [
+        358,
+        361,
+        564,
+        564
+      ],
+      "state": "pressed",
+      "preview_8x": {
+        "file": "preview_8x/button_round_blue_pressed_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "skill_socket.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 387968,
+      "twin": "skill_socket_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 820,
+      "inner_diameter_role": "transparent spell window",
+      "nominal_display_diameter_pt": 52,
+      "transparent_window": {
+        "center_px": [
+          640,
+          640
+        ],
+        "diameter_px": 820,
+        "all_pixels_clear": true,
+        "clear_pixel_count": 528112
+      },
+      "preview_8x": {
+        "file": "preview_8x/skill_socket_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "skill_socket_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 387968,
+      "twin": "skill_socket.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 820,
+      "inner_diameter_role": "transparent spell window",
+      "nominal_display_diameter_pt": 52,
+      "transparent_window": {
+        "center_px": [
+          640,
+          640
+        ],
+        "diameter_px": 820,
+        "all_pixels_clear": true,
+        "clear_pixel_count": 528112
+      },
+      "preview_8x": {
+        "file": "preview_8x/skill_socket_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "joystick_base.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "joystick_base_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 872,
+      "inner_diameter_role": "cream dish",
+      "nominal_display_diameter_pt": 140,
+      "rest_center_px": [
+        640,
+        640
+      ],
+      "preview_8x": {
+        "file": "preview_8x/joystick_base_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "joystick_base_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "joystick_base.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 872,
+      "inner_diameter_role": "cream dish",
+      "nominal_display_diameter_pt": 140,
+      "rest_center_px": [
+        640,
+        640
+      ],
+      "preview_8x": {
+        "file": "preview_8x/joystick_base_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "joystick_knob.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "joystick_knob_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 998,
+      "inner_diameter_role": "blue dome",
+      "face_center_px": [
+        640,
+        636
+      ],
+      "nominal_display_diameter_pt": 56,
+      "preview_8x": {
+        "file": "preview_8x/joystick_knob_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "joystick_knob_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "joystick_knob.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 998,
+      "inner_diameter_role": "blue dome",
+      "face_center_px": [
+        640,
+        636
+      ],
+      "nominal_display_diameter_pt": 56,
+      "preview_8x": {
+        "file": "preview_8x/joystick_knob_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "minimap_frame.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 329788,
+      "twin": "minimap_frame_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 864,
+      "inner_diameter_role": "transparent map window",
+      "nominal_display_diameter_pt": 143,
+      "transparent_window": {
+        "center_px": [
+          640,
+          640
+        ],
+        "diameter_px": 864,
+        "all_pixels_clear": true,
+        "clear_pixel_count": 586292
+      },
+      "preview_8x": {
+        "file": "preview_8x/minimap_frame_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "minimap_frame_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 329788,
+      "twin": "minimap_frame.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 864,
+      "inner_diameter_role": "transparent map window",
+      "nominal_display_diameter_pt": 143,
+      "transparent_window": {
+        "center_px": [
+          640,
+          640
+        ],
+        "diameter_px": 864,
+        "all_pixels_clear": true,
+        "clear_pixel_count": 586292
+      },
+      "preview_8x": {
+        "file": "preview_8x/minimap_frame_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "compass_medallion.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "compass_medallion_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 886,
+      "inner_diameter_role": "cream compass dial",
+      "nominal_display_diameter_pt": 42,
+      "needle_pivot_px": [
+        640,
+        640
+      ],
+      "preview_8x": {
+        "file": "preview_8x/compass_medallion_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "compass_medallion_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        100,
+        100,
+        1180,
+        1180
+      ],
+      "bounds_xywh": [
+        100,
+        100,
+        1080,
+        1080
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 916080,
+      "twin": "compass_medallion.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "circle_center_px": [
+        640,
+        640
+      ],
+      "outer_diameter_px": 1080,
+      "inner_diameter_px": 886,
+      "inner_diameter_role": "cream compass dial",
+      "nominal_display_diameter_pt": 42,
+      "needle_pivot_px": [
+        640,
+        640
+      ],
+      "preview_8x": {
+        "file": "preview_8x/compass_medallion_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "compass_needle.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        499,
+        204,
+        781,
+        1076
+      ],
+      "bounds_xywh": [
+        499,
+        204,
+        282,
+        872
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 123210,
+      "twin": "compass_needle_dark.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "nominal_display_as_overlay_of": "compass_medallion.png",
+      "pivot_px": [
+        640,
+        640
+      ],
+      "north": "up",
+      "north_colour": "red",
+      "south_colour": "cream",
+      "pivot_cap_outer_diameter_px": 128,
+      "preview_8x": {
+        "file": "preview_8x/compass_needle_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    },
+    "compass_needle_dark.png": {
+      "canvas_px": [
+        1280,
+        1280
+      ],
+      "bounds_xyxy": [
+        499,
+        204,
+        781,
+        1076
+      ],
+      "bounds_xywh": [
+        499,
+        204,
+        282,
+        872
+      ],
+      "center_px": [
+        640,
+        640
+      ],
+      "colour_count_opaque": 40,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "opaque_pixels": 123210,
+      "twin": "compass_needle.png",
+      "alpha_matches_twin_pixel_for_pixel": true,
+      "identical_palette_index_map_to_twin": true,
+      "nominal_display_as_overlay_of": "compass_medallion.png",
+      "pivot_px": [
+        640,
+        640
+      ],
+      "north": "up",
+      "north_colour": "red",
+      "south_colour": "cream",
+      "pivot_cap_outer_diameter_px": 128,
+      "preview_8x": {
+        "file": "preview_8x/compass_needle_dark_8x.png",
+        "canvas_px": [
+          10240,
+          10240
+        ],
+        "scale": 8,
+        "every_block_matches_source": true
+      }
+    }
+  }
+}

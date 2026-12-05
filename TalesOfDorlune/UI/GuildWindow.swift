@@ -295,7 +295,7 @@ struct GuildWindow: View {
                 .font(HUDStyle.font(11))
                 .foregroundStyle(secondary)
         } else {
-            Text(points == 0 ? L("You need a skill point to learn one: you earn one each level.")
+            Text(points == 0 ? L("You need a skill point to learn one: you earn one every five levels.")
                  : (points == 1 ? L("1 skill point to spend") : L("{count} skill points to spend", ["count": points])))
                 .font(HUDStyle.font(11))
                 .foregroundStyle(secondary)

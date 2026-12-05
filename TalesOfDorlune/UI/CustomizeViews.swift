@@ -34,13 +34,13 @@ struct LookEditor: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(L("Name")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                    Text(L("Name")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
                     TextField(L("Name"), text: $name)
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
                         .font(HUDStyle.font(15))
                         .padding(10)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.12)))
+                        .background(RoundedRectangle(cornerRadius: 8).fill(HUDStyle.well))
                         .onChange(of: name) { _, value in
                             if value.count > 12 { name = String(value.prefix(12)) }
                         }
@@ -78,7 +78,7 @@ struct TurntablePreview: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: size, height: size)
-                .background(Circle().fill(.white.opacity(0.08)))
+                .background(Circle().fill(HUDStyle.well))
                 .overlay(alignment: .bottom) {
                     Ellipse().fill(.black.opacity(0.2)).frame(width: size * 0.37, height: size * 0.07).offset(y: -size * 0.05)
                 }
@@ -94,7 +94,7 @@ private struct GenderPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(L("Gender")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+            Text(L("Gender")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
             HStack(spacing: 8) {
                 let current = genders.contains { $0.id == selection } ? selection : genders.first?.id
                 ForEach(genders) { gender in
@@ -123,8 +123,8 @@ struct StylePicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
-                Text(L("Hairstyle")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
-                Text(styles.first { $0.id == current }?.name ?? "").font(HUDStyle.font(11)).foregroundStyle(HUDStyle.gold)
+                Text(L("Hairstyle")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
+                Text(styles.first { $0.id == current }?.name ?? "").font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGold)
             }
             if wraps {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 10)], alignment: .leading, spacing: 10) {
@@ -157,7 +157,7 @@ struct StylePicker: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: size, height: size)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.08)))
+                    .background(RoundedRectangle(cornerRadius: 8).fill(HUDStyle.well))
                     .overlay(RoundedRectangle(cornerRadius: 8)
                         .strokeBorder(selected ? HUDStyle.gold : .white.opacity(0.4), lineWidth: selected ? 3 : 1.5))
                     .padding(2)
@@ -188,8 +188,8 @@ struct SwatchPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
-                Text(title).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
-                Text(presets.first { $0.id == selection }?.name ?? "").font(HUDStyle.font(11)).foregroundStyle(HUDStyle.gold)
+                Text(title).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
+                Text(presets.first { $0.id == selection }?.name ?? "").font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGold)
             }
             if wraps {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 6)], alignment: .leading, spacing: 6) {
@@ -249,15 +249,15 @@ struct CompanionEditor: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 SpriteImage(art: session.artID(for: pet), size: 80)
-                    .background(Circle().fill(.white.opacity(0.08)))
+                    .background(Circle().fill(HUDStyle.well))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(L("Name")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                    Text(L("Name")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
                     TextField(L("Name"), text: $name)
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
                         .font(HUDStyle.font(14))
                         .padding(8)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.12)))
+                        .background(RoundedRectangle(cornerRadius: 8).fill(HUDStyle.well))
                         .submitLabel(.done)
                         .onSubmit(save)
                 }

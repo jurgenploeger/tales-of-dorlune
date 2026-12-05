@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""The carved-wood HUD at game size: ChatGPT's 1280-pixel pieces (art-variants/hud/, docs/ai-sprite-test/hud/
+"""The HUD at game size (its pieces still named Wood*; since 2026-12-05 the HUD's own, the ring, plate, pills,
+round button, sockets, joystick, minimap ring and compass, are Cream & Gold's kit B, art-variants/hud/kit_b/,
+docs/ai-sprite-test/hud-b): ChatGPT's 1280-pixel pieces (art-variants/hud/, docs/ai-sprite-test/hud/
 HANDOVER.md) cut and shrunk to 3 pixels a point into the asset catalog, `Assets.xcassets/Wood/`, each with its
 Dark Mode twin as the catalog's dark appearance (so SwiftUI swaps them as the look changes, `WoodArt`).
 
@@ -117,8 +119,9 @@ THREE = {
     "WoodCapsuleGold": ("windows/button_capsule_gold", 460, 820, (80, 400), (636, 644), (880, 1200), False),
     "WoodCapsuleGoldPressed": ("windows/button_capsule_gold_pressed", 460, 820, (80, 400), (636, 644), (880, 1200), False),
     "WoodPlaque": ("windows/speech_name_plaque", 552, 728, (290, 398), (636, 644), (882, 990), False),
-    "WoodPill": ("kit/pill_plate", 452, 828, (76, 492), (736, 744), (988, 1204), False),
-    "WoodHeroPlate": ("kit/hero_plate", 452, 828, (76, 496), (760, 768), (1034, 1204), False),
+    # Cream & Gold's (kit B, 2026-12-05): the pill chocolate in both looks, the plate cream (cocoa in Dark Mode).
+    "WoodPill": ("kit_b/pill_plate", 457, 823, (80, 500), (736, 744), (971, 1200), False),
+    "WoodHeroPlate": ("kit_b/hero_plate", 442, 838, (58, 547), (760, 768), (986, 1222), False),
 }
 # The rest (the user, 2026-11-28: "Finish everything that was not carved yet"). A piece that holds the windows'
 # cream lettering is walnut in both looks (the last True), as the panes are.
@@ -195,7 +198,7 @@ WHOLE = {
     "WoodSquareButtonPressed": ("bits/icon_button_square_pressed", (120, 120, 1160, 1160), 40, False),
     "WoodCoachArrow": ("last/coach_arrow", (255, 180, 1025, 1100), 40, False),
     "WoodMapPin": ("last/map_pin", (272, 120, 1007, 1160), 32, False),
-    "WoodSkillSocket": ("kit/skill_socket", (120, 120, 1161, 1161), 60, False),
+    "WoodSkillSocket": ("kit_b/skill_socket", (100, 100, 1180, 1180), 60, False),
     "WoodNameplateWhole": ("bits/battle_nameplate", (120, 490, 1160, 790), 60, False),
 }
 
@@ -222,6 +225,20 @@ def tab_divider():
     write("WoodTabDivider", *out)
 
 
+def portrait_ring():
+    """Kit B's portrait ring (72 points over its 1020-pixel drawing), moved so its window's middle, (650, 630)
+    as drawn, is the canvas's: `HeroRing` and the party's faces put your face there. Its socket's middle is
+    then (265, 1015), its drawing's box (120, 140) to (1140, 1160)."""
+    out = []
+    for dark in (False, True):
+        img = load(HUD / "kit_b/hero_portrait_ring.png", dark)
+        moved = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        moved.alpha_composite(img, (-10, 10))
+        k = 76 * X / 1000
+        out.append(shrink(moved, (round(moved.width * k), round(moved.height * k))))
+    return out
+
+
 def main():
     window_frame()
     panel_frame()
@@ -233,7 +250,7 @@ def main():
     nine("WoodRewardCard", "last/reward_card", (190, 90, 1090, 1190), 90, 40, True)
     for state in ("", "_pressed"):
         write("WoodClose" + ("Pressed" if state else ""), *round_piece(HUD / f"windows/close_button{state}.png", 1040, 30, (120, 120, 1160, 1160)))
-        write("WoodButtonRound" + ("Pressed" if state else ""), *round_piece(HUD / f"kit/button_round{state}.png", 1041, 56, (120, 120, 1161, 1161)))
+        write("WoodButtonRound" + ("Pressed" if state else ""), *round_piece(HUD / f"kit_b/button_round{state}.png", 1080, 56, (100, 100, 1180, 1180)))
     names = sorted(p.stem[len("button_"):] for p in (HUD / "buttons").glob("button_*.png")
                    if not p.stem.endswith(("_dark", "_pressed")))
     for name in names:
@@ -241,12 +258,12 @@ def main():
         for state in ("", "_pressed"):
             write(f"WoodButton{camel}" + ("Pressed" if state else ""),
                   *round_piece(HUD / f"buttons/button_{name}{state}.png", 1041, 56, (120, 120, 1161, 1161)))
-    write("WoodMinimapRing", *round_piece(HUD / "kit/minimap_frame.png", 1127, 143))
-    write("WoodCompass", *round_piece(HUD / "kit/compass_medallion.png", 1033, 42))
-    write("WoodNeedle", *round_piece(HUD / "kit/compass_needle.png", 1033, 42))
-    write("WoodJoystickBase", *round_piece(HUD / "kit/joystick_base.png", 1041, 142, (120, 120, 1161, 1161)))
-    write("WoodJoystickKnob", *round_piece(HUD / "kit/joystick_knob.png", 1041, 58, (120, 120, 1161, 1161)))
-    write("WoodPortraitRing", *round_piece(HUD / "kit/hero_portrait_ring.png", 1041, 76))
+    write("WoodMinimapRing", *round_piece(HUD / "kit_b/minimap_frame.png", 1080, 143))
+    write("WoodCompass", *round_piece(HUD / "kit_b/compass_medallion.png", 1080, 42))
+    write("WoodNeedle", *round_piece(HUD / "kit_b/compass_needle.png", 1080, 42))
+    write("WoodJoystickBase", *round_piece(HUD / "kit_b/joystick_base.png", 1080, 142, (100, 100, 1180, 1180)))
+    write("WoodJoystickKnob", *round_piece(HUD / "kit_b/joystick_knob.png", 1080, 58, (100, 100, 1180, 1180)))
+    write("WoodPortraitRing", *portrait_ring())
     (CAT / "Contents.json").write_text(json.dumps({"info": {"author": "xcode", "version": 1}}, indent=2) + "\n")
     print("wrote", len(list(CAT.glob("*.imageset"))), "pieces to", CAT.relative_to(ROOT))
 

@@ -59,6 +59,19 @@ up: titles), WCAG 1.4.3; a 1-point shadow doesn't count toward it. Measure it (r
 any text on a gradient at the gradient's worst point, and in both looks. Neighbouring surfaces (a bar
 and the glass under it) at least 3 : 1 apart, or a line between them, or they merge.
 
+**Cream & Gold (since 0.9.306, the user, 2026-12-05).** The windows' "glass" is now warm cream paper
+(`HUDStyle.glass`, deep cocoa in Dark Mode) in a quilted honey frame (`HoneyFrame`), under a chocolate title
+bar edged in gold (`WindowBar`, cream lettering, a ✦ `Sparkle`); cards, slots, fields and dropdowns white
+to cream in a honey line (`GlassCard`, `HUDStyle.cardTop`/`cardFoot`/`paperLine`); main buttons glossy sky
+blue (`PixelButtonStyle` gold tint), risky ones rose pink (`danger`), badges pink; titles in Dorlune Title
+(Fredoka, `tools/title_font.py`). Text colours for windows are `HUDStyle.text`, `textDim`, `textGold`,
+`textGreen`, `textOrange` (`PaperInk`): dark on the paper, the old light ones off it and in Dark Mode,
+following the environment's `onPaper` (`gameWindow`, `paperPanel` set it; `offPaper()` on anything dark
+set on the paper). Never `foregroundStyle(HUDStyle.cream)` in a window: it vanishes on the paper. A colour
+passed along as a `Color` goes through `PaperInk.matching`. The rules below that name blue glass, cream
+text and gold headings read as the paper's equivalents. The HUD's own pieces (portrait ring, plate, pills,
+joystick, minimap) wait for ChatGPT's kit (docs/ai-sprite-test/hud-b).
+
 **Colour on glass.** Text cream (`HUDStyle.cream`); headings and the tab you're on gold (`gold`); minor text
 `dim`; good news and bonuses `green`; dark ink (`ink`) only on light buttons, plates and the gold tab. The
 brand's sky, its gold and midnight, and Luckiest Guy belong to the title and loading screens, **never inside
@@ -292,3 +305,20 @@ glossy button style") no button is carved: every round button (`FLIconButton`, t
 close button in orange) is Style A's `GameRoundTile` with `RoundTilePressStyle`, and every text button
 (`PixelButtonStyle`) and the map's filter is the same finish on a capsule (`GlossyCapsule`), in its own tint, dark ink
 on it. Frames, bars, tabs, plates, slots, pills and the joystick stay carved wood.
+
+Since 0.9.304 (the user, 2026-12-05, with a Kingdom Rush Origins screenshot: "the round buttons with icon inside
+to be like this, like inventory, all skills in battle") `GameRoundTile` is no longer Style A's glossy round: a thick
+rim lit from the top with a glint (dark iron at first; the HUD's lighter brown and thinner, `RoundTile.rim` 0.085, the same day), a light band round a sunk disc in the tint, the picture big on
+the disc (`RoundTile.inner` 0.66) and cut to it. Every round button follows. Skills in battle have no name under
+them any more (holding one still shows its card); the other commands keep theirs.
+
+
+The Skills page (the user, 2026-12-05, with Kingdom Rush Origins' hero skills: "In the skills tab, I want to have
+bars like this"): each tile has its level as a column of ten sockets over it (`SkillGauge(upright: true)`), filling
+from the foot in gold with a subtle glow (the user's second pick, after Kingdom Rush's trained levels; a rank's colour past mastery), dark till reached; a skill still
+to learn shows them empty. Upright, five sockets of two levels each, half-lit at an odd level (the user, 2026-12-05:
+"max 5 bars per skill"); on its side, ten. Only the grouped Skills page; the Level Up card and a companion's skills keep the plain grid.
+
+Battle's row (the user, 2026-12-05): every button the HUD's size (`RoundTile.size`, as Chat, the Bag and More), never
+shrunk; skills that don't fit scroll sideways between More and the commands in a `SideScroll` with the tabs' fade and
+chevrons (`SkillRow.strip`), instead of going behind More.

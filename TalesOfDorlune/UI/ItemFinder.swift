@@ -91,18 +91,18 @@ struct ItemSearchField: View {
     var body: some View {
         HStack(spacing: 6) {
             IconImage(.search, size: 14)
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
             // The prompt in the HUD's dim cream: the system's grey hardly shows on the window's blue.
-            TextField("", text: $text, prompt: Text(L("Search")).foregroundStyle(HUDStyle.dim))
+            TextField("", text: $text, prompt: Text(L("Search")).foregroundStyle(HUDStyle.textDim))
                 .font(HUDStyle.font(12))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
             if !text.isEmpty {
                 Button { text = "" } label: {
                     IconImage(.close, size: 12)
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .frame(width: 22, height: 22)
                         .contentShape(Rectangle())
                 }
@@ -113,8 +113,8 @@ struct ItemSearchField: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .frame(minHeight: 32)
-        .background(Capsule().fill(.black.opacity(0.25)))
-        .overlay(Capsule().strokeBorder(.white.opacity(0.12), lineWidth: 1))
+        .background(Capsule().fill(HUDStyle.cardTop))
+        .overlay(Capsule().strokeBorder(HUDStyle.paperLine, lineWidth: 2))
     }
 }
 
@@ -142,7 +142,7 @@ struct SortMenu<Option: Hashable>: View {
                     .lineLimit(1)
             }
             .font(HUDStyle.font(11))
-            .foregroundStyle(HUDStyle.cream)
+            .foregroundStyle(HUDStyle.text)
             .padding(.horizontal, 10)
             .frame(minHeight: 32)
             .background(Capsule().fill(Color.white.opacity(open ? 0.2 : 0.1)))
@@ -238,7 +238,7 @@ struct DropdownRow<Leading: View>: View {
         .frame(minHeight: 34)
         .background {
             if selected {
-                RoundedRectangle(cornerRadius: 9, style: .continuous).fill(HUDStyle.ink.opacity(0.85))
+                RoundedRectangle(cornerRadius: 9, style: .continuous).fill(HUDStyle.frameLight.opacity(0.55))
             }
         }
         .contentShape(Rectangle())
@@ -280,10 +280,18 @@ struct FilterChip: View {
                 .font(HUDStyle.font(11))
                 .lineLimit(1)
                 .fixedSize()
-                .foregroundStyle(on ? HUDStyle.ink : HUDStyle.cream)
+                .foregroundStyle(on ? PaperInk(glass: .white, paper: .white) : HUDStyle.text)
+                .shadow(color: on ? Color(hex: 0x1452A8) : .clear, radius: 0, x: 0, y: 1)
                 .padding(.horizontal, 11)
                 .padding(.vertical, 5)
-                .background(Capsule().fill(on ? HUDStyle.gold : .white.opacity(0.08)))
+                // Glossy sky blue while it's on, cream in a honey line while it's off (direction B).
+                .background {
+                    if on {
+                        GlossyCapsule(tint: HUDStyle.skyBlue, outline: Color(hex: 0x1557C0))
+                    } else {
+                        Capsule().fill(HUDStyle.cardFoot).overlay(Capsule().strokeBorder(HUDStyle.paperLine, lineWidth: 2))
+                    }
+                }
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -408,9 +416,11 @@ struct ItemSlotGrid<Tile: View>: View {
 
     private func bankEmptySlot(_ slot: CGFloat) -> some View {
         let size = max(1, slot - 5)
-        // The carved empty slot (tools/hud_game_art.py).
-        return Image("WoodSlotEmpty")
-            .resizable()
+        // An empty slot sunk in the paper, in a dashed honey line (direction B, the user, 2026-12-05).
+        let shape = RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
+        return shape
+            .fill(HUDStyle.well)
+            .overlay(shape.strokeBorder(HUDStyle.paperLine, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
             .frame(width: size, height: size)
             .padding(.top, 5)
             .padding(.trailing, 5)

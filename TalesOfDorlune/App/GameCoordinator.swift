@@ -131,6 +131,7 @@ final class GameCoordinator {
         session.announceSkillPointRewardsIfNeeded()
         session.announceCompanionSkillPointsIfNeeded()
         session.retireRebirthsIfNeeded()
+        session.halveLevelsIfNeeded()
         session.handOutArmourHatsIfNeeded()
         session.handOutMissingStarterGifts()
         session.claimBookMilestones()

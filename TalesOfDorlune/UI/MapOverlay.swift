@@ -252,6 +252,7 @@ extension View {
         padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(Capsule().fill(HUDStyle.ink.opacity(0.88)))
+            .offPaper()
             .overlay(Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 1))
     }
 }

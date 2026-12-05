@@ -28,12 +28,12 @@ struct MonsterBook: View {
             HStack {
                 Text(L("Met {count} of {total} monsters", ["count": seenCount, "total": all.count]))
                     .font(HUDStyle.font(12))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                 Spacer()
             }
             Text(L("Every monster you meet in battle is written down here. Tap one to read about it."))
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
             cards
             milestone
             // Search and Sort as the Bag's are.
@@ -53,7 +53,7 @@ struct MonsterBook: View {
             if shown.isEmpty {
                 Text(L("No monster you've met goes by that name."))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 20)
             }
@@ -115,12 +115,12 @@ struct MonsterBook: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(L("Cards: {count} of {total}", ["count": session.cardCount, "total": all.count]))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                 Text(bonus.isEmpty
                      ? L("Beaten monsters now and then leave their card. Each kind makes you stronger for good.")
                      : L("Your cards make you stronger for good: {bonus}", ["bonus": bonus]))
                     .font(HUDStyle.font(10))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -139,7 +139,7 @@ struct MonsterBook: View {
                 ?? L("{gold} gold", ["gold": next.reward.gold])
             HStack(spacing: 8) {
                 IconImage(.gift, size: 16)
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L("At {count} kinds: {reward}", ["count": next.count, "reward": reward]))
                         .font(HUDStyle.font(11))
@@ -153,7 +153,7 @@ struct MonsterBook: View {
         } else {
             Label(L("Every reward in the Book is yours."), icon: .badgeCheck, size: 14)
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
         }
     }
 
@@ -178,10 +178,10 @@ struct MonsterBook: View {
                 }
                 .font(HUDStyle.font(10))
                 .frame(height: 14)
-                .foregroundStyle(on ? HUDStyle.ink : HUDStyle.cream)
+                .foregroundStyle(on ? PaperInk.fixed(HUDStyle.ink) : HUDStyle.text)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4)
-                .background(Capsule().fill(on ? HUDStyle.gold : .white.opacity(0.1)))
+                .background(Capsule().fill(on ? HUDStyle.gold : HUDStyle.groove))
             }
         }
         .buttonStyle(.plain)
@@ -199,7 +199,7 @@ struct MonsterBook: View {
                 .frame(width: 52, height: 52)
             Text(seen ? monster.name : "???")
                 .font(HUDStyle.font(9))
-                .foregroundStyle(seen ? HUDStyle.cream : HUDStyle.dim)
+                .foregroundStyle(seen ? HUDStyle.text : HUDStyle.textDim)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .frame(height: 24, alignment: .top)
@@ -263,19 +263,20 @@ struct MonsterCardFace: View {
                         ElementIcon(element: monster.element, size: width * 0.22)
                         Spacer()
                         if monster.boss == true || monster.rare == true {
-                            IconImage(.star, size: width * 0.2).foregroundStyle(HUDStyle.gold)
+                            IconImage(.star, size: width * 0.2).foregroundStyle(HUDStyle.textGold)
                         }
                     }
                     Spacer()
                     Text(monster.name)
                         .font(HUDStyle.font(max(7, width * 0.12)))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .padding(.horizontal, 3)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(HUDStyle.ink.opacity(0.75)))
+                        .offPaper()
                 }
                 .padding(width * 0.07)
             } else {
@@ -283,7 +284,7 @@ struct MonsterCardFace: View {
                 RoundedRectangle(cornerRadius: corner * 0.7)
                     .strokeBorder(HUDStyle.gold.opacity(0.4), lineWidth: 1)
                     .padding(width * 0.08)
-                IconImage(.leaf, size: width * 0.4).foregroundStyle(HUDStyle.gold.opacity(0.75))
+                IconImage(.leaf, size: width * 0.4).foregroundStyle(HUDStyle.textGold.opacity(0.75))
             }
             RoundedRectangle(cornerRadius: corner).strokeBorder(HUDStyle.gold, lineWidth: max(1.5, width * 0.04))
         }
@@ -344,7 +345,7 @@ private struct MonsterPage: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(monster.name)
                         .font(HUDStyle.title(17))
-                        .foregroundStyle(HUDStyle.gold)
+                        .foregroundStyle(HUDStyle.textGold)
                     HStack(spacing: 6) {
                         ElementBadge(element: monster.element)
                         if monster.boss == true { tag(L("Boss"), HUDStyle.hp) }
@@ -352,7 +353,7 @@ private struct MonsterPage: View {
                     }
                     Text(L("Met at {levels} · beaten {count}×", ["levels": levels, "count": sighting.defeated]))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                 }
             }
 
@@ -364,10 +365,10 @@ private struct MonsterPage: View {
                     VStack(alignment: .leading, spacing: 4) {
                         if found {
                             Text(L("In your Book: {bonus} for good.", ["bonus": gain]))
-                                .foregroundStyle(HUDStyle.green)
+                                .foregroundStyle(HUDStyle.textGreen)
                         } else {
                             Text(L("Not found yet. It now and then leaves its card when beaten: {bonus} for good.", ["bonus": gain]))
-                                .foregroundStyle(HUDStyle.cream)
+                                .foregroundStyle(HUDStyle.text)
                         }
                     }
                     .font(HUDStyle.font(11))
@@ -378,7 +379,7 @@ private struct MonsterPage: View {
             if let lore = monster.lore {
                 Text(lore)
                     .font(HUDStyle.body(12))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -390,7 +391,7 @@ private struct MonsterPage: View {
                         ForEach(Array(victory.story.enumerated()), id: \.offset) { _, paragraph in
                             Text(paragraph)
                                 .font(HUDStyle.body(11))
-                                .foregroundStyle(HUDStyle.cream)
+                                .foregroundStyle(HUDStyle.text)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -409,9 +410,9 @@ private struct MonsterPage: View {
                         ForEach(mutual, id: \.self) { other in
                             HStack(spacing: 6) {
                                 ElementBadge(element: element)
-                                Text(L("and")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.cream)
+                                Text(L("and")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.text)
                                 ElementBadge(element: other)
-                                Text(L("hit each other extra hard")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.cream)
+                                Text(L("hit each other extra hard")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.text)
                             }
                         }
                     }
@@ -436,14 +437,14 @@ private struct MonsterPage: View {
             section(L("Skills")) {
                 Text(monster.skills.compactMap { session.content.skill($0)?.name }.joined(separator: ", "))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
             }
 
             if !homes.isEmpty {
                 section(L("Found in")) {
                     Text(homes.joined(separator: ", "))
                         .font(HUDStyle.font(11))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                 }
             }
 
@@ -454,7 +455,7 @@ private struct MonsterPage: View {
                         ForEach(drops) { item in
                             HStack(spacing: 4) {
                                 ItemIcon(item: item, size: 24)
-                                Text(item.name).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.cream)
+                                Text(item.name).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.text)
                             }
                         }
                     }
@@ -465,7 +466,7 @@ private struct MonsterPage: View {
                   ? L("Can be befriended: weaken it, then throw a Seal Stone with Capture.")
                   : L("Can't be befriended."), icon: .paw, size: 13)
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
         }
     }
 
@@ -480,7 +481,7 @@ private struct MonsterPage: View {
 
     private func section<Body: View>(_ title: String, @ViewBuilder content: () -> Body) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(title).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.gold)
+            Text(title).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textGold)
             content()
         }
         .padding(8)
@@ -491,9 +492,9 @@ private struct MonsterPage: View {
     @ViewBuilder
     private func elementLine(_ label: String, _ elements: [Element]) -> some View {
         HStack(spacing: 6) {
-            Text(label).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.cream)
+            Text(label).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.text)
             if elements.isEmpty {
-                Text(L("nothing in particular")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                Text(L("nothing in particular")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
             } else {
                 ForEach(elements, id: \.self) { ElementBadge(element: $0) }
             }
@@ -502,14 +503,15 @@ private struct MonsterPage: View {
 
     private func statCell(_ label: String, _ value: Int, _ color: Color) -> some View {
         HStack(spacing: 4) {
-            Text(label).font(HUDStyle.font(9)).foregroundStyle(HUDStyle.dim)
+            Text(label).font(HUDStyle.font(9)).foregroundStyle(HUDStyle.textDim)
             Spacer(minLength: 2)
-            Text("\(value)").font(HUDStyle.mono(11)).foregroundStyle(color)
+            Text("\(value)").font(HUDStyle.mono(11)).foregroundStyle(PaperInk.matching(color))
         }
         .padding(.horizontal, 7)
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: 5).fill(HUDStyle.ink.opacity(0.4)))
+        .offPaper()
     }
 }
 

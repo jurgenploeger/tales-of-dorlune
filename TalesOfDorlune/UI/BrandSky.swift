@@ -81,9 +81,9 @@ struct RaysAnchor: PreferenceKey {
 }
 
 extension Brand {
-    /// Where the sky's light sits in the logo image (the middle of DORLUNE, under the smaller TALES OF),
+    /// Where the sky's light sits in the logo image (the middle of DORLUNE, under the "Tales of" plate),
     /// as a share of its size.
-    static let raysInLogo = UnitPoint(x: 0.5, y: 0.7)
+    static let raysInLogo = UnitPoint(x: 0.5, y: 0.66)
 }
 
 extension View {

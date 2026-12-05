@@ -1158,7 +1158,7 @@ final class BattleScene: SKScene {
 
     /// Picks the effect for a skill; bigger and flashier at higher skill levels, and a full show
     /// (dimmed field, magic circles, an elemental finale) once the skill is mastered, grander again at
-    /// every milestone past it (`GameSession.skillRank`: Heroic, Epic, Mythic, Legendary).
+    /// every milestone past it (`GameSession.skillRank`; none since skills stop at mastery, 0.9.305).
     private func castSkill(_ skill: SkillDef, level skillLevel: Int, from actorID: Int, hits: [Hit]) async {
         // Each fighter it reaches, once (several blows can land on the same one: Double Combo).
         var reached: Set<Int> = []
@@ -1178,7 +1178,7 @@ final class BattleScene: SKScene {
         // A mastered skill gets a gold banner, a dimmed field and a pixel rune and pillar
         // at the caster. The finale plays after the skill lands.
         // Your hero's and bosses' only: monsters, companions and friends master their skills by
-        // level 18, and a show on every one of their turns would drag every battle out.
+        // level 8, and a show on every one of their turns would drag every battle out.
         let isBoss = fighter?.speciesID.flatMap { Content.shared.monster($0)?.boss } == true
         let mastered = skillLevel >= GameSession.maxSkillLevel && (fighter?.isHero == true || isBoss)
         // Each milestone past mastery opens the show wider: bigger circles and more light, the
@@ -1203,8 +1203,9 @@ final class BattleScene: SKScene {
         defer {
             if let dimmer { BattlePixels.masteryEnd(dimmer, color: color, field: size, rank: rank, in: stage) }
         }
-        // The effects grow in five tiers: every two skill levels look a step grander, to mastery.
-        let level = min(5, (skillLevel + 1) / 2)
+        // The effects grow in five tiers, a step grander each skill level, to mastery (every two
+        // levels when there were ten).
+        let level = min(5, max(1, skillLevel))
         // From the third tier, your hero's and bosses' skills gather themselves with a swell of sound,
         // louder each tier (everyone else's would swell on every turn).
         if level >= 3, fighter?.isHero == true || isBoss {

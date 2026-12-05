@@ -1,12 +1,12 @@
 {
   "_about": "Titles you earn and wear over your name (Character tab → Titles), like Fairyland Online's collectable titles (docs/fairyland-online.md). `kind` is what earns one, with `count` of it: level (reach it), lands (set foot in that many maps; no count: every one), book (kinds of monster in the Monster Book; no count: all), quests (finished), bosses (different bosses beaten), companions (travelling with you), friends (befriended), bounties (daily bounties finished), days (days you've collected the daily gift on) and cards (kinds of monster card in the Book; no count: all). `boss` takes a `target` instead: the boss's NPC id. Earned titles stay earned. Computer-run adventurers wear the `level` titles that fit them now and then. `rank` (1 to 5) is how much honour it carries, shown as its badge: bronze, silver, gold, ruby, and a shining prismatic one for the rarest.",
   "titles": [
-    {"id": "apprentice", "name": "Apprentice", "kind": "level", "count": 10, "rank": 1},
-    {"id": "seasoned", "name": "Seasoned", "kind": "level", "count": 30, "rank": 2},
-    {"id": "veteran", "name": "Veteran", "kind": "level", "count": 60, "rank": 3},
-    {"id": "champion", "name": "Champion", "kind": "level", "count": 100, "rank": 4},
-    {"id": "legend", "name": "Legend", "kind": "level", "count": 150, "rank": 5},
-    {"id": "living_legend", "name": "Living Legend", "kind": "level", "count": 200, "rank": 5},
+    {"id": "apprentice", "name": "Apprentice", "kind": "level", "count": 5, "rank": 1},
+    {"id": "seasoned", "name": "Seasoned", "kind": "level", "count": 15, "rank": 2},
+    {"id": "veteran", "name": "Veteran", "kind": "level", "count": 30, "rank": 3},
+    {"id": "champion", "name": "Champion", "kind": "level", "count": 50, "rank": 4},
+    {"id": "legend", "name": "Legend", "kind": "level", "count": 75, "rank": 5},
+    {"id": "living_legend", "name": "Living Legend", "kind": "level", "count": 100, "rank": 5},
     {"id": "wanderer", "name": "Wanderer", "kind": "lands", "count": 10, "rank": 1},
     {"id": "pathfinder", "name": "Pathfinder", "kind": "lands", "count": 20, "rank": 2},
     {"id": "worldwalker", "name": "Worldwalker", "kind": "lands", "rank": 4},
