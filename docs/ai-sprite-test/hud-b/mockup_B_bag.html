@@ -1,0 +1,66 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Fredoka;src:url(../fonts/Fredoka.ttf);font-weight:300 700}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:874px;height:402px;position:relative;overflow:hidden;font-family:Fredoka;background:url(bg.png) center/cover}
+.dim{position:absolute;inset:0;background:rgba(16,19,39,.45)}
+.win{position:absolute;left:44px;right:44px;top:14px;bottom:12px;border-radius:24px;padding:9px;
+ background:
+  repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 12px),
+  repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 12px),
+  linear-gradient(#ffe1a1,#f2bf63);
+ border:2.5px solid #ae7d4f; box-shadow:0 0 0 2px #fff4df inset,0 6px 18px rgba(61,37,31,.45)}
+.pane{position:relative;height:100%;border-radius:16px;border:2px solid #d9a35e;background:linear-gradient(#fffef8,#fff0cb 85%);padding:34px 16px 12px}
+.ribbon{position:absolute;top:-22px;left:50%;transform:translateX(-50%);padding:6px 30px 7px;border-radius:12px;
+ background:linear-gradient(#8a6040,#5e3d24);border:2px solid #f2bf63;box-shadow:0 0 0 2px #765334,0 3px 0 #3d251f;
+ color:#fff4df;font-weight:700;font-size:20px;letter-spacing:.3px;white-space:nowrap;text-shadow:0 2px 0 #3d251f}
+.ribbon .s{color:#ffe687;font-size:13px;vertical-align:3px;margin:0 8px}
+.count{font-size:13px;color:#ffe5a0;margin-left:6px}
+.close{position:absolute;top:-6px;right:-6px;width:34px;height:34px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#ffb46b,#f07a2a 60%,#c4561a);border:2.5px solid #fff4df;box-shadow:0 0 0 2px #765334,0 3px 0 #3d251f;
+ color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 0 #8a3a10}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.search{flex:1;height:32px;border-radius:16px;background:#fff;border:2px solid #e8c38a;color:#b59473;font-size:14px;padding:6px 14px;font-weight:500}
+.chip{height:28px;padding:4px 14px;border-radius:14px;background:#fff4df;border:2px solid #e8c38a;color:#765334;font-weight:600;font-size:14px}
+.chip.on{color:#fff;border-color:#fff;box-shadow:0 0 0 2px #1f6fe0;background:linear-gradient(#7cc4ff 0,#3c9bf5 45%,#1f6fe0 100%);text-shadow:0 1px 0 #1452a8}
+.tag{display:inline-block;margin:2px 0 8px;padding:2px 12px;border-radius:10px;background:#fff4df;border:1.5px solid #d9a35e;color:#ae7d4f;font-weight:700;font-size:11px;letter-spacing:1.5px}
+.tag:before,.tag:after{content:"✦";color:#f2bf63;margin:0 5px}
+.rule{display:inline-block;width:62%;border-top:2px dashed #e8c38a;vertical-align:4px;margin-left:8px}
+.grid{display:flex;gap:10px}
+.slot{position:relative;width:62px;height:62px;border-radius:14px;background:linear-gradient(#ffffff,#fff3ce);border:2px solid #e8c38a;box-shadow:0 2px 0 #d9a35e;display:flex;align-items:center;justify-content:center}
+.slot img{width:46px;height:46px;image-rendering:pixelated}
+.slot.sel{border-color:#f2bf63;box-shadow:0 0 0 2px #fff,0 0 10px 3px #ffdb91}
+.badge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;border-radius:10px;background:linear-gradient(#ff8fb1,#e0537f);border:2px solid #fff;color:#fff;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center}
+.detail{position:absolute;right:16px;top:34px;width:250px;bottom:12px;border-radius:14px;background:#fff;border:2px solid #e8c38a;padding:12px}
+.detail h3{font-weight:700;font-size:17px;color:#5e3d24}
+.detail p{font-size:12.5px;color:#765334;margin:4px 0 10px;font-weight:500;line-height:1.3}
+.btn{display:inline-block;height:36px;padding:7px 22px;border-radius:18px;font-weight:700;font-size:16px;color:#fff;border:2.5px solid #fff;
+ background:linear-gradient(#8fd0ff 0,#3c9bf5 48%,#1f6fe0 52%,#2b7df0 100%);box-shadow:0 0 0 2px #1557c0,0 3px 0 #0f3f8f;text-shadow:0 1.5px 0 #1452a8}
+.btn .s{color:#ffe687;font-size:12px;vertical-align:2px}
+.btn.pink{background:linear-gradient(#ffa3c2 0,#e86a92 48%,#c9416d 52%,#d8557f 100%);box-shadow:0 0 0 2px #a8325a,0 3px 0 #7a2242;text-shadow:0 1.5px 0 #8a2a4c}
+.gold{position:absolute;left:16px;bottom:12px;height:26px;padding:3px 12px 3px 6px;border-radius:13px;background:#765334;color:#fff4df;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
+.coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a0,#f2bf63 60%,#c98a2a);border:1.5px solid #8a5a1a}
+.left{position:absolute;left:16px;right:280px;top:34px}
+.tabs{position:absolute;right:-30px;top:40px;display:flex;flex-direction:column;gap:6px}
+.tab{width:30px;height:62px;border-radius:0 10px 10px 0;border:2px solid #ae7d4f;border-left:none}
+</style></head><body><div class="dim"></div>
+<div class="win"><div class="pane">
+<div class="ribbon"><span class="s">✦</span>Bag<span class="count">6 / 50</span><span class="s">✦</span></div>
+<div class="close">✕</div>
+<div class="left">
+<div class="row"><div class="search">🔍 Search</div><div class="chip">⇅ Sort</div></div>
+<div class="row"><div class="chip on">All</div><div class="chip">Items</div><div class="chip">Gear</div><div class="chip">Materials</div></div>
+<div><span class="tag">ITEMS</span><span class="rule"></span></div>
+<div class="grid">
+<div class="slot sel"><img src="item_potion.png"><div class="badge">3</div></div>
+<div class="slot"><img src="item_ether.png"><div class="badge">2</div></div>
+<div class="slot"><img src="item_herbal_tonic.png"></div>
+<div class="slot"><img src="item_seal_stone.png"><div class="badge">5</div></div>
+</div>
+<div style="margin-top:12px"><span class="tag">GEAR</span><span class="rule"></span></div>
+<div class="grid"><div class="slot"><img src="item_wooden_sword.png"></div><div class="slot"><img src="item_leather_gloves.png"></div></div>
+</div>
+<div class="detail"><h3>Potion</h3><p>A sweet red draught that mends 50 HP. Made in Meadowbrook from wild berries.</p>
+<span class="btn"><span class="s">✦</span> Use <span class="s">✦</span></span>&nbsp; <span class="btn pink">Sell</span></div>
+<div class="gold"><span class="coin"></span>1,240</div>
+</div></div>
+</body></html>

@@ -1,0 +1,25 @@
+# Direction B, "Cream & Gold" (proposed 2026-12-05)
+
+The user, 2026-12-05, after Fairyland Online's own relaunch page (Rocket Games, closed beta from
+2026-11-25): "Can we apply this styling to fonts, buttons, UI elements etc. Also the HUD should be
+updated by chatgpt."
+
+What the page does, measured from its CSS and images (none of its art is copied here):
+- Parchment creams `#FFF4DF`, `#FFF0CB`, `#FFFEF8`; honey golds `#FFE1A1`, `#F2BF63`; browns `#AE7D4F`,
+  `#765334`, text `rgba(61,37,31)`.
+- A storybook binder: a quilted golden frame round cream pages that fade warm toward their foot.
+- Titles in a chunky rounded display face, cream with a brown outline and a soft white glow; plates for
+  subtitles in chocolate brown edged in gold with ✦ either side; small cream tags ("PART 01").
+- Glossy capsule buttons, sky blue for the main action (✦ either side), rose pink for the second.
+
+`mockup_B_bag.png` (`mockup_B_bag.html`, rendered with Playwright at 2×) is the Bag in that look. The
+face is Fredoka (OFL, Google Fonts), the closest open rounded display face to the page's; in the game it
+would replace SF Pro Rounded Heavy for titles (`HUDStyle.title`), Allo staying for text.
+
+`1_hud_kit_B.txt` is the prompt for ChatGPT's image model, in the shape of direction A's
+(`../hud/2_hud_kit_A.txt`): attach the mock-up and today's HUD screenshot. Windows, tabs and the speech
+window would follow in a second prompt once the kit is picked.
+
+Open before building: the user's pick of the look; whether Fredoka replaces the titles' face; contrast
+(the mock-up's tan tag text, `#AE7D4F` on cream, is about 3.4 : 1, under the 4.5 small text needs:
+`#765334` in the game).
