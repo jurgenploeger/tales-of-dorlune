@@ -420,7 +420,7 @@ private struct HowToPlayStep {
             HowToPlayStep(title: L("Walk"), text: L("Drag the stick in the corner, or tap the ground and your hero walks there.")),
             HowToPlayStep(title: L("Battle"), text: L("Monsters jump out as you explore the wild. Battles take turns: attack, cast a skill or use an item.")),
             HowToPlayStep(title: L("Companions"), text: L("Throw a Seal Stone at a monster to befriend it: the weaker it is, the likelier it works. Keep up to five.")),
-            HowToPlayStep(title: L("Grow"), text: L("Every level gives a skill point. At level {level}, visit a guild master in town to become a Fighter, Mage or Beast Tamer.", ["level": Content.shared.classChoiceLevel])),
+            HowToPlayStep(title: L("Grow"), text: L("Every five levels give a skill point. At level {level}, visit a guild master in town to become a Fighter, Mage or Beast Tamer.", ["level": Content.shared.classChoiceLevel])),
             // Towns before Quests, as the town part shows them: the square as you walk in, then Elder
             // Oak's quest.
             HowToPlayStep(title: L("Towns"), text: L("Shops, healers and checkpoints wait in town. Your progress saves by itself.")),

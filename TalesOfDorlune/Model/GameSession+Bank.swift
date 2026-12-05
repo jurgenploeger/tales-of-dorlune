@@ -15,8 +15,8 @@ extension GameSession {
     static let bagSlots = 50
     static let bagSlotsAtCap = 100
 
-    /// The bag's room at a level: 50 at level 1, a slot more every four levels or so, evenly, to 100
-    /// at the cap (74 at level 100).
+    /// The bag's room at a level: 50 at level 1, a slot more every two levels or so, evenly, to 100
+    /// at the cap (74 at level 50).
     static func bagRoom(level: Int) -> Int {
         let level = min(max(level, 1), levelCap)
         return bagSlots + (bagSlotsAtCap - bagSlots) * (level - 1) / max(1, levelCap - 1)

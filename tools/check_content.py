@@ -428,7 +428,7 @@ for item in items.values():
 # The top level (GameSession.levelCap) is as high as anyone climbs: there's no rebirth, so it has gear
 # of its own to show for it, a piece for every slot but the cape (capes are the weaver's) and a weapon
 # for every guild.
-LEVEL_CAP = 200
+LEVEL_CAP = 100
 top = [item for item in items.values() if item.get("level") == LEVEL_CAP]
 for slot in ("weapon", "armor", "gloves", "boots", "necklace", "accessory"):
     check(any(item["type"] == slot for item in top), f"level {LEVEL_CAP} → no {slot} for a hero at the top level")
@@ -1539,8 +1539,8 @@ for prize in prizes:
     else:
         check("land" not in prize, f"{where} → only a land prize names a land")
     if prize.get("kind") in ("companion", "hero"):
-        check(isinstance(prize.get("level"), int) and 1 < prize["level"] <= 200,
-              f"{where} → a companion or hero prize names the `level` to reach (2 to 200, the level cap)")
+        check(isinstance(prize.get("level"), int) and 1 < prize["level"] <= LEVEL_CAP,
+              f"{where} → a companion or hero prize names the `level` to reach (2 to 100, the level cap)")
 lands_prized = [prize.get("land") for prize in prizes if prize.get("kind") == "land"]
 check(len(lands_prized) == len(set(lands_prized)), "rewards prizes → one cape a land")
 elsewhere = stocked | quest_rewards | boss_drops | {npc.get("gives") for npc in npcs.values()}

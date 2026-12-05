@@ -2,6 +2,17 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
+      "version": "0.9.305",
+      "date": "2026-12-05",
+      "title": "Level 100 and five-level skills",
+      "notes": [
+        "Levels now go to 100: each one counts for two of the old ones, and your hero, companions and friends moved over with you.",
+        "Skills have five levels, shown as gold sockets, and your hero earns a skill point every five levels.",
+        "Your skills went back to level 1 once, their points yours to spend again.",
+        "Round buttons have a lighter wooden rim, and in battle they match the HUD's buttons, the skills scrolling sideways."
+      ]
+    },
+    {
       "version": "0.9.304",
       "date": "2026-12-05",
       "title": "Bigger heroes, Shadow Snowman and cave pins",

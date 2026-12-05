@@ -1,15 +1,15 @@
 import Foundation
 import StoreKit
 
-/// Level 200 heroes to test with, one of each class (the user, 2026-12-02: "3 characters that are lvl
+/// Level-cap heroes (100) to test with, one of each class (the user, 2026-12-02: "3 characters that are lvl
 /// 200 but each have a different class", in TestFlight and in Xcode, keeping the existing Jurgen).
 /// Title screen → Settings → Advanced → Developer. Only in debug builds and TestFlight, never in the
 /// App Store's (`isAvailable`).
 ///
 /// It keeps the game whose hero is Jurgen (the most recently played, if there are several), raises
-/// him to level 200 if he isn't, deletes every other game, and adds a level 200 hero for each class
+/// him to the level cap if he isn't, deletes every other game, and adds a level-cap hero for each class
 /// Jurgen isn't, with every class skill learned and their points spent, the best gear they can wear,
-/// a level 200 companion, plenty of gold and every land visited. Pressed again, the two added heroes
+/// a level-cap companion, plenty of gold and every land visited. Pressed again, the two added heroes
 /// are made afresh. With no Jurgen it deletes nothing and adds one hero of each class.
 enum TestHeroes {
     static let keptName = "Jurgen"
@@ -75,7 +75,7 @@ enum TestHeroes {
         return kept?.slot ?? firstAdded
     }
 
-    /// Jurgen to level 200, his gear and skills as he has them (the skills a level unlocks wait at his
+    /// Jurgen to the level cap, his gear and skills as he has them (the skills a level unlocks wait at his
     /// guild, marked NEW). A novice joins the class the others don't take: the Beast Tamers.
     private static func raise(_ session: GameSession) {
         let before = Set(session.learnableSkills.map(\.id))
@@ -91,7 +91,7 @@ enum TestHeroes {
         session.restoreHero()
     }
 
-    /// A new level 200 hero of `classID`, saved in a slot of its own; returns the slot.
+    /// A new level-cap hero of `classID`, saved in a slot of its own; returns the slot.
     private static func make(_ classID: String) -> String {
         let look = looks[classID] ?? ("human", "jelly")
         let name = "Test " + (Content.shared.classDef(classID).name.split(separator: " ").last.map(String.init) ?? classID)
@@ -115,7 +115,7 @@ enum TestHeroes {
         return slot
     }
 
-    /// Every skill the class has by level 200, then the points left a level at a time round them.
+    /// Every skill the class has by the level cap, then the points left a level at a time round them.
     private static func learnEverything(_ session: GameSession) {
         let skills = session.learnableSkills.map(\.id)
         session.data.hero.learnedSkills = skills

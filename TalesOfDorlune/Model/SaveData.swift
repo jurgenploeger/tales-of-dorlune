@@ -165,6 +165,9 @@ nonisolated struct SaveData: Codable, Sendable {
     /// Levels were stretched from 1–33 to 1–105 (Fairyland Online's long climb); older saves are
     /// scaled up once so the hero still matches the zones they were in.
     var levelsRescaled: Bool?
+    /// Levels were halved to the 100-level scale, and skills set back to level 1 (0.9.305, see
+    /// `GameSession.halveLevelsIfNeeded`).
+    var levelsHalved: Bool?
     /// Skill levels were doubled when mastering went from 5 steps to 10 (see `rescaleSkillLevelsIfNeeded`).
     var skillLevelsDoubled: Bool?
     /// Skill points were all given back once, when the classes got their late skills (0.9.43, see

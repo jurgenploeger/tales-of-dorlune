@@ -117,16 +117,18 @@ struct ContentTests {
     }
 
     @Test func theLateGameClimbsSlower() {
-        #expect(GameSession.expToNext(level: 100) == 10 + 100 * 100 * 5)
-        #expect(GameSession.expToNext(level: 140) == 2 * (10 + 140 * 140 * 5))
-        #expect(GameSession.expToNext(level: 199) > 3 * (10 + 199 * 199 * 5))
+        // Each level is two of the old 200-level scale's (`halveLevelsIfNeeded`).
+        #expect(GameSession.expToNext(level: 1) == (10 + 5) + (10 + 4 * 5))
+        #expect(GameSession.expToNext(level: 50) == (10 + 99 * 99 * 5) + (10 + 100 * 100 * 5))
+        #expect(Double(GameSession.expToNext(level: 70)) > 1.9 * Double((10 + 139 * 139 * 5) + (10 + 140 * 140 * 5)))
+        #expect(GameSession.expToNext(level: 99) > 3 * ((10 + 197 * 197 * 5) + (10 + 198 * 198 * 5)))
     }
 
     @Test func everyZoneLevelHasSomewhereToFight() {
-        // From level 1 to 200 there is always a zone whose monsters are within 10 levels of you.
+        // From level 1 to the cap there is always a zone whose monsters are within 5 levels of you.
         let bands = content.maps.compactMap(\.encounters).map { ($0.levels.first ?? 1, $0.levels.last ?? 1) }
-        for level in 1...200 {
-            #expect(bands.contains { $0.0 <= level + 10 && $0.1 >= level - 10 }, "nowhere to fight at level \(level)")
+        for level in 1...GameSession.levelCap {
+            #expect(bands.contains { $0.0 <= level + 5 && $0.1 >= level - 5 }, "nowhere to fight at level \(level)")
         }
     }
 
@@ -1208,7 +1210,7 @@ struct RulesTests {
     @Test func adventurersWalkCompanionsFromNearTheirLevel() {
         let content = Content.shared
         let wild = content.maps.compactMap(\.encounters)
-        for level in [5, 60, 150] {
+        for level in [3, 30, 75] {
             for _ in 0..<15 {
                 guard let id = Crowd.companion(forLevel: level) else {
                     Issue.record("no companion for level \(level)")
@@ -1230,7 +1232,7 @@ struct RulesTests {
         func homes(_ id: String) -> Set<MapDef.Climate?> {
             Set(content.maps.filter { $0.encounters?.monsters[id] != nil }.map(\.climate))
         }
-        let cases: [(level: Int, climate: MapDef.Climate)] = [(130, .hot), (60, .hot), (150, .cold), (80, .cold)]
+        let cases: [(level: Int, climate: MapDef.Climate)] = [(65, .hot), (30, .hot), (75, .cold), (40, .cold)]
         for (level, climate) in cases {
             for _ in 0..<20 {
                 guard let id = Crowd.companion(forLevel: level, climate: climate) else {
@@ -1241,7 +1243,7 @@ struct RulesTests {
             }
         }
         for _ in 0..<20 {
-            let id = Crowd.companion(forLevel: 40) ?? ""
+            let id = Crowd.companion(forLevel: 20) ?? ""
             #expect(!id.contains("frost") && !id.contains("snow"), "a mild land → \(id)")
         }
     }
@@ -1273,9 +1275,10 @@ struct RulesTests {
         session.data.hero.hp = 1
         #expect(session.gainHeroEXP(1) == 0)
         #expect(session.data.hero.hp == 1)
-        // Reaching Bash's level unlocks it; learning it takes one skill point.
+        // Reaching Bash's level unlocks it; learning it takes one skill point, the first of which
+        // comes at level `levelsPerSkillPoint`.
         let bashLevel = Content.shared.classDef("novice").skills.first { $0.skill == "bash" }!.level
-        while session.data.hero.level < bashLevel {
+        while session.data.hero.level < max(bashLevel, GameSession.levelsPerSkillPoint) {
             session.gainHeroEXP(GameSession.expToNext(level: session.data.hero.level))
         }
         #expect(session.heroSkills.isEmpty)
@@ -1397,8 +1400,10 @@ struct RulesTests {
         let novice = Content.shared.classDef("novice").skills
         let bashLevel = novice.first { $0.skill == "bash" }!.level
         let aidLevel = novice.first { $0.skill == "first_aid" }!.level
-        session.data.hero.level = bashLevel
-        let points = bashLevel - 1
+        // A point every `levelsPerSkillPoint` levels: two by the second.
+        session.data.hero.level = max(bashLevel, 2 * GameSession.levelsPerSkillPoint)
+        let points = session.data.hero.level / GameSession.levelsPerSkillPoint
+        #expect(points >= 2)
         #expect(session.unspentSkillPoints == points)
         session.upgradeSkill("bash")   // not learned yet
         #expect(session.unspentSkillPoints == points)
@@ -1406,7 +1411,7 @@ struct RulesTests {
         session.upgradeSkill("bash")
         #expect(session.skillLevel("bash") == 2)
         #expect(session.unspentSkillPoints == points - 2)
-        session.data.hero.level = aidLevel
+        session.data.hero.level = max(aidLevel, session.data.hero.level)
         #expect(session.learnableSkills.map(\.id) == ["first_aid"])
     }
 
@@ -1427,6 +1432,32 @@ struct RulesTests {
         session.data.hero.level = 120
         session.retireRebirthsIfNeeded()
         #expect(session.data.hero.level == 120)
+        // That was on the old 200-level scale, which a save from before then brings to 100.
+        session.data.levelsHalved = nil
+        session.halveLevelsIfNeeded()
+        #expect(session.data.hero.level == 60)
+    }
+
+    /// Levels go to 100 and skills to 5 (0.9.305): a save from before has its levels halved, rounded
+    /// up, its EXP toward the next kept, and its skills back at level 1, their points free again. Once.
+    @Test func anOldSaveIsHalvedOnce() {
+        let session = GameSession.newGame(name: "Test", raceID: "human")
+        session.data.levelsHalved = nil
+        session.data.hero.classID = "fighter"
+        session.data.hero.level = 40
+        session.data.hero.exp = 7
+        session.data.hero.learnedSkills = ["bash", "protection"]
+        session.data.hero.skillLevels = ["bash": 9, "protection": 3]
+        session.halveLevelsIfNeeded()
+        #expect(session.data.hero.level == 20)
+        // An even old level is the second half of its new one: the odd level's EXP is already in.
+        #expect(session.data.hero.exp == 10 + 39 * 39 * 5 + 7)
+        #expect(session.data.hero.exp < GameSession.expToNext(level: 20))
+        #expect(session.skillLevel("bash") == 1 && session.skillLevel("protection") == 1)
+        #expect(session.unspentSkillPoints == 20 / GameSession.levelsPerSkillPoint - 2)
+        session.halveLevelsIfNeeded()
+        #expect(session.data.hero.level == 20)
+        #expect(GameSession.halvedLevel(1) == 1 && GameSession.halvedLevel(3) == 2 && GameSession.halvedLevel(200) == 100)
     }
 
     @Test func smithForgesFromMaterials() throws {
@@ -1506,7 +1537,7 @@ struct RulesTests {
         #expect(session.make(crimson.id))
         #expect(session.count(of: crimson.id) == 1 && session.count(of: "agate") == 0 && session.count(of: "sheepskin") == 1)
         #expect(!session.recipes.contains { $0.dye != nil })
-        for _ in 0..<300 { #expect(session.materialDrop(level: 200)?.material != "dye") }
+        for _ in 0..<300 { #expect(session.materialDrop(level: 100)?.material != "dye") }
     }
 
     /// A dyed piece is a kind of its own, "<piece>~<dye>": the piece in the dye's colours, its name with
@@ -1737,15 +1768,15 @@ struct RulesTests {
 
     @Test func hardFightsAndBossesLeaveSealStones() throws {
         let session = GameSession.newGame(name: "Test", raceID: "human")
-        // An ordinary fight leaves none; the tougher theme's 5 levels up starts it.
+        // An ordinary fight leaves none; the tougher theme's 3 levels up starts it.
         #expect(session.sealRule(gap: 0, boss: false) == nil)
-        #expect(session.sealRule(gap: 4, boss: false) == nil)
-        let easiest = try #require(session.sealRule(gap: 5, boss: false))
-        #expect(easiest.above == 5)
+        #expect(session.sealRule(gap: 2, boss: false) == nil)
+        let easiest = try #require(session.sealRule(gap: 3, boss: false))
+        #expect(easiest.above == 3)
         // The harder the fight, the likelier and better.
-        let harder = try #require(session.sealRule(gap: 12, boss: false))
-        #expect(harder.above == 10 && harder.chance > easiest.chance)
-        let hardest = try #require(session.sealRule(gap: 60, boss: false))
+        let harder = try #require(session.sealRule(gap: 6, boss: false))
+        #expect(harder.above == 5 && harder.chance > easiest.chance)
+        let hardest = try #require(session.sealRule(gap: 30, boss: false))
         #expect(hardest.chance >= harder.chance)
         // A boss always leaves one, however your level compares.
         let boss = try #require(session.sealRule(gap: -10, boss: true))
@@ -1766,15 +1797,15 @@ struct RulesTests {
         var usable = 0
         var accessories = 0
         for _ in 0..<400 {
-            let gear = try #require(session.equipmentDrop(level: 40))
+            let gear = try #require(session.equipmentDrop(level: 20))
             #expect(ItemType.equipmentSlots.contains(gear.type))
             #expect(!bossDrops.contains(gear.id), "\(gear.id) is a boss's own drop")
             if gear.type.isTrinket {
                 // Any trinket (gloves, necklace, boots or accessory) up to the monster's level.
                 accessories += 1
-                #expect((gear.level ?? 1) <= 40, "\(gear.id) is level \(gear.level ?? 1)")
+                #expect((gear.level ?? 1) <= 20, "\(gear.id) is level \(gear.level ?? 1)")
             } else {
-                #expect((29...40).contains(gear.level ?? 1), "\(gear.id) is level \(gear.level ?? 1)")
+                #expect((15...20).contains(gear.level ?? 1), "\(gear.id) is level \(gear.level ?? 1)")
                 if gear.classes?.contains("fighter") ?? true { usable += 1 }
             }
         }
@@ -1784,11 +1815,11 @@ struct RulesTests {
         // rest happens to hit).
         #expect(Double(usable) > Double(400 - accessories) * 0.6)
         // Trinkets keep dropping from high-level monsters, where none is in the level window.
-        let late = (0..<300).compactMap { _ in session.equipmentDrop(level: 150) }.filter { $0.type.isTrinket }
+        let late = (0..<300).compactMap { _ in session.equipmentDrop(level: 75) }.filter { $0.type.isTrinket }
         #expect(late.count > 50)
         for _ in 0..<100 {
-            let best = try #require(session.equipmentDrop(level: 40, best: true))
-            if !best.type.isTrinket { #expect((35...40).contains(best.level ?? 1)) }
+            let best = try #require(session.equipmentDrop(level: 20, best: true))
+            if !best.type.isTrinket { #expect((18...20).contains(best.level ?? 1)) }
         }
         // Past the best gear monsters drop, weapons and armour come from the top (trinkets from
         // anywhere). Quest and summit treasures go higher, but no monster drops them.
@@ -1797,18 +1828,18 @@ struct RulesTests {
             ItemType.equipmentSlots.contains($0.type) && !bossDrops.contains($0.id) && !Content.shared.isTreasure($0.id)
         }
         let top = try #require(droppable.compactMap(\.level).max())
-        let beyond = (0..<30).compactMap { _ in session.equipmentDrop(level: top + 50) }.filter { !$0.type.isTrinket }
+        let beyond = (0..<30).compactMap { _ in session.equipmentDrop(level: top + 25) }.filter { !$0.type.isTrinket }
         #expect(!beyond.isEmpty)
-        for gear in beyond { #expect((gear.level ?? 1) > top - 12, "\(gear.id) is level \(gear.level ?? 1)") }
+        for gear in beyond { #expect((gear.level ?? 1) > top - 6, "\(gear.id) is level \(gear.level ?? 1)") }
         // Stronger fights drop gear more often; a rare monster often, a boss always.
-        let even = GameSession.equipmentDropChance(level: 30, heroLevel: 30, rare: false, boss: false)
-        let above = GameSession.equipmentDropChance(level: 45, heroLevel: 30, rare: false, boss: false)
-        let below = GameSession.equipmentDropChance(level: 10, heroLevel: 30, rare: false, boss: false)
+        let even = GameSession.equipmentDropChance(level: 15, heroLevel: 15, rare: false, boss: false)
+        let above = GameSession.equipmentDropChance(level: 23, heroLevel: 15, rare: false, boss: false)
+        let below = GameSession.equipmentDropChance(level: 4, heroLevel: 15, rare: false, boss: false)
         #expect(below < even && even < above)
-        // Far under you, next to nothing (`dropWorth`: 20 under is a quarter).
-        #expect(abs(above - 0.16) < 1e-9 && abs(below - 0.005) < 1e-9)
-        #expect(abs(GameSession.equipmentDropChance(level: 26, heroLevel: 30, rare: false, boss: false) - 0.02) < 1e-9)
-        #expect(GameSession.equipmentDropChance(level: 30, heroLevel: 30, rare: true, boss: false) > above)
+        // Far under you, next to nothing (`dropWorth`: 11 under is a fifth).
+        #expect(abs(above - 0.16) < 1e-9 && abs(below - 0.004) < 1e-9)
+        #expect(abs(GameSession.equipmentDropChance(level: 13, heroLevel: 15, rare: false, boss: false) - 0.02) < 1e-9)
+        #expect(GameSession.equipmentDropChance(level: 15, heroLevel: 15, rare: true, boss: false) > above)
         #expect(GameSession.equipmentDropChance(level: 30, heroLevel: 30, rare: false, boss: true) == 1)
     }
 
@@ -1846,12 +1877,12 @@ struct RulesTests {
     }
 
     @Test func dropsComeWithWhatAFightIsWorth() {
-        #expect(GameSession.dropWorth(level: 30, heroLevel: 30) == 1)
-        #expect(GameSession.dropWorth(level: 25, heroLevel: 30) == 1)
-        #expect(abs(GameSession.dropWorth(level: 40, heroLevel: 30) - 1.5) < 1e-9)
-        #expect(GameSession.dropWorth(level: 60, heroLevel: 30) == 1.5)
-        #expect(abs(GameSession.dropWorth(level: 15, heroLevel: 30) - 0.5) < 1e-9)
-        #expect(GameSession.dropWorth(level: 2, heroLevel: 179) == 0.1)
+        #expect(GameSession.dropWorth(level: 15, heroLevel: 15) == 1)
+        #expect(GameSession.dropWorth(level: 12, heroLevel: 15) == 1)
+        #expect(abs(GameSession.dropWorth(level: 20, heroLevel: 15) - 1.5) < 1e-9)
+        #expect(GameSession.dropWorth(level: 30, heroLevel: 15) == 1.5)
+        #expect(abs(GameSession.dropWorth(level: 7, heroLevel: 15) - 0.5) < 1e-9)
+        #expect(GameSession.dropWorth(level: 1, heroLevel: 90) == 0.1)
     }
 
     @Test func goldShortensFromTenThousandUp() {
@@ -1951,7 +1982,7 @@ struct RulesTests {
         #expect(monsters.allSatisfy { map.encounters?.monsters[$0.speciesID ?? ""] != nil })
         // The boss outranks them all, and each wave stands a little closer to its level.
         #expect(monsters.allSatisfy { $0.level < level })
-        #expect(waves[0].allSatisfy { $0.level <= level - 13 } && waves[1].allSatisfy { $0.level <= level - 7 })
+        #expect(waves[0].allSatisfy { $0.level <= level - 7 } && waves[1].allSatisfy { $0.level <= level - 4 })
         for (index, wave) in waves.enumerated() { #expect(wave.allSatisfy { $0.wave == index + 1 }) }
         let ids = waves.joined().map(\.id)
         #expect(Set(ids).count == ids.count && ids.allSatisfy { $0 >= 10 })
@@ -2227,7 +2258,7 @@ struct RulesTests {
     /// The bag grows as the hero levels: 50 at level 1, twice that at the cap, evenly between.
     @Test func theBagGrowsWithLevel() {
         #expect(GameSession.bagRoom(level: 1) == 50)
-        #expect(GameSession.bagRoom(level: 100) == 74)
+        #expect(GameSession.bagRoom(level: 50) == 74)
         #expect(GameSession.bagRoom(level: GameSession.levelCap) == 100)
         #expect(GameSession.bagRoom(level: GameSession.levelCap + 5) == 100)
         let levels = Array(1...GameSession.levelCap).map { GameSession.bagRoom(level: $0) }
@@ -3087,17 +3118,17 @@ struct RulesTests {
     @Test func companionsChooseTheirSkillsWithPoints() throws {
         let session = GameSession.newGame(name: "Test", raceID: "human")
         let jelly = try #require(session.content.monster("jelly"))
-        var pet = try #require(session.makePet(species: "jelly", level: 29))
+        var pet = try #require(session.makePet(species: "jelly", level: 14))
         #expect(session.offeredSkills(of: pet).map(\.id) == jelly.skills)
-        pet.level = 30
+        pet.level = 15
         #expect(session.offeredSkills(of: pet).map(\.id) == jelly.skills + ["boost"])
-        pet.level = 100
-        let lessons = GameSession.companionLessons(element: jelly.element, level: 100)
+        pet.level = 50
+        let lessons = GameSession.companionLessons(element: jelly.element, level: 50)
         #expect(lessons.count == 3 && lessons.last == (jelly.element == .light ? "full_heal" : "super_boost"))
         #expect(Set(session.offeredSkills(of: pet).map(\.id)) == Set(jelly.skills + lessons))
-        // Light's lesson at 60 is Recovery, and at 100 Full Heal.
-        #expect(GameSession.companionLessons(element: .light, level: 100) == ["boost", "recovery", "full_heal"])
-        #expect(GameSession.companionLessons(element: .dark, level: 60) == ["boost", "curse"])
+        // Light's lesson at 30 is Recovery, and at 50 Full Heal.
+        #expect(GameSession.companionLessons(element: .light, level: 50) == ["boost", "recovery", "full_heal"])
+        #expect(GameSession.companionLessons(element: .dark, level: 30) == ["boost", "curse"])
         for id in GameSession.elementLessons.values { #expect(session.content.skill(id) != nil) }
         // Nothing's learned till you choose: a point a level to spend, as your hero's.
         pet.level = 10
@@ -3370,7 +3401,7 @@ struct RulesTests {
         #expect(content.isTreasure("crystal_crown_pendant") && !content.isQuestTreasure("crystal_crown_pendant"))
         let session = GameSession.newGame(name: "Test", raceID: "human")
         session.data.hero.classID = "fighter"
-        for level in stride(from: 10, through: 200, by: 10) {
+        for level in stride(from: 5, through: GameSession.levelCap, by: 5) {
             for draw in 0..<40 {
                 if let drop = session.equipmentDrop(level: level, best: draw % 2 == 0) {
                     #expect(!content.isTreasure(drop.id), "a level-\(level) monster dropped \(drop.id)")
@@ -3387,7 +3418,7 @@ struct RulesTests {
             }
         }
         // Handing the quest in gives it.
-        session.data.hero.level = 100
+        session.data.hero.level = 50
         session.data.quests["four_oxen"] = QuestProgress(state: .active, count: 8)
         session.turnInQuest("four_oxen")
         #expect(session.count(of: "oxhide_mail") == 1)
@@ -3407,24 +3438,24 @@ struct RulesTests {
     @Test func questGiversSayWhyAndWhereNext() {
         let session = GameSession.newGame(name: "Test", raceID: "human")
         // Too low a level for the Old Ox's first quest.
-        session.data.hero.level = 90
+        session.data.hero.level = 45
         #expect(session.quests(from: "old_ox").isEmpty)
-        #expect(session.questGiverNote("old_ox") == "Come back at level 100, and I'll have something for you.")
+        #expect(session.questGiverNote("old_ox") == "Come back at level 50, and I'll have something for you.")
         // Mayor Poppy's work waits on Elder Oak's Monkey Business.
         session.data.hero.level = 30
         #expect(session.questGiverNote("mayor") == "Finish “Monkey Business” for Elder Oak in Meadowbrook first, and come back to me.")
         // All the Swan Keeper had is done: the quest open to you that suits your level best is the
-        // Old Ox's, from level 100.
-        session.data.hero.level = 103
+        // Old Ox's, from level 50.
+        session.data.hero.level = 52
         session.data.quests["wishes_of_a_duckling"] = QuestProgress(state: .completed, count: 0)
         // (quests(from:) still lists what's handed in; the dialog leaves those out.)
         #expect(session.quests(from: "swan_keeper").allSatisfy { session.status(of: $0) == .completed })
         #expect(session.questGiverNote("swan_keeper") == "That's all I had for you. Thank you! Old Ox in Hidden Steppe has work for someone like you.")
         // Every quest at the hero's level everywhere is done: the next one to open.
-        for quest in Content.shared.quests where (quest.minLevel ?? 1) <= 103 {
+        for quest in Content.shared.quests where (quest.minLevel ?? 1) <= 52 {
             session.data.quests[quest.id] = QuestProgress(state: .completed, count: 0)
         }
-        #expect(session.questGiverNote("swan_keeper") == "That's all I had for you. Thank you! Old Ox in Hidden Steppe will have work for you at level 106.")
+        #expect(session.questGiverNote("swan_keeper") == "That's all I had for you. Thank you! Old Ox in Hidden Steppe will have work for you at level 53.")
     }
 
     /// A friend's throw uses up one of their own Seal Stones, never one from your bag. Counting
@@ -3932,7 +3963,7 @@ struct RulesTests {
         let target = try #require(quest.objective.target)
         let parcel = try #require(quest.objective.item)
         let back = try #require(quest.objective.returns)
-        session.data.hero.level = 200
+        session.data.hero.level = GameSession.levelCap
         for required in quest.requires ?? [] { session.data.quests[required] = QuestProgress(state: .completed, count: 1) }
         session.acceptQuest(quest.id)
         // Handed the parcel, with someone else waiting for it.
@@ -3971,9 +4002,9 @@ struct RulesTests {
         let bossLevel = try #require(session.level(of: boss))
         session.data.hero.level = bossLevel
         #expect(session.difficulty(of: boss) == .hard)
-        session.data.hero.level = max(1, bossLevel - 25)
+        session.data.hero.level = max(1, bossLevel - 13)
         #expect(session.difficulty(of: boss) == .elite)
-        session.data.hero.level = bossLevel + 25
+        session.data.hero.level = bossLevel + 13
         #expect(session.difficulty(of: boss) == .easy)
         #expect(session.difficulty(of: errand) == .easy)
     }
@@ -4009,10 +4040,10 @@ struct RulesTests {
         // Dropped half as often as a feather, and by a boss one time in two.
         #expect(GameSession.shardDropChance(boss: true, worth: 0) == 0.5)
         #expect(GameSession.shardDropChance(boss: false, worth: 3) == GameSession.featherDropChance(boss: false, worth: 3) / 2)
-        // Higher up, more often: twice at level 120, never past 15% a fight.
-        #expect(abs(GameSession.shardDropChance(boss: false, worth: 3, level: 120) - 2 * GameSession.shardDropChance(boss: false, worth: 3)) < 1e-9)
-        #expect(GameSession.shardDropChance(boss: false, worth: 30, level: 200) <= 0.15)
-        #expect(GameSession.shardDropChance(boss: true, worth: 3, level: 200) == 0.5)
+        // Higher up, more often: twice at level 60, never past 15% a fight.
+        #expect(abs(GameSession.shardDropChance(boss: false, worth: 3, level: 60) - 2 * GameSession.shardDropChance(boss: false, worth: 3)) < 1e-9)
+        #expect(GameSession.shardDropChance(boss: false, worth: 30, level: 100) <= 0.15)
+        #expect(GameSession.shardDropChance(boss: true, worth: 3, level: 100) == 0.5)
     }
 
     @Test func botsAreTagged() {
@@ -4046,7 +4077,7 @@ struct RulesTests {
                 guard group.count > 1 else { continue }
                 #expect(group.allSatisfy { !$0.hostile })
                 let levels = group.map(\.level)
-                #expect((levels.max() ?? 0) - (levels.min() ?? 0) <= 6, "levels \(levels) in one group")
+                #expect((levels.max() ?? 0) - (levels.min() ?? 0) <= 4, "levels \(levels) in one group")
             }
             let leaders = everyone.filter { crowd.groupSize(of: $0.id) > 1 && crowd.group(of: $0.id).first?.id == $0.id }
             guard let leader = leaders.first else { continue }
@@ -4495,10 +4526,10 @@ struct RulesTests {
 
     @Test func bigSpellsSplash() {
         let fire = Content.shared.skill("fire_bolt")!
-        #expect(BattleEngine.splashFraction(of: fire, level: 4) == 0)
-        #expect(BattleEngine.splashFraction(of: fire, level: 5) > 0)
-        #expect(BattleEngine.splashFraction(of: fire, level: 10) > BattleEngine.splashFraction(of: fire, level: 5))
-        #expect(BattleEngine.splashFraction(of: Content.shared.skill("bash")!, level: 10) == 0)
+        #expect(BattleEngine.splashFraction(of: fire, level: 2) == 0)
+        #expect(BattleEngine.splashFraction(of: fire, level: 3) > 0)
+        #expect(BattleEngine.splashFraction(of: fire, level: 5) > BattleEngine.splashFraction(of: fire, level: 3))
+        #expect(BattleEngine.splashFraction(of: Content.shared.skill("bash")!, level: 5) == 0)
     }
 }
 
@@ -4586,15 +4617,15 @@ struct RewardTests {
     }
 
     /// The Beastfriend Cape (rewards.json `prizes`, kind `companion`): earned when a companion
-    /// reaches its level (200, the cap), and kept once told, though that companion is let go.
+    /// reaches its level (100, the cap), and kept once told, though that companion is let go.
     @Test func companionCapeAtLevelTwoHundred() throws {
         let session = GameSession.newGame(name: "Test", raceID: "human")
         let prize = try #require(session.prizes.first { $0.kind == .companion })
         #expect(prize.level == GameSession.levelCap)
         #expect(session.prizeProgress(prize).have == 0 && !session.hasEarned(prize))
-        session.data.pets.append(Pet(id: UUID(), speciesID: "test", name: "Test", level: 199, exp: 0, hp: 10, mp: 10))
-        #expect(session.prizeProgress(prize).have == 199 && !session.hasEarned(prize))
-        session.data.pets[0].level = 200
+        session.data.pets.append(Pet(id: UUID(), speciesID: "test", name: "Test", level: 99, exp: 0, hp: 10, mp: 10))
+        #expect(session.prizeProgress(prize).have == 99 && !session.hasEarned(prize))
+        session.data.pets[0].level = 100
         #expect(session.hasEarned(prize) && session.capesWaiting.contains { $0.item == prize.item })
         session.checkTitles()
         #expect(session.data.capesTold?.contains(prize.item) == true)
@@ -4663,9 +4694,9 @@ struct RewardTests {
             session.addItem(cape.id)
             #expect(!session.sellableItems.contains { $0.id == cape.id }, "\(cape.id) can be sold")
         }
-        session.data.hero.level = 200
+        session.data.hero.level = GameSession.levelCap
         for _ in 0..<300 {
-            if let drop = session.equipmentDrop(level: 190, best: true) { #expect(drop.type != .cape, "a monster dropped \(drop.id)") }
+            if let drop = session.equipmentDrop(level: 95, best: true) { #expect(drop.type != .cape, "a monster dropped \(drop.id)") }
         }
         // Back at level 1: at 200 (for the drops above) the Legend's Cape is earned, one of the others.
         session.data.hero.level = 1
@@ -5552,7 +5583,7 @@ struct HeroPortraitTests {
         let session = GameSession.newGame(name: "Goldleaf fixture", raceID: "human",
                                           look: Look(hair: "ginger", outfit: "green", skin: "tan"))
         session.data.hero.classID = "fighter"
-        session.data.hero.level = 200
+        session.data.hero.level = GameSession.levelCap
         let armor: [(ItemType, String)] = [
             (.head, "goldleaf_helm~snow_white_dye"), (.armor, "goldleaf_plate~snow_white_dye"),
             (.weapon, "goldleaf_blade~snow_white_dye"), (.gloves, "goldleaf_gauntlets"),

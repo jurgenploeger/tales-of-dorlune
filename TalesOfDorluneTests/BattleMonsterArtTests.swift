@@ -175,11 +175,11 @@ struct BattleLightTests {
     @Test(arguments: ["fire_bolt", "stone_spike", "recovery"])
     func spellAccentsChangeOnlyTheImpactAtTheTwoSkillThresholds(skill: String) throws {
         let usual = try #require(PixelSpell.of(skill))
-        let low = try #require(PixelSpell.of(skill, level: 4))
-        let mid = try #require(PixelSpell.of(skill, level: 5))
-        let beforeHigh = try #require(PixelSpell.of(skill, level: 29))
-        let high = try #require(PixelSpell.of(skill, level: 30))
-        let capped = try #require(PixelSpell.of(skill, level: 50))
+        let low = try #require(PixelSpell.of(skill, level: 2))
+        let mid = try #require(PixelSpell.of(skill, level: 3))
+        let beforeHigh = try #require(PixelSpell.of(skill, level: 4))
+        let high = try #require(PixelSpell.of(skill, level: GameSession.maxSkillLevel))
+        let capped = try #require(PixelSpell.of(skill, level: 10))
         #expect(low.impact[2] === usual.impact[2])
         #expect(mid.impact[2] !== usual.impact[2])
         #expect(mid.impact[2] === beforeHigh.impact[2])
@@ -311,7 +311,7 @@ struct BattleEnamelGaugeTests {
         #expect(meter.width == 48 && meter.height == 14)
 
         for hasMana in [false, true] {
-            let bar = HealthBar(width: 44, level: 200, mana: hasMana)
+            let bar = HealthBar(width: 44, level: 100, mana: hasMana)
             let sprites = bar.children.compactMap { $0 as? SKSpriteNode }
             let backing = try #require(sprites.first { $0.zPosition == -1 })
             #expect(backing.texture?.filteringMode == .nearest)
@@ -331,7 +331,7 @@ struct BattleEnamelGaugeTests {
         let content = Content.shared
         let monster = try #require(content.monster("jelly"))
         let fighter = Combatant(id: 20, side: .enemies, source: .wild(monster.id), name: monster.name,
-                                art: monster.art, level: 200, element: .neutral, stats: Stats(hp: 100, mp: 80),
+                                art: monster.art, level: 100, element: .neutral, stats: Stats(hp: 100, mp: 80),
                                 hp: 80, mp: 0, skills: [], captureRate: 0)
         let actor = BattleActor(fighter: fighter, art: .shared)
         actor.setMarks(poison: 3, lowered: 1, raised: 2)
@@ -359,7 +359,7 @@ extension BattleEnamelGaugeTests {
         let party = (0..<4).map { id in
             Combatant(id: id, side: .party, source: id == 0 ? .hero : .pet(UUID()),
                       name: "Ally \(id)", art: id == 0 ? GameSession.heroArt : jelly.art,
-                      level: 200, element: .neutral, stats: Stats(hp: 200, mp: 30), hp: 84, mp: 0,
+                      level: 100, element: .neutral, stats: Stats(hp: 200, mp: 30), hp: 84, mp: 0,
                       skills: [], captureRate: 0)
         }
         let engine = BattleEngine(party: party, enemies: foes, content: content, seed: 12)

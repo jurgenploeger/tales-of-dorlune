@@ -159,7 +159,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 14,
+      "level": 7,
       "description": "Heavy and honest."
     },
     {
@@ -175,7 +175,7 @@
       "classes": [
         "mage"
       ],
-      "level": 14,
+      "level": 7,
       "description": "Focuses elemental power.",
       "glow": "#9AF4FF",
       "glowAt": [51, 8]
@@ -194,7 +194,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 14,
+      "level": 7,
       "description": "Cracks, but never hurts a friend."
     },
   {
@@ -212,7 +212,7 @@
     "classes": [
       "tamer"
     ],
-    "level": 10,
+    "level": 5,
     "description": "A light ash bow with a linen string."
   },
   {
@@ -230,7 +230,7 @@
     "classes": [
       "tamer"
     ],
-    "level": 24,
+    "level": 12,
     "description": "A yew bow with sage-green binding."
   },
   {
@@ -244,7 +244,7 @@
     "stats": {
       "defense": 2
     },
-    "level": 14,
+    "level": 7,
     "color": "#7c98b1",
     "accent": "#c6d7df",
     "description": "An open steel helmet with a swept neck guard."
@@ -260,7 +260,7 @@
     "stats": {
       "defense": 2
     },
-    "level": 12,
+    "level": 6,
     "color": "#ac744a",
     "accent": "#e2b17a",
     "description": "An open bronze helmet with a narrow peak."
@@ -276,7 +276,7 @@
     "stats": {
       "speed": 1
     },
-    "level": 8,
+    "level": 4,
     "color": "#73496b",
     "accent": "#d9a34b",
     "description": "A plum felt beret with an ochre feather."
@@ -326,7 +326,7 @@
       "art": "item_outfit_traveller",
       "name": "Traveller's Outfit",
       "type": "armor",
-      "level": 3,
+      "level": 2,
       "price": 120,
       "stats": {
         "defense": 5,
@@ -355,7 +355,7 @@
       "art": "item_outfit_steel",
       "name": "Steel Outfit",
       "type": "armor",
-      "level": 12,
+      "level": 6,
       "price": 260,
       "stats": {
         "defense": 8,
@@ -404,7 +404,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 14,
+      "level": 7,
       "description": "Clinks when you walk.",
       "wear": "mail",
       "sheets": {
@@ -428,7 +428,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 14,
+      "level": 7,
       "description": "A mail coif, to wear with the armour of the same name.",
       "color": "#80929A"
     },
@@ -459,7 +459,7 @@
       "classes": [
         "mage"
       ],
-      "level": 14,
+      "level": 7,
       "description": "Woven with starlight.",
       "wear": "robe",
       "accent": "#F2C230",
@@ -500,7 +500,7 @@
       "classes": [
         "mage"
       ],
-      "level": 14,
+      "level": 7,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#8D4EF6",
       "accent": "#F2C230",
@@ -544,7 +544,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 14,
+      "level": 7,
       "description": "Smells like pine.",
       "wear": "cloak",
       "sheets": {
@@ -571,7 +571,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 14,
+      "level": 7,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#2D5425",
       "accent": "#C9A040"
@@ -747,7 +747,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 31,
+      "level": 16,
       "description": "A proper knight's blade."
     },
     {
@@ -763,7 +763,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 58,
+      "level": 29,
       "description": "Dwarven steel, twice your weight."
     },
     {
@@ -779,7 +779,7 @@
       "classes": [
         "mage"
       ],
-      "level": 31,
+      "level": 16,
       "description": "Carved from the Smiling Forest's oldest oak.",
       "glow": "#7AF0FF",
       "glowAt": [52, 6]
@@ -797,7 +797,7 @@
       "classes": [
         "mage"
       ],
-      "level": 58,
+      "level": 29,
       "description": "A shooting star, caught and polished.",
       "glow": "#FFE880",
       "glowAt": [50, 7]
@@ -816,7 +816,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 31,
+      "level": 16,
       "description": "Every monster listens to this one."
     },
     {
@@ -833,7 +833,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 58,
+      "level": 29,
       "description": "Its call echoes through every forest."
     },
     {
@@ -850,7 +850,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 38,
+      "level": 19,
       "recolor": [
         {
           "hue": [
@@ -890,7 +890,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 38,
+      "level": 19,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#9AB9C6",
       "accent": "#E8C04A"
@@ -910,7 +910,7 @@
       "classes": [
         "mage"
       ],
-      "level": 38,
+      "level": 19,
       "recolor": [
         {
           "hue": [
@@ -964,7 +964,7 @@
       "classes": [
         "mage"
       ],
-      "level": 38,
+      "level": 19,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#244ACA",
       "accent": "#F2C230",
@@ -996,7 +996,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 38,
+      "level": 19,
       "recolor": [
         {
           "hue": [
@@ -1025,7 +1025,7 @@
         "defense": 21,
         "hp": 38
       },
-      "level": 65,
+      "level": 33,
       "recolor": [
         {
           "hue": [
@@ -1062,7 +1062,7 @@
         "defense": 7,
         "hp": 12
       },
-      "level": 65,
+      "level": 33,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#E93220",
       "accent": "#F2C230"
@@ -1078,7 +1078,7 @@
         "defense": 22,
         "magic": 8
       },
-      "level": 78,
+      "level": 39,
       "recolor": [
         {
           "hue": [
@@ -1115,7 +1115,7 @@
         "defense": 8,
         "magic": 2
       },
-      "level": 78,
+      "level": 39,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#A6DEF8",
       "accent": "#9AD8FF"
@@ -1130,7 +1130,7 @@
       "stats": {
         "magic": 10
       },
-      "level": 48,
+      "level": 24,
       "description": "Twinkles when you cast.",
       "accent": "#FFE070"
     },
@@ -1144,7 +1144,7 @@
       "stats": {
         "attack": 10
       },
-      "level": 48,
+      "level": 24,
       "description": "Makes you feel mighty.",
       "accent": "#FF5050"
     },
@@ -1158,7 +1158,7 @@
       "stats": {
         "speed": 8
       },
-      "level": 58,
+      "level": 29,
       "description": "Zoom!",
       "accent": "#6FB8FF",
       "color": "#3A86E8"
@@ -1188,7 +1188,7 @@
         "attack": 4,
         "defense": 3
       },
-      "level": 14,
+      "level": 7,
       "description": "Heavy knuckles, heavier blows.",
       "color": "#B9C4D2"
     },
@@ -1203,7 +1203,7 @@
         "attack": 7,
         "speed": 2
       },
-      "level": 38,
+      "level": 19,
       "description": "Made for a falconer: quick on the draw.",
       "color": "#EE8A2A"
     },
@@ -1218,7 +1218,7 @@
         "attack": 11,
         "defense": 6
       },
-      "level": 65,
+      "level": 33,
       "description": "Still warm from the dragon.",
       "color": "#D03A2A"
     },
@@ -1233,7 +1233,7 @@
         "attack": 16,
         "defense": 9
       },
-      "level": 92,
+      "level": 46,
       "description": "Hammered out under a falling star.",
       "color": "#2E4AA8"
     },
@@ -1263,7 +1263,7 @@
         "magic": 3,
         "hp": 20
       },
-      "level": 14,
+      "level": 7,
       "description": "A drop of honey-gold sunlight.",
       "color": "#E8A020",
       "accent": "#FFF09A"
@@ -1279,7 +1279,7 @@
         "magic": 7,
         "mp": 15
       },
-      "level": 38,
+      "level": 19,
       "description": "Glows softly when night falls.",
       "color": "#A8C4F0",
       "accent": "#B9C4D2"
@@ -1295,7 +1295,7 @@
         "magic": 10,
         "hp": 60
       },
-      "level": 65,
+      "level": 33,
       "description": "A little flame that never goes out.",
       "color": "#D03A2A",
       "accent": "#FFF09A"
@@ -1312,7 +1312,7 @@
         "mp": 30,
         "hp": 40
       },
-      "level": 92,
+      "level": 46,
       "description": "A star to wear, caught on a golden chain.",
       "color": "#E8B62C",
       "accent": "#FFF09A"
@@ -1342,7 +1342,7 @@
         "speed": 2,
         "defense": 3
       },
-      "level": 14,
+      "level": 7,
       "description": "Laced tight for the long road.",
       "color": "#9A6232"
     },
@@ -1357,7 +1357,7 @@
         "speed": 4,
         "defense": 5
       },
-      "level": 38,
+      "level": 19,
       "description": "They've seen every road and want more.",
       "color": "#46B848"
     },
@@ -1372,7 +1372,7 @@
         "speed": 10,
         "defense": 8
       },
-      "level": 80,
+      "level": 40,
       "description": "Every step lands on a little cloud.",
       "color": "#FFFFFF"
     },
@@ -1411,7 +1411,7 @@
         "mage"
       ],
       "description": "Bends, but never breaks.",
-      "level": 5,
+      "level": 3,
       "recipe": {
         "rattan": 4,
         "bronze_ingot": 1
@@ -1431,7 +1431,7 @@
         "mage"
       ],
       "description": "Bound with bronze for a proper swing.",
-      "level": 10,
+      "level": 5,
       "recipe": {
         "poplar": 6,
         "bronze_ingot": 2,
@@ -1452,7 +1452,7 @@
         "mage"
       ],
       "description": "Light as a feather, quick as a thought.",
-      "level": 15,
+      "level": 8,
       "recipe": {
         "poplar": 6,
         "copper_ingot": 2,
@@ -1473,7 +1473,7 @@
         "mage"
       ],
       "description": "Old wood that remembers every spell.",
-      "level": 20,
+      "level": 10,
       "recipe": {
         "teak": 8,
         "copper_ingot": 2,
@@ -1494,7 +1494,7 @@
         "mage"
       ],
       "description": "Scatters petals with every cast.",
-      "level": 25,
+      "level": 13,
       "recipe": {
         "teak": 8,
         "iron_ingot": 2,
@@ -1515,7 +1515,7 @@
         "mage"
       ],
       "description": "Polished teak with a sea-green stone.",
-      "level": 30,
+      "level": 15,
       "recipe": {
         "red_cypress": 8,
         "silver_ingot": 2,
@@ -1536,7 +1536,7 @@
         "mage"
       ],
       "description": "Capped in iron. Mages don't only cast.",
-      "level": 35,
+      "level": 18,
       "recipe": {
         "red_cypress": 8,
         "silver_ingot": 2,
@@ -1557,7 +1557,7 @@
         "mage"
       ],
       "description": "Smells of warm forests.",
-      "level": 40,
+      "level": 20,
       "recipe": {
         "yew": 8,
         "gold_ingot": 2,
@@ -1578,7 +1578,7 @@
         "mage"
       ],
       "description": "Its ruby glows before a fight.",
-      "level": 45,
+      "level": 23,
       "recipe": {
         "yew": 8,
         "steel_ingot": 2,
@@ -1599,7 +1599,7 @@
         "mage"
       ],
       "description": "Purple yew, hard as stone.",
-      "level": 50,
+      "level": 25,
       "recipe": {
         "ebony": 8,
         "steel_ingot": 3,
@@ -1620,7 +1620,7 @@
         "mage"
       ],
       "description": "A little star is caught at the tip.",
-      "level": 55,
+      "level": 28,
       "recipe": {
         "ebony": 8,
         "steel_ingot": 3,
@@ -1641,7 +1641,7 @@
         "mage"
       ],
       "description": "Cracks shells and spells alike.",
-      "level": 60,
+      "level": 30,
       "recipe": {
         "hemlock": 8,
         "alloy_steel": 3,
@@ -1662,7 +1662,7 @@
         "mage"
       ],
       "description": "Heavy iron through and through.",
-      "level": 65,
+      "level": 33,
       "recipe": {
         "hemlock": 8,
         "alloy_steel": 3,
@@ -1683,7 +1683,7 @@
         "mage"
       ],
       "description": "A cloud rests on it like a hat.",
-      "level": 70,
+      "level": 35,
       "recipe": {
         "red_yew": 8,
         "platinum_ingot": 3,
@@ -1704,7 +1704,7 @@
         "mage"
       ],
       "description": "Cold, bright and nearly weightless.",
-      "level": 75,
+      "level": 38,
       "recipe": {
         "red_yew": 8,
         "titanium_alloy": 3,
@@ -1725,7 +1725,7 @@
         "mage"
       ],
       "description": "Once held by a fairy-tale king.",
-      "level": 80,
+      "level": 40,
       "recipe": {
         "red_yew": 8,
         "tungsten_alloy": 3,
@@ -1746,7 +1746,7 @@
         "mage"
       ],
       "description": "Holds the northern lights.",
-      "level": 85,
+      "level": 43,
       "recipe": {
         "red_yew": 8,
         "tungsten_alloy": 3,
@@ -1767,7 +1767,7 @@
         "mage"
       ],
       "description": "Something friendly lives inside. Probably.",
-      "level": 90,
+      "level": 45,
       "recipe": {
         "red_yew": 8,
         "dragon_steel": 3,
@@ -1788,7 +1788,7 @@
         "mage"
       ],
       "description": "Said to split the sky in two.",
-      "level": 95,
+      "level": 48,
       "recipe": {
         "red_yew": 8,
         "dragon_steel": 3,
@@ -1809,7 +1809,7 @@
         "mage"
       ],
       "description": "Brightest under a full moon.",
-      "level": 100,
+      "level": 50,
       "recipe": {
         "red_yew": 8,
         "dragon_steel": 3,
@@ -1830,7 +1830,7 @@
         "mage"
       ],
       "description": "The staff of the Wyrmking himself.",
-      "level": 105,
+      "level": 53,
       "recipe": {
         "red_yew": 8,
         "dragon_steel": 3,
@@ -1871,7 +1871,7 @@
         "novice",
         "fighter"
       ],
-      "level": 5,
+      "level": 3,
       "recipe": {
         "rattan": 4,
         "bronze_ingot": 2
@@ -1891,7 +1891,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 10,
+      "level": 5,
       "recipe": {
         "poplar": 4,
         "bronze_ingot": 2
@@ -1911,7 +1911,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 15,
+      "level": 8,
       "recipe": {
         "poplar": 4,
         "copper_ingot": 2
@@ -1931,7 +1931,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 20,
+      "level": 10,
       "recipe": {
         "teak": 4,
         "copper_ingot": 2
@@ -1952,7 +1952,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 25,
+      "level": 13,
       "recipe": {
         "teak": 4,
         "iron_ingot": 2
@@ -1973,7 +1973,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 30,
+      "level": 15,
       "recipe": {
         "red_cypress": 4,
         "silver_ingot": 3
@@ -1994,7 +1994,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 35,
+      "level": 18,
       "recipe": {
         "red_cypress": 4,
         "silver_ingot": 3
@@ -2015,7 +2015,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 40,
+      "level": 20,
       "recipe": {
         "yew": 4,
         "gold_ingot": 3,
@@ -2037,7 +2037,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 45,
+      "level": 23,
       "recipe": {
         "yew": 4,
         "steel_ingot": 3,
@@ -2059,7 +2059,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 50,
+      "level": 25,
       "recipe": {
         "ebony": 4,
         "steel_ingot": 3,
@@ -2081,7 +2081,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 55,
+      "level": 28,
       "recipe": {
         "ebony": 4,
         "steel_ingot": 3,
@@ -2103,7 +2103,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 60,
+      "level": 30,
       "recipe": {
         "hemlock": 4,
         "alloy_steel": 3,
@@ -2125,7 +2125,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 65,
+      "level": 33,
       "recipe": {
         "hemlock": 4,
         "alloy_steel": 3,
@@ -2147,7 +2147,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 70,
+      "level": 35,
       "recipe": {
         "red_yew": 4,
         "platinum_ingot": 3,
@@ -2169,7 +2169,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 75,
+      "level": 38,
       "recipe": {
         "red_yew": 4,
         "titanium_alloy": 3,
@@ -2191,7 +2191,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 80,
+      "level": 40,
       "recipe": {
         "red_yew": 4,
         "tungsten_alloy": 3,
@@ -2213,7 +2213,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 85,
+      "level": 43,
       "recipe": {
         "red_yew": 4,
         "tungsten_alloy": 3,
@@ -2236,7 +2236,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 90,
+      "level": 45,
       "recipe": {
         "red_yew": 4,
         "dragon_steel": 3,
@@ -2259,7 +2259,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 95,
+      "level": 48,
       "recipe": {
         "red_yew": 4,
         "dragon_steel": 3,
@@ -2282,7 +2282,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 100,
+      "level": 50,
       "recipe": {
         "red_yew": 4,
         "dragon_steel": 3,
@@ -2305,7 +2305,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 105,
+      "level": 53,
       "recipe": {
         "red_yew": 4,
         "dragon_steel": 3,
@@ -2348,7 +2348,7 @@
         "novice",
         "fighter"
       ],
-      "level": 5,
+      "level": 3,
       "recipe": {
         "rattan": 6,
         "bronze_ingot": 3
@@ -2368,7 +2368,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 10,
+      "level": 5,
       "recipe": {
         "poplar": 6,
         "bronze_ingot": 3
@@ -2388,7 +2388,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 15,
+      "level": 8,
       "recipe": {
         "poplar": 6,
         "copper_ingot": 3
@@ -2408,7 +2408,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 20,
+      "level": 10,
       "recipe": {
         "teak": 6,
         "copper_ingot": 3
@@ -2428,7 +2428,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 25,
+      "level": 13,
       "recipe": {
         "teak": 6,
         "iron_ingot": 3
@@ -2448,7 +2448,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 30,
+      "level": 15,
       "recipe": {
         "red_cypress": 6,
         "silver_ingot": 3
@@ -2468,7 +2468,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 35,
+      "level": 18,
       "recipe": {
         "red_cypress": 8,
         "silver_ingot": 3,
@@ -2489,7 +2489,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 40,
+      "level": 20,
       "recipe": {
         "yew": 8,
         "gold_ingot": 4,
@@ -2510,7 +2510,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 45,
+      "level": 23,
       "recipe": {
         "yew": 8,
         "steel_ingot": 4,
@@ -2531,7 +2531,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 50,
+      "level": 25,
       "recipe": {
         "ebony": 8,
         "steel_ingot": 4,
@@ -2552,7 +2552,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 55,
+      "level": 28,
       "recipe": {
         "ebony": 8,
         "steel_ingot": 4,
@@ -2573,7 +2573,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 60,
+      "level": 30,
       "recipe": {
         "hemlock": 8,
         "alloy_steel": 4,
@@ -2594,7 +2594,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 65,
+      "level": 33,
       "recipe": {
         "hemlock": 8,
         "alloy_steel": 4,
@@ -2615,7 +2615,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 70,
+      "level": 35,
       "recipe": {
         "red_yew": 8,
         "platinum_ingot": 4,
@@ -2636,7 +2636,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 75,
+      "level": 38,
       "recipe": {
         "red_yew": 8,
         "titanium_alloy": 4,
@@ -2657,7 +2657,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 80,
+      "level": 40,
       "recipe": {
         "red_yew": 8,
         "tungsten_alloy": 4,
@@ -2678,7 +2678,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 85,
+      "level": 43,
       "recipe": {
         "red_yew": 8,
         "tungsten_alloy": 4,
@@ -2700,7 +2700,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 90,
+      "level": 45,
       "recipe": {
         "red_yew": 8,
         "dragon_steel": 4,
@@ -2722,7 +2722,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 95,
+      "level": 48,
       "recipe": {
         "red_yew": 8,
         "dragon_steel": 4,
@@ -2744,7 +2744,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 100,
+      "level": 50,
       "recipe": {
         "red_yew": 8,
         "dragon_steel": 4,
@@ -2766,7 +2766,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 105,
+      "level": 53,
       "recipe": {
         "red_yew": 8,
         "dragon_steel": 4,
@@ -2811,7 +2811,7 @@
         "novice",
         "tamer"
       ],
-      "level": 5,
+      "level": 3,
       "recipe": {
         "sheepskin": 2,
         "rattan": 2
@@ -2832,7 +2832,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 10,
+      "level": 5,
       "recipe": {
         "cowhide": 4,
         "poplar": 2
@@ -2853,7 +2853,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 15,
+      "level": 8,
       "recipe": {
         "cowhide": 4,
         "poplar": 2
@@ -2874,7 +2874,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 20,
+      "level": 10,
       "recipe": {
         "cowhide": 4,
         "teak": 4
@@ -2895,7 +2895,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 25,
+      "level": 13,
       "recipe": {
         "cowhide": 4,
         "teak": 4
@@ -2916,7 +2916,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 30,
+      "level": 15,
       "recipe": {
         "deer_hide": 6,
         "red_cypress": 4
@@ -2937,7 +2937,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 35,
+      "level": 18,
       "recipe": {
         "deer_hide": 6,
         "red_cypress": 4
@@ -2958,7 +2958,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 40,
+      "level": 20,
       "recipe": {
         "deer_hide": 6,
         "yew": 6
@@ -2979,7 +2979,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 45,
+      "level": 23,
       "recipe": {
         "deer_hide": 6,
         "yew": 6
@@ -3000,7 +3000,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 50,
+      "level": 25,
       "recipe": {
         "marten_fur": 8,
         "ebony": 8,
@@ -3022,7 +3022,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 55,
+      "level": 28,
       "recipe": {
         "marten_fur": 8,
         "ebony": 8,
@@ -3044,7 +3044,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 60,
+      "level": 30,
       "recipe": {
         "crocodile_hide": 8,
         "hemlock": 8,
@@ -3066,7 +3066,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 65,
+      "level": 33,
       "recipe": {
         "crocodile_hide": 8,
         "hemlock": 8,
@@ -3088,7 +3088,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 70,
+      "level": 35,
       "recipe": {
         "crocodile_hide": 8,
         "red_yew": 8,
@@ -3110,7 +3110,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 75,
+      "level": 38,
       "recipe": {
         "dragon_scale": 8,
         "red_yew": 8,
@@ -3132,7 +3132,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 80,
+      "level": 40,
       "recipe": {
         "dragon_scale": 8,
         "red_yew": 8,
@@ -3154,7 +3154,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 85,
+      "level": 43,
       "recipe": {
         "dragon_scale": 8,
         "red_yew": 8,
@@ -3176,7 +3176,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 90,
+      "level": 45,
       "recipe": {
         "dragon_scale": 8,
         "red_yew": 8,
@@ -3198,7 +3198,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 95,
+      "level": 48,
       "recipe": {
         "dragon_scale": 8,
         "red_yew": 8,
@@ -3220,7 +3220,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 100,
+      "level": 50,
       "recipe": {
         "dragon_scale": 8,
         "red_yew": 8,
@@ -3242,7 +3242,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 105,
+      "level": 53,
       "recipe": {
         "dragon_scale": 8,
         "red_yew": 8,
@@ -3269,7 +3269,7 @@
       "type": "material",
       "material": "wood",
       "price": 7,
-      "level": 5,
+      "level": 3,
       "description": "Bendy rattan, good for handles."
     },
     {
@@ -3280,7 +3280,7 @@
       "type": "material",
       "material": "wood",
       "price": 12,
-      "level": 10,
+      "level": 5,
       "description": "Pale, light wood."
     },
     {
@@ -3291,7 +3291,7 @@
       "type": "material",
       "material": "wood",
       "price": 22,
-      "level": 20,
+      "level": 10,
       "description": "Oily wood that never warps."
     },
     {
@@ -3302,7 +3302,7 @@
       "type": "material",
       "material": "wood",
       "price": 32,
-      "level": 30,
+      "level": 15,
       "description": "Warm red wood with a forest smell."
     },
     {
@@ -3313,7 +3313,7 @@
       "type": "material",
       "material": "wood",
       "price": 42,
-      "level": 40,
+      "level": 20,
       "description": "Purple-hearted and hard as stone."
     },
     {
@@ -3324,7 +3324,7 @@
       "type": "material",
       "material": "wood",
       "price": 52,
-      "level": 50,
+      "level": 25,
       "description": "Almost black, and very heavy."
     },
     {
@@ -3335,7 +3335,7 @@
       "type": "material",
       "material": "wood",
       "price": 62,
-      "level": 60,
+      "level": 30,
       "description": "Grey bark, iron-hard core."
     },
     {
@@ -3346,7 +3346,7 @@
       "type": "material",
       "material": "wood",
       "price": 72,
-      "level": 70,
+      "level": 35,
       "description": "The rarest wood in the kingdom."
     },
     {
@@ -3368,7 +3368,7 @@
       "type": "material",
       "material": "metal",
       "price": 17,
-      "level": 15,
+      "level": 8,
       "description": "Soft and shiny."
     },
     {
@@ -3379,7 +3379,7 @@
       "type": "material",
       "material": "metal",
       "price": 27,
-      "level": 25,
+      "level": 13,
       "description": "The blacksmith's bread and butter."
     },
     {
@@ -3390,7 +3390,7 @@
       "type": "material",
       "material": "metal",
       "price": 32,
-      "level": 30,
+      "level": 15,
       "description": "Bright, and hated by ghosts."
     },
     {
@@ -3401,7 +3401,7 @@
       "type": "material",
       "material": "metal",
       "price": 42,
-      "level": 40,
+      "level": 20,
       "description": "Heavy and handsome."
     },
     {
@@ -3412,7 +3412,7 @@
       "type": "material",
       "material": "metal",
       "price": 47,
-      "level": 45,
+      "level": 23,
       "description": "Iron, made much tougher."
     },
     {
@@ -3423,7 +3423,7 @@
       "type": "material",
       "material": "metal",
       "price": 62,
-      "level": 60,
+      "level": 30,
       "description": "Steel mixed with something secret."
     },
     {
@@ -3434,7 +3434,7 @@
       "type": "material",
       "material": "metal",
       "price": 72,
-      "level": 70,
+      "level": 35,
       "description": "Never tarnishes."
     },
     {
@@ -3445,7 +3445,7 @@
       "type": "material",
       "material": "metal",
       "price": 77,
-      "level": 75,
+      "level": 38,
       "description": "Light as wood, strong as steel."
     },
     {
@@ -3456,7 +3456,7 @@
       "type": "material",
       "material": "metal",
       "price": 82,
-      "level": 80,
+      "level": 40,
       "description": "Dense enough to dent an anvil."
     },
     {
@@ -3467,7 +3467,7 @@
       "type": "material",
       "material": "metal",
       "price": 92,
-      "level": 90,
+      "level": 45,
       "description": "Forged in dragon fire. Still warm."
     },
     {
@@ -3478,7 +3478,7 @@
       "type": "material",
       "material": "gem",
       "price": 12,
-      "level": 10,
+      "level": 5,
       "description": "Honey-coloured and warm."
     },
     {
@@ -3489,7 +3489,7 @@
       "type": "material",
       "material": "gem",
       "price": 27,
-      "level": 25,
+      "level": 13,
       "description": "Seems to follow you around the room."
     },
     {
@@ -3500,7 +3500,7 @@
       "type": "material",
       "material": "gem",
       "price": 37,
-      "level": 35,
+      "level": 18,
       "description": "Deep forest green."
     },
     {
@@ -3511,7 +3511,7 @@
       "type": "material",
       "material": "gem",
       "price": 47,
-      "level": 45,
+      "level": 23,
       "description": "The blue of a clear sky."
     },
     {
@@ -3522,7 +3522,7 @@
       "type": "material",
       "material": "gem",
       "price": 52,
-      "level": 50,
+      "level": 25,
       "description": "A little piece of sunshine."
     },
     {
@@ -3533,7 +3533,7 @@
       "type": "material",
       "material": "gem",
       "price": 57,
-      "level": 55,
+      "level": 28,
       "description": "Banded in orange and cream."
     },
     {
@@ -3544,7 +3544,7 @@
       "type": "material",
       "material": "gem",
       "price": 67,
-      "level": 65,
+      "level": 33,
       "description": "The hardest thing there is."
     },
     {
@@ -3555,7 +3555,7 @@
       "type": "material",
       "material": "gem",
       "price": 77,
-      "level": 75,
+      "level": 38,
       "description": "Milky blue-green jade."
     },
     {
@@ -3566,7 +3566,7 @@
       "type": "material",
       "material": "gem",
       "price": 92,
-      "level": 90,
+      "level": 45,
       "description": "A dragon guarded this for a thousand years."
     },
     {
@@ -3588,7 +3588,7 @@
       "type": "material",
       "material": "dye",
       "price": 15,
-      "level": 10,
+      "level": 5,
       "description": "Warm amber dye, mixed from Amber and a Sheepskin.",
       "recipe": {
         "amber": 1,
@@ -3611,7 +3611,7 @@
       "type": "material",
       "material": "dye",
       "price": 30,
-      "level": 25,
+      "level": 13,
       "description": "Olive dye, mixed from a Cat's Eye and a Sheepskin.",
       "recipe": {
         "cats_eye": 1,
@@ -3634,7 +3634,7 @@
       "type": "material",
       "material": "dye",
       "price": 40,
-      "level": 35,
+      "level": 18,
       "description": "Deep green dye, mixed from an Emerald and a Sheepskin.",
       "recipe": {
         "emerald": 1,
@@ -3657,7 +3657,7 @@
       "type": "material",
       "material": "dye",
       "price": 50,
-      "level": 45,
+      "level": 23,
       "description": "Sky-blue dye, mixed from Azurite and a Sheepskin.",
       "recipe": {
         "azurite": 1,
@@ -3680,7 +3680,7 @@
       "type": "material",
       "material": "dye",
       "price": 55,
-      "level": 50,
+      "level": 25,
       "description": "Sunny golden dye, mixed from a Topaz and a Sheepskin.",
       "recipe": {
         "topaz": 1,
@@ -3705,7 +3705,7 @@
       "type": "material",
       "material": "dye",
       "price": 60,
-      "level": 55,
+      "level": 28,
       "description": "Deep red dye, mixed from Agate and a Sheepskin.",
       "recipe": {
         "agate": 1,
@@ -3728,7 +3728,7 @@
       "type": "material",
       "material": "dye",
       "price": 70,
-      "level": 65,
+      "level": 33,
       "description": "Pure white dye, mixed from a Diamond and a Sheepskin.",
       "recipe": {
         "diamond": 1,
@@ -3753,7 +3753,7 @@
       "type": "material",
       "material": "dye",
       "price": 80,
-      "level": 75,
+      "level": 38,
       "description": "Soft lavender dye, mixed from Chalcedony and a Sheepskin.",
       "recipe": {
         "chalcedony": 1,
@@ -3776,7 +3776,7 @@
       "type": "material",
       "material": "dye",
       "price": 95,
-      "level": 90,
+      "level": 45,
       "description": "Dye as dark as the night sky, mixed from a Dragon Pearl and a Sheepskin.",
       "recipe": {
         "dragon_pearl": 1,
@@ -3799,7 +3799,7 @@
       "type": "material",
       "material": "hide",
       "price": 12,
-      "level": 10,
+      "level": 5,
       "description": "Tough, patchy leather."
     },
     {
@@ -3810,7 +3810,7 @@
       "type": "material",
       "material": "hide",
       "price": 32,
-      "level": 30,
+      "level": 15,
       "description": "Supple and strong."
     },
     {
@@ -3821,7 +3821,7 @@
       "type": "material",
       "material": "hide",
       "price": 52,
-      "level": 50,
+      "level": 25,
       "description": "Glossy dark fur."
     },
     {
@@ -3832,7 +3832,7 @@
       "type": "material",
       "material": "hide",
       "price": 62,
-      "level": 60,
+      "level": 30,
       "description": "Hard and scaly."
     },
     {
@@ -3843,7 +3843,7 @@
       "type": "material",
       "material": "hide",
       "price": 77,
-      "level": 75,
+      "level": 38,
       "description": "Fireproof, and very rare."
     },
     {
@@ -3872,7 +3872,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 14,
+      "level": 7,
       "description": "Dyed in wild berries. Rare spoils from the Rat King.",
       "wear": "cloak",
       "sheets": {
@@ -3909,7 +3909,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 14,
+      "level": 7,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#542527",
       "accent": "#C9A040",
@@ -3938,7 +3938,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 38,
+      "level": 19,
       "recolor": [
         {
           "hue": [
@@ -4000,7 +4000,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 38,
+      "level": 19,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#D0B058",
       "accent": "#E8C04A",
@@ -4038,7 +4038,7 @@
         "defense": 21,
         "hp": 38
       },
-      "level": 65,
+      "level": 33,
       "recolor": [
         {
           "hue": [
@@ -4086,7 +4086,7 @@
         "defense": 7,
         "hp": 12
       },
-      "level": 65,
+      "level": 33,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#EFBB23",
       "accent": "#F2C230",
@@ -4113,7 +4113,7 @@
         "defense": 21,
         "hp": 38
       },
-      "level": 65,
+      "level": 33,
       "recolor": [
         {
           "hue": [
@@ -4160,7 +4160,7 @@
         "defense": 7,
         "hp": 12
       },
-      "level": 65,
+      "level": 33,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#207FC2",
       "accent": "#F2C230",
@@ -4186,7 +4186,7 @@
         "defense": 22,
         "magic": 8
       },
-      "level": 78,
+      "level": 39,
       "recolor": [
         {
           "hue": [
@@ -4233,7 +4233,7 @@
         "defense": 8,
         "magic": 2
       },
-      "level": 78,
+      "level": 39,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#F8A6C8",
       "accent": "#9AD8FF",
@@ -4259,7 +4259,7 @@
         "defense": 22,
         "magic": 8
       },
-      "level": 78,
+      "level": 39,
       "recolor": [
         {
           "hue": [
@@ -4308,7 +4308,7 @@
         "defense": 8,
         "magic": 2
       },
-      "level": 78,
+      "level": 39,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#605D70",
       "accent": "#9AD8FF",
@@ -4405,7 +4405,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 14,
+      "level": 7,
       "description": "Every link dipped in wisp-light. Rare spoils from the Great Wisp.",
       "wear": "mail",
       "sheets": {
@@ -4441,7 +4441,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 14,
+      "level": 7,
       "description": "A mail coif, to wear with the armour of the same name.",
       "color": "#DFB023",
       "tint": [
@@ -4484,7 +4484,7 @@
       "classes": [
         "mage"
       ],
-      "level": 14,
+      "level": 7,
       "description": "The colour of the sky just before sunrise. Left behind by the Great Wisp.",
       "wear": "robe",
       "accent": "#F2C230",
@@ -4525,7 +4525,7 @@
       "classes": [
         "mage"
       ],
-      "level": 14,
+      "level": 7,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#FF885C",
       "accent": "#F2C230",
@@ -4558,7 +4558,7 @@
       "classes": [
         "mage"
       ],
-      "level": 38,
+      "level": 19,
       "recolor": [
         {
           "hue": [
@@ -4612,7 +4612,7 @@
       "classes": [
         "mage"
       ],
-      "level": 38,
+      "level": 19,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#CBA3FF",
       "accent": "#F2C230",
@@ -4644,7 +4644,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 38,
+      "level": 19,
       "recolor": [
         {
           "hue": [
@@ -4674,7 +4674,7 @@
         "hp": 30,
         "magic": 2
       },
-      "level": 21,
+      "level": 11,
       "description": "Spun from the flame sheep's fleece. Warm as toast, and it never catches fire.",
       "wear": "vest",
       "pattern": "fur",
@@ -4704,7 +4704,7 @@
         "hp": 22,
         "speed": 2
       },
-      "level": 32,
+      "level": 16,
       "description": "The Howlmaster's silver-grey pelt. Wolves still lower their heads to it.",
       "wear": "cloak",
       "sheets": {
@@ -4754,7 +4754,7 @@
         "hp": 8,
         "speed": 1
       },
-      "level": 32,
+      "level": 16,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#454850",
       "accent": "#C0C8D8",
@@ -4784,7 +4784,7 @@
         "hp": 38,
         "speed": 3
       },
-      "level": 56,
+      "level": 28,
       "description": "Cut from the Marionette King's stage curtains. Light on the shoulders, and no strings attached.",
       "tint": [
         {
@@ -4833,7 +4833,7 @@
         "hp": 12,
         "speed": 1
       },
-      "level": 56,
+      "level": 28,
       "description": "A mail coif, to wear with the armour of the same name.",
       "color": "#B94CB5",
       "accent": "#F2C230",
@@ -4862,7 +4862,7 @@
         "magic": 9,
         "mp": 14
       },
-      "level": 72,
+      "level": 36,
       "description": "Woven with the roses that grew round the sleeping castle. It still smells of summer.",
       "wear": "robe",
       "recolor": [
@@ -4912,7 +4912,7 @@
         "magic": 3,
         "mp": 4
       },
-      "level": 72,
+      "level": 36,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#EC5595",
       "accent": "#7FD07F",
@@ -4941,7 +4941,7 @@
         "defense": 34,
         "hp": 80
       },
-      "level": 82,
+      "level": 41,
       "description": "The woodcutter's own red coat, patched at the elbows. It has seen off a wolf or two.",
       "wear": "vest",
       "pattern": "pockets",
@@ -4971,7 +4971,7 @@
         "hp": 75,
         "attack": 3
       },
-      "level": 100,
+      "level": 50,
       "description": "Four oxen's worth of courage, hammered into plates. Stand together and no lion can touch you.",
       "wear": "plate",
       "sheets": {
@@ -5031,7 +5031,7 @@
         "hp": 25,
         "attack": 1
       },
-      "level": 100,
+      "level": 50,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#A87A56",
       "accent": "#E8C04A",
@@ -5070,7 +5070,7 @@
         "magic": 14,
         "mp": 18
       },
-      "level": 110,
+      "level": 55,
       "description": "A goddess's veil from the deepest vault of her ruins. The runes on its hem still glow.",
       "wear": "robe",
       "pattern": "runes",
@@ -5121,7 +5121,7 @@
         "magic": 4,
         "mp": 6
       },
-      "level": 110,
+      "level": 55,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#FFE7AD",
       "accent": "#9AD8FF",
@@ -5151,7 +5151,7 @@
         "hp": 98,
         "speed": 4
       },
-      "level": 155,
+      "level": 78,
       "description": "Scales the Wavecrest Dragon shed, cool and shimmering like the sea at dawn.",
       "wear": "plate",
       "sheets": {
@@ -5200,7 +5200,7 @@
         "hp": 32,
         "speed": 1
       },
-      "level": 155,
+      "level": 78,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#22D7C9",
       "accent": "#E8F6FF",
@@ -5229,7 +5229,7 @@
         "attack": 6,
         "magic": 6
       },
-      "level": 190,
+      "level": 95,
       "description": "Forged from the Emerald Dragon's scales at the end of the road. There is none finer.",
       "wear": "plate",
       "sheets": {
@@ -5278,7 +5278,7 @@
         "attack": 2,
         "magic": 2
       },
-      "level": 190,
+      "level": 95,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#20D95E",
       "accent": "#F2C230",
@@ -5304,7 +5304,7 @@
         "speed": 4,
         "defense": 3
       },
-      "level": 14,
+      "level": 7,
       "description": "Soft and springy, like the Bouncy Buns you chased off. Every step is a little hop.",
       "color": "#CF829E"
     },
@@ -5319,7 +5319,7 @@
         "speed": 9,
         "defense": 5
       },
-      "level": 55,
+      "level": 28,
       "description": "Puss's second-best pair, fit for a marquis. Tall, proud and very quick.",
       "color": "#714582"
     },
@@ -5335,7 +5335,7 @@
         "defense": 8,
         "mp": 6
       },
-      "level": 95,
+      "level": 48,
       "description": "The moon rabbits' dancing slippers. They hardly touch the ground.",
       "color": "#FFF9D2"
     },
@@ -5351,7 +5351,7 @@
         "defense": 14,
         "hp": 30
       },
-      "level": 170,
+      "level": 85,
       "description": "Shod in the Silverfang Warden's own steel. They ring like bells on stone.",
       "color": "#ECF2FA"
     },
@@ -5366,7 +5366,7 @@
         "attack": 4,
         "defense": 5
       },
-      "level": 14,
+      "level": 7,
       "description": "The third little pig's work gloves. Built to last, like a house of bricks.",
       "color": "#8A2F1A"
     },
@@ -5381,7 +5381,7 @@
         "attack": 8,
         "speed": 3
       },
-      "level": 35,
+      "level": 18,
       "description": "Light, nimble gloves from the brave little mouse. Quick enough to slip any net.",
       "color": "#CAAD8F"
     },
@@ -5397,7 +5397,7 @@
         "defense": 10,
         "hp": 30
       },
-      "level": 80,
+      "level": 40,
       "description": "Carved from the Craghulk's own stone fists. Heavy, and very hard to argue with.",
       "color": "#9C8D7C"
     },
@@ -5413,7 +5413,7 @@
         "defense": 13,
         "hp": 40
       },
-      "level": 120,
+      "level": 60,
       "description": "Hammered from the rarest ore on Sneezle Sands. They tingle, like a sneeze on its way.",
       "color": "#905BD0"
     },
@@ -5429,7 +5429,7 @@
         "mp": 10,
         "hp": 10
       },
-      "level": 18,
+      "level": 9,
       "description": "A little wisp-light caught in glass. Willow says it'll always find the way home.",
       "color": "#9BFFE7",
       "accent": "#B9C4D2"
@@ -5446,7 +5446,7 @@
         "mp": 15,
         "speed": 2
       },
-      "level": 40,
+      "level": 20,
       "description": "A feather from the swallow that carried Thumbelina south. Wear it and you feel lighter.",
       "color": "#FFF0F0",
       "accent": "#5A84C8"
@@ -5463,7 +5463,7 @@
         "hp": 50,
         "mp": 12
       },
-      "level": 71,
+      "level": 36,
       "description": "A crystal heart from deep in the mines, warm to the touch.",
       "color": "#6EDFF9",
       "accent": "#FFF09A"
@@ -5480,7 +5480,7 @@
         "hp": 80,
         "mp": 20
       },
-      "level": 135,
+      "level": 68,
       "description": "A tiny bell from the temple below. Its chime calms the waves.",
       "color": "#51E8C6",
       "accent": "#AEFFF0"
@@ -5497,7 +5497,7 @@
         "mp": 36,
         "hp": 60
       },
-      "level": 165,
+      "level": 83,
       "description": "Spun from crystal widow silk, stronger than steel and fine as frost.",
       "color": "#FFFFFF",
       "accent": "#F2B8FF"
@@ -5513,7 +5513,7 @@
         "magic": 6,
         "speed": 3
       },
-      "level": 21,
+      "level": 11,
       "description": "A little golden ball, like the one the princess lost in the well. The Frog Prince says it's lucky."
     },
     {
@@ -5527,7 +5527,7 @@
         "attack": 9,
         "speed": 4
       },
-      "level": 45,
+      "level": 23,
       "description": "A piper's ring, plum and gold. Rats scatter at the sight of it."
     },
     {
@@ -5542,7 +5542,7 @@
         "defense": 6,
         "hp": 20
       },
-      "level": 65,
+      "level": 33,
       "description": "A tooth the dragon lost the morning after. It's very sorry about the mess."
     },
     {
@@ -5556,7 +5556,7 @@
         "magic": 15,
         "mp": 21
       },
-      "level": 85,
+      "level": 43,
       "description": "Stardust's thank-you: a ring that holds a pinch of the night sky."
     },
     {
@@ -5571,7 +5571,7 @@
         "magic": 14,
         "hp": 60
       },
-      "level": 130,
+      "level": 65,
       "description": "A little persimmon from the tree the Little Crab grew from a single seed. It smells of autumn and never goes soft."
     },
     {
@@ -5586,7 +5586,7 @@
         "magic": 20,
         "speed": 8
       },
-      "level": 190,
+      "level": 95,
       "description": "The Emerald Dragon's heart-stone, set in a ring. Only one was ever made."
     },
     {
@@ -5601,7 +5601,7 @@
         "magic": 5,
         "speed": 3
       },
-      "level": 24,
+      "level": 12,
       "description": "A sugar star from the very top of Gumdrop Peaks. It never melts, and it never stops sparkling."
     },
     {
@@ -5616,7 +5616,7 @@
         "defense": 5,
         "speed": 2
       },
-      "level": 42,
+      "level": 21,
       "description": "Frost-stiff gloves left on Shiverdell's peak. Whoever wears them never feels their fingers shiver.",
       "color": "#81CFFF"
     },
@@ -5632,7 +5632,7 @@
         "mp": 25,
         "hp": 40
       },
-      "level": 80,
+      "level": 40,
       "description": "Cut from the crystal that crowns Crystal Mountain's peak. It hums when the wind blows.",
       "color": "#EFB2FF",
       "accent": "#B9C4D2"
@@ -5649,7 +5649,7 @@
         "defense": 9,
         "hp": 20
       },
-      "level": 84,
+      "level": 42,
       "description": "Boots that never slip, found high above Snow White Forest, where the snow never melts.",
       "color": "#FFFFFF"
     },
@@ -5665,7 +5665,7 @@
         "magic": 16,
         "speed": 6
       },
-      "level": 132,
+      "level": 66,
       "description": "A ring of black glass from the old fire mountain at the heart of Sneezle Sands. Still warm."
     },
     {
@@ -5680,7 +5680,7 @@
         "defense": 16,
         "hp": 50
       },
-      "level": 192,
+      "level": 96,
       "description": "Gauntlets of green steel from the crest above Emerald Road, where the dragon likes to sun itself.",
       "color": "#2EA867"
     },
@@ -5692,7 +5692,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 4,
+      "level": 2,
       "description": "Soft lamb's wool, a little nibbled at the edges."
     },
     {
@@ -5703,7 +5703,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 10,
+      "level": 5,
       "description": "Smoothed by the sea and light as a feather. Good for carving."
     },
     {
@@ -5714,7 +5714,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 10,
+      "level": 5,
       "description": "Carved by your own hand. It plays a little flat, but Shelly won't mind.",
       "recipe": {
         "driftwood_piece": 1,
@@ -5730,7 +5730,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 122,
+      "level": 61,
       "description": "Salty sailcloth, dragged into a fire crab's burrow."
     },
     {
@@ -5741,7 +5741,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 124,
+      "level": 62,
       "description": "Pale wood that glows faintly, as if it remembers the starlight. The wood monkeys hoard it."
     },
     {
@@ -5752,7 +5752,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 124,
+      "level": 62,
       "description": "A maiden holding up a star, carved to watch the sky from a ship's prow.",
       "recipe": {
         "starwood": 1,
@@ -5768,7 +5768,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 126,
+      "level": 63,
       "description": "The corner of a sea chart with a compass rose on it."
     },
     {
@@ -5779,7 +5779,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 126,
+      "level": 63,
       "description": "The middle of a sea chart: a reef, and a safe way through it."
     },
     {
@@ -5790,7 +5790,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 126,
+      "level": 63,
       "description": "The corner of a sea chart with a star-shaped island drawn on it."
     },
     {
@@ -5801,7 +5801,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 126,
+      "level": 63,
       "description": "The way to Starfall Isle by the stars. Glued a little crooked, but true.",
       "recipe": {
         "chart_piece_compass": 1,
@@ -6344,7 +6344,7 @@
         "magic": 8,
         "speed": 6
       },
-      "description": "For one who has raised a companion all the way to level 200. Every scratch and nuzzle on the road there is in its weave.",
+      "description": "For one who has raised a companion all the way to level 100. Every scratch and nuzzle on the road there is in its weave.",
       "color": "#1F7A8C",
       "accent": "#F7E3A1"
     },
@@ -6361,7 +6361,7 @@
         "attack": 8,
         "speed": 6
       },
-      "description": "For one who has reached level 200, as far as any hero goes. The road there is in every thread.",
+      "description": "For one who has reached level 100, as far as any hero goes. The road there is in every thread.",
       "color": "#6B2FA0",
       "accent": "#F2C14E"
     },
@@ -6373,7 +6373,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 136,
+      "level": 68,
       "description": "Glittering dust from a Starmoth's wings. It glows a little brighter in the dark."
     },
     {
@@ -6384,7 +6384,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 144,
+      "level": 72,
       "description": "A shard of star-glass a Crystal Quill dug up. It hums, very softly."
     },
     {
@@ -6395,7 +6395,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 144,
+      "level": 72,
       "description": "A lantern of star-glass with Starlight Dust glowing inside. It never needs lighting.",
       "recipe": {
         "starfall_shard": 1,
@@ -6415,7 +6415,7 @@
         "defense": 11,
         "hp": 26
       },
-      "level": 136,
+      "level": 68,
       "description": "Stitched from wings the Starmoths shed. You land more softly than you jumped.",
       "color": "#8A5AE8"
     },
@@ -6432,7 +6432,7 @@
         "mp": 21,
         "hp": 38
       },
-      "level": 140,
+      "level": 70,
       "description": "Woven in Glimmerbough from moonflower silk. At night, tiny stars drift across it.",
       "wear": "robe",
       "pattern": "runes",
@@ -6484,7 +6484,7 @@
         "mp": 7,
         "hp": 12
       },
-      "level": 140,
+      "level": 70,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#3949B4",
       "accent": "#FFE680",
@@ -6514,7 +6514,7 @@
         "defense": 14,
         "hp": 46
       },
-      "level": 140,
+      "level": 70,
       "description": "Silver gauntlets set with crystal petals from Pip's garden. They chime when you make a fist.",
       "color": "#D0D6E4"
     },
@@ -6530,7 +6530,7 @@
         "mp": 30,
         "speed": 8
       },
-      "level": 144,
+      "level": 72,
       "description": "Stargazer Lune's thank-you: a band of night-blue silver. Look through it, and the stars come closer."
     },
     {
@@ -6546,7 +6546,7 @@
         "hp": 96,
         "mp": 24
       },
-      "level": 148,
+      "level": 74,
       "description": "A sliver of the Fallen Star, given gladly. It's warm, and it hums when you're far from home.",
       "color": "#FFF0A0",
       "accent": "#FFFFFF"
@@ -6564,7 +6564,7 @@
       "classes": [
         "mage"
       ],
-      "level": 150,
+      "level": 75,
       "glow": "#FFF3A0",
       "glowAt": [48, 7],
       "description": "Its tip holds a spark the Fallen Star left behind."
@@ -6583,7 +6583,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 150,
+      "level": 75,
       "description": "Forged in starlight. It leaves a trail of sparks."
     },
     {
@@ -6599,7 +6599,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 150,
+      "level": 75,
       "description": "Its edge glitters like a falling star."
     },
     {
@@ -6616,7 +6616,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 150,
+      "level": 75,
       "description": "It cracks like a shooting star, and beasts follow its light."
     },
     {
@@ -6627,7 +6627,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 4,
+      "level": 2,
       "description": "A little sack of seeds, slightly chewed. A hamster's idea of a packed lunch."
     },
     {
@@ -6641,7 +6641,7 @@
         "hp": 10,
         "speed": 2
       },
-      "level": 4,
+      "level": 2,
       "description": "Barnaby carved it from honeycomb wax, and Rosie dusted it with flour for luck. It smells of clover."
     },
     {
@@ -6652,7 +6652,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 5,
+      "level": 3,
       "description": "A striped woollen sock with a few spiny holes in it. Its partner is still out there somewhere."
     },
     {
@@ -6667,7 +6667,7 @@
         "defense": 2,
         "hp": 6
       },
-      "level": 8,
+      "level": 4,
       "description": "Bryn laced them with kite string. On a windy day you hardly touch the ground.",
       "color": "#C49058"
     },
@@ -6679,7 +6679,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 11,
+      "level": 6,
       "description": "A fat silver herring with eagle talon marks. Still fresh, more or less."
     },
     {
@@ -6690,7 +6690,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 14,
+      "level": 7,
       "description": "A Wood Crab's spare shell. It glows a soft sea-green when the sun goes down."
     },
     {
@@ -6701,7 +6701,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 14,
+      "level": 7,
       "description": "Three Glow Shells on a little frame of White Poplar. Bright enough to guide a boat home.",
       "recipe": {
         "glow_shell": 3,
@@ -6721,7 +6721,7 @@
         "mp": 8,
         "hp": 14
       },
-      "level": 14,
+      "level": 7,
       "description": "Marla's mother wore it on the boats. Hold it to your ear and the sea talks back.",
       "color": "#3AD2B8",
       "accent": "#C88A4E"
@@ -6734,7 +6734,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 12,
+      "level": 6,
       "description": "A lump of real gold, still a little sticky. Goldie will want it washed first."
     },
     {
@@ -6749,7 +6749,7 @@
         "defense": 4,
         "hp": 8
       },
-      "level": 15,
+      "level": 8,
       "description": "Thick leather gloves with brass knuckles, slime-proof and goo-proof. Mostly.",
       "color": "#C49058"
     },
@@ -6761,7 +6761,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 18,
+      "level": 9,
       "description": "A Dark Beetle's wing case. Polish it and it glows a deep violet."
     },
     {
@@ -6776,7 +6776,7 @@
         "mp": 12,
         "hp": 16
       },
-      "level": 24,
+      "level": 12,
       "description": "A round amber stone that sees in the dark. Fenwick swears it blinks.",
       "color": "#FFE08A",
       "accent": "#B07A44"
@@ -6789,7 +6789,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 16,
+      "level": 8,
       "description": "A shiny red apple with one small monkey bite. Monkeys have good taste."
     },
     {
@@ -6800,7 +6800,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 19,
+      "level": 10,
       "description": "A knobbly brown truffle that smells of earth, rain and hog."
     },
     {
@@ -6815,7 +6815,7 @@
         "defense": 4,
         "speed": 2
       },
-      "level": 23,
+      "level": 12,
       "description": "Moss's picking gloves, soft as moss and green as leaves. Apples just drop into them.",
       "color": "#46B848"
     },
@@ -6827,7 +6827,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 18,
+      "level": 9,
       "description": "A pink crystal of pure sugar, only a little licked."
     },
     {
@@ -6838,7 +6838,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 25,
+      "level": 13,
       "description": "A crown of pink rock candy with an Amber jewel. Please don't eat it before the Gala.",
       "recipe": {
         "sugar_crystal": 4,
@@ -6858,7 +6858,7 @@
         "defense": 4,
         "hp": 12
       },
-      "level": 25,
+      "level": 13,
       "description": "Red and white like a peppermint stick, and they leave a minty smell wherever you walk.",
       "color": "#E0384A"
     },
@@ -6870,7 +6870,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 28,
+      "level": 14,
       "description": "A warm dollop of swamp mud. It smells awful and works wonders."
     },
     {
@@ -6885,7 +6885,7 @@
         "defense": 6,
         "hp": 16
       },
-      "level": 31,
+      "level": 16,
       "description": "Tall waders that never leak. Ida swears by them, and at them, now and then.",
       "color": "#5E8A36"
     },
@@ -6897,7 +6897,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 27,
+      "level": 14,
       "description": "A golden honey muffin, a bit squashed. Grandmother will still eat it."
     },
     {
@@ -6912,7 +6912,7 @@
         "speed": 5,
         "hp": 20
       },
-      "level": 33,
+      "level": 17,
       "description": "A ribbon from Little Red's cape. Wolves think twice when they see it."
     },
     {
@@ -6923,7 +6923,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 36,
+      "level": 18,
       "description": "A skein of thread spun from a Wisp's glow. It's warm, and it hums very softly."
     },
     {
@@ -6934,7 +6934,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 40,
+      "level": 20,
       "description": "A veil of glowing lace with an Emerald clasp, light as a swan's feather.",
       "recipe": {
         "wisp_silk": 3,
@@ -6954,7 +6954,7 @@
         "speed": 4,
         "mp": 12
       },
-      "level": 40,
+      "level": 20,
       "description": "A white swan's feather pinned with silver. Odette sent it over with the ferry, without a word."
     },
     {
@@ -6965,7 +6965,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 38,
+      "level": 19,
       "description": "A curved horn, polished smooth. Shaved thin, it lets candlelight through like amber."
     },
     {
@@ -6976,7 +6976,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 44,
+      "level": 22,
       "description": "The iron tongue of Candlewick's bell. A monkey has been chewing it."
     },
     {
@@ -6991,7 +6991,7 @@
         "defense": 6,
         "hp": 16
       },
-      "level": 44,
+      "level": 22,
       "description": "Rope-worn gloves with brass bells on the cuffs. They ring when you fight.",
       "color": "#2CC0B5"
     },
@@ -7003,7 +7003,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 50,
+      "level": 25,
       "description": "A brown scale as hard as iron and as smooth as a pebble."
     },
     {
@@ -7018,7 +7018,7 @@
         "defense": 7,
         "hp": 20
       },
-      "level": 50,
+      "level": 25,
       "description": "Scaled boots that no rat can bite through. Bodkin made a pair for you, and three for himself.",
       "color": "#8A7438"
     },
@@ -7030,7 +7030,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 40,
+      "level": 20,
       "description": "A dewdrop as round as a pearl. It never dries up, and it tastes of morning."
     },
     {
@@ -7041,7 +7041,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 48,
+      "level": 24,
       "description": "A tiny lantern of dew pearls on a bamboo stick. It floats.",
       "recipe": {
         "dew_pearl": 3,
@@ -7061,7 +7061,7 @@
         "mp": 16,
         "speed": 3
       },
-      "level": 48,
+      "level": 24,
       "description": "A pink lotus bud with a dew pearl at its heart. The tiny folk say it brings gentle luck."
     },
     {
@@ -7072,7 +7072,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 54,
+      "level": 27,
       "description": "A puppet's golden string. It still twitches now and then, out of habit."
     },
     {
@@ -7087,7 +7087,7 @@
         "hp": 50,
         "mp": 14
       },
-      "level": 58,
+      "level": 29,
       "description": "A locket carved from the heart of the puppet tree, with a tiny puppet inside. It waves.",
       "color": "#A8642E",
       "accent": "#FFF09A"
@@ -7100,7 +7100,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 63,
+      "level": 32,
       "description": "A Light Hedgehog's quill, still glowing like a sunbeam."
     },
     {
@@ -7111,7 +7111,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 68,
+      "level": 34,
       "description": "A gold oil lamp with three Sun Quills for a wick. Rub it, if you dare.",
       "recipe": {
         "sun_quill": 3,
@@ -7131,7 +7131,7 @@
         "magic": 13,
         "speed": 5
       },
-      "level": 68,
+      "level": 34,
       "description": "When the lamp lit, a puff of blue smoke left this ring on Kasim's counter. No wishes, sadly."
     },
     {
@@ -7142,7 +7142,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 65,
+      "level": 33,
       "description": "A lump of ore, still sticky with lizard. Bruna doesn't mind."
     },
     {
@@ -7157,7 +7157,7 @@
         "defense": 9,
         "hp": 24
       },
-      "level": 70,
+      "level": 35,
       "description": "Bruna forged them in her own fire. They stay warm on the coldest morning.",
       "color": "#6A7080"
     },
@@ -7169,7 +7169,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 77,
+      "level": 39,
       "description": "An uncut gem, cloudy and lumpy. Iolanthe can see a shape in it already."
     },
     {
@@ -7180,7 +7180,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 82,
+      "level": 41,
       "description": "A lamp of cut gems round a Diamond heart. Light it, and rainbows spill everywhere.",
       "recipe": {
         "rough_gem": 3,
@@ -7200,7 +7200,7 @@
         "mp": 26,
         "hp": 40
       },
-      "level": 82,
+      "level": 41,
       "description": "A prism Iolanthe cut from the lamp's last gem. It throws tiny rainbows wherever you go.",
       "color": "#C0B8FF",
       "accent": "#FFFFFF"
@@ -7213,7 +7213,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 78,
+      "level": 39,
       "description": "A handful of dark roasted beans. One sniff and you'll be up till Tuesday."
     },
     {
@@ -7224,7 +7224,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 84,
+      "level": 42,
       "description": "A good dream in a little glass jar, glowing like a night light. Shh."
     },
     {
@@ -7239,7 +7239,7 @@
         "defense": 8,
         "hp": 24
       },
-      "level": 84,
+      "level": 42,
       "description": "Fluffy slippers so soft you could fall asleep standing. You won't, though. You'll just walk very quietly.",
       "color": "#8A6AB8"
     },
@@ -7251,7 +7251,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 80,
+      "level": 40,
       "description": "A rosy apple with a crust of frost. Perfectly safe. Perfectly delicious."
     },
     {
@@ -7266,7 +7266,7 @@
         "magic": 8,
         "hp": 40
       },
-      "level": 88,
+      "level": 44,
       "description": "Seven tiny gems, one from each dwarf. Warm as a fireside, even in the snow."
     },
     {
@@ -7277,7 +7277,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 88,
+      "level": 44,
       "description": "A little sack of rice so white it glows by moonlight. Perfect for mochi."
     },
     {
@@ -7288,7 +7288,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 97,
+      "level": 49,
       "description": "Round white mochi stacked on a bamboo tray, the first for the Moon Rabbit Queen.",
       "recipe": {
         "moon_rice": 3,
@@ -7308,7 +7308,7 @@
         "mp": 22,
         "speed": 6
       },
-      "level": 97,
+      "level": 49,
       "description": "A silver rabbit sitting in a crescent moon. Selene says the Queen herself sent it down."
     },
     {
@@ -7319,7 +7319,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 112,
+      "level": 56,
       "description": "A tawny tuft of an Earth Lion's mane, thick and a little dusty."
     },
     {
@@ -7330,7 +7330,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 118,
+      "level": 59,
       "description": "A big drum trimmed with lion's mane. Beat it once and the steppe answers.",
       "recipe": {
         "lion_mane": 3,
@@ -7350,7 +7350,7 @@
         "defense": 10,
         "hp": 26
       },
-      "level": 118,
+      "level": 59,
       "description": "Soft hide boots for running through grass taller than you. They never stumble.",
       "color": "#C49058"
     },
@@ -7362,7 +7362,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 128,
+      "level": 64,
       "description": "A shiny red pepper so hot it's warm to hold. Achoo."
     },
     {
@@ -7373,7 +7373,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 133,
+      "level": 67,
       "description": "A bamboo pot of red powder. Don't open it indoors. Don't open it at all, really.",
       "recipe": {
         "fire_pepper": 3,
@@ -7393,7 +7393,7 @@
         "defense": 13,
         "hp": 42
       },
-      "level": 133,
+      "level": 67,
       "description": "Red gauntlets with pepper-shaped studs. Your punches come with a little heat.",
       "color": "#E02A1A"
     },
@@ -7405,7 +7405,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 143,
+      "level": 72,
       "description": "A frozen chunk of Temple Jelly. It still wobbles a little, somehow."
     },
     {
@@ -7416,7 +7416,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 150,
+      "level": 75,
       "description": "A block of ice so clear you can read through it. A Snowman was keeping it."
     },
     {
@@ -7427,7 +7427,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 150,
+      "level": 75,
       "description": "A swan carved out of clear ice, wings half open. It might fly off if you look away.",
       "recipe": {
         "clear_ice": 3
@@ -7446,7 +7446,7 @@
         "hp": 88,
         "mp": 22
       },
-      "level": 150,
+      "level": 75,
       "description": "A drop of lake ice that never melts, with a lantern's light caught inside.",
       "color": "#B8E0FF",
       "accent": "#FFFFFF"
@@ -7459,7 +7459,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 158,
+      "level": 79,
       "description": "A soft-glowing pearl from a Temple Jelly's middle. It smells faintly of the sea."
     },
     {
@@ -7470,7 +7470,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 164,
+      "level": 82,
       "description": "A white shell holding four pearls, one of them a dragon's. The tide will like it.",
       "recipe": {
         "jelly_pearl": 3,
@@ -7490,7 +7490,7 @@
         "mp": 32,
         "speed": 8
       },
-      "level": 164,
+      "level": 82,
       "description": "A ring of sea-green silver. Hold it to your ear, and the tide sings."
     },
     {
@@ -7501,7 +7501,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 168,
+      "level": 84,
       "description": "A skein of silk as clear as glass and stronger than steel. It whispers when it moves."
     },
     {
@@ -7516,7 +7516,7 @@
         "defense": 15,
         "hp": 48
       },
-      "level": 176,
+      "level": 88,
       "description": "Woven from Crystal Widow silk by Arachne herself. Light as air, tough as steel.",
       "color": "#E0E6FF"
     },
@@ -7528,7 +7528,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 188,
+      "level": 94,
       "description": "A drop of golden glass rained by a Golden Cloud. Perfectly round, perfectly clear."
     },
     {
@@ -7539,7 +7539,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 195,
+      "level": 98,
       "description": "Round spectacles with green glass. Through them, the whole world is emerald.",
       "recipe": {
         "cloud_glass": 2,
@@ -7559,7 +7559,7 @@
         "mp": 40,
         "hp": 70
       },
-      "level": 195,
+      "level": 98,
       "description": "Fennimore's best lens, set in gold. Look through it and you'll see the city past the gate.",
       "color": "#3AD06A",
       "accent": "#FFF09A"
@@ -7572,7 +7572,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 154,
+      "level": 77,
       "description": "A lump of geode from the Glimmerdeep, glowing softly from the inside. A lantern could burn on it for a hundred years."
     },
     {
@@ -7583,7 +7583,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 14,
+      "level": 7,
       "description": "A letter sealed with green wax. Rosie says it's private, which means it's about cake."
     },
     {
@@ -7594,7 +7594,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 14,
+      "level": 7,
       "description": "A rolled letter tied with a red ribbon, the city's gold seal on it."
     },
     {
@@ -7605,7 +7605,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 14,
+      "level": 7,
       "description": "Barnaby's best clover honey, the lid tied down tight. The bees counted every drop."
     },
     {
@@ -7616,7 +7616,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 30,
+      "level": 15,
       "description": "Fenwick's own lantern oil. It glows a little in the dark, all by itself."
     },
     {
@@ -7627,7 +7627,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 30,
+      "level": 15,
       "description": "A candle with a blue flame that never burns it down. Mabbott's finest."
     },
     {
@@ -7638,7 +7638,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 58,
+      "level": 29,
       "description": "Clear, cold water from Samira's well, for Mungo to have a look at."
     },
     {
@@ -7649,7 +7649,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 58,
+      "level": 29,
       "description": "Mungo's green tonic for thirsty camels. It smells of swamp and works like magic."
     },
     {
@@ -7660,7 +7660,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 76,
+      "level": 38,
       "description": "Bastian's darkest roast. Enough to keep seven dwarfs awake through a whole winter."
     },
     {
@@ -7671,7 +7671,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 76,
+      "level": 38,
       "description": "A round copper kettle the dwarfs hammered out for Bastian. It boils in a blink."
     },
     {
@@ -7682,7 +7682,7 @@
       "type": "material",
       "material": "quest",
       "price": 0,
-      "level": 136,
+      "level": 68,
       "description": "A rose carved out of clear ice. It never melts, but it's cold enough to make you sneeze."
     },
     {
@@ -7697,7 +7697,7 @@
         "hp": 90,
         "magic": 8
       },
-      "level": 158,
+      "level": 79,
       "recolor": [
         {
           "hue": [
@@ -7747,7 +7747,7 @@
         "hp": 30,
         "magic": 2
       },
-      "level": 158,
+      "level": 79,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#99DDE3",
       "accent": "#C9A0FF",
@@ -7777,7 +7777,7 @@
         "attack": 8,
         "magic": 4
       },
-      "level": 200,
+      "level": 100,
       "description": "Ivory plate edged with gold leaf from Meadowbrook's oldest oak. Only a hero at the very top can wear it.",
       "wear": "plate",
       "sheets": {
@@ -7862,7 +7862,7 @@
         "attack": 2,
         "magic": 2
       },
-      "level": 200,
+      "level": 100,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#BE9434",
       "accent": "#F2C230",
@@ -7926,7 +7926,7 @@
         "mp": 33,
         "hp": 52
       },
-      "level": 200,
+      "level": 100,
       "description": "White silk stitched with gold leaf from Meadowbrook's oldest oak, for a mage at the top of the world.",
       "wear": "robe",
       "pattern": "runes",
@@ -7978,7 +7978,7 @@
         "mp": 11,
         "hp": 18
       },
-      "level": 200,
+      "level": 100,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#FFEFD1",
       "accent": "#F2C230",
@@ -8008,7 +8008,7 @@
         "defense": 18,
         "hp": 56
       },
-      "level": 200,
+      "level": 100,
       "description": "Ivory gauntlets with a gold leaf on the back of each hand. What you hold, you hold for good.",
       "color": "#ECE2C8"
     },
@@ -8024,7 +8024,7 @@
         "defense": 16,
         "hp": 36
       },
-      "level": 200,
+      "level": 100,
       "description": "They've walked every road there is. A gold leaf at each heel, like a little wing.",
       "color": "#ECE2C8"
     },
@@ -8042,7 +8042,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 10,
+      "level": 5,
       "recipe": {
         "bronze_ingot": 5,
         "amber": 1
@@ -8157,7 +8157,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 10,
+      "level": 5,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#B8733A",
       "accent": "#F2C230",
@@ -8247,7 +8247,7 @@
       "classes": [
         "mage"
       ],
-      "level": 10,
+      "level": 5,
       "recipe": {
         "sheepskin": 4,
         "amber": 1,
@@ -8308,7 +8308,7 @@
       "classes": [
         "mage"
       ],
-      "level": 10,
+      "level": 5,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#B8733A",
       "accent": "#F2C230",
@@ -8342,7 +8342,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 10,
+      "level": 5,
       "recipe": {
         "cowhide": 3,
         "sheepskin": 2,
@@ -8384,7 +8384,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 10,
+      "level": 5,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#B8733A",
       "accent": "#E8D8B0",
@@ -8414,7 +8414,7 @@
         "attack": 3,
         "defense": 2
       },
-      "level": 10,
+      "level": 5,
       "description": "Gauntlets in warm copper, to wear with the armour of the same name.",
       "color": "#B8733A",
       "tier": "copper"
@@ -8430,7 +8430,7 @@
         "speed": 2,
         "defense": 3
       },
-      "level": 10,
+      "level": 5,
       "description": "Boots in warm copper, to wear with the armour of the same name.",
       "color": "#B8733A",
       "tier": "copper"
@@ -8449,7 +8449,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 25,
+      "level": 13,
       "recipe": {
         "iron_ingot": 4,
         "copper_ingot": 2,
@@ -8565,7 +8565,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 25,
+      "level": 13,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#C4CCD8",
       "accent": "#F2C230",
@@ -8655,7 +8655,7 @@
       "classes": [
         "mage"
       ],
-      "level": 25,
+      "level": 13,
       "recipe": {
         "sheepskin": 4,
         "cats_eye": 1,
@@ -8717,7 +8717,7 @@
       "classes": [
         "mage"
       ],
-      "level": 25,
+      "level": 13,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#C4CCD8",
       "accent": "#F2C230",
@@ -8751,7 +8751,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 25,
+      "level": 13,
       "recipe": {
         "cowhide": 4,
         "sheepskin": 2,
@@ -8793,7 +8793,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 25,
+      "level": 13,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#C4CCD8",
       "accent": "#E8D8B0",
@@ -8823,7 +8823,7 @@
         "attack": 5,
         "defense": 3
       },
-      "level": 25,
+      "level": 13,
       "description": "Gauntlets in bright silver, to wear with the armour of the same name.",
       "color": "#C4CCD8",
       "tier": "silver"
@@ -8839,7 +8839,7 @@
         "speed": 3,
         "defense": 4
       },
-      "level": 25,
+      "level": 13,
       "description": "Boots in bright silver, to wear with the armour of the same name.",
       "color": "#C4CCD8",
       "tier": "silver"
@@ -8858,7 +8858,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 45,
+      "level": 23,
       "recipe": {
         "steel_ingot": 5,
         "gold_ingot": 2,
@@ -8974,7 +8974,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 45,
+      "level": 23,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#3A3846",
       "accent": "#F2C230",
@@ -9064,7 +9064,7 @@
       "classes": [
         "mage"
       ],
-      "level": 45,
+      "level": 23,
       "recipe": {
         "cowhide": 4,
         "azurite": 1,
@@ -9126,7 +9126,7 @@
       "classes": [
         "mage"
       ],
-      "level": 45,
+      "level": 23,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#3A3846",
       "accent": "#F2C230",
@@ -9160,7 +9160,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 45,
+      "level": 23,
       "recipe": {
         "deer_hide": 5,
         "cowhide": 2,
@@ -9202,7 +9202,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 45,
+      "level": 23,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#3A3846",
       "accent": "#E8D8B0",
@@ -9233,7 +9233,7 @@
         "defense": 4,
         "hp": 9
       },
-      "level": 45,
+      "level": 23,
       "description": "Gauntlets in black onyx, to wear with the armour of the same name.",
       "color": "#3A3846",
       "tier": "onyx"
@@ -9250,7 +9250,7 @@
         "defense": 5,
         "hp": 7
       },
-      "level": 45,
+      "level": 23,
       "description": "Boots in black onyx, to wear with the armour of the same name.",
       "color": "#3A3846",
       "tier": "onyx"
@@ -9269,7 +9269,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 60,
+      "level": 30,
       "recipe": {
         "alloy_steel": 5,
         "steel_ingot": 3,
@@ -9385,7 +9385,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 60,
+      "level": 30,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#3555C8",
       "accent": "#F2C230",
@@ -9475,7 +9475,7 @@
       "classes": [
         "mage"
       ],
-      "level": 60,
+      "level": 30,
       "recipe": {
         "marten_fur": 4,
         "agate": 1,
@@ -9537,7 +9537,7 @@
       "classes": [
         "mage"
       ],
-      "level": 60,
+      "level": 30,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#3555C8",
       "accent": "#F2C230",
@@ -9571,7 +9571,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 60,
+      "level": 30,
       "recipe": {
         "crocodile_hide": 5,
         "marten_fur": 2,
@@ -9613,7 +9613,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 60,
+      "level": 30,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#3555C8",
       "accent": "#E8D8B0",
@@ -9644,7 +9644,7 @@
         "defense": 6,
         "hp": 12
       },
-      "level": 60,
+      "level": 30,
       "description": "Gauntlets in deep sapphire blue, to wear with the armour of the same name.",
       "color": "#3555C8",
       "tier": "sapphire"
@@ -9661,7 +9661,7 @@
         "defense": 6,
         "hp": 9
       },
-      "level": 60,
+      "level": 30,
       "description": "Boots in deep sapphire blue, to wear with the armour of the same name.",
       "color": "#3555C8",
       "tier": "sapphire"
@@ -9680,7 +9680,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 80,
+      "level": 40,
       "recipe": {
         "tungsten_alloy": 6,
         "titanium_alloy": 3,
@@ -9796,7 +9796,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 80,
+      "level": 40,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#2E9A58",
       "accent": "#F2C230",
@@ -9886,7 +9886,7 @@
       "classes": [
         "mage"
       ],
-      "level": 80,
+      "level": 40,
       "recipe": {
         "crocodile_hide": 5,
         "chalcedony": 1,
@@ -9948,7 +9948,7 @@
       "classes": [
         "mage"
       ],
-      "level": 80,
+      "level": 40,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#2E9A58",
       "accent": "#F2C230",
@@ -9982,7 +9982,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 80,
+      "level": 40,
       "recipe": {
         "dragon_scale": 5,
         "crocodile_hide": 3,
@@ -10024,7 +10024,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 80,
+      "level": 40,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#2E9A58",
       "accent": "#E8D8B0",
@@ -10055,7 +10055,7 @@
         "defense": 7,
         "hp": 16
       },
-      "level": 80,
+      "level": 40,
       "description": "Gauntlets in jade green, to wear with the armour of the same name.",
       "color": "#2E9A58",
       "tier": "jade"
@@ -10072,7 +10072,7 @@
         "defense": 7,
         "hp": 12
       },
-      "level": 80,
+      "level": 40,
       "description": "Boots in jade green, to wear with the armour of the same name.",
       "color": "#2E9A58",
       "tier": "jade"
@@ -10091,7 +10091,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 100,
+      "level": 50,
       "recipe": {
         "dragon_steel": 5,
         "tungsten_alloy": 3,
@@ -10207,7 +10207,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 100,
+      "level": 50,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#3AB8D0",
       "accent": "#F2C230",
@@ -10297,7 +10297,7 @@
       "classes": [
         "mage"
       ],
-      "level": 100,
+      "level": 50,
       "recipe": {
         "crocodile_hide": 6,
         "dragon_pearl": 1,
@@ -10359,7 +10359,7 @@
       "classes": [
         "mage"
       ],
-      "level": 100,
+      "level": 50,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#3AB8D0",
       "accent": "#F2C230",
@@ -10393,7 +10393,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 100,
+      "level": 50,
       "recipe": {
         "dragon_scale": 6,
         "crocodile_hide": 3,
@@ -10435,7 +10435,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 100,
+      "level": 50,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#3AB8D0",
       "accent": "#E8D8B0",
@@ -10466,7 +10466,7 @@
         "defense": 8,
         "hp": 20
       },
-      "level": 100,
+      "level": 50,
       "description": "Gauntlets in sea-blue aquamarine, to wear with the armour of the same name.",
       "color": "#3AB8D0",
       "tier": "aquamarine"
@@ -10483,7 +10483,7 @@
         "defense": 8,
         "hp": 15
       },
-      "level": 100,
+      "level": 50,
       "description": "Boots in sea-blue aquamarine, to wear with the armour of the same name.",
       "color": "#3AB8D0",
       "tier": "aquamarine"
@@ -10502,7 +10502,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 125,
+      "level": 63,
       "recipe": {
         "dragon_steel": 6,
         "tungsten_alloy": 4,
@@ -10619,7 +10619,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 125,
+      "level": 63,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#C02838",
       "accent": "#F2C230",
@@ -10709,7 +10709,7 @@
       "classes": [
         "mage"
       ],
-      "level": 125,
+      "level": 63,
       "recipe": {
         "crocodile_hide": 7,
         "dragon_pearl": 2,
@@ -10771,7 +10771,7 @@
       "classes": [
         "mage"
       ],
-      "level": 125,
+      "level": 63,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#C02838",
       "accent": "#F2C230",
@@ -10805,7 +10805,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 125,
+      "level": 63,
       "recipe": {
         "dragon_scale": 7,
         "crocodile_hide": 4,
@@ -10847,7 +10847,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 125,
+      "level": 63,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#C02838",
       "accent": "#E8D8B0",
@@ -10878,7 +10878,7 @@
         "defense": 10,
         "hp": 25
       },
-      "level": 125,
+      "level": 63,
       "description": "Gauntlets in ruby red, to wear with the armour of the same name.",
       "color": "#C02838",
       "tier": "ruby"
@@ -10895,7 +10895,7 @@
         "defense": 10,
         "hp": 19
       },
-      "level": 125,
+      "level": 63,
       "description": "Boots in ruby red, to wear with the armour of the same name.",
       "color": "#C02838",
       "tier": "ruby"
@@ -10914,7 +10914,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 150,
+      "level": 75,
       "recipe": {
         "dragon_steel": 7,
         "tungsten_alloy": 5,
@@ -11030,7 +11030,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 150,
+      "level": 75,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#8A48C8",
       "accent": "#F2C230",
@@ -11120,7 +11120,7 @@
       "classes": [
         "mage"
       ],
-      "level": 150,
+      "level": 75,
       "recipe": {
         "crocodile_hide": 8,
         "dragon_pearl": 2,
@@ -11182,7 +11182,7 @@
       "classes": [
         "mage"
       ],
-      "level": 150,
+      "level": 75,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#8A48C8",
       "accent": "#F2C230",
@@ -11216,7 +11216,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 150,
+      "level": 75,
       "recipe": {
         "dragon_scale": 8,
         "crocodile_hide": 4,
@@ -11259,7 +11259,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 150,
+      "level": 75,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#8A48C8",
       "accent": "#E8D8B0",
@@ -11290,7 +11290,7 @@
         "defense": 12,
         "hp": 30
       },
-      "level": 150,
+      "level": 75,
       "description": "Gauntlets in amethyst violet, to wear with the armour of the same name.",
       "color": "#8A48C8",
       "tier": "amethyst"
@@ -11307,7 +11307,7 @@
         "defense": 12,
         "hp": 22
       },
-      "level": 150,
+      "level": 75,
       "description": "Boots in amethyst violet, to wear with the armour of the same name.",
       "color": "#8A48C8",
       "tier": "amethyst"
@@ -11326,7 +11326,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 175,
+      "level": 88,
       "recipe": {
         "dragon_steel": 8,
         "tungsten_alloy": 6,
@@ -11442,7 +11442,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 175,
+      "level": 88,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#E0A830",
       "accent": "#E8F0FF",
@@ -11532,7 +11532,7 @@
       "classes": [
         "mage"
       ],
-      "level": 175,
+      "level": 88,
       "recipe": {
         "crocodile_hide": 9,
         "dragon_pearl": 3,
@@ -11594,7 +11594,7 @@
       "classes": [
         "mage"
       ],
-      "level": 175,
+      "level": 88,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#E0A830",
       "accent": "#E8F0FF",
@@ -11628,7 +11628,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 175,
+      "level": 88,
       "recipe": {
         "dragon_scale": 9,
         "crocodile_hide": 5,
@@ -11671,7 +11671,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 175,
+      "level": 88,
       "description": "A hood, to wear with the cloak of the same name.",
       "color": "#E0A830",
       "accent": "#E8D8B0",
@@ -11702,7 +11702,7 @@
         "defense": 14,
         "hp": 35
       },
-      "level": 175,
+      "level": 88,
       "description": "Gauntlets in golden topaz, to wear with the armour of the same name.",
       "color": "#E0A830",
       "tier": "topaz"
@@ -11719,7 +11719,7 @@
         "defense": 13,
         "hp": 26
       },
-      "level": 175,
+      "level": 88,
       "description": "Boots in golden topaz, to wear with the armour of the same name.",
       "color": "#E0A830",
       "tier": "topaz"
@@ -11737,7 +11737,7 @@
         "mp": 46,
         "hp": 90
       },
-      "level": 200,
+      "level": 100,
       "description": "A single gold leaf from Meadowbrook's oldest oak. It never wilts.",
       "color": "#F0C030",
       "accent": "#FFF4A8"
@@ -11754,7 +11754,7 @@
         "magic": 22,
         "speed": 10
       },
-      "level": 200,
+      "level": 100,
       "description": "A gold band with a leaf curled round it, still green at the tip. Elder Oak's thank-you for the long climb."
     },
     {
@@ -11771,7 +11771,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 200,
+      "level": 100,
       "description": "A long ivory blade with two gold leaves for a guard, given only to heroes at the top."
     },
     {
@@ -11787,7 +11787,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 200,
+      "level": 100,
       "description": "An ivory crescent on a handle of heart-oak. It cuts as clean as the first frost."
     },
     {
@@ -11803,7 +11803,7 @@
       "classes": [
         "mage"
       ],
-      "level": 200,
+      "level": 100,
       "glow": "#FFF3C0",
       "glowAt": [46, 12],
       "description": "Heartwood from Meadowbrook's oldest oak, crowned with gold leaves round a light that never dims."
@@ -11822,7 +11822,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 200,
+      "level": 100,
       "description": "A lash of braided gold with a leaf at its tip. Beasts follow it as leaves follow the wind."
     },
     {
@@ -12066,7 +12066,7 @@
         "#5f7077",
         "#6b8084"
       ],
-      "level": 14,
+      "level": 7,
       "classes": [
         "fighter"
       ]
@@ -12088,7 +12088,7 @@
         "#5e349c",
         "#ae9155"
       ],
-      "level": 14,
+      "level": 7,
       "classes": [
         "mage"
       ]
@@ -12110,7 +12110,7 @@
         "#5c873a",
         "#77a545"
       ],
-      "level": 14,
+      "level": 7,
       "classes": [
         "tamer"
       ]
@@ -12132,7 +12132,7 @@
         "#bec9cb",
         "#f1f5f3"
       ],
-      "level": 38,
+      "level": 19,
       "classes": [
         "fighter"
       ]
@@ -12154,7 +12154,7 @@
         "#192d80",
         "#ae9155"
       ],
-      "level": 38,
+      "level": 19,
       "classes": [
         "mage"
       ]
@@ -12176,7 +12176,7 @@
         "#e28d21",
         "#f3b860"
       ],
-      "level": 38,
+      "level": 19,
       "classes": [
         "tamer"
       ]
@@ -12198,7 +12198,7 @@
         "#f86225",
         "#f69c6f"
       ],
-      "level": 65
+      "level": 33
     },
     {
       "id": "snow_leggings",
@@ -12217,7 +12217,7 @@
         "#bbd8e1",
         "#f7f7f2"
       ],
-      "level": 78
+      "level": 39
     },
     {
       "id": "crimson_ranger_breeches",
@@ -12236,7 +12236,7 @@
         "#a54548",
         "#a47e5e"
       ],
-      "level": 14,
+      "level": 7,
       "classes": [
         "tamer"
       ]
@@ -12258,7 +12258,7 @@
         "#c0b289",
         "#cbbf9d"
       ],
-      "level": 38,
+      "level": 19,
       "classes": [
         "fighter"
       ]
@@ -12280,7 +12280,7 @@
         "#ffc526",
         "#fceeab"
       ],
-      "level": 65
+      "level": 33
     },
     {
       "id": "azure_dragon_legguards",
@@ -12299,7 +12299,7 @@
         "#1d81f4",
         "#2588f8"
       ],
-      "level": 65
+      "level": 33
     },
     {
       "id": "rose_snow_leggings",
@@ -12318,7 +12318,7 @@
         "#e1bbcb",
         "#f7f7f2"
       ],
-      "level": 78
+      "level": 39
     },
     {
       "id": "shadow_snow_leggings",
@@ -12337,7 +12337,7 @@
         "#dcdbd8",
         "#f7f7f2"
       ],
-      "level": 78
+      "level": 39
     },
     {
       "id": "mossy_leather_breeches",
@@ -12392,7 +12392,7 @@
         "#c09106",
         "#dea701"
       ],
-      "level": 14,
+      "level": 7,
       "classes": [
         "fighter"
       ]
@@ -12414,7 +12414,7 @@
         "#b36947",
         "#ae9155"
       ],
-      "level": 14,
+      "level": 7,
       "classes": [
         "mage"
       ]
@@ -12436,7 +12436,7 @@
         "#8a6eaa",
         "#ae9155"
       ],
-      "level": 38,
+      "level": 19,
       "classes": [
         "mage"
       ]
@@ -12458,7 +12458,7 @@
         "#e74b8c",
         "#f94f96"
       ],
-      "level": 38,
+      "level": 19,
       "classes": [
         "tamer"
       ]
@@ -12480,7 +12480,7 @@
         "#b26938",
         "#d3854c"
       ],
-      "level": 21
+      "level": 11
     },
     {
       "id": "howlmasters_leggings",
@@ -12499,7 +12499,7 @@
         "#868e9d",
         "#ffffff"
       ],
-      "level": 32
+      "level": 16
     },
     {
       "id": "puppeteers_breeches",
@@ -12518,7 +12518,7 @@
         "#8f2a8b",
         "#b838b3"
       ],
-      "level": 56
+      "level": 28
     },
     {
       "id": "briar_rose_pantaloons",
@@ -12537,7 +12537,7 @@
         "#95385c",
         "#ae9155"
       ],
-      "level": 72
+      "level": 36
     },
     {
       "id": "woodcutters_breeches",
@@ -12556,7 +12556,7 @@
         "#6b2a30",
         "#7e363c"
       ],
-      "level": 82
+      "level": 41
     },
     {
       "id": "oxhide_legplates",
@@ -12575,7 +12575,7 @@
         "#9c8676",
         "#a49285"
       ],
-      "level": 100
+      "level": 50
     },
     {
       "id": "lioras_pantaloons",
@@ -12594,7 +12594,7 @@
         "#b1a37a",
         "#c2b488"
       ],
-      "level": 110
+      "level": 55
     },
     {
       "id": "wavecrest_scale_legguards",
@@ -12613,7 +12613,7 @@
         "#1ceaf9",
         "#26f1ff"
       ],
-      "level": 155
+      "level": 78
     },
     {
       "id": "emerald_dragon_legguards",
@@ -12632,7 +12632,7 @@
         "#1aed61",
         "#25f86c"
       ],
-      "level": 190
+      "level": 95
     },
     {
       "id": "starweave_pantaloons",
@@ -12651,7 +12651,7 @@
         "#262d71",
         "#ae9155"
       ],
-      "level": 140
+      "level": 70
     },
     {
       "id": "prismscale_legguards",
@@ -12670,7 +12670,7 @@
         "#7bd7ee",
         "#88e7ff"
       ],
-      "level": 158
+      "level": 79
     },
     {
       "id": "goldleaf_legplates",
@@ -12689,7 +12689,7 @@
         "#c89e3b",
         "#dab55f"
       ],
-      "level": 200
+      "level": 100
     },
     {
       "id": "goldleaf_pantaloons",
@@ -12708,7 +12708,7 @@
         "#c7bca4",
         "#dacfb5"
       ],
-      "level": 200
+      "level": 100
     },
     {
       "id": "copper_legplates",
@@ -12727,7 +12727,7 @@
         "#b5967d",
         "#c9b5a4"
       ],
-      "level": 10,
+      "level": 5,
       "classes": [
         "fighter"
       ],
@@ -12750,7 +12750,7 @@
         "#9a5b31",
         "#ae9155"
       ],
-      "level": 10,
+      "level": 5,
       "classes": [
         "mage"
       ],
@@ -12773,7 +12773,7 @@
         "#b17360",
         "#f9f0d4"
       ],
-      "level": 10,
+      "level": 5,
       "classes": [
         "tamer"
       ],
@@ -12796,7 +12796,7 @@
         "#c0c4ca",
         "#f1f5f3"
       ],
-      "level": 25,
+      "level": 13,
       "classes": [
         "fighter"
       ],
@@ -12819,7 +12819,7 @@
         "#8b929a",
         "#99a0a9"
       ],
-      "level": 25,
+      "level": 13,
       "classes": [
         "mage"
       ],
@@ -12842,7 +12842,7 @@
         "#d9ccb1",
         "#e9f4ff"
       ],
-      "level": 25,
+      "level": 13,
       "classes": [
         "tamer"
       ],
@@ -12865,7 +12865,7 @@
         "#96959b",
         "#f1f5f3"
       ],
-      "level": 45,
+      "level": 23,
       "classes": [
         "fighter"
       ],
@@ -12888,7 +12888,7 @@
         "#4b4a5d",
         "#ae9155"
       ],
-      "level": 45,
+      "level": 23,
       "classes": [
         "mage"
       ],
@@ -12911,7 +12911,7 @@
         "#b6a191",
         "#f9f0d4"
       ],
-      "level": 45,
+      "level": 23,
       "classes": [
         "tamer"
       ],
@@ -12934,7 +12934,7 @@
         "#7d8bbd",
         "#a8b1d2"
       ],
-      "level": 60,
+      "level": 30,
       "classes": [
         "fighter"
       ],
@@ -12957,7 +12957,7 @@
         "#244394",
         "#ae9155"
       ],
-      "level": 60,
+      "level": 30,
       "classes": [
         "mage"
       ],
@@ -12980,7 +12980,7 @@
         "#bea997",
         "#f9f0d4"
       ],
-      "level": 60,
+      "level": 30,
       "classes": [
         "tamer"
       ],
@@ -13003,7 +13003,7 @@
         "#74aa89",
         "#9abda7"
       ],
-      "level": 80,
+      "level": 40,
       "classes": [
         "fighter"
       ],
@@ -13026,7 +13026,7 @@
         "#238041",
         "#ae9155"
       ],
-      "level": 80,
+      "level": 40,
       "classes": [
         "mage"
       ],
@@ -13049,7 +13049,7 @@
         "#d9ccb1",
         "#f9f0d4"
       ],
-      "level": 80,
+      "level": 40,
       "classes": [
         "tamer"
       ],
@@ -13072,7 +13072,7 @@
         "#81b6c0",
         "#accfd6"
       ],
-      "level": 100,
+      "level": 50,
       "classes": [
         "fighter"
       ],
@@ -13095,7 +13095,7 @@
         "#278b96",
         "#ae9155"
       ],
-      "level": 100,
+      "level": 50,
       "classes": [
         "mage"
       ],
@@ -13118,7 +13118,7 @@
         "#d9ccb1",
         "#f9f0d4"
       ],
-      "level": 100,
+      "level": 50,
       "classes": [
         "tamer"
       ],
@@ -13141,7 +13141,7 @@
         "#b9767d",
         "#cda2a6"
       ],
-      "level": 125,
+      "level": 63,
       "classes": [
         "fighter"
       ],
@@ -13164,7 +13164,7 @@
         "#9c2235",
         "#ae9155"
       ],
-      "level": 125,
+      "level": 63,
       "classes": [
         "mage"
       ],
@@ -13187,7 +13187,7 @@
         "#e63459",
         "#f9f0d4"
       ],
-      "level": 125,
+      "level": 63,
       "classes": [
         "tamer"
       ],
@@ -13210,7 +13210,7 @@
         "#a286bd",
         "#c0aed2"
       ],
-      "level": 150,
+      "level": 75,
       "classes": [
         "fighter"
       ],
@@ -13233,7 +13233,7 @@
         "#613290",
         "#ae9155"
       ],
-      "level": 150,
+      "level": 75,
       "classes": [
         "mage"
       ],
@@ -13256,7 +13256,7 @@
         "#8548c9",
         "#f9f0d4"
       ],
-      "level": 150,
+      "level": 75,
       "classes": [
         "tamer"
       ],
@@ -13279,7 +13279,7 @@
         "#c6af7f",
         "#dccdad"
       ],
-      "level": 175,
+      "level": 88,
       "classes": [
         "fighter"
       ],
@@ -13302,7 +13302,7 @@
         "#ac7b27",
         "#ae9155"
       ],
-      "level": 175,
+      "level": 88,
       "classes": [
         "mage"
       ],
@@ -13325,7 +13325,7 @@
         "#e0a130",
         "#f9f0d4"
       ],
-      "level": 175,
+      "level": 88,
       "classes": [
         "tamer"
       ],

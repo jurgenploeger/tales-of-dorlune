@@ -536,9 +536,9 @@ enum DebugLaunch {
         try? FileManager.default.removeItem(at: SaveStore.folder)
         UserDefaults.standard.removeObject(forKey: GameSettings.seenReleaseKey)
         let games: [(name: String, race: String, classID: String, level: Int, map: String, pet: String, hoursAgo: Double)] = [
-            ("Rowan", "human", "fighter", 48, "frog_swamp", "treefrog", 9),
-            ("Mira", "elf", "mage", 26, "candy_mountain", "pineapple", 48),
-            ("Bram", "dwarf", "novice", 7, "sunny_meadow", "jelly", 216),
+            ("Rowan", "human", "fighter", 24, "frog_swamp", "treefrog", 9),
+            ("Mira", "elf", "mage", 13, "candy_mountain", "pineapple", 48),
+            ("Bram", "dwarf", "novice", 4, "sunny_meadow", "jelly", 216),
         ]
         for game in games.prefix(count) {
             let session = GameSession.newGame(name: game.name, raceID: game.race)
@@ -546,7 +546,7 @@ enum DebugLaunch {
             session.data.hero.level = game.level
             session.restoreHero()
             session.data.mapID = game.map
-            if let pet = session.makePet(species: game.pet, level: max(1, game.level - 10)) {
+            if let pet = session.makePet(species: game.pet, level: max(1, game.level - 5)) {
                 session.addPet(pet, countsForQuests: false)
                 session.spendSkillPointsEvenly(for: pet.id)
                 session.data.activePetID = pet.id
@@ -567,7 +567,7 @@ enum DebugLaunch {
         SaveStore.fileName = "fairyland-debug-save.json"
         let session = GameSession.newGame(name: "Hero", raceID: flags["race"] ?? "human")
         if let level = flags["level"].flatMap(Int.init), level > 1 {
-            session.data.hero.level = level
+            session.data.hero.level = min(level, GameSession.levelCap)
             session.restoreHero()
         }
         if flags["levelup"] != nil {
@@ -673,7 +673,7 @@ enum DebugLaunch {
         #endif
         // `pet=a+b`: the first follows you, the rest wait on the Companions tab, each a little lower.
         for (index, species) in (flags["pet"]?.split(separator: "+").map(String.init) ?? []).enumerated() {
-            guard let pet = session.makePet(species: species, level: max(1, session.data.hero.level - 15 - 10 * index)) else { continue }
+            guard let pet = session.makePet(species: species, level: max(1, session.data.hero.level - 8 - 5 * index)) else { continue }
             session.addPet(pet, countsForQuests: false)
             session.spendSkillPointsEvenly(for: pet.id)
             if index == 0 { session.data.activePetID = pet.id }
@@ -712,7 +712,7 @@ enum DebugLaunch {
             let classes = ["fighter", "mage", "tamer"], races = ["human", "elf", "dwarf"]
             let pals = names.prefix(count).enumerated().map { index, name in
                 Adventurer(name: name, raceID: races[index % races.count], classID: classes[(index / 2) % classes.count],
-                           level: max(1, session.data.hero.level + (index % 5 - 2) * 15), look: .standard,
+                           level: max(1, session.data.hero.level + (index % 5 - 2) * 8), look: .standard,
                            petSpecies: index % 2 == 0 ? "jelly" : nil)
             }
             session.data.friends = (session.data.friends ?? []) + pals

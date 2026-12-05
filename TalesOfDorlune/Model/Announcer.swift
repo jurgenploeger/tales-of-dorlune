@@ -92,7 +92,7 @@ final class Announcer {
         let level = session.data.hero.level
         let near = spots.filter { spot in
             guard let low = spot.map.encounters?.levels.first, let high = spot.map.encounters?.levels.last else { return false }
-            return level >= low - 10 && level <= high + 10
+            return level >= low - 5 && level <= high + 5
         }
         guard let pick = (near.isEmpty ? spots : near).randomElement() else { return false }
         session.sighting = GameSession.Sighting(mapID: pick.map.id, monsterID: pick.monster.id, boost: max(1, sighting.boost),
@@ -118,7 +118,7 @@ final class Announcer {
         guard let line = options.community.randomElement() else { return }
         var text = line
             .replacingOccurrences(of: "{bot}", with: L("{name} [BOT]", ["name": content.crowd.adventurerNames.randomElement() ?? "Momo"]))
-            .replacingOccurrences(of: "{level}", with: "\(Int.random(in: 10...150))")
+            .replacingOccurrences(of: "{level}", with: "\(Int.random(in: 5...75))")
         if text.contains("{boss}") {
             var bosses: [(map: MapDef, npc: NPCDef)] = []
             for map in content.maps {

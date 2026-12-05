@@ -109,9 +109,9 @@ final class BattleController {
         self.session = session
         wave = engine.wave
         waveCount = engine.waveCount
-        // Like Fairyland Online, a foe 5+ levels above you gets the tougher battle theme.
+        // Like Fairyland Online, a foe 3+ levels above you gets the tougher battle theme.
         let toughest = engine.alive(on: .enemies).map(\.level).max() ?? 0
-        music = toughest >= session.data.hero.level + 5
+        music = toughest >= session.data.hero.level + 3
             ? "battle_dark"
             : session.content.map(session.data.mapID)?.battleMusic ?? "battle"
         combatants = engine.combatants
@@ -293,15 +293,15 @@ final class BattleController {
         return stats
     }
     /// How many levels lower each earlier wave of a boss fight stands, so ten at a time stays fair.
-    static let levelStep = 6
+    static let levelStep = 3
 
     /// A boss fight's waves, in order: `waveSize` of the map's monsters in each wave before the
     /// boss's own, where it stands in the middle of the back row, behind its minions. Levels climb
-    /// `levelStep` a wave: the boss's minions are 1 to 8 levels below it, the wave before 7 to 14,
-    /// the one before that 13 to 20, within the map's range but never up to the boss's level. Wave n's fighters have ids from 100 × n.
+    /// `levelStep` a wave: the boss's minions are 1 to 4 levels below it, the wave before 4 to 7,
+    /// the one before that 7 to 10, within the map's range but never up to the boss's level. Wave n's fighters have ids from 100 × n.
     static func bossWaves(_ npc: NPCDef, encounters: MapDef.Encounters?, session: GameSession) -> [[Combatant]]? {
         guard let id = npc.monster, let species = session.content.monster(id) else { return nil }
-        let level = npc.level ?? 10
+        let level = npc.level ?? 5
         let followers = max(0, npc.minions ?? waveSize - 1)
         // What each stands for: a wave of `fullWave`, the boss's minions `fullWave - 1` (or as many
         // as it names, if it names more than fit).
@@ -319,7 +319,7 @@ final class BattleController {
             guard let encounters, amount > 0 else { return [] }
             let back = levelStep * (count - wave)
             let top = max(lowest, min(highest, level - 1 - back))
-            let bottom = max(lowest, min(top, level - 8 - back))
+            let bottom = max(lowest, min(top, level - 4 - back))
             var group: [Combatant] = []
             for index in 0..<amount {
                 guard let kindID = pick(from: encounters.monsters), let kind = session.content.monster(kindID) else { continue }
@@ -376,8 +376,8 @@ final class BattleController {
         #if DEBUG
         let lineup: [(String, Int)] = DebugLaunch.battleFoes
             ?? (DebugLaunch.checksCaptureCrowd
-                ? [("dark_beetle", 48), ("fire_rat", 48), ("fire_rat", 53), ("dark_beetle", 47),
-                   ("mud_slime", 46), ("dark_beetle", 48)]
+                ? [("dark_beetle", 24), ("fire_rat", 24), ("fire_rat", 27), ("dark_beetle", 24),
+                   ("mud_slime", 23), ("dark_beetle", 24)]
                 : [])
         #else
         let lineup: [(String, Int)] = []
@@ -578,7 +578,7 @@ final class BattleController {
     /// A wild encounter (not a boss or a duel), where Auto may play.
     @ObservationIgnored private(set) var isWild = false
     /// How many levels below you every monster must be for Auto.
-    static let autoLevelGap = 5
+    static let autoLevelGap = 3
     /// Below this share of HP, Auto stops and you choose again.
     static let autoStopsBelow = 0.3
 
@@ -990,7 +990,7 @@ final class BattleController {
         case .skill(let actor, let skill, let level, let hits):
             mutate(actor) { $0.mp = max(0, $0.mp - GameSession.mpCost(of: skill, level: level)) }
             // It sounds like what it is, and fuller in each of the five tiers its effects grow in.
-            SoundEffects.shared.play(.landing(skill), volume: 0.75 + 0.05 * Float((level + 1) / 2))
+            SoundEffects.shared.play(.landing(skill), volume: 0.75 + 0.05 * Float(min(5, max(1, level))))
             for hit in hits {
                 switch skill.kind {
                 case .heal, .revive: mutate(hit.target) { $0.hp = min($0.stats.hp, $0.hp + hit.amount) }
@@ -1384,8 +1384,8 @@ final class BattleController {
                 // Each adventurer pays out for the duel, and drops everything they carry; their
                 // companion comes along for free.
                 if foe.art.hasPrefix("adv:") {
-                    exp += 14 * foe.level
-                    gold += 10 * foe.level
+                    exp += 28 * foe.level
+                    gold += 20 * foe.level
                     lines.append(L("You won the duel against {name}!", ["name": foe.name]))
                     if let rival = rivals.first(where: { $0.id == personID }) {
                         let spoils = session.takeSpoils(from: rival)
@@ -1397,8 +1397,8 @@ final class BattleController {
             }
             guard let id = foe.speciesID, let species = content.monster(id) else { continue }
             // Worth its share of the bigger group it stands for (`Combatant.share`).
-            exp += Int((Double(species.exp) * (1 + 0.35 * Double(foe.level - 1)) * foe.share).rounded())
-            gold += Int((Double(species.gold) * (1 + 0.25 * Double(foe.level - 1)) * foe.share).rounded())
+            exp += Int((Double(species.exp) * (1 + 0.7 * Double(foe.level - 1)) * foe.share).rounded())
+            gold += Int((Double(species.gold) * (1 + 0.5 * Double(foe.level - 1)) * foe.share).rounded())
             // Counted toward a quest as many times, on average, as it stands for.
             let kills = Int(foe.share) + (Double.random(in: 0..<1) < foe.share - Double(Int(foe.share)) ? 1 : 0)
             for _ in 0..<max(1, kills) { session.record(.defeat, target: id) }

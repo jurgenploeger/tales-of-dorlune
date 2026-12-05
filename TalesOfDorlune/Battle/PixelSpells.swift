@@ -26,9 +26,10 @@ struct PixelSpell {
     /// The three painted accents share the original impact's anchor, frames and timing.
     static func of(_ skillID: String, level: Int) -> PixelSpell? {
         guard let spell = of(skillID) else { return nil }
-        guard level >= 5, ["fire_bolt", "stone_spike", "recovery"].contains(skillID) else { return spell }
+        // From skill level 3 (5 of 10 before), the high tier at mastery (it was at 30, past mastery).
+        guard level >= 3, ["fire_bolt", "stone_spike", "recovery"].contains(skillID) else { return spell }
         let impactID = "spell_\(skillID)_impact"
-        let tier = level >= 30 ? "high" : "mid"
+        let tier = level >= GameSession.maxSkillLevel ? "high" : "mid"
         guard let impact = BattlePixels.accentedImpact(impactID, tier: tier) else { return spell }
         return PixelSpell(cast: spell.cast, fly: spell.fly, flyUp: spell.flyUp, impact: impact)
     }

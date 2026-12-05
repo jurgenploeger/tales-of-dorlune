@@ -1251,7 +1251,7 @@ private struct BossPanel: View {
 
     var body: some View {
         let species = boss.monster.flatMap(session.content.monster)
-        let level = boss.level ?? 10
+        let level = boss.level ?? 5
         VStack(alignment: .leading, spacing: 8) {
             if let species {
                 HStack(spacing: 8) {
@@ -1259,7 +1259,7 @@ private struct BossPanel: View {
                     ElementBadge(element: species.element)
                 }
                 .font(HUDStyle.font(13))
-                if level > session.data.hero.level + 2 {
+                if level > session.data.hero.level + 1 {
                     Text(L("This looks really dangerous at your level…")).font(HUDStyle.font(11)).foregroundStyle(SpeechInk.orange)
                 }
             }

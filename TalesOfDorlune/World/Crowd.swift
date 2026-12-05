@@ -167,8 +167,8 @@ final class Crowd {
 
         // Out in the wild adventurers suit the monsters; a town draws all sorts, about your level
         // (so they wear the armour of your stage of the game, and anyone you invite fits in).
-        let levels = def.encounters.map { ($0.levels.first ?? 1)...(($0.levels.last ?? 1) + 3) }
-            ?? max(1, heroLevel - 12)...max(8, heroLevel + 8)
+        let levels = def.encounters.map { ($0.levels.first ?? 1)...(($0.levels.last ?? 1) + 2) }
+            ?? max(1, heroLevel - 6)...max(4, heroLevel + 4)
         // Fewer computer-run adventurers as real players arrive (crowd.json `botDensity`).
         let density = max(0, options.botDensity ?? 1)
         // The market's traders closed for now (`marketOpen`): as many adventurers walk about instead.
@@ -201,7 +201,7 @@ final class Crowd {
             // leader's level, counted among the map's adventurers. Never troublemakers.
             guard slot >= visitors.count, !profile.hostile, left > 0, var ahead = members.last,
                   Double.random(in: 0..<1, using: &rng) < groupChance else { continue }
-            let near = max(1, profile.level - 3)...(profile.level + 3)
+            let near = max(1, profile.level - 2)...(profile.level + 2)
             let size = Int.random(in: sizes, using: &rng)
             for place in 1..<max(1, min(size, left + 1)) {
                 left -= 1
@@ -340,7 +340,7 @@ final class Crowd {
                   spots.allSatisfy({ $0.distance(to: spot) > 46 }) else { continue }
             spots.append(spot)
         }
-        let levels = max(1, market.level - 6)...max(1, market.level + 10)
+        let levels = max(1, market.level - 3)...max(1, market.level + 5)
         for spot in spots {
             let profile = Self.profile(named: names.popLast() ?? L("Trader"), levels: levels, danger: false, climate: def.climate)
             addAdventurer(profile, home: map.cell(at: spot), roam: 0, world: world, trades: true)
@@ -385,7 +385,7 @@ final class Crowd {
     }
 
     /// How far below an adventurer's level the wild monsters they might have caught live.
-    static let companionReach = 30
+    static let companionReach = 15
 
     /// A companion for an adventurer of `level`: a monster they could have caught on the way, one
     /// that can be caught (no bosses) and roams the wild (maps.json encounters) where monsters
@@ -700,7 +700,7 @@ final class Crowd {
             return
         }
         guard !member.leads, let profile = member.profile else { return }
-        let levels = max(1, profile.level - 5)...(profile.level + 5)
+        let levels = max(1, profile.level - 3)...(profile.level + 3)
         var joining: (last: Member, distance: CGFloat)?
         for leader in members where leader.leads && leader.ahead == nil && leader !== host {
             guard let theirs = leader.profile, !theirs.hostile, levels.contains(theirs.level) else { continue }

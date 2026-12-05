@@ -207,7 +207,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
     var rockiness: Double {
         if let rocky = def.theme.hills?.rocky { return min(1, max(0, rocky)) }
         guard let levels = def.encounters?.levels, let low = levels.first, let high = levels.last else { return 0 }
-        return min(1, max(0, (Double(low + high) / 2 - 15) / 70))
+        return min(1, max(0, (Double(low + high) / 2 - 7.5) / 35))
     }
 
     /// How much the ground rises across `cell`, in points (0 off the hills).

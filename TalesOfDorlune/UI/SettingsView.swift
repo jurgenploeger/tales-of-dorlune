@@ -278,7 +278,7 @@ struct SettingsView: View {
                         } message: {
                             Text(testHeroesMessage)
                         }
-                        Text(L("Three level 200 heroes, one of each class, to test with. Only in TestFlight and Xcode."))
+                        Text(L("Three level 100 heroes, one of each class, to test with. Only in TestFlight and Xcode."))
                             .font(HUDStyle.font(10))
                             .foregroundStyle(HUDStyle.dim)
                             .fixedSize(horizontal: false, vertical: true)
@@ -322,9 +322,9 @@ struct SettingsView: View {
     private var testHeroesMessage: String {
         let plan = TestHeroes.plan()
         guard let kept = plan.kept else {
-            return L("There's no game of {hero}'s, so none is deleted: three level 200 heroes are added, one of each class.", ["hero": TestHeroes.keptName])
+            return L("There's no game of {hero}'s, so none is deleted: three level 100 heroes are added, one of each class.", ["hero": TestHeroes.keptName])
         }
-        return L("{hero}'s game is kept and raised to level 200, {count} other games are deleted for good, and a level 200 hero is added for each other class.", ["hero": kept.hero.name, "count": plan.deleted.count])
+        return L("{hero}'s game is kept and raised to level 100, {count} other games are deleted for good, and a level 100 hero is added for each other class.", ["hero": kept.hero.name, "count": plan.deleted.count])
     }
 
     /// A group of settings: its name over it with a gold rule, as every window's groups are

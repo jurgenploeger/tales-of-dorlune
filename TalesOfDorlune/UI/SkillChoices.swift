@@ -174,7 +174,6 @@ private struct SkillTileButton: View {
     /// 2026-12-05, after Kingdom Rush Origins' hero skills). One still to learn has its sockets empty.
     var showsColumn = false
     let onTap: () -> Void
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
         let level = session.skillLevel(skill.id, owner: owner)
@@ -186,9 +185,7 @@ private struct SkillTileButton: View {
         Button(action: onTap) {
             VStack(spacing: 4) {
                 if showsColumn {
-                    // Upright, five sockets of two levels each; on its side, one a level.
-                    SkillGauge(level: isNew ? 0 : level, upright: true,
-                               sockets: verticalSizeClass == .compact ? GameSession.maxSkillLevel : 5)
+                    SkillGauge(level: isNew ? 0 : level, upright: true)
                         .saturation(atGuild ? 0.15 : 1)
                         .opacity(atGuild ? 0.55 : 1)
                         .padding(.bottom, 6)
@@ -382,11 +379,10 @@ struct LevelUpCard: View {
     }
 }
 
-/// A skill's progress: ten segments in a little bar that fill as you raise it, warming from bronze
-/// through silver to gold, and glowing in rainbow colours once mastered. Past mastery the bar fills
-/// again toward the next milestone (`GameSession.skillRank`: Heroic at 20, Epic, Mythic, Legendary at
-/// 50) in that milestone's colour, its name and the level under it. Its label sits under it, so the bar
-/// fits at the end of a skill's row.
+/// A skill's progress: five segments, one a level (the user, 2026-12-05), lit gold as you raise it and
+/// glowing in rainbow colours once mastered, its label under it so the bar fits at the end of a
+/// skill's row; or upright, a column of sockets over a skill's tile. Skills don't grow past mastery
+/// any more, so the paths for a growing skill (`growing`, `rankColor`) no longer show.
 struct SkillGauge: View {
     let level: Int
     /// Upright and with no label: the column of sockets over a skill's tile on the Skills page (the user,
@@ -395,8 +391,8 @@ struct SkillGauge: View {
     var upright = false
     /// The column's width, upright.
     var columnWidth: CGFloat = 32
-    /// How many sockets the column has, upright: one a level (10), or 5 on a phone held upright, each
-    /// two levels, half-lit at an odd level (the user, 2026-12-05: "max 5 bars per skill").
+    /// How many sockets the column has, upright: one a level, five (the user, 2026-12-05: "max 5 bars
+    /// per skill", in both orientations). Fewer would make each stand for several levels, part-lit.
     var sockets = GameSession.maxSkillLevel
 
     private var mastered: Bool { level >= GameSession.maxSkillLevel }
@@ -404,15 +400,6 @@ struct SkillGauge: View {
     /// Past mastery and on the way to the next milestone (or at one, the bar full in its colour).
     private var growing: Bool { level > GameSession.maxSkillLevel }
     private var legendary: Bool { level >= GameSession.skillLevelCap }
-
-    /// Bronze for the first steps, then silver, then gold.
-    private func color(for step: Int) -> Color {
-        switch step {
-        case ...3: Color(red: 0.85, green: 0.55, blue: 0.3)
-        case 4...6: Color(red: 0.8, green: 0.85, blue: 0.92)
-        default: HUDStyle.gold
-        }
-    }
 
     /// The colour of the milestone a growing skill is filling toward (or has just reached).
     private var rankColor: Color {
@@ -425,7 +412,7 @@ struct SkillGauge: View {
         }
     }
 
-    /// How many of the ten segments are filled.
+    /// How many of the five segments are filled.
     private var filled: Int {
         guard growing else { return level }
         return level % 10 == 0 ? 10 : level % 10
@@ -457,10 +444,9 @@ struct SkillGauge: View {
     /// Upright: the ten sockets stacked, the first at the foot, in a dark frame (gold once mastered).
     private var column: some View {
         let count = max(1, min(sockets, GameSession.maxSkillLevel))
-        let few = count < GameSession.maxSkillLevel
-        return VStack(spacing: few ? 2 : 1.5) {
+        return VStack(spacing: 2) {
             ForEach(Array((1...count).reversed()), id: \.self) { index in
-                socket(index, of: count, height: few ? 6 : 3.5)
+                socket(index, of: count, height: 6)
             }
         }
         .padding(2.5)
@@ -523,8 +509,10 @@ struct SkillGauge: View {
             HStack(spacing: 1.5) {
                 ForEach(1...GameSession.maxSkillLevel, id: \.self) { step in
                     RoundedRectangle(cornerRadius: 1.5)
-                        .fill(step <= filled ? (growing ? rankColor : color(for: step)) : Color.white.opacity(0.12))
-                        .frame(width: 7, height: 8)
+                        .fill(step <= filled
+                              ? AnyShapeStyle(LinearGradient(colors: Self.socketGold, startPoint: .top, endPoint: .bottom))
+                              : AnyShapeStyle(Color.white.opacity(0.12)))
+                        .frame(width: 14, height: 8)
                 }
             }
             .padding(2)

@@ -142,10 +142,11 @@ struct Combatant: Identifiable {
         skillLevels[id] ?? Self.naturalSkillLevel(for: level)
     }
 
-    /// Monsters grow into their skills with their own level, mastering them at 18 (your companions'
-    /// are the levels you've raised them to, set on them as they come into a fight).
+    /// Monsters grow into their skills with their own level, mastering them at 8 (your companions'
+    /// are the levels you've raised them to, set on them as they come into a fight). Half the old
+    /// steps at half the old levels: a monster at old level 2L had skill level 1 + L of 10.
     static func naturalSkillLevel(for level: Int) -> Int {
-        min(GameSession.maxSkillLevel, 1 + level / 2)
+        min(GameSession.maxSkillLevel, max(1, (level + 2) / 2))
     }
 
     var isAlive: Bool { hp > 0 && !isCaptured && !hasFled }
@@ -330,7 +331,7 @@ final class BattleEngine {
         let power = max(1, stone?.sealPower ?? 1)
         let weakness = Self.captureWeakness(atHP: target.hpFraction)
         let above = Double(target.level - ((thrower ?? hero)?.level ?? 1))
-        let levelFactor = above > 0 ? max(0.4, 1 - 0.06 * above) : min(1.3, 1 - 0.03 * above)
+        let levelFactor = above > 0 ? max(0.4, 1 - 0.12 * above) : min(1.3, 1 - 0.06 * above)
         let fatigue = pow(0.92, Double(max(0, round - 1)))
         var bonus = captureBonus
         if let thrower, !thrower.isHero { bonus = thrower.classID.flatMap { content.classDef($0).captureBonus } ?? 1 }
@@ -350,24 +351,26 @@ final class BattleEngine {
         return 1 - 0.75 * (hp - captureThreshold) / (1 - captureThreshold)
     }
 
-    /// How much stronger a skill is at `level`: ×1 when learned, ×1.8 when mastered (level 10), then
-    /// gentler, 1.5% of a fresh skill's strength a level, to ×2.4 at your hero's cap (50).
+    /// How much stronger a skill is at `level`: ×1 when learned, ×1.8 when mastered (level 5), a
+    /// fifth more each step. Nothing grows past mastery any more.
     static func skillBoost(_ level: Int) -> Double {
-        let toMastery = 0.8 * Double(min(level, GameSession.maxSkillLevel) - 1) / Double(GameSession.maxSkillLevel - 1)
-        return 1 + toMastery + 0.015 * Double(max(0, level - GameSession.maxSkillLevel))
+        let step = min(max(level, 1), GameSession.maxSkillLevel) - 1
+        return 1 + 0.8 * Double(step) / Double(GameSession.maxSkillLevel - 1)
     }
 
-    /// The same for what a buff raises, gentler still past mastery (0.5% a level, ×2 at 50): a stat
-    /// raised by half again more would make a few buffs all a fight needs.
+    /// The same for what a buff raises.
     static func buffBoost(_ level: Int) -> Double {
-        skillBoost(min(level, GameSession.maxSkillLevel)) + 0.005 * Double(max(0, level - GameSession.maxSkillLevel))
+        skillBoost(level)
     }
 
-    /// Share of a spell's damage that also hits everyone else on the target's side: from
-    /// skill level 5 up (60% of `splash`), growing to the full `splash` when mastered.
+    /// Share of a spell's damage that also hits everyone else on the target's side: from skill
+    /// level 3 up (60% of `splash`; 5 of 10 when there were ten), growing to the full `splash` when
+    /// mastered (5).
     static func splashFraction(of skill: SkillDef, level: Int) -> Double {
-        guard let splash = skill.splash, level >= 5 else { return 0 }
-        return splash * (0.6 + 0.4 * Double(min(level, GameSession.maxSkillLevel) - 5) / Double(GameSession.maxSkillLevel - 5))
+        let from = 3
+        guard let splash = skill.splash, level >= from else { return 0 }
+        let steps = Double(GameSession.maxSkillLevel - from)
+        return splash * (0.6 + 0.4 * Double(min(level, GameSession.maxSkillLevel) - from) / steps)
     }
 
     /// What a buff does at `level`, in stat order: what it raises, by more as the skill grows (×1.8
@@ -947,10 +950,10 @@ final class BattleEngine {
 
     // MARK: - Numbers
 
-    /// Defence softens hits against a constant that grows past level 30, so fights take about
-    /// as many hits at level 100 as at level 30 (stats grow with level; a fixed 30 would not).
+    /// Defence softens hits against a constant that grows past level 15, so fights take about
+    /// as many hits at level 50 as at level 15 (stats grow with level; a fixed 30 would not).
     private func armorConstant(for defender: Combatant) -> Double {
-        30 * max(1, Double(defender.level) / 30)
+        30 * max(1, Double(defender.level) / 15)
     }
 
     /// What a blow (`skill` nil) or a skill would do on average, without luck or criticals: for

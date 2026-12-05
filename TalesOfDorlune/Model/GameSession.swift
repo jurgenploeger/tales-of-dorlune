@@ -295,7 +295,8 @@ final class GameSession {
         slotted.skillsRefunded = true      // nothing to give back: a new game has no skills yet
         slotted.skillPointRewardsTold = true   // nothing done yet to be told of
         slotted.companionSkillPointsTold = true    // no companion yet
-        slotted.levelsRescaled = true      // and on the 200-level scale (a debug level isn't stretched)
+        slotted.levelsRescaled = true      // and on the 100-level scale (a debug level isn't stretched)
+        slotted.levelsHalved = true
         slotted.giftDay = GameSession.dayKey()  // the first daily gift is tomorrow's: today has the story and the tour
         slotted.bankStocked = true         // nothing to put in the bank: a new game starts with it
         let session = GameSession(data: slotted)
@@ -583,10 +584,11 @@ final class GameSession {
 
     // MARK: - Levels
     //
-    // Like Fairyland Online, levels go to 200. There's no rebirth (playtesting 2026-10-17: "The
-    // limit is just level 200"): the Goldleaf gear Elder Oak gives at 200 is the prize at the top.
+    // Levels go to 100 since 0.9.305 (the user, 2026-12-05: "I want heroes to reach max lvl 100"),
+    // each one two of the old 200 (Fairyland Online's cap, `halveLevelsIfNeeded`). There's no rebirth
+    // (playtesting 2026-10-17): the Goldleaf gear Elder Oak gives at the cap is the prize at the top.
 
-    static let levelCap = 200
+    static let levelCap = 100
 
     /// Rebirth was taken out in 0.7.27. A hero reborn before then is put back at the level their
     /// last rebirth started from (101, and 5 more for each earlier one), with the skills they'd
@@ -598,13 +600,13 @@ final class GameSession {
         data.titles = data.titles?.filter { !retired.contains($0) }
         if let title = data.title, retired.contains(title) { data.title = nil }
         guard rebirths > 0 else { save(); return }
-        let level = min(Self.levelCap, 101 + 5 * (rebirths - 1))
+        let level = min(200, 101 + 5 * (rebirths - 1))   // the old 200-level scale, halved after
         if data.hero.level < level {
             data.hero.level = level
             data.hero.exp = 0
         }
         restoreHero()
-        post(L("Rebirth is gone from Dorlune: you're back at level {level}, where your rebirth began.", ["level": data.hero.level]), .reward)
+        post(L("Rebirth is gone from Dorlune: you're back at level {level}, where your rebirth began.", ["level": Self.halvedLevel(data.hero.level)]), .reward)
         checkTitles(quietly: true)
         save()
     }
@@ -643,6 +645,60 @@ final class GameSession {
         }
         if given > 0 { post(L("Helmets and hoods are hats of their own now: yours are in your bag, or on your head."), .reward) }
         save()
+    }
+
+    /// A level on the old 200-level scale on today's 100: two old levels to one, rounded up.
+    static func halvedLevel(_ old: Int) -> Int {
+        min(levelCap, max(1, (old + 1) / 2))
+    }
+
+    /// Since 0.9.305 levels go to 100 and skills to 5 (the user, 2026-12-05: "I want heroes to reach max
+    /// lvl 100. Every 5 levels they earn a skill point to spend"). A save from before is brought over
+    /// once: the hero, companions and friends at half their level (rounded up), the EXP toward the
+    /// next kept (an even old level's is the odd one's whole bar and what it had), and every skill
+    /// known back at level 1, the points it took to raise them free to spend again. After
+    /// `retireRebirthsIfNeeded`, which works on the old scale.
+    func halveLevelsIfNeeded() {
+        guard data.levelsHalved != true else { return }
+        data.levelsHalved = true
+        guard data.hero.level > 1 || data.pets.contains(where: { $0.level > 1 }) else { save(); return }
+        let (level, exp) = Self.halved(level: data.hero.level, exp: data.hero.exp)
+        data.hero.level = level
+        data.hero.exp = level >= Self.levelCap ? min(exp, Self.masteryBar - 1) : exp
+        if var levels = data.hero.skillLevels {
+            for id in levels.keys { levels[id] = 1 }
+            data.hero.skillLevels = levels
+        }
+        for index in data.pets.indices {
+            let (level, exp) = Self.halved(level: data.pets[index].level, exp: data.pets[index].exp)
+            data.pets[index].level = level
+            data.pets[index].exp = level >= Self.levelCap ? 0 : exp
+            if var levels = data.pets[index].skillLevels {
+                for id in levels.keys { levels[id] = 1 }
+                data.pets[index].skillLevels = levels
+            }
+            let stats = stats(of: data.pets[index])
+            data.pets[index].hp = stats.hp
+            data.pets[index].mp = stats.mp
+        }
+        // Read first, then write (see `rescaleLevelsIfNeeded`).
+        if var friends = data.friends {
+            for index in friends.indices {
+                friends[index].level = Self.halvedLevel(friends[index].level)
+            }
+            data.friends = friends
+        }
+        restoreHero()
+        post(L("Levels now go to 100 and skills to 5: you're level {level}, your skills are back at level 1 and their points are yours to spend again.", ["level": data.hero.level]), .reward)
+        save()
+    }
+
+    /// An old level and its EXP on the 100-level scale (`halveLevelsIfNeeded`).
+    static func halved(level old: Int, exp: Int) -> (level: Int, exp: Int) {
+        let level = halvedLevel(old)
+        guard old > 1, old < 200 else { return (level, exp) }
+        let carried = old % 2 == 0 ? oldExpToNext(old - 1) + exp : exp
+        return (level, min(carried, expToNext(level: level) - 1))
     }
 
     /// Maps a level from before the stretch (monsters topped out at 32) onto today's 1–105.
@@ -893,18 +949,18 @@ final class GameSession {
 
     /// What a companion learns as it grows, on top of its kind's own (playtesting 2026-11-01: they
     /// stopped at their kind's one to three; Fairyland Online's pets learned skills by species and
-    /// element as they levelled, Boost, Super Boost, Heal and Full Heal among them): Boost at 30, one
-    /// of its element's at 60 (`elementLessons`), and at 100 Full Heal if it's of light, else Super
+    /// element as they levelled, Boost, Super Boost, Heal and Full Heal among them): Boost at 15, one
+    /// of its element's at 30 (`elementLessons`), and at 50 Full Heal if it's of light, else Super
     /// Boost.
     static func companionLessons(element: Element, level: Int) -> [String] {
         var lessons: [String] = []
-        if level >= 30 { lessons.append("boost") }
-        if level >= 60 { lessons.append(elementLessons[element] ?? "berserk") }
-        if level >= 100 { lessons.append(element == .light ? "full_heal" : "super_boost") }
+        if level >= 15 { lessons.append("boost") }
+        if level >= 30 { lessons.append(elementLessons[element] ?? "berserk") }
+        if level >= 50 { lessons.append(element == .light ? "full_heal" : "super_boost") }
         return lessons
     }
 
-    /// The skill each element teaches a companion at 60: a blow in its own element, Light's mending
+    /// The skill each element teaches a companion at 30: a blow in its own element, Light's mending
     /// and Dark's curse.
     static let elementLessons: [Element: String] = [
         .fire: "ember", .water: "bubble", .wood: "vine_whip", .earth: "rock_throw", .metal: "golden_spin",
@@ -972,16 +1028,19 @@ final class GameSession {
         return L("No skills yet.")
     }
 
-    /// Ten steps from learning a skill to mastering it.
-    static let maxSkillLevel = 10
-    /// Past mastery your hero's skills keep growing, a little stronger every level and grander in
-    /// battle at every ten (`skillRank`), up to 50 (playtesting 2026-10-23: "you should be able to
-    /// continuously improve these skills"). Monsters', companions' and friends' stop at mastery.
-    static let skillLevelCap = 50
+    /// Five steps from learning a skill to mastering it, one bar each on the Skills page (the user,
+    /// 2026-12-05: five bars a skill; ten steps before, and growth past mastery to 50 before that).
+    static let maxSkillLevel = 5
+    /// No skill grows past mastery any more: a point is scarce (one every `levelsPerSkillPoint`
+    /// levels), so a hero picks which skills to master.
+    static let skillLevelCap = maxSkillLevel
+    /// A skill point every five levels (the user, 2026-12-05), twenty by level 100.
+    static let levelsPerSkillPoint = 5
 
-    /// The milestone a skill has reached: 0 before mastery, then one for every ten levels, from
-    /// 1 (Mastered, 10) to 5 (Legendary, 50).
-    static func skillRank(_ level: Int) -> Int { min(5, max(0, level / 10)) }
+    /// The milestone a skill has reached: 0 before mastery, 1 (Mastered) at it. The ranks past it
+    /// (Heroic to Legendary, 20 to 50) went with growth past mastery; their names stay for the
+    /// battle effects that still read a rank.
+    static func skillRank(_ level: Int) -> Int { level >= maxSkillLevel ? 1 : 0 }
 
     static func skillRankName(_ rank: Int) -> String? {
         switch rank {
@@ -1045,11 +1104,12 @@ final class GameSession {
                 || knownSkills(owner: petID).contains { skillLevel($0.id, owner: petID) < Self.skillLevelCap })
     }
 
-    /// One point per level gained, and those bosses and quests give (`rewardSkillPoints`). Learning
-    /// costs one and each upgrade one; points in skills your class no longer has come back.
+    /// One point every `levelsPerSkillPoint` levels, and those bosses and quests give
+    /// (`rewardSkillPoints`). Learning costs one (the skill's first level) and each step up one;
+    /// points in skills your class no longer has come back.
     var unspentSkillPoints: Int {
         let spent = heroSkills.reduce(0) { $0 + skillLevel($1.id) }
-        return max(0, data.hero.level - 1 + (data.hero.bonusSkillPoints ?? 0) + (data.hero.masteryPoints ?? 0) + rewardSkillPoints - spent)
+        return max(0, data.hero.level / Self.levelsPerSkillPoint + (data.hero.bonusSkillPoints ?? 0) + (data.hero.masteryPoints ?? 0) + rewardSkillPoints - spent)
     }
 
     /// Skill points besides the levels' (playtesting 2026-11-01, with more skills than points: "Skill
@@ -1085,19 +1145,24 @@ final class GameSession {
         data.hero.skillLevels = levels
     }
 
-    /// Higher skill levels hit harder and cost a little more: a point a level to mastery, then a
-    /// point every five.
+    /// Higher skill levels hit harder and cost a little more: two points of MP a step to mastery (a
+    /// point a step when there were ten).
     static func mpCost(of skill: SkillDef, level: Int) -> Int {
-        skill.mp + min(level, maxSkillLevel) - 1 + max(0, level - maxSkillLevel) / 5
+        skill.mp + 2 * (min(max(level, 1), maxSkillLevel) - 1)
     }
 
     var canChooseClass: Bool {
         data.hero.classID == "novice" && data.hero.level >= content.classChoiceLevel
     }
 
-    /// EXP for the next level. Past 100 it climbs faster, like Fairyland Online's slow late game:
-    /// twice the old amount by level 140 and 3.5 times by 200.
+    /// EXP for the next level: the two old levels it stands for (`halveLevelsIfNeeded`), so the climb
+    /// to the cap takes what it did. Past half way it climbs faster, like Fairyland Online's slow late game.
     static func expToNext(level: Int) -> Int {
+        oldExpToNext(2 * level - 1) + oldExpToNext(2 * level)
+    }
+
+    /// EXP for the next level on the old 200-level scale: past 100 twice as much by 140, 3.5 times by 200.
+    private static func oldExpToNext(_ level: Int) -> Int {
         let base = 10 + level * level * 5
         guard level > 100 else { return base }
         return Int((Double(base) * (1 + Double(level - 100) / 40)).rounded())
@@ -1109,10 +1174,10 @@ final class GameSession {
         data.hero.mp = stats.mp
     }
 
-    /// Mastery (the user, 2026-11-16: EXP at level 200 "doesn't make sense", and "Yes build the mastery
-    /// bar"): past the level cap EXP still counts, filling a bar as long as the last level's, and each
-    /// full bar is a skill point, as a level was. Skills grow to level 50, more than the levels give.
-    static let masteryBar = expToNext(level: levelCap - 1)
+    /// Mastery (the user, 2026-11-16: EXP at the top level "doesn't make sense", and "Yes build the
+    /// mastery bar"): past the level cap EXP still counts, filling a bar as long as the last
+    /// `levelsPerSkillPoint` levels', and each full bar is a skill point, as those levels were.
+    static let masteryBar = expToNext(level: levelCap - 1) * levelsPerSkillPoint
 
     /// Adds EXP and returns how many levels the hero gained. At the level cap, it fills the mastery bar.
     @discardableResult
@@ -2066,7 +2131,7 @@ final class GameSession {
         let level = adventurer.level
         let goods = content.items.filter { item in
             item.price > 0 && item.capture != true && item.hatches == nil && !content.isTreasure(item.id)
-                && (item.type == .consumable || item.type == .material || abs((item.level ?? 1) - level) <= 12)
+                && (item.type == .consumable || item.type == .material || abs((item.level ?? 1) - level) <= 6)
         }
         let carried = Array(goods.shuffled(using: &rng).prefix(3))
         return wanted.compactMap { offer(.theyBuy, $0, max(Self.sellPrice(of: $0) + 1, Self.sellPrice(of: $0) * 3 / 2)) }
@@ -2187,13 +2252,13 @@ final class GameSession {
 
     /// What a beaten monster counts for in what a fight drops, by its level next to yours
     /// (playtesting 2026-10-30: a level 2 monster beaten at level 179 left five things and gold): in
-    /// full from five levels under you up, a twentieth more for each level over (half again at most),
-    /// a twentieth less for each level further under, down to a tenth. A fight is worth what its
+    /// full from three levels under you up, a tenth more for each level over (half again at most),
+    /// a tenth less for each level further under, down to a tenth. A fight is worth what its
     /// monsters are together, so more of them, and stronger ones, drop more.
     static func dropWorth(level: Int, heroLevel: Int) -> Double {
         let gap = level - heroLevel
-        if gap >= 0 { return min(1.5, 1 + 0.05 * Double(gap)) }
-        return max(0.1, min(1, 1 - 0.05 * Double(-gap - 5)))
+        if gap >= 0 { return min(1.5, 1 + 0.1 * Double(gap)) }
+        return max(0.1, min(1, 1 - 0.1 * Double(-gap - 3)))
     }
 
     /// How likely a won fight is to leave a Homeward Feather: about one in twelve for three monsters
@@ -2203,23 +2268,23 @@ final class GameSession {
 
     /// How likely a won fight is to leave a Waystone Shard: half a feather's chance, and a boss one time in
     /// two. Higher up, more (the user, 2026-11-16: "In higher level places it should have a bit of a
-    /// higher drop rate"): by the beaten monsters' `level`, half as much again at level 60, twice at
-    /// 120, two and a half times from 180, a fight's chance no more than 15%.
+    /// higher drop rate"): by the beaten monsters' `level`, half as much again at level 30, twice at
+    /// 60, two and a half times from 90, a fight's chance no more than 15%.
     static func shardDropChance(boss: Bool, worth: Double, level: Int = 0) -> Double {
         guard !boss else { return 0.5 }
-        let higher = 1 + min(1.5, Double(max(0, level)) / 120)
+        let higher = 1 + min(1.5, Double(max(0, level)) / 60)
         return min(0.15, featherDropChance(boss: false, worth: worth) / 2 * higher)
     }
 
-    /// How likely a beaten wild monster is to drop a piece of equipment: 6%, a point more for each
-    /// level it has over you (up to 16%) and a point less for each below, down to 2% of what it's
+    /// How likely a beaten wild monster is to drop a piece of equipment: 6%, two points more for each
+    /// level it has over you (up to 16%) and two less for each below, down to 2% of what it's
     /// worth (`dropWorth`: 2% to a few levels under, a fifth of a point far under), so stronger fights
     /// pay better; a rare monster 35%, and a boss always.
     static func equipmentDropChance(level: Int, heroLevel: Int, rare: Bool, boss: Bool) -> Double {
         if boss { return 1 }
         if rare { return 0.35 }
         let floor = 0.02 * dropWorth(level: level, heroLevel: heroLevel)
-        return min(0.16, max(floor, 0.06 + 0.01 * Double(level - heroLevel)))
+        return min(0.16, max(floor, 0.06 + 0.02 * Double(level - heroLevel)))
     }
 
     /// How many equipment drops are trinkets (gloves, necklaces, boots, rings and charms). There
@@ -2229,11 +2294,11 @@ final class GameSession {
 
     /// The piece of equipment a beaten monster of `level` drops. One time in three
     /// (`accessoryShare`) a trinket: any up to its level, the stronger ones more often.
-    /// Otherwise a weapon, an armour or the hat that goes with one, from the twelve levels up to its own (the top six from a rare
+    /// Otherwise a weapon, an armour or the hat that goes with one, from the six levels up to its own (the top three from a rare
     /// monster or a boss), the higher ones more often, and three times in four something your
     /// class can use. Bosses' own rare drops aren't in it, nor are quest treasures; those stay theirs.
     func equipmentDrop(level: Int, best: Bool = false) -> ItemDef? {
-        let span = best ? 6 : 12
+        let span = best ? 3 : 6
         let kept = Set(content.monsters.flatMap { $0.drops ?? [] }.map(\.item)).union(content.items.map(\.id).filter(content.isTreasure))
         // Past the best gear a monster can drop, it drops from the top (quest treasures go higher).
         // Gear only: a quest's pieces have levels too, past any gear's.
@@ -2243,7 +2308,7 @@ final class GameSession {
             $0.type.isTrinket && !kept.contains($0.id) && ($0.level ?? 1) <= top && !content.isFestive($0.id)
         }
         if !accessories.isEmpty, Double.random(in: 0..<1) < Self.accessoryShare {
-            let weights = accessories.map { Double($0.level ?? 1) + 10 }
+            let weights = accessories.map { Double($0.level ?? 1) + 5 }
             var roll = Double.random(in: 0..<weights.reduce(0, +))
             for (item, weight) in zip(accessories, weights) {
                 if roll < weight { return item }
@@ -2355,13 +2420,13 @@ final class GameSession {
     /// How hard a quest is for the hero now: how hard it is in itself (`baseDifficulty(of:)`),
     /// eased or toughened by how the level of what it has you fight compares with the hero's
     /// (playtesting 2026-10-23: "if I need to beat enemies that are way lower level than me, the
-    /// quest difficulty is easy"). Twenty levels under the hero is easy whatever the quest.
+    /// quest difficulty is easy"). Ten levels under the hero is easy whatever the quest.
     func difficulty(of quest: QuestDef) -> QuestDifficulty {
         let base = baseDifficulty(of: quest)
         guard let level = level(of: quest) else { return base }
         let gap = level - data.hero.level
-        if gap <= -20 { return .easy }
-        let step = gap <= -8 ? -1 : gap >= 20 ? 2 : gap >= 8 ? 1 : 0
+        if gap <= -10 { return .easy }
+        let step = gap <= -4 ? -1 : gap >= 10 ? 2 : gap >= 4 ? 1 : 0
         return QuestDifficulty(rawValue: min(max(base.rawValue + step, 1), QuestDifficulty.elite.rawValue)) ?? base
     }
 

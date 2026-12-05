@@ -877,8 +877,13 @@ No advanced classes.
   Skills tab shows it greyed with where to go (`guildHint`), and NEW only while a level-up or joining the
   guild has just unlocked it (`Hero.newSkills`, `isNewSkill`). Raising a skill you know is still done
   anywhere. Companions learn on the Companions page as before.
-- Skill levels (ours): a skill point a level, one to learn a skill and one for each step up; ten steps to
-  Mastered (×1.8 damage, ×1 when learned, a point of MP a step). Since 0.7.72 your hero's skills keep growing
+- Skill levels (ours): since 0.9.305 (the user, 2026-12-05: "I want heroes to reach max lvl 100. Every 5
+  levels they earn a skill point to spend") five levels, learning a skill is level 1 and four points raise it
+  to Mastered (×1.8 damage, `maxSkillLevel`, `skillBoost`), shown as five gold sockets (`SkillGauge`); your
+  hero earns a point every five levels (`levelsPerSkillPoint`), companions still one a level; nothing grows past
+  mastery, so the ranks below are gone (`skillRank` is 0 or 1). Saves from before had every skill set back to
+  level 1, its points free again (`halveLevelsIfNeeded`). Before 0.9.305: a skill point a level, one to learn a
+  skill and one for each step up; ten steps to Mastered (×1.8 damage, ×1 when learned, a point of MP a step). Since 0.7.72 your hero's skills keep growing
   past it, to level 50 (playtesting 2026-10-23: "you should be able to continuously improve these skills,
   every level it becomes stronger and at certain milestones the animation in battles becomes grander"):
   1.5% of a fresh skill's strength a level (×2.4 at 50), a point of MP every five, and a milestone every ten
@@ -1170,7 +1175,12 @@ the Wishing Seal, which stays the Monster Book's last reward.
   memory (2026-10-04); check the rates on the ToM wiki.
 - **PK drops:** a player beaten in PvP drops their items. From a playtester's memory (2026-10-04);
   not in any source reachable from a cloud session. Check on the ToM wiki.
-- **Level cap 200, and no rebirth.** FO does have rebirth (the 2026 video), and we had it too until 0.7.26
+- **Level cap 100 (FO's is 200), and no rebirth.** Since 0.9.305 (the user, 2026-12-05) levels go to 100,
+  each one two of FO's: every level in the content halved (rounded up, `tools/halve_levels.py`), class and
+  monster growth doubled, EXP to the next level the two old levels' together (`expToNext`), a monster's EXP and
+  gold per level doubled, and the level gaps the game measures (the tougher battle theme 3 levels up, Auto 3
+  below, seals, drops, quest difficulty, the crowd) halved; saves from before halved once
+  (`GameSession.halveLevelsIfNeeded`). What follows was written at 200, read each level as half. FO does have rebirth (the 2026 video), and we had it too until 0.7.26
   (from level 101, back to level 1 with some strength kept). Since 0.7.27 it's gone (ours, playtesting
   2026-10-17: "Remove the thing that you reborn. The limit is just level 200. There should be armor and
   other wearable items for level 200 for prestige"): level 200 is the top, and the prize there is the

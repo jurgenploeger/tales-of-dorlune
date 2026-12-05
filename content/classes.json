@@ -1,6 +1,6 @@
 {
   "_about": "Races (chosen at character creation) and classes. Everyone starts as a Novice; at classChoiceLevel you join a guild and pick a path. Stats = race base + class growth × (level − 1) + equipment. Each race has its own walk sheet (`art`), plus `sheets` for the other gender; your hair/outfit/skin choices recolour it. `hair` is the race's starting hairstyle (content/appearance.json `styles`).",
-  "classChoiceLevel": 10,
+  "classChoiceLevel": 5,
   "races": [
     {
       "id": "human",
@@ -68,21 +68,21 @@
       "name": "Novice",
       "description": "A fresh adventurer who hasn't chosen a path yet.",
       "growth": {
-        "hp": 9,
-        "mp": 3,
-        "attack": 2,
-        "defense": 2,
-        "magic": 2,
-        "speed": 1
+        "hp": 18,
+        "mp": 6,
+        "attack": 4,
+        "defense": 4,
+        "magic": 4,
+        "speed": 2
       },
       "skills": [
         {
           "skill": "bash",
-          "level": 4
+          "level": 2
         },
         {
           "skill": "first_aid",
-          "level": 8
+          "level": 4
         }
       ]
     },
@@ -92,12 +92,12 @@
       "guild": "Warrior Guild",
       "description": "Front-line fighters with the most HP, attack and defense. Hits hard with blades and axes.",
       "growth": {
-        "hp": 14,
-        "mp": 2,
-        "attack": 4,
-        "defense": 3,
-        "magic": 1,
-        "speed": 1
+        "hp": 28,
+        "mp": 4,
+        "attack": 8,
+        "defense": 6,
+        "magic": 2,
+        "speed": 2
       },
       "skills": [
         {
@@ -110,35 +110,35 @@
         },
         {
           "skill": "protection",
-          "level": 12
+          "level": 6
         },
         {
           "skill": "power_strike",
-          "level": 20
+          "level": 10
         },
         {
           "skill": "whirlwind",
-          "level": 40
+          "level": 20
         },
         {
           "skill": "berserk",
-          "level": 50
+          "level": 25
         },
         {
           "skill": "charge",
-          "level": 65
+          "level": 33
         },
         {
           "skill": "rush",
-          "level": 80
+          "level": 40
         },
         {
           "skill": "impact",
-          "level": 100
+          "level": 50
         },
         {
           "skill": "double_combo",
-          "level": 120
+          "level": 60
         }
       ]
     },
@@ -148,12 +148,12 @@
       "guild": "Arcane Circle",
       "description": "Masters of elemental spells and healing. Frail, but their magic is devastating when it hits a weak spot.",
       "growth": {
-        "hp": 8,
-        "mp": 7,
-        "attack": 1,
-        "defense": 1,
-        "magic": 5,
-        "speed": 2
+        "hp": 16,
+        "mp": 14,
+        "attack": 2,
+        "defense": 2,
+        "magic": 10,
+        "speed": 4
       },
       "skills": [
         {
@@ -162,63 +162,63 @@
         },
         {
           "skill": "fire_bolt",
-          "level": 10
+          "level": 5
         },
         {
           "skill": "curse",
-          "level": 12
+          "level": 6
         },
         {
           "skill": "recovery",
-          "level": 15
+          "level": 8
         },
         {
           "skill": "bridge_of_light",
-          "level": 20
+          "level": 10
         },
         {
           "skill": "poison",
-          "level": 25
+          "level": 13
         },
         {
           "skill": "stone_spike",
-          "level": 30
+          "level": 15
         },
         {
           "skill": "revive",
-          "level": 35
+          "level": 18
         },
         {
           "skill": "holy_glow",
-          "level": 40
+          "level": 20
         },
         {
           "skill": "bless",
-          "level": 45
+          "level": 23
         },
         {
           "skill": "leaf_storm",
-          "level": 50
+          "level": 25
         },
         {
           "skill": "guardianship",
-          "level": 60
+          "level": 30
         },
         {
           "skill": "blessing",
-          "level": 70
+          "level": 35
         },
         {
           "skill": "dancing_fountain",
-          "level": 85
+          "level": 43
         },
         {
           "skill": "spiritual_lance",
-          "level": 105
+          "level": 53
         },
         {
           "skill": "meteor_blast",
-          "level": 140
+          "level": 70
         }
       ]
     },
@@ -228,12 +228,12 @@
       "guild": "Wildfolk Lodge",
       "description": "Friends of every creature. Much better at capturing monsters, and their companions share all battle EXP.",
       "growth": {
-        "hp": 11,
-        "mp": 4,
-        "attack": 3,
-        "defense": 2,
-        "magic": 2,
-        "speed": 2
+        "hp": 22,
+        "mp": 8,
+        "attack": 6,
+        "defense": 4,
+        "magic": 4,
+        "speed": 4
       },
       "captureBonus": 1.6,
       "petExpShare": 1.0,
@@ -248,43 +248,43 @@
         },
         {
           "skill": "wild_call",
-          "level": 20
+          "level": 10
         },
         {
           "skill": "animal_training",
-          "level": 25
+          "level": 13
         },
         {
           "skill": "revive",
-          "level": 30
+          "level": 15
         },
         {
           "skill": "mend_beast",
-          "level": 40
+          "level": 20
         },
         {
           "skill": "boost",
-          "level": 50
+          "level": 25
         },
         {
           "skill": "dodge_whip",
-          "level": 65
+          "level": 33
         },
         {
           "skill": "beast_lore",
-          "level": 80
+          "level": 40
         },
         {
           "skill": "super_boost",
-          "level": 100
+          "level": 50
         },
         {
           "skill": "full_heal",
-          "level": 120
+          "level": 60
         },
         {
           "skill": "beast_impact",
-          "level": 150
+          "level": 75
         }
       ]
     }
