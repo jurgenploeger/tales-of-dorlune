@@ -230,8 +230,8 @@ enum DebugLaunch {
     static var mapTurn: Double? { flags["turn"].flatMap(Double.init) }
     /// `arrange`: battles open with the buttons already wiggling, ready to rearrange.
     static var arrangesButtons: Bool { flags["arrange"] != nil }
-    /// `more`: battles open with the More buttons out (Auto and the pace among them).
-    static var opensMore: Bool { flags["more"] != nil }
+    /// `stripstart`: battles open with the commands' strip scrolled to its left end, not on Attack.
+    static var opensStripAtStart: Bool { flags["stripstart"] != nil }
     /// `skills`: battles open with the first skill's card over the row, as when its button is held.
     static var showsSkillCard: Bool { flags["skills"] != nil }
 

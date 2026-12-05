@@ -457,7 +457,7 @@ final class BattleController {
     /// The Seal Stones in the bag, plainest first and a Wishing Seal last.
     var stones: [ItemDef] { session.sealStoneKinds }
 
-    /// True when a hurt party member could use a healing item, so Items moves out from under "More".
+    /// True when a hurt party member could use a healing item, so Items glows green and shows a heart in the strip.
     var needsHealing: Bool {
         guard items.contains(where: { ($0.heal ?? 0) > 0 }) else { return false }
         return party.contains { $0.isAlive && Double($0.hp) <= Double($0.stats.hp) * 0.35 }

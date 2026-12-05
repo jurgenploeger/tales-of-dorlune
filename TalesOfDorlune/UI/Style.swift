@@ -620,6 +620,8 @@ struct SideScroll<Content: View>: View {
     /// Scrolls on toward the edge given, for the chevrons; nil, none.
     var step: ((HorizontalEdge) -> Void)?
     var chevronTop: CGFloat = 0
+    /// Where it opens (`.trailing`: scrolled to its right end); nil, its left.
+    var anchor: UnitPoint? = nil
     @ViewBuilder let content: () -> Content
     @State private var contentWidth: CGFloat = 0
     @State private var viewWidth: CGFloat = 0
@@ -628,10 +630,11 @@ struct SideScroll<Content: View>: View {
     @State private var space = UUID()
 
     init(fade: CGFloat = 28, step: ((HorizontalEdge) -> Void)? = nil, chevronTop: CGFloat = 0,
-         @ViewBuilder content: @escaping () -> Content) {
+         anchor: UnitPoint? = nil, @ViewBuilder content: @escaping () -> Content) {
         self.fade = fade
         self.step = step
         self.chevronTop = chevronTop
+        self.anchor = anchor
         self.content = content
     }
 
@@ -657,6 +660,7 @@ struct SideScroll<Content: View>: View {
                 })
         }
         .coordinateSpace(name: space)
+        .defaultScrollAnchor(anchor)
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewWidth = $0 }
         .mask(
