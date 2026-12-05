@@ -99,8 +99,9 @@ enum TownFence {
             done.insert(other)
             // Draw from the west/north end to the east/south end.
             let (from, to) = step.0 + step.1 * -1 > 0 ? (cell, other) : (other, cell)
-            let node = gate(arch, from: map.center(of: from), to: map.center(of: to),
-                            top: depthPiece(gateArt + "_top", art: art), side: depthPiece(gateArt + "_side", art: art))
+            let a = map.center(of: from), b = map.center(of: to)
+            let node = CartoonGate.parts(gateArt, rising: b.y >= a.y).map { cartoonGate($0, from: a, to: b) }
+                ?? gate(arch, from: a, to: b, top: depthPiece(gateArt + "_top", art: art), side: depthPiece(gateArt + "_side", art: art))
             world.addChild(node)
             placed.gates.append(node)
         }
@@ -481,23 +482,93 @@ enum TownFence {
         context.restoreGState()
     }
 
-    /// A texture `size` points big, drawn at two pixels per point.
-    private static func render(size: CGSize, _ body: (CGContext) -> Void) -> SKTexture {
-        let scale: CGFloat = 2
+    /// A cartoon gate's flat pieces (art/cartoon/gate, debug `cartoonworld`): its front, a strip of its roof
+    /// that tiles along it, and a post's side, each painted for the way the gate runs (lit from the top left
+    /// either way), 3 pixels a point, 86 points tall (1.8 × the hero).
+    struct CartoonGate {
+        let arch: CGImage
+        let tile: CGImage
+        let side: CGImage
+        static let height: CGFloat = 86
+        /// The roof's front edge this far under the arch's highest point (the art's own join).
+        static let roofDrop: CGFloat = 3
+        /// The posts' sides this far in from the arch's ends (past the vines, onto the timber).
+        static let sideInset: CGFloat = 5.0 / 3
+
+        static func parts(_ id: String, rising: Bool) -> CartoonGate? {
+            guard DebugLaunch.cartoonWorld else { return nil }
+            let stem = id + (rising ? "_rising_right" : "_rising_left")
+            func load(_ part: String) -> CGImage? {
+                Bundle.main.url(forResource: stem + "_" + part, withExtension: "png", subdirectory: "art/cartoon/gate")
+                    .flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
+            }
+            guard let arch = load("arch").flatMap(cropped), let side = load("side").flatMap(cropped),
+                  let tile = load("top_tile").flatMap(cropped) else { return nil }
+            return CartoonGate(arch: arch, tile: tile, side: side)
+        }
+    }
+
+    /// A cartoon gate from `a` to `b` (`CartoonGate`), put together as the art's own diagram does: both
+    /// posts' sides back into the screen (the near post's outside, the far post's inside, seen through the
+    /// opening), the roof tiled along the top and laid back, the front over them.
+    static func cartoonGate(_ parts: CartoonGate, from a: CGPoint, to b: CGPoint) -> SKSpriteNode {
+        let pad: CGFloat = 2
+        let height = CartoonGate.height
+        let span = CGVector(dx: b.x - a.x, dy: b.y - a.y)
+        let c = CGFloat(0.5).squareRoot() * WorldMap.tileSize
+        let back = CGVector(dx: (span.dy >= 0 ? -c : c) * gateThickness, dy: c / 2 * gateThickness)
+        let gateSize = CGSize(width: abs(span.dx) + abs(back.dx) + pad * 2, height: abs(span.dy) + back.dy + height + pad * 2)
+        let left = min(0, span.dx, back.dx, span.dx + back.dx)
+        let start = CGPoint(x: pad - left, y: span.dy >= 0 ? pad : gateSize.height - height - back.dy - pad)
+        // The roof strip as long as the front, its tile repeated along it.
+        let roof = tiled(parts.tile, to: parts.arch.width)
+        let length = (span.dx * span.dx + span.dy * span.dy).squareRoot()
+        let inset = span * (CartoonGate.sideInset / max(1, length))
+        let texture = render(size: gateSize, scale: 3, smooth: true) { context in
+            draw(parts.side, in: context, from: start + inset, along: back, part: nil, height: height)
+            draw(parts.side, in: context, from: start + CGVector(dx: span.dx - inset.dx, dy: span.dy - inset.dy), along: back, part: nil, height: height)
+            drawTop(roof, in: context, from: start + CGVector(dx: 0, dy: height - CartoonGate.roofDrop), along: span, back: back, part: nil)
+            draw(parts.arch, in: context, from: start, along: span, part: nil, height: height)
+        }
+        let node = SKSpriteNode(texture: texture, size: gateSize)
+        node.anchorPoint = CGPoint(x: start.x / gateSize.width, y: start.y / gateSize.height)
+        node.position = a
+        node.zPosition = -(a.y + b.y) / 2
+        node.userData = ["gateSpan": NSValue(cgVector: span), "gateBack": NSValue(cgVector: back)]
+        return node
+    }
+
+    /// `tile` repeated side by side to `width` pixels.
+    private static func tiled(_ tile: CGImage, to width: Int) -> CGImage {
+        let h = tile.height
+        guard width > 0, let context = CGContext(data: nil, width: width, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                                 space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return tile }
+        context.interpolationQuality = .none
+        var x = 0
+        while x < width {
+            context.draw(tile, in: CGRect(x: x, y: 0, width: tile.width, height: h))
+            x += tile.width
+        }
+        return context.makeImage() ?? tile
+    }
+
+    /// A texture `size` points big, drawn at two pixels per point (cartoon art: three, smooth).
+    private static func render(size: CGSize, scale: CGFloat = 2, smooth: Bool = false, _ body: (CGContext) -> Void) -> SKTexture {
         guard let context = CGContext(data: nil, width: Int((size.width * scale).rounded(.up)), height: Int((size.height * scale).rounded(.up)),
                                       bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         else { return SKTexture() }
-        context.interpolationQuality = .none
+        context.interpolationQuality = smooth ? .high : .none
         // Hard edges: smoothed, each piece's ends came out half clear and a seam a pixel wide showed
         // between every two (the user, 2026-11-18).
-        context.setAllowsAntialiasing(false)
-        context.setShouldAntialias(false)
+        context.setAllowsAntialiasing(smooth)
+        context.setShouldAntialias(smooth)
         context.scaleBy(x: scale, y: scale)
         body(context)
         guard let image = context.makeImage() else { return SKTexture() }
         let texture = SKTexture(cgImage: image)
-        texture.filteringMode = .nearest
+        texture.filteringMode = smooth ? .linear : .nearest
         return texture
     }
 

@@ -236,12 +236,19 @@ enum DebugLaunch {
     static var dragBy: CGFloat? { flags["dragby"].flatMap(Double.init).map { CGFloat($0) } }
     /// `stripdemo`: the battle strip rearranged by itself, then the companion's turn (for a recording).
     static var stripDemo: Bool { flags["stripdemo"] != nil }
+    /// `cstripdemo`: the same on your companion's turn (its skill carried left past Guard, `dragby=` places), then it guards.
+    static var companionStripDemo: Bool { flags["cstripdemo"] != nil }
     /// `order=guard+attack+skills+…`: the battle strip's order saved, its first at the right end.
     static var buttonOrder: [String]? { flags["order"].map { $0.split(separator: "+").map(String.init) } }
     /// `cartoon`: the hero is drawn as the cartoon starter (art/outfits `cartoon_starter`), not yet in play;
     /// `cartoondye=<dye id>` dyes its tunic.
     static var cartoonHero: Bool { flags["cartoon"] != nil }
+    /// `nocartoon`: the pixel hero whatever the setting says, for captures.
+    static var noCartoonHero: Bool { flags["nocartoon"] != nil }
     static var cartoonDye: String? { flags["cartoondye"] }
+    /// `cartoonworld`: the cartoon repaints of the starting land's trees and bushes (art/cartoon/props) and
+    /// Meadowbrook's cartoon gate (art/cartoon/gate) instead of the pixel art, not yet in play.
+    static var cartoonWorld: Bool { flags["cartoonworld"] != nil }
     /// `stripstart`: battles open with the commands' strip scrolled to its left end, not on Attack.
     static var opensStripAtStart: Bool { flags["stripstart"] != nil }
     /// `skills`: battles open with the first skill's card over the row, as when its button is held.
@@ -648,6 +655,9 @@ enum DebugLaunch {
         // `curve` (or `nocurve`): the night by a curve on every pixel (Settings → Richer night colours), or not.
         if flags["curve"] != nil { UserDefaults.standard.set(true, forKey: GameSettings.curveNightKey) }
         if flags["nocurve"] != nil { UserDefaults.standard.set(false, forKey: GameSettings.curveNightKey) }
+        // Settings > Advanced's Cartoon hero (preview), saved as the switch saves it.
+        if flags["cartoonon"] != nil { UserDefaults.standard.set(true, forKey: GameSettings.cartoonHeroKey) }
+        if flags["cartoonoff"] != nil { UserDefaults.standard.set(false, forKey: GameSettings.cartoonHeroKey) }
         if flags["book"] != nil {
             for (index, monster) in Content.shared.monsters.prefix(24).enumerated() {
                 session.sawMonster(monster.id, level: 3 + index)

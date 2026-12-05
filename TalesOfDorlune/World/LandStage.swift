@@ -1855,7 +1855,7 @@ final class LandStage {
                 let own = art.sprite(prop.art)
                 let texture = art.gradedTile(prop.art, palette: land.theme.palette).map { image -> SKTexture in
                     let made = SKTexture(cgImage: image)
-                    made.filteringMode = .nearest
+                    made.filteringMode = art.isCartoon(prop.art) ? .linear : .nearest
                     return made
                 } ?? own.texture
                 sprite = SpriteArt(texture: texture, size: own.size)

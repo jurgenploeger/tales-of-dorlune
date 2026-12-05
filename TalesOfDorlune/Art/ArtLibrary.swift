@@ -192,14 +192,14 @@ final class ArtLibrary {
     /// library over from the map you came from.
     func gradedTile(_ id: String, palette: MapPalette?) -> CGImage? {
         guard let image = sourceImage(id) else { return nil }
-        guard let palette else { return image }
+        guard let palette, !isCartoon(id) else { return image }
         return Recolor.grade(palette, image: image) ?? image
     }
 
     /// The sprite's image with the current map's palette, for ground, scenery and buildings.
     private func gradedImage(_ id: String) -> CGImage? {
         guard let image = sourceImage(id) else { return nil }
-        guard let palette, Self.gradedKinds.contains(kind(of: id)) else { return image }
+        guard let palette, Self.gradedKinds.contains(kind(of: id)), !isCartoon(id) else { return image }
         return Recolor.grade(palette, image: image) ?? image
     }
 
@@ -309,6 +309,19 @@ final class ArtLibrary {
         asset(id)?.kind ?? "monster"
     }
 
+    /// A cartoon repaint of `id` (art/cartoon/props/<id>.png, 3 pixels a point, drawn smooth and not graded
+    /// to the land's palette), with debug `cartoonworld` only (docs/ai-sprite-test/cartoon-hero/2_world_scale_plan.md).
+    func cartoonURL(_ id: String) -> URL? {
+        guard DebugLaunch.cartoonWorld else { return nil }
+        return Bundle.main.url(forResource: id, withExtension: "png", subdirectory: "art/cartoon/props")
+    }
+
+    /// Whether `id` is drawn from its cartoon repaint (`cartoonURL`).
+    func isCartoon(_ id: String) -> Bool { cartoonURL(id) != nil }
+
+    /// Cartoon art is drawn at 3 pixels a point.
+    static let cartoonScale: CGFloat = 1.0 / 3
+
     private func pngURL(_ id: String) -> URL? {
         Bundle.main.url(forResource: id, withExtension: "png", subdirectory: "art/sprites")
     }
@@ -318,7 +331,7 @@ final class ArtLibrary {
         if let cached = gradedTextures[id] ?? textures[id] { return cached }
         guard let image = gradedImage(id) else { return nil }
         let texture = SKTexture(cgImage: image)
-        texture.filteringMode = .nearest
+        texture.filteringMode = isCartoon(id) ? .linear : .nearest
         remember(image, for: texture)
         if Self.gradedKinds.contains(kind(of: id)) {
             gradedTextures[id] = texture
@@ -334,6 +347,8 @@ final class ArtLibrary {
     private func sourceImage(_ id: String, depth: Int = 0, shut: Bool = false) -> CGImage? {
         // "raw:<id>": the art as it's drawn, graded for no map (the sea, the same blue round every land).
         if id.hasPrefix("raw:") { return sourceImage(String(id.dropFirst(4)), depth: depth, shut: shut) }
+        // Its own cartoon repaint (not one derived from another's: those keep their pixel art).
+        if depth == 0, !shut, let url = cartoonURL(id), let image = UIImage(contentsOfFile: url.path)?.cgImage { return image }
         if let url = pngURL(id), let image = UIImage(contentsOfFile: url.path)?.cgImage {
             return shut ? eyesShut(in: image, as: id, frames: sheetFrames(id, width: image.width, height: image.height)) : image
         }
@@ -2013,7 +2028,7 @@ final class ArtLibrary {
             let frame = cycle.chibi == nil ? cycle.frames(.down).first : cycle.standing(.down)
             return SpriteArt(texture: frame ?? SKTexture(), size: cycle.size)
         }
-        let scale = CGFloat(asset(id)?.scale ?? 1)
+        let scale = isCartoon(id) ? Self.cartoonScale : CGFloat(asset(id)?.scale ?? 1)
         if let texture = generatedTexture(id) {
             return SpriteArt(texture: texture, size: texture.size() * scale)
         }

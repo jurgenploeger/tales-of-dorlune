@@ -576,13 +576,14 @@ private struct TurnClockPill: View {
 /// the thumb rests and where the strip opens every fight, then the skills, Guard, Items, Capture, Run,
 /// Auto and the fight's pace further left. One order, yours (`GameSession.battleButtons`, its first at
 /// the right end), every command and every skill a place of its own, saved with your game and the same
-/// on your hero's turn and your companion's: your companion's skills, in its order, where your first skill
-/// stands, and what it can't do (Run, Items, Capture) dimmed where it stands. Nothing moves with the fight (playtesting
+/// on your hero's turn and your companion's for the commands; your companion's skills each a place of its
+/// own on its turn, where you put them, saved for that companion (`GameSession.companionBattleButtons(for:)`),
+/// and what it can't do (Run, Items, Capture) dimmed where it stands. Nothing moves with the fight (playtesting
 /// 2026-10-30): Capture stays in its place, faded while there's nothing to seal, and Items glows green
 /// where it is when someone is low on HP. It scrolls sideways when they don't all fit, faded at an edge
 /// with more past it, a chevron only at the left (it opens at its right end).
 /// Holding any button makes them all wiggle, like the iPhone home screen: drag one (a skill too, on its
-/// own, between any two; your companion's stay where your first skill is) and the others make room, let go to drop it, tap Done or anywhere off the strip to stop; Reset
+/// own, between any two; your companion's too, on its turn) and the others make room, let go to drop it, tap Done or anywhere off the strip to stop; Reset
 /// puts the order back. While they wiggle no battle button works, and a skill tapped shows its card.
 private struct BattleStrip: View {
     let controller: BattleController
@@ -590,8 +591,14 @@ private struct BattleStrip: View {
     /// left doesn't (the user, 2026-11-25).
     var chip = true
 
-    /// While rearranging: the order, its first at the right end (nil otherwise).
+    /// While rearranging: the order, its first at the right end (nil otherwise): yours, or on its turn
+    /// your companion's (its skills "cskill:<id>").
     @State private var editing: [String]?
+    /// Whose order `editing` is: your companion's (set when rearranging starts).
+    @State private var editingForCompanion = false
+    /// Reset order tapped while rearranging: on Done the defaults come back for your hero and this
+    /// companion before the order you leave is saved.
+    @State private var resetting = false
     /// Where each place in the strip sits, measured in the strip's own space outside the scrolling, for the
     /// drag and the chevrons.
     @State private var frames: [String: CGRect] = [:]
@@ -625,20 +632,16 @@ private struct BattleStrip: View {
 
     private var forCompanion: Bool { controller.choosingForCompanion }
     private var skills: [SkillDef] { forCompanion ? controller.companionSkills : controller.skills }
-    private var order: [String] { editing ?? controller.session.battleButtons }
-    /// A companion's skill's place: shown, not a place in your order.
-    private static let companionPrefix = "cskill:"
-    /// The strip's places left to right. On your companion's turn your skills give way to its own, in its
-    /// order, where the first of yours (the one nearest Attack) stands.
-    private var places: [String] {
-        var order = self.order
-        if forCompanion {
-            let at = order.firstIndex { $0.hasPrefix("skill:") } ?? (order.firstIndex(of: "attack").map { $0 + 1 } ?? 0)
-            order.removeAll { $0.hasPrefix("skill:") }
-            order.insert(contentsOf: controller.companionSkills.reversed().map { Self.companionPrefix + $0.id }, at: min(at, order.count))
-        }
-        return order.reversed()
+    private var order: [String] { editing ?? savedOrder }
+    /// The order saved for whoever is choosing: yours, or on its turn your companion's.
+    private var savedOrder: [String] {
+        if forCompanion, let pet = controller.session.activePet { return controller.session.companionBattleButtons(for: pet) }
+        return controller.session.battleButtons
     }
+    /// A companion's skill's place.
+    private static let companionPrefix = GameSession.companionSkillPrefix
+    /// The strip's places left to right.
+    private var places: [String] { order.reversed() }
     private var buttonIDs: [String] { places }
 
     /// The skill a place shows, yours or (on its turn) your companion's.
@@ -689,6 +692,8 @@ private struct BattleStrip: View {
             controller.arrangingButtons = !settled
         }
         .onChange(of: controller.arrangingButtons) { _, on in if !on, editing != nil { finish() } }
+        // The turn passing mid-move (Auto): the order saved for whoever it was.
+        .onChange(of: forCompanion) { _, _ in if editing != nil { finish() } }
         // The strip can go mid-move (Auto playing the round): its hold goes with it, or the clock and
         // Auto would wait for it forever.
         .onDisappear {
@@ -763,8 +768,6 @@ private struct BattleStrip: View {
     private func place(_ id: String, size: CGFloat, reader: ScrollViewProxy) -> some View {
         let isDragged = dragging == id
         let centre = isDragged ? slotMid(of: id) ?? dragPoint.x : 0
-        // Your companion's skills stay where your first skill is: they aren't places in your order.
-        let movable = !id.hasPrefix(Self.companionPrefix)
         return Group {
             if let skill = skill(at: id) {
                 skillButton(skill, place: id, size: size)
@@ -783,7 +786,7 @@ private struct BattleStrip: View {
         .offset(x: isDragged ? dragPoint.x - grab - centre : 0, y: isDragged ? -8 : 0)
         .shadow(color: .black.opacity(isDragged ? 0.45 : 0), radius: 8, x: 0, y: 6)
         .zIndex(isDragged ? 1 : 0)
-        .gesture(drag(id, reader: reader), including: editing != nil && movable ? .all : .subviews)
+        .gesture(drag(id, reader: reader), including: editing != nil ? .all : .subviews)
     }
 
     // MARK: Buttons
@@ -842,11 +845,7 @@ private struct BattleStrip: View {
         } onDetails: {
             show(skill)
         }
-        if id.hasPrefix(Self.companionPrefix) {
-            button
-        } else {
-            button.modifier(MoveActions(move: { move(id, by: $0) }))
-        }
+        button.modifier(MoveActions(move: { move(id, by: $0) }))
     }
 
     private func tint(for id: String) -> RoundCommandButton.Tint {
@@ -913,7 +912,8 @@ private struct BattleStrip: View {
                 .minimumScaleFactor(0.8)
             Button(L("Reset order")) {
                 UISelectionFeedbackGenerator().selectionChanged()
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { editing = controller.session.defaultBattleOrder }
+                resetting = true
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { editing = defaultOrder }
             }
                 .font(HUDStyle.font(12))
                 .foregroundStyle(HUDStyle.text)
@@ -946,16 +946,42 @@ private struct BattleStrip: View {
         hideCard?.cancel()
         card = nil
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        editing = controller.session.battleButtons
+        startEditing()
+    }
+
+    private func startEditing() {
+        editingForCompanion = forCompanion
+        resetting = false
+        editing = savedOrder
+    }
+
+    /// The default for whoever is choosing (Reset order): your commands and skills, or the commands with
+    /// your companion's skills just left of Attack.
+    private var defaultOrder: [String] {
+        let commands = controller.session.defaultBattleOrder.filter { !$0.hasPrefix("skill:") }
+        guard forCompanion else { return controller.session.defaultBattleOrder }
+        var order = commands
+        let at = order.firstIndex(of: "attack").map { $0 + 1 } ?? 0
+        order.insert(contentsOf: controller.companionSkills.reversed().map { Self.companionPrefix + $0.id }, at: at)
+        return order
     }
 
     /// Saves the order and stops the wiggle.
     private func finish() {
         edgeScroll?.cancel()
         edgeScroll = nil
-        if let editing { controller.arrangeButtons(editing) }
+        if let editing {
+            if resetting { controller.resetButtons() }
+            save(editing, forCompanion: editingForCompanion)
+        }
+        resetting = false
         dragging = nil
         editing = nil
+    }
+
+    /// Saves an order, yours or (on its turn) your companion's.
+    private func save(_ order: [String], forCompanion: Bool) {
+        if forCompanion { controller.arrangeCompanionButtons(order) } else { controller.arrangeButtons(order) }
     }
 
     /// The drag that moves a place while rearranging: picked up at once (a nudge), the others making room
@@ -1009,17 +1035,8 @@ private struct BattleStrip: View {
         return frame.midX + CGFloat(i - j) * unit
     }
 
-    /// Your order from the strip's places left to right. On your companion's turn your skills go back
-    /// where its stand (together, in the order they had), or where they were when it has none.
-    private func newOrder(_ leftToRight: [String]) -> [String] {
-        var new = Array(leftToRight.reversed())
-        guard forCompanion else { return new }
-        let yours = order.filter { $0.hasPrefix("skill:") }
-        let at = new.firstIndex { $0.hasPrefix(Self.companionPrefix) } ?? order.firstIndex { $0.hasPrefix("skill:") } ?? new.count
-        new.removeAll { $0.hasPrefix(Self.companionPrefix) }
-        new.insert(contentsOf: yours, at: min(at, new.count))
-        return new
-    }
+    /// The order from the strip's places left to right (its first at the right end).
+    private func newOrder(_ leftToRight: [String]) -> [String] { Array(leftToRight.reversed()) }
 
     /// One place left or right (VoiceOver's Move left and Move right), saved at once unless rearranging.
     private func move(_ id: String, by step: Int) {
@@ -1030,7 +1047,7 @@ private struct BattleStrip: View {
         leftToRight.swapAt(from, to)
         let new = newOrder(leftToRight)
         withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-            if editing != nil { editing = new } else { controller.arrangeButtons(new) }
+            if editing != nil { editing = new } else { save(new, forCompanion: forCompanion) }
         }
     }
 
@@ -1080,8 +1097,9 @@ private struct BattleStrip: View {
             controller.arrangeButtons(saved)
         }
         if DebugLaunch.stripDemo, !forCompanion, editing == nil { demo(); return }
+        if DebugLaunch.companionStripDemo, forCompanion, editing == nil { demo(); return }
         guard DebugLaunch.arrangesButtons, editing == nil else { return }
-        editing = controller.session.battleButtons
+        startEditing()
         guard let id = DebugLaunch.draggedButton else { return }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(1.5))
@@ -1099,14 +1117,16 @@ private struct BattleStrip: View {
             try? await Task.sleep(for: .seconds(2))
             arrange()
             try? await Task.sleep(for: .seconds(2))
-            // The leftmost skill on screen, carried two places right, between two others.
-            let visible = places.filter { ($0.hasPrefix("skill:")) && (frames[$0]?.minX ?? -1) >= SideScroll<EmptyView>.chevronRoom }
-            guard let id = visible.first, let frame = frames[id] else { return }
+            // The leftmost skill on screen, carried two places right, between two others; on your
+            // companion's turn its rightmost skill, carried left past Guard.
+            let companion = forCompanion
+            let visible = places.filter { $0.hasPrefix(companion ? Self.companionPrefix : "skill:") && (frames[$0]?.minX ?? -1) >= SideScroll<EmptyView>.chevronRoom }
+            guard let id = companion ? visible.last : visible.first, let frame = frames[id] else { return }
             grab = 0
             dragPoint = CGPoint(x: frame.midX, y: frame.midY)
             dragging = id
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            let distance = 2.5 * (RoundTile.size + CommandRow.spacing)
+            let distance = (companion ? -(DebugLaunch.dragBy ?? 2.5) : 2.5) * (RoundTile.size + CommandRow.spacing)
             for step in 1...40 {
                 try? await Task.sleep(for: .milliseconds(30))
                 dragPoint.x = frame.midX + distance * CGFloat(step) / 40
@@ -1352,7 +1372,7 @@ private struct BattleCommand {
 }
 
 /// The home-screen wiggle for buttons being rearranged, each a little out of step with the others.
-/// About 3° each way, all at once, neighbours tilting opposite ways and each a little out of step
+/// About 3.5° each way, all at once, neighbours tilting opposite ways and each a little out of step
 /// (`seed`), like the iPhone home screen; drawn from the clock, so a still catches it tilted. Under
 /// Reduce Motion nothing turns: a gold dashed ring round the button says it can be moved instead.
 private struct Wiggle: ViewModifier {
@@ -1382,7 +1402,7 @@ private struct Wiggle: ViewModifier {
     private func angle(at date: Date) -> Double {
         let period = 0.28 + Double(seed % 3) * 0.02
         let wave = sin(2 * .pi * date.timeIntervalSinceReferenceDate / period + Double(seed) * 0.8)
-        return 3 * wave * (seed.isMultiple(of: 2) ? 1 : -1)
+        return 3.5 * wave * (seed.isMultiple(of: 2) ? 1 : -1)
     }
 }
 
