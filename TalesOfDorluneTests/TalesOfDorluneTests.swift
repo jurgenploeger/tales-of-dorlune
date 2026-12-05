@@ -2174,14 +2174,19 @@ struct RulesTests {
 
     @Test func battleButtonsKeepYourOrder() {
         let session = GameSession.newGame(name: "Test", raceID: "human")
+        // The one strip read from the right (the user, 2026-12-05).
+        #expect(GameSession.defaultBattleButtons == ["attack", "skills", "guard", "items", "capture", "run", "auto", "pace"])
         #expect(session.battleButtons == GameSession.defaultBattleButtons)
         // Your own order sticks.
-        session.data.battleButtons = ["guard", "more", "attack", "items", "run", "capture"]
-        #expect(session.battleButtons == ["guard", "more", "attack", "items", "run", "capture"])
-        // Skills pinned beside Attack in older versions drop out, and so does the old Skills button
-        // (the skills are buttons of their own now); a missing command comes back at the end.
+        session.data.battleButtons = ["guard", "attack", "skills", "items", "run", "capture", "pace", "auto"]
+        #expect(session.battleButtons == ["guard", "attack", "skills", "items", "run", "capture", "pace", "auto"])
+        // An order from before the one strip (More's divider, pinned skills, the old Skills button) starts
+        // again from the default.
         session.data.battleButtons = ["skill:bash", "attack", "skills", "more", "items", "skill:first_aid", "guard"]
-        #expect(session.battleButtons == ["attack", "more", "items", "guard", "capture", "run"])
+        #expect(session.battleButtons == GameSession.defaultBattleButtons)
+        // Unknown and repeated ids drop out; a missing command comes back at the left end.
+        session.data.battleButtons = ["pace", "skill:bash", "skills", "attack", "attack"]
+        #expect(session.battleButtons == ["pace", "skills", "attack", "guard", "items", "capture", "run", "auto"])
     }
 
     @Test func questFlow() {

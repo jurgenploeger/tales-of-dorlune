@@ -27,10 +27,21 @@ struct BattleView: View {
                     .transition(.opacity)
             }
 
+            // While the strip's buttons wiggle, a tap anywhere off it stops them, and nothing on the field
+            // takes a tap meanwhile.
+            if controller.arrangingButtons, controller.phase == .command {
+                Color.black.opacity(0.001)
+                    .ignoresSafeArea()
+                    .onTapGesture { controller.arrangingButtons = false }
+                    .accessibilityHidden(true)
+            }
+
             commands
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .padding(.trailing, 14)
-                .padding(.bottom, controller.phase == .command ? CommandRow.captionRoom : 14)
+                // The strip's names are in its height; on a phone with no room under the screen's edge
+                // they stay clear of the frame counter in its bottom corner when it shows.
+                .padding(.bottom, (controller.phase == .command ? 8 : 14) + counterRoom)
                 // While a round plays nothing here takes a tap, but Auto's button, to take over.
                 .allowsHitTesting(controller.phase != .animating || controller.isAuto)
 
@@ -40,9 +51,24 @@ struct BattleView: View {
                     .modalFade()
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { safeBottom = $0 }
         .animation(.spring(response: 0.35, dampingFraction: 0.75), value: controller.phase)
         .animation(.spring(response: 0.35, dampingFraction: 0.75), value: controller.choosingForCompanion)
         .animation(.spring(response: 0.35, dampingFraction: 0.75), value: controller.isAuto)
+    }
+
+    /// The bottom safe area, for `counterRoom`.
+    @State private var safeBottom: CGFloat = 0
+    @AppStorage(GameSettings.devStatsKey) private var devStats = false
+
+    /// SpriteKit's frame counter sits in the screen's bottom-right corner, under the strip's names on a
+    /// phone without a home bar (an iPhone SE): room for it there while it shows (`SpriteKitView`).
+    private var counterRoom: CGFloat {
+        var shows = devStats
+        #if DEBUG
+        if !DebugLaunch.hidesFrameCounter { shows = true }
+        #endif
+        return shows ? max(0, 24 - safeBottom) : 0
     }
 
     /// With a turn clock: the time to choose runs as a ring round your own face in the party's row
@@ -105,15 +131,10 @@ struct BattleView: View {
     private var commands: some View {
         switch controller.phase {
         case .command:
-            if controller.choosingForCompanion {
-                CompanionPad(controller: controller, chip: !(ringed || controller.lockIns != nil))
-                    .padding(.top, 64)
-                    .transition(.scale(scale: 0.6, anchor: .bottomTrailing).combined(with: .opacity))
-            } else {
-                CommandPad(controller: controller)
-                    .padding(.top, 64)   // clear of the log line
-                    .transition(.scale(scale: 0.6, anchor: .bottomTrailing).combined(with: .opacity))
-            }
+            // One strip for your hero's turn and your companion's: the same buttons in the same places.
+            BattleStrip(controller: controller, chip: !(ringed || controller.lockIns != nil))
+                .padding(.top, 64)   // clear of the log line
+                .transition(.scale(scale: 0.6, anchor: .bottomTrailing).combined(with: .opacity))
         case .items:
             ChoiceCard(title: L("Items"), onBack: controller.back) {
                 if controller.items.isEmpty {
@@ -550,205 +571,274 @@ private struct TurnClockPill: View {
 
 // MARK: - Commands
 
-/// The commands in one strip along the bottom, all the same size (the user, 2026-12-05: one slider
-/// holds every command, no More): your skills, then Auto and the fight's pace, then the commands in
-/// your order right to left, your first (Attack unless you change it) at the right end where the
-/// thumb rests and where the strip opens every fight. It scrolls sideways when they don't all fit,
-/// faded and with a chevron at an edge with more past it (`SkillRow`). Nothing moves with the fight
-/// (playtesting 2026-10-30: "Don't change the order of the battle buttons based on the state"):
-/// Capture stays in its place, faded while there's nothing to seal, and Items glows green where it is
-/// when someone is low on HP. Holding a command makes them all wiggle, like the iPhone home screen:
-/// drag them into any order, then tap Done.
-private struct CommandPad: View {
+/// The battle's one strip of commands along the bottom, every button the same size, each with its name
+/// under it (the user, 2026-12-05). Read from the right: Attack at the right end where the thumb rests
+/// and where the strip opens every fight, then the skills of whoever is choosing, Guard, Items, Capture,
+/// Run, Auto and the fight's pace further left. One order, yours (`GameSession.battleButtons`, its first
+/// at the right end), saved with your game and the same on your hero's turn and your companion's: the
+/// same buttons in the same places, its own skills in the skills' place, in its own order, and what it
+/// can't do (Run, Items, Capture) dimmed where it stands. Nothing moves with the fight (playtesting
+/// 2026-10-30): Capture stays in its place, faded while there's nothing to seal, and Items glows green
+/// where it is when someone is low on HP. It scrolls sideways when they don't all fit, faded at an edge
+/// with more past it, a chevron only at the left (it opens at its right end).
+/// Holding any button makes them all wiggle, like the iPhone home screen: drag one (the skills move as
+/// one) and the others make room, let go to drop it, tap Done or anywhere off the strip to stop; Reset
+/// puts the order back. While they wiggle no battle button works, and a skill tapped shows its card.
+private struct BattleStrip: View {
     let controller: BattleController
-    /// While rearranging: the commands' order, first first (nil otherwise).
+    /// Whether the chip shows whose turn it is on your companion's: only where the party's row bottom
+    /// left doesn't (the user, 2026-11-25).
+    var chip = true
+
+    /// While rearranging: the order, its first at the right end (nil otherwise).
     @State private var editing: [String]?
-    /// Where each button sits, for working out what a dragged button is over.
+    /// Where each place in the strip sits (and each skill in the skills' place, "skill:<id>"), measured
+    /// in the strip's own space outside the scrolling, for the drag and the chevrons.
     @State private var frames: [String: CGRect] = [:]
     @State private var dragging: String?
     @State private var dragPoint: CGPoint = .zero
-    /// The button last swapped with, so hovering over it doesn't swap back and forth.
-    @State private var lastTarget: String?
+    /// How far right of the dragged place's middle it was picked up.
+    @State private var grab: CGFloat = 0
+    /// Scrolling on while a dragged button is held near an edge.
+    @State private var edgeScroll: Task<Void, Never>?
+    /// The skill whose card shows.
+    @State private var card: String?
+    @State private var hideCard: Task<Void, Never>?
+    @State private var width: CGFloat = 0
+    @State private var stripWidth: CGFloat = 0
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    private let buttonSize = CommandRow.size
-    private static let space = "commandPad"
+    private static let space = "BattleStrip"
+    /// Room above the buttons inside the strip's clip, for Items' green glow, a press and a lifted button.
+    private static let topRoom: CGFloat = 10
+    /// Room under them inside the strip: their names (`CommandCaption`), then their shadows.
+    private static let bottomRoom: CGFloat = CommandRow.captionRoom + shadowRoom
+    private static let shadowRoom: CGFloat = 6
+    /// Room either side of the buttons, for a shadow or glow past a button's edge.
+    private static let edgeRoom: CGFloat = 6
+    /// On its side, room kept at the left for the lock-in strip's faces.
+    private static let lockInRoom: CGFloat = 190
+    /// How near an edge a dragged button scrolls the strip on.
+    private static let edgeZone: CGFloat = 44
+    /// What your companion can't do: dimmed in their places on its turn.
+    private static let heroOnly: Set<String> = ["run", "items", "capture"]
+
+    private var forCompanion: Bool { controller.choosingForCompanion }
+    private var skills: [SkillDef] { forCompanion ? controller.companionSkills : controller.skills }
+    private var order: [String] { editing ?? controller.session.battleButtons }
+    /// The strip's places left to right; the skills' place only when there are skills to show.
+    private var places: [String] {
+        order.reversed().filter { $0 != GameSession.skillsSlot || !skills.isEmpty }
+    }
+    /// Every button left to right, a skill as "skill:<id>", for the chevrons to find the nearest hidden one.
+    private var buttonIDs: [String] {
+        places.flatMap { $0 == GameSession.skillsSlot ? skills.map { "skill:" + $0.id } : [$0] }
+    }
 
     var body: some View {
-        Group {
-            if let editing {
-                editPad(editing)
-            } else {
-                pad
+        VStack(alignment: .trailing, spacing: 12) {
+            if editing != nil {
+                editBar
+                    .transition(.scale(scale: 0.8, anchor: .bottomTrailing).combined(with: .opacity))
+            } else if chip, forCompanion, let companion = controller.companion {
+                HStack(spacing: 8) {
+                    SpriteImage(art: companion.art, size: 30)
+                    Text(L("{companion}'s turn", ["companion": companion.name]))
+                        .font(HUDStyle.font(13))
+                        .foregroundStyle(HUDStyle.text)
+                }
+                .padding(.leading, 8)
+                .padding(.trailing, 12)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(HUDStyle.ink.opacity(0.88)).overlay(Capsule().strokeBorder(HUDStyle.gold.opacity(0.7), lineWidth: 1.5)))
             }
-        }
-        .coordinateSpace(name: Self.space)
-        .onAppear { if DebugLaunch.arrangesButtons, editing == nil { arrange() } }
-        // Moving the buttons around isn't choosing: the turn clock waits.
-        .onChange(of: editing == nil) { _, settled in controller.holdTurnClock(!settled, for: "arrange") }
-        // The pad can go mid-move (AUTO tapped while the buttons wiggle plays the round): its hold
-        // goes with it, or the clock and Auto would wait for it forever.
-        .onDisappear { controller.holdTurnClock(false, for: "arrange") }
-    }
-
-    /// Your commands in your order (`GameSession.battleButtons`), the first the big one; once some
-    /// waited behind More (`GameSession.moreDivider`), which is only skipped now.
-    private var order: [String] {
-        controller.session.battleButtons.filter { $0 != GameSession.moreDivider }
-    }
-
-    /// Auto and the fight's pace: in the strip after the skills, before the commands.
-    private static let paceIDs = ["auto", "pace"]
-
-    /// The strip's commands left to right: Auto, the pace, then yours right to left, the first last.
-    private var stripIDs: [String] { Self.paceIDs + order.reversed() }
-
-    private var pad: some View {
-        let ids = stripIDs
-        let main = order.first
-        return SkillRow(controller: controller, skills: controller.skills, others: 0,
-                        onSize: { controller.commandButtonSize = $0 },
-                        commands: ids,
-                        command: { id, size in AnyView(button(id, size: size, isMain: id == main)) }) { _, _ in
-            EmptyView()
-        } tail: { _ in
-            EmptyView()
+            row
+                .overlay(alignment: .top) {
+                    if let id = card, let skill = skills.first(where: { $0.id == id }) {
+                        SkillCard(skill: skill, level: level(of: skill), cost: cost(of: skill), enoughMP: mp >= cost(of: skill))
+                            // Its foot a little above the buttons, over the middle of the row.
+                            .alignmentGuide(.top) { $0[.bottom] + 16 }
+                            .allowsHitTesting(false)
+                            .transition(.scale(scale: 0.85, anchor: .bottom).combined(with: .opacity))
+                    }
+                }
         }
         .padding(.leading, 14)
+        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: card)
+        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: editing == nil)
         .animation(.spring(response: 0.38, dampingFraction: 0.72), value: controller.canCapture)
         .animation(.spring(response: 0.38, dampingFraction: 0.72), value: controller.needsHealing)
-    }
-
-    private func arrange() {
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { editing = order }
-    }
-
-    // MARK: Rearranging
-
-    private func editPad(_ order: [String]) -> some View {
-        VStack(alignment: .trailing, spacing: 22) {
-            HStack(spacing: 8) {
-                Text(L("Drag to rearrange"))
-                    .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.text)
-                Button(L("Reset")) {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                        editing = GameSession.defaultBattleButtons.filter { $0 != GameSession.moreDivider }
-                    }
-                }
-                    .font(HUDStyle.font(12))
-                    .foregroundStyle(HUDStyle.text)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Capsule().fill(.white.opacity(0.15)))
-                Button {
-                    controller.arrangeButtons(order)
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { editing = nil }
-                } label: {
-                    Text(L("Done"))
-                        .font(HUDStyle.font(13))
-                        .foregroundStyle(HUDStyle.ink)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(HUDStyle.gold))
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Capsule().fill(HUDStyle.ink.opacity(0.85)))
-
-            // The commands as they play: the first at the right end, the rest right to left (on up
-            // into a second row when they don't fit).
-            RightToLeftRows(spacing: CommandRow.spacing) {
-                ForEach(order, id: \.self) { id in editTile(id, size: buttonSize, isMain: id == order.first) }
-            }
-            .padding(.leading, 14)
+        .onAppear(perform: debugStart)
+        // Moving the buttons around isn't choosing: the turn clock waits, and a tap off the strip stops it
+        // (`BattleView`'s catcher, `BattleController.arrangingButtons`).
+        .onChange(of: editing == nil) { _, settled in
+            controller.holdTurnClock(!settled, for: "arrange")
+            controller.arrangingButtons = !settled
+        }
+        .onChange(of: controller.arrangingButtons) { _, on in if !on, editing != nil { finish() } }
+        // The strip can go mid-move (Auto playing the round): its hold goes with it, or the clock and
+        // Auto would wait for it forever.
+        .onDisappear {
+            controller.holdTurnClock(false, for: "arrange")
+            controller.arrangingButtons = false
+            edgeScroll?.cancel()
+            hideCard?.cancel()
         }
     }
 
-    /// A wiggling button that can be dragged; taps do nothing while rearranging.
-    private func editTile(_ id: String, size: CGFloat, isMain: Bool = false) -> some View {
+    /// Upright as wide as the screen, closed up at the right; on its side no wider than the room right of
+    /// the lock-in strip.
+    private var row: some View {
+        let upright = verticalSizeClass != .compact
+        let reach = upright ? width : max(0, width - Self.lockInRoom)
+        return VStack(spacing: 0) {
+            // The room across, measured apart from the strip (measured on itself, a strip wider than the
+            // screen measured itself as the room it had; playtesting 2026-10-30).
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: 0)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            strip
+                .frame(maxWidth: width > 0 ? reach : nil, alignment: .trailing)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .onAppear { controller.commandButtonSize = RoundTile.size }
+    }
+
+    private var strip: some View {
+        let size = RoundTile.size
+        let spacing = CommandRow.spacing
+        let count = CGFloat(max(1, buttonIDs.count))
+        let whole = count * size + (count - 1) * spacing + 2 * Self.edgeRoom
+        return ScrollViewReader { reader in
+            // The chevron level with the buttons' middles, not the strip's (its room below is deeper).
+            SideScroll(fade: 18, step: { edge in
+                guard let next = hidden(toward: edge) else { return }
+                withAnimation(.easeOut(duration: 0.25)) { reader.scrollTo(next, anchor: .center) }
+            }, chevronTop: (Self.topRoom - Self.bottomRoom) / 2,
+               // Opens at its right end, on Attack, every fight.
+               anchor: DebugLaunch.opensStripAtStart ? nil : .trailing, trailingChevron: false) {
+                HStack(alignment: .top, spacing: spacing) {
+                    ForEach(places, id: \.self) { id in
+                        place(id, size: size, reader: reader)
+                    }
+                }
+                .padding(.top, Self.topRoom)
+                .padding(.bottom, Self.bottomRoom)
+                .padding(.horizontal, Self.edgeRoom)
+            }
+            // While rearranging a drag moves a button, not the strip; it scrolls on by itself near an edge.
+            .scrollDisabled(editing != nil)
+            .coordinateSpace(name: Self.space)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stripWidth = $0 }
+        }
+        .frame(maxWidth: whole)
+        // In the row as tall as its buttons and their names: the room for the glow above and the shadows
+        // below is inside the clip, so they show, but outside the layout.
+        .padding(.top, -Self.topRoom)
+        .padding(.bottom, -Self.shadowRoom)
+    }
+
+    /// One place in the strip: a command, or the skills of whoever is choosing.
+    private func place(_ id: String, size: CGFloat, reader: ScrollViewProxy) -> some View {
         let isDragged = dragging == id
-        let center = frames[id].map { CGPoint(x: $0.midX, y: $0.midY) } ?? dragPoint
-        return button(id, size: size, isMain: isMain)
-            .allowsHitTesting(false)
-            .modifier(Wiggle(active: !isDragged))
-            .contentShape(Rectangle())
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[id] = $0 }
-            .scaleEffect(isDragged ? 1.15 : 1)
-            .offset(isDragged ? CGSize(width: dragPoint.x - center.x, height: dragPoint.y - center.y) : .zero)
-            .zIndex(isDragged ? 1 : 0)
-            .gesture(
-                DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
-                    .onChanged { value in
-                        if dragging != id {
-                            dragging = id
-                            lastTarget = nil
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        }
-                        dragPoint = value.location
-                        drag(id, over: value.location)
+        let wiggling = editing != nil && !isDragged
+        let centre = frames[id]?.midX ?? dragPoint.x
+        return Group {
+            if id == GameSession.skillsSlot {
+                HStack(alignment: .top, spacing: CommandRow.spacing) {
+                    ForEach(Array(skills.enumerated()), id: \.element.id) { index, skill in
+                        skillButton(skill, size: size)
+                            .modifier(Wiggle(active: wiggling, seed: index, size: size))
+                            .id("skill:" + skill.id)
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames["skill:" + skill.id] = $0 }
                     }
-                    .onEnded { _ in
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
-                            dragging = nil
-                            lastTarget = nil
-                        }
-                    }
-            )
+                }
+            } else {
+                button(id, size: size)
+                    .modifier(Wiggle(active: wiggling, seed: order.firstIndex(of: id) ?? 0, size: size))
+                    .id(id)
+            }
+        }
+        // While rearranging the buttons themselves take no tap: the place is dragged as a whole.
+        .allowsHitTesting(editing == nil)
+        .contentShape(Rectangle())
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[id] = $0 }
+        .scaleEffect(isDragged ? 1.08 : 1, anchor: .top)
+        .offset(x: isDragged ? dragPoint.x - grab - centre : 0, y: isDragged ? -6 : 0)
+        .shadow(color: .black.opacity(isDragged ? 0.35 : 0), radius: 6, x: 0, y: 4)
+        .zIndex(isDragged ? 1 : 0)
+        .gesture(drag(id, reader: reader), including: editing == nil ? .subviews : .all)
     }
 
-    /// Moves the dragged button into the place of whatever it's over (iPhone home screen style).
-    private func drag(_ id: String, over point: CGPoint) {
-        guard var order = editing, let from = order.firstIndex(of: id) else { return }
-        guard let target = frames.first(where: { $0.key != id && order.contains($0.key) && $0.value.contains(point) })?.key else {
-            lastTarget = nil
-            return
-        }
-        guard target != lastTarget, let to = order.firstIndex(of: target) else { return }
-        lastTarget = target
-        order.move(fromOffsets: [from], toOffset: to > from ? to + 1 : to)
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { editing = order }
-        UISelectionFeedbackGenerator().selectionChanged()
-    }
+    // MARK: Buttons
 
     @ViewBuilder
-    private func button(_ id: String, size: CGFloat, isMain: Bool = false) -> some View {
+    private func button(_ id: String, size: CGFloat) -> some View {
         switch id {
         case "auto":
-            // Faded where it can't play (a boss, a duel, monsters too strong for it); a tap says why.
-            RoundCommandButton(title: L("Auto"), icon: .paw, size: size, tint: controller.isAuto ? .lit : .normal) {
-                SoundEffects.shared.play(.tap, volume: 0.7)
-                controller.toggleAuto()
+            if forCompanion {
+                // On your companion's turn: it decides for itself this round.
+                RoundCommandButton(title: L("Auto"), icon: .paw, size: size, tint: .quiet, onHold: arrange) {
+                    controller.letCompanionDecide()
+                }
+                .modifier(MoveActions(move: { move(id, by: $0) }))
+            } else {
+                // Faded where it can't play (a boss, a duel, monsters too strong for it); a tap says why.
+                RoundCommandButton(title: L("Auto"), icon: .paw, size: size, tint: controller.isAuto ? .lit : .normal,
+                                   onHold: arrange, dimmed: !controller.isAuto && !controller.canAuto) {
+                    SoundEffects.shared.play(.tap, volume: 0.7)
+                    controller.toggleAuto()
+                }
+                .accessibilityHint(controller.isAuto ? L("Auto is on. Tap to choose yourself.") : L("Auto: fight on your own."))
+                .modifier(MoveActions(move: { move(id, by: $0) }))
             }
-            .opacity(!controller.isAuto && !controller.canAuto ? 0.5 : 1)
-            .accessibilityHint(controller.isAuto ? L("Auto is on. Tap to choose yourself.") : L("Auto: fight on your own."))
         case "pace":
             let fast = controller.speed > 1
             RoundCommandButton(title: L("Pace"), icon: .wind, size: size, tint: fast ? .lit : .normal,
-                               text: fast ? "2×" : "1×") {
+                               onHold: arrange, text: fast ? "2×" : "1×") {
                 SoundEffects.shared.play(.tap, volume: 0.7)
                 controller.toggleSpeed()
             }
             .accessibilityHint(fast ? L("Battle speed: double. Tap for normal.") : L("Battle speed: normal. Tap for double."))
+            .modifier(MoveActions(move: { move(id, by: $0) }))
         default:
             let info = BattleCommand(id)
-            let faded = id == "capture" && !controller.canCapture
-            RoundCommandButton(title: info.title, icon: id == "items" && controller.needsHealing ? .heartPlus : info.icon,
-                               size: size, tint: tint(for: id, main: isMain), onHold: arrange) {
+            let heroOnly = forCompanion && Self.heroOnly.contains(id)
+            let faded = heroOnly || (id == "capture" && !controller.canCapture)
+            RoundCommandButton(title: info.title, icon: id == "items" && controller.needsHealing && !heroOnly ? .heartPlus : info.icon,
+                               size: size, tint: heroOnly ? .normal : tint(for: id), onHold: arrange, dimmed: faded) {
                 perform(id)
             }
-            .saturation(faded ? 0 : 1)
-            .opacity(faded ? 0.5 : 1)
+            .accessibilityHint(heroOnly ? L("Only on your hero's turn") : "")
+            .modifier(MoveActions(move: { move(id, by: $0) }))
         }
     }
 
-    private func tint(for id: String, main: Bool) -> RoundCommandButton.Tint {
-        if id == "capture" { return .normal }
+    private func skillButton(_ skill: SkillDef, size: CGFloat) -> some View {
+        // No MP badge in battle (the user, 2026-12-05): its name under it; holding it wiggles the strip,
+        // and a tap while they wiggle (or VoiceOver's Skill details) shows its card with its MP.
+        SkillCommandButton(skill: skill, cost: cost(of: skill), usable: controller.canUse(skill), size: size,
+                           picked: card == skill.id, showsCost: false, caption: true) {
+            use(skill)
+        } onHold: {
+            arrange()
+        } onDetails: {
+            show(skill)
+        }
+        .modifier(MoveActions(move: { move(GameSession.skillsSlot, by: $0) }))
+    }
+
+    private func tint(for id: String) -> RoundCommandButton.Tint {
         if id == "items", controller.needsHealing { return .heal }
-        return main ? .primary : .normal
+        return id == "attack" ? .primary : .normal
     }
 
     private func perform(_ id: String) {
+        if forCompanion, Self.heroOnly.contains(id) {
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            return
+        }
         switch id {
         case "attack": controller.attack()
         case "items": controller.openItems()
@@ -758,6 +848,228 @@ private struct CommandPad: View {
         case "capture": if controller.canCapture { controller.capture() }
         default: break
         }
+    }
+
+    // MARK: Skills
+
+    /// Whoever is choosing: your companion on its turn, else your hero.
+    private var mp: Int { (forCompanion ? controller.companion?.mp : controller.hero?.mp) ?? 0 }
+
+    private func level(of skill: SkillDef) -> Int {
+        forCompanion ? controller.companionLevel(of: skill) : controller.level(of: skill)
+    }
+
+    private func cost(of skill: SkillDef) -> Int {
+        forCompanion ? controller.companionCost(of: skill) : controller.cost(of: skill)
+    }
+
+    /// A greyed skill does nothing but say why (`BattleController.useSkill`).
+    private func use(_ skill: SkillDef) {
+        hideCard?.cancel()
+        card = nil
+        if !controller.canUse(skill) { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
+        controller.useSkill(skill)
+    }
+
+    /// Its card, for a few seconds or until a skill is tapped.
+    private func show(_ skill: SkillDef) {
+        card = skill.id
+        hideCard?.cancel()
+        hideCard = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            card = nil
+        }
+    }
+
+    // MARK: Rearranging
+
+    private var editBar: some View {
+        HStack(spacing: 8) {
+            Text(L("Drag to rearrange"))
+                .font(HUDStyle.font(11))
+                .foregroundStyle(HUDStyle.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Button(L("Reset order")) {
+                UISelectionFeedbackGenerator().selectionChanged()
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { editing = GameSession.defaultBattleButtons }
+            }
+                .font(HUDStyle.font(12))
+                .foregroundStyle(HUDStyle.text)
+                .lineLimit(1)
+                .padding(.horizontal, 10)
+                .frame(minHeight: 32)
+                .background(Capsule().fill(.white.opacity(0.15)))
+                .contentShape(Capsule())
+            Button {
+                finish()
+            } label: {
+                Text(L("Done"))
+                    .font(HUDStyle.font(13))
+                    .foregroundStyle(HUDStyle.ink)
+                    .lineLimit(1)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 32)
+                    .background(Capsule().fill(HUDStyle.gold))
+                    .contentShape(Capsule())
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(Capsule().fill(HUDStyle.ink.opacity(0.85)))
+    }
+
+    /// Every button wiggles, a little nudge to say so.
+    private func arrange() {
+        guard editing == nil else { return }
+        hideCard?.cancel()
+        card = nil
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        editing = controller.session.battleButtons
+    }
+
+    /// Saves the order and stops the wiggle.
+    private func finish() {
+        edgeScroll?.cancel()
+        edgeScroll = nil
+        if let editing { controller.arrangeButtons(editing) }
+        dragging = nil
+        editing = nil
+    }
+
+    /// The drag that moves a place while rearranging: picked up at once (a nudge), the others making room
+    /// as its middle passes theirs, dropped where it is on letting go. Barely moved, it was a tap: on a
+    /// skill, its card.
+    private func drag(_ id: String, reader: ScrollViewProxy) -> some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
+            .onChanged { value in
+                guard editing != nil else { return }
+                if dragging != id {
+                    guard let frame = frames[id] else { return }
+                    grab = value.startLocation.x - frame.midX
+                    dragPoint = value.location
+                    dragging = id
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                }
+                dragPoint = value.location
+                moveDragged()
+                scrollNearEdge(at: value.location.x, reader: reader)
+            }
+            .onEnded { value in
+                edgeScroll?.cancel()
+                edgeScroll = nil
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { dragging = nil }
+                let tapped = abs(value.translation.width) < 6 && abs(value.translation.height) < 6
+                if tapped, id == GameSession.skillsSlot,
+                   let skill = skills.first(where: { frames["skill:" + $0.id]?.contains(value.location) == true }) {
+                    show(skill)
+                }
+            }
+    }
+
+    /// Puts the dragged place where its middle is among the others' middles (theirs don't move with it, so
+    /// it doesn't swap back and forth on a boundary).
+    private func moveDragged() {
+        guard let id = dragging, let order = editing else { return }
+        let centre = dragPoint.x - grab
+        var leftToRight = places.filter { $0 != id }
+        let before = leftToRight.filter { (frames[$0]?.midX ?? .infinity) < centre }.count
+        leftToRight.insert(id, at: before)
+        guard leftToRight != places else { return }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { editing = Self.order(leftToRight, keeping: order) }
+        UISelectionFeedbackGenerator().selectionChanged()
+    }
+
+    /// An order from the strip's places left to right, the skills' place kept where it was when it isn't
+    /// shown (nobody's skills to show).
+    private static func order(_ leftToRight: [String], keeping old: [String]) -> [String] {
+        var new = Array(leftToRight.reversed())
+        if !new.contains(GameSession.skillsSlot), let at = old.firstIndex(of: GameSession.skillsSlot) {
+            new.insert(GameSession.skillsSlot, at: min(at, new.count))
+        }
+        return new
+    }
+
+    /// One place left or right (VoiceOver's Move left and Move right), saved at once unless rearranging.
+    private func move(_ id: String, by step: Int) {
+        var leftToRight = places
+        guard let from = leftToRight.firstIndex(of: id) else { return }
+        let to = from + step
+        guard leftToRight.indices.contains(to) else { return }
+        leftToRight.swapAt(from, to)
+        let new = Self.order(leftToRight, keeping: order)
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+            if editing != nil { editing = new } else { controller.arrangeButtons(new) }
+        }
+    }
+
+    /// Held near an edge, a dragged button scrolls the strip on toward it, a button at a time.
+    private func scrollNearEdge(at x: CGFloat, reader: ScrollViewProxy) {
+        let edge: HorizontalEdge? = x < Self.edgeZone ? .leading : x > stripWidth - Self.edgeZone ? .trailing : nil
+        guard let edge else {
+            edgeScroll?.cancel()
+            edgeScroll = nil
+            return
+        }
+        guard edgeScroll == nil else { return }
+        edgeScroll = Task { @MainActor in
+            while !Task.isCancelled {
+                if let next = hidden(toward: edge) {
+                    withAnimation(.easeOut(duration: 0.3)) { reader.scrollTo(next, anchor: edge == .leading ? .leading : .trailing) }
+                    try? await Task.sleep(for: .milliseconds(320))
+                    // The finger stayed, what's under it moved.
+                    moveDragged()
+                }
+                try? await Task.sleep(for: .milliseconds(180))
+            }
+        }
+    }
+
+    /// The nearest button hidden past `edge` (not the one being dragged): under the left chevron or
+    /// beyond it, or past the right edge's fade.
+    private func hidden(toward edge: HorizontalEdge) -> String? {
+        let dragged: Set<String> = dragging.map { $0 == GameSession.skillsSlot ? Set(skills.map { "skill:" + $0.id }) : [$0] } ?? []
+        let ids = buttonIDs.filter { !dragged.contains($0) }
+        switch edge {
+        case .leading:
+            let room = SideScroll<EmptyView>.chevronRoom
+            return ids.last { (frames[$0]?.minX ?? 0) < room - 1 }
+        case .trailing:
+            return ids.first { (frames[$0]?.maxX ?? 0) > stripWidth - Self.edgeRoom - 12 }
+        }
+    }
+
+    /// Debug `arrange` (the buttons wiggling), `dragbutton=<id>` (that one picked up and carried a
+    /// place and a half left) and `order=<id>+<id>…` (a saved order, first at the right end).
+    private func debugStart() {
+        // Debug `skills`: the first skill's card, for screenshots.
+        if DebugLaunch.showsSkillCard, card == nil { card = skills.first?.id }
+        if let saved = DebugLaunch.buttonOrder, controller.session.data.battleButtons != saved {
+            controller.arrangeButtons(saved)
+        }
+        guard DebugLaunch.arrangesButtons, editing == nil else { return }
+        editing = controller.session.battleButtons
+        guard let id = DebugLaunch.draggedButton else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.5))
+            guard let frame = frames[id] else { return }
+            grab = 0
+            dragging = id
+            dragPoint = CGPoint(x: frame.midX - 1.5 * (RoundTile.size + CommandRow.spacing), y: frame.midY)
+            moveDragged()
+        }
+    }
+}
+
+/// VoiceOver's Move left and Move right on a battle button, moving its place in the strip.
+private struct MoveActions: ViewModifier {
+    let move: (Int) -> Void
+
+    func body(content: Self.Content) -> some View {
+        content
+            .accessibilityAction(named: L("Move left")) { move(-1) }
+            .accessibilityAction(named: L("Move right")) { move(1) }
     }
 }
 
@@ -813,264 +1125,22 @@ private struct AutoPlaying: View {
     }
 }
 
-/// Your companion's turn, after the hero's choice: the same row as the hero's, Auto to let it
-/// decide for itself where More is, then its skills, Guard, and Attack at the right end. The chip
-/// on top shows whose turn it is. The hero's choice is made by then, so there's no going back to
-/// it (that would start their clock over).
-private struct CompanionPad: View {
-    let controller: BattleController
-    /// Whether the chip shows whose turn it is: only where the party's row bottom left doesn't, its face
-    /// there taking your place in the ring (the user, 2026-11-25: "We don't need to show the pill ... their
-    /// circle already lights up and it shows in the small avatar bottom left").
-    var chip = true
-
-    var body: some View {
-        VStack(alignment: .trailing, spacing: 16) {
-            if chip, let companion = controller.companion {
-                HStack(spacing: 8) {
-                    SpriteImage(art: companion.art, size: 30)
-                    Text(L("{companion}'s turn", ["companion": companion.name]))
-                        .font(HUDStyle.font(13))
-                        .foregroundStyle(HUDStyle.text)
-                }
-                .padding(.leading, 8)
-                .padding(.trailing, 12)
-                .padding(.vertical, 5)
-                .background(Capsule().fill(HUDStyle.ink.opacity(0.88)).overlay(Capsule().strokeBorder(HUDStyle.gold.opacity(0.7), lineWidth: 1.5)))
-            }
-
-            // Its buttons the size of the hero's (`commandButtonSize`), closed up at the right.
-            SkillRow(controller: controller, skills: controller.companionSkills, others: 2,
-                     matching: controller.commandButtonSize) { size, _ in
-                RoundCommandButton(title: L("Auto"), icon: .paw, size: size, tint: .quiet) { controller.letCompanionDecide() }
-            } tail: { size in
-                RoundCommandButton(title: L("Guard"), icon: .shield, size: size, tint: .normal) { controller.defend() }
-                // The hero's Attack, sword and all (playtesting 2026-10-30: a tooth "should just be the same as
-                // the hero").
-                RoundCommandButton(title: L("Attack"), icon: BattleCommand("attack").icon, size: size, tint: .primary) {
-                    controller.attack()
-                }
-            }
-        }
-        .padding(.leading, 14)
-    }
-}
-
-/// The commands' row along the bottom (`CommandPad`, `CompanionPad`): every button the same size,
-/// evenly spaced; the labels hang below the buttons, outside the layout.
+/// The commands' strip along the bottom (`BattleStrip`): every button the same size, evenly spaced;
+/// each name hangs below its button in `captionRoom`, one line.
 nonisolated enum CommandRow {
     static let size: CGFloat = RoundTile.size
     static let spacing: CGFloat = 8
     static let narrowSize: CGFloat = 44
     static let narrowSpacing: CGFloat = 6
-    static let captionRoom: CGFloat = 24
+    /// The room under a button for its name (`CommandCaption`): one line, and a point between them.
+    static let captionRoom: CGFloat = 16
 }
 
-/// A row of commands with your skills in it (the user, 2026-10-26: skills as buttons in the row,
-/// not behind a menu): `lead` at the left end (More, or Auto on your companion's turn), then a
-/// round button for each skill (`SkillCommandButton`), then `tail`, the other commands, Attack at
-/// the right end. Every button is the HUD's size (`RoundTile.size`, as Chat, the Bag and More on the
-/// map; the user, 2026-12-05), never shrunk: the skills sit in a strip between the two ends that
-/// scrolls sideways when they don't all fit, faded at an edge with more past it and a chevron there,
-/// as the windows' tabs (`SideScroll`). Upright the row spans the screen, `lead` at its left end; on
-/// its side it sits at the right, clear of the lock-in strip at the bottom left. Your companion's
-/// row (`matching`) closes up at the right.
-/// Holding a skill shows its card over the row (`SkillCard`): its level, element, MP and what it
-/// does, as the list of skills once did.
-private struct SkillRow<Lead: View, Tail: View>: View {
-    let controller: BattleController
-    let skills: [SkillDef]
-    /// How many buttons `tail` holds.
-    let others: Int
-    /// The least the row may measure across.
-    var least: CGFloat = 0
-    /// Once, skills the row had no room for went to `lead` (More); now they scroll. Kept so callers
-    /// read as before; `lead` is always told none.
-    var overflowsToLead = false
-    /// Set on your companion's turn: the row closes up at the right with the usual gap between its
-    /// buttons instead of spread out to the left edge (playtesting 2026-10-31: "The companion's
-    /// buttons should be right aligned, without the gaps"). Its size is the same as every row's.
-    var matching: CGFloat? = nil
-    /// Told the button size the row settles on (the hero's row tells `BattleController.commandButtonSize`).
-    var onSize: ((CGFloat) -> Void)? = nil
-    /// Commands that scroll in the strip after the skills, the last at its right end, where it opens
-    /// (the hero's row: every command in one strip, no More; the user, 2026-12-05).
-    var commands: [String] = []
-    /// Draws a command in the strip, at a button size.
-    var command: ((String, CGFloat) -> AnyView)? = nil
-    /// The left end, at a button size, with the skills the row had no room for (none: they scroll).
-    @ViewBuilder let lead: (CGFloat, [SkillDef]) -> Lead
-    @ViewBuilder let tail: (CGFloat) -> Tail
-    /// The skill whose card shows.
-    @State private var card: String?
-    @State private var hideCard: Task<Void, Never>?
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
-    /// The row's room across, measured.
-    @State private var width: CGFloat = 0
-    /// The skills' strip across, measured, and where each skill is in it as it shows now, for the
-    /// chevrons to find the nearest hidden one.
-    @State private var stripWidth: CGFloat = 0
-    @State private var places: [String: CGRect] = [:]
-
-    /// Room above the buttons inside the strip's clip, for Items' green glow and a press. Computed: a
-    /// generic type can't store a static.
-    private static var topRoom: CGFloat { 8 }
-    /// Room below them inside the clip: their shadows, and the commands' captions (the user,
-    /// 2026-12-05: the shadows were cut off at the strip's top and bottom).
-    private static var bottomRoom: CGFloat { 30 }
-    /// Room either side of the buttons in the strip, for a shadow or glow past a button's edge.
-    private static var edgeRoom: CGFloat { 6 }
-    /// On its side, room kept at the left for the lock-in strip's faces.
-    private static var lockInRoom: CGFloat { 190 }
-    private static var stripSpace: String { "SkillRow.strip" }
-
-    var body: some View {
-        row
-            .overlay(alignment: .top) {
-                if let id = card, let skill = skills.first(where: { $0.id == id }) {
-                    SkillCard(skill: skill, level: level(of: skill), cost: cost(of: skill), enoughMP: mp >= cost(of: skill))
-                        // Its foot a little above the buttons, over the middle of the row.
-                        .alignmentGuide(.top) { $0[.bottom] + 16 }
-                        .allowsHitTesting(false)
-                        .transition(.scale(scale: 0.85, anchor: .bottom).combined(with: .opacity))
-                }
-            }
-            .animation(.spring(response: 0.3, dampingFraction: 0.8), value: card)
-            // Debug `skills`: the first skill's card, for screenshots.
-            .onAppear { if DebugLaunch.showsSkillCard, card == nil { card = skills.first?.id } }
-            .onDisappear { hideCard?.cancel() }
-    }
-
-    /// The row: `lead`, the skills' strip, `tail`, every button `RoundTile.size`. Upright (not your
-    /// companion's) as wide as the screen, `lead` at the left end and the rest closed up at the right;
-    /// on its side no wider than the room right of the lock-in strip, and no narrower than `least`.
-    private var row: some View {
-        let size = RoundTile.size
-        let spacing = CommandRow.spacing
-        let upright = verticalSizeClass != .compact
-        let reach = upright ? width : max(least, width - Self.lockInRoom)
-        return VStack(spacing: 0) {
-            // The room across, measured apart from the row: measured on the row itself, a row wider
-            // than the screen measured itself as the room it had (playtesting 2026-10-30).
-            Color.clear
-                .frame(maxWidth: .infinity)
-                .frame(height: 0)
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            HStack(alignment: .bottom, spacing: spacing) {
-                lead(size, [])
-                    // Over the rest of the row: More's panel opens across it.
-                    .zIndex(1)
-                if skills.isEmpty && commands.isEmpty {
-                    if matching == nil { Spacer(minLength: 0) }
-                } else {
-                    strip(size: size, spacing: spacing)
-                        // The one part of the row that stretches: out to `lead` (the left end), its
-                        // skills closed up at the right; your companion's only as wide as its skills.
-                        .frame(maxWidth: matching == nil ? .infinity : nil, alignment: .trailing)
-                }
-                tail(size)
-            }
-            .frame(maxWidth: width > 0 ? reach : nil, alignment: .trailing)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-        }
-        .onAppear { onSize?(size) }
-    }
-
-    /// The skills between the ends, as wide as they are up to the room left: past it they scroll
-    /// sideways, faded and with a chevron at an edge with more past it, as the windows' tabs.
-    private func strip(size: CGFloat, spacing: CGFloat) -> some View {
-        let count = CGFloat(max(1, skills.count + commands.count))
-        let whole = count * size + (count - 1) * spacing + 2 * Self.edgeRoom
-        return ScrollViewReader { reader in
-            // The chevrons level with the buttons' middles, not the strip's (its room below is deeper).
-            SideScroll(fade: 18, step: { edge in
-                guard let next = hidden(toward: edge) else { return }
-                withAnimation(.easeOut(duration: 0.25)) { reader.scrollTo(next, anchor: .center) }
-            }, chevronTop: (Self.topRoom - Self.bottomRoom) / 2,
-               // Opens at its right end, on the last command (Attack), every fight.
-               anchor: commands.isEmpty || DebugLaunch.opensStripAtStart ? nil : .trailing) {
-                HStack(alignment: .bottom, spacing: spacing) {
-                    buttons(skills, size: size)
-                    ForEach(commands, id: \.self) { id in
-                        command?(id, size)
-                            .id(id)
-                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.stripSpace)) } action: { places[id] = $0 }
-                    }
-                }
-                .padding(.top, Self.topRoom)
-                .padding(.bottom, Self.bottomRoom)
-                .padding(.horizontal, Self.edgeRoom)
-            }
-            .coordinateSpace(name: Self.stripSpace)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stripWidth = $0 }
-        }
-        .frame(maxWidth: whole)
-        // In the row only as tall as its buttons, level with the rest: the room round them is inside the
-        // clip, so the shadows and captions show, and outside the layout.
-        .padding(.top, -Self.topRoom)
-        .padding(.bottom, -Self.bottomRoom)
-    }
-
-    /// The nearest skill hidden past `edge`, under its chevron or beyond it.
-    private func hidden(toward edge: HorizontalEdge) -> String? {
-        let room = SideScroll<EmptyView>.chevronRoom
-        let ids = skills.map(\.id) + commands
-        switch edge {
-        case .leading:
-            return ids.last { (places[$0]?.minX ?? 0) < room - 1 }
-        case .trailing:
-            return ids.first { (places[$0]?.maxX ?? 0) > stripWidth - room + 1 }
-        }
-    }
-
-    private func buttons(_ skills: [SkillDef], size: CGFloat) -> some View {
-        ForEach(skills) { skill in
-            // No MP badge in battle (the user, 2026-12-05): holding a skill shows its MP on its card.
-            SkillCommandButton(skill: skill, cost: cost(of: skill), usable: controller.canUse(skill), size: size,
-                               picked: card == skill.id, showsCost: false) {
-                use(skill)
-            } onHold: {
-                show(skill)
-            }
-            .transition(.scale(scale: 0.2).combined(with: .opacity))
-            .id(skill.id)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.stripSpace)) } action: { places[skill.id] = $0 }
-        }
-    }
-
-    /// Whoever is choosing: your companion on its turn, else your hero.
-    private var mp: Int { (controller.choosingForCompanion ? controller.companion?.mp : controller.hero?.mp) ?? 0 }
-
-    private func level(of skill: SkillDef) -> Int {
-        controller.choosingForCompanion ? controller.companionLevel(of: skill) : controller.level(of: skill)
-    }
-
-    private func cost(of skill: SkillDef) -> Int {
-        controller.choosingForCompanion ? controller.companionCost(of: skill) : controller.cost(of: skill)
-    }
-
-    /// A greyed skill does nothing but say why (`BattleController.useSkill`: not the MP for it,
-    /// nobody fainted to revive).
-    private func use(_ skill: SkillDef) {
-        hideCard?.cancel()
-        card = nil
-        if !controller.canUse(skill) { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
-        controller.useSkill(skill)
-    }
-
-    /// Its card, for a few seconds or until a skill is tapped.
-    private func show(_ skill: SkillDef) {
-        card = skill.id
-        hideCard?.cancel()
-        hideCard = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(3))
-            guard !Task.isCancelled else { return }
-            card = nil
-        }
-    }
-}
-
-/// The caption below the ordinary commands and More (skills have none since 2026-12-05). Long names can wrap.
+/// The name below every button in the strip, a skill's too (the user, 2026-12-05: "every button in the
+/// strip keeps a label underneath it"): one line in Attack's style and size, a long name (German,
+/// Russian) a little smaller and then cut short with an ellipsis, never wrapped or clipped. As wide as
+/// the button and the gap beside it, so neighbours' names never touch. A dimmed button's name stays
+/// readable (a shade quieter, not faded with it).
 private struct CommandCaption: View {
     let title: String
     let size: CGFloat
@@ -1079,12 +1149,12 @@ private struct CommandCaption: View {
     var body: some View {
         Text(title)
             .font(HUDStyle.font(10))
-            .foregroundStyle(HUDStyle.text.opacity(dimmed ? 0.65 : 1))
+            .foregroundStyle(HUDStyle.text.opacity(dimmed ? 0.8 : 1))
             .shadow(color: .black, radius: 1, x: 0, y: 1)
-            .multilineTextAlignment(.center)
-            .lineLimit(2)
-            .minimumScaleFactor(0.85)
-            .frame(width: size + 2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .truncationMode(.tail)
+            .frame(width: size + CommandRow.spacing - 2)
             .fixedSize(horizontal: false, vertical: true)
             .alignmentGuide(.bottom) { $0[.top] - 1 }
             .allowsHitTesting(false)
@@ -1102,8 +1172,12 @@ struct SkillCommandButton: View {
     var picked = false
     /// Its MP as a badge at its top right (not in battle's row since 2026-12-05).
     var showsCost = true
+    /// Its name under it, as every button in the battle strip has (the user, 2026-12-05).
+    var caption = false
     let action: () -> Void
     var onHold: (() -> Void)? = nil
+    /// Its card (VoiceOver's Skill details); holding it calls `onHold`. Nil: `onHold`.
+    var onDetails: (() -> Void)? = nil
 
     @State private var pressed = false
     /// Set by a hold, so letting go afterwards doesn't also count as a tap.
@@ -1129,13 +1203,19 @@ struct SkillCommandButton: View {
                 pressed = pressing
                 if pressing { held = false }
             }
-            // No name under it (the user, 2026-12-05): the picture says which; holding it shows its card.
+            // Its name under it in the battle strip (`caption`, the user, 2026-12-05); holding it there
+            // wiggles the strip.
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(skill.name)
             .accessibilityValue(L("{cost} MP", ["cost": cost]))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { action() }
-            .accessibilityAction(named: L("Skill details")) { onHold?() }
+            .accessibilityAction(named: L("Skill details")) { (onDetails ?? onHold)?() }
+            // No `if` round it: inside one the caption's alignment guide (under the button) is lost.
+            .overlay(alignment: .bottom) {
+                CommandCaption(title: caption ? skill.name : "", size: size, dimmed: !usable)
+                    .opacity(caption ? 1 : 0)
+            }
     }
 
     private var face: some View {
@@ -1249,72 +1329,35 @@ private struct BattleCommand {
 }
 
 /// The home-screen wiggle for buttons being rearranged, each a little out of step with the others.
+/// About 2° each way, neighbours tilting opposite ways (`seed`) and each at its own pace; the name under
+/// it tilts with it. Under Reduce Motion nothing turns: a gold dashed ring round the button says it can
+/// be moved instead.
 private struct Wiggle: ViewModifier {
     let active: Bool
-    @State private var speed = Double.random(in: 0.11...0.15)
+    var seed = 0
+    var size: CGFloat = RoundTile.size
+    @State private var speed = Double.random(in: 0.12...0.16)
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // `Self.Content`: plain `Content` is the game's data store.
     func body(content: Self.Content) -> some View {
-        content.phaseAnimator([false, true]) { view, tilted in
-            view.rotationEffect(.degrees(active ? (tilted ? 2.5 : -2.5) : 0))
-        } animation: { _ in
-            .easeInOut(duration: speed)
-        }
-    }
-}
-
-/// Lays its views out in rows from the bottom-right corner: right to left, and when a row is full,
-/// on up into the next one. Labels hang below the buttons, so rows leave room for them.
-private struct RightToLeftRows: Layout {
-    var spacing: CGFloat = 12
-    var rowSpacing: CGFloat = 26
-
-    private func rows(_ sizes: [CGSize], maxWidth: CGFloat) -> [[Int]] {
-        var rows: [[Int]] = [[]]
-        var width: CGFloat = 0
-        for (index, size) in sizes.enumerated() {
-            let row = rows[rows.count - 1]
-            let needed = row.isEmpty ? size.width : width + spacing + size.width
-            if !row.isEmpty, needed > maxWidth {
-                rows.append([index])
-                width = size.width
-            } else {
-                rows[rows.count - 1].append(index)
-                width = needed
+        if reduceMotion {
+            content.overlay(alignment: .top) {
+                if active {
+                    Circle()
+                        .strokeBorder(HUDStyle.gold, style: StrokeStyle(lineWidth: 2.5, dash: [6, 4]))
+                        .frame(width: size + 6, height: size + 6)
+                        .offset(y: -3)
+                        .allowsHitTesting(false)
+                }
             }
-        }
-        return rows
-    }
-
-    private func measure(_ subviews: Subviews) -> [CGSize] {
-        subviews.map { $0.sizeThatFits(.unspecified) }
-    }
-
-    /// Without a width on offer, four buttons to a row.
-    private func maxWidth(_ proposal: ProposedViewSize, _ sizes: [CGSize]) -> CGFloat {
-        if let width = proposal.width, width.isFinite { return width }
-        return 4 * (sizes.first?.width ?? 56) + 3 * spacing
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let sizes = measure(subviews)
-        guard !sizes.isEmpty else { return .zero }
-        let rows = rows(sizes, maxWidth: maxWidth(proposal, sizes))
-        let widths = rows.map { row in row.map { sizes[$0].width }.reduce(0, +) + spacing * CGFloat(max(0, row.count - 1)) }
-        let heights = rows.map { row in row.map { sizes[$0].height }.max() ?? 0 }
-        return CGSize(width: widths.max() ?? 0, height: heights.reduce(0, +) + rowSpacing * CGFloat(max(0, rows.count - 1)))
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let sizes = measure(subviews)
-        var y = bounds.maxY
-        for row in rows(sizes, maxWidth: bounds.width) {
-            var x = bounds.maxX
-            for index in row {
-                subviews[index].place(at: CGPoint(x: x, y: y), anchor: .bottomTrailing, proposal: ProposedViewSize(sizes[index]))
-                x -= sizes[index].width + spacing
+        } else {
+            let tilt = seed.isMultiple(of: 2) ? 2.0 : -2.0
+            content.phaseAnimator(active ? [false, true] : [false]) { view, tilted in
+                view.rotationEffect(.degrees(active ? (tilted ? tilt : -tilt) : 0))
+            } animation: { _ in
+                .easeInOut(duration: speed)
             }
-            y -= (row.map { sizes[$0].height }.max() ?? 0) + rowSpacing
         }
     }
 }
@@ -1330,6 +1373,9 @@ struct RoundCommandButton: View {
     let size: CGFloat
     let tint: Tint
     var onHold: (() -> Void)? = nil
+    /// Faded and grey where it can't be used now (Capture with nothing to seal, Run on your companion's
+    /// turn); its name under it stays readable.
+    var dimmed = false
     /// A word in the middle instead of the icon ("AUTO", "2×").
     var text: String? = nil
     let action: () -> Void
@@ -1352,9 +1398,11 @@ struct RoundCommandButton: View {
             }
             .shadow(color: tint == .heal ? HUDStyle.green.opacity(pulse ? 0.9 : 0.4) : .clear,
                     radius: pulse ? 8 : 3)
+            .saturation(dimmed ? 0 : 1)
+            .opacity(dimmed ? 0.5 : 1)
         }
         .overlay(alignment: .bottom) {
-            CommandCaption(title: title, size: size)
+            CommandCaption(title: title, size: size, dimmed: dimmed)
         }
         .onAppear { updatePulse() }
         .onChange(of: tint == .heal) { updatePulse() }

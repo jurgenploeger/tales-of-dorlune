@@ -33,6 +33,17 @@ final class OutfitArt {
             /// sheets: walk columns in the order [2, 7, 3, 8, 4, 9, 5, 10] at 83 ms, idle at 900 ms). Same
             /// 64-pixel cell and feet at (32, 61). None: as the pilot's.
             var cadence: Cadence?
+            /// Its cell in pixels, shown as 64 points: 64 (one pixel a point), or the cartoon hero's 192 (3
+            /// pixels a point, the hero 144 pixels, feet at (96, 183): the same anchor). None: 64.
+            var cell: Int?
+            /// Smooth art (the cartoon hero's anti-aliased lines), sampled linearly, not as hard pixels.
+            var smooth: Bool?
+            /// Every pose drawn from one standing frame, `<stem>_stand.png` (until its frames are drawn).
+            var stand: Bool?
+            /// Recoloured by tone (tools/cartoon_art.py, smooth art): each masked pixel's luminance placed
+            /// among the colour tables' own source shades and coloured between their targets. None: by
+            /// exact colour lookups.
+            var tone: Bool?
         }
         nonisolated struct Cadence: Decodable, Sendable {
             /// Each pose's sheet width in cells (`idle`, `walk`, `battle`), where it isn't `poses`'.
@@ -100,6 +111,13 @@ final class OutfitArt {
         return CGRect(x: square[0], y: square[1], width: square[2], height: square[2])
     }
 
+    /// The HUD portrait's square in a fitting's own cell (the 64-pixel square scaled to it).
+    func portraitRect(for fitting: Fitting?) -> CGRect {
+        let k = CGFloat(fitting.map(cell) ?? Self.cell) / CGFloat(Self.cell)
+        let r = portraitRect
+        return CGRect(x: r.minX * k, y: r.minY * k, width: r.width * k, height: r.height * k)
+    }
+
     /// The hair length the outfit sheets draw for a saved hairstyle.
     func length(for style: String) -> String {
         guard let manifest else { return "short" }
@@ -132,26 +150,47 @@ final class OutfitArt {
                        hair: look.hair, mainDye: nil, trimDye: nil, weapon: nil)
     }
 
+    /// The cartoon hero's starter (art/outfits/outfits.json `cartoon_starter`, tools/cartoon_art.py).
+    static let cartoonStarter = "cartoon_starter"
+
+    /// The cartoon starter's fitting, with a main dye on its tunic or none; nil where its sheets or the
+    /// look's colours aren't there. Shown only with the debug flag `cartoon` for now.
+    func cartoonFitting(race: String, style: String, look: Look, mainDye: String? = nil) -> Fitting? {
+        guard let manifest, manifest.version == 2, let entry = manifest.outfits[Self.cartoonStarter], manifest.races.contains(race),
+              skins?[look.skin] != nil, hair(entry)?[look.hair] != nil,
+              mainDye.map({ entry.dyes["main"]?.targets[$0] != nil }) ?? true,
+              hasSheets(outfit: Self.cartoonStarter, race: race, length: length(for: style)) else { return nil }
+        return Fitting(outfit: Self.cartoonStarter, prefix: entry.prefix, race: race, length: length(for: style), skin: look.skin,
+                       hair: look.hair, mainDye: mainDye, trimDye: nil, weapon: nil)
+    }
+
     /// Whether every sheet and mask of an outfit is there for this race and hair length.
     func hasSheets(outfit: String, race: String, length: String) -> Bool {
-        guard let manifest, let prefix = manifest.outfits[outfit]?.prefix else { return false }
-        let stem = "\(prefix)_\(length)_\(race)"
-        let cadence = manifest.outfits[outfit]?.cadence
+        guard let manifest, let entry = manifest.outfits[outfit] else { return false }
+        let stem = "\(entry.prefix)_\(length)_\(race)"
+        let cell = entry.cell ?? Self.cell
+        if entry.stand == true {
+            let names = ["native/\(stem)_stand.png"] + ["skin", "hair", "dye"].map { "masks/\(stem)_stand_\($0).png" }
+            return names.allSatisfy { name in png(name).map { $0.width == cell && $0.height == Self.rows * cell } ?? false }
+        }
+        let cadence = entry.cadence
         return manifest.poses.allSatisfy { pose, standard in
             let columns = cadence?.columns?[pose] ?? standard
             let names = ["native/\(stem)_\(pose).png"] + ["skin", "hair", "dye"].map { "masks/\(stem)_\(pose)_\($0).png" }
                 + (pose == "idle" ? ["native/\(stem)_idle_shut.png"] + ["skin", "hair", "dye"].map { "masks/\(stem)_idle_shut_\($0).png" } : [])
-            return names.allSatisfy { name in png(name).map { $0.width == columns * Self.cell && $0.height == Self.rows * Self.cell } ?? false }
+            return names.allSatisfy { name in png(name).map { $0.width == columns * cell && $0.height == Self.rows * cell } ?? false }
         }
     }
 
     /// The hero in the outfit: walk, idle, blink and the battle-ready pose (played as the attack).
     func motion(_ fitting: Fitting) -> ChibiMotion? {
         if let made = motions[fitting.key] { return made }
-        guard let idle = sheet(fitting, pose: "idle"),
-              let shut = sheet(fitting, pose: "idle", shut: true),
-              let walk = sheet(fitting, pose: "walk"),
-              let battle = sheet(fitting, pose: "battle"),
+        // A standing-only outfit draws every pose from its one recoloured frame (worked out once).
+        let standing = manifest?.outfits[fitting.outfit]?.stand == true ? sheet(fitting, pose: "idle") : nil
+        guard let idle = standing ?? sheet(fitting, pose: "idle"),
+              let shut = standing ?? sheet(fitting, pose: "idle", shut: true),
+              let walk = standing ?? sheet(fitting, pose: "walk"),
+              let battle = standing ?? sheet(fitting, pose: "battle"),
               let idleFrames = textures(idle, columns: columns("idle", fitting), order: cadence(fitting)?.idle),
               let blinkFrames = textures(blink(open: idle, shut: shut, fitting: fitting), columns: columns("idle", fitting), order: cadence(fitting)?.idle),
               let walkFrames = textures(walk, columns: columns("walk", fitting), order: cadence(fitting)?.walk),
@@ -168,13 +207,17 @@ final class OutfitArt {
 
     // MARK: Drawing
 
-    /// A recoloured, armed sheet's pixels (RGBA, rows top down), its width in cells times 64.
+    /// A recoloured, armed sheet's pixels (RGBA, rows top down), its width in cells times its cell.
     private struct Sheet {
         var pixels: [UInt8]
         let width: Int
+        var cell: Int = OutfitArt.cell
     }
 
     private func cadence(_ fitting: Fitting) -> Manifest.Cadence? { manifest?.outfits[fitting.outfit]?.cadence }
+
+    /// A fitting's cell in pixels (shown as 64 points either way).
+    private func cell(_ fitting: Fitting) -> Int { manifest?.outfits[fitting.outfit]?.cell ?? Self.cell }
 
     /// A pose's sheet width in cells: the outfit's own (`cadence`), else the manifest's.
     private func columns(_ pose: String, _ fitting: Fitting) -> Int {
@@ -182,19 +225,25 @@ final class OutfitArt {
     }
 
     private func sheet(_ fitting: Fitting, pose: String, shut: Bool = false) -> Sheet? {
-        let name = "\(fitting.stem)_\(pose)\(shut ? "_shut" : "")"
-        let columns = self.columns(pose, fitting)
+        let stands = manifest?.outfits[fitting.outfit]?.stand == true
+        let name = stands ? "\(fitting.stem)_stand" : "\(fitting.stem)_\(pose)\(shut ? "_shut" : "")"
+        let columns = stands ? 1 : self.columns(pose, fitting)
+        let cell = self.cell(fitting)
         guard manifest?.poses[pose] != nil, let entry = manifest?.outfits[fitting.outfit],
               let base = png("native/\(name).png"),
               let skinMask = png("masks/\(name)_skin.png"),
               let hairMask = png("masks/\(name)_hair.png"),
               let dyeMask = png("masks/\(name)_dye.png") else { return nil }
-        let width = columns * Self.cell, height = Self.rows * Self.cell
+        let width = columns * cell, height = Self.rows * cell
         guard [base, skinMask, hairMask, dyeMask].allSatisfy({ $0.width == width && $0.height == height }),
               var pixels = PixelImage.pixels(of: base, width: width, height: height),
               let skin = PixelImage.pixels(of: skinMask, width: width, height: height),
               let hair = PixelImage.pixels(of: hairMask, width: width, height: height),
               let dye = PixelImage.pixels(of: dyeMask, width: width, height: height) else { return nil }
+        if entry.tone == true {
+            toneRecolour(&pixels, skin: skin, hair: hair, dye: dye, entry: entry, fitting: fitting)
+            return Sheet(pixels: pixels, width: width, cell: cell)
+        }
         let skinMap = Self.lookup(skins?[fitting.skin])
         let hairMap = Self.lookup(self.hair(entry)?[fitting.hair])
         let mainMap = Self.channel(entry.dyes["main"], fitting.mainDye)
@@ -218,11 +267,50 @@ final class OutfitArt {
             pixels[i + 1] = UInt8(truncatingIfNeeded: new >> 8)
             pixels[i + 2] = UInt8(truncatingIfNeeded: new)
         }
-        var result = Sheet(pixels: pixels, width: width)
+        var result = Sheet(pixels: pixels, width: width, cell: cell)
         if let id = fitting.weapon, let weapon = Content.shared.item(id) {
             arm(&result, columns: columns, pose: pose, fitting: fitting, weapon: weapon)
         }
         return result
+    }
+
+    /// Recolours smooth, cel-shaded art by tone (`Manifest.Outfit.tone`): each masked pixel's luminance is
+    /// placed among the luminances of its colour table's source shades (the base colour the tables
+    /// recolour from: ginger hair, fair skin, the starter's green tunic and gold clasps, the families the
+    /// cartoon art is drawn in) and coloured between those shades' targets, so the tone steps stay, a dark
+    /// cloth stays dark in any dye, and nothing of the drawn colour is left at an anti-aliased edge (every
+    /// pixel any mask touches is recoloured whole). The dark outline lies outside the masks and stays. A
+    /// colour as drawn (an identity table, no dye) is left alone.
+    private func toneRecolour(_ pixels: inout [UInt8], skin: [UInt8], hair: [UInt8], dye: [UInt8],
+                              entry: Manifest.Outfit, fitting: Fitting) {
+        let maps = [ToneMap(table: skins?[fitting.skin]), ToneMap(table: self.hair(entry)?[fitting.hair]),
+                    ToneMap(channel: entry.dyes["main"], dye: fitting.mainDye),
+                    ToneMap(channel: entry.dyes["trim"], dye: fitting.trimDye)]
+        var cache: [[UInt32: UInt32]] = Array(repeating: [:], count: maps.count)
+        for i in stride(from: 0, to: pixels.count, by: 4) where pixels[i + 3] != 0 {
+            let channel: Int
+            if skin[i + 3] != 0 {
+                channel = 0
+            } else if hair[i + 3] != 0 {
+                channel = 1
+            } else if dye[i + 3] != 0 {
+                channel = dye[i] >= dye[i + 1] ? 2 : 3
+            } else {
+                continue
+            }
+            guard let map = maps[channel] else { continue }
+            let old = UInt32(pixels[i]) << 16 | UInt32(pixels[i + 1]) << 8 | UInt32(pixels[i + 2])
+            let new: UInt32
+            if let known = cache[channel][old] {
+                new = known
+            } else {
+                new = map.apply(old)
+                cache[channel][old] = new
+            }
+            pixels[i] = UInt8(new >> 16)
+            pixels[i + 1] = UInt8(truncatingIfNeeded: new >> 8)
+            pixels[i + 2] = UInt8(truncatingIfNeeded: new)
+        }
     }
 
     /// A dye's colours for an outfit's main cloth or trim (its outfits.json `dyes`): none undyed.
@@ -329,10 +417,11 @@ final class OutfitArt {
     /// finished frame: a weapon held up in front of an eye leaves that frame open, never a wink.
     private func blink(open: Sheet, shut: Sheet, fitting: Fitting) -> Sheet {
         var result = shut
+        let cell = open.cell
         for (row, heading) in Self.headings.enumerated() {
-            for column in 0..<(open.width / Self.cell) {
+            for column in 0..<(open.width / cell) {
                 let boxes = eyes?["\(fitting.stem)_idle_\(heading)_\(column)"] ?? []
-                let x0 = column * Self.cell, y0 = row * Self.cell
+                let x0 = column * cell, y0 = row * cell
                 let shuts = !boxes.isEmpty && boxes.allSatisfy { box in
                     guard box.count >= 4 else { return false }
                     return (box[1]..<(box[1] + box[3])).contains { y in
@@ -343,9 +432,9 @@ final class OutfitArt {
                     }
                 }
                 guard !shuts else { continue }
-                for y in y0..<(y0 + Self.cell) {
+                for y in y0..<(y0 + cell) {
                     let start = (y * open.width + x0) * 4
-                    result.pixels[start..<(start + Self.cell * 4)] = open.pixels[start..<(start + Self.cell * 4)]
+                    result.pixels[start..<(start + cell * 4)] = open.pixels[start..<(start + cell * 4)]
                 }
             }
         }
@@ -354,16 +443,22 @@ final class OutfitArt {
 
     /// Each heading's frames, `order` (columns, as played) or all of them left to right.
     private func textures(_ sheet: Sheet, columns: Int, order: [Int]? = nil) -> [[SKTexture]]? {
-        let picked = order ?? Array(0..<columns)
-        guard sheet.width == columns * Self.cell, !picked.isEmpty, picked.allSatisfy({ (0..<columns).contains($0) }),
-              let image = PixelImage.make(sheet.pixels, width: sheet.width, height: Self.rows * Self.cell) else { return nil }
+        // A standing-only sheet is one column whatever the pose asks.
+        let columns = sheet.width / sheet.cell == 1 ? 1 : columns
+        let picked = (order ?? Array(0..<columns)).filter { columns > 1 || $0 == 0 }
+        let picks = picked.isEmpty ? [0] : picked
+        guard sheet.width == columns * sheet.cell, picks.allSatisfy({ (0..<columns).contains($0) }),
+              let image = PixelImage.make(sheet.pixels, width: sheet.width, height: Self.rows * sheet.cell) else { return nil }
         let atlas = SKTexture(cgImage: image)
-        atlas.filteringMode = .nearest
+        // Pixel art keeps hard pixels; smooth art (3 pixels a point, drawn 1:1 on a 3x screen) is sampled
+        // linearly so its anti-aliased lines stay clean wherever it lands between pixels or is zoomed.
+        let filtering: SKTextureFilteringMode = sheet.cell == Self.cell ? .nearest : .linear
+        atlas.filteringMode = filtering
         return (0..<Self.rows).map { row in
-            picked.map { column in
+            picks.map { column in
                 let tile = SKTexture(rect: CGRect(x: CGFloat(column) / CGFloat(columns), y: CGFloat(Self.rows - 1 - row) / CGFloat(Self.rows),
                                                  width: 1 / CGFloat(columns), height: 1 / CGFloat(Self.rows)), in: atlas)
-                tile.filteringMode = .nearest
+                tile.filteringMode = filtering
                 return tile
             }
         }
@@ -380,5 +475,74 @@ final class OutfitArt {
               let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
         return image
+    }
+}
+
+/// A tone map for smooth art (`OutfitArt.toneRecolour`): a colour table's source shades by luminance
+/// (`anchors`, dark to light), each with its target (`shades`); a pixel between two takes the colour
+/// between their targets, below the first its target darkened in step, above the last its target toward
+/// white. Nil where the table changes nothing (the art's own colour) or there's none.
+struct ToneMap {
+    let anchors: [Double]
+    let shades: [SIMD3<Double>]
+
+    /// A hair or skin table (source shade → target, hex).
+    init?(table: [String: String]?) {
+        guard let table, table.contains(where: { $0.key.lowercased() != $0.value.lowercased() }) else { return nil }
+        self.init(pairs: table.compactMap { key, value in UInt32(key, radix: 16).flatMap { k in UInt32(value, radix: 16).map { (k, $0) } } })
+    }
+
+    /// An outfit's dye channel, its source shades to a dye's, shade for shade; nil undyed.
+    init?(channel: OutfitArt.Manifest.Channel?, dye: String?) {
+        guard let dye, let channel, let target = channel.targets[dye], target.count == channel.source.count else { return nil }
+        self.init(pairs: zip(channel.source, target).compactMap { key, value in
+            UInt32(key, radix: 16).flatMap { k in UInt32(value, radix: 16).map { (k, $0) } }
+        })
+    }
+
+    private init?(pairs: [(UInt32, UInt32)]) {
+        // Sorted by the source's luminance; sources of one luminance share their targets' mean.
+        var grouped: [Double: [SIMD3<Double>]] = [:]
+        for (source, target) in pairs { grouped[(Self.luminance(source) * 1000).rounded() / 1000, default: []].append(Self.rgb(target)) }
+        let keys = grouped.keys.sorted()
+        guard keys.count >= 2 else { return nil }
+        anchors = keys
+        shades = keys.map { key in
+            let colours = grouped[key] ?? []
+            return colours.reduce(SIMD3<Double>(repeating: 0), +) / Double(max(1, colours.count))
+        }
+    }
+
+    static func rgb(_ c: UInt32) -> SIMD3<Double> {
+        SIMD3(Double(c >> 16 & 0xff), Double(c >> 8 & 0xff), Double(c & 0xff)) / 255
+    }
+
+    static func luminance(_ c: UInt32) -> Double {
+        let v = rgb(c)
+        return 0.299 * v.x + 0.587 * v.y + 0.114 * v.z
+    }
+
+    func colour(at l: Double) -> SIMD3<Double> {
+        if l <= anchors[0] {
+            return shades[0] * (anchors[0] > 0 ? max(0, l) / anchors[0] : 1)
+        }
+        if l >= anchors[anchors.count - 1] {
+            let top = anchors[anchors.count - 1]
+            let t = top < 1 ? min(1, (l - top) / (1 - top)) * 0.6 : 0
+            return shades[shades.count - 1] * (1 - t) + SIMD3(repeating: 1) * t
+        }
+        let high = anchors.firstIndex { $0 >= l } ?? anchors.count - 1
+        let low = max(0, high - 1)
+        let span = anchors[high] - anchors[low]
+        let t = span > 0 ? (l - anchors[low]) / span : 0
+        return shades[low] * (1 - t) + shades[high] * t
+    }
+
+    func apply(_ c: UInt32) -> UInt32 {
+        let v = colour(at: Self.luminance(c))
+        let r = UInt32(max(0, min(255, (v.x * 255).rounded())))
+        let g = UInt32(max(0, min(255, (v.y * 255).rounded())))
+        let b = UInt32(max(0, min(255, (v.z * 255).rounded())))
+        return r << 16 | g << 8 | b
     }
 }

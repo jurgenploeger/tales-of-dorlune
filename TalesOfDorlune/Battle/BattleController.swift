@@ -539,9 +539,12 @@ final class BattleController {
         fighter.speciesID.flatMap { Content.shared.monster($0)?.boss } == true
     }
 
-    /// How big the hero's row of commands last made its buttons (`SkillRow`), so the companion's row
+    /// How big the hero's row of commands last made its buttons (`BattleStrip`), so the companion's row
     /// on its turn makes its own the same size (playtesting 2026-10-30), however few it has.
     var commandButtonSize: CGFloat?
+    /// The battle strip's buttons are wiggling to be rearranged: `BattleView` catches a tap off the strip
+    /// (it stops them) so nothing on the field takes one meanwhile.
+    var arrangingButtons = false
 
     /// Its skills, as buttons in the row on its turn.
     var companionSkills: [SkillDef] { companion?.skills.compactMap { session.content.skill($0) } ?? [] }
@@ -706,7 +709,7 @@ final class BattleController {
 
     /// Whether whoever is choosing (your hero, or your companion on its turn) can use a skill now:
     /// the MP for it, and for a revive someone fainted to wake. The row greys out the rest
-    /// (`SkillRow`); `useSkill` says why when one is tapped anyway.
+    /// (`BattleStrip`); `useSkill` says why when one is tapped anyway.
     func canUse(_ skill: SkillDef) -> Bool {
         let user = choosingForCompanion ? companion : hero
         let price = choosingForCompanion ? companionCost(of: skill) : cost(of: skill)

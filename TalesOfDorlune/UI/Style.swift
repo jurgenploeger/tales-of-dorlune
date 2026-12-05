@@ -622,6 +622,8 @@ struct SideScroll<Content: View>: View {
     var chevronTop: CGFloat = 0
     /// Where it opens (`.trailing`: scrolled to its right end); nil, its left.
     var anchor: UnitPoint? = nil
+    /// A chevron at the right edge too (the battle strip has one only at the left: it opens at its right end).
+    var trailingChevron = true
     @ViewBuilder let content: () -> Content
     @State private var contentWidth: CGFloat = 0
     @State private var viewWidth: CGFloat = 0
@@ -630,11 +632,12 @@ struct SideScroll<Content: View>: View {
     @State private var space = UUID()
 
     init(fade: CGFloat = 28, step: ((HorizontalEdge) -> Void)? = nil, chevronTop: CGFloat = 0,
-         anchor: UnitPoint? = nil, @ViewBuilder content: @escaping () -> Content) {
+         anchor: UnitPoint? = nil, trailingChevron: Bool = true, @ViewBuilder content: @escaping () -> Content) {
         self.fade = fade
         self.step = step
         self.chevronTop = chevronTop
         self.anchor = anchor
+        self.trailingChevron = trailingChevron
         self.content = content
     }
 
@@ -671,7 +674,7 @@ struct SideScroll<Content: View>: View {
                 Color.black
                 LinearGradient(colors: [.black, moreRight ? .clear : .black], startPoint: .leading, endPoint: .trailing)
                     .frame(width: fade)
-                Color.black.opacity(step != nil && moreRight ? 0 : 1).frame(width: step != nil ? Self.chevronRoom : 0)
+                Color.black.opacity(step != nil && trailingChevron && moreRight ? 0 : 1).frame(width: step != nil && trailingChevron ? Self.chevronRoom : 0)
             }
             .animation(.easeOut(duration: 0.15), value: moreLeft)
             .animation(.easeOut(duration: 0.15), value: moreRight)
@@ -682,7 +685,7 @@ struct SideScroll<Content: View>: View {
             }
         }
         .overlay(alignment: .trailing) {
-            if let step, moreRight {
+            if let step, trailingChevron, moreRight {
                 SideChevron(edge: .trailing) { step(.trailing) }.padding(.top, 2 * chevronTop).transition(.opacity)
             }
         }
