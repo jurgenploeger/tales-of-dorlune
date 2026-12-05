@@ -225,7 +225,8 @@ struct NPCDialogView: View {
             .padding(.trailing, parchment && !cornered ? OrangeCloseButton.room + 6 : 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundStyle(parchment ? HUDStyle.ink : HUDStyle.cream)
+        .foregroundStyle(parchment ? PaperInk.fixed(HUDStyle.ink) : HUDStyle.text)
+        .onPaper()
         .clipShape(window)
         // The frame all the way round, like every window's (`gameWindow`), the close button over its corner.
         // The prototype: flat parchment with a thin dark border, no glow.
@@ -386,7 +387,7 @@ struct NPCDialogView: View {
                             HStack(spacing: 8) {
                                 Text(npc.name)
                                     .font(HUDStyle.title(15))
-                                    .foregroundStyle(HUDStyle.gold)
+                                    .foregroundStyle(HUDStyle.textGold)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
                                     .accessibilityAddTraits(.isHeader)
@@ -397,7 +398,7 @@ struct NPCDialogView: View {
                         if let reply {
                             Text(reply)
                                 .font(HUDStyle.font(12))
-                                .foregroundStyle(HUDStyle.cream)
+                                .foregroundStyle(HUDStyle.text)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         if shop {
@@ -414,7 +415,7 @@ struct NPCDialogView: View {
                 }
             }
             .pageSlideScope()
-            .foregroundStyle(HUDStyle.cream)
+            .foregroundStyle(HUDStyle.text)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .gameWindow()
             // Over the corner, whether the bar holds tabs or a name.
@@ -468,7 +469,7 @@ private struct CapePanel: View {
             }
             .buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.name).font(HUDStyle.font(12)).foregroundStyle(earned ? HUDStyle.gold : HUDStyle.cream)
+                Text(item.name).font(HUDStyle.font(12)).foregroundStyle(earned ? HUDStyle.textGold : HUDStyle.text)
                 Text(session.prizeRequirement(prize)).font(HUDStyle.font(10)).foregroundStyle(SpeechInk.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -644,9 +645,9 @@ private struct ShopPanel: View {
                         Text(item.name)
                         let detail = item.type == .consumable ? (item.description ?? "") : "\(item.type.displayName) · \(item.stats?.bonusSummary ?? "")"
                         // Two lines at most: a tap opens the card with all of it.
-                        Text(detail).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.green).lineLimit(2)
+                        Text(detail).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textGreen).lineLimit(2)
                         if item.type != .consumable, let issue = session.equipIssue(item) {
-                            Text(issue).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.orange)
+                            Text(issue).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textOrange)
                         }
                     }
                     Spacer(minLength: 0)
@@ -676,7 +677,7 @@ private struct ShopPanel: View {
                     Text(L("Need {gold}", ["gold": short]))
                         .font(HUDStyle.font(10))
                         .monospacedDigit()
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .lineLimit(1)
                         .fixedSize()
                         .accessibilityHidden(true)
@@ -694,7 +695,7 @@ private struct ShopPanel: View {
         if items.isEmpty {
             Text(L("Nothing to sell. Monsters drop materials, and gear you've outgrown can come here."))
                 .font(HUDStyle.font(11))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
         }
         GroupedRows(items) { item in
             HStack(spacing: 10) {
@@ -705,7 +706,7 @@ private struct ShopPanel: View {
                             Text(item.name)
                             Text(L("{type} · you have {count}", ["type": item.type.displayName, "count": session.count(of: item.id)]))
                                 .font(HUDStyle.font(10))
-                                .foregroundStyle(HUDStyle.dim)
+                                .foregroundStyle(HUDStyle.textDim)
                         }
                         Spacer(minLength: 0)
                     }
@@ -1072,7 +1073,7 @@ private struct AnswerCard: View {
             HStack(spacing: 8) {
                 Text(text)
                     .font(HUDStyle.font(13))
-                    .foregroundStyle(picked ? HUDStyle.gold : HUDStyle.cream)
+                    .foregroundStyle(picked ? HUDStyle.textGold : HUDStyle.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 // A ring, filled and ticked once picked.
@@ -1342,14 +1343,14 @@ private struct QuestCompleteCard: View {
             VStack(spacing: 2) {
                 Text(L("Quest complete!"))
                     .font(HUDStyle.title(24))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                     // Clear of the close button, and still centred.
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, 18)
                 Text(quest.title)
                     .font(HUDStyle.title(14))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .multilineTextAlignment(.center)
             }
             // Scrolls only when it can't all fit (a phone on its side after a big quest).
@@ -1389,7 +1390,7 @@ private struct QuestCompleteCard: View {
                     }
                 }
                 .font(HUDStyle.font(16))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
             }
             if let level = finished.newLevel {
                 LevelUpBanner(level: level, gains: session.heroClass.growth * finished.levelsGained)
@@ -1404,7 +1405,7 @@ private struct QuestCompleteCard: View {
                     }
                 }
                 .font(HUDStyle.font(12))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(GlassCard(radius: 12))
@@ -1420,12 +1421,14 @@ private struct SpeakerPlaque: View {
     var body: some View {
         Text(name)
             .font(HUDStyle.title(16))
-            .foregroundStyle(HUDStyle.woodText)
+            .foregroundStyle(HUDStyle.barText)
+            .shadow(color: HUDStyle.barTextShadow, radius: 0, x: 0, y: 1.5)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .padding(.horizontal, 22)
             .padding(.vertical, 7)
-            .background(WoodThreeSlice.plaque)
+            // A chocolate plate edged in gold (direction B, the user, 2026-12-05).
+            .background(Capsule().fill(HUDStyle.barGradient).overlay(Capsule().strokeBorder(HUDStyle.frameMid, lineWidth: 2)))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 12)
             .padding(.top, 12)
@@ -1484,8 +1487,9 @@ private nonisolated struct NameTabShape: Shape {
 /// orange 5.4, green 5.6); in the classic glass window, the glass's own.
 enum SpeechInk {
     private static var parchment: Bool { DebugLaunch.parchmentDialogue }
-    static var gold: Color { parchment ? Color(red: 0.48, green: 0.33, blue: 0) : HUDStyle.gold }
-    static var dim: Color { parchment ? Color(red: 0.42, green: 0.34, blue: 0.25) : HUDStyle.dim }
-    static var orange: Color { parchment ? Color(red: 0.66, green: 0.24, blue: 0) : HUDStyle.orange }
-    static var green: Color { parchment ? Color(red: 0.12, green: 0.42, blue: 0.16) : HUDStyle.green }
+    // The speech window's paper (direction B) takes the paper's own (`PaperInk`).
+    static var gold: PaperInk { parchment ? .fixed(Color(red: 0.48, green: 0.33, blue: 0)) : HUDStyle.textGold }
+    static var dim: PaperInk { parchment ? .fixed(Color(red: 0.42, green: 0.34, blue: 0.25)) : HUDStyle.textDim }
+    static var orange: PaperInk { parchment ? .fixed(Color(red: 0.66, green: 0.24, blue: 0)) : HUDStyle.textOrange }
+    static var green: PaperInk { parchment ? .fixed(Color(red: 0.12, green: 0.42, blue: 0.16)) : HUDStyle.textGreen }
 }

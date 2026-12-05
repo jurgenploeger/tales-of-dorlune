@@ -82,7 +82,7 @@ struct IntroView: View {
                 }
             }
             .frame(width: size.width, height: size.height)
-            .background(HUDStyle.panel)
+            .paperPanel()
             .windowCloseButton(onClose)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -263,7 +263,7 @@ private struct PageTitle: View {
     var body: some View {
         Text(text)
             .font(HUDStyle.title(24))
-            .foregroundStyle(HUDStyle.gold)
+            .foregroundStyle(HUDStyle.textGold)
             .shadow(color: HUDStyle.frameDark, radius: 0, x: 1, y: 1)
             .fixedSize(horizontal: false, vertical: true)
             // Clear of the close button in the corner, on a phone held sideways.
@@ -275,7 +275,7 @@ private struct PageTitle: View {
 private extension View {
     func slideText() -> some View {
         font(HUDStyle.body(15))
-            .foregroundStyle(HUDStyle.cream)
+            .foregroundStyle(HUDStyle.text)
             .lineSpacing(2)
     }
 }
@@ -457,7 +457,7 @@ private struct WorldText: View {
                 Label { Text(L("Boss")) } icon: { IconImage(.sword, size: 10).foregroundStyle(HUDStyle.hp) }
             }
             .font(HUDStyle.font(12))
-            .foregroundStyle(HUDStyle.dim)
+            .foregroundStyle(HUDStyle.textDim)
             .labelStyle(CompactLabelStyle())
         }
     }
@@ -709,7 +709,7 @@ struct IntroAtlas: View {
     private func name(of land: Land, color: Color) -> some View {
         Text(land.def.name)
             .font(HUDStyle.font(8))
-            .foregroundStyle(color)
+            .foregroundStyle(PaperInk.matching(color))
             .lineLimit(1)
             .fixedSize()
             .shadow(color: HUDStyle.ink, radius: 0, x: 1, y: 1)

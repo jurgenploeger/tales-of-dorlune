@@ -59,6 +59,19 @@ up: titles), WCAG 1.4.3; a 1-point shadow doesn't count toward it. Measure it (r
 any text on a gradient at the gradient's worst point, and in both looks. Neighbouring surfaces (a bar
 and the glass under it) at least 3 : 1 apart, or a line between them, or they merge.
 
+**Cream & Gold (since 0.9.306, the user, 2026-12-05).** The windows' "glass" is now warm cream paper
+(`HUDStyle.glass`, deep cocoa in Dark Mode) in a quilted honey frame (`HoneyFrame`), under a chocolate title
+bar edged in gold (`WindowBar`, cream lettering, a ✦ `Sparkle`); cards, slots, fields and dropdowns white
+to cream in a honey line (`GlassCard`, `HUDStyle.cardTop`/`cardFoot`/`paperLine`); main buttons glossy sky
+blue (`PixelButtonStyle` gold tint), risky ones rose pink (`danger`), badges pink; titles in Dorlune Title
+(Fredoka, `tools/title_font.py`). Text colours for windows are `HUDStyle.text`, `textDim`, `textGold`,
+`textGreen`, `textOrange` (`PaperInk`): dark on the paper, the old light ones off it and in Dark Mode,
+following the environment's `onPaper` (`gameWindow`, `paperPanel` set it; `offPaper()` on anything dark
+set on the paper). Never `foregroundStyle(HUDStyle.cream)` in a window: it vanishes on the paper. A colour
+passed along as a `Color` goes through `PaperInk.matching`. The rules below that name blue glass, cream
+text and gold headings read as the paper's equivalents. The HUD's own pieces (portrait ring, plate, pills,
+joystick, minimap) wait for ChatGPT's kit (docs/ai-sprite-test/hud-b).
+
 **Colour on glass.** Text cream (`HUDStyle.cream`); headings and the tab you're on gold (`gold`); minor text
 `dim`; good news and bonuses `green`; dark ink (`ink`) only on light buttons, plates and the gold tab. The
 brand's sky, its gold and midnight, and Luckiest Guy belong to the title and loading screens, **never inside

@@ -116,7 +116,7 @@ private struct VignetteHUDView: View {
                         // place at once, as in a fight; only its coming and going fades.
                         Text(banner)
                             .font(HUDStyle.font(max(9, 13 * scale)))
-                            .foregroundStyle(HUDStyle.cream)
+                            .foregroundStyle(HUDStyle.text)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .padding(.horizontal, 10)
@@ -171,18 +171,18 @@ private struct VignetteHUDView: View {
                         VStack(spacing: 4) {
                             Text(L("Victory!"))
                                 .font(HUDStyle.title(15))
-                                .foregroundStyle(HUDStyle.gold)
+                                .foregroundStyle(HUDStyle.textGold)
                             HStack(spacing: 10) {
                                 Label { Text(L("+{exp} EXP", ["exp": reward.exp])) } icon: { IconImage(.star, size: 11).foregroundStyle(HUDStyle.exp) }
                                 Label { Text(verbatim: "+\(reward.gold)") } icon: { IconImage(.coins, size: 11).foregroundStyle(HUDStyle.coin) }
                             }
                             .labelStyle(CompactLabelStyle())
                             .font(HUDStyle.font(11))
-                            .foregroundStyle(HUDStyle.cream)
+                            .foregroundStyle(HUDStyle.text)
                         }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 8)
-                        .background(HUDStyle.panel)
+                        .paperPanel()
                         // Where the monsters stood, clear of you and your LEVEL UP!.
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                         .padding(.leading, 18)

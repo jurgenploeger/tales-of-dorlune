@@ -27,13 +27,13 @@ struct DailyGiftCard: View {
                 VStack(spacing: 12) {
                     Text(L("Day {day} of {days}", ["day": gift.day, "days": gift.days]))
                         .font(HUDStyle.font(14))
-                        .foregroundStyle(HUDStyle.gold)
+                        .foregroundStyle(HUDStyle.textGold)
                     GiftDays(session: session, current: gift.day)
                     if let greeting = gift.greeting {
                         // The first gift of a festive season brings its hat.
                         Text(greeting)
                             .font(HUDStyle.font(12))
-                            .foregroundStyle(HUDStyle.gold)
+                            .foregroundStyle(HUDStyle.textGold)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -51,7 +51,7 @@ struct DailyGiftCard: View {
                     }
                     Text(L("A gift waits each day you play. Come back tomorrow for the next one!"))
                         .font(HUDStyle.font(11))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(L("Thanks!"), action: thanks)
@@ -72,7 +72,7 @@ struct DailyGiftCard: View {
                 flight(entries)
             }
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
     }
 
     /// Closes the card: the gift's items first fly off to the Bag, the card fading under them (the
@@ -190,15 +190,15 @@ private struct GiftDayCard: View {
             Text("\(day)")
                 .font(HUDStyle.font(10))
                 .monospacedDigit()
-                .foregroundStyle(today ? HUDStyle.gold : HUDStyle.dim)
+                .foregroundStyle(today ? HUDStyle.textGold : HUDStyle.textDim)
         }
         .padding(.top, 6)
         .padding(.bottom, 3)
         .frame(width: best ? 52 : 38)
         // The carved reward card (tools/hud_game_art.py), today's ringed in gold.
         .background {
-            Image("WoodRewardCard")
-                .resizable(capInsets: EdgeInsets(top: 40.0 / 3, leading: 40.0 / 3, bottom: 40.0 / 3, trailing: 40.0 / 3))
+            // A card of the paper (direction B, the user, 2026-12-05).
+            GlassCard(radius: 8)
                 .overlay {
                     if today {
                         RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(HUDStyle.gold, lineWidth: 2)
@@ -234,9 +234,9 @@ struct GiftRound: View {
             ForEach(1...max(1, days), id: \.self) { day in
                 Text("\(day)")
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(day <= current ? HUDStyle.ink : HUDStyle.cream.opacity(0.7))
+                    .foregroundStyle(day <= current ? PaperInk.fixed(HUDStyle.ink) : HUDStyle.textDim)
                     .frame(width: 24, height: 24)
-                    .background(Circle().fill(day == current ? HUDStyle.gold : day < current ? HUDStyle.gold.opacity(0.5) : .white.opacity(0.1)))
+                    .background(Circle().fill(day == current ? HUDStyle.gold : day < current ? HUDStyle.gold.opacity(0.5) : HUDStyle.groove))
                     .overlay(Circle().strokeBorder(day == days ? HUDStyle.gold : .clear, lineWidth: 1.5))
             }
         }
@@ -282,7 +282,7 @@ struct BountiesSection: View {
                              detail: bounties.isEmpty ? nil : "\(bounties.filter(\.isDone).count)/\(bounties.count)")
                 Text(L("New ones each day"))
                     .font(HUDStyle.font(10))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
                     .fixedSize()
             }
             // One group (`GroupedRows`), as every list is (the user, 2026-11-11).
@@ -303,7 +303,7 @@ struct BountiesSection: View {
         let exp = max(1, Int((Double(GameSession.expToNext(level: session.data.hero.level)) * rules.exp).rounded()))
         return HStack(spacing: 10) {
             IconImage(.gift, size: 18)
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 4) {
                 Text(L("Claim them all for a bonus"))
@@ -316,12 +316,12 @@ struct BountiesSection: View {
                     }
                 }
                 .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
             }
             Spacer(minLength: 6)
             if claimed {
                 IconImage(.check, size: 16)
-                    .foregroundStyle(HUDStyle.green)
+                    .foregroundStyle(HUDStyle.textGreen)
                     .accessibilityLabel(L("Claimed"))
             } else if session.canClaimBountyBonus {
                 Button(L("Claim")) { session.claimBountyBonus() }
@@ -339,13 +339,13 @@ struct BountiesSection: View {
         let today = session.hasCollectedGift() && given > 0 ? (given - 1) % max(1, days) + 1 : 0
         return HStack(spacing: 10) {
             IconImage(.gift, size: 18)
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 4) {
                 Text(today > 0 ? L("Daily gift: day {day} of {days}. The next one comes tomorrow.", ["day": today, "days": days])
                                : L("Daily gift: a new one each day you play."))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
                     .fixedSize(horizontal: false, vertical: true)
                 GiftRound(current: today, days: days)
             }
@@ -362,7 +362,7 @@ private struct BountyRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             IconImage(icon, size: 18)
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
                 .frame(width: 24, height: 24)
             VStack(alignment: .leading, spacing: 4) {
                 // Claimed or Claim on the line with what it asks, so the bar under it runs the row's
@@ -376,7 +376,7 @@ private struct BountyRow: View {
                     Spacer(minLength: 6)
                     if bounty.claimed {
                         IconImage(.check, size: 16)
-                            .foregroundStyle(HUDStyle.green)
+                            .foregroundStyle(HUDStyle.textGreen)
                             .accessibilityLabel(L("Claimed"))
                     } else if bounty.isDone {
                         Button(L("Claim")) { session.claimBounty(index) }
@@ -393,7 +393,7 @@ private struct BountyRow: View {
                     Label(L("{exp} EXP", ["exp": bounty.exp]), icon: .star, size: 12).frame(height: 20)
                 }
                 .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
             }
         }
         // Gold while it's done and waiting to be claimed.
@@ -470,10 +470,10 @@ struct TitlesSection: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("Equipped"))
                         .font(HUDStyle.font(labelSize))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                     Text(title.name)
                         .font(HUDStyle.title(labelSize + 5))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -493,7 +493,7 @@ struct TitlesSection: View {
             if earned.isEmpty {
                 Text(L("Earn titles as you go: levels, lands, monsters, bosses and more. Wear one over your name."))
                     .font(HUDStyle.font(labelSize))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 WrapRows(spacing: 6) {
@@ -506,7 +506,7 @@ struct TitlesSection: View {
                                 GuildSealArt.medal(title.tier)
                                 Text(title.name)
                                     .font(HUDStyle.font(labelSize))
-                                    .foregroundStyle(HUDStyle.cream)
+                                    .foregroundStyle(HUDStyle.text)
                                     .fixedSize(horizontal: false, vertical: true)
                                 if worn { GuildSealArt.check }
                             }
@@ -530,7 +530,7 @@ struct TitlesSection: View {
                 }
                 Text(L("Tap a title to wear it over your name."))
                     .font(HUDStyle.font(max(10, labelSize - 1)))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -549,7 +549,7 @@ struct TitlesSection: View {
                     withAnimation(.easeOut(duration: 0.2)) { showsAll.toggle() }
                 }
                 .font(HUDStyle.font(labelSize))
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
                 .frame(minHeight: 44)
             }
         }
@@ -604,7 +604,7 @@ private struct TitleGoalRow: View {
                 }
                 Text(session.titleRequirement(title))
                     .font(HUDStyle.font(max(10, size - 1)))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
                     .fixedSize(horizontal: false, vertical: true)
                 GlossyBar(fraction: CGFloat(min(progress.have, progress.need)) / CGFloat(max(1, progress.need)),
                           color: HUDStyle.gold, height: GlossyBar.progress)
@@ -620,7 +620,7 @@ private struct TitleGoalRow: View {
         Text("\(min(progress.have, progress.need))/\(progress.need)")
             .font(HUDStyle.font(max(10, size - 1)))
             .monospacedDigit()
-            .foregroundStyle(HUDStyle.gold)
+            .foregroundStyle(HUDStyle.textGold)
             .fixedSize()
     }
 }

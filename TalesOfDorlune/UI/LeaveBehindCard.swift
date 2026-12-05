@@ -14,14 +14,14 @@ struct LeaveBehindCard: View {
             VStack(spacing: 3) {
                 Text(L("Party full!"))
                     .font(HUDStyle.title(24))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                     // Clear of the close button, and still centred.
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, 18)
                 Text(L("You can travel with {count} companions. Who stays behind?", ["count": GameSession.maxPets]))
                     .font(HUDStyle.font(12))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .multilineTextAlignment(.center)
             }
             // Scrolls only when it can't all fit (a phone on its side).
@@ -37,15 +37,15 @@ struct LeaveBehindCard: View {
                                 Text(pet.name).font(HUDStyle.font(12)).lineLimit(1)
                                 Text(L("Lv {level} · {monster}", ["level": pet.level, "monster": session.species(of: pet)?.name ?? ""]))
                                     .font(HUDStyle.font(9))
-                                    .foregroundStyle(HUDStyle.dim)
+                                    .foregroundStyle(HUDStyle.textDim)
                                     .lineLimit(1)
                             }
-                            .foregroundStyle(HUDStyle.cream)
+                            .foregroundStyle(HUDStyle.text)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(choice == pet.id ? HUDStyle.orange.opacity(0.35) : .white.opacity(0.07))
+                                    .fill(choice == pet.id ? HUDStyle.orange.opacity(0.35) : HUDStyle.well)
                                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(choice == pet.id ? HUDStyle.orange : .clear, lineWidth: 2))
                             )
                             .overlay(alignment: .topTrailing) {
@@ -71,7 +71,7 @@ struct LeaveBehindCard: View {
                 }
                 .buttonStyle(PixelButtonStyle(tint: HUDStyle.orange))
             } else {
-                Text(L("Tap a companion")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                Text(L("Tap a companion")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
             }
         }
         .padding(HUDStyle.windowInset)

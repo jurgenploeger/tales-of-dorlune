@@ -28,7 +28,7 @@ struct BankView: View {
                         if let reply {
                             Text(reply)
                                 .font(HUDStyle.font(12))
-                                .foregroundStyle(HUDStyle.cream)
+                                .foregroundStyle(HUDStyle.text)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         BankPanel(session: session, reply: $reply, onPick: { picked = $0 })
@@ -205,18 +205,18 @@ struct BankControls: View {
             HStack {
                 Text(L("How many"))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                 Spacer(minLength: 8)
                 Text(side == .bag ? L("In your bag: {count}", ["count": held]) : L("In the bank: {count}", ["count": held]))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
             }
             AmountPicker(amount: $amount, typing: $typing, maximum: held)
             if movable < count {
                 Text(movable == 0 ? L("Your bag is full. Put something in the bank first.")
                                   : L("Your bag has room for {count}.", ["count": movable]))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.orange)
+                    .foregroundStyle(HUDStyle.textOrange)
             }
             if confirmingDelete {
                 deleteConfirmation(item: item, count: count)
@@ -255,7 +255,7 @@ struct BankControls: View {
         VStack(alignment: .trailing, spacing: 8) {
             Text(L("Delete {item} for good? It can't be undone.", ["item": count > 1 ? "\(item.name) ×\(count)" : item.name]))
                 .font(HUDStyle.font(12))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 10) {

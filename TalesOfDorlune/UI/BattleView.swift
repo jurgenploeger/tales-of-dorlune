@@ -154,12 +154,12 @@ struct BattleView: View {
             .modalFade()
         case .target:
             HStack(spacing: 10) {
-                IconImage(.tap, size: 18).foregroundStyle(HUDStyle.gold)
+                IconImage(.tap, size: 18).foregroundStyle(HUDStyle.textGold)
                 Text(controller.prompt).font(HUDStyle.font(13))
                 Button(L("Cancel"), action: controller.back)
                     .buttonStyle(PixelButtonStyle(compact: true))
             }
-            .foregroundStyle(HUDStyle.cream)
+            .foregroundStyle(HUDStyle.text)
             .padding(.leading, 16)
             .padding(.trailing, 8)
             .padding(.vertical, 8)
@@ -195,7 +195,7 @@ private struct BattleCastAnnouncement: View {
                 .accessibilityHidden(true)
             Text(cast.skill.name)
                 .font(HUDStyle.title(compact ? 15 : 20))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
                 // Keep the title legible on light terrain with shading confined to its letters.
                 .shadow(color: .black, radius: 0, y: 1)
                 .shadow(color: .black, radius: 1)
@@ -222,7 +222,7 @@ private struct BattleCastAnnouncement: View {
                        height: art.size.height * pixelScale / displayScale)
         } else {
             IconImage(cast.skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: artSize * 0.72)
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
         }
     }
 }
@@ -248,7 +248,7 @@ private struct WaveTracker: View {
                 .foregroundStyle(index <= wave ? HUDStyle.gold : HUDStyle.cream.opacity(0.3))
             }
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
         .background(Capsule().fill(HUDStyle.ink.opacity(0.8)))
@@ -318,7 +318,7 @@ private struct PartyPlate: View {
         .padding(.trailing, 6)
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(HUDStyle.panel(shape: HUDStyle.hudPanelShape))
+        .paperPanel(HUDStyle.hudPanelShape)
         .saturation(down ? 0 : 1)
         .opacity(down ? 0.75 : 1)
         .accessibilityElement(children: .ignore)
@@ -650,10 +650,10 @@ private struct CommandPad: View {
             HStack(spacing: 8) {
                 Text(L("Drag to rearrange"))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                 Button(L("Reset")) { withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { editing = GameSession.defaultBattleButtons } }
                     .font(HUDStyle.font(12))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(Capsule().fill(.white.opacity(0.15)))
@@ -677,7 +677,7 @@ private struct CommandPad: View {
             VStack(alignment: .trailing, spacing: 8) {
                 Text(L("Behind More"))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.cream.opacity(0.8))
+                    .foregroundStyle(HUDStyle.text.opacity(0.8))
                 RightToLeftRows {
                     ForEach(tray, id: \.self) { id in editTile(id, size: buttonSize) }
                 }
@@ -929,7 +929,7 @@ private struct MoreMenu: View {
                     Text(L("{cost} MP", ["cost": cost]))
                         .font(HUDStyle.font(11))
                         .monospacedDigit()
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                         .lineLimit(1)
                         .fixedSize()
                 }
@@ -956,7 +956,7 @@ private struct MoreMenu: View {
                 .shadow(color: .black.opacity(0.85), radius: 1, x: 0, y: 2)
         } else {
             IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: 18)
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
         }
     }
 
@@ -988,9 +988,9 @@ private struct MoreMenu: View {
                 if isPace {
                     Text(fast ? "2×" : "1×")
                         .font(HUDStyle.font(13))
-                        .foregroundStyle(fast ? HUDStyle.gold : HUDStyle.cream)
+                        .foregroundStyle(fast ? HUDStyle.textGold : HUDStyle.text)
                 } else if isAuto, controller.isAuto {
-                    IconImage(.check, size: 14).foregroundStyle(HUDStyle.gold)
+                    IconImage(.check, size: 14).foregroundStyle(HUDStyle.textGold)
                 }
             }
             .padding(.horizontal, 8)
@@ -1033,7 +1033,7 @@ private struct AutoPlaying: View {
         VStack(alignment: .trailing, spacing: 16) {
             Text(L("Tap to take over"))
                 .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
                 .multilineTextAlignment(.trailing)
                 .shadow(color: .black, radius: 0, x: 1, y: 1)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1092,7 +1092,7 @@ private struct CompanionPad: View {
                     SpriteImage(art: companion.art, size: 30)
                     Text(L("{companion}'s turn", ["companion": companion.name]))
                         .font(HUDStyle.font(13))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                 }
                 .padding(.leading, 8)
                 .padding(.trailing, 12)
@@ -1319,7 +1319,7 @@ private struct CommandCaption: View {
     var body: some View {
         Text(title)
             .font(HUDStyle.font(10))
-            .foregroundStyle(HUDStyle.cream.opacity(dimmed ? 0.65 : 1))
+            .foregroundStyle(HUDStyle.text.opacity(dimmed ? 0.65 : 1))
             .shadow(color: .black, radius: 1, x: 0, y: 1)
             .multilineTextAlignment(.center)
             .lineLimit(2)
@@ -1435,12 +1435,12 @@ private struct SkillCard: View {
                 }
                 Text(skill.name)
                     .font(HUDStyle.font(13))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Text(L("Lv{level}", ["level": level]))
                     .font(HUDStyle.font(10).monospacedDigit())
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .fixedSize()
                 Spacer(minLength: 6)
                 Text(L("{cost} MP", ["cost": cost]))
@@ -1451,7 +1451,7 @@ private struct SkillCard: View {
             if let description = skill.description, !description.isEmpty {
                 Text(description)
                     .font(HUDStyle.body(11))
-                    .foregroundStyle(HUDStyle.cream.opacity(0.85))
+                    .foregroundStyle(HUDStyle.text.opacity(0.85))
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1580,7 +1580,7 @@ struct RoundCommandButton: View {
                 if let text {
                     Text(text)
                         .font(HUDStyle.font(size * 0.27))
-                        .foregroundStyle(tint == .lit ? HUDStyle.gold : HUDStyle.cream)
+                        .foregroundStyle(tint == .lit ? HUDStyle.textGold : HUDStyle.text)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 } else {
@@ -1834,7 +1834,7 @@ private struct ResultPanel: View {
         VStack(spacing: 10) {
             Text(title)
                 .font(HUDStyle.title(26))
-                .foregroundStyle(result.outcome == .victory ? HUDStyle.gold : HUDStyle.cream)
+                .foregroundStyle(result.outcome == .victory ? HUDStyle.textGold : HUDStyle.text)
                 // Clear of the close button, and still centred.
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -1893,7 +1893,7 @@ private struct ResultPanel: View {
                     GoldReward(amount: result.gold)
                 }
                 .font(HUDStyle.font(16))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
             }
             if result.exp > 0 {
                 ExpGainBar(session: session, exp: result.exp, levels: result.levelsGained, masteryPoints: result.masteryPoints)
@@ -1913,7 +1913,7 @@ private struct ResultPanel: View {
             ForEach(Array(result.lines.filter { !found.told.contains($0) }.enumerated()), id: \.offset) { _, line in
                 Text(line)
                     .font(HUDStyle.font(13))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .multilineTextAlignment(.center)
             }
         }
@@ -1987,11 +1987,11 @@ private struct BossStoryCard: View {
         VStack(spacing: 6) {
             Text(story.title)
                 .font(HUDStyle.title(22))
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
                 .multilineTextAlignment(.center)
             HStack(spacing: 8) {
                 Capsule().fill(HUDStyle.gold.opacity(0.45)).frame(width: 44, height: 1.5)
-                Text("✦").font(HUDStyle.font(11)).foregroundStyle(HUDStyle.gold.opacity(0.8))
+                Text("✦").font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGold.opacity(0.8))
                 Capsule().fill(HUDStyle.gold.opacity(0.45)).frame(width: 44, height: 1.5)
             }
             .accessibilityHidden(true)
@@ -2004,7 +2004,7 @@ private struct BossStoryCard: View {
             ForEach(Array(story.paragraphs.enumerated()), id: \.offset) { index, paragraph in
                 Text(paragraph)
                     .font(HUDStyle.body(14))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .multilineTextAlignment(.center)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -2060,7 +2060,7 @@ struct LootGrid: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Text(title).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.gold)
+            Text(title).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGold)
             CenteredRows(spacing: 8, rowSpacing: 8) {
                 ForEach(Array(loot.enumerated()), id: \.offset) { index, entry in
                     if let item = Content.shared.item(entry.id) {
@@ -2080,14 +2080,14 @@ struct LootGrid: View {
                             .frame(width: 40, height: 40)
                             Text(item.name)
                                 .font(HUDStyle.font(10))
-                                .foregroundStyle(HUDStyle.cream)
+                                .foregroundStyle(HUDStyle.text)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.center)
                                 .opacity(index < shown ? 1 : 0)
                             if let source = sources[entry.id] {
                                 Text(L("from {name}", ["name": source]))
                                     .font(HUDStyle.font(10))
-                                    .foregroundStyle(HUDStyle.dim)
+                                    .foregroundStyle(HUDStyle.textDim)
                                     .lineLimit(2)
                                     .minimumScaleFactor(0.8)
                                     .multilineTextAlignment(.center)
@@ -2133,7 +2133,7 @@ private struct NewCards: View {
         VStack(spacing: 6) {
             Text(ids.count == 1 ? L("New card!") : L("New cards!"))
                 .font(HUDStyle.title(14))
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
             CenteredRows(spacing: 10, rowSpacing: 8) {
                 ForEach(ids, id: \.self) { id in
                     if let monster = session.content.monster(id) {
@@ -2141,7 +2141,7 @@ private struct NewCards: View {
                             MonsterCardFace(monster: monster, width: 56)
                             Text(session.cardGain(of: monster).bonusSummary)
                                 .font(HUDStyle.font(10))
-                                .foregroundStyle(HUDStyle.green)
+                                .foregroundStyle(HUDStyle.textGreen)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -2149,7 +2149,7 @@ private struct NewCards: View {
             }
             Text(L("Kept in your Monster Book, for good."))
                 .font(HUDStyle.font(10))
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
         }
         .padding(10)
         .frame(maxWidth: .infinity)
@@ -2166,16 +2166,16 @@ private struct PartyLevelUps: View {
         VStack(spacing: 6) {
             Text(others.count == 1 ? L("Level up!") : L("Level ups!"))
                 .font(HUDStyle.title(14))
-                .foregroundStyle(HUDStyle.gold)
+                .foregroundStyle(HUDStyle.textGold)
             CenteredRows(spacing: 6, rowSpacing: 6) {
                 ForEach(Array(others.enumerated()), id: \.offset) { _, other in
                     HStack(spacing: 4) {
                         IconImage(.arrowUp, size: 11)
-                            .foregroundStyle(HUDStyle.gold)
+                            .foregroundStyle(HUDStyle.textGold)
                         Text(other.name)
-                            .foregroundStyle(HUDStyle.cream)
+                            .foregroundStyle(HUDStyle.text)
                         Text(L("Lv {level}", ["level": other.level]))
-                            .foregroundStyle(HUDStyle.gold)
+                            .foregroundStyle(HUDStyle.textGold)
                     }
                     .font(HUDStyle.font(12))
                     .padding(.horizontal, 8)
@@ -2251,14 +2251,14 @@ private struct ExpGainBar: View {
             HStack(spacing: 6) {
                 Text(L("Lv{level}", ["level": shownLevel ?? startLevel]))
                     .font(HUDStyle.font(11).monospacedDigit())
-                    .foregroundStyle(bump ? HUDStyle.gold : HUDStyle.cream)
+                    .foregroundStyle(bump ? HUDStyle.textGold : HUDStyle.text)
                     .scaleEffect(bump ? 1.2 : 1)
                     .fixedSize()
                 GlossyBar(fraction: fill ?? fraction(before, at: startLevel), color: HUDStyle.exp, height: GlossyBar.progress)
             }
             Text(caption)
                 .font(HUDStyle.font(10).monospacedDigit())
-                .foregroundStyle(HUDStyle.dim)
+                .foregroundStyle(HUDStyle.textDim)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
@@ -2347,7 +2347,7 @@ struct LevelUpBanner: View {
                         title(size: 22)
                         Text(summaryLine)
                             .font(HUDStyle.font(11).monospacedDigit())
-                            .foregroundStyle(HUDStyle.green)
+                            .foregroundStyle(HUDStyle.textGreen)
                     }
                 }
             } else {
@@ -2361,7 +2361,7 @@ struct LevelUpBanner: View {
                     }
                     Text(L("HP and MP fully restored"))
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                 }
             }
         }
@@ -2404,7 +2404,7 @@ struct LevelUpBanner: View {
             // Stars fly off from behind the medal as it lands.
             ForEach(0..<8, id: \.self) { index in
                 IconImage(.star, size: size * 0.18)
-                    .foregroundStyle(index % 2 == 0 ? HUDStyle.cream : HUDStyle.gold)
+                    .foregroundStyle(index % 2 == 0 ? HUDStyle.text : HUDStyle.textGold)
                     .offset(burst ? Self.flight(of: index, radius: size) : .zero)
                     .opacity(burst ? 0 : 1)
             }
@@ -2438,7 +2438,7 @@ struct LevelUpBanner: View {
     private func title(size: CGFloat) -> some View {
         Text(L("LEVEL UP!"))
             .font(HUDStyle.title(size))
-            .foregroundStyle(HUDStyle.gold)
+            .foregroundStyle(HUDStyle.textGold)
             .shadow(color: HUDStyle.orange.opacity(0.9), radius: 0, x: 2, y: 2)
     }
 
@@ -2446,9 +2446,9 @@ struct LevelUpBanner: View {
     /// what it was dim and what it is green.
     private func chip(_ label: String, _ value: Int, now: Int?) -> some View {
         let change: Text = now.map { now in
-            Text(verbatim: "\(now - value) → ").foregroundStyle(HUDStyle.dim) + Text(verbatim: "\(now)").foregroundStyle(HUDStyle.green)
-        } ?? Text(verbatim: "+\(value)").foregroundStyle(HUDStyle.green)
-        let text: Text = Text(label + " ").foregroundStyle(HUDStyle.cream) + change
+            Text(verbatim: "\(now - value) → ").foregroundStyle(HUDStyle.textDim) + Text(verbatim: "\(now)").foregroundStyle(HUDStyle.textGreen)
+        } ?? Text(verbatim: "+\(value)").foregroundStyle(HUDStyle.textGreen)
+        let text: Text = Text(label + " ").foregroundStyle(HUDStyle.text) + change
         return text
             .font(HUDStyle.font(11).monospacedDigit())
             .padding(.horizontal, 8)
@@ -2531,19 +2531,19 @@ struct TreasureCard: View {
                 VStack(spacing: 2) {
                     Text(L("Treasure!"))
                         .font(HUDStyle.title(26))
-                        .foregroundStyle(HUDStyle.gold)
+                        .foregroundStyle(HUDStyle.textGold)
                         // Clear of the close button, and still centred.
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .padding(.horizontal, 18)
                     Text(chest)
                         .font(HUDStyle.font(12))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                 }
                 if gold > 0 {
                     GoldReward(amount: gold)
                         .font(HUDStyle.font(16))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                 }
                 LootGrid(loot: [(id: item, count: 1)])
                 Button(L("Continue"), action: onClose)

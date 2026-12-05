@@ -225,6 +225,11 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   Neopets' "Tales of Dacardia"), which the store slides' captions still follow. The sky's light sits behind
   DORLUNE (`Brand.raysInLogo`). After changing it: copy it to `website/public/img/logo.png` and rerun
   `tools/social_art.py`.
+- Cream & Gold (0.9.306, the user, 2026-12-05, after FO's relaunch page; docs/ai-sprite-test/hud-b): windows of
+  cream paper in a honey frame (`HoneyFrame`), a chocolate title bar, glossy sky-blue and rose-pink buttons, white
+  cards in a honey line; text in `HUDStyle.text`/`textDim`/`textGold`/… (`PaperInk`, dark on the paper via the
+  `onPaper` environment); titles in Dorlune Title (Fredoka, `tools/title_font.py`). The game-ui skill has the rules.
+  The HUD's carved pieces stay till ChatGPT's kit B is picked.
 - `tools/allo_font.py`: the game's text font, Allo (Josh Puckett, OFL, `tools/fonts/`) cut to two static instances
   at roundness 60, named Allo Dorlune (`TalesOfDorlune/Resources/Fonts/AlloDorlune-*.ttf`, project.yml `UIAppFonts`;
   the user's pick from a mock-up, 2026-11-18): Body, weight 620 (560 till 2026-11-20, "slightly thicker"), for

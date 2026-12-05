@@ -109,7 +109,7 @@ private struct SmithRecipeRow: View {
             Group {
                 materials
                 if let issue = session.equipIssue(item) {
-                    Text(issue).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.orange)
+                    Text(issue).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textOrange)
                 }
             }
             .padding(.leading, 46)
@@ -134,7 +134,7 @@ private struct SmithRecipeRow: View {
                 Text(L("Need {count} more", ["count": short]))
                     .font(HUDStyle.font(10))
                     .monospacedDigit()
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
                     .lineLimit(1)
                     .fixedSize()
                     .accessibilityHidden(true)
@@ -160,7 +160,7 @@ private struct SmithRecipeRow: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(L("{item}  ·  Lv {level}", ["item": item.name, "level": item.level ?? 1]))
-            Text(item.stats?.bonusSummary ?? "").font(HUDStyle.font(10)).foregroundStyle(HUDStyle.green)
+            Text(item.stats?.bonusSummary ?? "").font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textGreen)
         }
     }
 
@@ -175,7 +175,7 @@ private struct SmithRecipeRow: View {
                         ItemIcon(item: part.material, size: 16)
                         Text("\(part.material.name) \(part.owned)/\(part.needed)")
                             .lineLimit(1)
-                            .foregroundStyle(part.owned >= part.needed ? HUDStyle.green : HUDStyle.dim)
+                            .foregroundStyle(part.owned >= part.needed ? HUDStyle.textGreen : HUDStyle.textDim)
                     }
                     // A small label, a full-size tap (`frame(minHeight:)`), as it's a button now.
                     .padding(.trailing, 4)

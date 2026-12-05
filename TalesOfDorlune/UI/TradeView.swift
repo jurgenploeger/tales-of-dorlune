@@ -30,23 +30,23 @@ struct TradeView: View {
                             SpriteImage(art: session.artID(for: adventurer), size: 40)
                             Text(reply ?? L("Got anything good? I've got a few things too."))
                                 .font(HUDStyle.font(12))
-                                .foregroundStyle(HUDStyle.cream)
+                                .foregroundStyle(HUDStyle.text)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         GoldPill(amount: session.data.gold, size: 12)
 
-                        Text(L("They'd buy")).font(HUDStyle.font(13)).foregroundStyle(HUDStyle.gold)
+                        Text(L("They'd buy")).font(HUDStyle.font(13)).foregroundStyle(HUDStyle.textGold)
                         if buying.isEmpty {
-                            Text(L("Nothing of yours catches their eye today.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                            Text(L("Nothing of yours catches their eye today.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
                         }
                         ForEach(buying) { offer in
                             row(offer, button: L("Sell {gold}g", ["gold": offer.price]), enabled: session.count(of: offer.item.id) > 0,
                                 note: L("Shop pays {gold}g · you have {count}", ["gold": GameSession.sellPrice(of: offer.item), "count": session.count(of: offer.item.id)]))
                         }
 
-                        Text(L("They're selling")).font(HUDStyle.font(13)).foregroundStyle(HUDStyle.gold)
+                        Text(L("They're selling")).font(HUDStyle.font(13)).foregroundStyle(HUDStyle.textGold)
                         if selling.isEmpty {
-                            Text(L("They've traded everything away for today.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.dim)
+                            Text(L("They've traded everything away for today.")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textDim)
                         }
                         ForEach(selling) { offer in
                             row(offer, button: L("Buy {gold}g", ["gold": offer.price]), enabled: session.data.gold >= offer.price,
@@ -54,7 +54,7 @@ struct TradeView: View {
                         }
                         Text(L("Tap an item to see more. Offers change every in-game day."))
                             .font(HUDStyle.font(10))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                     }
                     .padding(HUDStyle.windowInset)
                 }
@@ -131,10 +131,10 @@ struct TradeView: View {
                 HStack(spacing: 10) {
                     ItemIcon(item: offer.item, size: 36)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(offer.item.name).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.cream)
-                        Text(note).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                        Text(offer.item.name).font(HUDStyle.font(12)).foregroundStyle(HUDStyle.text)
+                        Text(note).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textDim)
                         if let warning {
-                            Text(warning).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.orange)
+                            Text(warning).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textOrange)
                         }
                     }
                     Spacer(minLength: 0)
@@ -176,7 +176,7 @@ struct TradeBidCard: View {
                         SpriteImage(art: session.artID(for: bid.buyer), size: 44)
                         Text(L("{name} would like your {item}. They offer {gold} gold.", ["name": bid.buyer.name, "item": bid.item.name, "gold": bid.price]))
                             .font(HUDStyle.font(12))
-                            .foregroundStyle(HUDStyle.cream)
+                            .foregroundStyle(HUDStyle.text)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     HStack(spacing: 14) {
@@ -185,12 +185,12 @@ struct TradeBidCard: View {
                     }
                     Text(L("A shop pays {gold}g", ["gold": shop]))
                         .font(HUDStyle.font(11))
-                        .foregroundStyle(bid.price >= shop ? HUDStyle.green : HUDStyle.orange)
+                        .foregroundStyle(bid.price >= shop ? HUDStyle.textGreen : HUDStyle.textOrange)
                     // Less than you asked: what you asked, to weigh it against.
                     if asked > bid.price {
                         Text(L("You asked {gold}g", ["gold": asked]))
                             .font(HUDStyle.font(11))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                     }
                     HStack(spacing: 10) {
                         Button(L("Decline")) { onAnswer(false) }

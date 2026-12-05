@@ -74,7 +74,7 @@ struct ProfileWindow: View {
                 .zIndex(1)
             }
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
     }
 
     /// The tabs along the top (or their name alone, with no companion), and the page you're on.
@@ -136,11 +136,11 @@ struct ProfileWindow: View {
                     }
                     Text("\(race) · \(heroClass)")
                         .font(HUDStyle.font(12))
-                        .foregroundStyle(HUDStyle.gold)
+                        .foregroundStyle(HUDStyle.textGold)
                     if let note {
                         Text(note.text)
                             .font(HUDStyle.body(11))
-                            .foregroundStyle(note.color)
+                            .foregroundStyle(PaperInk.matching(note.color))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -227,12 +227,12 @@ struct ProfileWindow: View {
                 // In a party, only whoever leads it takes up a duel, for them all.
                 if danger, !session.canChallenge(person), let leader = session.nearbyLeader {
                     Text(L("To duel this party, challenge its leader, {name}.", ["name": leader.name]))
-                        .font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                        .font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !person.hostile, !session.isInParty(person) {
                     if session.partyIsFull {
-                        Text(L("Your party is full")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                        Text(L("Your party is full")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textDim)
                     } else {
                         Button { onClose(); coordinator.invite(person) } label: { word(L("Invite to party")) }
                             .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))

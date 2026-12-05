@@ -33,7 +33,7 @@ struct TravelPicker: View {
             .padding(20)
             .popIn()
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
     }
 
     /// What's taking you, and what it costs.
@@ -49,7 +49,7 @@ struct TravelPicker: View {
                 means(icon: ItemIcon(item: item, size: 36, count: session.count(of: id)), name: item.name, cost: L("One is used up."))
             }
         case .waystone:
-            means(icon: IconImage(.sparkles, size: 22).foregroundStyle(HUDStyle.gold).frame(width: 36, height: 36),
+            means(icon: IconImage(.sparkles, size: 22).foregroundStyle(HUDStyle.textGold).frame(width: 36, height: 36),
                   name: L("Waystone"), cost: L("Free"))
         }
     }
@@ -59,7 +59,7 @@ struct TravelPicker: View {
             icon
             VStack(alignment: .leading, spacing: 2) {
                 Text(name).font(HUDStyle.font(13))
-                Text(cost).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                Text(cost).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textDim)
             }
             Spacer(minLength: 0)
         }
@@ -72,18 +72,18 @@ struct TravelPicker: View {
         return Button { onGo(place) } label: {
             HStack(spacing: 10) {
                 IconImage(waystone ? .sparkles : .map, size: 18)
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                     .frame(width: 32, height: 32)
-                    .background(Circle().fill(.white.opacity(0.06)))
+                    .background(Circle().fill(HUDStyle.well))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(land?.name ?? place).font(HUDStyle.font(13))
                     if waystone {
-                        Text(L("Waystone")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                        Text(L("Waystone")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textDim)
                     }
                 }
                 Spacer(minLength: 4)
                 if place == session.checkpoint.mapID {
-                    Text(L("Checkpoint")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.gold)
+                    Text(L("Checkpoint")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textGold)
                 }
             }
             .groupRow()

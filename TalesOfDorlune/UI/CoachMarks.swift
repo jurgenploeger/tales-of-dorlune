@@ -130,16 +130,16 @@ struct CoachMarksView: View {
         let isLast = index == steps.count - 1
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                IconImage(step.icon, size: 16).foregroundStyle(HUDStyle.gold)
-                Text(step.title).font(HUDStyle.title(14)).foregroundStyle(HUDStyle.gold)
+                IconImage(step.icon, size: 16).foregroundStyle(HUDStyle.textGold)
+                Text(step.title).font(HUDStyle.title(14)).foregroundStyle(HUDStyle.textGold)
                 Spacer(minLength: 4)
-                Text("\(index + 1) / \(steps.count)").font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                Text("\(index + 1) / \(steps.count)").font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textDim)
             }
             // Clear of the close button in the corner.
             .padding(.trailing, 26)
             Text(step.text)
                 .font(HUDStyle.body(11))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Button(L("Skip"), action: onDone)
@@ -175,7 +175,7 @@ struct CoachMarksView: View {
             }
         }
         .padding(14)
-        .background(HUDStyle.panel)
+        .paperPanel()
         // Closing it ends the tour, like Skip.
         .windowCloseButton(onDone)
     }

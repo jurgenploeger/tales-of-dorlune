@@ -37,7 +37,7 @@ struct AdventurerCard: View {
                             .foregroundStyle(Color(uiColor: adventurer.hostile ? Crowd.hostileColor : Crowd.adventurerColor))
                         // Computer-run for now, and says so.
                         NameBadge(badge: .bot)
-                        Text(L("Lv {level}", ["level": adventurer.level])).foregroundStyle(HUDStyle.gold)
+                        Text(L("Lv {level}", ["level": adventurer.level])).foregroundStyle(HUDStyle.textGold)
                         if session.isFriend(adventurer) {
                             IconImage(.heart, size: 12).foregroundStyle(HUDStyle.hp)
                         }
@@ -45,10 +45,10 @@ struct AdventurerCard: View {
                     .font(HUDStyle.font(13))
                     Text("\(content.appearanceRace(adventurer.raceID).name) · \(content.classDef(adventurer.classID).name)")
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                     // Travelling with friends, as you do with your party.
                     if session.nearbyGroupSize > 1 {
-                        Text(L("In a party of {count}", ["count": session.nearbyGroupSize])).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                        Text(L("In a party of {count}", ["count": session.nearbyGroupSize])).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textDim)
                     }
                 }
             }
@@ -81,12 +81,12 @@ struct AdventurerCard: View {
             // In a party, only whoever leads it takes up a duel, for them all.
             if danger, !session.canChallenge(adventurer), let leader = session.nearbyLeader {
                 Text(L("To duel this party, challenge its leader, {name}.", ["name": leader.name]))
-                    .font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                    .font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textDim)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Why there's no Invite.
             if !adventurer.hostile, !session.isInParty(adventurer), session.partyIsFull {
-                Text(L("Your party is full")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.dim)
+                Text(L("Your party is full")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textDim)
             }
             // Travelling with friends: ask whoever leads to let you join them, and follow them about.
             if !adventurer.hostile, session.nearbyGroupSize > 1, session.joinedParty == nil {
@@ -97,7 +97,7 @@ struct AdventurerCard: View {
         .padding(10)
         .frame(minWidth: width, alignment: .leading)
         .fixedSize()
-        .background(HUDStyle.panel)
+        .paperPanel()
     }
 
     private var avatar: some View {

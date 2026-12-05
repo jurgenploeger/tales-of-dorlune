@@ -108,7 +108,7 @@ struct SkillChoices: View {
         Text(owner == nil ? L("Hold a skill and drag it to reorder. In battle the first ones are buttons of their own; the rest wait behind More.")
              : L("Hold a skill and drag it to reorder: in battle its row shows them in this order."))
             .font(HUDStyle.font(10))
-            .foregroundStyle(HUDStyle.dim)
+            .foregroundStyle(HUDStyle.textDim)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -137,7 +137,7 @@ struct SkillChoices: View {
                     // Your hero's new skills come from the guild master (greyed till then).
                     Text(L("New skills are learned at your guild, a skill point each. {hint}", ["hint": session.guildHint]))
                         .font(HUDStyle.body(10))
-                        .foregroundStyle(HUDStyle.dim)
+                        .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -225,7 +225,7 @@ private struct SkillTileButton: View {
                     }
                 Text(skill.name)
                     .font(HUDStyle.font(10))
-                    .foregroundStyle(isSelected ? HUDStyle.gold : (atGuild ? HUDStyle.dim : HUDStyle.cream))
+                    .foregroundStyle(isSelected ? HUDStyle.textGold : (atGuild ? HUDStyle.textDim : HUDStyle.text))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .padding(.top, 4)
@@ -264,7 +264,7 @@ private struct SkillDetail: View {
                     if let description = skill.description {
                         Text(description)
                             .font(HUDStyle.body(10))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -285,7 +285,7 @@ private struct SkillDetail: View {
                     // Your hero learns new skills from the guild master, not here.
                     Text(session.guildHint)
                         .font(HUDStyle.body(10))
-                        .foregroundStyle(HUDStyle.gold)
+                        .foregroundStyle(HUDStyle.textGold)
                         .multilineTextAlignment(.trailing)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if isNew {
@@ -354,16 +354,16 @@ struct LevelUpCard: View {
             VStack(spacing: 2) {
                 Text(title)
                     .font(HUDStyle.title(owner == nil ? 26 : 22))
-                    .foregroundStyle(HUDStyle.gold)
+                    .foregroundStyle(HUDStyle.textGold)
                     .multilineTextAlignment(.center)
                 Text(hint(points))
                     .font(HUDStyle.body(12))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                     .multilineTextAlignment(.center)
             }
             // The grid scrolls; the skill tapped stays in sight under it, Learn or raise on it.
             SkillChoices(session: session, gridHeight: 210, owner: owner)
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
             Button(points > 0 ? L("Decide later") : L("Done"), action: onDone)
                 .buttonStyle(PixelButtonStyle(tint: points > 0 ? HUDStyle.cream : HUDStyle.gold))
         }
@@ -459,6 +459,7 @@ struct SkillGauge: View {
             }
         }
         .background(RoundedRectangle(cornerRadius: 4).fill(HUDStyle.ink.opacity(0.85)))
+        .offPaper()
         .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(mastered ? HUDStyle.gold : .white.opacity(0.3), lineWidth: 1))
         .shadow(color: mastered ? (growing && !legendary ? rankColor : HUDStyle.gold).opacity(0.7) : .clear, radius: 4)
     }
@@ -478,7 +479,7 @@ struct SkillGauge: View {
             .fill(Color.black.opacity(0.6))
             .overlay(alignment: .bottom) {
                 Rectangle()
-                    .fill(.white.opacity(0.1))
+                    .fill(HUDStyle.well)
                     .frame(height: 0.5)
                     .padding(.horizontal, 1.5)
             }
@@ -526,11 +527,12 @@ struct SkillGauge: View {
                 }
             }
             .background(RoundedRectangle(cornerRadius: 3).fill(HUDStyle.ink.opacity(0.8)))
+            .offPaper()
             .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(mastered ? HUDStyle.gold : .white.opacity(0.35), lineWidth: 1))
             .shadow(color: mastered ? (growing && !legendary ? rankColor : HUDStyle.gold).opacity(0.7) : .clear, radius: 4)
             Text(label)
                 .font(HUDStyle.font(10))
-                .foregroundStyle(mastered ? HUDStyle.gold : HUDStyle.cream)
+                .foregroundStyle(mastered ? HUDStyle.textGold : HUDStyle.text)
         }
     }
 }

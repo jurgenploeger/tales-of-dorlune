@@ -38,7 +38,7 @@ struct DyeWindow: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(L("Pick a piece, its main colour or its trim, then a dye. One dye colours one piece, and washing it out is free."))
                             .font(HUDStyle.font(11))
-                            .foregroundStyle(HUDStyle.dim)
+                            .foregroundStyle(HUDStyle.textDim)
                             .fixedSize(horizontal: false, vertical: true)
                         if pieces.isEmpty {
                             Text(L("You have no weapon, armour, hat, gloves or boots to dye."))
@@ -53,7 +53,7 @@ struct DyeWindow: View {
                         if item?.takesTrim == true {
                             parts(trim)
                         }
-                        Text(L("Dye")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.gold)
+                        Text(L("Dye")).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGold)
                         if dyes.isEmpty {
                             Text(L("You have no dye. Mix one in your Bag from a gem and a Sheepskin."))
                                 .font(HUDStyle.font(12))
@@ -71,7 +71,7 @@ struct DyeWindow: View {
                             if item.outfit != nil, let result, OutfitArt.merges(main: result.dyeID, trim: result.trimDyeID) {
                                 Text(L("Its main colour and trim would blend together: a different dye shows the trim."))
                                     .font(HUDStyle.font(11))
-                                    .foregroundStyle(HUDStyle.dim)
+                                    .foregroundStyle(HUDStyle.textDim)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -125,7 +125,7 @@ struct DyeWindow: View {
                 if trimming, piece == nil { piece = session.dyeablePieces.first }
             }
         }
-        .foregroundStyle(HUDStyle.cream)
+        .foregroundStyle(HUDStyle.text)
     }
 
     /// Main | Trim: which of the piece's colours the dye goes on (its trim: a sash, a hem, clasps, a
@@ -163,7 +163,7 @@ struct DyeWindow: View {
     /// Pieces under a heading, each a tile to pick.
     private func pieceGrid(_ title: String, _ pieces: [GameSession.DyePiece], chosen: GameSession.DyePiece?) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.gold)
+            Text(title).font(HUDStyle.font(11)).foregroundStyle(HUDStyle.textGold)
             LazyVGrid(columns: Self.tiles, alignment: .leading, spacing: 8) {
                 ForEach(pieces) { each in
                     if let item = session.content.item(each.itemID) {
@@ -200,7 +200,7 @@ struct DyeWindow: View {
         HStack(spacing: 8) {
             ItemIcon(item: item, size: 36)
             if let result, result.id != item.id {
-                IconImage(.arrowRight, size: 14).foregroundStyle(HUDStyle.gold)
+                IconImage(.arrowRight, size: 14).foregroundStyle(HUDStyle.textGold)
                 ItemIcon(item: result, size: 36)
             }
             Text(result?.name ?? item.name)

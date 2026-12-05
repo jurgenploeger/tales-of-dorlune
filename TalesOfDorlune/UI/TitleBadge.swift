@@ -14,7 +14,7 @@ struct TitleBadge: View {
                 .frame(width: 23, height: 25)
             Text(title.name)
                 .font(HUDStyle.title(size))
-                .foregroundStyle(HUDStyle.cream)
+                .foregroundStyle(HUDStyle.text)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 8)

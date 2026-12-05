@@ -596,7 +596,7 @@ private struct FoldedParty: View {
             .padding(.vertical, 4)
             // As wide as the faces and the arrow (playtesting 2026-10-30: "The width of the bar of the
             // party should be auto width"), not the row above's.
-            .background(HUDStyle.panel(shape: HUDStyle.hudPanelShape))
+            .paperPanel(HUDStyle.hudPanelShape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L("Show your whole party"))
@@ -642,7 +642,7 @@ private struct PartyMemberRow: View {
         let grooveStart = Self.height * Self.leftCap - 1
         let grooveWidth = width - grooveStart - Self.height * Self.rightCap
         let nameText = Text(verbatim: name).foregroundStyle(HUDStyle.nameYellow)
-        let detailText = Text(verbatim: detail).foregroundStyle(HUDStyle.cream)
+        let detailText = Text(verbatim: detail).foregroundStyle(HUDStyle.text)
         return WoodThreeSlice(name: "WoodPartyFrame", left: Self.leftCap, right: Self.rightCap)
             .frame(width: width, height: Self.height)
             .overlay(alignment: .leading) {
@@ -783,10 +783,10 @@ private struct TrackedQuestPlate: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     IconImage(MenuTab.quests.icon, size: 11)
-                        .foregroundStyle(HUDStyle.gold)
+                        .foregroundStyle(HUDStyle.textGold)
                     Text(quest.title)
                         .font(HUDStyle.font(11))
-                        .foregroundStyle(HUDStyle.cream)
+                        .foregroundStyle(HUDStyle.text)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -797,13 +797,13 @@ private struct TrackedQuestPlate: View {
                         Text(verbatim: "\(done)/\(goal)")
                             .font(HUDStyle.font(10))
                             .monospacedDigit()
-                            .foregroundStyle(HUDStyle.gold)
+                            .foregroundStyle(HUDStyle.textGold)
                             .fixedSize()
                     }
                 } else if let step = session.nextStep(of: quest) {
                     Text(step)
                         .font(HUDStyle.font(10))
-                        .foregroundStyle(ready ? HUDStyle.green : HUDStyle.gold)
+                        .foregroundStyle(ready ? HUDStyle.textGreen : HUDStyle.textGold)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -813,7 +813,7 @@ private struct TrackedQuestPlate: View {
             .padding(.vertical, 6)
             .frame(width: Self.width, alignment: .leading)
             .frame(minHeight: 34)
-            .background(HUDStyle.panel(shape: HUDStyle.hudPanelShape))
+            .paperPanel(HUDStyle.hudPanelShape)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleStyle())
@@ -834,14 +834,14 @@ private struct JoinedPartyPlate: View {
     var body: some View {
         HStack(spacing: 6) {
             IconImage(.users, size: 13)
-                .foregroundStyle(HUDStyle.green)
+                .foregroundStyle(HUDStyle.textGreen)
             VStack(alignment: .leading, spacing: 0) {
                 Text(L("In {name}'s party", ["name": leader.name]))
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(HUDStyle.cream)
+                    .foregroundStyle(HUDStyle.text)
                 Text(L("{count} of them, and you", ["count": count]))
                     .font(HUDStyle.font(9))
-                    .foregroundStyle(HUDStyle.dim)
+                    .foregroundStyle(HUDStyle.textDim)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -857,7 +857,7 @@ private struct JoinedPartyPlate: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
         .frame(width: TopLeft.width)
-        .background(HUDStyle.panel(shape: HUDStyle.hudPanelShape))
+        .paperPanel(HUDStyle.hudPanelShape)
     }
 }
 
@@ -963,6 +963,7 @@ private struct GameMenu: View {
         .padding(.horizontal, 4)
         .frame(width: HUDMargins.width)
         .background(Self.surface(RoundedRectangle(cornerRadius: HUDMargins.radius)))
+        .onPaper()
         .overlay(alignment: .topTrailing) {
             OrangeCloseButton {
                 SoundEffects.shared.play(.tap, volume: 0.7)
