@@ -5198,6 +5198,59 @@ struct LandPlanTests {
         return (map, planner.plan)
     }
 
+    /// The starting land laid out, counted (🌳LAYOUT, one JSON line a land) for the town pass's before
+    /// and after (docs/cartoon-world: buildings, lots, street furniture and props placed against asked,
+    /// what was dropped, fence pieces), and held: every NPC, signpost and exit reachable on foot from
+    /// the middle.
+    @Test func startingLandLayout() async throws {
+        for id in ["meadowbrook", "sunny_meadow"] {
+            let def = try #require(content.map(id))
+            let (map, plan) = await planned(def)
+            func counts(_ arts: [String]) -> [String: Int] { arts.reduce(into: [:]) { $0[$1, default: 0] += 1 } }
+            let wantedBuildings = (def.buildings ?? []).map(\.art)
+            let placedBuildings = plan.buildings.map(\.art)
+            var dropped: [String: Int] = counts(wantedBuildings)
+            for art in placedBuildings { dropped[art, default: 0] -= 1 }
+            let wantedLots = def.town?.lots ?? []
+            var droppedLots = counts(wantedLots)
+            for lot in plan.lots { droppedLots[lot.art, default: 0] -= 1 }
+            let props = Dictionary(zip(def.theme.props, plan.propCounts).map { ("\($0.0.art)", "\($0.1)/\($0.0.count)") },
+                                   uniquingKeysWith: { "\($0) \($1)" })
+            // On foot from the middle (or the walkable cell nearest it).
+            let start = try #require(map.isWalkable(map.center) ? map.center : map.nearestWalkable(to: map.center, within: 20))
+            var seen: Set<GridPoint> = [start]
+            var queue = [start]
+            while let cell = queue.popLast() {
+                for (dc, dr) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                    let next = GridPoint(col: cell.col + dc, row: cell.row + dr)
+                    if map.isWalkable(next), seen.insert(next).inserted { queue.append(next) }
+                }
+            }
+            func reachable(_ cell: GridPoint) -> Bool {
+                seen.contains(cell) || [(1, 0), (-1, 0), (0, 1), (0, -1)].contains { seen.contains(GridPoint(col: cell.col + $0.0, row: cell.row + $0.1)) }
+            }
+            let lostNPCs = plan.npcs.filter { !reachable($0.cell) }.map(\.npc.id)
+            let lostSigns = plan.signposts.filter { !reachable($0.cell) }.map(\.exit.to)
+            let exits = def.exits.map { exit in (exit.to, seen.contains { map.exit(at: $0)?.to == exit.to }) }
+            let lostExits = exits.filter { !$0.1 }.map(\.0)
+            let line: [String: Any] = [
+                "map": id, "size": def.town?.size ?? [], "fence": map.fenceCells.count,
+                "buildings": "\(placedBuildings.count)/\(wantedBuildings.count)",
+                "droppedBuildings": dropped.filter { $0.value > 0 },
+                "lots": "\(plan.lots.count)/\(wantedLots.count)", "droppedLots": droppedLots.filter { $0.value > 0 },
+                "streetDecor": counts(plan.streetDecor.map(\.art)), "streetDecorAsked": def.town?.streetDecor ?? [:],
+                "decor": "\(plan.decor.count)/\((def.decor ?? []).count)", "npcs": plan.npcs.count,
+                "signposts": plan.signposts.count, "props": props, "walkable": seen.count,
+                "unreachableNPCs": lostNPCs, "unreachableSignposts": lostSigns, "unreachableExits": lostExits,
+            ]
+            let json = try JSONSerialization.data(withJSONObject: line, options: [.sortedKeys])
+            print("🌳LAYOUT " + String(decoding: json, as: UTF8.self))
+            #expect(lostNPCs.isEmpty, "\(id): NPCs out of reach \(lostNPCs)")
+            #expect(lostSigns.isEmpty, "\(id): signposts out of reach \(lostSigns)")
+            #expect(lostExits.isEmpty, "\(id): exits out of reach \(lostExits)")
+        }
+    }
+
     /// Where Ingothold's buildings end up once the town is laid out, against where maps.json puts them (one hid its
     /// dome house, the user, 2026-11-27): printed (🌳) for CI's log, nothing checked.
     @Test func ingotholdBuildingsLog() async {
