@@ -2,14 +2,15 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
-      "version": "0.9.306",
+      "version": "0.9.307",
       "date": "2026-12-05",
       "title": "A cream and gold look",
       "notes": [
         "Windows are warm cream paper in a golden frame, under a chocolate title bar, with a new rounded font for titles.",
         "Main buttons are glossy sky blue and risky ones rose pink; lists, item slots, switches, tags and bars match.",
         "In Dark Mode the paper turns a deep cocoa.",
-        "A new logo, and your hero's plate, the minimap, joystick and pills in cream and gold too."
+        "A new logo, and your hero's plate, the minimap, joystick and pills in cream and gold too.",
+        "In battle every command sits in one sliding row, Auto and the pace too; More is gone."
       ]
     },
     {

@@ -248,7 +248,8 @@ struct WoodPanelFrame: View {
     }
 }
 
-/// Lettering on a carved face: dark ink on the pale birch, cream on the walnut of Dark Mode.
+/// Lettering on the HUD's own pieces (kit B: the round button, hero plate, portrait ring): dark ink, in
+/// both looks, as the pieces are light in both (the user, 2026-12-05: "keep the light mode HUD only").
 extension HUDStyle {
-    static let woodText = Color.adaptive(light: ink, dark: cream)
+    static let woodText = ink
 }

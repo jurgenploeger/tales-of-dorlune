@@ -4,17 +4,6 @@
       "filename": "WoodHeroPlateM.png",
       "idiom": "universal",
       "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "WoodHeroPlateM_dark.png",
-      "idiom": "universal",
-      "scale": "3x"
     }
   ],
   "info": {

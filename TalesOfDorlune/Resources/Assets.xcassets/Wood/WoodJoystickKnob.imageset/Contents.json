@@ -4,17 +4,6 @@
       "filename": "WoodJoystickKnob.png",
       "idiom": "universal",
       "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "WoodJoystickKnob_dark.png",
-      "idiom": "universal",
-      "scale": "3x"
     }
   ],
   "info": {

@@ -39,7 +39,7 @@ struct IconTile: View {
                         .frame(width: size * 0.62, height: size * 0.62)
                 } else {
                     IconImage(icon, size: size * 0.5)
-                        .foregroundStyle(HUDStyle.woodText)
+                        .foregroundStyle(Color.adaptive(light: HUDStyle.ink, dark: HUDStyle.cream))
                 }
             }
             .accessibilityHidden(true)
