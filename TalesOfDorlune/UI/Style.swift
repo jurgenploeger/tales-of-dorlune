@@ -656,19 +656,32 @@ struct WindowCloseKey: PreferenceKey {
     }
 }
 
-/// Style A (the user, 2026-12-01): every round game button's face, in battle and on the world HUD: a
-/// glossy round in `tint`, a dark edge and a light rim inside it, the skills' boxed tile's finish on a
-/// circle, a soft shadow under it to lift it off the scene (no coloured glow); its pixel art
-/// `RoundTile.inner` of it across, so there's room round it.
+/// Every round game button's face, in battle and on the world HUD (the user, 2026-12-05, after Kingdom
+/// Rush Origins' round buttons): a thick rim of dark iron lit from the top, a glint along its top, a
+/// light metal band round a sunk disc in `tint` (lighter in its middle, darker to its edge, the rim's
+/// shadow along its top), the picture big on the disc and cut to it, a soft shadow under it all. It
+/// was Style A before (2026-12-01): a glossy round in `tint` with a thin dark edge and a white rim.
 nonisolated enum RoundTile {
     /// One size for every round button, HUD and battle alike (at least 44 points to tap).
     static let size: CGFloat = 56
-    /// The picture's share of the tile, with padding round it.
-    static let inner: CGFloat = 0.6
+    /// The picture's share of the tile: nearly all of the disc inside the rim.
+    static let inner: CGFloat = 0.66
+    /// The iron rim's share of the tile, each side.
+    static let rim: CGFloat = 0.115
     /// Attack, Items, Capture, More, Chat, Bag: the HUD's warm wood.
     @MainActor static var commandTint: Color { HUDStyle.tile[1] }
     /// Pressed: a shade darker and a point lower.
     static let pressedDarken: Double = -0.12
+    /// The line round the outside and between the rim and the band.
+    static let outline = Color(red: 0.086, green: 0.063, blue: 0.055)
+    /// The rim's iron, top to bottom.
+    static let iron = [Color(red: 0.5, green: 0.46, blue: 0.43), Color(red: 0.27, green: 0.24, blue: 0.23),
+                       Color(red: 0.13, green: 0.11, blue: 0.1)]
+    /// The light metal band round the disc, top to bottom.
+    static let band = [Color(red: 0.77, green: 0.73, blue: 0.67), Color(red: 0.52, green: 0.48, blue: 0.44),
+                       Color(red: 0.34, green: 0.31, blue: 0.28)]
+    /// The glint along the rim's top.
+    static let glint = Color(red: 1, green: 0.96, blue: 0.9)
 }
 
 struct GameRoundTile<Picture: View>: View {
@@ -676,27 +689,54 @@ struct GameRoundTile<Picture: View>: View {
     let size: CGFloat
     @ViewBuilder let picture: () -> Picture
 
-    private var edge: CGFloat { max(1, (size * 0.035).rounded()) }
+    private var line: CGFloat { max(1.5, size * 0.03) }
+    private var rim: CGFloat { size * RoundTile.rim }
+    private var band: CGFloat { max(1, size * 0.028) }
+    /// The coloured disc inside the band.
+    private var disc: CGFloat { size - 2 * (line + rim) }
 
     var body: some View {
-        Circle()
-            .fill(tint)
-            .overlay(Circle().fill(LinearGradient(colors: [.white.opacity(0.35), .clear, .black.opacity(0.22)],
-                                                  startPoint: .top, endPoint: .bottom)))
-            .overlay(Circle().strokeBorder(HUDStyle.ink.opacity(0.9), lineWidth: edge))
-            .overlay(Circle().inset(by: edge).strokeBorder(.white.opacity(0.85), lineWidth: 1.5))
-            .overlay(alignment: .top) {
-                Capsule().fill(.white.opacity(0.28))
-                    .frame(width: size * 0.5, height: size * 0.18)
-                    .padding(.top, size * 0.09)
-            }
-            .shadow(color: .black.opacity(0.4), radius: 3, x: 0, y: 2)
-            .overlay {
+        ZStack {
+            Circle()
+                .fill(RoundTile.outline)
+                .shadow(color: .black.opacity(0.45), radius: 3, x: 0, y: 2)
+            Circle()
+                .fill(LinearGradient(stops: [.init(color: RoundTile.iron[0], location: 0),
+                                             .init(color: RoundTile.iron[1], location: 0.45),
+                                             .init(color: RoundTile.iron[2], location: 1)],
+                                     startPoint: .top, endPoint: .bottom))
+                .padding(line)
+            // A glint along the rim's top (a circle's path starts at its right and runs down first).
+            Circle()
+                .inset(by: line + 1)
+                .trim(from: 0.56, to: 0.94)
+                .stroke(RoundTile.glint.opacity(0.45), style: StrokeStyle(lineWidth: max(1, size * 0.02), lineCap: .round))
+            Circle()
+                .fill(RoundTile.outline)
+                .frame(width: disc + 2 * (band + 1), height: disc + 2 * (band + 1))
+            Circle()
+                .fill(LinearGradient(colors: RoundTile.band, startPoint: .top, endPoint: .bottom))
+                .frame(width: disc + 2 * band, height: disc + 2 * band)
+            ZStack {
+                Circle().fill(tint)
+                Circle().fill(RadialGradient(stops: [.init(color: .white.opacity(0.18), location: 0),
+                                                     .init(color: .clear, location: 0.45),
+                                                     .init(color: .black.opacity(0.38), location: 1)],
+                                             center: UnitPoint(x: 0.5, y: 0.42), startRadius: 0, endRadius: disc * 0.58))
                 picture()
                     .frame(width: size * RoundTile.inner, height: size * RoundTile.inner)
+                // The rim's shadow along the disc's top: it's sunk in the iron.
+                Circle()
+                    .stroke(.black.opacity(0.5), lineWidth: size * 0.06)
+                    .blur(radius: size * 0.025)
+                    .offset(y: size * 0.03)
+                    .allowsHitTesting(false)
             }
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
+            .frame(width: disc, height: disc)
+            .clipShape(Circle())
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 

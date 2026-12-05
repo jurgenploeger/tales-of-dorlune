@@ -1341,7 +1341,7 @@ private struct SkillRow<Lead: View, Tail: View>: View {
     }
 }
 
-/// The same caption sits below skills, ordinary commands and More. Long names can wrap.
+/// The caption below the ordinary commands and More (skills have none since 2026-12-05). Long names can wrap.
 private struct CommandCaption: View {
     let title: String
     let size: CGFloat
@@ -1398,9 +1398,7 @@ struct SkillCommandButton: View {
                 pressed = pressing
                 if pressing { held = false }
             }
-            .overlay(alignment: .bottom) {
-                CommandCaption(title: skill.name, size: size, dimmed: !usable)
-            }
+            // No name under it (the user, 2026-12-05): the picture says which; holding it shows its card.
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(skill.name)
             .accessibilityValue(L("{cost} MP", ["cost": cost]))

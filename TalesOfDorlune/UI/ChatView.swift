@@ -118,7 +118,7 @@ struct ChatView: View {
                 Group {
                     // The bubble an emote pops up in, as it looks over your head.
                     if let picture = Emote.happy.bubble ?? Emote.happy.image {
-                        Image(uiImage: picture).resizable().scaledToFit().frame(width: 28, height: 26)
+                        Image(uiImage: picture).resizable().scaledToFit().frame(width: 24, height: 22)
                     }
                 }
                 .frame(width: 38, height: 38)

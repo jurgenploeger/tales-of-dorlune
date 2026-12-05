@@ -292,3 +292,10 @@ glossy button style") no button is carved: every round button (`FLIconButton`, t
 close button in orange) is Style A's `GameRoundTile` with `RoundTilePressStyle`, and every text button
 (`PixelButtonStyle`) and the map's filter is the same finish on a capsule (`GlossyCapsule`), in its own tint, dark ink
 on it. Frames, bars, tabs, plates, slots, pills and the joystick stay carved wood.
+
+Since 0.9.304 (the user, 2026-12-05, with a Kingdom Rush Origins screenshot: "the round buttons with icon inside
+to be like this, like inventory, all skills in battle") `GameRoundTile` is no longer Style A's glossy round: a thick
+dark iron rim lit from the top with a glint, a light metal band round a sunk disc in the tint, the picture big on
+the disc (`RoundTile.inner` 0.66) and cut to it. Every round button follows. Skills in battle have no name under
+them any more (holding one still shows its card); the other commands keep theirs.
+
