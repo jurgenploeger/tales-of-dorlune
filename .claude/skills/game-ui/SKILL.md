@@ -299,3 +299,8 @@ dark iron rim lit from the top with a glint, a light metal band round a sunk dis
 the disc (`RoundTile.inner` 0.66) and cut to it. Every round button follows. Skills in battle have no name under
 them any more (holding one still shows its card); the other commands keep theirs.
 
+
+The Skills page (the user, 2026-12-05, with Kingdom Rush Origins' hero skills: "In the skills tab, I want to have
+bars like this"): each tile has its level as a column of ten sockets over it (`SkillGauge(upright: true)`), filling
+from the foot in the gauge's bronze, silver and gold (a rank's colour past mastery), dark till reached; a skill still
+to learn shows them empty. Only the grouped Skills page; the Level Up card and a companion's skills keep the plain grid.
