@@ -211,8 +211,8 @@ struct WoodThreeSlice: View {
     /// The speaker's name plaque over the speech window.
     static var plaque: WoodThreeSlice { WoodThreeSlice(name: "WoodPlaque", left: 0.614, right: 0.614) }
     /// A HUD pill: its round socket for a picture at the left (as wide as it's tall), the number's groove after it.
-    static var pill: WoodThreeSlice { WoodThreeSlice(name: "WoodPill", left: 1.106, right: 0.575) }
-    static var heroPlate: WoodThreeSlice { WoodThreeSlice(name: "WoodHeroPlate", left: 1.117, right: 0.452) }
+    static var pill: WoodThreeSlice { WoodThreeSlice(name: "WoodPill", left: 1.148, right: 0.626) }
+    static var heroPlate: WoodThreeSlice { WoodThreeSlice(name: "WoodHeroPlate", left: 1.235, right: 0.596) }
 }
 
 /// Space measured inside the carved rims at the rendered height. A wrapped label has a taller

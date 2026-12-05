@@ -1068,7 +1068,7 @@ struct MapCompass: View {
     var body: some View {
         let turn = heading.radians
         let north = isometric ? atan2(-1.0, 0.5) + turn : atan2(sin(turn), cos(turn) * Double(squash))
-        let canvas = size * 1280 / 1033
+        let canvas = size * 1280 / 1080
         ZStack {
             Image(decorative: "WoodCompass").resizable().frame(width: canvas, height: canvas)
             Image(decorative: "WoodNeedle").resizable().frame(width: canvas, height: canvas)

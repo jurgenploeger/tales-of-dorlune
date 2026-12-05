@@ -376,18 +376,19 @@ private struct HeroPlateRow: View {
     var body: some View {
         let plateWidth: CGFloat = TopLeft.width - Self.plateX
         let plateY: CGFloat = (HeroRing.side - Self.plateHeight) / 2
-        // The plate's pixels to points (its drawing is 376 tall, from row 452, its caps fixed).
-        let k: CGFloat = Self.plateHeight / 376
-        let grooveX: CGFloat = Self.plateX + 386 * k
-        let grooveWidth: CGFloat = Self.plateX + plateWidth - 138 * k - grooveX
+        // The plate's pixels to points (kit B's drawing is 396 tall, from row 442 and column 58, its caps
+        // fixed; its grooves' fills from column 437 to 85 short of its right end, `asset_checks.json`).
+        let k: CGFloat = Self.plateHeight / 396
+        let grooveX: CGFloat = Self.plateX + 379 * k
+        let grooveWidth: CGFloat = Self.plateX + plateWidth - 85 * k - grooveX
         let nameX: CGFloat = grooveX + GrooveBar.labelInset
         let nameWidth: CGFloat = grooveWidth - 2 * GrooveBar.labelInset
-        let grooveHeight: CGFloat = 53 * k
-        let hpY: CGFloat = plateY + 109 * k
+        let grooveHeight: CGFloat = 52 * k
+        let hpY: CGFloat = plateY + 125 * k
         let nameHeight: CGFloat = 16
         let nameY: CGFloat = hpY - nameHeight - 1
-        let mpY: CGFloat = plateY + 190 * k
-        let xpY: CGFloat = plateY + 269 * k
+        let mpY: CGFloat = plateY + 205 * k
+        let xpY: CGFloat = plateY + 285 * k
         ZStack(alignment: .topLeading) {
             WoodThreeSlice.heroPlate
                 .frame(width: plateWidth, height: Self.plateHeight)
@@ -465,9 +466,9 @@ private struct GrooveBar: View {
     }
 }
 
-/// Your face in the carved ring (`WoodPortraitRing`, its window 779 of the ring's 1041 pixels), the
-/// whole ring inside `side` square (its drawing, socket and all, is 1122 by 1083), and your level on a
-/// badge over the socket carved at its lower left, growing with its digits.
+/// Your face in the ring (`WoodPortraitRing`, kit B: its window 750 of the ring's 1000 pixels, moved to the
+/// canvas's middle by tools/hud_game_art.py), the whole ring inside `side` square (its drawing, socket and
+/// all, is 1020 square), and your level on a badge over the socket at its lower left, growing with its digits.
 private struct HeroRing: View {
     let face: UIImage
     let level: Int
@@ -477,15 +478,15 @@ private struct HeroRing: View {
     static let side: CGFloat = 72
 
     var body: some View {
-        let k: CGFloat = Self.side / 1122
+        let k: CGFloat = Self.side / 1020
         let canvas: CGFloat = 1280 * k
         // The ring's middle (the canvas's) from the middle of its drawing's box, which sits in the square's.
-        let centre = CGSize(width: 40.5 * k, height: -17.5 * k)
-        let window: CGFloat = 779 * k
-        // The socket's middle, (184, 1053) on the canvas, in the square, and the badge's offset from its
+        let centre = CGSize(width: 10 * k, height: -10 * k)
+        let window: CGFloat = 750 * k
+        // The socket's middle, (265, 1015) on the canvas, in the square, and the badge's offset from its
         // bottom-left corner (the badge 17 by 15 at least, centred on it, never past the square's left).
-        let socketX: CGFloat = (184 - 640) * k + centre.width + Self.side / 2
-        let socketY: CGFloat = (1053 - 640) * k + centre.height + Self.side / 2
+        let socketX: CGFloat = (265 - 640) * k + centre.width + Self.side / 2
+        let socketY: CGFloat = (1015 - 640) * k + centre.height + Self.side / 2
         let badgeX: CGFloat = max(0, socketX - 8.5)
         let badgeY: CGFloat = socketY + 7.5 - Self.side
         let badgeFill = Color.adaptive(light: Color(red: 0.97, green: 0.9, blue: 0.76), dark: Color(red: 0.2, green: 0.13, blue: 0.09))
@@ -695,9 +696,9 @@ private struct Portrait: View {
             .clipShape(Circle())
             .overlay {
                 if size > 40 {
-                    // Your face in the carved ring (`WoodPortraitRing`, its window 779 of its 1041 pixels),
-                    // your level in the socket carved on its lower left.
-                    let canvas = size * 1280 / 779
+                    // Your face in the ring (`WoodPortraitRing`, its window 750 of its 1000 pixels),
+                    // your level in the socket on its lower left.
+                    let canvas = size * 1280 / 750
                     Image("WoodPortraitRing")
                         .resizable()
                         .frame(width: canvas, height: canvas)
@@ -707,7 +708,7 @@ private struct Portrait: View {
                                 .foregroundStyle(HUDStyle.ink)
                                 .lineLimit(1)
                                 .fixedSize()
-                                .offset(x: -456.0 / 1280 * canvas, y: 413.0 / 1280 * canvas)
+                                .offset(x: -375.0 / 1280 * canvas, y: 375.0 / 1280 * canvas)
                         }
                         .allowsHitTesting(false)
                 } else {
@@ -1059,7 +1060,7 @@ private struct MinimapWindow: View {
     private let size: CGFloat = 118
     /// The carved ring round it (`WoodMinimapRing`), and the picture it's drawn on, its pendant and all.
     private let ring: CGFloat = 143
-    private var ringCanvas: CGFloat { ring * 1280 / 1127 }
+    private var ringCanvas: CGFloat { ring * 1280 / 1080 }
     private let zoom: CGFloat = 5
     /// The rotated map layer must be big enough to cover the window's corners.
     private let layer: CGFloat = 420
@@ -1112,7 +1113,6 @@ private struct MinimapWindow: View {
         .overlay {
             Image("WoodMinimapRing")
                 .resizable()
-                .overlay { Image(decorative: "WoodMinimapSage").resizable() }
                 .frame(width: ringCanvas, height: ringCanvas)
                 .allowsHitTesting(false)
         }
@@ -1161,7 +1161,7 @@ private struct WoodCompass: View {
     let size: CGFloat
 
     var body: some View {
-        let canvas = size * 1280 / 1033
+        let canvas = size * 1280 / 1080
         ZStack {
             Image("WoodCompass").resizable().frame(width: canvas, height: canvas)
             Image("WoodNeedle").resizable().frame(width: canvas, height: canvas)

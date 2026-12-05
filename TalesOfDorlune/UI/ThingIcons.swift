@@ -322,7 +322,8 @@ struct WoodPillBody<Picture: View>: View {
             Text(text)
                 .font(HUDStyle.mono(max(10, size - 1)))
                 .monospacedDigit()
-                .foregroundStyle(HUDStyle.woodText)
+                // Cream on the pill's chocolate, in both looks (kit B).
+                .foregroundStyle(HUDStyle.barText)
                 .lineLimit(1)
                 .fixedSize()
                 // Leave clearance beyond the icon socket and before the right cap's leaf.

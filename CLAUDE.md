@@ -231,7 +231,11 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   cream paper in a honey frame (`HoneyFrame`), a chocolate title bar, glossy sky-blue and rose-pink buttons, white
   cards in a honey line; text in `HUDStyle.text`/`textDim`/`textGold`/… (`PaperInk`, dark on the paper via the
   `onPaper` environment); titles in Dorlune Title (Fredoka, `tools/title_font.py`). The game-ui skill has the rules.
-  The HUD's carved pieces stay till ChatGPT's kit B is picked.
+  The HUD's own pieces are ChatGPT's kit B (the user's, 2026-12-05; `art-variants/hud/kit_b/`, cut by
+  `tools/hud_game_art.py` into the same `Wood*` names): the portrait ring (moved so its window is the canvas's
+  middle), hero plate, pills (chocolate in both looks, cream figures), round button, spell socket, joystick, minimap
+  ring and compass; its blue battle buttons aren't used yet. The rest of the HUD's carved pieces (party frame, turn
+  timer, toasts) stay till drawn.
 - `tools/allo_font.py`: the game's text font, Allo (Josh Puckett, OFL, `tools/fonts/`) cut to two static instances
   at roundness 60, named Allo Dorlune (`TalesOfDorlune/Resources/Fonts/AlloDorlune-*.ttf`, project.yml `UIAppFonts`;
   the user's pick from a mock-up, 2026-11-18): Body, weight 620 (560 till 2026-11-20, "slightly thicker"), for

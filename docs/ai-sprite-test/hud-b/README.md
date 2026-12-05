@@ -28,3 +28,14 @@ Open before building: the user's pick of the look; whether Fredoka replaces the 
 golden honey DORLUNE in a thick brown outline, "Tales of" on a chocolate plate with sparkles, kept clear of
 FO's own logo (its sun badge, orange letters, lips and wings). Attach today's logo and the mock-up. A picked
 one goes in `art-variants/logo/` and `tools/logo_art.py` copies it (`PICKED`).
+
+## Result (2026-12-05)
+
+ChatGPT's kit (`art-variants/hud/kit_b/`, with its `asset_checks.json` and contact sheet): all 13 pieces and their
+dark twins at 1280, alpha 0 or 255, 40 colours each, twins registered pixel for pixel, windows clear (the
+minimap's 0.8 of it). Drawn with code, not its image model (every round piece's box the same, exactly 40 colours):
+clean and flat, which sits well with the paper windows. The pressed buttons barely differ from the normal ones.
+In the game since 0.9.306 (`tools/hud_game_art.py`); the blue battle buttons not yet.
+
+The logo: the user picked the nameplate (`art-variants/logo/picked.png`; the ribbon, `ribbon_2026-12-05.png`, not),
+the holes in "Tales of"'s a, e and o filled with the plate's brown (`tools/logo_art.py` `plate_counters`).
