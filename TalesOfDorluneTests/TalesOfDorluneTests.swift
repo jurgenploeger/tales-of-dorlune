@@ -2174,19 +2174,31 @@ struct RulesTests {
 
     @Test func battleButtonsKeepYourOrder() {
         let session = GameSession.newGame(name: "Test", raceID: "human")
-        // The one strip read from the right (the user, 2026-12-05).
-        #expect(GameSession.defaultBattleButtons == ["attack", "skills", "guard", "items", "capture", "run", "auto", "pace"])
-        #expect(session.battleButtons == GameSession.defaultBattleButtons)
-        // Your own order sticks.
+        // Every skill its own place (the user, 2026-12-05).
+        session.data.hero.classID = "fighter"
+        session.data.hero.level = 40
+        session.data.hero.learnedSkills = ["bash", "first_aid"]
+        let skills = session.battleSkillIDs
+        #expect(skills.count == 2)
+        let places = skills.map(GameSession.skillPlace)
+        // The strip read from the right: Attack, your skills (your order left to right), then the commands.
+        let fresh = ["attack"] + places.reversed() + ["guard", "items", "capture", "run", "auto", "pace"]
+        #expect(session.battleButtons == fresh)
+        #expect(session.defaultBattleOrder == fresh)
+        // Your own order sticks, a skill anywhere, apart from the other.
+        let mine = [places[0], "guard", "attack", "items", places[1], "run", "capture", "pace", "auto"]
+        session.data.battleButtons = mine
+        #expect(session.battleButtons == mine)
+        // An order saved with the skills as one place (0.9.308) keeps it, the skills there in their order.
         session.data.battleButtons = ["guard", "attack", "skills", "items", "run", "capture", "pace", "auto"]
-        #expect(session.battleButtons == ["guard", "attack", "skills", "items", "run", "capture", "pace", "auto"])
-        // An order from before the one strip (More's divider, pinned skills, the old Skills button) starts
-        // again from the default.
-        session.data.battleButtons = ["skill:bash", "attack", "skills", "more", "items", "skill:first_aid", "guard"]
-        #expect(session.battleButtons == GameSession.defaultBattleButtons)
-        // Unknown and repeated ids drop out; a missing command comes back at the left end.
-        session.data.battleButtons = ["pace", "skill:bash", "skills", "attack", "attack"]
-        #expect(session.battleButtons == ["pace", "skills", "attack", "guard", "items", "capture", "run", "auto"])
+        #expect(session.battleButtons == ["guard", "attack"] + places.reversed() + ["items", "run", "capture", "pace", "auto"])
+        // One from before the one strip starts from the default.
+        session.data.battleButtons = ["skill:bash", "attack", "skills", "more", "items", "guard"]
+        #expect(session.battleButtons == fresh)
+        // A skill no longer known drops out; one learned since joins just left of Attack; unknown and
+        // repeated ids drop out; a missing command comes back at the left end.
+        session.data.battleButtons = ["pace", "skill:nope", places[0], "attack", "attack"]
+        #expect(session.battleButtons == ["pace", places[0], "attack", places[1], "guard", "items", "capture", "run", "auto"])
     }
 
     @Test func questFlow() {

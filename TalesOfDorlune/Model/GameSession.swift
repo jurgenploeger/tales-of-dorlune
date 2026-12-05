@@ -996,23 +996,51 @@ final class GameSession {
 
     // MARK: - Battle buttons
 
-    /// In `battleButtons`, the place of the skills of whoever is choosing, each a button of its own in
-    /// its own order (BattleView's `BattleStrip`).
+    /// In `battleButtons`, where the skills went before each was a place of its own (an order saved in
+    /// 0.9.308 and 0.9.309): read as your battle skills, in their order, there.
     static let skillsSlot = "skills"
+    /// A skill's place in `battleButtons`.
+    static func skillPlace(_ id: String) -> String { "skill:" + id }
     /// The battle strip read from the right (the user, 2026-12-05): Attack at the right end, then the
-    /// skills, Guard, Items, Capture, Run, Auto and the fight's pace.
+    /// skills (`skillsSlot`, each its own place once read), Guard, Items, Capture, Run, Auto and the pace.
     static let defaultBattleButtons = ["attack", skillsSlot, "guard", "items", "capture", "run", "auto", "pace"]
+    private static let battleCommands: Set<String> = ["attack", "guard", "items", "capture", "run", "auto", "pace"]
 
-    /// The battle strip's places in your order, the first at the right end: the same on your hero's turn
-    /// and your companion's. An order saved before the one strip (no Auto or pace in it: More's divider,
-    /// skills once pinned as "skill:<id>", the old Skills button) starts again from the default; one
-    /// command missing comes back at the left end.
+    /// The skills you fight with, in your order: the battle strip's skill places.
+    var battleSkillIDs: [String] { heroSkills.filter { $0.kind != .field }.map(\.id) }
+
+    /// The default order with your skills in it, for Reset: Attack, then your skills (the last of your
+    /// order next to Attack, so the strip reads in your order left to right), then the rest.
+    var defaultBattleOrder: [String] { Self.expanded(Self.defaultBattleButtons, skills: battleSkillIDs) }
+
+    /// The battle strip's places in your order, the first at the right end, every command and every skill
+    /// a place of its own ("skill:<id>"; the user, 2026-12-05: "every button must be an individual
+    /// reorder item"), the same order on your hero's turn and your companion's. An order saved with the
+    /// skills as one place (`skillsSlot`) keeps it, the skills there in their order; one from before the
+    /// one strip (no pace in it: More's divider, pinned skills, the old Skills button) starts from the
+    /// default. A skill learned since joins just left of Attack, one no longer known drops out, and a
+    /// missing command comes back at the left end.
     var battleButtons: [String] {
-        guard let saved = data.battleButtons, saved.contains("pace") else { return Self.defaultBattleButtons }
+        let skills = battleSkillIDs
+        guard let saved = data.battleButtons, saved.contains("pace") else { return defaultBattleOrder }
+        let known = Set(skills.map(Self.skillPlace))
         var order: [String] = []
-        for id in saved where Self.defaultBattleButtons.contains(id) && !order.contains(id) { order.append(id) }
-        for id in Self.defaultBattleButtons where !order.contains(id) { order.append(id) }
+        for id in Self.expanded(saved, skills: skills) where (Self.battleCommands.contains(id) || known.contains(id)) && !order.contains(id) {
+            order.append(id)
+        }
+        for id in Self.battleCommands.sorted(by: { Self.defaultBattleButtons.firstIndex(of: $0)! < Self.defaultBattleButtons.firstIndex(of: $1)! })
+        where !order.contains(id) { order.append(id) }
+        let new = skills.map(Self.skillPlace).filter { !order.contains($0) }
+        if !new.isEmpty, let attack = order.firstIndex(of: "attack") {
+            // In your order left to right, the last of them next to Attack.
+            order.insert(contentsOf: new.reversed(), at: attack + 1)
+        }
         return order
+    }
+
+    /// `skillsSlot` read as the skills in your order there (the last of them first: next to what's right of it).
+    private static func expanded(_ order: [String], skills: [String]) -> [String] {
+        order.flatMap { $0 == skillsSlot ? skills.reversed().map(skillPlace) : [$0] }
     }
 
     /// Skills your class offers at your level that you haven't learned yet.

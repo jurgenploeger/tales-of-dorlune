@@ -148,7 +148,7 @@ private struct VignetteHUDView: View {
                                 HStack(alignment: .bottom, spacing: CommandRow.spacing) {
                                     ForEach(Self.skills) { skill in
                                         SkillCommandButton(skill: skill, cost: GameSession.mpCost(of: skill, level: 1), usable: true,
-                                                           size: CommandRow.size, showsCost: false, caption: true) {}
+                                                           size: CommandRow.size, showsCost: false) {}
                                             .scaleEffect(hud.pressed == skill.id ? 0.88 : 1)
                                             .brightness(hud.pressed == skill.id ? 0.08 : 0)
                                     }
@@ -158,8 +158,6 @@ private struct VignetteHUDView: View {
                                     }
                                     command("attack", title: L("Attack"), icon: .sword, size: CommandRow.size, tint: .primary)
                                 }
-                                // Room for the titles that hang below the buttons.
-                                .padding(.bottom, CommandRow.captionRoom)
                                 .scaleEffect(scale, anchor: .bottomTrailing)
                                 .padding(.trailing, 6)
                                 .padding(.bottom, 6)
