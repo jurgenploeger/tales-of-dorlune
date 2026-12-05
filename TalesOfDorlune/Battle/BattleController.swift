@@ -705,6 +705,18 @@ final class BattleController {
         session.save()
     }
 
+    /// Saves your companion's order of the strip on its turn (its skills' places, the commands' for all).
+    func arrangeCompanionButtons(_ order: [String]) {
+        guard let pet = session.activePet else { return }
+        session.arrangeCompanionButtons(order, for: pet)
+        session.save()
+    }
+
+    /// Reset order: the defaults for your hero and your companion.
+    func resetButtons() {
+        session.resetBattleButtons(for: session.activePet)
+    }
+
     func cost(of skill: SkillDef) -> Int { GameSession.mpCost(of: skill, level: level(of: skill)) }
 
     /// Whether whoever is choosing (your hero, or your companion on its turn) can use a skill now:

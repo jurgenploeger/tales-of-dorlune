@@ -449,7 +449,21 @@ final class GameSession {
     static func lookKey(for hero: Hero) -> String {
         let gear = ItemType.equipmentSlots.map { hero.equipment[$0] ?? "-" }.joined(separator: ",")
         let look = hero.look ?? .standard
-        return "\(Content.shared.appearanceRace(hero.raceID).sheet(for: look.gender))/\(look.key)/\(gear)"
+        return "\(Content.shared.appearanceRace(hero.raceID).sheet(for: look.gender))/\(look.key)/\(gear)" + (drawsCartoonHero ? "/cartoon" : "")
+    }
+
+    /// The hero in the cartoon style: Settings > Advanced's Cartoon hero (preview), or debug `cartoon`;
+    /// debug `nocartoon` keeps the pixel hero for captures.
+    static var drawsCartoonHero: Bool {
+        if DebugLaunch.cartoonHero { return true }
+        return !DebugLaunch.noCartoonHero && GameSettings.cartoonHero
+    }
+
+    /// Redraws the hero everywhere after Cartoon hero (preview) is switched: the map's and the fight's
+    /// sprite, the HUD's face (they follow `heroLookKey`, which `data` wakes).
+    func cartoonHeroChanged() {
+        applyLook()
+        data.hero = data.hero
     }
 
     func applyLook() {
@@ -545,9 +559,9 @@ final class GameSession {
     /// otherwise, or for a race or look with no sheets, and the hero is drawn as before.
     static func outfitFitting(race: RaceDef, look: Look, armor: ItemDef?, weapon: ItemDef?, plain: Bool = true) -> OutfitArt.Fitting? {
         let style = style(for: look, race: race)
-        // Debug `cartoon` (`cartoondye=<dye>` on its tunic): the cartoon hero's starter, for captures only
-        // until the cartoon set is picked for play (docs/ai-sprite-test/cartoon-hero).
-        if DebugLaunch.cartoonHero, plain,
+        // Settings > Advanced's Cartoon hero (preview), or debug `cartoon` (`cartoondye=<dye>` on its
+        // tunic): the cartoon hero's starter (docs/ai-sprite-test/cartoon-hero).
+        if drawsCartoonHero, plain,
            let fitting = OutfitArt.shared.cartoonFitting(race: race.id, style: style, look: look, mainDye: DebugLaunch.cartoonDye) {
             return fitting
         }
@@ -1036,6 +1050,62 @@ final class GameSession {
             order.insert(contentsOf: new.reversed(), at: attack + 1)
         }
         return order
+    }
+
+    /// A companion's skill's place in its order (`companionBattleButtons(for:)`).
+    static func companionSkillPlace(_ id: String) -> String { "cskill:" + id }
+    static let companionSkillPrefix = "cskill:"
+
+    /// The commands alone in your order (Attack, Guard, Items, Capture, Run, Auto, Pace), the first at the
+    /// right end: one order for your hero's turn and your companion's.
+    var battleCommandOrder: [String] { battleButtons.filter { Self.battleCommands.contains($0) } }
+
+    /// `order` with its commands put in `commands`' order, every skill staying just left of the command it
+    /// stood left of (after it, read from the right), those before any command staying at the right end.
+    static func reseated(_ order: [String], commands: [String]) -> [String] {
+        var lead: [String] = []
+        var after: [String: [String]] = [:]
+        var current: String?
+        for id in order {
+            if battleCommands.contains(id) { current = id } else if let current { after[current, default: []].append(id) } else { lead.append(id) }
+        }
+        return lead + commands.flatMap { [$0] + (after[$0] ?? []) }
+    }
+
+    /// The strip on a companion's turn, the first at the right end: your commands in your order (moving
+    /// Guard on either turn moves it on both), its skills ("cskill:<id>") each a place of its own wherever
+    /// you put them on its turn, saved for that companion alone (the user, 2026-12-05). Its skills start,
+    /// and one learned since joins, just left of Attack; one it no longer knows drops out.
+    func companionBattleButtons(for pet: Pet) -> [String] {
+        let places = skills(of: pet).map { Self.companionSkillPlace($0.id) }
+        let known = Set(places)
+        let commands = battleCommandOrder
+        var order = commands
+        if let saved = data.companionBattleButtons?[pet.id.uuidString] {
+            var kept: [String] = []
+            for id in saved where (Self.battleCommands.contains(id) || known.contains(id)) && !kept.contains(id) { kept.append(id) }
+            order = Self.reseated(kept, commands: commands)
+        }
+        let new = places.filter { !order.contains($0) }
+        if !new.isEmpty, let attack = order.firstIndex(of: "attack") {
+            order.insert(contentsOf: new.reversed(), at: attack + 1)
+        }
+        return order
+    }
+
+    /// Saves a companion's strip as you left it on its turn: its skills' places for it, and the commands'
+    /// order for everyone (your skills staying beside the commands they stood by).
+    func arrangeCompanionButtons(_ order: [String], for pet: Pet) {
+        var all = data.companionBattleButtons ?? [:]
+        all[pet.id.uuidString] = order
+        data.companionBattleButtons = all
+        data.battleButtons = Self.reseated(battleButtons, commands: order.filter { Self.battleCommands.contains($0) })
+    }
+
+    /// Reset order: the default for your hero and for `pet` (other companions keep theirs).
+    func resetBattleButtons(for pet: Pet?) {
+        data.battleButtons = defaultBattleOrder
+        if let pet { data.companionBattleButtons?[pet.id.uuidString] = nil }
     }
 
     /// `skillsSlot` read as the skills in your order there (the last of them first: next to what's right of it).

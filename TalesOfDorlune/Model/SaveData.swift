@@ -183,6 +183,10 @@ nonisolated struct SaveData: Codable, Sendable {
     var armourHatsGiven: Bool?
     /// Your order of the battle buttons (see `GameSession.battleButtons`).
     var battleButtons: [String]?
+    /// Each companion's order of the battle strip on its turn, by pet id: the commands and its skills
+    /// ("cskill:<id>"), the first at the right end (see `GameSession.companionBattleButtons(for:)`). The
+    /// commands' order is yours (`battleButtons`): only where its skills stand among them is its own.
+    var companionBattleButtons: [String: [String]]?
     /// Your order of your skills, by id, as the battle row shows them (`GameSession.heroSkills`).
     var skillOrder: [String]?
     /// Trades already made with adventurers (`GameSession.TradeOffer.id`), so each offer is done once.

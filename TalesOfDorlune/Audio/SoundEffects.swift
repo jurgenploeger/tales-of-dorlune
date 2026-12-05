@@ -18,6 +18,10 @@ nonisolated enum GameSettings {
     static let weatherKey = "weather"
     /// The night drawn by a curve on every pixel instead of a dark overlay (`ContinentScene.curveNight`), to try.
     static let curveNightKey = "curveNight"
+    /// The hero drawn in the cartoon style (Settings > Advanced, off by default; the user, 2026-12-05): a
+    /// preview, kept with the settings, not the save.
+    static let cartoonHeroKey = "cartoonHero"
+    static var cartoonHero: Bool { UserDefaults.standard.bool(forKey: cartoonHeroKey) }
     /// The top-left HUD folds a party of three or more into one row (WorldHUD); the player can unfold it.
     static let partyFoldedKey = "partyFolded"
     /// Battles ask what your companion should do after the hero's choice; off, it fights on its own.

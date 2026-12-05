@@ -2201,6 +2201,61 @@ struct RulesTests {
         #expect(session.battleButtons == ["pace", places[0], "attack", places[1], "guard", "items", "capture", "run", "auto"])
     }
 
+    @Test func companionSpellsKeepTheirOwnPlaces() throws {
+        let session = GameSession.newGame(name: "Test", raceID: "human")
+        session.data.hero.classID = "fighter"
+        session.data.hero.level = 40
+        session.data.hero.learnedSkills = ["bash", "first_aid"]
+        // Two companions, each with two skills of its own.
+        func companion() throws -> Pet {
+            var pet = try #require(session.makePet(species: "jelly", level: 30))
+            let offered = session.offeredSkills(of: pet).map(\.id)
+            try #require(offered.count >= 2)
+            pet.learnedSkills = Array(offered.prefix(2))
+            #expect(session.addPet(pet, countsForQuests: false))
+            return pet
+        }
+        let first = try companion()
+        let second = try companion()
+        let spells = session.skills(of: first).map { GameSession.companionSkillPlace($0.id) }
+        let commands = ["attack", "guard", "items", "capture", "run", "auto", "pace"]
+        // Fresh: its skills just left of Attack, in its order left to right; no save data yet.
+        #expect(session.companionBattleButtons(for: first) == ["attack"] + spells.reversed() + commands.dropFirst())
+        #expect(session.data.companionBattleButtons == nil)
+
+        // On its turn one of its spells goes between Guard and Items, the other stays by Attack.
+        let mine = ["attack", spells[1], "guard", spells[0], "items", "capture", "run", "auto", "pace"]
+        session.arrangeCompanionButtons(mine, for: first)
+        #expect(session.companionBattleButtons(for: first) == mine)
+        // It persists through a save and load.
+        let data = try JSONEncoder().encode(session.data)
+        session.data = try JSONDecoder().decode(SaveData.self, from: data)
+        #expect(session.companionBattleButtons(for: first) == mine)
+        // The other companion keeps its own (the default).
+        let others = session.skills(of: second).map { GameSession.companionSkillPlace($0.id) }
+        #expect(session.companionBattleButtons(for: second) == ["attack"] + others.reversed() + commands.dropFirst())
+
+        // The commands are one order: Guard moved on your hero's turn moves on the companion's, its
+        // spell staying just left of Guard; your skills stay where they were.
+        let hero = session.battleSkillIDs.map(GameSession.skillPlace)
+        session.data.battleButtons = ["guard", "attack"] + hero.reversed() + ["items", "capture", "run", "auto", "pace"]
+        #expect(session.companionBattleButtons(for: first) == ["guard", spells[0], "attack", spells[1], "items", "capture", "run", "auto", "pace"])
+        // Moving a command on its turn moves it on yours, your skills beside the commands they stood by.
+        session.arrangeCompanionButtons(["pace", "guard", spells[0], "attack", spells[1], "items", "capture", "run", "auto"], for: first)
+        #expect(session.battleButtons == ["pace", "guard", "attack"] + hero.reversed() + ["items", "capture", "run", "auto"])
+
+        // A spell it no longer knows drops out; one learned since joins just left of Attack.
+        session.data.companionBattleButtons?[first.id.uuidString] = ["attack", "cskill:nope", spells[0], "guard"]
+        #expect(session.companionBattleButtons(for: first) == ["pace", "guard", "attack", spells[1], spells[0], "items", "capture", "run", "auto"])
+
+        // Reset: the defaults for you and this companion; the other keeps its order.
+        session.arrangeCompanionButtons(["guard", others[0], "attack", others[1], "items", "capture", "run", "auto", "pace"], for: second)
+        session.resetBattleButtons(for: first)
+        #expect(session.battleButtons == session.defaultBattleOrder)
+        #expect(session.data.companionBattleButtons?[first.id.uuidString] == nil)
+        #expect(session.data.companionBattleButtons?[second.id.uuidString] != nil)
+    }
+
     @Test func questFlow() {
         let session = GameSession.newGame(name: "Test", raceID: "human")
         session.data.quests["hope_of_meadowbrook"] = QuestProgress(state: .completed, count: 3)

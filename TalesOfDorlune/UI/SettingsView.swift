@@ -49,6 +49,7 @@ struct SettingsView: View {
     @AppStorage(GameSettings.dayAndNightKey) private var dayAndNight = true
     @AppStorage(GameSettings.weatherKey) private var weather = true
     @AppStorage(GameSettings.curveNightKey) private var curveNight = false
+    @AppStorage(GameSettings.cartoonHeroKey) private var cartoonHero = false
     @AppStorage(GameSettings.commandCompanionKey) private var commandCompanion = true
     @AppStorage(GameSettings.turnTimerKey) private var turnTimer = 10.0
     @AppStorage(GameSettings.battleSpeedKey) private var battleSpeed = 1.0
@@ -231,6 +232,17 @@ struct SettingsView: View {
                     Toggle(L("Footsteps"), isOn: $footsteps)
                     Toggle(L("Vibration on hits and rewards"), isOn: $haptics)
                         .onChange(of: haptics) { _, on in if on { Haptics.impact(.medium) } }
+                }
+
+                // The cartoon hero to try in TestFlight (the user, 2026-12-05): your hero redrawn at once,
+                // on the map, in fights and on the HUD; the save and your gear and dyes don't change.
+                section(L("Hero"), icon: .user) {
+                    Toggle(L("Cartoon hero (preview)"), isOn: $cartoonHero)
+                        .onChange(of: cartoonHero) { _, _ in session?.cartoonHeroChanged() }
+                    Text(L("Draws your hero in the new cartoon style. Props and world stay pixel art for now."))
+                        .font(HUDStyle.font(10))
+                        .foregroundStyle(HUDStyle.textDim)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 // The sky over the maps: the light follows the clock, and the weather comes and goes.
