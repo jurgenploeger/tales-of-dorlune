@@ -23,3 +23,8 @@ window would follow in a second prompt once the kit is picked.
 Open before building: the user's pick of the look; whether Fredoka replaces the titles' face; contrast
 (the mock-up's tan tag text, `#AE7D4F` on cream, is about 3.4 : 1, under the 4.5 small text needs:
 `#765334` in the game).
+
+`2_logo_B.txt` (the user, 2026-12-05: "I also want our logo updated") asks for the logo in the same look:
+golden honey DORLUNE in a thick brown outline, "Tales of" on a chocolate plate with sparkles, kept clear of
+FO's own logo (its sun badge, orange letters, lips and wings). Attach today's logo and the mock-up. A picked
+one goes in `art-variants/logo/` and `tools/logo_art.py` copies it (`PICKED`).

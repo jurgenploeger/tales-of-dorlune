@@ -1,0 +1,19 @@
+Attached: (1) my game's logo today, carved pale birch, and (2) the mock-up of the game's new "Cream & Gold" look (the Bag window). Redraw the logo in the new look, as finished game art.
+
+The game is Tales of Dorlune, a cute top-down fantasy RPG for iPhone (chibi heroes, bright and cosy, a tribute to the 2007 MMO Fairyland Online). The logo sits on the title and loading screens over a soft painted sky (blue by day, deep night blue in Dark Mode), on the App Store and on the website.
+
+The wording, exactly, and nothing else: "Tales of" small on the first line, "DORLUNE" big under it, in capitals. Spell it D-O-R-L-U-N-E. No subtitle, no tagline, no version, no ™.
+
+The look:
+- Letters in a chunky, rounded, friendly display style, soft bubbly corners, like a storybook cover; DORLUNE gently arched or with a slight bounce from letter to letter, all of it easy to read.
+- DORLUNE filled with golden honey (#FFE1A1 at the top to #F2BF63 at the foot), a bright shine on the top of each letter, a thick warm brown outline (#765334, its outer edge #3D251F), and a soft block shadow under it in chocolate (#5E3D24), so it reads on both the day sky and the night sky.
+- "Tales of" in parchment cream (#FFF4DF) with the same brown outline, on a small chocolate-brown ribbon or plate (#8A6040 to #5E3D24) edged in gold, a four-point gold sparkle (✦) either side of it.
+- One or two small ornaments of our own at most: a few four-point gold sparkles, perhaps a leaf sprig curling from a letter. Original shapes only.
+
+Must NOT look like Fairyland Online's own logo or any other game's: no sun or star badge with a swirl, no orange-red gradient letters, no lips or wings on the letters, no "Fairyland" anywhere. Nothing copied from another game, its logo or its website.
+
+Deliver:
+1. logo_B.png: on a fully transparent background, about 2400 × 800 pixels, the logo filling it with a little margin. Clean edges: no halo, fringe or glow outside the outline, no background, nothing half see-through except the letters' own anti-aliased edge; the holes in letters (O, R, A, e) fully transparent.
+2. logo_B_alt.png: a second take, the same rules, with "Tales of" laid differently (on a curved banner over DORLUNE, or tucked into it), so I can choose.
+3. preview.png: both logos side by side, each shown over a day sky (#8FD0FF to #E8F6FF) and over a night sky (#0D1A3A to #24345E), and once small, about 300 pixels wide, to check it still reads.
+Zip it all.
