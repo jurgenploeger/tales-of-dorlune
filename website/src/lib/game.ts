@@ -36,12 +36,12 @@ export const levels = (l?: number[] | null) => (!l ? '' : l[0] === l[1] ? `${l[0
 export const statAt = (m: any, stat: string, level: number) => m.base[stat] + m.growth[stat] * (level - 1);
 
 export const ITEM_TYPES: Record<string, string> = {
-  consumable: 'Potions and tools', weapon: 'Weapons', armor: 'Armour', head: 'Hats and helmets',
+  consumable: 'Potions and tools', weapon: 'Weapons', armor: 'Armour', head: 'Hats and helmets', legs: 'Trousers and leggings',
   gloves: 'Gloves', boots: 'Boots', necklace: 'Necklaces', accessory: 'Rings and charms',
   cape: 'Capes', material: 'Materials',
 };
 export const ITEM_TYPE: Record<string, string> = {
-  consumable: 'Consumable', weapon: 'Weapon', armor: 'Armour', head: 'Hat', gloves: 'Gloves',
+  consumable: 'Consumable', weapon: 'Weapon', armor: 'Armour', head: 'Hat', legs: 'Legs', gloves: 'Gloves',
   boots: 'Boots', necklace: 'Necklace', accessory: 'Accessory', cape: 'Cape', material: 'Material',
 };
 export const CLASS_NAMES: Record<string, string> = { fighter: 'Fighter', mage: 'Mage', tamer: 'Beast Tamer', novice: 'Novice' };
