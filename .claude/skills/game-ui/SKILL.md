@@ -295,12 +295,16 @@ on it. Frames, bars, tabs, plates, slots, pills and the joystick stay carved woo
 
 Since 0.9.304 (the user, 2026-12-05, with a Kingdom Rush Origins screenshot: "the round buttons with icon inside
 to be like this, like inventory, all skills in battle") `GameRoundTile` is no longer Style A's glossy round: a thick
-dark iron rim lit from the top with a glint, a light metal band round a sunk disc in the tint, the picture big on
+rim lit from the top with a glint (dark iron at first; the HUD's lighter brown and thinner, `RoundTile.rim` 0.085, the same day), a light band round a sunk disc in the tint, the picture big on
 the disc (`RoundTile.inner` 0.66) and cut to it. Every round button follows. Skills in battle have no name under
 them any more (holding one still shows its card); the other commands keep theirs.
 
 
 The Skills page (the user, 2026-12-05, with Kingdom Rush Origins' hero skills: "In the skills tab, I want to have
 bars like this"): each tile has its level as a column of ten sockets over it (`SkillGauge(upright: true)`), filling
-from the foot in the gauge's bronze, silver and gold (a rank's colour past mastery), dark till reached; a skill still
+from the foot in gold with a subtle glow (the user's second pick, after Kingdom Rush's trained levels; a rank's colour past mastery), dark till reached; a skill still
 to learn shows them empty. Only the grouped Skills page; the Level Up card and a companion's skills keep the plain grid.
+
+Battle's row (the user, 2026-12-05): every button the HUD's size (`RoundTile.size`, as Chat, the Bag and More), never
+shrunk; skills that don't fit scroll sideways between More and the commands in a `SideScroll` with the tabs' fade and
+chevrons (`SkillRow.strip`), instead of going behind More.

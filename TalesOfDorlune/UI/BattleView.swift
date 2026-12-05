@@ -610,8 +610,8 @@ private struct CommandPad: View {
 
     /// More at the left end, opening up and to the right; then the skills; the first button at the
     /// right end. More's panel reaches as far right as a row of three: a shorter one makes room for it.
-    /// Skills the row has no room for wait behind More, at the top of its panel (playtesting
-    /// 2026-10-30: "If it doesn't fit, the buttons will go in the more button").
+    /// Skills the row has no room for scroll sideways between More and the commands, chevrons at the
+    /// edges (the user, 2026-12-05; they waited behind More from 2026-10-30).
     private var pad: some View {
         let (main, column, more) = sections
         return SkillRow(controller: controller, skills: controller.skills, others: column.count + (main == nil ? 0 : 1),
@@ -1130,11 +1130,12 @@ nonisolated enum CommandRow {
 /// A row of commands with your skills in it (the user, 2026-10-26: skills as buttons in the row,
 /// not behind a menu): `lead` at the left end (More, or Auto on your companion's turn), then a
 /// round button for each skill (`SkillCommandButton`), then `tail`, the other commands, Attack at
-/// the right end. Upright it spans the screen, its buttons sized and spaced to fill it (`filling`);
-/// on its side it sits at the right. Too long for the phone, the row closes up and its buttons
-/// shrink a little, as it always did; longer still, the last skills go behind More (`overflowsToLead`: `lead` is told
-/// which), as few as will do, or, where there's no More (your companion's turn), the skills slide
-/// sideways between the two ends, which stay put.
+/// the right end. Every button is the HUD's size (`RoundTile.size`, as Chat, the Bag and More on the
+/// map; the user, 2026-12-05), never shrunk: the skills sit in a strip between the two ends that
+/// scrolls sideways when they don't all fit, faded at an edge with more past it and a chevron there,
+/// as the windows' tabs (`SideScroll`). Upright the row spans the screen, `lead` at its left end; on
+/// its side it sits at the right, clear of the lock-in strip at the bottom left. Your companion's
+/// row (`matching`) closes up at the right.
 /// Holding a skill shows its card over the row (`SkillCard`): its level, element, MP and what it
 /// does, as the list of skills once did.
 private struct SkillRow<Lead: View, Tail: View>: View {
@@ -1144,156 +1145,122 @@ private struct SkillRow<Lead: View, Tail: View>: View {
     let others: Int
     /// The least the row may measure across (More's panel reaches that far right of it).
     var least: CGFloat = 0
-    /// Skills the row has no room for go to `lead` (More) rather than sliding.
+    /// Once, skills the row had no room for went to `lead` (More); now they scroll. Kept so callers
+    /// read as before; `lead` is always told none.
     var overflowsToLead = false
-    /// A button size to keep to where it fits (the hero's, on the companion's turn), the row closed up
-    /// at the right with the usual gap between its buttons instead of spread out to the left edge
-    /// (playtesting 2026-10-31: "The companion's buttons should be right aligned, without the gaps").
+    /// Set on your companion's turn: the row closes up at the right with the usual gap between its
+    /// buttons instead of spread out to the left edge (playtesting 2026-10-31: "The companion's
+    /// buttons should be right aligned, without the gaps"). Its size is the same as every row's.
     var matching: CGFloat? = nil
     /// Told the button size the row settles on (the hero's row tells `BattleController.commandButtonSize`).
     var onSize: ((CGFloat) -> Void)? = nil
-    /// The left end, at a button size, with the skills the row had no room for.
+    /// The left end, at a button size, with the skills the row had no room for (none: they scroll).
     @ViewBuilder let lead: (CGFloat, [SkillDef]) -> Lead
     @ViewBuilder let tail: (CGFloat) -> Tail
     /// The skill whose card shows.
     @State private var card: String?
     @State private var hideCard: Task<Void, Never>?
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    /// Upright, the row's room across, measured: its buttons are sized and spaced to fill it.
+    /// The row's room across, measured.
     @State private var width: CGFloat = 0
+    /// The skills' strip across, measured, and where each skill is in it as it shows now, for the
+    /// chevrons to find the nearest hidden one.
+    @State private var stripWidth: CGFloat = 0
+    @State private var places: [String: CGRect] = [:]
 
-    /// Room under the sliding skills for their names, which hang below the buttons and would be cut
-    /// off there, and above them for their MP badges. Computed: a generic type can't store a static.
-    private static var nameRoom: CGFloat { CommandRow.captionRoom }
+    /// Room above the skills for their MP badges, inside the strip's clip. Computed: a generic type
+    /// can't store a static.
     private static var badgeRoom: CGFloat { 6 }
-    /// The biggest a button grows to, filling a row of few.
-    private static var largest: CGFloat { 64 }
+    /// Room either side of the skills in the strip, for an MP badge past a button's edge.
+    private static var edgeRoom: CGFloat { 4 }
+    /// On its side, room kept at the left for the lock-in strip's faces.
+    private static var lockInRoom: CGFloat { 190 }
+    private static var stripSpace: String { "SkillRow.strip" }
 
     var body: some View {
-        Group {
-            // On its side the row stays at the right, clear of the lock-in strip at the bottom left.
-            if verticalSizeClass == .compact { fitting } else { filling }
-        }
-        .overlay(alignment: .top) {
-            if let id = card, let skill = skills.first(where: { $0.id == id }) {
-                SkillCard(skill: skill, level: level(of: skill), cost: cost(of: skill), enoughMP: mp >= cost(of: skill))
-                    // Its foot a little above the buttons, over the middle of the row.
-                    .alignmentGuide(.top) { $0[.bottom] + 16 }
-                    .allowsHitTesting(false)
-                    .transition(.scale(scale: 0.85, anchor: .bottom).combined(with: .opacity))
+        row
+            .overlay(alignment: .top) {
+                if let id = card, let skill = skills.first(where: { $0.id == id }) {
+                    SkillCard(skill: skill, level: level(of: skill), cost: cost(of: skill), enoughMP: mp >= cost(of: skill))
+                        // Its foot a little above the buttons, over the middle of the row.
+                        .alignmentGuide(.top) { $0[.bottom] + 16 }
+                        .allowsHitTesting(false)
+                        .transition(.scale(scale: 0.85, anchor: .bottom).combined(with: .opacity))
+                }
             }
-        }
-        .animation(.spring(response: 0.3, dampingFraction: 0.8), value: card)
-        // Debug `skills`: the first skill's card, for screenshots.
-        .onAppear { if DebugLaunch.showsSkillCard, card == nil { card = skills.first?.id } }
-        .onDisappear { hideCard?.cancel() }
+            .animation(.spring(response: 0.3, dampingFraction: 0.8), value: card)
+            // Debug `skills`: the first skill's card, for screenshots.
+            .onAppear { if DebugLaunch.showsSkillCard, card == nil { card = skills.first?.id } }
+            .onDisappear { hideCard?.cancel() }
     }
 
-    /// Upright: the whole width of the screen, edge to edge (playtesting 2026-10-30: "Make sure the
-    /// button sizes always fill the full width of the screen"), the buttons as big as that allows
-    /// (up to `largest`) and spaced to reach both ends; no smaller than the closed-up size, past
-    /// which the last skills go behind More (or, with no More, slide).
-    private var filling: some View {
-        let layout = filled(in: width)
+    /// The row: `lead`, the skills' strip, `tail`, every button `RoundTile.size`. Upright (not your
+    /// companion's) as wide as the screen, `lead` at the left end and the rest closed up at the right;
+    /// on its side no wider than the room right of the lock-in strip, and no narrower than `least`.
+    private var row: some View {
+        let size = RoundTile.size
+        let spacing = CommandRow.spacing
+        let upright = verticalSizeClass != .compact
+        let reach = upright ? width : max(least, width - Self.lockInRoom)
         return VStack(spacing: 0) {
             // The room across, measured apart from the row: measured on the row itself, a row wider
-            // than the screen measured itself as the room it had, and stayed that wide, stretching
-            // the whole battle past the screen's edges (playtesting 2026-10-30).
+            // than the screen measured itself as the room it had (playtesting 2026-10-30).
             Color.clear
                 .frame(maxWidth: .infinity)
                 .frame(height: 0)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            row(size: layout.size, spacing: layout.spacing, shown: layout.shown, slides: layout.slides, reach: layout.reach)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-        }
-        .onChange(of: width > 0 ? layout.size : nil, initial: true) { _, size in
-            if let size { onSize?(size) }
-        }
-    }
-
-    /// `reach`: how far across the row reaches, its lead at the left end and the rest at the right
-    /// (0: as far as its buttons do).
-    private func filled(in width: CGFloat) -> (size: CGFloat, spacing: CGFloat, shown: Int, slides: Bool, reach: CGFloat) {
-        // Not measured yet: as small as the row goes, its skills behind More (or sliding), so it
-        // never starts out wider than the screen.
-        guard width > 0 else { return (CommandRow.narrowSize, CommandRow.narrowSpacing, overflowsToLead ? 0 : skills.count, !overflowsToLead, 0) }
-        let gap = CommandRow.narrowSpacing
-        // How big each of `count` buttons would be, the least gap between them.
-        func fitted(_ count: Int) -> CGFloat { (width - CGFloat(count - 1) * gap) / CGFloat(count) }
-        var shown = skills.count
-        if overflowsToLead {
-            let preferred: CGFloat = width < 340 ? 52 : 56
-            while shown > 0, fitted(1 + shown + others) < preferred { shown -= 1 }
-        }
-        let count = 1 + shown + others
-        guard fitted(count) >= CommandRow.narrowSize else { return (CommandRow.narrowSize, gap, shown, true, 0) }
-        // The size asked for, if the row has room for it; spaced out to fill the rest.
-        let size = matching.map { min($0, fitted(count)) } ?? min(Self.largest, fitted(count)).rounded(.down)
-        let spread = count > 1 ? (width - CGFloat(count) * size) / CGFloat(count - 1) : 0
-        // At the hero's size (the companion's turn) it closes up at the right. At a size of its own
-        // it spans the screen; with room to spare even at the biggest size (few skills yet), More
-        // stays at the left end and the rest close up at the right, not strung out across it
-        // (playtesting 2026-11-01: "If not all skills are there yet, the attack buttons are right
-        // aligned with the more button always left aligned").
-        if matching != nil { return (size, min(spread, CommandRow.spacing), shown, false, 0) }
-        if spread > CommandRow.spacing { return (size, CommandRow.spacing, shown, false, width) }
-        return (size, spread, shown, false, 0)
-    }
-
-    /// On its side: the biggest of a few fixed sizes that fits, at the right.
-    private var fitting: some View {
-        ViewThatFits(in: .horizontal) {
-            // The size asked for first (the hero's, on the companion's turn), if every button fits at it.
-            if let matching {
-                row(size: matching, spacing: matching < CommandRow.size ? CommandRow.narrowSpacing : CommandRow.spacing,
-                    shown: skills.count, slides: false)
-            }
-            row(size: CommandRow.size, spacing: CommandRow.spacing, shown: skills.count, slides: false)
-                .onAppear { onSize?(CommandRow.size) }
-            if overflowsToLead {
-                // Keep full-sized commands when moving the last spells into More.
-                ForEach(Array((0..<skills.count).reversed()), id: \.self) { shown in
-                    row(size: CommandRow.size, spacing: CommandRow.spacing, shown: shown, slides: false)
-                        .onAppear { onSize?(CommandRow.size) }
+            HStack(alignment: .bottom, spacing: spacing) {
+                lead(size, [])
+                    // Over the rest of the row: More's panel opens across it.
+                    .zIndex(1)
+                if skills.isEmpty {
+                    if matching == nil { Spacer(minLength: 0) }
+                } else {
+                    strip(size: size, spacing: spacing)
+                        // The one part of the row that stretches: out to `lead` (the left end), its
+                        // skills closed up at the right; your companion's only as wide as its skills.
+                        .frame(maxWidth: matching == nil ? .infinity : nil, alignment: .trailing)
                 }
-                row(size: CommandRow.narrowSize, spacing: CommandRow.narrowSpacing, shown: 0, slides: false)
-                    .onAppear { onSize?(CommandRow.narrowSize) }
-            } else {
-                row(size: CommandRow.narrowSize, spacing: CommandRow.narrowSpacing, shown: skills.count, slides: true)
+                tail(size)
             }
+            .frame(maxWidth: width > 0 ? reach : nil, alignment: .trailing)
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }
+        .onAppear { onSize?(size) }
     }
 
-    /// The row with the first `shown` skills in it, the rest handed to `lead`; `reach` across, if
-    /// that's wider than its buttons, `lead` at the left end and the rest at the right.
-    @ViewBuilder
-    private func row(size: CGFloat, spacing: CGFloat, shown: Int, slides: Bool, reach: CGFloat = 0) -> some View {
-        let visible = Array(skills.prefix(shown))
-        let count = 1 + visible.count + others
-        // Room left over, between `lead` and the rest (`least`, or `reach` from `filling`).
-        let short = max(least, reach) - (CGFloat(count) * size + CGFloat(count - 1) * spacing)
-        HStack(alignment: .bottom, spacing: spacing) {
-            lead(size, Array(skills.dropFirst(shown)))
-                // Over the rest of the row: More's panel opens across it.
-                .zIndex(1)
-            if slides {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .bottom, spacing: spacing) {
-                        buttons(visible, size: size)
-                    }
-                    .padding(.top, Self.badgeRoom)
-                    .padding(.bottom, Self.nameRoom)
-                    .padding(.horizontal, 4)
+    /// The skills between the ends, as wide as they are up to the room left: past it they scroll
+    /// sideways, faded and with a chevron at an edge with more past it, as the windows' tabs.
+    private func strip(size: CGFloat, spacing: CGFloat) -> some View {
+        let count = CGFloat(max(1, skills.count))
+        let whole = count * size + (count - 1) * spacing + 2 * Self.edgeRoom
+        return ScrollViewReader { reader in
+            SideScroll(fade: 18, step: { edge in
+                guard let next = hidden(toward: edge) else { return }
+                withAnimation(.easeOut(duration: 0.25)) { reader.scrollTo(next, anchor: .center) }
+            }, chevronTop: Self.badgeRoom / 2) {
+                HStack(alignment: .bottom, spacing: spacing) {
+                    buttons(skills, size: size)
                 }
-                .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-                // In the row only as tall as its buttons, level with the rest.
-                .padding(.top, -Self.badgeRoom)
-                .padding(.bottom, -Self.nameRoom)
-            } else {
-                if short > spacing { Color.clear.frame(width: short - spacing, height: size) }
-                buttons(visible, size: size)
+                .padding(.top, Self.badgeRoom)
+                .padding(.horizontal, Self.edgeRoom)
             }
-            tail(size)
+            .coordinateSpace(name: Self.stripSpace)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stripWidth = $0 }
+        }
+        .frame(maxWidth: whole)
+        // In the row only as tall as its buttons, level with the rest.
+        .padding(.top, -Self.badgeRoom)
+    }
+
+    /// The nearest skill hidden past `edge`, under its chevron or beyond it.
+    private func hidden(toward edge: HorizontalEdge) -> String? {
+        let room = SideScroll<EmptyView>.chevronRoom
+        switch edge {
+        case .leading:
+            return skills.last { (places[$0.id]?.minX ?? 0) < room - 1 }?.id
+        case .trailing:
+            return skills.first { (places[$0.id]?.maxX ?? 0) > stripWidth - room + 1 }?.id
         }
     }
 
@@ -1306,6 +1273,8 @@ private struct SkillRow<Lead: View, Tail: View>: View {
                 show(skill)
             }
             .transition(.scale(scale: 0.2).combined(with: .opacity))
+            .id(skill.id)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.stripSpace)) } action: { places[skill.id] = $0 }
         }
     }
 

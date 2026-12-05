@@ -469,19 +469,29 @@ struct SkillGauge: View {
         .shadow(color: mastered ? (growing && !legendary ? rankColor : HUDStyle.gold).opacity(0.7) : .clear, radius: 4)
     }
 
-    /// One level's socket: lit in its colour with a highlight along its top, else sunk and dark.
+    /// One level's socket: lit in gold with a subtle glow, paler at its top (the user, 2026-12-05,
+    /// after Kingdom Rush Origins' trained levels), a rank's colour past mastery; else sunk and dark.
     private func socket(_ step: Int) -> some View {
         let lit = step <= filled
+        let glow = growing ? rankColor : Self.socketGold[1]
+        let fill: AnyShapeStyle = !lit ? AnyShapeStyle(Color.black.opacity(0.6))
+            : growing ? AnyShapeStyle(rankColor)
+            : AnyShapeStyle(LinearGradient(colors: Self.socketGold, startPoint: .top, endPoint: .bottom))
         return RoundedRectangle(cornerRadius: 1.2)
-            .fill(lit ? (growing ? rankColor : color(for: step)) : Color.black.opacity(0.6))
+            .fill(fill)
             .overlay(alignment: lit ? .top : .bottom) {
                 Rectangle()
-                    .fill(.white.opacity(lit ? 0.35 : 0.1))
+                    .fill(.white.opacity(lit ? 0.4 : 0.1))
                     .frame(height: lit ? 1 : 0.5)
                     .padding(.horizontal, 1.5)
             }
             .frame(width: columnWidth - 5, height: 3.5)
+            .shadow(color: lit ? glow.opacity(0.7) : .clear, radius: 2.5)
     }
+
+    /// A lit socket's gold, top to bottom: pale gold to a warm orange.
+    private static let socketGold = [Color(red: 1, green: 0.86, blue: 0.45), Color(red: 1, green: 0.7, blue: 0.2),
+                                     Color(red: 0.93, green: 0.55, blue: 0.12)]
 
     /// Lying down, with its label under it: a skill's row.
     private var bar: some View {
