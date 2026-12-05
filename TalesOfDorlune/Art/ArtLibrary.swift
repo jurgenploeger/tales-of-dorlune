@@ -2308,7 +2308,7 @@ final class ArtLibrary {
                           y: max(0, box.minY - 1), width: side, height: side)
         // Still an outfit once drawn: `makeWalkCycle` lets go of one whose sheets couldn't be had.
         if outfitFittings[id] != nil, walkCycle(id).chibi != nil, outfitFittings[id] != nil {
-            rect = OutfitArt.shared.portraitRect
+            rect = OutfitArt.shared.portraitRect(for: outfitFittings[id])
         } else if let fitting = chibiFittings[id], walkCycle(id).chibi != nil {
             rect = fitting.model?.portraitRect ?? CGRect(x: 12, y: 6, width: 40, height: 40)
         } else if let plain = plainFrame(id), let body = Self.visibleBounds(of: plain), let head = Self.skinBounds(of: plain) {

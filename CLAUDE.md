@@ -582,6 +582,11 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   A rev 3 (Traveller's), B rev 3 (Steel), C rev 6 (starter); dyes are exact four-shade lookups per outfit
   (`gear-dye-colors.json`), outfit B has its own hair table under the helmet, and the dye window offers main/trim pairs that
   stand apart (`dyePairs`; one dye on both, or amber with golden, merge).
+- The cartoon hero (docs/ai-sprite-test/cartoon-hero, its `2_world_scale_plan.md`; the user, 2026-12-05): the approved
+  starter's standing sheets brought in by `tools/cartoon_art.py import <package>` as the outfit `cartoon_starter`
+  (prefix k, `cell` 192 = 3 pixels a point in the same 64-point cell, `smooth` → linear filtering, `stand` until its
+  frames are drawn, `tone`: recoloured by `ToneMap` against the colour tables' source shades, not exact lookups).
+  Shown only with the debug flag `cartoon` (`cartoondye=<dye>`) until the user turns it on; saves don't change.
 - `tools/worn_marks.py`: where gloves and boots go on each hero body, marked once, frame by frame
   (`art/sprites/marks_<body>.png`: red a glove, blue a boot, the paler of each its band), which
   `GearOverlay.trinkets` and `tools/gear_preview.py` paint; found as skin while dressing, a body with white

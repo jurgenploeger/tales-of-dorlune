@@ -545,6 +545,12 @@ final class GameSession {
     /// otherwise, or for a race or look with no sheets, and the hero is drawn as before.
     static func outfitFitting(race: RaceDef, look: Look, armor: ItemDef?, weapon: ItemDef?, plain: Bool = true) -> OutfitArt.Fitting? {
         let style = style(for: look, race: race)
+        // Debug `cartoon` (`cartoondye=<dye>` on its tunic): the cartoon hero's starter, for captures only
+        // until the cartoon set is picked for play (docs/ai-sprite-test/cartoon-hero).
+        if DebugLaunch.cartoonHero, plain,
+           let fitting = OutfitArt.shared.cartoonFitting(race: race.id, style: style, look: look, mainDye: DebugLaunch.cartoonDye) {
+            return fitting
+        }
         if let fitting = OutfitArt.shared.fitting(race: race.id, style: style, look: look, outfit: armor, weapon: nil) { return fitting }
         guard plain, armor == nil || armor?.id == starterTunic else { return nil }
         return OutfitArt.shared.starterFitting(race: race.id, style: style, look: look)
@@ -990,18 +996,22 @@ final class GameSession {
 
     // MARK: - Battle buttons
 
-    /// In `battleButtons`, everything after this sits in the More menu.
-    static let moreDivider = "more"
-    /// No Skills: each skill is a button of its own in the row, between More and the rest
-    /// (BattleView's `SkillRow`), so they aren't moved about with these.
-    static let defaultBattleButtons = ["attack", "capture", moreDivider, "items", "guard", "run"]
+    /// In `battleButtons`, the place of the skills of whoever is choosing, each a button of its own in
+    /// its own order (BattleView's `BattleStrip`).
+    static let skillsSlot = "skills"
+    /// The battle strip read from the right (the user, 2026-12-05): Attack at the right end, then the
+    /// skills, Guard, Items, Capture, Run, Auto and the fight's pace.
+    static let defaultBattleButtons = ["attack", skillsSlot, "guard", "items", "capture", "run", "auto", "pace"]
 
-    /// The battle buttons in your order: the first is the big one, those after `moreDivider` wait
-    /// in the More menu. Only real commands: older saves can hold skills once pinned there
-    /// ("skill:<id>"), and the Skills button that opened a list of them ("skills").
+    /// The battle strip's places in your order, the first at the right end: the same on your hero's turn
+    /// and your companion's. An order saved before the one strip (no Auto or pace in it: More's divider,
+    /// skills once pinned as "skill:<id>", the old Skills button) starts again from the default; one
+    /// command missing comes back at the left end.
     var battleButtons: [String] {
-        var order = (data.battleButtons ?? Self.defaultBattleButtons).filter { Self.defaultBattleButtons.contains($0) }
-        for command in Self.defaultBattleButtons where !order.contains(command) { order.append(command) }
+        guard let saved = data.battleButtons, saved.contains("pace") else { return Self.defaultBattleButtons }
+        var order: [String] = []
+        for id in saved where Self.defaultBattleButtons.contains(id) && !order.contains(id) { order.append(id) }
+        for id in Self.defaultBattleButtons where !order.contains(id) { order.append(id) }
         return order
     }
 

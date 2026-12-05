@@ -230,6 +230,14 @@ enum DebugLaunch {
     static var mapTurn: Double? { flags["turn"].flatMap(Double.init) }
     /// `arrange`: battles open with the buttons already wiggling, ready to rearrange.
     static var arrangesButtons: Bool { flags["arrange"] != nil }
+    /// `dragbutton=guard`: with `arrange`, that button picked up and carried a place and a half left.
+    static var draggedButton: String? { flags["dragbutton"] }
+    /// `order=guard+attack+skills+…`: the battle strip's order saved, its first at the right end.
+    static var buttonOrder: [String]? { flags["order"].map { $0.split(separator: "+").map(String.init) } }
+    /// `cartoon`: the hero is drawn as the cartoon starter (art/outfits `cartoon_starter`), not yet in play;
+    /// `cartoondye=<dye id>` dyes its tunic.
+    static var cartoonHero: Bool { flags["cartoon"] != nil }
+    static var cartoonDye: String? { flags["cartoondye"] }
     /// `stripstart`: battles open with the commands' strip scrolled to its left end, not on Attack.
     static var opensStripAtStart: Bool { flags["stripstart"] != nil }
     /// `skills`: battles open with the first skill's card over the row, as when its button is held.

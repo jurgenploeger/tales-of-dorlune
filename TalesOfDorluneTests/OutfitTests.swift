@@ -235,4 +235,43 @@ struct OutfitTests {
         #expect(session.washOut(GameSession.DyePiece(itemID: id, worn: true))?.id == outfit.id)
         #expect(heroFrame() == undyed)
     }
+
+    /// The cartoon starter (art/outfits `cartoon_starter`, 3 pixels a point): its frames are 192 pixels
+    /// shown as the same 64-point cell, painted 144 rows tall, and blue hair leaves nothing orange in it.
+    @Test func theCartoonStarterDrawsAtThreePixelsAPointAndRecoloursByTone() throws {
+        var look = Look(hair: "blue", outfit: "green", skin: "fair", style: "crop")
+        let fitting = try #require(OutfitArt.shared.cartoonFitting(race: "human", style: "crop", look: look, mainDye: "lavender_dye"))
+        let motion = try #require(OutfitArt.shared.motion(fitting))
+        let south = motion.idle[ChibiHeading.south.rawValue][0]
+        let image = ArtLibrary.shared.picture(of: south)
+        #expect(image.width == 192 && image.height == 192)
+        #expect((142...145).contains(paintedHeight(south)))
+        #expect(south.filteringMode == .linear)
+        // Every pixel the recolour changed (hair and tunic) is clear of ginger's orange: no specks left at
+        // the anti-aliased edges. Skin, boots and the gold clasps aren't touched and may be orange-ish.
+        let blue = pixels(south)
+        look.hair = "ginger"
+        let gingerFitting = try #require(OutfitArt.shared.cartoonFitting(race: "human", style: "crop", look: look))
+        let ginger = pixels(try #require(OutfitArt.shared.motion(gingerFitting)).idle[ChibiHeading.south.rawValue][0])
+        #expect(blue.count == ginger.count)
+        let changed = stride(from: 0, to: min(blue.count, ginger.count), by: 4).filter { blue[$0..<($0 + 3)] != ginger[$0..<($0 + 3)] }
+        #expect(changed.count > 2000)
+        #expect(Self.orangePixels(ginger, at: changed) > 300)
+        #expect(Self.orangePixels(blue, at: changed) == 0)
+        // The pixel outfits still draw as before: the starter is still 64 pixels with hard pixels.
+        let old = try #require(OutfitArt.shared.starterFitting(race: "human", style: "crop", look: look))
+        let oldFrame = try #require(OutfitArt.shared.motion(old)).idle[ChibiHeading.south.rawValue][0]
+        #expect(ArtLibrary.shared.picture(of: oldFrame).width == 64)
+        #expect(oldFrame.filteringMode == .nearest)
+    }
+
+    /// Bright opaque pixels of ginger's hue among `indices`: red well over green, green clearly over blue.
+    private static func orangePixels(_ bytes: [UInt8], at indices: [Int]) -> Int {
+        var count = 0
+        for i in indices where bytes[i + 3] > 200 {
+            let r = Int(bytes[i]), g = Int(bytes[i + 1]), b = Int(bytes[i + 2])
+            if r > 150, r - b > 90, g - b > 30, r - g > 40 { count += 1 }
+        }
+        return count
+    }
 }

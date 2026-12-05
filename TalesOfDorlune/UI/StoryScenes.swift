@@ -140,7 +140,7 @@ private struct VignetteHUDView: View {
                             .transition(.opacity)
                     }
                     if hud.commands {
-                        // In one row along the foot, as in a fight (`CommandRow`, `SkillRow`): the
+                        // In one row along the foot, as in a fight (`CommandRow`, `BattleStrip`): the
                         // hero's skills, Capture, Attack at the right, every button the same size (no
                         // More since 2026-12-05, nor MP badges on the skills).
                         Color.clear
@@ -148,7 +148,7 @@ private struct VignetteHUDView: View {
                                 HStack(alignment: .bottom, spacing: CommandRow.spacing) {
                                     ForEach(Self.skills) { skill in
                                         SkillCommandButton(skill: skill, cost: GameSession.mpCost(of: skill, level: 1), usable: true,
-                                                           size: CommandRow.size, showsCost: false) {}
+                                                           size: CommandRow.size, showsCost: false, caption: true) {}
                                             .scaleEffect(hud.pressed == skill.id ? 0.88 : 1)
                                             .brightness(hud.pressed == skill.id ? 0.08 : 0)
                                     }

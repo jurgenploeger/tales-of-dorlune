@@ -489,7 +489,8 @@ private struct HeroRing: View {
         let socketY: CGFloat = (1015 - 640) * k + centre.height + Self.side / 2
         let badgeX: CGFloat = max(0, socketX - 8.5)
         let badgeY: CGFloat = socketY + 7.5 - Self.side
-        let badgeFill = Color.adaptive(light: Color(red: 0.97, green: 0.9, blue: 0.76), dark: Color(red: 0.2, green: 0.13, blue: 0.09))
+        // Light in both looks, as the ring is (kit B, the user, 2026-12-05: the HUD light only).
+        let badgeFill = Color(red: 0.97, green: 0.9, blue: 0.76)
         ZStack {
             AvatarImage(image: face, size: window, inset: window * 0.06)
                 .background(Circle().fill(RadialGradient(colors: [HUDStyle.portrait, HUDStyle.portraitRim],
