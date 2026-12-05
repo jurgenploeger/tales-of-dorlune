@@ -14,3 +14,23 @@ a few props and two seamless ground tiles, so we can judge the look and whether 
 Attach `today_groves_meadow.png`, `today_river_bridge_land.png` (screenshots of 2026-11-28, their debug line
 cut off), `hero_walk_sheet_x6.png`, `tree_x8.png`, `apple_tree_x8.png`, `house_x4.png`. Nothing in the game
 changes till the user picks.
+
+## Result (2026-12-05)
+
+ChatGPT's answer is in `art-variants/cartoon_test/` (the 8× previews and compare.png left out). The brief held:
+- Both scenes match the screenshots' layouts.
+- Sprites have clean edges (2 to 9% of a sprite's pixels half see-through, all on the outline).
+- Both tiles wrap seamlessly (edge difference 0).
+- The walk strip keeps one foot line (row 167) in all four frames.
+
+Weak spots:
+- The walk cycle swells the near boot on the stride frames, a stomp toward the camera that breaks the flat
+  camera. Its two passing frames are almost the same, so it reads as stamping, not walking.
+- The meadow is flatter than ours: less grass texture, and the groves are rounder and alike.
+- One hero is 160 pixels tall, about three times the 48 of today's sheets.
+
+What a switch would cost (2,738 sprites in art/sprites, 56 armour sheets, 82 hair layers): everything is built on
+the pixel grid. That covers the paper-doll layers and dyes, blinking and breathing in whole pixels, wind moving
+leaf clumps a pixel at a time, footprints, tall grass, the shaders and tools/pixel_style.py. It would be a
+redraw of every sprite and a rewrite of those systems, with no way yet to keep one hero consistent over every
+armour, body, hairstyle and direction.
