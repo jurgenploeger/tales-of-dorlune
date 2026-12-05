@@ -5251,6 +5251,35 @@ struct LandPlanTests {
         }
     }
 
+    /// A save from before the town pass (Meadowbrook grown, 2026-12-05) stands wherever the old town was: in what is a
+    /// building, a wall or a stall now, or shut in behind them. Every cell of the town's square, as a saved spot, lands on
+    /// walkable open ground (`World.landing`, as `ContinentScene` puts you on load), not shut in, a few cells off at most.
+    /// Your pet and companions are set down beside you only where that's walkable too (`ContinentScene.beside`).
+    @Test func savedSpotsInTheGrownTownLandOnOpenGround() async throws {
+        let def = try #require(content.map("meadowbrook"))
+        let (map, _) = await planned(def)
+        let world = World.continent()
+        world.add(map)
+        let land = try #require(world.land("meadowbrook"))
+        let square = map.townSquare
+        var moved = 0, farthest = 0
+        for row in square.origin.row..<(square.origin.row + square.height) {
+            for col in square.origin.col..<(square.origin.col + square.width) {
+                let saved = world.world(GridPoint(col: col, row: row), of: land)
+                guard world.land(at: saved)?.id == "meadowbrook" else { continue }
+                let at = try #require(world.landing(for: saved), "nowhere to stand from \(saved)")
+                #expect(world.isWalkable(at), "\(saved) lands on \(at), not walkable")
+                #expect(world.pocket(around: at) == nil, "\(saved) lands on \(at), shut in")
+                if at != saved {
+                    moved += 1
+                    farthest = max(farthest, max(abs(at.col - saved.col), abs(at.row - saved.row)))
+                }
+            }
+        }
+        print("🌳RESCUE meadowbrook square \(square.width)x\(square.height): \(moved) saved spots moved, farthest \(farthest) cells")
+        #expect(farthest <= 12, "a saved spot moved \(farthest) cells")
+    }
+
     /// Where Ingothold's buildings end up once the town is laid out, against where maps.json puts them (one hid its
     /// dome house, the user, 2026-11-27): printed (🌳) for CI's log, nothing checked.
     @Test func ingotholdBuildingsLog() async {

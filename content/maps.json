@@ -418,18 +418,18 @@
       "buildings": [
         {
           "art": "inn",
-          "x": -7,
-          "y": 5
+          "x": -8,
+          "y": 6
         },
         {
           "art": "item_shop",
-          "x": 7,
-          "y": 5
+          "x": 8,
+          "y": 6
         },
         {
           "art": "warrior_guild",
-          "x": -7,
-          "y": -4,
+          "x": -8,
+          "y": -5,
           "size": [
             5,
             3
@@ -437,8 +437,8 @@
         },
         {
           "art": "wildfolk_lodge",
-          "x": -16,
-          "y": -4,
+          "x": -19,
+          "y": -5,
           "size": [
             5,
             3
@@ -446,324 +446,334 @@
         },
         {
           "art": "magic_tower",
-          "x": -3,
-          "y": -4
+          "x": -4,
+          "y": -5
         },
         {
           "art": "blacksmith",
-          "x": 7,
-          "y": -4
+          "x": 8,
+          "y": -5
         },
         {
           "art": "house",
-          "x": -14,
-          "y": 8
+          "x": -17,
+          "y": 10
         },
         {
           "art": "bank",
-          "x": 14,
-          "y": 8
+          "x": 17,
+          "y": 10
         },
         {
           "art": "house",
-          "x": -16,
+          "x": -19,
+          "y": -12
+        },
+        {
+          "art": "house",
+          "x": 17,
           "y": -10
-        },
-        {
-          "art": "house",
-          "x": 14,
-          "y": -8
         },
         {
           "art": "windmill",
           "x": 0,
-          "y": 18
+          "y": 22
         },
         {
           "art": "magic_tower",
-          "x": -14,
-          "y": -19
+          "x": -17,
+          "y": -23
         },
         {
           "art": "house",
-          "x": -25,
-          "y": 18
+          "x": -30,
+          "y": 22
         },
         {
           "art": "house_green",
-          "x": -18,
-          "y": 18
+          "x": -22,
+          "y": 22
         },
         {
           "art": "house_purple",
-          "x": -13,
-          "y": 18
+          "x": -16,
+          "y": 22
         },
         {
           "art": "mushroom_house",
-          "x": 11,
-          "y": 18
-        },
-        {
-          "art": "mushroom_house_blue",
-          "x": 16,
-          "y": 18
-        },
-        {
-          "art": "mushroom_house_gold",
-          "x": 21,
-          "y": 18
-        },
-        {
-          "art": "bakery",
-          "x": 26,
-          "y": 18
-        },
-        {
-          "art": "inn_red",
-          "x": -27,
-          "y": 8
-        },
-        {
-          "art": "house",
-          "x": -18,
-          "y": 8
-        },
-        {
-          "art": "house_green",
-          "x": -5,
-          "y": 8
-        },
-        {
-          "art": "house_purple",
-          "x": 6,
-          "y": 8
-        },
-        {
-          "art": "mushroom_house",
-          "x": 18,
-          "y": 6
-        },
-        {
-          "art": "mushroom_house_blue",
-          "x": 20,
-          "y": -2
-        },
-        {
-          "art": "bakery",
-          "x": 4,
-          "y": -8
-        },
-        {
-          "art": "inn_red",
-          "x": 18,
-          "y": -8
-        },
-        {
-          "art": "house",
-          "x": -27,
-          "y": -10
-        },
-        {
-          "art": "house_green",
-          "x": 24,
-          "y": -17
-        },
-        {
-          "art": "house_purple",
-          "x": -4,
-          "y": -18
-        },
-        {
-          "art": "mushroom_house",
-          "x": 12,
-          "y": -18
+          "x": 13,
+          "y": 22
         },
         {
           "art": "mushroom_house_blue",
           "x": 19,
-          "y": -18
+          "y": 22
         },
         {
           "art": "mushroom_house_gold",
-          "x": -26,
-          "y": -19
+          "x": 25,
+          "y": 22
         },
         {
           "art": "bakery",
-          "x": 1,
-          "y": -20
-        },
-        {
-          "art": "inn_red",
-          "x": 7,
-          "y": -20
-        },
-        {
-          "art": "house",
-          "x": -21,
-          "y": -8
-        },
-        {
-          "art": "house_green",
-          "x": 27,
-          "y": -26
-        },
-        {
-          "art": "house_purple",
-          "x": 27,
-          "y": 8
-        },
-        {
-          "art": "mushroom_house",
-          "x": -30,
-          "y": -5
-        },
-        {
-          "art": "mushroom_house_blue",
-          "x": 30,
-          "y": 19
-        },
-        {
-          "art": "mushroom_house_gold",
-          "x": -24,
-          "y": -16
-        },
-        {
-          "art": "bakery",
-          "x": 12,
-          "y": -26
-        },
-        {
-          "art": "inn_red",
-          "x": 17,
-          "y": -25
-        },
-        {
-          "art": "house",
-          "x": -30,
-          "y": 17
-        },
-        {
-          "art": "house_green",
-          "x": -1,
-          "y": -26
-        },
-        {
-          "art": "house_purple",
-          "x": -14,
-          "y": -26
-        },
-        {
-          "art": "mushroom_house",
-          "x": -35,
-          "y": -26
-        },
-        {
-          "art": "mushroom_house_blue",
-          "x": -29,
-          "y": -16
-        },
-        {
-          "art": "mushroom_house_gold",
-          "x": 29,
-          "y": 13
-        },
-        {
-          "art": "bakery",
-          "x": 27,
-          "y": -8
-        },
-        {
-          "art": "inn_red",
           "x": 31,
-          "y": -26
+          "y": 22
+        },
+        {
+          "art": "inn_red",
+          "x": -32,
+          "y": 10
         },
         {
           "art": "house",
-          "x": 28,
+          "x": -22,
+          "y": 10
+        },
+        {
+          "art": "house_green",
+          "x": -6,
+          "y": 10
+        },
+        {
+          "art": "house_purple",
+          "x": 7,
+          "y": 10
+        },
+        {
+          "art": "mushroom_house",
+          "x": 22,
+          "y": 7
+        },
+        {
+          "art": "mushroom_house_blue",
+          "x": 24,
+          "y": -2
+        },
+        {
+          "art": "bakery",
+          "x": 5,
+          "y": -10
+        },
+        {
+          "art": "inn_red",
+          "x": 22,
+          "y": -10
+        },
+        {
+          "art": "house",
+          "x": -32,
           "y": -12
         },
         {
           "art": "house_green",
-          "x": -21,
-          "y": -3
+          "x": 29,
+          "y": -20
         },
         {
           "art": "house_purple",
-          "x": -27,
-          "y": 5
+          "x": -5,
+          "y": -22
         },
         {
           "art": "mushroom_house",
-          "x": 18,
-          "y": 9
+          "x": 14,
+          "y": -22
         },
         {
           "art": "mushroom_house_blue",
-          "x": 28,
-          "y": -17
+          "x": 23,
+          "y": -22
         },
         {
           "art": "mushroom_house_gold",
-          "x": -30,
-          "y": -25
+          "x": -31,
+          "y": -23
         },
         {
           "art": "bakery",
-          "x": -28,
-          "y": 14
+          "x": 1,
+          "y": -24
         },
         {
           "art": "inn_red",
-          "x": -27,
-          "y": -13
-        }
-      ],
-      "decor": [{"art": "rain_kettle", "x": -18, "y": 6, "blocking": true, "size": [2, 2]}, 
-        {
-          "art": "fountain",
-          "x": -3,
-          "y": 5,
-          "blocking": true
+          "x": 8,
+          "y": -24
         },
         {
-          "art": "blossom_tree",
-          "x": 3,
+          "art": "house",
+          "x": -25,
+          "y": -10
+        },
+        {
+          "art": "house_green",
+          "x": 32,
+          "y": -31
+        },
+        {
+          "art": "house_purple",
+          "x": 32,
+          "y": 10
+        },
+        {
+          "art": "mushroom_house",
+          "x": -36,
+          "y": -6
+        },
+        {
+          "art": "mushroom_house_blue",
+          "x": 36,
+          "y": 23
+        },
+        {
+          "art": "mushroom_house_gold",
+          "x": -29,
+          "y": -19
+        },
+        {
+          "art": "bakery",
+          "x": 14,
+          "y": -31
+        },
+        {
+          "art": "inn_red",
+          "x": 20,
+          "y": -30
+        },
+        {
+          "art": "house",
+          "x": -36,
+          "y": 20
+        },
+        {
+          "art": "house_green",
+          "x": -1,
+          "y": -31
+        },
+        {
+          "art": "house_purple",
+          "x": -17,
+          "y": -31
+        },
+        {
+          "art": "mushroom_house",
+          "x": -42,
+          "y": -31
+        },
+        {
+          "art": "mushroom_house_blue",
+          "x": -35,
+          "y": -19
+        },
+        {
+          "art": "mushroom_house_gold",
+          "x": 35,
+          "y": 16
+        },
+        {
+          "art": "bakery",
+          "x": 32,
+          "y": -10
+        },
+        {
+          "art": "inn_red",
+          "x": 37,
+          "y": -31
+        },
+        {
+          "art": "house",
+          "x": 34,
+          "y": -14
+        },
+        {
+          "art": "house_green",
+          "x": -25,
+          "y": -4
+        },
+        {
+          "art": "house_purple",
+          "x": -32,
+          "y": 6
+        },
+        {
+          "art": "mushroom_house",
+          "x": 22,
+          "y": 11
+        },
+        {
+          "art": "mushroom_house_blue",
+          "x": 34,
+          "y": -20
+        },
+        {
+          "art": "mushroom_house_gold",
+          "x": -36,
+          "y": -30
+        },
+        {
+          "art": "bakery",
+          "x": -34,
+          "y": 17
+        },
+        {
+          "art": "inn_red",
+          "x": -32,
+          "y": -16
+        }
+      ],
+      "decor": [
+        {
+          "art": "rain_kettle",
+          "x": -22,
+          "y": 7,
+          "blocking": true,
+          "size": [
+            2,
+            2
+          ]
+        },
+        {
+          "art": "fountain",
+          "x": -4,
           "y": 6,
           "blocking": true
         },
         {
           "art": "blossom_tree",
-          "x": -15,
+          "x": 4,
+          "y": 7,
+          "blocking": true
+        },
+        {
+          "art": "blossom_tree",
+          "x": -18,
           "y": 2,
           "blocking": true
         },
         {
           "art": "blossom_tree",
-          "x": 15,
+          "x": 18,
           "y": -2,
           "blocking": true
         },
         {
           "art": "giant_flower",
-          "x": -3,
-          "y": -4
-        },
-        {
-          "art": "giant_flower",
-          "x": 3,
+          "x": -4,
           "y": -5
         },
         {
           "art": "giant_flower",
-          "x": -17,
-          "y": 3
+          "x": 4,
+          "y": -6
         },
         {
           "art": "giant_flower",
-          "x": 17,
-          "y": -3
+          "x": -20,
+          "y": 4
+        },
+        {
+          "art": "giant_flower",
+          "x": 20,
+          "y": -4
         }
       ],
       "npcs": [
@@ -772,8 +782,8 @@
           "name": "Nurse Mira",
           "role": "healer",
           "art": "npc_healer",
-          "x": -7,
-          "y": 3,
+          "x": -8,
+          "y": 4,
           "greeting": "Tired, dear? Rest here and your whole party will feel brand new."
         },
         {
@@ -781,8 +791,8 @@
           "name": "Barber Wick",
           "role": "barber",
           "art": "npc_barber",
-          "x": 2,
-          "y": -6,
+          "x": 3,
+          "y": -8,
           "price": 1000,
           "greeting": "A trim, a curl or a whole new colour? Sit yourself down and I'll have you looking like a hero in no time."
         },
@@ -791,8 +801,8 @@
           "name": "Banker Penny",
           "role": "bank",
           "art": "npc_banker",
-          "x": 14,
-          "y": 6,
+          "x": 17,
+          "y": 8,
           "greeting": "Coins, gear, keepsakes: whatever you leave with me stays safe, whatever befalls you out there."
         },
         {
@@ -800,8 +810,8 @@
           "name": "Trader Bo",
           "role": "shop",
           "art": "npc_trader",
-          "x": 7,
-          "y": 3,
+          "x": 8,
+          "y": 4,
           "greeting": "Potions, blades, robes — take a look!",
           "stock": [
             "potion",
@@ -856,7 +866,7 @@
           "role": "quests",
           "art": "npc_elder",
           "x": 2,
-          "y": 3,
+          "y": 4,
           "greeting": "Ah, a new face! Meadowbrook could use a helping hand."
         },
         {
@@ -865,8 +875,8 @@
           "role": "guild",
           "classId": "fighter",
           "art": "npc_warrior",
-          "x": -8,
-          "y": -6,
+          "x": -9,
+          "y": -7,
           "greeting": "The Warrior Guild wants strong arms and brave hearts."
         },
         {
@@ -875,8 +885,8 @@
           "role": "guild",
           "classId": "mage",
           "art": "npc_diviner",
-          "x": -4,
-          "y": -6,
+          "x": -5,
+          "y": -7,
           "greeting": "The Arcane Circle studies the seven elements. Magic is a path of patience."
         },
         {
@@ -885,8 +895,8 @@
           "role": "guild",
           "classId": "tamer",
           "art": "npc_journeyman",
-          "x": -17,
-          "y": -6,
+          "x": -20,
+          "y": -7,
           "greeting": "The Wildfolk Lodge! We befriend beasts, not beat them. Well, mostly."
         },
         {
@@ -894,8 +904,8 @@
           "name": "Smith Tobin",
           "role": "smith",
           "art": "npc_smith",
-          "x": 7,
-          "y": -6,
+          "x": 8,
+          "y": -7,
           "greeting": "Clang! Bring me wood and metal from the wilds and I'll forge you something fine."
         },
         {
@@ -904,7 +914,7 @@
           "role": "weaver",
           "art": "npc_weaver",
           "x": -2,
-          "y": 3,
+          "y": 4,
           "greeting": "Every cape I weave tells a story. Beat every monster in a land and I'll weave you its colours; do greater things, and I'll weave you greater capes."
         }
       ],
@@ -943,110 +953,110 @@
       "town": {
         "gate": "gate_meadowbrook",
         "size": [
-          80,
-          60
+          96,
+          72
         ],
         "streets": [
           [
-            -29,
+            -35,
             0,
             0,
             0
           ],
           [
-            -24,
+            -29,
+            16,
+            29,
+            16
+          ],
+          [
+            -29,
+            -16,
+            29,
+            -16
+          ],
+          [
+            -29,
+            -16,
+            -29,
+            16
+          ],
+          [
+            29,
+            -16,
+            29,
+            16
+          ],
+          [
+            -13,
+            -16,
+            -13,
+            16
+          ],
+          [
             13,
-            24,
-            13
-          ],
-          [
-            -24,
-            -13,
-            24,
-            -13
-          ],
-          [
-            -24,
-            -13,
-            -24,
-            13
-          ],
-          [
-            24,
-            -13,
-            24,
-            13
-          ],
-          [
-            -11,
-            -13,
-            -11,
-            13
-          ],
-          [
-            11,
-            -13,
-            11,
-            13
+            -16,
+            13,
+            16
           ],
           [
             0,
             1,
             0,
-            13
+            16
           ],
           [
             0,
-            -13,
+            -16,
             0,
             -1
           ],
           [
-            -33,
-            22,
-            33,
-            22
+            -40,
+            26,
+            40,
+            26
           ],
           [
-            -33,
-            -22,
-            33,
-            -22
+            -40,
+            -26,
+            40,
+            -26
           ],
           [
-            -33,
-            -22,
-            -33,
-            22
+            -40,
+            -26,
+            -40,
+            26
           ],
           [
-            33,
-            -22,
-            33,
-            22
-          ],
-          [
-            0,
-            13,
-            0,
-            22
+            40,
+            -26,
+            40,
+            26
           ],
           [
             0,
-            -22,
+            16,
             0,
-            -13
+            26
           ],
           [
-            24,
             0,
-            33,
+            -26,
+            0,
+            -16
+          ],
+          [
+            29,
+            0,
+            40,
             0
           ],
           [
-            -33,
+            -40,
             0,
-            -29,
+            -35,
             0
           ]
         ],
@@ -1116,13 +1126,13 @@
         "terraces": [
           {
             "x": -8,
-            "y": 16,
+            "y": 20,
             "width": 16,
             "height": 5
           },
           {
-            "x": -20,
-            "y": -21,
+            "x": -23,
+            "y": -24,
             "width": 12,
             "height": 5
           }

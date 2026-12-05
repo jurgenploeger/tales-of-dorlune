@@ -55,3 +55,27 @@ city wall 1.4.
    keeps its old cells walkable or moves a saved hero to the nearest walkable cell on load.
 
 Nothing in maps.json, the towns or the lands changes until the user picks the first land's art.
+
+## The town pass, done (2026-12-05): Meadowbrook at 1.2×
+
+`tools/scale_town.py meadowbrook 1.2 --no-repaint`: the town's square 80 × 60 → 96 × 72, every building, decoration,
+local, street end and terrace (by its middle) moved out from the middle; each NPC moved with the building it stands by,
+so it keeps its place at the door; streets 3 cells, the plaza and gate as they were. world.json untouched: 1.2× is the
+most that fits Meadowbrook's land as painted (1.25× and up: "walled square isn't all its own"). The designer picked 1.2×
+over 1.3× with a repaint (B). Guards: `LandPlanTests.startingLandLayout` (counts before and after: buildings 59/59,
+lots 14 → 24 of 54, nothing newly dropped, every NPC, signpost and exit reachable; Sunny Meadow unchanged),
+`savedSpotsInTheGrownTownLandOnOpenGround` (every cell of the square as a saved spot lands on open walkable ground,
+`World.landing`, at most 3 cells off; pet and companions only on walkable cells, `ContinentScene.beside`).
+
+### Tech debt found on the way (why 1.3× needs its own task)
+
+- world.json was last painted by `tools/world_layout.py` on 2026-10-25; maps.json has changed a lot since (hamlets,
+  locals, trails). A repaint with nothing changed already moves 19 lands' boxes, so every land's world cells shift.
+- The painter can't find northern_grassland's slime_cave mouth again with today's content (every candidate fails
+  the room, summit or path rules; leaving the hamlets out of its count doesn't help), so a repaint drops that
+  crossing. `scale_town.py` puts a dropped crossing back as it was, but `--check` then finds its hill too near the
+  land's edge.
+- Growing Meadowbrook by about 3,300 cells (for 1.3×) squeezes Northern Grassland and Pineapple Shore: hamlet houses
+  and a local end up off their land in every lobe and middle tried, even with those lands' middles moved 4 to 8 cells.
+  1.3× needs: their middles moved, `place_hamlets.py` rerun for both, Old Shepherd Tam moved, the slime_cave mouth
+  placed by hand, and the painter's diff (about 4,900 lines of world.json) reviewed.
