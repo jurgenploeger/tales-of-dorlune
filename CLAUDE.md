@@ -16,6 +16,9 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
 ## Layout
 - `docs/fairyland-online.md`: how the original game (and Tales of Mysteria, its 2026 relaunch) worked, with
   sources, and where we differ. Read it before inventing a system; add facts you verify, with their source.
+  Its *Watchlist* names the sites to check for FO news, among them Lager's Steam relaunch, FairyLand Online
+  Global Edition (flg.rocketgames.com.tw, closed beta 2026-11-25). FO itself is real-time 3D with painted
+  textures, not pixel art: the user wants to explore that look too (2026-12-05), mock-ups first.
 - `docs/continuous-world.md`: the plan for one continuous world (no borders, chunks streamed round you), in steps.
 - `docs/sprite-acceptance.md`: what generated and fitted character art must pass (every body, direction and
   armour), how to check it, and what the Retro Diffusion wearables taught us. Read it before making or fitting any.

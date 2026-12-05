@@ -124,6 +124,30 @@ Not to be confused with **Fairyland Journey**, Lager's new 3D game on Steam (202
 - Pet modes, intimacy thresholds and capture items.
 - Anything ToM changed from the 2007–2019 game.
 
+## FairyLand Online Global Edition (2026)
+
+Lager Network Technologies is also bringing FO back as **FairyLand Online Global Edition**, published through
+RocketGames and coming to Steam (site: flg.rocketgames.com.tw/en/event/flg_cb/index, read 2026-12-05).
+- Its closed beta started on 25 November 2026 at 08:00 UTC; progress is wiped after it.
+- Pre-registration rewards are redeemable until 31 December 2027.
+- Its feature art ("Relive the Classics", "Self-Sufficiency": life skills and crafting) shows the game as it plays.
+
+**What FO looks like** (from those screenshots): it isn't pixel art. It's real-time 3D under a fixed, high
+three-quarter camera: low-poly characters, monsters and props with smooth, painted textures, chunky rounded
+shapes (mushroom trees, swirled leaves), real cast shadows, and a ground of tiled painted grass and paving.
+Tales of Dorlune's pixel art is our own choice, not FO's. The user wants to explore that look too
+(2026-12-05). Explore it in mock-ups first; nothing changes in the game till the user picks.
+
+## Watchlist
+
+Check these for news when FO's systems or look come up, and add what you verify above, with its date:
+- [FairyLand Online Global Edition](https://flg.rocketgames.com.tw/en/event/flg_cb/index): Lager's Steam
+  relaunch, with its closed beta, launch news and feature art.
+- [Tales of Mysteria wiki](https://talesofmysteria.com/wiki): not read yet (blocked in the cloud).
+- [FairyLand Online Global Edition](https://flg.rocketgames.com.tw/en/event/flg_cb/index) (Steam relaunch, closed beta 2026-11-25)
+- [Fairyland Journey on Steam](https://store.steampowered.com/app/4144910/Fairyland_Journey/): Lager's
+  other game, a different one.
+
 ## World
 
 The continent of Mysteria (H):
