@@ -875,8 +875,8 @@
           "role": "guild",
           "classId": "fighter",
           "art": "npc_warrior",
-          "x": -11,
-          "y": -8,
+          "x": -10,
+          "y": -7,
           "greeting": "The Warrior Guild wants strong arms and brave hearts."
         },
         {
