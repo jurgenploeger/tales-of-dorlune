@@ -232,6 +232,10 @@ enum DebugLaunch {
     static var arrangesButtons: Bool { flags["arrange"] != nil }
     /// `dragbutton=guard`: with `arrange`, that button picked up and carried a place and a half left.
     static var draggedButton: String? { flags["dragbutton"] }
+    /// `dragby=2.5`: how many places right (negative: left) `dragbutton` is carried.
+    static var dragBy: CGFloat? { flags["dragby"].flatMap(Double.init).map { CGFloat($0) } }
+    /// `stripdemo`: the battle strip rearranged by itself, then the companion's turn (for a recording).
+    static var stripDemo: Bool { flags["stripdemo"] != nil }
     /// `order=guard+attack+skills+…`: the battle strip's order saved, its first at the right end.
     static var buttonOrder: [String]? { flags["order"].map { $0.split(separator: "+").map(String.init) } }
     /// `cartoon`: the hero is drawn as the cartoon starter (art/outfits `cartoon_starter`), not yet in play;
