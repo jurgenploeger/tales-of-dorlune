@@ -4072,6 +4072,9 @@
     "Levels now go to 100: each one counts for two of the old ones, and your hero, companions and friends moved over with you.": "Les niveaux vont maintenant jusqu'à 100 : chacun compte pour deux anciens, et ton héros, tes compagnons et tes amis ont suivi.",
     "Skills have five levels, shown as gold sockets, and your hero earns a skill point every five levels.": "Les compétences ont cinq niveaux, en sertis dorés, et ton héros gagne un point de compétence tous les cinq niveaux.",
     "Your skills went back to level 1 once, their points yours to spend again.": "Tes compétences sont revenues une fois au niveau 1, leurs points à dépenser à nouveau.",
-    "Round buttons have a lighter wooden rim, and in battle they match the HUD's buttons, the skills scrolling sideways.": "Les boutons ronds ont un bord en bois plus clair, et en combat ils ont la taille de ceux de l'interface, les compétences défilant sur le côté."
+    "Round buttons have a lighter wooden rim, and in battle they match the HUD's buttons, the skills scrolling sideways.": "Les boutons ronds ont un bord en bois plus clair, et en combat ils ont la taille de ceux de l'interface, les compétences défilant sur le côté.",
+    "Controls": "Commandes",
+    "Show the joystick": "Afficher le joystick",
+    "Off, tap the map where you want to walk.": "Désactivé, touche la carte là où tu veux marcher."
   }
 }

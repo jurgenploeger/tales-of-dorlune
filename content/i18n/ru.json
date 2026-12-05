@@ -4072,6 +4072,9 @@
     "Levels now go to 100: each one counts for two of the old ones, and your hero, companions and friends moved over with you.": "Теперь уровни идут до 100: каждый стоит двух старых, а твой герой, спутники и друзья перешли вместе с тобой.",
     "Skills have five levels, shown as gold sockets, and your hero earns a skill point every five levels.": "У навыков пять уровней в золотых гнёздах, и герой получает очко навыка каждые пять уровней.",
     "Your skills went back to level 1 once, their points yours to spend again.": "Твои навыки один раз вернулись на уровень 1, а их очки снова можно потратить.",
-    "Round buttons have a lighter wooden rim, and in battle they match the HUD's buttons, the skills scrolling sideways.": "У круглых кнопок светлее деревянный ободок, а в бою они размером с кнопки интерфейса, и навыки листаются вбок."
+    "Round buttons have a lighter wooden rim, and in battle they match the HUD's buttons, the skills scrolling sideways.": "У круглых кнопок светлее деревянный ободок, а в бою они размером с кнопки интерфейса, и навыки листаются вбок.",
+    "Controls": "Управление",
+    "Show the joystick": "Показывать джойстик",
+    "Off, tap the map where you want to walk.": "Если выключено, нажми на карту туда, куда хочешь идти."
   }
 }

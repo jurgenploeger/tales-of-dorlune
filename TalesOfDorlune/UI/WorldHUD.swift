@@ -29,6 +29,8 @@ struct WorldHUD: View {
     let coordinator: GameCoordinator
     /// The menu button opened into its list of pages (`GameMenu`).
     @State private var menuOpen = DebugLaunch.opensHUDMenu
+    /// Settings → Gameplay → Controls: hidden, a tap on the map walks you there as before.
+    @AppStorage(GameSettings.showJoystickKey) private var showJoystick = true
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     /// The joystick and the buttons opposite it as far up from the screen's foot (the user, 2026-11-28:
     /// "equal margins from the screen edge").
@@ -130,14 +132,16 @@ struct WorldHUD: View {
                     .onTapGesture { menuOpen = false }
             }
 
-            JoystickView(input: coordinator.input)
-                .coachTarget(.joystick)
-                .stepsAside(controlsHidden || following)
-                // As far in from the edge as every other control (the HUD's own 8 points; playtesting
-                // 2026-10-17: it sat twice as far in as the toolbar opposite).
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                .padding(.bottom, bottomGap.joystick)
-                .ignoresSafeArea(.container, edges: bottomEdge)
+            if showJoystick {
+                JoystickView(input: coordinator.input)
+                    .coachTarget(.joystick)
+                    .stepsAside(controlsHidden || following)
+                    // As far in from the edge as every other control (the HUD's own 8 points; playtesting
+                    // 2026-10-17: it sat twice as far in as the toolbar opposite).
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                    .padding(.bottom, bottomGap.joystick)
+                    .ignoresSafeArea(.container, edges: bottomEdge)
+            }
 
             VStack(alignment: .trailing, spacing: 10) {
                 if let id = session.nearbyNPC, let npc = Content.shared.npc(id) {

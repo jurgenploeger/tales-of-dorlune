@@ -4072,6 +4072,9 @@
     "Levels now go to 100: each one counts for two of the old ones, and your hero, companions and friends moved over with you.": "レベルの上限は100になりました。1レベルが以前の2レベル分で、ヒーローも仲間もフレンドもそのまま移りました。",
     "Skills have five levels, shown as gold sockets, and your hero earns a skill point every five levels.": "スキルは5段階になり、金色のソケットで表示されます。ヒーローは5レベルごとにスキルポイントを1つもらえます。",
     "Your skills went back to level 1 once, their points yours to spend again.": "スキルは一度だけレベル1に戻り、そのポイントをもう一度使えます。",
-    "Round buttons have a lighter wooden rim, and in battle they match the HUD's buttons, the skills scrolling sideways.": "丸いボタンの木のふちが明るくなり、バトルではHUDのボタンと同じ大きさに。スキルは横にスクロールします。"
+    "Round buttons have a lighter wooden rim, and in battle they match the HUD's buttons, the skills scrolling sideways.": "丸いボタンの木のふちが明るくなり、バトルではHUDのボタンと同じ大きさに。スキルは横にスクロールします。",
+    "Controls": "操作",
+    "Show the joystick": "ジョイスティックを表示",
+    "Off, tap the map where you want to walk.": "オフのときは、歩きたい場所をマップでタップします。"
   }
 }

@@ -4072,6 +4072,9 @@
     "Levels now go to 100: each one counts for two of the old ones, and your hero, companions and friends moved over with you.": "等級上限現為100：每一級相當於以前的兩級，你的英雄、同伴和朋友都已一同轉換。",
     "Skills have five levels, shown as gold sockets, and your hero earns a skill point every five levels.": "技能有五級，以金色鑲槽顯示；英雄每升五級獲得一個技能點。",
     "Your skills went back to level 1 once, their points yours to spend again.": "你的技能已一次性回到1級，技能點可以重新分配。",
-    "Round buttons have a lighter wooden rim, and in battle they match the HUD's buttons, the skills scrolling sideways.": "圓形按鈕的木邊更淺；戰鬥中它們與介面按鈕一樣大，技能可橫向捲動。"
+    "Round buttons have a lighter wooden rim, and in battle they match the HUD's buttons, the skills scrolling sideways.": "圓形按鈕的木邊更淺；戰鬥中它們與介面按鈕一樣大，技能可橫向捲動。",
+    "Controls": "操作",
+    "Show the joystick": "顯示搖桿",
+    "Off, tap the map where you want to walk.": "關閉時，點按地圖上想去的地方即可行走。"
   }
 }

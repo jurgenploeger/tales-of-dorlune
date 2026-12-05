@@ -4072,6 +4072,9 @@
     "Levels now go to 100: each one counts for two of the old ones, and your hero, companions and friends moved over with you.": "이제 레벨은 100까지예요. 한 레벨이 예전 두 레벨이고, 영웅과 동료, 친구도 함께 옮겨졌어요.",
     "Skills have five levels, shown as gold sockets, and your hero earns a skill point every five levels.": "스킬은 금색 소켓으로 보이는 5단계이고, 영웅은 5레벨마다 스킬 포인트를 하나 얻어요.",
     "Your skills went back to level 1 once, their points yours to spend again.": "스킬이 한 번 레벨 1로 돌아갔고, 포인트를 다시 쓸 수 있어요.",
-    "Round buttons have a lighter wooden rim, and in battle they match the HUD's buttons, the skills scrolling sideways.": "둥근 버튼의 나무 테두리가 더 밝아졌고, 전투에서는 HUD 버튼과 같은 크기에 스킬은 옆으로 넘겨요."
+    "Round buttons have a lighter wooden rim, and in battle they match the HUD's buttons, the skills scrolling sideways.": "둥근 버튼의 나무 테두리가 더 밝아졌고, 전투에서는 HUD 버튼과 같은 크기에 스킬은 옆으로 넘겨요.",
+    "Controls": "조작",
+    "Show the joystick": "조이스틱 표시",
+    "Off, tap the map where you want to walk.": "끄면 걷고 싶은 곳을 맵에서 탭하세요."
   }
 }

@@ -45,6 +45,7 @@ struct SettingsView: View {
     @AppStorage(GameSettings.soundEffectsKey) private var soundEffects = true
     @AppStorage(GameSettings.footstepsKey) private var footsteps = true
     @AppStorage(GameSettings.hapticsKey) private var haptics = true
+    @AppStorage(GameSettings.showJoystickKey) private var showJoystick = true
     @AppStorage(GameSettings.dayAndNightKey) private var dayAndNight = true
     @AppStorage(GameSettings.weatherKey) private var weather = true
     @AppStorage(GameSettings.curveNightKey) private var curveNight = false
@@ -133,6 +134,13 @@ struct SettingsView: View {
                     .onChange(of: soundEffects) { _, on in if on { SoundEffects.shared.play(.coins) } }
                 }
             case .gameplay:
+                section(L("Controls"), icon: .tap) {
+                    Toggle(L("Show the joystick"), isOn: $showJoystick)
+                    Text(L("Off, tap the map where you want to walk."))
+                        .font(HUDStyle.font(10))
+                        .foregroundStyle(HUDStyle.dim)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 section(L("Battle"), icon: .paw) {
                     Toggle(L("Choose your companion's moves"), isOn: $commandCompanion)
                     Text(L("After your own choice, tell your companion what to do. Off, it fights on its own."))
