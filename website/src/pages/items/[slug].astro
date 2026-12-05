@@ -10,12 +10,12 @@ const { i } = Astro.props as any;
 const nowhere = !i.soldAt.length && !i.droppedBy.length && !i.questDrops.length && !i.rewardOf.length && !i.recipe.length && !i.chests.length && !i.make;
 const MAKE: Record<string, string> = { carve: 'Carved by hand, from the Bag.', join: 'Put together by hand, from the Bag.', mix: 'Mixed by hand from a gem and a Sheepskin, from the gem\'s card in the Bag.' };
 ---
-<Base title={`${i.name}: stats and where to get it`} description={`${i.name}, ${ITEM_TYPE[i.type].toLowerCase()} in Tales of Dorlune${i.level ? ` for level ${i.level}` : ''}: what it does and where to get it. ${i.description}`} crumbs={[{ name: 'Guide', href: '/guide/' }, { name: 'Items', href: '/items/' }, { name: i.name }]}>
+<Base title={`${i.name}: stats and where to get it`} description={`${i.name}, ${ITEM_TYPE[i.type].toLowerCase()} in Tales of Dorlune${i.level ? ` for level ${i.level}` : ''}: what it does and where to get it.${i.description ? ` ${i.description}` : ''}`} crumbs={[{ name: 'Guide', href: '/guide/' }, { name: 'Items', href: '/items/' }, { name: i.name }]}>
   <div class="card">
     <h1>{i.name}</h1>
     <div class="entity">
       <div>
-        <p class="quote">{i.description}</p>
+        {i.description && <p class="quote">{i.description}</p>}
         {i.stats && <>
           <h2>Stats</h2>
           <ul class="chips">{Object.entries(i.stats).map(([k, v]) => <li><span class="chip">{STAT_NAMES[k] ?? cap(k)} {(v as number) > 0 ? '+' : ''}{v}</span></li>)}</ul>

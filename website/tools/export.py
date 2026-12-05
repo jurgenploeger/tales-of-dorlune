@@ -319,7 +319,7 @@ def main():
         recipe = it.get('recipe') or {}
         out_items.append({
             'slug': i_slug[it['id']], 'name': it['name'], 'type': it['type'], 'price': it['price'],
-            'description': it['description'], 'level': it.get('level'), 'stats': it.get('stats'),
+            'description': it.get('description', ''), 'level': it.get('level'), 'stats': it.get('stats'),
             'classes': it.get('classes'), 'heal': it.get('heal'), 'mp': it.get('mp'),
             'material': it.get('material'), 'tier': it.get('tier'), 'make': it.get('make'),
             'recipe': [{**iref(k), 'count': v} for k, v in recipe.items() if k in i_by] if isinstance(recipe, dict) else [],
