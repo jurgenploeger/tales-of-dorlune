@@ -113,10 +113,57 @@ nonisolated struct WindBook: Decodable, Sendable {
         return loop + slot * loop + f
     }
 
+    /// How long a gust has been passing over a tree standing at `x`, `y`, in seconds (0 up to its
+    /// two loops), or nil in still air: `gustFrame`'s timing, not cut into frames, for what bends
+    /// smoothly instead of swapping pictures (the cartoon props, `WindField.addBender`).
+    func gustSeconds(at seconds: Double, x: Double, y: Double) -> Double? {
+        let slant = x + 0.35 * y
+        let u = seconds * fps / Double(loop) - slant / wavelength
+        let n = u.rounded(.down)
+        guard let slot = gustSlot(Int(n), y: y) else { return nil }
+        return (Double(slot) + (u - n)) * Double(loop) / fps
+    }
+
+    /// How far a gust has bowed a crown (1 its furthest) `seconds` after it reached it, for a spring
+    /// that swings back and forth in `period` seconds: shoved for its first second, it swings back past
+    /// upright, bounces and settles by the gust's end (tools/wind_art.py `push`).
+    func push(_ seconds: Double, period: Double) -> Double {
+        let track = Self.springs.track(period: period, length: Double(gust) / fps)
+        let i = min(track.count - 1, max(0, Int((seconds * 200).rounded())))
+        return track[i]
+    }
+
+    /// `push`'s springs, worked out once a period.
+    private static let springs = Springs()
+    private final class Springs: @unchecked Sendable {
+        private var tracks: [Double: [Double]] = [:]
+        private let lock = NSLock()
+        func track(period: Double, length: Double) -> [Double] {
+            lock.lock()
+            defer { lock.unlock() }
+            if let known = tracks[period] { return known }
+            let omega = 2 * Double.pi / period, damping = 2 * 0.32 * omega, dt = 1.0 / 200
+            var x = 0.0, v = 0.0, peak = 0.0
+            var track: [Double] = []
+            for step in 0...Int(length / dt) {
+                let t = Double(step) * dt
+                let force = t < 1 ? omega * omega * pow(sin(Double.pi * t), 2) : 0
+                v += (force - omega * omega * x - damping * v) * dt
+                x += v * dt
+                track.append(x)
+                peak = max(peak, x)
+            }
+            let made = track.map { $0 / max(peak, 1e-9) }
+            tracks[period] = made
+            return made
+        }
+    }
+
     /// Which of a gust's two loops a tree's loop `n` falls in, or nil in still air: gusts come
     /// round every `cycle` loops, in patches of one to three `band`s, some patches none, some
     /// two in a row (tools/wind_art.py `gust_slot`).
     private func gustSlot(_ n: Int, y: Double) -> Int? {
+        if Self.gusty { return Int(Self.floorDiv(n, 2) * 2 == n ? 0 : 1) }
         let cycle = Self.floorDiv(n, self.cycle), at = n - cycle * self.cycle
         let size = 1 + Int(Self.mix([cycle, 7]) % 3)
         let patch = Self.floorDiv(Int((y / self.band).rounded(.down)) + Int(Self.mix([cycle, 11]) % 3), size)
@@ -127,6 +174,16 @@ nonisolated struct WindBook: Decodable, Sendable {
         if (roll >> 9) % 3 == 0, at >= start + 2, at < start + 4 { return at - start - 2 }
         return nil
     }
+
+    /// Debug flag `gusty`: one gust after another everywhere, for captures of the wind.
+    private static let gusty: Bool = {
+        #if DEBUG
+        return (ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_DEBUG"] ?? "")
+            .split(separator: ",").contains { $0.trimmingCharacters(in: .whitespaces) == "gusty" }
+        #else
+        return false
+        #endif
+    }()
 
     private static func floorDiv(_ a: Int, _ b: Int) -> Int {
         let q = a / b
@@ -179,6 +236,61 @@ final class WindField {
     }
 
     private var trees: [Tree] = []
+
+    /// A cartoon prop in the wind (`addBender`): drawn smooth at 3 pixels a point, it bends (`bendShader`)
+    /// rather than swapping whole-pixel frames, whose strips at that size came to some 200 MB.
+    private final class Bender {
+        weak var node: SKSpriteNode?
+        let land: ObjectIdentifier?
+        let x: Double
+        let y: Double
+        /// How far its top bows at a gust's height, as a share of its width, and its spring's period.
+        let reach: Float
+        let period: Double
+        var shown: Float = 0
+
+        init(node: SKSpriteNode, land: ObjectIdentifier?, x: Double, y: Double, reach: Float, period: Double) {
+            self.node = node
+            self.land = land
+            self.x = x
+            self.y = y
+            self.reach = reach
+            self.period = period
+        }
+    }
+    private var benders: [Bender] = []
+
+    /// Bends a sprite's picture downwind by `a_bend` (a share of its width at its top), none at its foot and
+    /// growing with the square of the height, so the trunk stays put and the crown bows, dipping a little.
+    /// One shader for them all, its bend an attribute, so a grove still draws in one batch.
+    private static let bendShader: SKShader = {
+        let shader = SKShader(source: """
+        void main() {
+            vec2 uv = v_tex_coord;
+            float h = clamp(uv.y, 0.0, 1.0);
+            float k = h * h;
+            vec2 at = vec2(uv.x - a_bend * k, uv.y + abs(a_bend) * k * 0.25);
+            if (at.x < 0.0 || at.x > 1.0 || at.y > 1.0) {
+                gl_FragColor = vec4(0.0);
+            } else {
+                gl_FragColor = texture2D(u_texture, at) * v_color_mix.a;
+            }
+        }
+        """)
+        shader.attributes = [SKAttribute(name: "a_bend", type: .float)]
+        return shader
+    }()
+
+    /// `node`, a cartoon tree or bush, bends in the gusts from now on (`push`, timed by `point` as
+    /// `gustFrame` times a rigged one), its top as far as `points` downwind at a gust's height.
+    func addBender(_ node: SKSpriteNode, at point: CGPoint, points: CGFloat, period: Double, land: SKNode? = nil) {
+        guard node.size.width > 0 else { return }
+        node.shader = Self.bendShader
+        node.setValue(SKAttributeValue(float: 0), forAttribute: "a_bend")
+        benders.append(Bender(node: node, land: land.map { ObjectIdentifier($0) }, x: Double(point.x), y: Double(point.y),
+                              reach: Float(points / node.size.width), period: period))
+        if benders.count > prunedAt { benders.removeAll { $0.node == nil } }
+    }
     /// The lands hidden far off (`hide`).
     private var hidden: Set<ObjectIdentifier> = []
     private var clock: TimeInterval = 0
@@ -215,6 +327,7 @@ final class WindField {
     func tick(_ dt: TimeInterval) {
         guard let book = WindBook.shared else { return }
         clock += dt
+        bend(book)
         let tick = Int(clock * book.fps)
         guard tick != shownTick else { return }
         shownTick = tick
@@ -233,6 +346,23 @@ final class WindField {
             guard let node = tree.node, node.scene != nil else { continue }
             let texture = book.gustFrame(at: clock, x: tree.x, y: tree.y).map { tree.frames[$0] } ?? tree.rest
             if node.texture !== texture { node.texture = texture }
+        }
+    }
+
+    /// The cartoon props bent for the gust over them every frame (smooth art moves smoothly), upright in
+    /// still air, while the wind is on and they're on stage.
+    private func bend(_ book: WindBook) {
+        let off = LandStage.isOffForDebug("wind")
+        for bender in benders {
+            guard let node = bender.node, node.scene != nil else { continue }
+            if let land = bender.land, hidden.contains(land) { continue }
+            var wanted: Float = 0
+            if !off, let seconds = book.gustSeconds(at: clock, x: bender.x, y: bender.y) {
+                wanted = bender.reach * Float(book.push(seconds, period: bender.period))
+            }
+            guard abs(wanted - bender.shown) > 0.0005 || (wanted == 0 && bender.shown != 0) else { continue }
+            bender.shown = wanted
+            node.setValue(SKAttributeValue(float: wanted), forAttribute: "a_bend")
         }
     }
 }

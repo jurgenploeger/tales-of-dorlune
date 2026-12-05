@@ -201,7 +201,10 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   HUD's light surfaces (frames, plates, buttons, portraits) a dimmer twin and the glass a deeper one;
   lettering keeps its colours. The title and loading sky turns to night (`Brand.night*`, `TalesOfDorluneSky`), and
   text straight on it uses `Brand.skyText`. Debug flag `dark` (or `light`) forces a look for screenshots.
-- `tools/app_icon_art.py`: the app icon, light, dark and tinted (iOS 18+), from one picked RD drawing
+- The app icon since 0.9.312 (2026-12-05) is the cartoon hero's close-up lunge, light, dark and tinted, copied as drawn from
+  `~/OpenBot/Shared/Art/cartoon-app-icon-20261205/revision-1/` (the designer's pass; not its `alternative-overhead/`): `app_icon_art.py`
+  (`CARTOON`) and `picked_icon_art.py` leave `AppIcon.appiconset` alone and still write the festive icons from the old drawing.
+- `tools/app_icon_art.py`: the app icon (before 0.9.312), light, dark and tinted (iOS 18+), from one picked RD drawing
   (`SOURCE`: the game's own hero with a golden sword before the apple and blossom trees, built from the
   sprites and redrawn by RD), cropped in close on him, hair to knees over a band of meadow (`CROP`), its flat sky graded from deep
   blue overhead to a pale haze in dithered bands (`day_sky`), and scaled by a whole number; dark is the scene at dusk under the night `TalesOfDorluneSky` draws, lit by its gold, fireflies, sparkles
@@ -587,6 +590,10 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   (prefix k, `cell` 192 = 3 pixels a point in the same 64-point cell, `smooth` → linear filtering, `stand` until its
   frames are drawn, `tone`: recoloured by `ToneMap` against the colour tables' source shades, not exact lookups).
   Shown only with the debug flag `cartoon` (`cartoondye=<dye>`) until the user turns it on; saves don't change.
+- Cartoon props in the wind (debug `cartoonworld`, art/cartoon/props): they bend, not swap frames (`WindField.addBender`,
+  one shared shader, its bend the attribute `a_bend`: none at the foot, the square of the height above), on the gusts and
+  springs the rigged trees use (`WindBook.gustSeconds`, `push`), a tree's top about 4 points, a bush's 2: a rig's 48 frames
+  at 3 pixels a point came to some 200 MB. Debug `gusty`: gusts back to back everywhere, for captures.
 - `tools/worn_marks.py`: where gloves and boots go on each hero body, marked once, frame by frame
   (`art/sprites/marks_<body>.png`: red a glove, blue a boot, the paler of each its band), which
   `GearOverlay.trinkets` and `tools/gear_preview.py` paint; found as skin while dressing, a body with white

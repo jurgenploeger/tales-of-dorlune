@@ -98,7 +98,8 @@ def main() -> None:
 
     rows = []
     tinted = app_icon_art.tint(dark, hero, dark)
-    write(ASSETS / "AppIcon.appiconset", {"AppIcon-Dark.png": scaled(dark), "AppIcon-Tinted.png": scaled(tinted)})
+    if not app_icon_art.CARTOON:  # since 0.9.312 the main icon is the cartoon hero, copied as drawn
+        write(ASSETS / "AppIcon.appiconset", {"AppIcon-Dark.png": scaled(dark), "AppIcon-Tinted.png": scaled(tinted)})
     rows.append((Image.open(app_icon_art.LIGHT).convert("RGB"), scaled(dark), scaled(tinted)))
     for season, (day, night) in seasons.items():
         images = (scaled(day), scaled(night), scaled(app_icon_art.tint(night, hero, day)))
