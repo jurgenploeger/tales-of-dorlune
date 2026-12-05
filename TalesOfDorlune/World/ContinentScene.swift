@@ -1619,10 +1619,17 @@ final class ContinentScene: SKScene {
         talkTarget = nil
         player.position = point
         player.zPosition = depth(at: point)
-        follower?.position = point + CGVector(dx: -30, dy: 0)
-        for ally in allies where ally.waiting == nil { move(ally, to: point + CGVector(dx: -40, dy: -10)) }
+        follower?.position = beside(point, by: CGVector(dx: -30, dy: 0))
+        for ally in allies where ally.waiting == nil { move(ally, to: beside(point, by: CGVector(dx: -40, dy: -10))) }
         cam.position = point
         lastUpdate = 0
+    }
+
+    /// `point` moved `by`, if you can walk there, else `point` itself: your pet and companions set down
+    /// beside you never stand in a wall (an old save moved out of a building, `World.landing`).
+    private func beside(_ point: CGPoint, by offset: CGVector) -> CGPoint {
+        let side = point + offset
+        return store.isWalkable(Self.cell(at: side)) ? side : point
     }
 
     /// The HUD's minimap of the land you're in, with what's round it, as its own scene draws it
@@ -1981,11 +1988,8 @@ final class ContinentScene: SKScene {
         // Don't stand on top of scenery, or out at sea (an old save): onto the nearest ground. A way
         // you were walking over it before it was laid out goes round what's there now.
         let standing = Self.cell(at: player.position)
-        if store.land(at: standing)?.id == id, !store.isWalkable(standing), let open = store.nearestWalkable(to: standing, within: 48) {
-            move(to: Self.center(of: open))
-        } else if store.land(at: standing)?.id == id, let pocket = store.pocket(around: standing),
-                  let open = store.nearestOpen(to: standing, outside: pocket) {
-            // Shut in where you stand (scenery laid out anew round an old save): out to open ground.
+        // Shut in where you stand (scenery laid out anew round an old save): out to open ground (`World.landing`).
+        if store.land(at: standing)?.id == id, let open = store.landing(for: standing), open != standing {
             move(to: Self.center(of: open))
         } else if let end = player.path.last, player.path.contains(where: { !store.isWalkable(Self.cell(at: $0)) }) {
             walk(to: end, marked: false)

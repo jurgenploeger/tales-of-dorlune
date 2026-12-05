@@ -242,6 +242,45 @@ final class Walker: SKNode {
         return (rows, h)
     }
 
+    /// Each frame's clear rows over its head and its height, in its picture's pixels (`headRows`), by texture.
+    private static var headCache: [ObjectIdentifier: (rows: Int, tall: Int)] = [:]
+
+    /// How many rows at the top of `texture`'s picture are clear (over its head), of how many.
+    private static func headRows(_ texture: SKTexture) -> (rows: Int, tall: Int) {
+        if let known = headCache[ObjectIdentifier(texture)] { return known }
+        let image = ArtLibrary.shared.picture(of: texture)
+        let w = image.width, h = image.height
+        var rows = 0
+        if w > 0, h > 0, let context = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                                 space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+           let data = context.data {
+            context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            let bytes = data.bindMemory(to: UInt8.self, capacity: w * h * 4)
+            search: for row in 0..<h {
+                for x in 0..<w where bytes[(row * w + x) * 4 + 3] > 24 { break search }
+                rows += 1
+            }
+            if rows >= h { rows = 0 }
+        }
+        headCache[ObjectIdentifier(texture)] = (rows, h)
+        return (rows, h)
+    }
+
+    /// The gap between a cartoon walker's drawn head and its name, in points: about what a townsperson's
+    /// pixel sheet leaves between its head and its name at 0.95 of its cell.
+    private static let nameGap: CGFloat = 4
+
+    /// Where the name stands over the walker's position: for the smooth cartoon art (192 pixels in a 64-point
+    /// cell, the hero 48 points tall in it), the drawn head's top plus `nameGap`, so it doesn't float over the
+    /// empty top of the cell (the iOS App Designer, 2026-12-05: about 60 pixels over the hero's head); for
+    /// pixel sheets, 0.95 of the cell, as before.
+    private var nameHeight: CGFloat {
+        guard let first = cycle.standing(.down), first.filteringMode == .linear else { return cycle.size.height * 0.95 }
+        let found = Self.headRows(first)
+        let top = 1 - CGFloat(found.rows) / CGFloat(max(1, found.tall))
+        return (top - sprite.anchorPoint.y) * cycle.size.height + Self.nameGap
+    }
+
     /// Stands the figure on its feet (`feet`): turning about them, its own feet under them.
     private func standFigure() {
         guard let first = cycle.frames(.down).first else { return }
@@ -316,7 +355,7 @@ final class Walker: SKNode {
         Self.lit(sprite)
         if let label {
             let tag = NameTag(label, color: labelColor, size: 11, badge: Self.showsWorldBadges ? badge : nil)
-            tag.position = CGPoint(x: 0, y: cycle.size.height * 0.95)
+            tag.position = CGPoint(x: 0, y: nameHeight)
             addChild(tag)
             self.tag = tag
         }
@@ -331,6 +370,7 @@ final class Walker: SKNode {
         sprite.anchorPoint = cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.08) : ChibiMotion.anchor
         figure.size = cycle.size
         standFigure()
+        tag?.position = CGPoint(x: 0, y: nameHeight)
         cast(from: Self.sun)
         mirror()
         animate()

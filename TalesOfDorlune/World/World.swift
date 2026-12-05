@@ -267,6 +267,20 @@ nonisolated final class World: @unchecked Sendable {
         return nil
     }
 
+    /// Where someone saved at `cell` stands once its land is laid out (an old save, a town grown or laid
+    /// out anew round it; the town pass, 2026-12-05): `cell` if it's walkable and not shut in; else the
+    /// nearest walkable cell within 48, and out of a pocket (`pocket`) to open ground (`nearestOpen`).
+    /// Nil if nothing walkable is in reach.
+    func landing(for cell: GridPoint) -> GridPoint? {
+        var at = cell
+        if !isWalkable(at) {
+            guard let open = nearestWalkable(to: at, within: 48) else { return nil }
+            at = open
+        }
+        if let pocket = pocket(around: at), let open = nearestOpen(to: at, outside: pocket) { at = open }
+        return at
+    }
+
     /// The shortest way from one world cell to another over cells you can walk on, within `reach`
     /// cells of the start either way: the cells after `start`, `goal` last; empty if there's none
     /// in reach (or `start` is `goal`). A* over the store in a window round you, rather than a graph

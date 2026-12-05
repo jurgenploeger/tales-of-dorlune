@@ -1009,19 +1009,22 @@ enum DebugLaunch {
                 startBattle(on: coordinator, flags: flags, backdrop: ready ? coordinator.mapScene.battleBackdrop(hiding: nil) : nil)
             }
         }
-        // `cartoonflip=<s>`: in one running game, Settings' Cartoon hero (preview) switched on that many
-        // seconds (6 unless set) after the map is up, as the switch does it (hero and HUD face redrawn at
-        // once), then a fight 10 s later.
+        // `cartoonflip=<s>`: in one running game, Settings' Cartoon hero (preview) switched as the switch
+        // does it (hero and HUD face redrawn at once), then a fight.
         if let flip = flags["cartoonflip"] {
             Task {
                 for _ in 0..<1880 {
                     if coordinator.isReady, coordinator.mapScene.view != nil { break }
                     try? await Task.sleep(for: .milliseconds(250))
                 }
-                try? await Task.sleep(for: .seconds(Double(flip) ?? 6))
-                UserDefaults.standard.set(!GameSettings.cartoonHero, forKey: GameSettings.cartoonHeroKey)
-                coordinator.session.cartoonHeroChanged()
-                try? await Task.sleep(for: .seconds(10))
+                // Switched every `flip` seconds (8 unless set), 15 times (ending on), so a recording that
+                // starts late still catches it; then the fight.
+                for _ in 0..<15 {
+                    try? await Task.sleep(for: .seconds(Double(flip) ?? 8))
+                    UserDefaults.standard.set(!GameSettings.cartoonHero, forKey: GameSettings.cartoonHeroKey)
+                    coordinator.session.cartoonHeroChanged()
+                }
+                try? await Task.sleep(for: .seconds(4))
                 startBattle(on: coordinator, flags: flags, backdrop: coordinator.mapScene.battleBackdrop(hiding: nil))
             }
         }
