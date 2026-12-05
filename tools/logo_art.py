@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""The logo (Logo.png): the user's own drawing (`PICKED`, art-variants/logo/picked.png): since 2026-11-28 "Tales of"
+"""The logo (Logo.png): the user's own drawing (`PICKED`, art-variants/logo/picked.png): since 2026-12-05 the
+Cream & Gold one, ChatGPT's (docs/ai-sprite-test/hud-b): honey DORLUNE in a thick brown outline under "Tales of"
+on a chocolate plate with two sparkles, the holes in that plate's letters filled (`plate_counters`; its ribbon
+twin, not picked, `ribbon_2026-12-05.png`). From 2026-11-28 (`picked_2026-11-28.png`) "Tales of"
 over DORLUNE carved in pale birch with a thick dark brown outline (the day before, a thinner, lighter one:
 `picked_2026-11-27.png`), green leaves and two carved stars, as the carved-wood HUD
 (docs/ai-sprite-test/hud); from 2026-11-23 the gold one with the plum outline (`picked_2026-11-23.png`),
@@ -40,8 +43,11 @@ FONT = ROOT / "tools/fonts/LuckiestGuy-Regular.ttf"
 # SOLID made whole, PAD pixels of the picture's own scale kept round the lettering, then WIDTH pixels wide.
 PICKED = ROOT / "art-variants/logo/picked.png"
 HAZE, SOLID, PAD, WIDTH = 16, 240, 8, 1904
-# Its outline's ink, measured (the gold logo's was 59, 29, 57).
-INK_PICKED = (41, 14, 1)
+# The Cream & Gold logo's (2026-12-05) "Tales of" plate: its foot, in the drawing's pixels, and how far
+# either side of a letter's hole its colour is looked for (`plate_counters`).
+PLATE_FOOT, PLATE_REACH = 280, 120
+# Its outline's ink, measured (the birch logo's was 41, 14, 1; the gold one's 59, 29, 57).
+INK_PICKED = (71, 42, 26)
 
 # The lines, top to bottom: the words and their size as a share of the world's name's (`PX`, in Logo.png's
 # pixels). Then, as shares of `PX`: the space between letters (less than none: they touch), how far each
@@ -168,9 +174,34 @@ def logo() -> Image.Image:
     return image.resize((round(image.width / SS), round(image.height / SS)), Image.LANCZOS)
 
 
+def plate_counters(art: np.ndarray) -> None:
+    """The holes in "Tales of"'s letters on its plate (the a, e and o) filled with the plate's own brown,
+    their soft edges laid over it (the user, 2026-12-05: see-through, the sky showed in them). A hole is a
+    see-through patch not touching the picture's edge and wholly above `PLATE_FOOT`; each of its rows takes
+    the plate's darkest pixels' median on that row, `PLATE_REACH` either side. DORLUNE's stay see-through."""
+    alpha = art[..., 3].astype(float) / 255
+    holes, count = label(art[..., 3] < SOLID)
+    edge = set(np.unique(np.concatenate([holes[0], holes[-1], holes[:, 0], holes[:, -1]])))
+    for index in range(1, count + 1):
+        if index in edge:
+            continue
+        ys, xs = np.nonzero(holes == index)
+        if ys.max() >= PLATE_FOOT:
+            continue
+        for y in np.unique(ys):
+            row = art[y, max(0, xs.min() - PLATE_REACH):xs.max() + PLATE_REACH]
+            dark = row[(row[:, 3] == 255) & (row[:, :3].astype(int).sum(axis=1) < 300)]
+            brown = np.median(dark[:, :3], axis=0)
+            cols = xs[ys == y]
+            a = alpha[y, cols][:, None]
+            art[y, cols, :3] = np.round(art[y, cols, :3] * a + brown * (1 - a)).astype(np.uint8)
+            art[y, cols, 3] = 255
+
+
 def picked() -> Image.Image:
     """The user's logo, its halo cleared, cropped and scaled to `WIDTH`."""
     art = np.array(Image.open(PICKED).convert("RGBA"))
+    plate_counters(art)
     alpha = art[..., 3]
     alpha[alpha < HAZE] = 0
     alpha[alpha >= SOLID] = 255
