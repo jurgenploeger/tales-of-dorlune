@@ -698,18 +698,25 @@ private struct BattleStrip: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 0)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            strip
+            strip(reach: reach)
                 .frame(maxWidth: width > 0 ? reach : nil, alignment: .trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .onAppear { controller.commandButtonSize = RoundTile.size }
     }
 
-    private var strip: some View {
+    /// As wide as its buttons; when they don't all fit, as wide as a whole number of them beside the left
+    /// chevron and its fade, so at rest (opened at its right end) no button or name is cut in half at the
+    /// edge (the designer, 2026-12-05: "apture" on a phone on its side).
+    private func strip(reach: CGFloat) -> some View {
         let size = RoundTile.size
         let spacing = CommandRow.spacing
         let count = CGFloat(max(1, buttonIDs.count))
-        let whole = count * size + (count - 1) * spacing + 2 * Self.edgeRoom
+        let all = count * size + (count - 1) * spacing + 2 * Self.edgeRoom
+        // The chevron's room only: the fade beside it lies over the first whole button's edge.
+        let edge = SideScroll<EmptyView>.chevronRoom
+        let fits = max(1, ((reach - edge - 2 * Self.edgeRoom + spacing) / (size + spacing)).rounded(.down))
+        let whole = reach > 0 && all > reach ? fits * (size + spacing) - spacing + 2 * Self.edgeRoom + edge : all
         return ScrollViewReader { reader in
             // The chevron level with the buttons' middles, not the strip's (its room below is deeper).
             SideScroll(fade: 18, step: { edge in
@@ -732,7 +739,7 @@ private struct BattleStrip: View {
             .coordinateSpace(name: Self.space)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stripWidth = $0 }
         }
-        .frame(maxWidth: whole)
+        .frame(maxWidth: whole, alignment: .trailing)
         // In the row as tall as its buttons and their names: the room for the glow above and the shadows
         // below is inside the clip, so they show, but outside the layout.
         .padding(.top, -Self.topRoom)
@@ -764,6 +771,9 @@ private struct BattleStrip: View {
         .allowsHitTesting(editing == nil)
         .contentShape(Rectangle())
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[id] = $0 }
+        // While one is lifted the others' names fade, so its name reads over theirs (the designer,
+        // 2026-12-05: they ran into one another, "Power StrAttackhirlwind").
+        .environment(\.quietCaptions, dragging != nil && !isDragged)
         .scaleEffect(isDragged ? 1.08 : 1, anchor: .top)
         .offset(x: isDragged ? dragPoint.x - grab - centre : 0, y: isDragged ? -6 : 0)
         .shadow(color: .black.opacity(isDragged ? 0.35 : 0), radius: 6, x: 0, y: 4)
@@ -1062,6 +1072,11 @@ private struct BattleStrip: View {
     }
 }
 
+extension EnvironmentValues {
+    /// The battle strip's names faded while another button is lifted (`BattleStrip`, `CommandCaption`).
+    @Entry var quietCaptions = false
+}
+
 /// VoiceOver's Move left and Move right on a battle button, moving its place in the strip.
 private struct MoveActions: ViewModifier {
     let move: (Int) -> Void
@@ -1145,12 +1160,15 @@ private struct CommandCaption: View {
     let title: String
     let size: CGFloat
     var dimmed = false
+    @Environment(\.quietCaptions) private var quiet
 
     var body: some View {
         Text(title)
             .font(HUDStyle.font(10))
             .foregroundStyle(HUDStyle.text.opacity(dimmed ? 0.8 : 1))
             .shadow(color: .black, radius: 1, x: 0, y: 1)
+            .opacity(quiet ? 0.15 : 1)
+            .animation(.easeOut(duration: 0.15), value: quiet)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .truncationMode(.tail)

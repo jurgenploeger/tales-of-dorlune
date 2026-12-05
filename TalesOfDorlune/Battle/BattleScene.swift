@@ -224,7 +224,10 @@ final class BattleScene: SKScene {
         buildGround()
         // Leave room for the HUD: your faces and the message line along the top, the command wheel
         // bottom-right.
-        let insets: (top: CGFloat, bottom: CGFloat) = isPortrait ? (portraitTopInset, 240) : (70 + waveRoom, 40)
+        // On its side the commands' strip along the bottom (buttons and their names, 0.9.308) is ~100 points
+        // tall: the party's nameplates stay above it (the designer, 2026-12-05: a companion's HP bar showed
+        // behind the skills).
+        let insets: (top: CGFloat, bottom: CGFloat) = isPortrait ? (portraitTopInset, 240) : (70 + waveRoom, 104)
         let area = CGRect(x: 0, y: insets.bottom, width: size.width, height: max(120, size.height - insets.top - insets.bottom))
         lineSpacing = sharedSpacing()
         // Up to eight on the field at full size; past that everyone shrinks a little more with
