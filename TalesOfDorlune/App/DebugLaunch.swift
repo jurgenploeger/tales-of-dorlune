@@ -1009,6 +1009,22 @@ enum DebugLaunch {
                 startBattle(on: coordinator, flags: flags, backdrop: ready ? coordinator.mapScene.battleBackdrop(hiding: nil) : nil)
             }
         }
+        // `cartoonflip=<s>`: in one running game, Settings' Cartoon hero (preview) switched on that many
+        // seconds (6 unless set) after the map is up, as the switch does it (hero and HUD face redrawn at
+        // once), then a fight 10 s later.
+        if let flip = flags["cartoonflip"] {
+            Task {
+                for _ in 0..<1880 {
+                    if coordinator.isReady, coordinator.mapScene.view != nil { break }
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                try? await Task.sleep(for: .seconds(Double(flip) ?? 6))
+                UserDefaults.standard.set(!GameSettings.cartoonHero, forKey: GameSettings.cartoonHeroKey)
+                coordinator.session.cartoonHeroChanged()
+                try? await Task.sleep(for: .seconds(10))
+                startBattle(on: coordinator, flags: flags, backdrop: coordinator.mapScene.battleBackdrop(hiding: nil))
+            }
+        }
         #if DEBUG
         if flags["demo"] != nil { playDemo(on: coordinator) }
         #endif

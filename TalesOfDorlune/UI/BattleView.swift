@@ -599,6 +599,8 @@ private struct BattleStrip: View {
     /// Reset order tapped while rearranging: on Done the defaults come back for your hero and this
     /// companion before the order you leave is saved.
     @State private var resetting = false
+    /// Debug: the demo plays once.
+    @State private var demoPlayed = false
     /// Where each place in the strip sits, measured in the strip's own space outside the scrolling, for the
     /// drag and the chevrons.
     @State private var frames: [String: CGRect] = [:]
@@ -693,7 +695,11 @@ private struct BattleStrip: View {
         }
         .onChange(of: controller.arrangingButtons) { _, on in if !on, editing != nil { finish() } }
         // The turn passing mid-move (Auto): the order saved for whoever it was.
-        .onChange(of: forCompanion) { _, _ in if editing != nil { finish() } }
+        .onChange(of: forCompanion) { _, companion in
+            if editing != nil { finish() }
+            // Debug `cstripdemo`: the strip is already up from your hero's turn.
+            if companion, DebugLaunch.companionStripDemo, !demoPlayed { demo() }
+        }
         // The strip can go mid-move (Auto playing the round): its hold goes with it, or the clock and
         // Auto would wait for it forever.
         .onDisappear {
@@ -1097,7 +1103,7 @@ private struct BattleStrip: View {
             controller.arrangeButtons(saved)
         }
         if DebugLaunch.stripDemo, !forCompanion, editing == nil { demo(); return }
-        if DebugLaunch.companionStripDemo, forCompanion, editing == nil { demo(); return }
+        if DebugLaunch.companionStripDemo, forCompanion, editing == nil, !demoPlayed { demo(); return }
         guard DebugLaunch.arrangesButtons, editing == nil else { return }
         startEditing()
         guard let id = DebugLaunch.draggedButton else { return }
@@ -1113,6 +1119,7 @@ private struct BattleStrip: View {
 
     /// Debug `stripdemo`: what a player does, played by itself for a recording.
     private func demo() {
+        demoPlayed = true
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(2))
             arrange()
