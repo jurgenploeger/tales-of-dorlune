@@ -174,6 +174,7 @@ private struct SkillTileButton: View {
     /// 2026-12-05, after Kingdom Rush Origins' hero skills). One still to learn has its sockets empty.
     var showsColumn = false
     let onTap: () -> Void
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
         let level = session.skillLevel(skill.id, owner: owner)
@@ -185,7 +186,9 @@ private struct SkillTileButton: View {
         Button(action: onTap) {
             VStack(spacing: 4) {
                 if showsColumn {
-                    SkillGauge(level: isNew ? 0 : level, upright: true)
+                    // Upright, five sockets of two levels each; on its side, one a level.
+                    SkillGauge(level: isNew ? 0 : level, upright: true,
+                               sockets: verticalSizeClass == .compact ? GameSession.maxSkillLevel : 5)
                         .saturation(atGuild ? 0.15 : 1)
                         .opacity(atGuild ? 0.55 : 1)
                         .padding(.bottom, 6)
@@ -392,6 +395,9 @@ struct SkillGauge: View {
     var upright = false
     /// The column's width, upright.
     var columnWidth: CGFloat = 32
+    /// How many sockets the column has, upright: one a level (10), or 5 on a phone held upright, each
+    /// two levels, half-lit at an odd level (the user, 2026-12-05: "max 5 bars per skill").
+    var sockets = GameSession.maxSkillLevel
 
     private var mastered: Bool { level >= GameSession.maxSkillLevel }
     private var rank: Int { GameSession.skillRank(level) }
@@ -450,9 +456,11 @@ struct SkillGauge: View {
 
     /// Upright: the ten sockets stacked, the first at the foot, in a dark frame (gold once mastered).
     private var column: some View {
-        VStack(spacing: 1.5) {
-            ForEach(Array((1...GameSession.maxSkillLevel).reversed()), id: \.self) { step in
-                socket(step)
+        let count = max(1, min(sockets, GameSession.maxSkillLevel))
+        let few = count < GameSession.maxSkillLevel
+        return VStack(spacing: few ? 2 : 1.5) {
+            ForEach(Array((1...count).reversed()), id: \.self) { index in
+                socket(index, of: count, height: few ? 6 : 3.5)
             }
         }
         .padding(2.5)
@@ -469,24 +477,40 @@ struct SkillGauge: View {
         .shadow(color: mastered ? (growing && !legendary ? rankColor : HUDStyle.gold).opacity(0.7) : .clear, radius: 4)
     }
 
-    /// One level's socket: lit in gold with a subtle glow, paler at its top (the user, 2026-12-05,
-    /// after Kingdom Rush Origins' trained levels), a rank's colour past mastery; else sunk and dark.
-    private func socket(_ step: Int) -> some View {
-        let lit = step <= filled
+    /// One socket of `count`, the first at the foot, standing for its share of the ten levels: lit in
+    /// gold with a subtle glow, paler at its top (the user, 2026-12-05, after Kingdom Rush Origins'
+    /// trained levels), a rank's colour past mastery; part lit from the left when only part of its
+    /// share is reached (half, at an odd level of five sockets); else sunk and dark.
+    private func socket(_ index: Int, of count: Int, height: CGFloat) -> some View {
+        let share = Double(GameSession.maxSkillLevel) / Double(count)
+        let lit = min(1, max(0, (Double(filled) - Double(index - 1) * share) / share))
+        let width = columnWidth - 5
         let glow = growing ? rankColor : Self.socketGold[1]
-        let fill: AnyShapeStyle = !lit ? AnyShapeStyle(Color.black.opacity(0.6))
-            : growing ? AnyShapeStyle(rankColor)
+        let fill: AnyShapeStyle = growing ? AnyShapeStyle(rankColor)
             : AnyShapeStyle(LinearGradient(colors: Self.socketGold, startPoint: .top, endPoint: .bottom))
         return RoundedRectangle(cornerRadius: 1.2)
-            .fill(fill)
-            .overlay(alignment: lit ? .top : .bottom) {
+            .fill(Color.black.opacity(0.6))
+            .overlay(alignment: .bottom) {
                 Rectangle()
-                    .fill(.white.opacity(lit ? 0.4 : 0.1))
-                    .frame(height: lit ? 1 : 0.5)
+                    .fill(.white.opacity(0.1))
+                    .frame(height: 0.5)
                     .padding(.horizontal, 1.5)
             }
-            .frame(width: columnWidth - 5, height: 3.5)
-            .shadow(color: lit ? glow.opacity(0.7) : .clear, radius: 2.5)
+            .overlay(alignment: .leading) {
+                if lit > 0 {
+                    RoundedRectangle(cornerRadius: 1.2)
+                        .fill(fill)
+                        .overlay(alignment: .top) {
+                            Rectangle()
+                                .fill(.white.opacity(0.4))
+                                .frame(height: 1)
+                                .padding(.horizontal, 1.5)
+                        }
+                        .frame(width: width * CGFloat(lit))
+                        .shadow(color: glow.opacity(0.7), radius: 2.5)
+                }
+            }
+            .frame(width: width, height: height)
     }
 
     /// A lit socket's gold, top to bottom: pale gold to a warm orange.

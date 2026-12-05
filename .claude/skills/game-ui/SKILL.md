@@ -303,7 +303,8 @@ them any more (holding one still shows its card); the other commands keep theirs
 The Skills page (the user, 2026-12-05, with Kingdom Rush Origins' hero skills: "In the skills tab, I want to have
 bars like this"): each tile has its level as a column of ten sockets over it (`SkillGauge(upright: true)`), filling
 from the foot in gold with a subtle glow (the user's second pick, after Kingdom Rush's trained levels; a rank's colour past mastery), dark till reached; a skill still
-to learn shows them empty. Only the grouped Skills page; the Level Up card and a companion's skills keep the plain grid.
+to learn shows them empty. Upright, five sockets of two levels each, half-lit at an odd level (the user, 2026-12-05:
+"max 5 bars per skill"); on its side, ten. Only the grouped Skills page; the Level Up card and a companion's skills keep the plain grid.
 
 Battle's row (the user, 2026-12-05): every button the HUD's size (`RoundTile.size`, as Chat, the Bag and More), never
 shrunk; skills that don't fit scroll sideways between More and the commands in a `SideScroll` with the tabs' fade and
