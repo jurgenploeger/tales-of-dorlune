@@ -32,6 +32,10 @@ ICONSET = ROOT / "TalesOfDorlune/Resources/Assets.xcassets/AppIcon.appiconset"
 LIGHT = ICONSET / "AppIcon.png"
 DARK = ICONSET / "AppIcon-Dark.png"
 TINTED = ICONSET / "AppIcon-Tinted.png"
+# Since 0.9.312 (2026-12-05) the app icon is the cartoon hero, copied as drawn from
+# ~/OpenBot/Shared/Art/cartoon-app-icon-20261205/revision-1 (the designer's pass): this tool leaves
+# AppIcon.appiconset alone and only previews; the festive icons still crop its old drawing.
+CARTOON = True
 
 SOURCE = ROOT / "art-variants/app_icon_sprite/20261025-103956_rd_pro_2.png"
 # The hero big, clipped by the edges (the tips of his hair and the sword at the top), down to his
@@ -222,11 +226,14 @@ def main() -> None:
     hero = season_icon_art.hero_mask(CROP)
     day = day_sky(rgb, CROP)
     light, dark, tinted = scaled(day, SCALE), scaled(night, SCALE), scaled(tint(night, hero, day), SCALE)
-    light.save(LIGHT, optimize=True)
-    if (ROOT / "art-variants/app_icon_picked/dark.png").exists():
+    if CARTOON:
+        print("AppIcon.appiconset is the cartoon icon (copied as drawn): left alone")
+    elif (ROOT / "art-variants/app_icon_picked/dark.png").exists():
+        light.save(LIGHT, optimize=True)
         # The user's picked night drawing wins (tools/picked_icon_art.py writes dark and tinted).
         print(f"wrote {LIGHT.relative_to(ROOT)}; dark and tinted are tools/picked_icon_art.py's")
     else:
+        light.save(LIGHT, optimize=True)
         dark.save(DARK, optimize=True)
         tinted.save(TINTED, optimize=True)
         print(f"wrote {LIGHT.relative_to(ROOT)}, {DARK.relative_to(ROOT)} and {TINTED.relative_to(ROOT)}")

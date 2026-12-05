@@ -475,7 +475,7 @@ final class LandStage {
         }
         // Lit by a lamp nearby at night (`LampLight`): not a light itself, nor what moves in the wind
         // (its picture changes, the light's copy wouldn't).
-        if !lamps.isEmpty, node.texture === drawn.texture, !lights.contains(placement.art), placement.prop?.glow == nil {
+        if !lamps.isEmpty, node.texture === drawn.texture, node.shader == nil, !lights.contains(placement.art), placement.prop?.glow == nil {
             LampLight.shared.light(node, picture: art.picture(of: drawn.texture), key: "\(placement.art)@\(placement.land?.id ?? def.id)",
                                    from: lamps)
         }
@@ -980,7 +980,14 @@ final class LandStage {
             let reach = max(0, Int((node.size.width / WorldMap.tileSize / 2).rounded(.down)))
             shade(node, standingOn: cell, reach: reach)
         }
-        if let wind, let frames = art.windFrames(wind, texture: sprite.texture) {
+        if let wind, art.isCartoon(wind), node.colorBlendFactor == 0 {
+            // A cartoon tree or bush (all of art/cartoon/props) bends in the gusts (`WindField.addBender`): its pixel twin's rig, cut
+            // at 3 pixels a point, would have been some 200 MB of frames. A tree's top bows about 4 points,
+            // a bush's 2, on the springs the rigged ones use (tools/wind_art.py KINDS).
+            let bush = node.size.height < 40
+            WindField.shared.addBender(node, at: CGPoint(x: position.x + shift.dx, y: position.y + shift.dy),
+                                       points: bush ? 2 : 4, period: bush ? 1.0 : 2.2, land: world)
+        } else if let wind, let frames = art.windFrames(wind, texture: sprite.texture) {
             // Timed by where it stands on the continent, so the wind runs on across the border.
             WindField.shared.add(node, frames: frames, at: CGPoint(x: position.x + shift.dx, y: position.y + shift.dy), land: world)
         } else if let sway {
