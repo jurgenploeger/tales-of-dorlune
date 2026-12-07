@@ -106,12 +106,40 @@ final class ContinentScene: SKScene {
         var placeholders: [String: SKNode] = [:]
         /// The bank along the coast and the foam at its foot, a layer a step (`bankGrids`).
         var banks: [SKNode] = []
+        /// The dark over its cells near another land (`LandEdge`), in one land at a time.
+        var edge: SKNode?
 
         init(sea: SKNode) {
             self.sea = sea
         }
     }
     private var chunks: [GridPoint: Chunk] = [:]
+
+    // MARK: One land at a time
+
+    /// One land at a time, Fairyland Online's way (Jurgen, 2026-12-07; `LandEdge`): only the land
+    /// you're in is laid out and drawn, everything past its borders black, and you cross into the
+    /// next only where a road does, behind the loading card. Debug `openworld`: the one continuous
+    /// world as before.
+    static var singleLand: Bool { !DebugLaunch.opensWorld }
+    /// The land drawn, in one land at a time (`singleLand`): the one you were put on (`place`).
+    private(set) var only: String?
+    /// The darkness over the land's edges, in grid points, projected as the ground is, over every
+    /// land's scenery (`LandEdge.darknessZ`).
+    private let edgeGrid = SKNode()
+    /// Where you can cross into another land, by world cell (the road's cells over the border, and
+    /// `Continent.gateReach` either side), with the land and the road (`gates`).
+    private var crossings: [GridPoint: (land: MapDef, neighbour: Continent.Neighbour, exit: MapDef.Exit)] = [:]
+    /// How far each world cell lies from another land (`LandEdge.distance`), worked out as walkers
+    /// come near.
+    private var edgeDistances: [GridPoint: CGFloat] = [:]
+    /// Nodes lifted over the dark (`liftOutOfTheDark`), with the depth each had.
+    private var liftedNodes: [ObjectIdentifier: (node: SKNode, z: CGFloat)] = [:]
+    /// Black over the screen as you walk over a border, before the loading card (`cross`).
+    private var crossingShade: SKSpriteNode?
+    /// Crossing into another land: the land and the one you came from, for the loading card
+    /// (`GameCoordinator.go`).
+    var onCross: ((MapDef, String) -> Void)?
     /// Each chunk's lands (they never change), with the box round each one's cells in it, worked out
     /// once.
     private var owned: [GridPoint: [String: (low: GridPoint, high: GridPoint)]] = [:]
@@ -121,8 +149,10 @@ final class ContinentScene: SKScene {
     private var placeholderRoadTiles: [String: SKTileGroup] = [:]
     private var placeholderRoadCells: [String: Set<GridPoint>] = [:]
     /// How many chunks round yours are drawn, and how far off they're let go.
-    static let reach = 2
-    static let keep = 3
+    /// One chunk round yours is 32 cells or more every way, past the 28 a phone shows
+    /// (`screenReach`): 2 drew and kept 25 chunks for 9 seen (the phone's profile, 2026-12-07).
+    static let reach = 1
+    static let keep = 2
     private var lookedAround: TimeInterval = 0
     /// True once the land you're in is drawn round you, its hills and shore too (the loading card
     /// waits); the lands round it come in as they're laid out (`isSettled`).
@@ -288,6 +318,9 @@ final class ContinentScene: SKScene {
             bank.zPosition = -100_000.1 - 0.05 * CGFloat(step)
             layer.addChild(bank)
         }
+        let edgeLayer = Self.projected(edgeGrid)
+        edgeLayer.zPosition = LandEdge.darknessZ
+        layer.addChild(edgeLayer)
         addChild(layer)
         layer.addChild(footprints.node)
         player.tagMode = .whenStill
@@ -298,7 +331,20 @@ final class ContinentScene: SKScene {
         addChild(cam)
         camera = cam
         cam.position = point
-        backgroundColor = UIColor(red: 0.36, green: 0.62, blue: 0.82, alpha: 1)
+        backgroundColor = Self.singleLand ? .black : UIColor(red: 0.36, green: 0.62, blue: 0.82, alpha: 1)
+        NotificationCenter.default.addObserver(self, selector: #selector(freeMemory),
+                                               name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+    }
+
+    /// The system's short of memory: every land but the one you're in let go now, not when you're
+    /// far from it, and the art kept for them (the phone's profile, 2026-12-07: past 2 GB walking
+    /// three lands; nothing listened for the warning).
+    @objc private func freeMemory() {
+        for id in Array(lands.keys) where id != here?.id && id != hostLand && id != building {
+            letGo(id)
+        }
+        art.letGoOfSources(force: true)
+        edgeDistances = [:]
     }
 
     required init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
@@ -723,6 +769,8 @@ final class ContinentScene: SKScene {
             lookAround()
         }
         FrameTiming.shared.lap("look")
+        liftOutOfTheDark()
+        FrameTiming.shared.lap("edge")
     }
 
     /// The actions SpriteKit ran after `update` (every `run`, the walkers' animations), timed.
@@ -785,6 +833,13 @@ final class ContinentScene: SKScene {
     /// land into another only where you can cross the border between them (`Continent.Neighbour`:
     /// a road joins them, its quest done), as on the lands' own maps.
     private func canCross(from: GridPoint, to: GridPoint) -> Bool {
+        if Self.singleLand, let only {
+            // Out of the land drawn only over a road's crossing, once it's open.
+            guard let b = store.land(at: to)?.id, b != only else { return true }
+            guard let crossing = crossings[to] else { return false }
+            let joined = Continent.joined(only, b, done: session.hasCompleted)
+            return crossing.neighbour.isCrossable(done: session.hasCompleted, joined: joined)
+        }
         guard let a = store.land(at: from)?.id, let b = store.land(at: to)?.id, a != b else { return true }
         let key = a < b ? a + "|" + b : b + "|" + a
         if let known = openBorders[key] { return known }
@@ -837,6 +892,20 @@ final class ContinentScene: SKScene {
     /// Walks you to `ground` (the continent's points) the shortest way within reach, to the very
     /// spot if you can stand on it; `marked`, with the tap's mark where you'll stop.
     /// Debug `tapwalk=dx_dy`: as if you tapped the cell that far from where you stand.
+    /// Sets you down `dx`, `dy` cells on (on the nearest open ground there), as a fast walk would
+    /// bring you: the benchmark (`DebugLaunch` `bench`) streams lands in as you'd walk them.
+    func jumpForDebug(_ dx: Int, _ dy: Int) {
+        let here = Self.cell(at: player.position)
+        guard let landing = store.landing(for: GridPoint(col: here.col + dx, row: here.row + dy)) else { return }
+        move(to: Self.center(of: landing))
+    }
+
+    /// Over the border into `id` as if you'd walked over its road (the benchmark, `bench`).
+    func crossForDebug(_ id: String) {
+        guard let def = Content.shared.map(id) else { return }
+        cross(into: def)
+    }
+
     func tapWalkForDebug(_ dx: Int, _ dy: Int) {
         let here = Self.cell(at: player.position)
         walk(to: Self.center(of: GridPoint(col: here.col + dx, row: here.row + dy)), marked: true)
@@ -880,6 +949,11 @@ final class ContinentScene: SKScene {
     /// game to keep (its own points and cell, as on a land of its own).
     private func checkCell() {
         let cell = Self.cell(at: player.position)
+        if Self.singleLand, let only, here?.id == only, !isInputLocked, let crossing = crossings[cell],
+           store.land(at: cell)?.id != only {
+            cross(into: crossing.land)
+            return
+        }
         // Till the land you start in is laid out, you're in none, standing still or not.
         let starting = here == nil
         if starting { checkLand(at: cell) }
@@ -1382,6 +1456,7 @@ final class ContinentScene: SKScene {
     /// its line, so walking along the line doesn't flick from one to the other.
     private func checkLand(at cell: GridPoint) {
         guard let owner = store.land(at: cell), owner.id != here?.id, lands[owner.id] != nil,
+              !Self.singleLand || owner.id == only,
               let def = Content.shared.map(owner.id) else { return }
         if here != nil {
             for dr in -1...1 {
@@ -1582,9 +1657,10 @@ final class ContinentScene: SKScene {
     /// `waystone`, or just inside where its road from `entry` comes in, or in its middle, on ground you can stand on, as a land's
     /// own scene starts you (`WorldScene.init`). The chunks round there are drawn afresh; `isReady`
     /// once they are, and you're in that land.
-    func place(on def: MapDef, entry: Edge?, arrival: CGPoint?, waystone: String? = nil) async {
+    func place(on def: MapDef, entry: Edge?, arrival: CGPoint?, waystone: String? = nil, from: String? = nil) async {
         guard store.land(def.id) != nil else { return }
         isReady = false
+        if Self.singleLand { confine(to: def) }
         // Nothing round where you were is wanted now (`lookAround` waits): this land comes first,
         // and the world map's layouts wait for it (`buildWanted`).
         placed = false
@@ -1603,15 +1679,208 @@ final class ContinentScene: SKScene {
             local = arrival
         } else if let waystone, let cell = map.waystoneArrival(waystone) {
             local = map.center(of: cell)
+        } else if let from, let cell = arrivalCell(in: land, from: from) {
+            local = map.center(of: cell)
         } else if let entry {
             local = map.center(of: map.entryCell(from: entry))
         }
         if !map.isWalkable(map.rawCell(at: local)), let open = map.nearestWalkable(to: map.cell(at: local), within: 48) {
             local = map.center(of: open)
         }
+        // One land at a time: never set down in the dark at its edge (an old save by a border).
+        if Self.singleLand {
+            let cell = Self.cell(at: local + land.shift)
+            if let safe = store.landing(for: cell, in: def.id, margin: Self.safeFromTheEdge), safe != cell {
+                local = Self.center(of: safe) + CGVector(dx: -land.shift.dx, dy: -land.shift.dy)
+            }
+        }
         move(to: local + land.shift)
+        crossingShade?.removeFromParent()
+        crossingShade = nil
         placed = true
         lookAround()
+    }
+
+    /// Only `def` from now on (`singleLand`): every other land let go, the chunks drawn again with
+    /// its cells alone, and where its roads cross out of it.
+    private func confine(to def: MapDef) {
+        guard only != def.id else { return }
+        only = def.id
+        for id in Array(lands.keys) where id != def.id && id != building { letGo(id) }
+        for key in Array(chunks.keys) { dropChunk(key) }
+        edgeDistances = [:]
+        for (_, entry) in liftedNodes { entry.node.zPosition = entry.z }
+        liftedNodes = [:]
+        crossings = [:]
+        guard let origin = Continent.origin(of: def) else { return }
+        for neighbour in Continent.neighbours(of: def) {
+            guard let exit = neighbour.exit, let gate = neighbour.gate(of: exit) else { continue }
+            // The road's cell over the border, and those beside it along the border.
+            let reach = Continent.gateReach
+            for pair in neighbour.border {
+                let outside = pair.outside
+                guard abs(outside.col - gate.col) <= reach, abs(outside.row - gate.row) <= reach else { continue }
+                let world = GridPoint(col: outside.col + origin.col, row: outside.row + origin.row)
+                crossings[world] = (neighbour.def, neighbour, exit)
+            }
+        }
+    }
+
+    /// Where you come into a land over the road from `from`: on its road, far enough in that the
+    /// land's edge isn't dark round you (`LandEdge.fade`), the road's way in from the border.
+    private func arrivalCell(in land: Land, from: String) -> GridPoint? {
+        Self.arrivalCell(in: land.map, from: from)
+    }
+
+    /// Where you come into `map`'s land over the road from `from` (its own cells): on its road, the
+    /// road's way in from the border, far enough in that the edge isn't dark round you.
+    static func arrivalCell(in map: WorldMap, from: String) -> GridPoint? {
+        guard let road = map.region?.roads[from],
+              let edge = map.def.exits.first(where: { $0.to == from })?.edge else { return nil }
+        let inward = Int(LandEdge.fade.rounded(.up)) + 2
+        let roads = map.mainRoads
+        // The road's cells along the line straight in, the farthest in that's on it.
+        for step in stride(from: inward + 2, through: inward, by: -1) {
+            let cell = road.at.stepped(edge.opposite, by: step)
+            if roads.contains(cell), map.isWalkable(cell) { return cell }
+        }
+        return map.nearestWalkable(to: road.at.stepped(edge.opposite, by: inward + 1), within: 8)
+    }
+
+    /// Over a border at a road (`crossings`): the screen goes dark, the song stops, and the loading
+    /// card takes you into `land` (`onCross`), your companion and friends with you.
+    private func cross(into land: MapDef) {
+        guard let from = only else { return }
+        isInputLocked = true
+        player.path = []
+        player.setWalking(false)
+        input.move = .zero
+        MusicPlayer.shared.play(nil, fade: Self.crossFade)
+        let shade = SKSpriteNode(color: .black, size: CGSize(width: size.width * 3, height: size.height * 3))
+        shade.alpha = 0
+        shade.zPosition = 1_000_000
+        cam.addChild(shade)
+        crossingShade = shade
+        shade.run(.fadeIn(withDuration: Self.crossFade)) { [weak self] in
+            self?.onCross?(land, from)
+        }
+    }
+
+    /// How far from another land anyone's set down (`place`): out of the darkest of the edge.
+    static let safeFromTheEdge: CGFloat = 2
+
+    /// How long the screen takes to go black as you cross a border (Jurgen's 0.5 to 1 s).
+    static let crossFade: TimeInterval = 0.7
+
+    /// Lets go of a land: what it set down, its people, its ground's tiles, its hills' pictures and
+    /// its layout (`letGoFarLands`, `confine`). Where you can walk on it stays in the store.
+    private func letGo(_ id: String) {
+        guard let land = lands[id] else { return }
+        waiting.removeAll { $0.land == id }
+        unshown.remove(id)
+        WindField.shared.hide(land.stage.world, false)
+        land.stage.world.removeAllActions()
+        land.stage.world.removeFromParent()
+        if let air = airs.removeValue(forKey: id) { air.layer.removeFromParent() }
+        lands[id] = nil
+        laidOut[id] = nil
+        art.release(map: id)
+        art.letGoOfSources()
+    }
+
+    /// A chunk taken off the screen.
+    private func dropChunk(_ chunk: GridPoint) {
+        guard let gone = chunks.removeValue(forKey: chunk) else { return }
+        gone.ground.removeFromParent()
+        gone.sea.removeFromParent()
+        gone.things.removeFromParent()
+        gone.banks.forEach { $0.removeFromParent() }
+        gone.edge?.removeFromParent()
+        waiting.removeAll { $0.chunk == chunk }
+        stale.remove(chunk)
+    }
+
+    /// Whether a world cell is another land's than the one drawn (not the sea).
+    private func isForeign(_ cell: GridPoint) -> Bool {
+        guard let only, let owner = store.land(at: cell) else { return false }
+        return owner.id != only
+    }
+
+    /// The dark over a chunk's cells near another land (`LandEdge`), worked out off the main thread.
+    private func drawEdge(of drawn: Chunk, at chunk: GridPoint) {
+        guard Self.singleLand, only != nil else { return }
+        let side = World.chunkSize, margin = LandEdge.margin, span = side + 2 * margin
+        let low = GridPoint(col: chunk.col * side - margin, row: chunk.row * side - margin)
+        var foreign = [Bool](repeating: false, count: span * span)
+        var any = false
+        for row in 0..<span {
+            for col in 0..<span where isForeign(GridPoint(col: low.col + col, row: low.row + row)) {
+                foreign[row * span + col] = true
+                any = true
+            }
+        }
+        guard any else { return }
+        let tile = WorldMap.tileSize
+        let flags = foreign
+        let work = Task.detached(priority: .userInitiated) { [flags, side] in LandEdge.picture(side: side, foreign: flags) }
+        Task { [weak self, weak drawn] in
+            let pixels = await work.value
+            guard let self, let drawn, let pixels, self.chunks[chunk] === drawn,
+                  let image = PixelImage.make(pixels, width: side * LandEdge.pixelsPerCell, height: side * LandEdge.pixelsPerCell)
+            else { return }
+            let texture = SKTexture(cgImage: image)
+            texture.filteringMode = .linear
+            let sprite = SKSpriteNode(texture: texture, size: CGSize(width: CGFloat(side) * tile, height: CGFloat(side) * tile))
+            sprite.anchorPoint = .zero
+            sprite.position = CGPoint(x: CGFloat(chunk.col * side) * tile, y: CGFloat(chunk.row * side) * tile)
+            drawn.edge?.removeFromParent()
+            drawn.edge = sprite
+            self.edgeGrid.addChild(sprite)
+        }
+    }
+
+    /// Walkers near a land's edge, and the walls a quest keeps closed there, drawn over the dark
+    /// (Jurgen: it mustn't hide the people or their names), each back at its own depth once out
+    /// of it.
+    private func liftOutOfTheDark() {
+        guard Self.singleLand, let only, let land = lands[only] else { return }
+        var nodes: [SKNode] = [player]
+        if let follower { nodes.append(follower) }
+        for ally in allies {
+            nodes.append(ally.node)
+            if let pet = ally.pet { nodes.append(pet) }
+        }
+        nodes += land.stage.npcs.map(\.node)
+        nodes += land.stage.crowd?.walkers ?? []
+        nodes += land.stage.closedWalls
+        var seen = Set<ObjectIdentifier>()
+        for node in nodes where node.parent != nil {
+            let key = ObjectIdentifier(node)
+            seen.insert(key)
+            let world = node === player || node === follower || allies.contains(where: { $0.node === node || $0.pet === node })
+                ? node.position : node.position + land.shift
+            let cell = Self.cell(at: world)
+            let distance = edgeDistance(of: cell)
+            let own = liftedNodes[key].map { node.zPosition >= LandEdge.darknessZ ? $0.z : node.zPosition } ?? node.zPosition
+            if distance < LandEdge.fade {
+                liftedNodes[key] = (node, own)
+                node.zPosition = LandEdge.lifted(own)
+            } else if liftedNodes.removeValue(forKey: key) != nil {
+                node.zPosition = own
+            }
+        }
+        for (key, entry) in liftedNodes where !seen.contains(key) {
+            entry.node.zPosition = entry.z
+            liftedNodes[key] = nil
+        }
+    }
+
+    private func edgeDistance(of cell: GridPoint) -> CGFloat {
+        if let known = edgeDistances[cell] { return known }
+        let distance = LandEdge.distance(of: cell) { [unowned self] in self.isForeign($0) }
+        if edgeDistances.count > 20_000 { edgeDistances = [:] }
+        edgeDistances[cell] = distance
+        return distance
     }
 
     /// You, your companion and the friends walking with you, somewhere else at once, the camera with
@@ -1660,7 +1929,11 @@ final class ContinentScene: SKScene {
         // their pictures over (`Land.overview`), and the minimap's drawn again. Not laid out for the
         // world map meanwhile: one layout at a time (`MapLayouts`), and the land you walk into
         // waited behind them.
-        for (other, offset) in Continent.lands(near: def, within: margin) {
+        if Self.singleLand {
+            context.setFillColor(red: 0, green: 0, blue: 0, alpha: 1)
+            context.fill(CGRect(x: 0, y: 0, width: CGFloat(columns) * k, height: CGFloat(rows) * k))
+        }
+        for (other, offset) in Self.singleLand ? [] : Continent.lands(near: def, within: margin) {
             let frame = CGRect(x: CGFloat(offset.col + margin) * k, y: CGFloat(offset.row + margin) * k,
                                width: CGFloat(other.width) * k, height: CGFloat(other.height) * k)
             if let image = drawn[other.id] {
@@ -1733,7 +2006,7 @@ final class ContinentScene: SKScene {
                     redraw(drawn, at: chunk)
                 }
                 // How far off each land not laid out yet is: to the box round its cells here.
-                for (id, box) in boxes(in: chunk) where lands[id] == nil {
+                for (id, box) in boxes(in: chunk) where lands[id] == nil && (!Self.singleLand || id == only) {
                     let gap = max(box.low.col - you.col, you.col - box.high.col, box.low.row - you.row, you.row - box.high.row, 0)
                     near[id] = min(near[id] ?? .max, gap)
                 }
@@ -1800,15 +2073,8 @@ final class ContinentScene: SKScene {
             let around = crowd.adventurers(near: you, within: 320)
             if session.adventurersAround != around { session.adventurersAround = around }
         }
-        for chunk in chunks.keys where max(abs(chunk.col - middle.col), abs(chunk.row - middle.row)) > Self.keep {
-            if let gone = chunks.removeValue(forKey: chunk) {
-                gone.ground.removeFromParent()
-                gone.sea.removeFromParent()
-                gone.things.removeFromParent()
-                gone.banks.forEach { $0.removeFromParent() }
-                waiting.removeAll { $0.chunk == chunk }
-                stale.remove(chunk)
-            }
+        for chunk in Array(chunks.keys) where max(abs(chunk.col - middle.col), abs(chunk.row - middle.row)) > Self.keep {
+            dropChunk(chunk)
         }
         // Only the lands round you go about their lives; those far off wait, out of sight.
         let landsNear = Set(chunks.keys.flatMap { owners(of: $0) })
@@ -1841,17 +2107,10 @@ final class ContinentScene: SKScene {
             let gap = max(low.col - you.col, you.col - (low.col + land.place.columns - 1),
                           low.row - you.row, you.row - (low.row + land.place.rows - 1), 0)
             guard gap > Self.letGoReach else { continue }
-            waiting.removeAll { $0.land == id }
-            unshown.remove(id)
-            WindField.shared.hide(land.stage.world, false)
-            land.stage.world.removeAllActions()
-            land.stage.world.removeFromParent()
-            if let air = airs.removeValue(forKey: id) { air.layer.removeFromParent() }
-            lands[id] = nil
-            art.release(map: id)
+            self.letGo(id)
             letGo = true
         }
-        if letGo { art.letGoOfSources() }
+        _ = letGo
     }
 
     /// The lands owning any cell of a chunk.
@@ -2245,6 +2504,7 @@ final class ContinentScene: SKScene {
         layer.addChild(drawn.things)
         chunks[chunk] = drawn
         drawGround(of: drawn, at: chunk)
+        drawEdge(of: drawn, at: chunk)
         for land in lands.values { paintSquares(of: land, in: chunk) }
     }
 
@@ -2255,7 +2515,7 @@ final class ContinentScene: SKScene {
         let origin = GridPoint(col: chunk.col * size, row: chunk.row * size)
         let waters = SKTileMapNode(tileSet: seaTiles, columns: size, rows: size, tileSize: CGSize(width: tile, height: tile))
         waters.anchorPoint = .zero
-        for cell in World.cells(in: chunk) {
+        for cell in World.cells(in: chunk) where !(Self.singleLand && isForeign(cell)) {
             waters.setTileGroup(seaGroup(at: cell), forColumn: cell.col - origin.col, row: cell.row - origin.row)
         }
         waters.position = CGPoint(x: CGFloat(origin.col) * tile, y: CGFloat(origin.row) * tile)
@@ -2519,7 +2779,7 @@ final class ContinentScene: SKScene {
         for id in owners(of: chunk).sorted() {
             if let land = lands[id] {
                 show(land, in: drawn, at: chunk)
-            } else {
+            } else if !Self.singleLand || id == only {
                 placehold(id, in: drawn, at: chunk)
             }
         }

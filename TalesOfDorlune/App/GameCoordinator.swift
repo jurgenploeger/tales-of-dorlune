@@ -270,6 +270,7 @@ final class GameCoordinator {
         scene.onEncounter = { [weak self] encounters, backdrop in self?.startBattle(encounters, backdrop: backdrop) }
         scene.onDuel = { [weak self] rival, backdrop in self?.startDuel(with: rival, backdrop: backdrop) }
         scene.onTravel = { [weak self] exit in self?.travel(through: exit) }
+        scene.onCross = { [weak self] land, from in self?.go(to: land, entry: nil, from: from) }
         continent = scene
         return scene
     }
@@ -423,11 +424,12 @@ final class GameCoordinator {
     /// cave level, in front of the stairs leading back to it (`WorldMap.stairsArrival`). `waystone`:
     /// in front of that waystone there (`WorldMap.waystoneArrival`).
     private func go(to map: MapDef, entry: Edge?, arrival: CGPoint? = nil, byStairsFrom stairs: String? = nil,
-                    waystone: String? = nil) {
+                    waystone: String? = nil, from: String? = nil) {
         // The map you're leaving stays on screen under the card for a moment: nothing more happens on it.
         mapScene.isInputLocked = true
-        // Time skips ahead behind the card (not in a debug launch: its screenshots are at the hour asked).
-        if !DebugLaunch.isActive {
+        // Time skips ahead behind the card (not in a debug launch: its screenshots are at the hour asked),
+        // but not walking over a border into the next land (`from`): the day goes on as you walk.
+        if !DebugLaunch.isActive, from == nil {
             session.skipTimeOnTravel()
             continent?.retime()
         }
@@ -447,7 +449,7 @@ final class GameCoordinator {
                 showsContinent = true
                 input.move = .zero
                 await followContinent(kind: "travel", from: 0.05) {
-                    await scene.place(on: map, entry: entry, arrival: arrival, waystone: waystone)
+                    await scene.place(on: map, entry: entry, arrival: arrival, waystone: waystone, from: from)
                 }
                 scene.resume()
                 finishLoading()

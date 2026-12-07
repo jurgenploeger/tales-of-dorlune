@@ -181,8 +181,8 @@ final class ArtLibrary {
     /// Lets go of what it kept for textures that are gone (their images, `sources`, and wind
     /// strips): after a land's let go (`ContinentScene.letGoFarLands`), not only once thousands
     /// have piled up.
-    func letGoOfSources() {
-        guard sources.count > 512 || windStrips.count > 64 else { return }
+    func letGoOfSources(force: Bool = false) {
+        guard force || sources.count > 512 || windStrips.count > 64 else { return }
         sources = sources.filter { $0.value.texture != nil }
         windStrips = windStrips.filter { $0.value.texture != nil }
     }
