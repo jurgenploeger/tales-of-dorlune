@@ -589,6 +589,12 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   (prefix k, `cell` 192 = 3 pixels a point in the same 64-point cell, `smooth` → linear filtering, `stand` until its
   frames are drawn, `tone`: recoloured by `ToneMap` against the colour tables' source shades, not exact lookups).
   Shown only with the debug flag `cartoon` (`cartoondye=<dye>`) until the user turns it on; saves don't change.
+- Wearables paused (Jurgen, 2026-12-07: a clean slate, only the starter outfit first): `ItemType.pausedWearables`
+- Hero titles paused (Jurgen, 2026-12-07: "remove the hero titles from the game for now"): `GameSession.titlesPaused` hides the Character window's Titles page, the worn title, other adventurers' titles and the "New title" lines; titles are still earned and saved (`data.titles`, `data.title`). Set it false to bring them back.
+  (armour, legs, hats, gloves, boots, necklaces, accessories, capes; not weapons). Nobody is drawn in them
+  (`GameSession.registerArt`), `equipIssue` refuses them, and the paper doll, Bag, shops, trades, smith, the weaver's
+  capes and dyeing leave them out. Saves, items and dyes are untouched; worn pieces stay on and their stats count.
+  Set it to `[]` to bring them back.
 - The cartoon world (since 0.9.318, Jurgen, 2026-12-07): Settings > Advanced > World's Cartoon world (preview),
   on by default (`GameSettings.cartoonWorld`), read once at launch into `DebugLaunch.cartoonWorld`; in a debug launch
   only the flag `cartoonworld` turns it on, so captures stay as they were. It draws the cartoon props

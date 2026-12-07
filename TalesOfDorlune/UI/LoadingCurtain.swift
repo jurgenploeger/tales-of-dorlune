@@ -25,9 +25,11 @@ struct LoadingCurtain: View {
     /// How long the logo takes to move here from the title.
     static let handOff = 0.6
     /// How long the clouds take to cover the screen.
-    static let landingTime = 1.3
+    /// 0.7 s each way, 1.4 s in all (review 11's cloud storyboard, Jurgen, 2026-12-07); with Reduce Motion,
+    /// 0.15 s each.
+    static var landingTime: Double { UIAccessibility.isReduceMotionEnabled ? 0.15 : 0.7 }
     /// How long the clouds take to rise off the game, and the frosted haze under them to clear.
-    static let clearingTime = 1.4
+    static var clearingTime: Double { UIAccessibility.isReduceMotionEnabled ? 0.15 : 0.7 }
 
     var body: some View {
         ZStack {

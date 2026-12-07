@@ -14,7 +14,7 @@ struct TradeView: View {
     @State private var dealing: GameSession.TradeOffer?
 
     var body: some View {
-        let offers = session.tradeOffers(with: adventurer)
+        let offers = session.tradeOffers(with: adventurer).filter { !$0.item.type.isPaused }
         let buying = offers.filter { $0.kind == .theyBuy }
         let selling = offers.filter { $0.kind == .theySell }
         ZStack {
