@@ -26,7 +26,7 @@ nonisolated enum ChibiHeading: Int, CaseIterable {
 }
 
 struct ChibiMotion {
-    let walk: [[SKTexture]]
+    var walk: [[SKTexture]]
     let idle: [[SKTexture]]
     let blink: [[SKTexture]]
     let attack: [[SKTexture]]?
@@ -39,6 +39,10 @@ struct ChibiMotion {
     /// This motion's own beats (an outfit's `cadence`; the 48-pixel sheets idle at 0.9 s), else the above.
     var idleStep: TimeInterval = ChibiMotion.idleTime
     var walkStep: TimeInterval = ChibiMotion.walkTime
+    /// Each walk frame's own time, by heading (the cartoon walk, `OutfitArt.cartoonWalk`); nil: `walkStep` each.
+    var walkTimes: [[TimeInterval]]? = nil
+    /// The walking speed this walk is drawn for, points a second (the cartoon walk's 48); nil: the walker's own.
+    var walkSpeed: CGFloat? = nil
 
     var cycle: WalkCycle { cycle(scale: 1) }
 

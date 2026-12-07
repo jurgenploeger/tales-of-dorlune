@@ -9,6 +9,9 @@ final class Walker: SKNode {
     /// The hero's walking speed in points a second, stick or tap (88 till 0.9.288; the user,
     /// 2026-12-03: "decrease the walking speed a bit"). Running is `InputState.runPace` times it.
     static let heroSpeed: CGFloat = 76
+    /// Points a second this walker goes at a walk: its walk's own speed where it has one (the cartoon
+    /// hero's walk, drawn for 48), else `walkSpeed`.
+    var pacedSpeed: CGFloat { cycle.chibi?.walkSpeed ?? walkSpeed }
     /// Waypoints still to walk, in world coordinates (tap-to-move).
     var path: [CGPoint] = []
     /// How fast its legs go: 1 walking, more running (`InputState.pace`).
@@ -732,7 +735,7 @@ final class Walker: SKNode {
         if distance > 300 {
             position = goal
         } else if distance > 6 || (leader.isWalking && distance > 0.5) {
-            let step = min(distance, max(walkSpeed, distance * 2) * CGFloat(dt))
+            let step = min(distance, max(pacedSpeed, distance * 2) * CGFloat(dt))
             let move = offset * (step / distance)
             var next = position + move
             // Stuck in a wall already (just arrived)? Then walk straight out; otherwise don't walk in.
@@ -762,7 +765,7 @@ final class Walker: SKNode {
             setWalking(false)
             return
         }
-        let step = min(distance, max(walkSpeed, distance * 2) * CGFloat(dt))
+        let step = min(distance, max(pacedSpeed, distance * 2) * CGFloat(dt))
         let move = offset * (step / distance)
         var next = position + move
         if !canStand(next) {
@@ -804,7 +807,7 @@ final class Walker: SKNode {
         guard let next = path.first else { return false }
         let offset = next - position
         let distance = offset.length
-        let step = walkSpeed * CGFloat(dt)
+        let step = pacedSpeed * CGFloat(dt)
         if distance <= step {
             position = next
             path.removeFirst()
@@ -875,7 +878,8 @@ final class Walker: SKNode {
     }
 
     private var strideSpeed: CGFloat {
-        guard cycle.chibi != nil else { return pace }
+        // A walk with each frame's time (the cartoon walk) runs its legs at the pace the ground goes by.
+        guard cycle.chibi != nil, cycle.chibi?.walkTimes == nil else { return pace }
         let running = (pace - 1) / (InputState.runPace - 1)
         return 1 + running * ((cycle.chibi?.walkStep ?? ChibiMotion.walkTime) / ChibiMotion.runTime - 1)
     }
@@ -897,7 +901,13 @@ final class Walker: SKNode {
             breathe()
             return
         }
-        if frames.count > 1 {
+        if let times = cycle.chibi?.walkTimes?[heading.rawValue], times.count == frames.count, frames.count > 1 {
+            // Each frame its own time (the cartoon walk).
+            let steps = zip(frames, times).flatMap { texture, hold -> [SKAction] in
+                [.setTexture(texture), .wait(forDuration: hold)]
+            }
+            sprite.run(.repeatForever(.sequence(steps)), withKey: "walk")
+        } else if frames.count > 1 {
             let interval = cycle.chibi?.walkStep ?? 0.16
             sprite.run(.repeatForever(.animate(with: frames, timePerFrame: interval)), withKey: "walk")
         } else {

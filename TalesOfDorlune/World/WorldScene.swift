@@ -144,7 +144,6 @@ final class WorldScene: SKScene {
     /// The lands sharing a border with this one (none for a cave).
     private(set) lazy var neighbours: [Continent.Neighbour] = Continent.neighbours(of: def)
 
-    private let walkSpeed = Walker.heroSpeed
     private let talkRange: CGFloat = 50
 
     /// How far in the continent's view is (`ContinentScene`, `PinchZoom`), kept all session: pinched
@@ -2549,7 +2548,7 @@ final class WorldScene: SKScene {
             if input.spendRunning(pace: pace, dt: dt, session: session) { player.say(L("Out of MP: too tired to run.")) }
             player.path = []
             talkTarget = nil
-            let step = stick * (walkSpeed * pace * CGFloat(dt))
+            let step = stick * (player.pacedSpeed * pace * CGFloat(dt))
             var next = player.position
             // Try each axis separately so you slide along walls instead of sticking.
             let alongX = CGPoint(x: next.x + step.dx, y: next.y)

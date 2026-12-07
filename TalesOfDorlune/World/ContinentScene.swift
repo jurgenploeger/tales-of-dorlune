@@ -25,7 +25,6 @@ final class ContinentScene: SKScene {
     private static let bankSteps = 7
     private let cam = SKCameraNode()
     let player: Walker
-    private let walkSpeed = Walker.heroSpeed
     private var lastUpdate: TimeInterval = 0
 
     /// A land near you, laid out and planned: its own map, how its ground is tiled, its hills and
@@ -661,7 +660,7 @@ final class ContinentScene: SKScene {
             if input.spendRunning(pace: pace, dt: dt, session: session) { player.say(L("Out of MP: too tired to run.")) }
             player.path = []
             talkTarget = nil
-            let wanted = stick * (walkSpeed * pace)
+            let wanted = stick * (player.pacedSpeed * pace)
             // On ice your feet only slowly take you where you push (the user, 2026-12-03: "slippery").
             if onIce {
                 let grip = min(1, CGFloat(dt) * Self.iceGrip)

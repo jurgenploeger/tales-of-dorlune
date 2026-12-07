@@ -198,11 +198,44 @@ final class OutfitArt {
         var made = ChibiMotion(walk: walkFrames, idle: idleFrames, blink: blinkFrames, attack: battleFrames)
         if let ms = cadence(fitting)?.walkMs, ms > 0 { made.walkStep = TimeInterval(ms) / 1000 }
         if let ms = cadence(fitting)?.idleMs, ms > 0 { made.idleStep = TimeInterval(ms) / 1000 }
+        if DebugLaunch.cartoonWorld, let walking = cartoonWalk(fitting) {
+            made.walk = walking.frames
+            made.walkTimes = walking.times
+            made.walkSpeed = walking.speed
+        }
         motions[fitting.key] = made
         motionOrder.append(fitting.key)
         // A few at most: the hero, a saved hero on the title screen, the barber's previews.
         while motionOrder.count > 12 { motions[motionOrder.removeFirst()] = nil }
         return made
+    }
+
+    /// The cartoon starter's walk (walk trial A, the designer's, 2026-12-07; art/outfits/cartoon-walk.json):
+    /// eight frames a heading from `native/<stem>_walk.png` (192-pixel cells, headings N to NW down),
+    /// recoloured by tone on its masks (tools/cartoon_walk_masks.py) as the standing frame is, each frame
+    /// its own time, at its own speed. In the cartoon world only; elsewhere, or for a fitting it isn't
+    /// drawn for (long hair, an elf), the hero walks on the standing frame as before.
+    private func cartoonWalk(_ fitting: Fitting) -> (frames: [[SKTexture]], times: [[TimeInterval]], speed: CGFloat)? {
+        struct Book: Decodable {
+            let stems: [String]
+            let speed: Double
+            let times: [[Double]]
+        }
+        guard fitting.outfit == Self.cartoonStarter, let entry = manifest?.outfits[fitting.outfit],
+              let book: Book = read("cartoon-walk"), book.stems.contains(fitting.stem),
+              book.times.count == Self.rows, book.times.allSatisfy({ $0.count == 8 && $0.allSatisfy { $0 > 0 } }) else { return nil }
+        let name = "\(fitting.stem)_walk", cell = self.cell(fitting), columns = 8
+        let width = columns * cell, height = Self.rows * cell
+        guard let base = png("native/\(name).png"), let skinMask = png("masks/\(name)_skin.png"),
+              let hairMask = png("masks/\(name)_hair.png"), let dyeMask = png("masks/\(name)_dye.png"),
+              [base, skinMask, hairMask, dyeMask].allSatisfy({ $0.width == width && $0.height == height }),
+              var pixels = PixelImage.pixels(of: base, width: width, height: height),
+              let skin = PixelImage.pixels(of: skinMask, width: width, height: height),
+              let hair = PixelImage.pixels(of: hairMask, width: width, height: height),
+              let dye = PixelImage.pixels(of: dyeMask, width: width, height: height) else { return nil }
+        toneRecolour(&pixels, skin: skin, hair: hair, dye: dye, entry: entry, fitting: fitting)
+        guard let frames = textures(Sheet(pixels: pixels, width: width, cell: cell), columns: columns) else { return nil }
+        return (frames, book.times.map { $0.map { $0 / 1000 } }, CGFloat(book.speed))
     }
 
     // MARK: Drawing
