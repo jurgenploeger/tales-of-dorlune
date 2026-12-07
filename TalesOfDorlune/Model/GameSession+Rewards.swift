@@ -27,8 +27,17 @@ extension GameSession {
 
     func hasEarned(_ title: TitleDef) -> Bool { data.titles?.contains(title.id) == true }
 
-    /// The title worn over your name, if any.
-    var wornTitle: TitleDef? { data.title.flatMap { content.title($0) } }
+    /// Hero titles are out of the game for now (Jurgen, 2026-12-07: "remove the hero titles … from the game
+    /// for now"): nothing shows them (the Character window's Titles page, the badge under your name, the
+    /// "New title" lines, other adventurers' titles), but they're still earned and kept in the save as before
+    /// (`data.titles`, `data.title`), so setting this false brings them all back as they were.
+    static let titlesPaused = true
+
+    /// The title worn over your name, if any (none while titles are paused).
+    var wornTitle: TitleDef? {
+        guard !Self.titlesPaused else { return nil }
+        return data.title.flatMap { content.title($0) }
+    }
 
     /// Wears an earned title over your name (nil: none).
     func wear(_ title: TitleDef?) {
@@ -50,6 +59,8 @@ extension GameSession {
         }
         guard !new.isEmpty else { return [] }
         data.titles = (data.titles ?? []) + new.map(\.id)
+        // Earned all the same while paused, only not said.
+        guard !Self.titlesPaused else { return new }
         if quietly, new.count > 1 {
             post(L("You've earned {count} titles! Wear one from Character → Titles.", ["count": new.count]), .reward)
         } else {
@@ -88,6 +99,7 @@ extension GameSession {
     /// A computer-run adventurer now and then wears a title that fits their level: the same one each
     /// time you meet them.
     static func botTitle(level: Int, id: UUID) -> TitleDef? {
+        guard !titlesPaused else { return nil }
         let fitting = Content.shared.titles.filter { $0.kind == .level && ($0.count ?? 1) <= level }
         guard let best = fitting.max(by: { ($0.count ?? 1) < ($1.count ?? 1) }) else { return nil }
         let coin = id.uuidString.unicodeScalars.reduce(0) { ($0 + Int($1.value)) % 7 }

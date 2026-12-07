@@ -22,7 +22,8 @@ struct MenuView: View {
     @State private var changing: ItemType? = DebugLaunch.changingSlot
     /// The window's pages (Character, Companions and Quests have more than one), its tabs. Debug
     /// `sub=<page>` opens one.
-    @State private var characterPage: CharacterPage = DebugLaunch.subTab.flatMap(CharacterPage.init(rawValue:)) ?? .hero
+    @State private var characterPage: CharacterPage = DebugLaunch.subTab.flatMap(CharacterPage.init(rawValue:))
+        .flatMap { $0 == .titles && GameSession.titlesPaused ? nil : $0 } ?? .hero
     @State private var companionsPage: CompanionsPage = DebugLaunch.opensMonsterBook ? .book : .companions
     @State private var questsPage: QuestsPage = DebugLaunch.subTab.flatMap(QuestsPage.init(rawValue:)) ?? .quests
     @State private var settingsPage: SettingsPage = DebugLaunch.subTab.flatMap(SettingsPage.init(rawValue:)) ?? .general
@@ -141,7 +142,7 @@ extension MenuView {
 
             ZStack {
                 Group {
-                    if window == .character && characterPage == .titles {
+                    if window == .character && characterPage == .titles && !GameSession.titlesPaused {
                         TitlesSection(session: session)
                     } else {
                         ScrollView {
@@ -210,7 +211,9 @@ extension MenuView {
         switch window {
         case .character:
             // A path to choose (at a guild master) or better gear, or a skill point to spend.
-            PageTabs(page: $characterPage, title: { $0.title }) { page in
+            // No Titles page while titles are paused (`GameSession.titlesPaused`).
+            PageTabs(page: $characterPage, title: { $0.title },
+                     shown: GameSession.titlesPaused ? [.hero, .skills] : nil) { page in
                 switch page {
                 case .hero: session.canChooseClass || session.hasGearUpgrade
                 case .skills: session.canSpendSkillPoint || session.hasNewSkills
