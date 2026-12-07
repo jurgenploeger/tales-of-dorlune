@@ -41,6 +41,21 @@ struct LandEdgeTests {
         #expect(LandEdge.picture(side: side, foreign: [Bool](repeating: false, count: span * span)) == nil)
     }
 
+    /// The fog is the land's colour, not black: each pixel its tint scaled by its depth (premultiplied).
+    @Test func theFogWearsTheLandsColour() throws {
+        let side = 8, margin = LandEdge.margin, span = side + 2 * margin
+        var foreign = [Bool](repeating: false, count: span * span)
+        for row in 0..<span { for col in 0..<margin { foreign[row * span + col] = true } }
+        let tint: (r: UInt8, g: UInt8, b: UInt8) = (200, 220, 180)
+        let pixels = try #require(LandEdge.picture(side: side, foreign: foreign, tint: tint))
+        let size = side * LandEdge.pixelsPerCell, index = (size / 2 * size) * 4
+        let alpha = Double(pixels[index + 3]) / 255
+        #expect(alpha > 0.8)
+        #expect(abs(Double(pixels[index]) - 200 * alpha) <= 1)
+        #expect(abs(Double(pixels[index + 1]) - 220 * alpha) <= 1)
+        #expect(abs(Double(pixels[index + 2]) - 180 * alpha) <= 1)
+    }
+
     /// Wherever a hero was saved by a border, of any land, they're set down on that land's own ground,
     /// out of the dark at its edge (`World.landing(for:in:margin:)`).
     @Test func noSaveIsSetDownInTheDarkOrOverTheBorder() throws {

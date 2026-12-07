@@ -1733,6 +1733,8 @@ final class ContinentScene: SKScene {
     private func confine(to def: MapDef) {
         guard only != def.id else { return }
         only = def.id
+        fog = WorldScene.fogColor(from: art.tileTexture(def.theme.border ?? def.theme.ground), cave: def.theme.cave != nil)
+        backgroundColor = fog
         for id in Array(lands.keys) where id != def.id && id != building { letGo(id) }
         for key in Array(chunks.keys) { dropChunk(key) }
         edgeDistances = [:]
@@ -1774,7 +1776,7 @@ final class ContinentScene: SKScene {
         return map.nearestWalkable(to: road.at.stepped(edge.opposite, by: inward + 1), within: 8)
     }
 
-    /// Over a border at a road (`crossings`): the screen goes dark, the song stops, and the loading
+    /// Over a border at a road (`crossings`): the screen fades into the fog, the song stops, and the loading
     /// card takes you into `land` (`onCross`), your companion and friends with you.
     private func cross(into land: MapDef) {
         guard let from = only else { return }
@@ -1785,7 +1787,7 @@ final class ContinentScene: SKScene {
         MusicPlayer.shared.play(nil, fade: Self.crossFade)
         // The road's whoosh, as a way out always had it (v0.4's `travel`).
         SoundEffects.shared.play(.whoosh)
-        let shade = SKSpriteNode(color: .black, size: CGSize(width: size.width * 3, height: size.height * 3))
+        let shade = SKSpriteNode(color: fog, size: CGSize(width: size.width * 3, height: size.height * 3))
         shade.alpha = 0
         shade.zPosition = 1_000_000
         cam.addChild(shade)
@@ -1795,10 +1797,21 @@ final class ContinentScene: SKScene {
         }
     }
 
+    /// The fog round the land drawn (`singleLand`): its edge fades into it, and the screen into it as
+    /// you cross (`confine`).
+    private var fog: UIColor = .black
+
+    /// The fog's colour as bytes, for the edge's picture.
+    private var fogBytes: (r: UInt8, g: UInt8, b: UInt8) {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        fog.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return (UInt8((r * 255).rounded()), UInt8((g * 255).rounded()), UInt8((b * 255).rounded()))
+    }
+
     /// How far from another land anyone's set down (`place`): out of the darkest of the edge.
     static let safeFromTheEdge: CGFloat = 2
 
-    /// How long the screen takes to go black as you cross a border (Jurgen's 0.5 to 1 s).
+    /// How long the screen takes to fade into the fog as you cross a border (Jurgen's 0.5 to 1 s).
     static let crossFade: TimeInterval = 0.7
 
     /// Lets go of a land: what it set down, its people, its ground's tiles, its hills' pictures and
@@ -1850,8 +1863,8 @@ final class ContinentScene: SKScene {
         }
         guard any else { return }
         let tile = WorldMap.tileSize
-        let flags = foreign
-        let work = Task.detached(priority: .userInitiated) { [flags, side] in LandEdge.picture(side: side, foreign: flags) }
+        let flags = foreign, tint = fogBytes
+        let work = Task.detached(priority: .userInitiated) { [flags, side] in LandEdge.picture(side: side, foreign: flags, tint: tint) }
         Task { [weak self, weak drawn] in
             let pixels = await work.value
             guard let self, let drawn, let pixels, self.chunks[chunk] === drawn,
@@ -1959,7 +1972,7 @@ final class ContinentScene: SKScene {
         // world map meanwhile: one layout at a time (`MapLayouts`), and the land you walk into
         // waited behind them.
         if Self.singleLand {
-            context.setFillColor(red: 0, green: 0, blue: 0, alpha: 1)
+            context.setFillColor(fog.cgColor)
             context.fill(CGRect(x: 0, y: 0, width: CGFloat(columns) * k, height: CGFloat(rows) * k))
         }
         for (other, offset) in Self.singleLand ? [] : Continent.lands(near: def, within: margin) {

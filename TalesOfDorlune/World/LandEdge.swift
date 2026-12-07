@@ -3,8 +3,10 @@ import SpriteKit
 /// The lands one at a time again, as Fairyland Online had them (Jurgen, 2026-12-07: separate lands
 /// with a loading card between them, the screen going black near a land's edge): the continent
 /// scene draws only the land you're in (`ContinentScene.singleLand`), and over the last cells
-/// before a border with another land everything fades smoothly to black (`fade` cells), the other
-/// land never drawn. Walkers (you, your party, its people) and the walls a quest keeps closed stay
+/// before a border with another land everything fades smoothly into fog (`fade` cells), the other
+/// land never drawn. The fog is the land's own: its border or ground tile's colour, hazed pale (a
+/// cave's dark), as the lands' edges were before the continent (Jurgen, 2026-12-07: "instead of pure
+/// black, a fog that matches the land's esthetic"). Walkers (you, your party, its people) and the walls a quest keeps closed stay
 /// lit over the dark (`ContinentScene.liftOutOfTheDark`). You cross only where a road does, through
 /// a short fade into the loading card.
 nonisolated enum LandEdge {
@@ -31,11 +33,12 @@ nonisolated enum LandEdge {
     /// How many cells round a chunk are looked at for another land (`picture`, `distance`).
     static let margin = Int(fade.rounded(.up)) + 1
 
-    /// The darkness over a chunk as RGBA pixels (black, its alpha the darkness; premultiplied), `side`
+    /// The fog over a chunk as RGBA pixels (`tint`, the land's fog colour, its alpha the fog's depth;
+    /// premultiplied; black by default), `side`
     /// cells a side at `pixelsPerCell`, top row first; nil where no other land comes near it.
     /// `foreign`: `(side + 2 * margin)²` flags, row by row from the south-west, true where another
     /// land lies. Pure: run off the main thread.
-    static func picture(side: Int, foreign: [Bool]) -> [UInt8]? {
+    static func picture(side: Int, foreign: [Bool], tint: (r: UInt8, g: UInt8, b: UInt8) = (0, 0, 0)) -> [UInt8]? {
         guard foreign.contains(true) else { return nil }
         let span = side + 2 * margin
         let k = pixelsPerCell, size = side * k
@@ -66,6 +69,9 @@ nonisolated enum LandEdge {
                 guard alpha > 0 else { continue }
                 any = true
                 let index = ((size - 1 - py) * size + px) * 4
+                pixels[index] = UInt8((CGFloat(tint.r) * alpha).rounded())
+                pixels[index + 1] = UInt8((CGFloat(tint.g) * alpha).rounded())
+                pixels[index + 2] = UInt8((CGFloat(tint.b) * alpha).rounded())
                 pixels[index + 3] = UInt8((alpha * 255).rounded())
             }
         }
