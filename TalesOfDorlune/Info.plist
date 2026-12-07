@@ -36,6 +36,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Tales of Dorlune uses the microphone only if you record a voice message in the chat.</string>
 	<key>StreamAPIKey</key>
 	<string>$(STREAM_API_KEY)</string>
 	<key>UIAppFonts</key>
