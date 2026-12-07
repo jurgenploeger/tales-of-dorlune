@@ -1220,6 +1220,10 @@ final class ArtLibrary {
         let pick = hasWater ? variant : 0
         var out = variantPixels(base, pick, size: size)
         let rim = 1.2 / Double(size)
+        // The cartoon world's lake water by the shore, in the cartoon tiles' colours (`WaterArtwork.colour`),
+        // as deep as the open water next to it is drawn (`GroundTiles.cartoonWater`).
+        let cartoonDeep: [Double]? = PondMotion.cartoon && ice == nil && layers.contains(where: { $0.style == .water && $0.tile == "tile_water" })
+            ? pond.map { WaterArtwork.deepCorners(cell, tone: $0) } : nil
         let grounds = layers.filter { $0.style == .ground }
         if !grounds.isEmpty {
             var texels: [[UInt8]] = []
@@ -1448,6 +1452,15 @@ final class ArtLibrary {
                             if let ice {
                                 Self.freeze(&out, index, x: Double(cell.col) + 0.5 + x, y: Double(cell.row) + 0.5 + y, size: size,
                                             tones: palette.tones, ice: ice)
+                            }
+                            if let cartoonDeep, layer.tile == "tile_water" {
+                                let px = (index / 4) % size, py = (index / 4) / size
+                                let deep = WaterArtwork.deep(cartoonDeep, (Double(px) + 0.5) / Double(size), (Double(py) + 0.5) / Double(size))
+                                if let c = WaterArtwork.colour(px, py, size: size, deep: deep) {
+                                    let shade = shadowed ? 0.7 : 1
+                                    out[index] = UInt8(min(255, c.r * shade)); out[index + 1] = UInt8(min(255, c.g * shade))
+                                    out[index + 2] = UInt8(min(255, c.b * shade))
+                                }
                             }
                             out[index + 3] = 255
                             if let share = sea?.share, Self.opensToSea(Double(cell.col) + 0.5 + x, Double(cell.row) + 0.5 + y, share: share) {
