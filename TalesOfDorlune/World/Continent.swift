@@ -84,7 +84,11 @@ enum Continent {
     /// The lands drawn as rectangles one land at a time (`Region.boxed`; Jurgen, 2026-12-07, option A),
     /// a pilot first: Meadowbrook and Sunny Meadow. Laid out so in a single-land game only
     /// (`ContinentScene.singleLand`); the world map keeps every land's own shape (`WorldOverview`).
-    static let boxedLands: Set<String> = ["meadowbrook", "sunny_meadow"]
+    static let boxedLands: Set<String> = [
+        "meadowbrook", "sunny_meadow",
+        // Batch 1 (2026-12-07): the lands round the pilot.
+        "northern_grassland", "pineapple_shore", "twilight_woods", "frog_swamp", "candy_mountain", "valley_of_fear",
+    ]
 
     /// Whether `def` is laid out and walked as its whole box (`shape(of:)`).
     static func isBoxed(_ def: MapDef) -> Bool {

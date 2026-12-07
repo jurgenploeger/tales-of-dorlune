@@ -280,7 +280,9 @@ struct ContentTests {
                 #expect(theirs.contains(here.stepped(exit.edge)), "\(def.id) → \(next.id): the placeholder road over the border doesn't start at it")
             }
         }
-        #expect(crossings > 40, "only \(crossings) roads cross a border")
+        // Fewer as lands are boxed (one land at a time): their roads end at their box's side.
+        let unboxed = content.maps.filter { content.world[$0.id] != nil && !Continent.isBoxed($0) }.count
+        #expect(crossings > 40 || unboxed < 25, "only \(crossings) roads cross a border")
     }
 
     /// Lands a road joins touch on the continent (content/world.json), and the road runs on across
@@ -463,6 +465,37 @@ struct ContentTests {
                 #expect(Continent.owner(of: gate, from: def)?.id == neighbour.def.id, "\(id) | \(neighbour.def.id): the road leaves onto another land")
                 #expect(neighbour.border.contains { $0.outside == gate }, "\(id) | \(neighbour.def.id): no crossing at the road")
             }
+        }
+    }
+
+    /// What boxing each land takes and where its roads run on (printed for the batch reports, 🧱): the
+    /// cells it takes from other lands, how many of them rivers, and any road run on to the box's side
+    /// over a river (where a bridge has to carry it).
+    @Test func boxedLandsReport() throws {
+        for id in Continent.boxedLands.sorted() {
+            let def = try #require(content.map(id))
+            guard Continent.isBoxed(def) else { continue }
+            let raw = try #require(Continent.region(of: def)), shape = try #require(Continent.shape(of: def))
+            var taken = 0, rivers = 0
+            for row in 0..<def.height {
+                for col in 0..<def.width {
+                    let cell = GridPoint(col: col, row: row)
+                    guard shape.owns(cell), !raw.owns(cell) else { continue }
+                    taken += 1
+                    if shape.isRiver(cell) { rivers += 1 }
+                }
+            }
+            var wet: [String] = []
+            for (to, road) in shape.roads {
+                guard let old = raw.roads[to], old.at != road.at else { continue }
+                var at = old.at
+                while at != road.at {
+                    let dc = (road.at.col - at.col).signum(), dr = (road.at.row - at.row).signum()
+                    at = GridPoint(col: at.col + dc, row: at.row + dr)
+                    if shape.isRiver(at) && !raw.owns(at) { wet.append("\(to)@\(at.col),\(at.row)"); break }
+                }
+            }
+            print("🧱 \(id): took \(taken) cells, \(rivers) of them river; roads run on over a river: \(wet.isEmpty ? "none" : wet.joined(separator: " "))")
         }
     }
 

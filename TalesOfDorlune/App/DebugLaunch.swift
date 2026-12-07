@@ -866,6 +866,21 @@ enum DebugLaunch {
                     let foot = at.hasSuffix("side") ? GridPoint(col: stair.col - 1, row: stair.row) : GridPoint(col: stair.col, row: stair.row - 1)
                     session.playerPosition = grid.center(of: foot)
                 }
+            } else if at.hasPrefix("corner"), at.count == 8 {
+                // `at=cornerne` (ne, nw, se, sw): 6 cells in from that corner of the land's box (one land
+                // at a time's edge captures), on the nearest cell you can walk.
+                let grid = WorldMap(def: def)
+                let north = at.hasSuffix("ne") || at.hasSuffix("nw"), east = at.hasSuffix("ne") || at.hasSuffix("se")
+                let spot = GridPoint(col: east ? def.width - 7 : 6, row: north ? def.height - 7 : 6)
+                session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot, within: 24) ?? spot)
+            } else if at.hasPrefix("exit"), let shape = Continent.shape(of: def) {
+                // `at=exit<land>`: on the road out to that land, 7 cells in from where it leaves the box.
+                let to = String(at.dropFirst(4))
+                let grid = WorldMap(def: def)
+                if let road = shape.roads[to], let edge = def.exits.first(where: { $0.to == to })?.edge {
+                    let spot = road.at.stepped(edge.opposite, by: 7)
+                    session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot, within: 8) ?? spot)
+                }
             } else if parts.count == 2 {
                 let grid = WorldMap(def: def)
                 session.playerPosition = grid.center(of: grid.offset(parts[0], parts[1]))

@@ -1023,8 +1023,12 @@ final class WorldScene: SKScene {
     static func edgeFogColor(from texture: SKTexture, cave: Bool) -> UIColor {
         if cave { return fogColor(from: texture, cave: true) }
         let (r, g, b) = averageColor(of: texture)
-        let depth: CGFloat = 0.26
-        return UIColor(red: r * depth, green: g * depth, blue: b * depth, alpha: 1)
+        var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+        UIColor(red: r, green: g, blue: b, alpha: 1).getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+        // A deep shade at one depth whatever the ground (sand and snow went muddy, multiplied down),
+        // richer than the ground so it doesn't read grey; a near-white ground (snow) a cool slate.
+        if saturation < 0.15 { return UIColor(hue: 0.6, saturation: 0.38, brightness: 0.26, alpha: 1) }
+        return UIColor(hue: hue, saturation: min(1, saturation * 1.25), brightness: min(brightness * 0.3, 0.27), alpha: 1)
     }
 
     private func placeFence() {
