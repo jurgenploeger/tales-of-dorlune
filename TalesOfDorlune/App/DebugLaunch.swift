@@ -873,6 +873,20 @@ enum DebugLaunch {
                 let north = at.hasSuffix("ne") || at.hasSuffix("nw"), east = at.hasSuffix("ne") || at.hasSuffix("se")
                 let spot = GridPoint(col: east ? def.width - 7 : 6, row: north ? def.height - 7 : 6)
                 session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot, within: 24) ?? spot)
+            } else if at == "takenriver", let shape = Continent.shape(of: def), let raw = Continent.region(of: def) {
+                // `at=takenriver`: beside the middle of the river cells a boxed land took from a neighbour.
+                let grid = WorldMap(def: def)
+                var taken: [GridPoint] = []
+                for row in 0..<def.height {
+                    for col in 0..<def.width {
+                        let cell = GridPoint(col: col, row: row)
+                        if shape.isRiver(cell), shape.owns(cell), !raw.owns(cell) { taken.append(cell) }
+                    }
+                }
+                if !taken.isEmpty {
+                    let spot = taken[taken.count / 2]
+                    session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot, within: 12) ?? spot)
+                }
             } else if at.hasPrefix("exit"), let shape = Continent.shape(of: def) {
                 // `at=exit<land>`: on the road out to that land, 7 cells in from where it leaves the box.
                 let to = String(at.dropFirst(4))

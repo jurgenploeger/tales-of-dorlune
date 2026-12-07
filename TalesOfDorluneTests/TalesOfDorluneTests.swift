@@ -454,7 +454,8 @@ struct ContentTests {
                 for col in 0..<def.width {
                     let cell = GridPoint(col: col, row: row)
                     if raw.owns(cell) { #expect(shape.owns(cell), "\(id): lost its own \(cell)") }
-                    #expect(shape.owns(cell) == Continent.isLand(cell, from: def), "\(id): \(cell) not as land or sea should be")
+                    // Land past a neighbour's river it took is given back (`Region.boxed`): never the sea.
+                    if shape.owns(cell) { #expect(Continent.isLand(cell, from: def), "\(id): \(cell) is sea but taken") }
                 }
             }
             for neighbour in Continent.neighbours(of: def) {

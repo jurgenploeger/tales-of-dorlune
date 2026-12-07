@@ -826,12 +826,27 @@ final class ContinentScene: SKScene {
     private func canStand(at point: CGPoint) -> Bool {
         let cell = Self.cell(at: point)
         guard store.isWalkable(cell) else { return false }
+        guard !inTheMist(cell) else { return false }
         guard canCross(from: Self.cell(at: player.position), to: cell) else {
             if Self.singleLand, let crossing = crossings[cell] { sayClosed(crossing) }
             return false
         }
         return true
     }
+
+    /// Whether a cell lies in the darkest of a boxed land's edge (`mistKeepOut` cells from it), away
+    /// from a road's crossing: you're kept out of it, so you never walk in a mostly dark view (the
+    /// designer, 2026-12-07). The roads still take you to their crossings.
+    private func inTheMist(_ cell: GridPoint) -> Bool {
+        guard Self.singleLand, onlyBoxed, edgeDistance(of: cell) < Self.mistKeepOut else { return false }
+        for dr in -3...3 {
+            for dc in -3...3 where crossings[GridPoint(col: cell.col + dc, row: cell.row + dr)] != nil { return false }
+        }
+        return true
+    }
+
+    /// How near a boxed land's edge you can walk, in cells (`inTheMist`; the mist there over 60% dark).
+    static let mistKeepOut: CGFloat = 2
 
     /// When you last heard a road was closed (`sayClosed`), so it's said once every few seconds.
     private var lastClosedNotice = Date.distantPast
@@ -1736,8 +1751,10 @@ final class ContinentScene: SKScene {
     private func confine(to def: MapDef) {
         guard only != def.id else { return }
         only = def.id
-        fog = WorldScene.edgeFogColor(from: art.tileTexture(def.theme.border ?? def.theme.ground), cave: def.theme.cave != nil)
+        fog = def.theme.mist.flatMap { UIColor(hex: $0) }
+            ?? WorldScene.edgeFogColor(from: art.tileTexture(def.theme.border ?? def.theme.ground), cave: def.theme.cave != nil)
         onlyBoxed = Continent.isBoxed(def)
+        onlyBox = Continent.origin(of: def).map { ($0, GridPoint(col: $0.col + def.width - 1, row: $0.row + def.height - 1)) }
         backgroundColor = fog
         for id in Array(lands.keys) where id != def.id && id != building { letGo(id) }
         // Its cells as it's drawn (`Continent.shape`: a boxed land's whole box), the rest as painted.
@@ -1856,12 +1873,18 @@ final class ContinentScene: SKScene {
     /// land past it showed the bare fog).
     private func isForeign(_ cell: GridPoint) -> Bool {
         guard let only else { return false }
-        guard let owner = store.land(at: cell) else { return onlyBoxed }
+        guard let owner = store.land(at: cell) else {
+            // The sea in its box is its coast's (kept as drawn); only past its box is the mist.
+            guard onlyBoxed, let box = onlyBox else { return false }
+            return cell.col < box.low.col || cell.row < box.low.row || cell.col > box.high.col || cell.row > box.high.row
+        }
         return owner.id != only
     }
 
     /// Whether the land drawn on its own is a boxed one (`Continent.isBoxed`, `confine`).
     private var onlyBoxed = false
+    /// A boxed land's box, in world cells (`confine`).
+    private var onlyBox: (low: GridPoint, high: GridPoint)?
 
     /// The dark over a chunk's cells near another land (`LandEdge`), worked out off the main thread.
     private func drawEdge(of drawn: Chunk, at chunk: GridPoint) {

@@ -99,12 +99,38 @@ nonisolated struct Region: Sendable {
     func boxed(claim: (GridPoint) -> Bool?, exits: [String: Edge]) -> Region {
         let width = columns + 2 * margin
         var codes = codes
+        var claimed: [Int] = []
         for row in 0..<rows {
             for col in 0..<columns {
                 let index = (row + margin) * width + col + margin
                 guard codes[index] != 1, codes[index] != 3, let river = claim(GridPoint(col: col, row: row)) else { continue }
+                claimed.append(index)
                 codes[index] = river ? 3 : 1
             }
+        }
+        // Land taken beyond a river taken with it (a neighbour's, with no bridge of this land's over it)
+        // can't be walked to: it's given back to the mist, and the rivers along only it with it.
+        var reached = Set<Int>()
+        var queue = (0..<codes.count).filter { self.codes[$0] == 1 }
+        reached.formUnion(queue)
+        let height = rows + 2 * margin
+        while let index = queue.popLast() {
+            let x = index % width, y = index / width
+            for dy in -1...1 {
+                for dx in -1...1 {
+                    let nx = x + dx, ny = y + dy
+                    guard nx >= 0, ny >= 0, nx < width, ny < height else { continue }
+                    let next = ny * width + nx
+                    if codes[next] == 1, reached.insert(next).inserted { queue.append(next) }
+                }
+            }
+        }
+        let stranded = claimed.filter { codes[$0] == 1 && !reached.contains($0) }
+        for index in stranded { codes[index] = self.codes[index] }
+        for index in claimed where codes[index] == 3 {
+            let x = index % width, y = index / width
+            let beside = (-1...1).flatMap { dy in (-1...1).map { dx in (y + dy) * width + x + dx } }
+            if !beside.contains(where: { $0 >= 0 && $0 < codes.count && reached.contains($0) }) { codes[index] = self.codes[index] }
         }
         var roads = roads
         for (to, road) in roads where road.into == nil && road.pier == nil {

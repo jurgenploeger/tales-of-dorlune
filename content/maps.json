@@ -2075,6 +2075,7 @@
       "music": "shore",
       "theme": {
         "ground": "tile_sand",
+        "mist": "#3d2512",
         "chest": "chest_beach",
         "path": "tile_path",
         "accent": "tile_shells",
@@ -11343,6 +11344,7 @@
       "music": "meadow",
       "theme": {
         "ground": "tile_grass",
+        "mist": "#3a1631",
         "chest": "chest_candy",
         "path": "tile_sugar_path",
         "accent": "tile_flowers",

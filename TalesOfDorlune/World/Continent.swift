@@ -88,6 +88,8 @@ enum Continent {
         "meadowbrook", "sunny_meadow",
         // Batch 1 (2026-12-07): the lands round the pilot.
         "northern_grassland", "pineapple_shore", "twilight_woods", "frog_swamp", "candy_mountain", "valley_of_fear",
+        // Batch 2.
+        "swan_lake", "lotus_land", "goldburg_lake", "smiling_forest", "wolf_lair", "bluebird",
     ]
 
     /// Whether `def` is laid out and walked as its whole box (`shape(of:)`).
