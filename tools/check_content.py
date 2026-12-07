@@ -428,7 +428,7 @@ for item in items.values():
 # The top level (GameSession.levelCap) is as high as anyone climbs: there's no rebirth, so it has gear
 # of its own to show for it, a piece for every slot but the cape (capes are the weaver's) and a weapon
 # for every guild.
-LEVEL_CAP = 100
+LEVEL_CAP = 99
 top = [item for item in items.values() if item.get("level") == LEVEL_CAP]
 for slot in ("weapon", "armor", "gloves", "boots", "necklace", "accessory"):
     check(any(item["type"] == slot for item in top), f"level {LEVEL_CAP} → no {slot} for a hero at the top level")
@@ -437,6 +437,14 @@ for cls in classes["classes"]:
         check(any(item["type"] == "weapon" and cls["id"] in item.get("classes", []) for item in top),
               f"level {LEVEL_CAP} → no weapon for the {cls['id']} guild")
 check(all(item.get("level", 1) <= LEVEL_CAP for item in items.values()), f"items → none above level {LEVEL_CAP}")
+# Nothing asks for a level past the cap, or it can never be had (living_legend wanted 200 after the cap went to 100).
+for q in quests.values():
+    check(q.get("minLevel", 1) <= LEVEL_CAP, f"quest {q['id']} → minLevel above the level cap ({LEVEL_CAP})")
+    if q["objective"]["type"] == "reachLevel":
+        check(q["objective"].get("count", 1) <= LEVEL_CAP, f"quest {q['id']} → reachLevel above the level cap ({LEVEL_CAP})")
+for t in load("content/titles.json")["titles"]:
+    if t["kind"] == "level":
+        check(t.get("count", 1) <= LEVEL_CAP, f"title {t['id']} → a level above the level cap ({LEVEL_CAP})")
 
 # Armour tiers (items.json `tier`, RuneScape-style): every tier a full set (a fighter's plate, a
 # mage's robe, a tamer's hide cloak, gauntlets and boots) of one level and one colour, every tier's
@@ -1540,7 +1548,7 @@ for prize in prizes:
         check("land" not in prize, f"{where} → only a land prize names a land")
     if prize.get("kind") in ("companion", "hero"):
         check(isinstance(prize.get("level"), int) and 1 < prize["level"] <= LEVEL_CAP,
-              f"{where} → a companion or hero prize names the `level` to reach (2 to 100, the level cap)")
+              f"{where} → a companion or hero prize names the `level` to reach (2 to 99, the level cap)")
 lands_prized = [prize.get("land") for prize in prizes if prize.get("kind") == "land"]
 check(len(lands_prized) == len(set(lands_prized)), "rewards prizes → one cape a land")
 elsewhere = stocked | quest_rewards | boss_drops | {npc.get("gives") for npc in npcs.values()}

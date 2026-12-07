@@ -1055,11 +1055,11 @@
       "id": "living_legend",
       "title": "Living Legend",
       "giver": "elder",
-      "minLevel": 100,
-      "description": "Level 100! In all my years I've never seen anyone climb so high. There's no level past this one, but there is gold: Meadowbrook's oldest oak drops a leaf of gold once in a hundred years, and I've kept every one for a hero just like you. Take these first. When you're ready, I have two more tasks worthy of you.",
+      "minLevel": 99,
+      "description": "Level 99! In all my years I've never seen anyone climb so high. There's no level past this one, but there is gold: Meadowbrook's oldest oak drops a leaf of gold once in a hundred years, and I've kept every one for a hero just like you. Take these first. When you're ready, I have two more tasks worthy of you.",
       "objective": {
         "type": "reachLevel",
-        "count": 200
+        "count": 99
       },
       "reward": {
         "gold": 25000,
@@ -1074,7 +1074,7 @@
       "id": "goldleaf_warden",
       "title": "The Warden, Once More",
       "giver": "elder",
-      "minLevel": 100,
+      "minLevel": 99,
       "requires": [
         "living_legend"
       ],
@@ -1101,7 +1101,7 @@
       "id": "goldleaf_dragon",
       "title": "The Dragon at the Top",
       "giver": "elder",
-      "minLevel": 100,
+      "minLevel": 99,
       "requires": [
         "goldleaf_warden"
       ],

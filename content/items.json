@@ -6344,7 +6344,7 @@
         "magic": 8,
         "speed": 6
       },
-      "description": "For one who has raised a companion all the way to level 100. Every scratch and nuzzle on the road there is in its weave.",
+      "description": "For one who has raised a companion all the way to level 99. Every scratch and nuzzle on the road there is in its weave.",
       "color": "#1F7A8C",
       "accent": "#F7E3A1"
     },
@@ -6361,7 +6361,7 @@
         "attack": 8,
         "speed": 6
       },
-      "description": "For one who has reached level 100, as far as any hero goes. The road there is in every thread.",
+      "description": "For one who has reached level 99, as far as any hero goes. The road there is in every thread.",
       "color": "#6B2FA0",
       "accent": "#F2C14E"
     },
@@ -7777,7 +7777,7 @@
         "attack": 8,
         "magic": 4
       },
-      "level": 100,
+      "level": 99,
       "description": "Ivory plate edged with gold leaf from Meadowbrook's oldest oak. Only a hero at the very top can wear it.",
       "wear": "plate",
       "sheets": {
@@ -7862,7 +7862,7 @@
         "attack": 2,
         "magic": 2
       },
-      "level": 100,
+      "level": 99,
       "description": "A helm, to wear with the armour of the same name.",
       "color": "#BE9434",
       "accent": "#F2C230",
@@ -7926,7 +7926,7 @@
         "mp": 33,
         "hp": 52
       },
-      "level": 100,
+      "level": 99,
       "description": "White silk stitched with gold leaf from Meadowbrook's oldest oak, for a mage at the top of the world.",
       "wear": "robe",
       "pattern": "runes",
@@ -7978,7 +7978,7 @@
         "mp": 11,
         "hp": 18
       },
-      "level": 100,
+      "level": 99,
       "description": "A wizard's hat, to wear with the robe of the same name.",
       "color": "#FFEFD1",
       "accent": "#F2C230",
@@ -8008,7 +8008,7 @@
         "defense": 18,
         "hp": 56
       },
-      "level": 100,
+      "level": 99,
       "description": "Ivory gauntlets with a gold leaf on the back of each hand. What you hold, you hold for good.",
       "color": "#ECE2C8"
     },
@@ -8024,7 +8024,7 @@
         "defense": 16,
         "hp": 36
       },
-      "level": 100,
+      "level": 99,
       "description": "They've walked every road there is. A gold leaf at each heel, like a little wing.",
       "color": "#ECE2C8"
     },
@@ -11737,7 +11737,7 @@
         "mp": 46,
         "hp": 90
       },
-      "level": 100,
+      "level": 99,
       "description": "A single gold leaf from Meadowbrook's oldest oak. It never wilts.",
       "color": "#F0C030",
       "accent": "#FFF4A8"
@@ -11754,7 +11754,7 @@
         "magic": 22,
         "speed": 10
       },
-      "level": 100,
+      "level": 99,
       "description": "A gold band with a leaf curled round it, still green at the tip. Elder Oak's thank-you for the long climb."
     },
     {
@@ -11771,7 +11771,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 100,
+      "level": 99,
       "description": "A long ivory blade with two gold leaves for a guard, given only to heroes at the top."
     },
     {
@@ -11787,7 +11787,7 @@
       "classes": [
         "fighter"
       ],
-      "level": 100,
+      "level": 99,
       "description": "An ivory crescent on a handle of heart-oak. It cuts as clean as the first frost."
     },
     {
@@ -11803,7 +11803,7 @@
       "classes": [
         "mage"
       ],
-      "level": 100,
+      "level": 99,
       "glow": "#FFF3C0",
       "glowAt": [46, 12],
       "description": "Heartwood from Meadowbrook's oldest oak, crowned with gold leaves round a light that never dims."
@@ -11822,7 +11822,7 @@
       "classes": [
         "tamer"
       ],
-      "level": 100,
+      "level": 99,
       "description": "A lash of braided gold with a leaf at its tip. Beasts follow it as leaves follow the wind."
     },
     {
@@ -12689,7 +12689,7 @@
         "#c89e3b",
         "#dab55f"
       ],
-      "level": 100
+      "level": 99
     },
     {
       "id": "goldleaf_pantaloons",
@@ -12708,7 +12708,7 @@
         "#c7bca4",
         "#dacfb5"
       ],
-      "level": 100
+      "level": 99
     },
     {
       "id": "copper_legplates",

@@ -1,16 +1,19 @@
 import Foundation
 import StoreKit
 
-/// Level-cap heroes (100) to test with, one of each class (the user, 2026-12-02: "3 characters that are lvl
-/// 200 but each have a different class", in TestFlight and in Xcode, keeping the existing Jurgen).
+/// Level-cap heroes (99) to test with, one of each class (the user, 2026-12-02: "3 characters that are lvl
+/// 200 but each have a different class", in TestFlight and in Xcode, keeping the existing Jurgen), and
+/// one who has beaten the game (the user, 2026-12-07: "one that has everything unlocked, basically beat
+/// the game (every quest etc)"): `makeLegend`.
 /// Title screen → Settings → Advanced → Developer. Only in debug builds and TestFlight, never in the
 /// App Store's (`isAvailable`).
 ///
 /// It keeps the game whose hero is Jurgen (the most recently played, if there are several), raises
 /// him to the level cap if he isn't, deletes every other game, and adds a level-cap hero for each class
 /// Jurgen isn't, with every class skill learned and their points spent, the best gear they can wear,
-/// a level-cap companion, plenty of gold and every land visited. Pressed again, the two added heroes
-/// are made afresh. With no Jurgen it deletes nothing and adds one hero of each class.
+/// a level-cap companion, plenty of gold and every land visited. Pressed again, the added heroes
+/// are made afresh. With no Jurgen it deletes nothing and adds one hero of each class. The legend
+/// is added either way.
 enum TestHeroes {
     static let keptName = "Jurgen"
     static let classes = ["fighter", "mage", "tamer"]
@@ -72,14 +75,15 @@ enum TestHeroes {
             let slot = make(classID)
             firstAdded = firstAdded ?? slot
         }
-        return kept?.slot ?? firstAdded
+        let legend = makeLegend()
+        return kept?.slot ?? firstAdded ?? legend
     }
 
     /// Jurgen to the level cap, his gear and skills as he has them (the skills a level unlocks wait at his
     /// guild, marked NEW). A novice joins the class the others don't take: the Beast Tamers.
     private static func raise(_ session: GameSession) {
         let before = Set(session.learnableSkills.map(\.id))
-        if session.data.hero.level < GameSession.levelCap {
+        if session.data.hero.level != GameSession.levelCap {
             session.data.hero.level = GameSession.levelCap
             session.data.hero.exp = 0
         }
@@ -93,10 +97,17 @@ enum TestHeroes {
 
     /// A new level-cap hero of `classID`, saved in a slot of its own; returns the slot.
     private static func make(_ classID: String) -> String {
+        let session = levelCapHero(classID, name: nil, slot: "test-\(classID)")
+        SaveStore.save(session.data)
+        return session.data.slot ?? "test-\(classID)"
+    }
+
+    /// A level-cap hero of `classID` with every class skill, the best gear and a level-cap companion,
+    /// not saved yet.
+    private static func levelCapHero(_ classID: String, name given: String?, slot: String, race: String? = nil, pet: String? = nil) -> GameSession {
         let look = looks[classID] ?? ("human", "jelly")
-        let name = "Test " + (Content.shared.classDef(classID).name.split(separator: " ").last.map(String.init) ?? classID)
-        let session = GameSession.newGame(name: String(name.prefix(12)), raceID: look.race)
-        let slot = "test-\(classID)"
+        let name = given ?? "Test " + (Content.shared.classDef(classID).name.split(separator: " ").last.map(String.init) ?? classID)
+        let session = GameSession.newGame(name: String(name.prefix(12)), raceID: race ?? look.race)
         session.data.slot = slot
         session.data.hero.classID = classID
         session.data.hero.level = GameSession.levelCap
@@ -106,13 +117,70 @@ enum TestHeroes {
         learnEverything(session)
         dress(session)
         session.restoreHero()
-        if let pet = session.makePet(species: look.pet, level: GameSession.levelCap) {
+        if let pet = session.makePet(species: pet ?? look.pet, level: GameSession.levelCap) {
             session.addPet(pet, countsForQuests: false)
             session.spendSkillPointsEvenly(for: pet.id)
             session.data.activePetID = pet.id
         }
+        return session
+    }
+
+    static let legendSlot = "test-legend"
+
+    /// A level-cap Fighter who has beaten the game, made afresh each time: every quest handed in
+    /// (so every road, waystone and quest treasure is open), every boss beaten, every land visited
+    /// and every cave's map seen, every monster in the Monster Book with its card and its
+    /// milestones paid, every title earned and every cape woven (in the bank, with the quest
+    /// treasures, so the bag has room). Chests are left closed, to test opening them.
+    @discardableResult
+    static func makeLegend() -> String {
+        let session = levelCapHero("fighter", name: "Test Legend", slot: legendSlot, race: "human", pet: "pineapple")
+        let content = Content.shared
+        let finished = Date()
+        for (index, quest) in content.quests.enumerated() {
+            let pay = session.questPay(quest)
+            let when = finished.addingTimeInterval(Double(index - content.quests.count) * 60)
+            session.data.quests[quest.id] = QuestProgress(state: .completed, count: session.goal(of: quest),
+                                                          paidGold: pay.gold, paidEXP: pay.exp, taken: when, finished: when)
+        }
+        var bank = session.data.bank ?? [:]
+        var given = Set(session.data.questTreasuresGiven ?? [])
+        for quest in content.quests {
+            for id in quest.reward.items ?? [] where content.isQuestTreasure(id) && !given.contains(id) && content.item(id) != nil {
+                bank[id, default: 0] += 1
+                given.insert(id)
+            }
+        }
+        session.data.questTreasuresGiven = given.sorted()
+        let bosses = content.maps.flatMap { $0.npcs ?? [] }.filter { $0.role == .boss }.map(\.id)
+        session.data.defeatedBosses = Array(Set(bosses)).sorted()
+        session.data.visitedMaps = content.maps.map(\.id)
+        var explored = session.data.explored ?? [:]
+        for map in content.maps where map.theme.cave != nil {
+            explored[map.id] = Data(repeating: 0xFF, count: (map.width * map.height + 7) / 8)
+        }
+        session.data.explored = explored
+        var cards = session.data.cards ?? [:]
+        for monster in content.monsters {
+            session.beatMonster(monster.id, level: max(1, content.cardLevel(monster.id)))
+            cards[monster.id] = 1
+        }
+        session.data.cards = cards
+        session.claimBookMilestones()
+        // What the rest of the titles count, met too (bounties, daily gifts), then every title earned:
+        // friends and companions it'd take hours to gather count as met as well.
+        session.data.bountiesDone = max(session.data.bountiesDone ?? 0, content.titles.filter { $0.kind == .bounties }.compactMap(\.count).max() ?? 0)
+        session.data.giftDays = max(session.data.giftDays ?? 0, content.titles.filter { $0.kind == .days }.compactMap(\.count).max() ?? 0)
+        session.checkTitles(quietly: true)
+        session.data.titles = content.titles.map(\.id)
+        for prize in session.prizes where content.item(prize.item) != nil && !session.owns(prize.item) {
+            bank[prize.item, default: 0] += 1
+        }
+        session.data.bank = bank
+        session.data.capesTold = session.prizes.map(\.item)
+        session.restoreHero()
         SaveStore.save(session.data)
-        return slot
+        return legendSlot
     }
 
     /// Every skill the class has by the level cap, then the points left a level at a time round them.
