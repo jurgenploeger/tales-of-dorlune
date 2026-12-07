@@ -253,6 +253,8 @@ final class ContinentScene: SKScene {
     private var hostLand: String?
     /// Set while a window or a battle is up (`MapScene`).
     var isInputLocked = false
+    /// Pinch to zoom (`PinchZoom`), kept all session in `WorldScene.zoom`.
+    private lazy var pinch = PinchZoom(camera: cam, read: { WorldScene.zoom }, write: { WorldScene.zoom = $0 })
     /// Debug launches walking you about (`crossing`): no battles on the way.
     var holdsEncounters = false
     private var stepsSinceBattle = 0
@@ -528,7 +530,12 @@ final class ContinentScene: SKScene {
     }
 
     override func didMove(to view: SKView) {
-        cam.setScale(1 / WorldScene.zoom)
+        pinch.isEnabled = { [unowned self] in !isInputLocked && placed }
+        pinch.onBegin = { [unowned self] in
+            player.path = []
+            talkTarget = nil
+        }
+        pinch.attach(to: view)
         lastUpdate = 0
         // Back from a battle or a cave: the chunks round you made afresh (`redraw`), and the rest as
         // you come near them (`stale`), meanwhile with the ground of lands laid out since; then the
@@ -553,6 +560,10 @@ final class ContinentScene: SKScene {
         // Back from a battle, its song again, the victory tune fading out first (it stayed silent
         // till the next land's).
         if let here { MusicPlayer.shared.play(here.music, fade: Self.musicFade) }
+    }
+
+    override func willMove(from view: SKView) {
+        pinch.detach(from: view)
     }
 
     /// Where a land's own points lie in the continent's: its origin, projected.

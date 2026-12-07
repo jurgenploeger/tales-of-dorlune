@@ -590,6 +590,7 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   frames are drawn, `tone`: recoloured by `ToneMap` against the colour tables' source shades, not exact lookups).
   Shown only with the debug flag `cartoon` (`cartoondye=<dye>`) until the user turns it on; saves don't change.
 - Wearables paused (Jurgen, 2026-12-07: a clean slate, only the starter outfit first): `ItemType.pausedWearables`
+- Pinch to zoom is back (Jurgen, 2026-12-07; gone from 0.9.293 to 0.9.320): `PinchZoom` on the continent and in caves, `WorldScene.zoomRange` 0.85 to 2.2, a little give past the ends easing back; the continent's zoom kept all session (`WorldScene.zoom`), a cave starting at 1 (`caveStart`). Not while input is locked. Pixel art stays nearest filtered, unsnapped (no seams seen at fractional zooms).
 - Hero titles paused (Jurgen, 2026-12-07: "remove the hero titles from the game for now"): `GameSession.titlesPaused` hides the Character window's Titles page, the worn title, other adventurers' titles and the "New title" lines; titles are still earned and saved (`data.titles`, `data.title`). Set it false to bring them back.
   (armour, legs, hats, gloves, boots, necklaces, accessories, capes; not weapons). Nobody is drawn in them
   (`GameSession.registerArt`), `equipIssue` refuses them, and the paper doll, Bag, shops, trades, smith, the weaver's
