@@ -1008,7 +1008,7 @@ final class WorldScene: SKScene {
         return (CGFloat(pixel[0]) / 255, CGFloat(pixel[1]) / 255, CGFloat(pixel[2]) / 255)
     }
 
-    private static func fogColor(from texture: SKTexture, cave: Bool) -> UIColor {
+    static func fogColor(from texture: SKTexture, cave: Bool) -> UIColor {
         let (r, g, b) = averageColor(of: texture)
         let average = [r, g, b]
         let haze: [CGFloat] = cave ? [0.05, 0.04, 0.06] : [0.86, 0.9, 0.94]

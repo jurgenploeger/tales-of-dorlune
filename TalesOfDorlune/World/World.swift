@@ -281,6 +281,28 @@ nonisolated final class World: @unchecked Sendable {
         return at
     }
 
+    /// One land at a time (`ContinentScene.singleLand`, `LandEdge`): where someone saved at `cell` of
+    /// `land` stands, on that land's own ground and at least `margin` cells from another land, so no
+    /// save sets a hero down in the dark at its edge or over the border, nearest ring first (after
+    /// `landing`). Nil if nothing in reach.
+    func landing(for cell: GridPoint, in land: String, margin: CGFloat, within reach: Int = 48) -> GridPoint? {
+        func fits(_ candidate: GridPoint) -> Bool {
+            guard self.land(at: candidate)?.id == land, isWalkable(candidate) else { return false }
+            return LandEdge.distance(of: candidate) { other in self.land(at: other).map { $0.id != land } ?? false } >= margin
+        }
+        let start = landing(for: cell).flatMap { self.land(at: $0)?.id == land ? $0 : nil } ?? cell
+        if fits(start) { return start }
+        for radius in 1...max(1, reach) {
+            for dr in -radius...radius {
+                for dc in -radius...radius where max(abs(dr), abs(dc)) == radius {
+                    let candidate = GridPoint(col: start.col + dc, row: start.row + dr)
+                    if fits(candidate), pocket(around: candidate) == nil { return candidate }
+                }
+            }
+        }
+        return nil
+    }
+
     /// The shortest way from one world cell to another over cells you can walk on, within `reach`
     /// cells of the start either way: the cells after `start`, `goal` last; empty if there's none
     /// in reach (or `start` is `goal`). A* over the store in a window round you, rather than a graph

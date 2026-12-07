@@ -146,7 +146,11 @@ import SpriteKit
 ///   walk=dx_dy     once the map is up, the hero walks a loop that way (walk=1_0: east, a step up, west,
 ///                  a step down) over and over, with no fights, so a still catches them mid-stride
 ///   glide=dx_dy    once the map is up, push the stick that way 1.2 s, let go 2 s, back, let go (ice glide)
+///   walkout=<land> once the map is up, walk over the road's crossing into that land (one land at a time)
 ///   tapwalk=dx_dy  once the map is up, tap the cell that far away, then back, every 5 s
+///   openworld      the continuous world (no black edges, no loading card between lands)
+///   bench=<s>      frame timing on, 20 s still, then 24 cells east every 8 s; per second fps, frame
+///                  time, worst frame and memory to Documents/bench.jsonl (a phone's numbers)
 ///   side=k         with bridge=: start k lanes out beside the deck (-k: the other side), on the water
 ///   hour=<h>       the calendar starts at that hour of the day (0-23: 21 for night, 18 for dusk)
 ///   date=<MM-DD>   it's that day (or YYYY-MM-DD) for the festive seasons and the daily gift
@@ -163,6 +167,16 @@ import SpriteKit
 ///   chibi          opt into the private 64 px sprite fittings
 ///   use=<item>     with menu=bag: the window for who gets that item is open (a potion, or a toy)
 enum DebugLaunch {
+    /// The app's memory as the system counts it against its limit (phys_footprint), in MB.
+    static func footprintMB() -> Double {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        return result == KERN_SUCCESS ? (Double(info.phys_footprint) / 1_048_576).rounded() : -1
+    }
+
     private static var flags: [String: String] {
         #if DEBUG
         let raw = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_DEBUG"] ?? ""
@@ -178,6 +192,8 @@ enum DebugLaunch {
     }
 
     static let previewsChibi = flags["chibi"] != nil
+    /// `openworld`: the one continuous world again, every land round you drawn (`ContinentScene.singleLand`).
+    static let opensWorld = flags["openworld"] != nil
     static var reducesBattleMotion: Bool { flags["stillfx"] != nil }
     /// Fixed Rat Cavern lineup and a local geometry/action receipt for a new synthetic game.
     static var checksCaptureCrowd: Bool { isActive && flags["capturecrowd"] != nil }
@@ -1300,6 +1316,60 @@ enum DebugLaunch {
                         }
                     }
                 }
+            }
+        }
+        #if DEBUG
+        // `bench=<seconds>`: the frame timing on, 20 s standing, then 24 cells east every 8 s (about
+        // the land a walk brings in that long), each second's frame rate, frame time, worst frame
+        // and memory written to Documents/bench.jsonl (and the log), for a phone's numbers.
+        if let seconds = flags["bench"].flatMap(Double.init) {
+            Task {
+                for _ in 0..<720 where !(coordinator.isReady && coordinator.mapScene.view != nil) {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                coordinator.mapScene.holdsEncounters = true
+                FrameTiming.isOn = true
+                let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("bench.jsonl")
+                try? Data().write(to: url)
+                let began = Date()
+                var lastJump = began.addingTimeInterval(12)
+                while Date().timeIntervalSince(began) < seconds {
+                    try? await Task.sleep(for: .seconds(1))
+                    let t = Date().timeIntervalSince(began)
+                    if ContinentScene.singleLand {
+                        // One land at a time: over the roads to Sunny Meadow at 40 s, Twilight Woods at 90.
+                        for (at, land) in [(40, "sunny_meadow"), (90, "twilight_woods")] where Int(t) == at {
+                            (coordinator.mapScene as? ContinentScene)?.crossForDebug(land)
+                        }
+                    } else if t > 20, Date().timeIntervalSince(lastJump) >= 8 {
+                        (coordinator.mapScene as? ContinentScene)?.jumpForDebug(24, 0)
+                        lastJump = Date()
+                    }
+                    let head = FrameTiming.shared.summary.split(separator: "\n").map(String.init)
+                    let land = (coordinator.mapScene as? ContinentScene)?.here?.id ?? "-"
+                    let line: [String: Any] = ["t": Int(t), "timing": head, "footprintMB": Self.footprintMB(), "land": land,
+                                               "ready": coordinator.isReady]
+                    if let data = try? JSONSerialization.data(withJSONObject: line), let handle = try? FileHandle(forWritingTo: url) {
+                        handle.seekToEndOfFile()
+                        handle.write(data + Data("\n".utf8))
+                        try? handle.close()
+                    }
+                    NSLog("BENCH %@", String(data: (try? JSONSerialization.data(withJSONObject: line)) ?? Data(), encoding: .utf8) ?? "")
+                }
+                NSLog("BENCH done")
+            }
+        }
+        #endif
+        // `walkout=<land>`: once the map is up (and 4 s on), walk to where the road to that land
+        // crosses the border, into the dark and through the loading card (one land at a time).
+        if let land = flags["walkout"] {
+            Task {
+                for _ in 0..<720 where !(coordinator.isReady && coordinator.mapScene.view != nil) {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                coordinator.mapScene.holdsEncounters = true
+                try? await Task.sleep(for: .seconds(4))
+                (coordinator.mapScene as? ContinentScene)?.walkOutForDebug(land)
             }
         }
         if let tap = flags["tapwalk"] {
