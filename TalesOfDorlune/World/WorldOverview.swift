@@ -71,7 +71,7 @@ final class WorldOverview {
                 let next = wanted.compactMap { id in left.firstIndex { $0.id == id } }.first ?? 0
                 let def = left.remove(at: next)
                 guard images[def.id] == nil, pending[def.id] == nil else { continue }
-                let around = Continent.neighbourhood(of: def)
+                let around = Continent.neighbourhood(of: def, boxed: false)
                 let map = await Task.detached(priority: .utility) { await MapLayouts.shared.lay(def, caves: caves, around: around) }.value
                 let people = Self.spots(of: map)
                 // Planned as the continent plans it (`LandPlanner`, seeded, so the same), for its own trees and

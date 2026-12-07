@@ -50,7 +50,10 @@ final class ContinentScene: SKScene {
         /// first wanted; and remembered for the world map and the lands round it (`WorldOverview`).
         lazy var overview: CGImage = {
             let image = WorldScene.illustrated(of: self.map, plan: self.stage.plan, art: ArtLibrary.shared)
-            WorldOverview.shared.remember(self.def.id, image, spots: WorldOverview.spots(of: self.map))
+            // A land drawn as its box (`Continent.isBoxed`) isn't the world map's: that keeps its shape.
+            if !Continent.isBoxed(self.def) {
+                WorldOverview.shared.remember(self.def.id, image, spots: WorldOverview.spots(of: self.map))
+            }
             return image
         }()
 
@@ -1736,6 +1739,10 @@ final class ContinentScene: SKScene {
         fog = WorldScene.fogColor(from: art.tileTexture(def.theme.border ?? def.theme.ground), cave: def.theme.cave != nil)
         backgroundColor = fog
         for id in Array(lands.keys) where id != def.id && id != building { letGo(id) }
+        // Its cells as it's drawn (`Continent.shape`: a boxed land's whole box), the rest as painted.
+        store.focus(on: def.id, shape: Continent.shape(of: def))
+        if let land = lands[def.id] { store.add(land.map) }
+        placeholderRoadCells = [:]
         for key in Array(chunks.keys) { dropChunk(key) }
         edgeDistances = [:]
         for (_, entry) in liftedNodes { entry.node.zPosition = entry.z }
@@ -3107,7 +3114,7 @@ final class ContinentScene: SKScene {
     /// `placeholderRoads` worked out, its box starting at the world cell `origin`.
     static func placeholderRoads(of def: MapDef, origin: GridPoint) -> Set<GridPoint> {
         var cells: Set<GridPoint> = []
-        if let region = Content.shared.regions[def.id] {
+        if let region = Continent.shape(of: def) {
             func point(_ pair: [Int]) -> CGPoint {
                 CGPoint(x: CGFloat(region.middle.col + (pair.first ?? 0)) + 0.5, y: CGFloat(region.middle.row + (pair.count > 1 ? pair[1] : 0)) + 0.5)
             }

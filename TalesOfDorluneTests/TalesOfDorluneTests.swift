@@ -269,8 +269,10 @@ struct ContentTests {
         for def in content.maps {
             guard let origin = content.world[def.id], let region = content.regions[def.id] else { continue }
             let ours = ContinentScene.placeholderRoads(of: def, origin: origin)
+            // A boxed land's road leaves through its box's side (`boxedLandsFillTheirBoxes`): one land at
+            // a time it doesn't run on into the next one's.
             for exit in def.exits where exit.ship != true {
-                guard let next = content.map(exit.to), let there = content.world[next.id], let road = region.roads[exit.to] else { continue }
+                guard let next = content.map(exit.to), !Continent.isBoxed(def), !Continent.isBoxed(next), let there = content.world[next.id], let road = region.roads[exit.to] else { continue }
                 crossings += 1
                 let theirs = ContinentScene.placeholderRoads(of: next, origin: there)
                 let here = GridPoint(col: road.at.col + origin.col, row: road.at.row + origin.row)
@@ -305,7 +307,7 @@ struct ContentTests {
             guard let origin = content.world[def.id], let region = content.regions[def.id] else { continue }
             // (Over the sea by ship, the road ends at a harbor: `harborsSailBetweenTheLands`.)
             for exit in def.exits where exit.ship != true {
-                guard let next = content.map(exit.to), let there = content.world[next.id],
+                guard let next = content.map(exit.to), !Continent.isBoxed(def), !Continent.isBoxed(next), let there = content.world[next.id],
                       let crossing = region.roads[exit.to], let back = content.regions[next.id]?.roads[def.id] else { continue }
                 // The two crossings are side by side, over the line the way the exit goes.
                 let over = crossing.at.stepped(exit.edge)
@@ -335,8 +337,10 @@ struct ContentTests {
             maps[def.id] = made
             return made
         }
-        for def in content.maps where content.world[def.id] != nil {
-            for here in Continent.neighbours(of: def) {
+        // A land drawn as its box (`Continent.isBoxed`) meets the others along its box's edge, one land
+        // at a time: its borders aren't theirs (`boxedLandsFillTheirBoxes`).
+        for def in content.maps where content.world[def.id] != nil && !Continent.isBoxed(def) {
+            for here in Continent.neighbours(of: def) where !Continent.isBoxed(here.def) {
                 guard let back = Continent.neighbours(of: here.def).first(where: { $0.def.id == def.id }) else {
                     Issue.record("\(here.def.id) doesn't see \(def.id) next door")
                     continue
@@ -431,6 +435,33 @@ struct ContentTests {
                     #expect(reached.contains(neighbour.def.id),
                             "\(def.id) | \(neighbour.def.id): open with only \(done.sorted()) done, but no road leads there yet")
                 }
+            }
+        }
+    }
+
+    /// One land at a time, a boxed land (`Continent.shape`) is its whole box but the sea: every cell
+    /// any land's shape had is its own, the sea's stays the sea, and each road to a land next door
+    /// leaves through the box's side onto that land.
+    @Test func boxedLandsFillTheirBoxes() throws {
+        for id in Continent.boxedLands.sorted() {
+            let def = try #require(content.map(id))
+            guard Continent.isBoxed(def) else { continue }
+            let raw = try #require(Continent.region(of: def)), shape = try #require(Continent.shape(of: def))
+            #expect(shape.isBoxed)
+            for row in 0..<def.height {
+                for col in 0..<def.width {
+                    let cell = GridPoint(col: col, row: row)
+                    if raw.owns(cell) { #expect(shape.owns(cell), "\(id): lost its own \(cell)") }
+                    #expect(shape.owns(cell) == Continent.isLand(cell, from: def), "\(id): \(cell) not as land or sea should be")
+                }
+            }
+            for neighbour in Continent.neighbours(of: def) {
+                guard let exit = neighbour.exit, shape.roads[exit.to]?.into == nil, shape.roads[exit.to]?.pier == nil,
+                      let at = neighbour.road, let gate = neighbour.gate(of: exit) else { continue }
+                #expect(at.col == 0 || at.row == 0 || at.col == def.width - 1 || at.row == def.height - 1,
+                        "\(id) | \(neighbour.def.id): the road doesn't reach the box's side")
+                #expect(Continent.owner(of: gate, from: def)?.id == neighbour.def.id, "\(id) | \(neighbour.def.id): the road leaves onto another land")
+                #expect(neighbour.border.contains { $0.outside == gate }, "\(id) | \(neighbour.def.id): no crossing at the road")
             }
         }
     }
