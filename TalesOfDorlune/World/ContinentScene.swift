@@ -1983,8 +1983,10 @@ final class ContinentScene: SKScene {
 
     /// While the land you stand on isn't laid out yet (`id`), a note above you with its name and how
     /// far its build has come, so its plain ground reads as on its way; gone once it's in.
+    /// One land at a time, never: the loading card shows how far the next land has come, and the
+    /// note only showed grey under the crossing's black (design review, 2026-12-07).
     private func showLoading(_ id: String?) {
-        guard let id, let def = Content.shared.map(id) else {
+        guard !Self.singleLand, let id, let def = Content.shared.map(id) else {
             loadingNote?.run(.sequence([.fadeOut(withDuration: 0.4), .removeFromParent()]))
             loadingNote = nil
             return
