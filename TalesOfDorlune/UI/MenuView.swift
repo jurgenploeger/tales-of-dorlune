@@ -230,6 +230,8 @@ extension MenuView {
                     session.activeQuests.contains { session.status(of: $0) == .ready }
                 case .daily:
                     (session.data.bounties?.bounties ?? []).contains { $0.isDone && !$0.claimed } || session.canClaimBountyBonus
+                case .achievements:
+                    session.hasUnseenAchievements
                 }
             }
         case .settings:
@@ -2291,11 +2293,14 @@ private nonisolated enum QuestsPage: String, CaseIterable {
     case quests
     /// The day's bounties, their bonus and the daily gift.
     case daily
+    /// Goals across the game (`AchievementsSection`).
+    case achievements
 
     var title: String {
         switch self {
         case .quests: L("Quests")
         case .daily: L("Daily challenges")
+        case .achievements: L("Achievements")
         }
     }
 }
@@ -2360,6 +2365,8 @@ private struct QuestsTab: View {
                 questList
             case .daily:
                 BountiesSection(session: session)
+            case .achievements:
+                AchievementsSection(session: session)
             }
         }
     }

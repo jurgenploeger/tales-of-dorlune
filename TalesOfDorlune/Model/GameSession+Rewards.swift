@@ -52,6 +52,8 @@ extension GameSession {
     func checkTitles(quietly: Bool = false) -> [TitleDef] {
         // And the capes newly earned, which the weaver weaves.
         defer { tellOfCapes(quietly: quietly) }
+        // Every place progress is made checks the titles, so the achievements are checked here too.
+        checkAchievements(quietly: quietly)
         let new = content.titles.filter { title in
             guard !hasEarned(title) else { return false }
             let progress = titleProgress(title)

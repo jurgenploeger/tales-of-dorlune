@@ -1223,6 +1223,30 @@ nonisolated struct TitleDef: Decodable, Identifiable, Sendable {
     var tier: Int { min(5, max(1, rank ?? 1)) }
 }
 
+/// An achievement (content/achievements.json, `GameSession+Achievements`): what earns it is `kind`, with
+/// `count` (nil: all there are) and `target` (one quest or boss). Separate from the hero titles.
+nonisolated struct AchievementDef: Decodable, Identifiable, Sendable {
+    nonisolated enum Kind: String, Decodable, Sendable {
+        case quest, path, quests, bounties, level, skills, lands, caves, chests, book, cards, defeated, bosses, boss
+        case companions, companionLevel, friends, trades, days, seasons, gold
+    }
+    /// The groups the list shows them in, in this order.
+    nonisolated enum Family: String, Decodable, Sendable, CaseIterable {
+        case story, quests, growth, exploration, monsters, battle, bosses, companions, social, daily, wealth
+    }
+    let id: String
+    let family: Family
+    let kind: Kind
+    let count: Int?
+    let target: String?
+    let name: String
+    let text: String
+    /// 1 bronze, 2 silver, 3 gold.
+    let tier: Int
+    /// badge:<name> (art/achievements), icon:<GameIcon>, sprite:<art id> or boss.
+    let art: String?
+}
+
 /// Reasons to come back (content/rewards.json): the daily gift's round, the daily bounties' rules,
 /// the least a quest pays and the Monster Book's milestones.
 nonisolated struct RewardsDef: Decodable, Sendable {
@@ -1395,6 +1419,7 @@ private nonisolated struct MapsFile: Decodable { let start: String; let maps: [M
 private nonisolated struct MusicFile: Decodable { let songs: [SongDef]; let instruments: [InstrumentDef]? }
 private nonisolated struct ChangelogFile: Decodable { let releases: [ReleaseNote] }
 private nonisolated struct TitlesFile: Decodable { let titles: [TitleDef] }
+private nonisolated struct AchievementsFile: Decodable { let achievements: [AchievementDef] }
 /// content/world.json (tools/world_layout.py): each land's box, middle, roads and shape.
 private nonisolated struct WorldFile: Decodable {
     nonisolated struct Road: Decodable {
@@ -1447,6 +1472,7 @@ final class Content {
         let moderation: ModerationDef
         let releases: [ReleaseNote]
         let titles: [TitleDef]
+        let achievements: [AchievementDef]
         let rewards: RewardsDef
         /// Where each outdoor land lies on the continent (content/world.json).
         let world: [String: GridPoint]
@@ -1491,6 +1517,7 @@ final class Content {
     /// Newest first.
     var releases: [ReleaseNote] { loaded.releases }
     var titles: [TitleDef] { loaded.titles }
+    var achievements: [AchievementDef] { loaded.achievements }
     var rewards: RewardsDef { loaded.rewards }
     /// Where each outdoor land lies on the one continent (content/world.json): the world cell its
     /// south-west cell sits on, columns east and rows north. Caves aren't on it.
@@ -1592,6 +1619,7 @@ final class Content {
             moderation: load("moderation"),
             releases: (load("changelog") as ChangelogFile).releases,
             titles: (load("titles") as TitlesFile).titles,
+            achievements: (load("achievements") as AchievementsFile).achievements,
             rewards: load("rewards"),
             world: worldFile.lands.mapValues(point),
             regions: regions,

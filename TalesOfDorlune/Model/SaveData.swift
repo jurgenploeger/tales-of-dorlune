@@ -206,6 +206,13 @@ nonisolated struct SaveData: Codable, Sendable {
     /// Titles earned (content/titles.json ids), and the one worn over your name.
     var titles: [String]?
     var title: String?
+    /// Achievements earned (content/achievements.json ids), for good: nil until the game first looks
+    /// (`GameSession.checkAchievements`), which then earns quietly what the save already deserves.
+    var achievements: [String]?
+    /// When each was earned, where that's known: those earned on that first look have no date.
+    var achievementDates: [String: Date]?
+    /// The earned ones you've seen in the list (the gold dot is on the rest).
+    var achievementsSeen: [String]?
     /// The Monster Book's milestones already paid (kinds of monster met).
     var bookRewards: [Int]?
     /// The status capes you've been told you can have (rewards.json `prizes`, by item id).
