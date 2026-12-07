@@ -4,17 +4,6 @@
       "filename": "seal_badge_light.png",
       "idiom": "universal",
       "scale": "1x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "seal_badge_dark.png",
-      "idiom": "universal",
-      "scale": "1x"
     }
   ],
   "info": {

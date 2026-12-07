@@ -1,13 +1,12 @@
 import ImageIO
 import SwiftUI
 
-/// Alpha masks shared by the branded sky and the loading curtain. SwiftUI supplies the day or night tint.
+/// Alpha masks shared by the branded sky and the loading curtain. SwiftUI supplies the tint.
 enum SkyArt: String, CaseIterable {
     case horizon = "sky_horizon"
     case far = "sky_cloud_far"
     case middle = "sky_cloud_middle"
     case near = "sky_cloud_near"
-    case star = "sky_star"
 
     static func load(_ item: Self, in bundle: Bundle = .main) -> CGImage? {
         guard let url = bundle.url(forResource: item.rawValue, withExtension: "png", subdirectory: "art/sky"),
@@ -58,17 +57,8 @@ enum Brand {
     /// that the white clouds melt into it (sky light did).
     static let skyHaze = Color(red: 0.788, green: 0.914, blue: 1)      // #C9E9FF
 
-    /// The same sky at night, for Dark Mode: a clear night in blues, deepest navy overhead to a
-    /// lighter blue along the horizon, as the day's goes from sky deep to haze. (Until 0.9 it was the
-    /// dark app icon's indigo, navy and teal, as the day's was the icon's lavender, sky and mint.)
-    static let nightTop = Color(red: 0.043, green: 0.082, blue: 0.22)  // #0B1538
-    static let night = Color(red: 0.07, green: 0.13, blue: 0.33)       // #122154
-    static let nightBottom = Color(red: 0.114, green: 0.227, blue: 0.439) // #1D3A70
-    /// The night's clouds, lit by the moon.
-    static let moonCloud = Color(red: 0.3, green: 0.38, blue: 0.52)    // #4D6185
-
-    /// Lettering straight on the sky (not on a window or a button): deep navy by day, cream at night.
-    static let skyText = Color.adaptive(light: HUDStyle.ink, dark: HUDStyle.cream)
+    /// Lettering straight on the sky (not on a window or a button): deep navy.
+    static let skyText = HUDStyle.ink
 }
 
 /// Where the sky's soft light sits: the middle of the world's name in the logo (Logo.png, drawn by
@@ -113,21 +103,11 @@ extension View {
 
 /// The sky behind the title and loading screens: a clear day in the brand blue, sky deep overhead
 /// through sky blue to a pale haze behind the clouds, a soft light behind the logo, and clouds
-/// along the bottom. No sun rays: fanned out round the logo they looked cheap. In Dark Mode it's a
-/// clear night: deep navy overhead to a lighter blue at the horizon, the light faint, the clouds
-/// moonlit and a scatter of stars.
+/// along the bottom. No sun rays: fanned out round the logo they looked cheap.
+/// Always the day sky: the game has one look, light (Jurgen, 2026-12-07).
 struct TalesOfDorluneSky: View {
     /// Where the soft light sits, as a share of the screen: behind the logo.
     var raysFrom = UnitPoint(x: 0.5, y: 0.3)
-    @Environment(\.colorScheme) private var colorScheme
-
-    /// The night's stars: where, as shares of the screen, and how big, in points. Kept to the
-    /// sky's upper part and its edges, clear of the logo and the clouds.
-    private static let stars: [(x: CGFloat, y: CGFloat, size: CGFloat)] = [
-        (0.08, 0.06, 3), (0.22, 0.14, 2), (0.9, 0.08, 3.5), (0.76, 0.18, 2), (0.06, 0.34, 2.5),
-        (0.95, 0.3, 2), (0.14, 0.52, 2), (0.88, 0.5, 3), (0.42, 0.04, 2), (0.6, 0.1, 2.5),
-        (0.04, 0.68, 2), (0.97, 0.66, 2.5),
-    ]
 
     /// The clouds along the bottom, a bank in each corner like the icon's: where across the
     /// screen, and how big, as shares of its shorter side.
@@ -143,41 +123,21 @@ struct TalesOfDorluneSky: View {
         Gradient.Stop(color: Brand.sky, location: 0.6),
         Gradient.Stop(color: Brand.skyHaze, location: 1),
     ]
-    private static let nightStops: [Gradient.Stop] = [
-        Gradient.Stop(color: Brand.nightTop, location: 0),
-        Gradient.Stop(color: Brand.night, location: 0.5),
-        Gradient.Stop(color: Brand.nightBottom, location: 1),
-    ]
 
     var body: some View {
         GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
-            let night = colorScheme == .dark
             ZStack {
-                LinearGradient(stops: night ? Self.nightStops : Self.dayStops, startPoint: .top, endPoint: .bottom)
+                LinearGradient(stops: Self.dayStops, startPoint: .top, endPoint: .bottom)
 
                 Rectangle()
-                    .fill(RadialGradient(colors: [.white.opacity(night ? 0.08 : 0.28), .white.opacity(0)], center: raysFrom,
+                    .fill(RadialGradient(colors: [.white.opacity(0.28), .white.opacity(0)], center: raysFrom,
                                          startRadius: 0, endRadius: side * 0.6))
-
-                if night {
-                    ForEach(Self.stars.indices, id: \.self) { index in
-                        let star = Self.stars[index]
-                        SkyArt.star.template
-                            .foregroundStyle(.white.opacity(0.85))
-                            .frame(width: star.size, height: star.size)
-                            // The tapered star needs a larger core to keep its glow at 2–3.5 points.
-                            .scaleEffect(1.24)
-                            .frame(width: star.size, height: star.size)
-                            .shadow(color: .white.opacity(0.6), radius: star.size)
-                            .position(x: proxy.size.width * star.x, y: proxy.size.height * star.y)
-                    }
-                }
 
                 ForEach(Self.puffs.indices, id: \.self) { index in
                     let puff = Self.puffs[index]
                     SkyArt.horizon.template
-                        .foregroundStyle(night ? Brand.moonCloud.opacity(0.92) : .white.opacity(0.88))
+                        .foregroundStyle(.white.opacity(0.88))
                         .frame(width: side * puff.size, height: side * puff.size)
                         .position(x: proxy.size.width * puff.x, y: proxy.size.height + side * puff.size * 0.12)
                 }

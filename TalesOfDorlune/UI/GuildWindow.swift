@@ -44,14 +44,12 @@ struct GuildWindow: View {
 
     // The approved guild window uses parchment by day and a dark walnut pane in the other look.
     private let paper = LinearGradient(colors: [
-        .adaptive(light: Color(red: 1, green: 0.95, blue: 0.85), dark: Color(red: 0.27, green: 0.22, blue: 0.22)),
-        .adaptive(light: Color(red: 0.95, green: 0.87, blue: 0.72), dark: Color(red: 0.20, green: 0.16, blue: 0.17))
+        Color(red: 1, green: 0.95, blue: 0.85),
+        Color(red: 0.95, green: 0.87, blue: 0.72)
     ], startPoint: .topLeading, endPoint: .bottomTrailing)
-    private let text = Color.adaptive(light: Color(red: 0.22, green: 0.18, blue: 0.23), dark: HUDStyle.cream)
-    private let secondary = Color.adaptive(light: Color(red: 0.36, green: 0.26, blue: 0.25),
-                                           dark: Color(red: 0.92, green: 0.82, blue: 0.75))
-    private let rule = Color.adaptive(light: Color(red: 0.79, green: 0.70, blue: 0.56),
-                                      dark: Color(red: 0.51, green: 0.41, blue: 0.34))
+    private let text = Color(red: 0.22, green: 0.18, blue: 0.23)
+    private let secondary = Color(red: 0.36, green: 0.26, blue: 0.25)
+    private let rule = Color(red: 0.79, green: 0.70, blue: 0.56)
 
     var body: some View {
         GeometryReader { screen in

@@ -34,11 +34,6 @@ nonisolated enum GameSettings {
     static let turnTimerKey = "turnTimer"
     /// What Settings offers for it, Off first.
     static let turnTimerChoices: [Double] = [0, 10, 20, 30]
-    /// The game's look: "system" follows the phone's Light or Dark Mode, "light" or "dark" keeps to one
-    /// (`RootView.applyAppearance`).
-    static let appearanceKey = "appearance"
-    /// What Settings offers for it, the phone's own first.
-    static let appearanceChoices = ["system", "light", "dark"]
     /// The newest release notes opened from the title screen (What's new); newer ones get its gold dot.
     static let seenReleaseKey = "seenRelease"
     /// Developer switches (Settings → Advanced → Developer, the user, 2026-11-25: "I want to test if the
@@ -64,10 +59,6 @@ nonisolated enum GameSettings {
     static var battleSpeed: Double { value(battleSpeedKey, fallback: 1) }
     static var autoBattle: Bool { value(autoBattleKey, fallback: false) }
     static var turnTimer: Double { value(turnTimerKey, fallback: 10) }
-    static var appearance: String { value(appearanceKey, fallback: "system") }
-    /// Whether the game shows in Dark Mode now (the phone's or Settings → Appearance), kept by
-    /// `RootView` for what SpriteKit draws (an encounter's flash, `SKScene.encounterFlashPeak`).
-    nonisolated(unsafe) static var looksDark = false
     /// The developer switches switched off now (`devOffKey`), read once at launch and kept up to date
     /// by Settings, so what checks them every frame doesn't read UserDefaults.
     nonisolated(unsafe) static var devOff: Set<String> = Set(value(devOffKey, fallback: "").split(separator: ",").map(String.init))

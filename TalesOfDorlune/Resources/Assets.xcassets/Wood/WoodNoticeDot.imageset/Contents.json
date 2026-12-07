@@ -4,17 +4,6 @@
       "filename": "WoodNoticeDot.png",
       "idiom": "universal",
       "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "WoodNoticeDot_dark.png",
-      "idiom": "universal",
-      "scale": "3x"
     }
   ],
   "info": {

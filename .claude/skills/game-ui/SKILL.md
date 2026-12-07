@@ -41,7 +41,7 @@ modal with `.gameWindow()`, never a background of its own.
 
 **Every window has a title bar** (`WindowBar`, since 0.9.74; the user, 2026-11-10: "We can have the title
 bars with the tabs"): the frame's own bevel along the window's top, out to the frame, as Figma's `UI /
-Window` has it. On it, the window's name in dark ink (`HUDStyle.barText`, white in Dark Mode; white on the light bar was
+Window` has it. On it, the window's name in dark ink (`HUDStyle.barText`; white on the light bar was
 1.1 : 1, 2026-11-11) with a pale 1-point highlight (`WindowTitle`), on the bevel's light half only
 (`HUDStyle.barGradient`: ending in its dark it merged with the glass under it), or its pages'
 tabs (`PageTabs`). Put the title or tabs first in the window's `VStack(spacing: 0)`, flush to its top, with
@@ -56,16 +56,16 @@ warnings, nothing else.
 
 **Contrast.** Text at least 4.5 : 1 against what's behind it, 3 : 1 for large bold text (14 pt bold and
 up: titles), WCAG 1.4.3; a 1-point shadow doesn't count toward it. Measure it (relative luminance) for
-any text on a gradient at the gradient's worst point, and in both looks. Neighbouring surfaces (a bar
+any text on a gradient at the gradient's worst point. Neighbouring surfaces (a bar
 and the glass under it) at least 3 : 1 apart, or a line between them, or they merge.
 
 **Cream & Gold (since 0.9.306, the user, 2026-12-05).** The windows' "glass" is now warm cream paper
-(`HUDStyle.glass`, deep cocoa in Dark Mode) in a quilted honey frame (`HoneyFrame`), under a chocolate title
+(`HUDStyle.glass`) in a quilted honey frame (`HoneyFrame`), under a chocolate title
 bar edged in gold (`WindowBar`, cream lettering, a ✦ `Sparkle`); cards, slots, fields and dropdowns white
 to cream in a honey line (`GlassCard`, `HUDStyle.cardTop`/`cardFoot`/`paperLine`); main buttons glossy sky
 blue (`PixelButtonStyle` gold tint), risky ones rose pink (`danger`), badges pink; titles in Dorlune Title
 (Fredoka, `tools/title_font.py`). Text colours for windows are `HUDStyle.text`, `textDim`, `textGold`,
-`textGreen`, `textOrange` (`PaperInk`): dark on the paper, the old light ones off it and in Dark Mode,
+`textGreen`, `textOrange` (`PaperInk`): dark on the paper, the old light ones off it,
 following the environment's `onPaper` (`gameWindow`, `paperPanel` set it; `offPaper()` on anything dark
 set on the paper). Never `foregroundStyle(HUDStyle.cream)` in a window: it vanishes on the paper. A colour
 passed along as a `Color` goes through `PaperInk.matching`. The rules below that name blue glass, cream
@@ -185,8 +185,8 @@ button or pad (not a window) may grow from where it's anchored. Switching tabs, 
 `PageSlide`; the user, 2026-11-16). What a tap opens
 under a row unrolls (`.transition(.reveal)` with `Reveal.animation`). Respect Reduce Motion.
 
-**Dark Mode.** Light surfaces (frames, plates, buttons, portraits) are `Color.adaptive(light:dark:)`; the
-glass goes deeper; lettering keeps its colours. Check both looks (debug flag `dark` / `light`).
+**One look: light.** No Dark Mode since 0.9.318 (Jurgen, 2026-12-07): the app is locked to light
+(`UIUserInterfaceStyle` Light), so never add a dark variant of a colour, asset or screen.
 
 **Labels never break inside themselves.** A row of labels (a quest's rewards, a bounty's pay) is a
 `WrapRows`: one that doesn't fit moves whole onto the next row (the user, 2026-11-11: "+1 skill point"
@@ -239,7 +239,7 @@ Russian too; Chinese, Japanese and Korean shorter but taller. Never fix a width 
 
 ## The review
 
-A UI change ships when every line holds, in portrait and landscape, light and dark, in English and the
+A UI change ships when every line holds, in portrait and landscape, in English and the
 longest translation (usually German):
 
 - It uses `gameWindow()`, a title bar with `WindowTitle` or `PageTabs` flush at its top, the orange close

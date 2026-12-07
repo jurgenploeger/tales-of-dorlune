@@ -462,7 +462,6 @@ private struct TurnRing: View {
     /// The whole time a turn gives, in seconds: the ring is full at it.
     let window: TimeInterval
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
 
     /// How far the ring stands out round the 32-point face (its stroke clear of the face's rim).
     static let inset: CGFloat = 6
@@ -485,11 +484,10 @@ private struct TurnRing: View {
                 // The carved timer ring (tools/hud_game_art.py), the time left a line along it.
                 Image("WoodTimerRing").resizable().padding(-Self.lineWidth)
                 let arc = Circle().trim(from: 0, to: share)
-                let light = colorScheme == .light
-                let progress = light ? Self.lightProgress : HUDStyle.gold
-                let finalSeconds = light ? Self.lightUrgent : TurnClockPill.urgentRed
+                let progress = Self.lightProgress
+                let finalSeconds = Self.lightUrgent
                 ZStack {
-                    arc.stroke(light && !urgent ? Self.warmIvory : Self.deepPlum,
+                    arc.stroke(!urgent ? Self.warmIvory : Self.deepPlum,
                                style: StrokeStyle(lineWidth: Self.separatorWidth, lineCap: .round))
                     arc.stroke(urgent ? finalSeconds : progress,
                                style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))

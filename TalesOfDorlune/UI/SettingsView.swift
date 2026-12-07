@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 /// different groups that make sense and show them as modal tabs"). Its raw value is the debug name
 /// (`sub=sound`).
 nonisolated enum SettingsPage: String, CaseIterable {
-    /// The language, Light or Dark Mode, and what the game is.
+    /// The language and what the game is.
     case general
     /// Music and sound effects.
     case sound
@@ -54,7 +54,6 @@ struct SettingsView: View {
     @AppStorage(GameSettings.turnTimerKey) private var turnTimer = 10.0
     @AppStorage(GameSettings.battleSpeedKey) private var battleSpeed = 1.0
     @AppStorage(GameSettings.autoBattleKey) private var autoBattle = false
-    @AppStorage(GameSettings.appearanceKey) private var appearance = "system"
     @AppStorage(GameSettings.devOffKey) private var devOff = ""
     @AppStorage(GameSettings.devStatsKey) private var devStats = false
     @AppStorage(GameSettings.devTimingKey) private var devTiming = false
@@ -98,21 +97,6 @@ struct SettingsView: View {
                         LanguageList()
                             .transition(.reveal)
                     }
-                }
-
-                // Light or Dark Mode, or whichever the phone is in.
-                section(L("Appearance"), icon: .moon) {
-                    PillChoices(choices: GameSettings.appearanceChoices, selection: $appearance) { choice in
-                        switch choice {
-                        case "light": L("Light Mode")
-                        case "dark": L("Dark Mode")
-                        default: L("System")
-                        }
-                    }
-                    Text(L("System follows your phone's Light or Dark Mode."))
-                        .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.textDim)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 section(L("About"), icon: .star) {

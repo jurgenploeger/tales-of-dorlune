@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The carved-wood HUD's pieces (tools/hud_game_art.py, `Assets.xcassets/Wood`): ChatGPT's drawings at 3
-/// pixels a point, each with its Dark Mode twin, which the catalog swaps as the look changes (the user's
+/// pixels a point, light only (no Dark Mode since 0.9.318, Jurgen 2026-12-07) (the user's
 /// pick, direction A "Birch & Leaf", 2026-11-27; docs/ai-sprite-test/hud/HANDOVER.md).
 enum WoodArt {
     /// The round button with its enamel picture for `icon`, or nil where none is drawn (it keeps its

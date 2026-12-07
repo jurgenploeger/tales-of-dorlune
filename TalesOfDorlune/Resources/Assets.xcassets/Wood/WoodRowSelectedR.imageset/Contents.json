@@ -4,17 +4,6 @@
       "filename": "WoodRowSelectedR.png",
       "idiom": "universal",
       "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "WoodRowSelectedR_dark.png",
-      "idiom": "universal",
-      "scale": "3x"
     }
   ],
   "info": {

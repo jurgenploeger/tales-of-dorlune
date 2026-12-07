@@ -4,17 +4,6 @@
       "filename": "WoodButtonInventory.png",
       "idiom": "universal",
       "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "WoodButtonInventory_dark.png",
-      "idiom": "universal",
-      "scale": "3x"
     }
   ],
   "info": {

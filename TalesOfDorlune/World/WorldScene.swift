@@ -2800,9 +2800,8 @@ final class WorldScene: SKScene {
 }
 
 extension SKScene {
-    /// How white an encounter's double flash goes (the map's, the story's): softer in Dark Mode,
-    /// where a full white burst out of a dark screen was too bright (playtesting 2026-11-01).
+    /// How white an encounter's double flash goes (the map's, the story's).
     var encounterFlashPeak: CGFloat {
-        GameSettings.looksDark ? 0.4 : 0.85
+        0.85
     }
 }

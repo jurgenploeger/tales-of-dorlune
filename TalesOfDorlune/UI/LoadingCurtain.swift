@@ -129,7 +129,6 @@ struct CloudCover: View {
     /// passes and thinning to nothing (playtesting 2026-10-30: "so it looks like you're moving through
     /// the clouds down to earth").
     var through = false
-    @Environment(\.colorScheme) private var colorScheme
 
     private struct Bank {
         let art: SkyArt
@@ -170,7 +169,6 @@ struct CloudCover: View {
         GeometryReader { proxy in
             let size = proxy.size
             let side = min(size.width, size.height)
-            let night = colorScheme == .dark
             ZStack {
                 ForEach(Self.banks.indices, id: \.self) { index in
                     let bank = Self.banks[index]
@@ -195,7 +193,7 @@ struct CloudCover: View {
                                 .position(x: size.width * puff.x, y: size.height * 1.5)
                         }
                     }
-                    .foregroundStyle(night ? Brand.moonCloud : .white)
+                    .foregroundStyle(.white)
                     // One sheet of cloud, not puffs see-through where they overlap.
                     .compositingGroup()
                     .opacity(through ? 0 : bank.opacity)

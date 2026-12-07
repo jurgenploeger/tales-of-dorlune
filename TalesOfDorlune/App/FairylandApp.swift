@@ -45,8 +45,6 @@ struct RootView: View {
     /// screens' own hidden meanwhile, so it's the same logo all the way.
     @State private var handingOff = false
     @Environment(\.scenePhase) private var scenePhase
-    @AppStorage(GameSettings.appearanceKey) private var appearance = "system"
-    @Environment(\.colorScheme) private var colorScheme
 
     enum Opening {
         /// The loading screen, the game being built under it.
@@ -124,7 +122,6 @@ struct RootView: View {
             }
         }
         .onAppear {
-            Self.applyAppearance(appearance)
             if coordinator == nil, let session = DebugLaunch.session() {
                 let coordinator = GameCoordinator(session: session)
                 self.coordinator = coordinator
@@ -136,27 +133,9 @@ struct RootView: View {
             case .background: coordinator?.session.save()
             case .active:
                 MusicPlayer.shared.resume()
-                Self.applyAppearance(appearance)
                 SeasonalIcon.update()
             default: break
             }
-        }
-        .onChange(of: appearance) { _, choice in Self.applyAppearance(choice) }
-        // For SpriteKit, which can't see SwiftUI's environment (`GameSettings.looksDark`).
-        .onChange(of: colorScheme, initial: true) { _, scheme in GameSettings.looksDark = scheme == .dark }
-    }
-
-    /// Settings → Appearance on every window: Light, Dark, or the phone's own look ("system").
-    /// On the window rather than SwiftUI's `preferredColorScheme`, so alerts and file pickers follow
-    /// too and going back to the phone's look takes at once. A debug launch's `dark` or `light` wins.
-    static func applyAppearance(_ choice: String) {
-        let style: UIUserInterfaceStyle = switch DebugLaunch.appearance ?? choice {
-        case "light": .light
-        case "dark": .dark
-        default: .unspecified
-        }
-        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-            for window in scene.windows { window.overrideUserInterfaceStyle = style }
         }
     }
 

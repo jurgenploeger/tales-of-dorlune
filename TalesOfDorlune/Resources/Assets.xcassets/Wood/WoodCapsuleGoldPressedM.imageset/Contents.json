@@ -4,17 +4,6 @@
       "filename": "WoodCapsuleGoldPressedM.png",
       "idiom": "universal",
       "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "WoodCapsuleGoldPressedM_dark.png",
-      "idiom": "universal",
-      "scale": "3x"
     }
   ],
   "info": {

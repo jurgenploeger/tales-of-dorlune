@@ -4,17 +4,6 @@
       "filename": "fighter_birch_selected.png",
       "idiom": "universal",
       "scale": "1x"
-    },
-    {
-      "filename": "fighter_walnut_selected.png",
-      "idiom": "universal",
-      "scale": "1x",
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ]
     }
   ],
   "info": {
