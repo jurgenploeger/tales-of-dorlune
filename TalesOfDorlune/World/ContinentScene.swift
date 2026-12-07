@@ -1736,7 +1736,8 @@ final class ContinentScene: SKScene {
     private func confine(to def: MapDef) {
         guard only != def.id else { return }
         only = def.id
-        fog = WorldScene.fogColor(from: art.tileTexture(def.theme.border ?? def.theme.ground), cave: def.theme.cave != nil)
+        fog = WorldScene.edgeFogColor(from: art.tileTexture(def.theme.border ?? def.theme.ground), cave: def.theme.cave != nil)
+        onlyBoxed = Continent.isBoxed(def)
         backgroundColor = fog
         for id in Array(lands.keys) where id != def.id && id != building { letGo(id) }
         // Its cells as it's drawn (`Continent.shape`: a boxed land's whole box), the rest as painted.
@@ -1850,10 +1851,17 @@ final class ContinentScene: SKScene {
     }
 
     /// Whether a world cell is another land's than the one drawn (not the sea).
+    /// A boxed land's (`onlyBoxed`) every cell outside its box counts, the sea and no land's too: its
+    /// whole edge goes dark, not only where another land is (the designer, 2026-12-07: a corner with no
+    /// land past it showed the bare fog).
     private func isForeign(_ cell: GridPoint) -> Bool {
-        guard let only, let owner = store.land(at: cell) else { return false }
+        guard let only else { return false }
+        guard let owner = store.land(at: cell) else { return onlyBoxed }
         return owner.id != only
     }
+
+    /// Whether the land drawn on its own is a boxed one (`Continent.isBoxed`, `confine`).
+    private var onlyBoxed = false
 
     /// The dark over a chunk's cells near another land (`LandEdge`), worked out off the main thread.
     private func drawEdge(of drawn: Chunk, at chunk: GridPoint) {
@@ -1871,7 +1879,7 @@ final class ContinentScene: SKScene {
         guard any else { return }
         let tile = WorldMap.tileSize
         let flags = foreign, tint = fogBytes
-        let work = Task.detached(priority: .userInitiated) { [flags, side] in LandEdge.picture(side: side, foreign: flags, tint: tint) }
+        let work = Task.detached(priority: .userInitiated) { [flags, side] in LandEdge.picture(side: side, foreign: flags, tint: tint, origin: GridPoint(col: chunk.col * side, row: chunk.row * side)) }
         Task { [weak self, weak drawn] in
             let pixels = await work.value
             guard let self, let drawn, let pixels, self.chunks[chunk] === drawn,
