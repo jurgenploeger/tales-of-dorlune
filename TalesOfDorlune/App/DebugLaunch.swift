@@ -249,6 +249,12 @@ enum DebugLaunch {
     /// `cartoonworld`: the cartoon repaints of the starting land's trees and bushes (art/cartoon/props) and
     /// Meadowbrook's cartoon gate (art/cartoon/gate) instead of the pixel art, not yet in play.
     static var cartoonWorld: Bool { flags["cartoonworld"] != nil }
+    /// `offlinechat`: no online chat (`OnlineChat`), only the game's own adventurers and villagers.
+    static var offlineChat: Bool { flags["offlinechat"] != nil }
+    /// `chatsay=<words_with_underscores>`: once in a land's online chat, the hero says this there (captures
+    /// and tests of `OnlineChat` without typing). `chatwhisper=<user id>`: and whispers a line to that player.
+    static var chatSay: String? { flags["chatsay"]?.replacingOccurrences(of: "_", with: " ") }
+    static var chatWhisper: String? { flags["chatwhisper"] }
     /// `stripstart`: battles open with the commands' strip scrolled to its left end, not on Attack.
     static var opensStripAtStart: Bool { flags["stripstart"] != nil }
     /// `skills`: battles open with the first skill's card over the row, as when its button is held.

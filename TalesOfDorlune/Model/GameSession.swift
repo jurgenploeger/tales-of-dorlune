@@ -137,7 +137,9 @@ final class GameSession {
         /// `announcement`: the game's own notice of what's happening where and when
         /// (content/announcements.json). `notice`: what just happened to you (`post`: EXP won, an
         /// item found, a quest's step), shown a moment as a toast first, its `tone` its log line's.
-        enum Kind { case you, adventurer, villager, npc, system, announcement, notice }
+        /// `player`: another real player in the land's online chat (`OnlineChat`); `whisper`: a private
+        /// message with one (to them or from them).
+        enum Kind { case you, adventurer, villager, npc, system, announcement, notice, player, whisper }
         let id = UUID()
         let speaker: String
         let text: String
@@ -146,25 +148,37 @@ final class GameSession {
         var badge: PlayerBadge? = nil
         /// A notice's kind of news (`LogLine.Kind`), for its colour.
         var tone: LogLine.Kind? = nil
-        let time = Date()
+        /// When it was said: now, or a real player's message's own time (`OnlineChat`).
+        var time = Date()
         /// Who said it, for their face by it in the chat (`ChatLineView`): their picture, and an
         /// adventurer's profile, opened from it.
         var art: String? = nil
         var adventurer: Adventurer? = nil
+        /// A real player's Stream user id and hero name (`OnlineChat`): their name, tapped, whispers to them.
+        var onlineID: String? = nil
+        var onlineName: String? = nil
     }
 
     private(set) var chat: [ChatLine] = []
     var unreadChat = 0
 
-    func postChat(_ text: String, from speaker: String, kind: ChatLine.Kind, art: String? = nil, adventurer: Adventurer? = nil) {
-        // Adventurers are computer-run for now, and say so.
+    func postChat(_ text: String, from speaker: String, kind: ChatLine.Kind, onlineID: String? = nil, onlineName: String? = nil,
+                  art: String? = nil, adventurer: Adventurer? = nil, at time: Date = Date()) {
+        // Adventurers are computer-run for now, and say so; real players (`OnlineChat`) don't.
         let badge: PlayerBadge? = switch kind {
         case .adventurer: .bot
-        case .you, .villager, .npc, .system, .announcement, .notice: nil
+        case .you, .villager, .npc, .system, .announcement, .notice, .player, .whisper: nil
         }
         // Your own lines with your face.
         let face = kind == .you ? Self.heroArt : art
-        chat.append(ChatLine(speaker: speaker, text: text, kind: kind, badge: badge, art: face, adventurer: adventurer))
+        let line = ChatLine(speaker: speaker, text: text, kind: kind, badge: badge, time: time, art: face, adventurer: adventurer,
+                            onlineID: onlineID, onlineName: onlineName)
+        // A line said earlier (another player's, from before you came) goes in at its time, not at the end.
+        if let later = chat.firstIndex(where: { $0.time > time }) {
+            chat.insert(line, at: later)
+        } else {
+            chat.append(line)
+        }
         if chat.count > 80 { chat.removeFirst(chat.count - 80) }
         if kind != .you { unreadChat += 1 }
     }

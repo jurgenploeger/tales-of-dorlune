@@ -190,6 +190,7 @@ struct RootView: View {
 
     /// Leaves the game for the title screen (Settings → Back to title; the game is already saved).
     private func quitToTitle() {
+        OnlineChat.shared.stop()
         coordinator = nil
         pending = nil
         opening = .loading

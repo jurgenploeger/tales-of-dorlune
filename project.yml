@@ -7,16 +7,26 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
 
+packages:
+  # Online chat and its moderation (Stream, getstream.io): the low-level client only; the windows
+  # are the game's own (`OnlineChat`).
+  StreamChat:
+    url: https://github.com/GetStream/stream-chat-swift
+    exactVersion: 5.18.0
+
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.9.315"
+    MARKETING_VERSION: "0.9.316"
     CURRENT_PROJECT_VERSION: "1"
 
 targets:
   TalesOfDorlune:
     type: application
     platform: iOS
+    dependencies:
+      - package: StreamChat
+        product: StreamChat
     # Signing team and bundle ID prefix live in Config/*.xcconfig.
     configFiles:
       Debug: Config/Signing.xcconfig
@@ -59,6 +69,9 @@ targets:
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         ITSAppUsesNonExemptEncryption: false
+        # The Stream app's public key for online chat (`OnlineChat`), from STREAM_API_KEY in
+        # Config/Local.xcconfig (git-ignored; CI writes it from a repository secret). Empty: offline chat.
+        StreamAPIKey: $(STREAM_API_KEY)
     settings:
       base:
         # The bundle ID keeps the game's first name: App Store Connect, TestFlight and every
