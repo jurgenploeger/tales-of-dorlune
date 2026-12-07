@@ -50,6 +50,7 @@ struct SettingsView: View {
     @AppStorage(GameSettings.weatherKey) private var weather = true
     @AppStorage(GameSettings.curveNightKey) private var curveNight = false
     @AppStorage(GameSettings.cartoonHeroKey) private var cartoonHero = false
+    @AppStorage(GameSettings.cartoonWorldKey) private var cartoonWorld = true
     @AppStorage(GameSettings.commandCompanionKey) private var commandCompanion = true
     @AppStorage(GameSettings.turnTimerKey) private var turnTimer = 10.0
     @AppStorage(GameSettings.battleSpeedKey) private var battleSpeed = 1.0
@@ -223,7 +224,7 @@ struct SettingsView: View {
                 section(L("Hero"), icon: .user) {
                     Toggle(L("Cartoon hero (preview)"), isOn: $cartoonHero)
                         .onChange(of: cartoonHero) { _, _ in session?.cartoonHeroChanged() }
-                    Text(L("Draws your hero in the new cartoon style. Props and world stay pixel art for now."))
+                    Text(L("Draws your hero in the new cartoon style."))
                         .font(HUDStyle.font(10))
                         .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
@@ -243,6 +244,12 @@ struct SettingsView: View {
                     }
                     Toggle(L("Weather"), isOn: $weather)
                     Text(L("Off, the sky stays clear: no rain, storms, fog or snow."))
+                        .font(HUDStyle.font(10))
+                        .foregroundStyle(HUDStyle.textDim)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // The world's cartoon art to try in TestFlight (Jurgen, 2026-12-07), read at launch.
+                    Toggle(L("Cartoon world (preview)"), isOn: $cartoonWorld)
+                    Text(L("Cartoon trees, bushes, bridges and Meadowbrook's gate. Changes the next time you open the game."))
                         .font(HUDStyle.font(10))
                         .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)

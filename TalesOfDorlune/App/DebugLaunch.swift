@@ -261,7 +261,9 @@ enum DebugLaunch {
     static var cartoonDye: String? { flags["cartoondye"] }
     /// `cartoonworld`: the cartoon repaints of the starting land's trees and bushes (art/cartoon/props) and
     /// Meadowbrook's cartoon gate (art/cartoon/gate) instead of the pixel art, not yet in play.
-    static var cartoonWorld: Bool { flags["cartoonworld"] != nil }
+    /// Outside a debug launch, Settings > Advanced's Cartoon world (`GameSettings.cartoonWorld`), as it was
+    /// when the game opened: the art already made stays as it is till the next launch.
+    static let cartoonWorld: Bool = isActive ? flags["cartoonworld"] != nil : GameSettings.cartoonWorld
     /// `offlinechat`: no online chat (`OnlineChat`), only the game's own adventurers and villagers.
     static var offlineChat: Bool { flags["offlinechat"] != nil }
     /// `chatsay=<words_with_underscores>`: once in a land's online chat, the hero says this there (captures

@@ -22,6 +22,10 @@ nonisolated enum GameSettings {
     /// preview, kept with the settings, not the save.
     static let cartoonHeroKey = "cartoonHero"
     static var cartoonHero: Bool { UserDefaults.standard.bool(forKey: cartoonHeroKey) }
+    /// The world's cartoon art (Settings > Advanced, on by default for TestFlight 0.9.318; Jurgen, 2026-12-07):
+    /// the cartoon trees and bushes, bridges and Meadowbrook's gate. Read once at launch (`DebugLaunch.cartoonWorld`).
+    static let cartoonWorldKey = "cartoonWorld"
+    static var cartoonWorld: Bool { UserDefaults.standard.object(forKey: cartoonWorldKey) as? Bool ?? true }
     /// The top-left HUD folds a party of three or more into one row (WorldHUD); the player can unfold it.
     static let partyFoldedKey = "partyFolded"
     /// Battles ask what your companion should do after the hero's choice; off, it fights on its own.
