@@ -1431,6 +1431,8 @@ final class ContinentScene: SKScene {
         // Walking in, the last land's song fades out and this one's in (`musicFade`).
         MusicPlayer.shared.play(def.music, fade: walkedIn ? Self.musicFade : 0)
         session.data.mapID = def.id
+        // Its players' chat (`OnlineChat`): joined however you came in, by road or by a save.
+        OnlineChat.shared.enter(land: def.id, named: def.name)
         session.markVisited(def.id)
         session.reachCheckpoint(def)
         if walkedIn { session.bossesBeatenHere = []; session.bossesFacedHere = [] }

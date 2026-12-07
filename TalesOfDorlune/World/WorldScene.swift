@@ -226,6 +226,7 @@ final class WorldScene: SKScene {
                 session.post(L("⚔ Danger zone! Adventurers here may pick a fight."), .battle)
             }
             session.startChat(on: def.name)
+            OnlineChat.shared.enter(land: def.id, named: def.name)
         }
         session.mapName = def.name
         session.mapCell = lastCell

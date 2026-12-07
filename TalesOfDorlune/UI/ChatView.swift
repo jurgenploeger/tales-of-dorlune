@@ -6,6 +6,8 @@ struct ChatView: View {
     let session: GameSession
     let onSay: (String) -> Void
     let onClose: () -> Void
+    /// A whisper to another real player (`OnlineChat`): the text, their id and name.
+    var onWhisper: (String, String, String) -> Void = { _, _, _ in }
     /// For an adventurer's profile, opened over the chat from their face or name.
     var coordinator: GameCoordinator? = nil
     /// An emote picked by the box (`Emote`): popped over your head on the map.
@@ -21,6 +23,9 @@ struct ChatView: View {
     /// Lines said since you scrolled up from the latest, counted on the button back down.
     @State private var unseen = 0
     @State private var draft = ""
+    /// The player you're whispering to, picked by tapping their name (`ChatLineView.onWhisper`): what
+    /// you type goes only to them until you clear it.
+    @State private var whisperTo: (id: String, name: String)?
     @FocusState private var typing: Bool
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
@@ -41,9 +46,12 @@ struct ChatView: View {
                                 EmptyNote(L("No one has said anything here yet. Say hello!"))
                             }
                             ForEach(session.chat) { line in
-                                ChatLineView(line: line) { person in
+                                ChatLineView(line: line, onProfile: { person in
                                     withAnimation(ModalMotion.fade) { profile = person }
-                                }
+                                }, onWhisper: { id, name in
+                                    withAnimation(.easeOut(duration: 0.2)) { whisperTo = (id, name) }
+                                    typing = true
+                                })
                                 .id(line.id)
                             }
                             // The list's foot, to tell whether you've scrolled up from the latest.
@@ -111,6 +119,7 @@ struct ChatView: View {
     private func composer(_ reader: ScrollViewProxy) -> some View {
         VStack(spacing: 10) {
             if showsEmotes { emotes }
+            if let whisperTo { whisperChip(whisperTo.name) }
             HStack(spacing: 8) {
             Button {
                 showsEmotes.toggle()
@@ -128,7 +137,7 @@ struct ChatView: View {
             }
             .buttonStyle(PressScaleStyle())
             .accessibilityLabel(L("Emotes"))
-            TextField(L("Say something…"), text: $draft)
+            TextField(whisperTo == nil ? L("Say something…") : L("Whisper…"), text: $draft)
                 .font(HUDStyle.font(13))
                 .foregroundStyle(HUDStyle.text)
                 .tint(HUDStyle.gold)
@@ -216,6 +225,31 @@ struct ChatView: View {
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
+    /// Who you're whispering to, over the box, with a cross to go back to the land's chat.
+    private func whisperChip(_ name: String) -> some View {
+        HStack(spacing: 6) {
+            IconImage(.talk, size: 12)
+            Text(L("Whisper to {name}", ["name": name]))
+                .font(HUDStyle.font(12))
+                .lineLimit(1)
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { whisperTo = nil }
+            } label: {
+                IconImage(.close, size: 10)
+                    .frame(width: 34, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L("Stop whispering"))
+        }
+        .foregroundStyle(PaperInk.fixed(HUDStyle.cream))
+        .padding(.leading, 12)
+        .frame(height: 30)
+        .background(Capsule().fill(HUDStyle.rosePink))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+    }
+
     /// The scroll view, for where the list's foot is in it.
     private static var scroll: String { "ChatView.scroll" }
 
@@ -226,7 +260,11 @@ struct ChatView: View {
     private func send() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        onSay(String(text.prefix(80)))
+        if let whisperTo {
+            onWhisper(String(text.prefix(80)), whisperTo.id, whisperTo.name)
+        } else {
+            onSay(String(text.prefix(80)))
+        }
         draft = ""
     }
 }
@@ -235,6 +273,8 @@ struct ChatLineView: View {
     let line: GameSession.ChatLine
     /// An adventurer's face or name tapped: their profile.
     var onProfile: (Adventurer) -> Void = { _ in }
+    /// A real player's face or name tapped: whisper to them (their id and name).
+    var onWhisper: (String, String) -> Void = { _, _ in }
 
     private var color: Color {
         switch line.kind {
@@ -245,6 +285,8 @@ struct ChatLineView: View {
         case .system: HUDStyle.dim
         case .announcement: HUDStyle.gold
         case .notice: ChatLineView.color(of: line.tone ?? .system)
+        case .player: HUDStyle.skyBlue
+        case .whisper: HUDStyle.rosePink
         }
     }
 
@@ -310,7 +352,7 @@ struct ChatLineView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-        case .you, .adventurer, .villager, .npc:
+        case .you, .adventurer, .villager, .npc, .player, .whisper:
             // Their face, then their name, BOT after it and the time at the right, and what they said
             // under it (the user, 2026-11-16). An adventurer's face and name open their profile.
             HStack(alignment: .top, spacing: 8) {
@@ -367,6 +409,10 @@ struct ChatLineView: View {
             Button { onProfile(person) } label: { label() }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("{name}'s stats", ["name": person.name]))
+        } else if let id = line.onlineID, let name = line.onlineName {
+            Button { onWhisper(id, name) } label: { label() }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("Whisper to {name}", ["name": name]))
         } else {
             label()
         }

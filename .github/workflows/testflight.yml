@@ -78,11 +78,14 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID || vars.APPLE_TEAM_ID }}
           # Unique and increasing for every upload; a re-run gets a new attempt number.
           BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+          # The Stream app's public key, for the chat with other players (OnlineChat.swift). Never the secret.
+          STREAM_API_KEY: ${{ secrets.STREAM_API_KEY }}
         run: |
           brew install xcodegen
           {
             echo "DEVELOPMENT_TEAM = $APPLE_TEAM_ID"
             echo "CURRENT_PROJECT_VERSION = $BUILD_NUMBER"
+            echo "STREAM_API_KEY = $STREAM_API_KEY"
           } > Config/Local.xcconfig
           xcodegen generate
 

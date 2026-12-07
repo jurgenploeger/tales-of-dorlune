@@ -133,6 +133,8 @@ final class GameCoordinator {
         session.retireRebirthsIfNeeded()
         session.halveLevelsIfNeeded()
         session.capLevelsIfNeeded()
+        // Real players' chat, as this hero (`OnlineChat`; off without a key in the build).
+        OnlineChat.shared.start(session)
         session.handOutArmourHatsIfNeeded()
         session.handOutMissingStarterGifts()
         session.claimBookMilestones()
@@ -918,5 +920,14 @@ final class GameCoordinator {
         let checked = ChatFilter.shared.clean(text)
         mapScene.heroSay(checked.text, rude: checked.rude)
         if checked.rude { session.post(L("Some words were starred out. Keep the chat friendly!"), .system) }
+        // Out to the real players in this land too, checked again by Stream's moderation.
+        OnlineChat.shared.say(checked.text)
+    }
+
+    /// A whisper to another real player, through the same filter first.
+    func whisper(_ text: String, to id: String, named name: String) {
+        let checked = ChatFilter.shared.clean(text)
+        if checked.rude { session.post(L("Some words were starred out. Keep the chat friendly!"), .system) }
+        OnlineChat.shared.whisper(checked.text, to: id, named: name)
     }
 }
