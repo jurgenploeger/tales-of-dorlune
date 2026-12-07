@@ -90,6 +90,8 @@ enum Continent {
         "northern_grassland", "pineapple_shore", "twilight_woods", "frog_swamp", "candy_mountain", "valley_of_fear",
         // Batch 2.
         "swan_lake", "lotus_land", "goldburg_lake", "smiling_forest", "wolf_lair", "bluebird",
+        // Batch 3.
+        "goldburg", "snow_white_forest", "puppet_hill", "rainbow_city", "genie_desert", "crystal_mountain",
     ]
 
     /// Whether `def` is laid out and walked as its whole box (`shape(of:)`).

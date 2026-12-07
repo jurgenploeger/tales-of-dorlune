@@ -747,7 +747,7 @@ final class ContinentScene: SKScene {
             }
         }
         player.settle()
-        cam.position = player.position + CGVector(dx: 0, dy: player.lift)
+        cam.position = keptInBox(player.position + CGVector(dx: 0, dy: player.lift))
         FrameTiming.shared.lap("you")
         for id in nearLands {
             lands[id]?.stage.update(dt: dt, player: player.position, camera: cam.position, scale: cam.xScale, screen: size,
@@ -844,6 +844,23 @@ final class ContinentScene: SKScene {
         }
         return true
     }
+
+    /// The camera kept `cameraInset` cells inside a boxed land's box, so at its edges and corners the view
+    /// shows more land than mist (the designer, 2026-12-07); you walk on toward the edge under it. Where
+    /// the box is too small for that across, the camera stays on its middle that way.
+    private func keptInBox(_ point: CGPoint) -> CGPoint {
+        guard Self.singleLand, onlyBoxed, let box = onlyBox else { return point }
+        let tile = WorldMap.tileSize, inset = Self.cameraInset * tile
+        var grid = WorldMap.unproject(point)
+        let low = CGPoint(x: CGFloat(box.low.col) * tile + inset, y: CGFloat(box.low.row) * tile + inset)
+        let high = CGPoint(x: CGFloat(box.high.col + 1) * tile - inset, y: CGFloat(box.high.row + 1) * tile - inset)
+        grid.x = low.x < high.x ? min(max(grid.x, low.x), high.x) : (low.x + high.x) / 2
+        grid.y = low.y < high.y ? min(max(grid.y, low.y), high.y) : (low.y + high.y) / 2
+        return WorldMap.project(grid)
+    }
+
+    /// How far inside a boxed land's box the camera stays, in cells (`keptInBox`).
+    static let cameraInset: CGFloat = 10
 
     /// How near a boxed land's edge you can walk, in cells (`inTheMist`; the mist there over 60% dark).
     static let mistKeepOut: CGFloat = 2
