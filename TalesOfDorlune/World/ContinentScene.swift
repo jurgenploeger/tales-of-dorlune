@@ -822,7 +822,26 @@ final class ContinentScene: SKScene {
     /// only where it's open.
     private func canStand(at point: CGPoint) -> Bool {
         let cell = Self.cell(at: point)
-        return store.isWalkable(cell) && canCross(from: Self.cell(at: player.position), to: cell)
+        guard store.isWalkable(cell) else { return false }
+        guard canCross(from: Self.cell(at: player.position), to: cell) else {
+            if Self.singleLand, let crossing = crossings[cell] { sayClosed(crossing) }
+            return false
+        }
+        return true
+    }
+
+    /// When you last heard a road was closed (`sayClosed`), so it's said once every few seconds.
+    private var lastClosedNotice = Date.distantPast
+
+    /// A road out a quest keeps closed, one land at a time: which quest opens it, in the chat, and
+    /// the hero's "It's closed…", as the lands had it before the continent (v0.4).
+    private func sayClosed(_ crossing: (land: MapDef, neighbour: Continent.Neighbour, exit: MapDef.Exit)) {
+        guard Date().timeIntervalSince(lastClosedNotice) > 3 else { return }
+        lastClosedNotice = Date()
+        let required = crossing.neighbour.quest ?? crossing.exit.requires
+        let quest = required.flatMap { Content.shared.quest($0)?.title } ?? L("a quest")
+        session.post(L("The road to {map} is closed. Finish “{quest}” first.", ["map": crossing.land.name, "quest": quest]), .quest)
+        heroSay(L("It's closed…"), rude: false)
     }
 
     /// Whether the borders you can walk across, by the two lands' ids (in order), are open: worked
@@ -1756,6 +1775,8 @@ final class ContinentScene: SKScene {
         player.setWalking(false)
         input.move = .zero
         MusicPlayer.shared.play(nil, fade: Self.crossFade)
+        // The road's whoosh, as a way out always had it (v0.4's `travel`).
+        SoundEffects.shared.play(.whoosh)
         let shade = SKSpriteNode(color: .black, size: CGSize(width: size.width * 3, height: size.height * 3))
         shade.alpha = 0
         shade.zPosition = 1_000_000
