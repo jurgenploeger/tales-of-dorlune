@@ -24,6 +24,10 @@ struct TitleView: View {
     /// The Settings window's tab (`SettingsPage`).
     @State private var settingsPage: SettingsPage = DebugLaunch.subTab.flatMap(SettingsPage.init(rawValue:)) ?? .general
     @State private var showingLanguages = DebugLaunch.titlePage == "languages"
+    /// Start's window over the home screen (Jurgen, 2026-12-07, review 11): your adventurers and how to
+    /// start, and Settings, Language, Import a backup, How to play and What's new. The home screen itself is
+    /// only the logo and Start.
+    @State private var adventurersOpen = ["adventurers", "settings", "news", "languages"].contains(DebugLaunch.titlePage ?? "")
     /// Its language: switching rebuilds the screen's text in place.
     @State private var localizer = Localizer.shared
     /// Import a backup: the file picker, and what came of it.
@@ -77,6 +81,19 @@ struct TitleView: View {
                 settingsWindow
                     .padding(16)
                     .modalFade()
+            } else if onMenu, adventurersOpen {
+                adventurersWindow
+                    .padding(16)
+                    .modalFade()
+            } else if onMenu {
+                // The home screen: the logo and Start, together in the middle (review 11).
+                VStack(spacing: wide ? 18 : 26) {
+                    logo
+                    startGameButton
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .id(localizer.language)
             } else if wide {
                 // The logo on the left, with the round buttons under it on the menu (half the width
                 // there, a narrower strip beside anything else), and the rest on the right: in the
@@ -314,6 +331,98 @@ struct TitleView: View {
                 .accessibilityValue(hasUnreadNotes ? L("Unread") : "")
             }
         }
+    }
+
+    /// The home screen's one button: Start, as wide as its word, opening your adventurers.
+    private var startGameButton: some View {
+        Button {
+            withAnimation(ModalMotion.fade) { adventurersOpen = true }
+        } label: {
+            Text(L("Start game"))
+                .lineLimit(1)
+                .padding(.horizontal, 28)
+        }
+        .buttonStyle(PixelButtonStyle(primary: true))
+        .fixedSize()
+    }
+
+    /// Your adventurers and how to start, beside (on a phone on its side) or over the rest: Settings and
+    /// Language, then Import a backup, How to play and What's new, all one width.
+    private var adventurersWindow: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            WindowTitle(L("Your adventurers"), onClose: { withAnimation(ModalMotion.fade) { adventurersOpen = false } })
+            ScrollView {
+                Group {
+                    if wide {
+                        HStack(alignment: .top, spacing: 24) {
+                            adventurerColumn
+                            utilityColumn
+                        }
+                    } else {
+                        VStack(spacing: 18) {
+                            adventurerColumn
+                            utilityColumn
+                        }
+                    }
+                }
+                .padding(HUDStyle.windowInset)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .frame(maxWidth: 720)
+        .fixedSize(horizontal: false, vertical: true)
+        .gameWindow()
+        .popIn()
+        .id(localizer.language)
+    }
+
+    private var adventurerColumn: some View {
+        VStack(spacing: 12) {
+            games
+            startButtons
+        }
+        .frame(maxWidth: 320)
+    }
+
+    private var utilityColumn: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionTitle(text: L("Preferences"))
+            utility(L("Settings")) { withAnimation(ModalMotion.fade) { showingSettings = true } }
+            utility(localizer.current.name, label: L("Language: {language}", ["language": localizer.current.name])) {
+                showingLanguages = true
+            }
+            SectionTitle(text: L("Help & data"))
+            utility(L("Import a backup")) { importing = true }
+            utility(L("How to play")) {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    intro = IntroRequest(startPage: 0, thenCreate: false, howToPlayOnly: true)
+                }
+            }
+            utility(L("What's new"), marked: hasUnreadNotes) {
+                seenRelease = newestRelease
+                changelogPage = 0
+                withAnimation(ModalMotion.fade) { showingChangelog = true }
+            }
+        }
+        .frame(maxWidth: 280)
+    }
+
+    private func utility(_ title: String, label: String? = nil, marked: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(PixelButtonStyle())
+        .overlay(alignment: .topTrailing) {
+            if marked {
+                Circle().fill(HUDStyle.gold).frame(width: 10, height: 10).offset(x: 2, y: -2)
+            }
+        }
+        .accessibilityLabel(label ?? title)
+        .accessibilityValue(marked ? L("Unread") : "")
     }
 
     /// A new game opens with the story pages, then hero creation.
