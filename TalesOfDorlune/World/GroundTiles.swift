@@ -72,6 +72,42 @@ final class GroundTiles {
         return made
     }
 
+    /// A tile group whose picture is drawn as it is, not graded to the land's palette (the cartoon world's).
+    private func rawGroup(_ key: String, _ texture: () -> SKTexture) -> SKTileGroup {
+        if let known = groups[key] { return known }
+        let picture = texture()
+        let made = SKTileGroup(tileDefinition: SKTileDefinition(texture: picture, size: tileSize))
+        groups[key] = made
+        pictures[ObjectIdentifier(made)] = picture
+        return made
+    }
+
+    /// A cell of a land's lake or river in the cartoon world (art/cartoon/water, batch G, 132 px a cell, smooth,
+    /// not graded): the calm tile near the shore going over into the deep one out from it, as deep as the pond's
+    /// tones have it there (`PondField.tone`), blended smoothly between its 16 spots a side.
+    private func cartoonWater(_ cell: GridPoint, field: PondField) -> SKTexture? {
+        guard let water = WaterArtwork.cartoonWater else { return nil }
+        let n = WaterArtwork.cartoonSide
+        let corners = WaterArtwork.deepCorners(cell) { field.tone($0, $1) }
+        var out = [UInt8](repeating: 255, count: n * n * 4)
+        for py in 0..<n {
+            for px in 0..<n {
+                let w = WaterArtwork.deep(corners, (Double(px) + 0.5) / Double(n), (Double(py) + 0.5) / Double(n))
+                let k = (py * n + px) * 4
+                for c in 0..<3 {
+                    out[k + c] = UInt8((Double(water.shallow[k + c]) * (1 - w) + Double(water.deep[k + c]) * w).rounded())
+                }
+            }
+        }
+        guard let provider = CGDataProvider(data: Data(out) as CFData),
+              let image = CGImage(width: n, height: n, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: n * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                                  provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return nil }
+        let texture = SKTexture(cgImage: image)
+        texture.filteringMode = .linear
+        return texture
+    }
+
     private func plain(_ id: String, _ variant: Int) -> SKTileGroup {
         group("\(id)#\(variant)") { art.tileVariant(id, variant) }
     }
@@ -618,7 +654,10 @@ final class GroundTiles {
         // A land's own water deepens out from its shores (`ArtLibrary.organicTile`): two cells out it's
         // the deep tile, nearer it's drawn as a shore is, shaded by how far in it lies.
         let natural = ArtLibrary.isPondWater(waterID) && waterVaries
-        if pond == full, coast == 0, natural, poolMask(cell) == Self.wholePool, let field = pondField {
+        if pond == full, coast == 0, natural, poolMask(cell) == Self.wholePool, let field = pondField,
+           PondMotion.cartoon, waterID == "tile_water", ice == nil, let drawn = cartoonWater(cell, field: field) {
+            chosen = rawGroup("cartoon pond@\(col),\(row)") { drawn }
+        } else if pond == full, coast == 0, natural, poolMask(cell) == Self.wholePool, let field = pondField {
             let toSea = seaward, across = acrossBorder, frozen = ice
             chosen = group("pond|\(waterID)@\(col),\(row)#\(variant)") {
                 art.pondTile(waterID, variant, cell: cell, seaward: toSea, across: across, ice: frozen) { field.tone($0, $1) }
