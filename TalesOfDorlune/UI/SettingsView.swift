@@ -49,7 +49,7 @@ struct SettingsView: View {
     @AppStorage(GameSettings.dayAndNightKey) private var dayAndNight = true
     @AppStorage(GameSettings.weatherKey) private var weather = true
     @AppStorage(GameSettings.curveNightKey) private var curveNight = false
-    @AppStorage(GameSettings.cartoonHeroKey) private var cartoonHero = false
+    @AppStorage(GameSettings.cartoonHeroKey) private var cartoonHero = GameSettings.cartoonHeroByDefault
     @AppStorage(GameSettings.cartoonWorldKey) private var cartoonWorld = true
     @AppStorage(GameSettings.commandCompanionKey) private var commandCompanion = true
     @AppStorage(GameSettings.turnTimerKey) private var turnTimer = 10.0

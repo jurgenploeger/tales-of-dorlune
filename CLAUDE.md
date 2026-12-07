@@ -588,7 +588,8 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   starter's standing sheets brought in by `tools/cartoon_art.py import <package>` as the outfit `cartoon_starter`
   (prefix k, `cell` 192 = 3 pixels a point in the same 64-point cell, `smooth` → linear filtering, `stand` until its
   frames are drawn, `tone`: recoloured by `ToneMap` against the colour tables' source shades, not exact lookups).
-  Shown only with the debug flag `cartoon` (`cartoondye=<dye>`) until the user turns it on; saves don't change.
+  On by default since 0.9.321 (Jurgen, 2026-12-07; Settings > Advanced's Cartoon hero turns it off; `GameSettings.cartoonHero`);
+  debug launches and tests keep the pixel hero unless the flag `cartoon` (`cartoondye=<dye>`) asks; saves don't change.
   It walks (walk trial A, the designer's, 2026-12-07) in the cartoon world only: `art/outfits/cartoon-walk.json` names the
   stems with a walk atlas (`native/<stem>_walk.png`, 8 frames by 8 headings, short-haired human only so far), each frame's
   own time (`ChibiMotion.walkTimes`; E 521 ms, W 472, the rest 500 a cycle) and its speed (48 points a second,

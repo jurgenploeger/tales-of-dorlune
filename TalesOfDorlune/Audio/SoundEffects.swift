@@ -18,10 +18,15 @@ nonisolated enum GameSettings {
     static let weatherKey = "weather"
     /// The night drawn by a curve on every pixel instead of a dark overlay (`ContinentScene.curveNight`), to try.
     static let curveNightKey = "curveNight"
-    /// The hero drawn in the cartoon style (Settings > Advanced, off by default; the user, 2026-12-05): a
-    /// preview, kept with the settings, not the save.
+    /// The hero drawn in the cartoon style (Settings > Advanced; the user, 2026-12-05): a preview, kept with
+    /// the settings, not the save. On by default since 0.9.321 (Jurgen, 2026-12-07, with the cartoon walk),
+    /// but for debug launches and tests, whose captures and checks stay the pixel hero unless they ask.
     static let cartoonHeroKey = "cartoonHero"
-    static var cartoonHero: Bool { UserDefaults.standard.bool(forKey: cartoonHeroKey) }
+    static var cartoonHero: Bool { UserDefaults.standard.object(forKey: cartoonHeroKey) as? Bool ?? cartoonHeroByDefault }
+    static var cartoonHeroByDefault: Bool {
+        let environment = ProcessInfo.processInfo.environment
+        return environment["XCTestConfigurationFilePath"] == nil && (environment["TALES_OF_DORLUNE_DEBUG"] ?? "").isEmpty
+    }
     /// The world's cartoon art (Settings > Advanced, on by default for TestFlight 0.9.318; Jurgen, 2026-12-07):
     /// the cartoon trees and bushes, bridges and Meadowbrook's gate. Read once at launch (`DebugLaunch.cartoonWorld`).
     static let cartoonWorldKey = "cartoonWorld"
