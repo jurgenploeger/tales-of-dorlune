@@ -1053,7 +1053,8 @@ struct StatCell: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 4)
-            Text("\(value)").foregroundStyle(.white)
+            // Dark ink on the light tile (white on it was all but invisible since the cream look).
+            Text("\(value)").foregroundStyle(HUDStyle.text)
                 .monospacedDigit()
                 .font(digits.map { HUDStyle.mono($0) } ?? HUDStyle.font(size))
         }
@@ -1085,10 +1086,21 @@ private struct PaperDoll: View {
     static let high = radius * CGFloat(ring.map { -sin($0.angle * Double.pi / 180) }.max() ?? 1)
     static let low = radius * CGFloat(ring.map { sin($0.angle * Double.pi / 180) }.max() ?? 1)
 
+    /// The slots shown: none of the paused wearables' (`ItemType.pausedWearables`).
+    static var shownRing: [(slot: ItemType, angle: Double)] { ring.filter { !$0.slot.isPaused } }
+    /// How far the shown slots and the hero (128 high) reach above and below the ring's middle: with
+    /// wearables paused only the weapon's is left, and the frame shrinks to it (on a phone held on its
+    /// side the fixed frame pushed the name and race off the page, the designer, 2026-12-07).
+    private static var reach: (top: CGFloat, bottom: CGFloat) {
+        let ys = shownRing.map { radius * CGFloat(sin($0.angle * Double.pi / 180)) }
+        return (top: max(64, (ys.map { -$0 }.max() ?? 0) + slot.height / 2),
+                bottom: max(64, (ys.max() ?? 0) + slot.height / 2))
+    }
+
     var body: some View {
         let width = Self.radius * 2 + Self.slot.width
-        let high = Self.high, low = Self.low
-        let height = high + low + Self.slot.height
+        let high = Self.reach.top, low = Self.reach.bottom
+        let height = high + low
         ZStack {
             // A faint ring through the slots, and the hero on a soft disc in the middle.
             Circle()
@@ -1096,7 +1108,7 @@ private struct PaperDoll: View {
                 .frame(width: Self.radius * 2, height: Self.radius * 2)
             WalkingSprite(art: GameSession.heroArt, size: 128, weapon: session.equipped(.weapon))
                 .background(Circle().fill(HUDStyle.well))
-            ForEach(Self.ring.filter { !$0.slot.isPaused }, id: \.slot) { place in
+            ForEach(Self.shownRing, id: \.slot) { place in
                 let angle = place.angle * Double.pi / 180
                 DollSlot(session: session, slot: place.slot, selected: selectedSlot == place.slot) { change(place.slot) }
                     .frame(width: Self.slot.width, height: Self.slot.height)
@@ -2123,7 +2135,12 @@ private struct BagTab: View {
     @AppStorage("bagSort") private var sort: ItemSort = .standard
     @State private var shelf: Shelf = .all
     /// Only the gear you can put on now (your class's, at your level).
-    @AppStorage("bagWearableOnly") private var wearableOnly = false
+    @AppStorage("bagWearableOnly") private var wearableChoice = false
+    /// Only gear you can wear: never while wearables are paused (its chip is hidden then).
+    private var wearableOnly: Bool {
+        get { wearableChoice && ItemType.pausedWearables.isEmpty }
+        nonmutating set { wearableChoice = newValue }
+    }
 
     /// Which kinds of thing the Bag shows.
     private typealias Shelf = ItemShelf
@@ -2196,10 +2213,12 @@ private struct BagTab: View {
             .zIndex(1)
             SideScroll {
                 HStack(spacing: 6) {
-                    ForEach(Shelf.allCases, id: \.self) { kind in
+                    ForEach(Shelf.shown, id: \.self) { kind in
                         FilterChip(title: kind.title, on: shelf == kind) { shelf = kind }
                     }
-                    FilterChip(title: L("Can wear"), on: wearableOnly) { wearableOnly.toggle() }
+                    if ItemType.pausedWearables.isEmpty {
+                        FilterChip(title: L("Can wear"), on: wearableOnly) { wearableOnly.toggle() }
+                    }
                 }
             }
         }

@@ -127,7 +127,7 @@ struct BankPanel: View {
             .zIndex(1)
             SideScroll {
                 HStack(spacing: 6) {
-                    ForEach(ItemShelf.allCases, id: \.self) { kind in
+                    ForEach(ItemShelf.shown, id: \.self) { kind in
                         FilterChip(title: kind.title, on: shelf == kind) { shelf = kind }
                     }
                 }

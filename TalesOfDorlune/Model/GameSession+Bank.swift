@@ -26,7 +26,13 @@ extension GameSession {
     var bagSize: Int { Self.bagRoom(level: data.hero.level) }
 
     /// Slots the bag's things take: every one of them one.
-    var bagSlotsUsed: Int { data.inventory.values.reduce(0) { $0 + max(0, $1) } }
+    /// Paused wearables (`ItemType.pausedWearables`) are kept but take no room while they're hidden, so
+    /// the count matches what the Bag shows (the designer, 2026-12-07: 7/50 with one item showing).
+    var bagSlotsUsed: Int {
+        data.inventory.reduce(0) { sum, entry in
+            content.item(entry.key)?.type.isPaused == true ? sum : sum + max(0, entry.value)
+        }
+    }
     var bagSlotsFree: Int { max(0, bagSize - bagSlotsUsed) }
 
     /// Whether these would fit in the bag: a slot for each (three potions are three).
