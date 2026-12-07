@@ -342,7 +342,8 @@ struct TitleView: View {
                 .lineLimit(1)
                 .padding(.horizontal, 28)
         }
-        .buttonStyle(PixelButtonStyle(primary: true))
+        // The blue glossy primary, as the approved home composites have it (the designer, 2026-12-07).
+        .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, primary: true))
         .fixedSize()
     }
 
@@ -389,7 +390,8 @@ struct TitleView: View {
         VStack(alignment: .leading, spacing: 8) {
             SectionTitle(text: L("Preferences"))
             utility(L("Settings")) { withAnimation(ModalMotion.fade) { showingSettings = true } }
-            utility(localizer.current.name, label: L("Language: {language}", ["language": localizer.current.name])) {
+            // Says what it is till it moves to its corner button (the designer, 2026-12-07).
+            utility(L("Language: {language}", ["language": localizer.current.name])) {
                 showingLanguages = true
             }
             SectionTitle(text: L("Help & data"))
@@ -408,12 +410,16 @@ struct TitleView: View {
         .frame(maxWidth: 280)
     }
 
+    /// The width of the adventurers window's Preferences and Help buttons' lettering.
+    private static let utilityWidth: CGFloat = 190
+
     private func utility(_ title: String, label: String? = nil, marked: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
+            // All one width, so the column lines up (the designer, 2026-12-07: ragged widths).
             Text(title)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .frame(maxWidth: .infinity)
+                .minimumScaleFactor(0.7)
+                .frame(width: Self.utilityWidth)
         }
         .buttonStyle(PixelButtonStyle())
         .overlay(alignment: .topTrailing) {

@@ -44,6 +44,10 @@ nonisolated enum ItemShelf: String, CaseIterable {
         }
     }
 
+    /// The kinds a list offers: no Gear while wearables are paused (`ItemType.pausedWearables`; the
+    /// designer, 2026-12-07: a dead end then).
+    static var shown: [ItemShelf] { ItemType.pausedWearables.isEmpty ? allCases : allCases.filter { $0 != .gear } }
+
     func holds(_ item: ItemDef) -> Bool {
         switch self {
         case .all: true
