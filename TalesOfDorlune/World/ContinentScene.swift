@@ -845,22 +845,39 @@ final class ContinentScene: SKScene {
         return true
     }
 
-    /// The camera kept `cameraInset` cells inside a boxed land's box, so at its edges and corners the view
-    /// shows more land than mist (the designer, 2026-12-07); you walk on toward the edge under it. Where
-    /// the box is too small for that across, the camera stays on its middle that way.
+    /// The camera kept so the view shows land, not mist, at a boxed land's edges and corners (the designer,
+    /// 2026-12-07; then 2026-12-08: on a 16 Pro's tall screen still a fifth of it mist, at most about 15%):
+    /// points `viewShare` of the way from the screen's middle to its edges and corners stay `cameraMargin`
+    /// cells inside the box, so only the outer band of the screen reaches into the mist, at any zoom and on
+    /// any screen. You walk on toward the edge under it. Where the box is too small for that across, the
+    /// camera stays on its middle that way.
     private func keptInBox(_ point: CGPoint) -> CGPoint {
         guard Self.singleLand, onlyBoxed, let box = onlyBox else { return point }
-        let tile = WorldMap.tileSize, inset = Self.cameraInset * tile
+        let tile = WorldMap.tileSize, margin = Self.cameraMargin * tile
+        let half = CGSize(width: size.width * cam.xScale * Self.viewShare / 2, height: size.height * cam.yScale * Self.viewShare / 2)
+        // The screen's reach in grid points from its middle (the projection is linear): its corners and edges' middles.
+        let reach = [(-1, -1), (-1, 1), (1, -1), (1, 1), (0, -1), (0, 1), (-1, 0), (1, 0)].map {
+            WorldMap.unproject(CGPoint(x: CGFloat($0.0) * half.width, y: CGFloat($0.1) * half.height))
+        }
+        let left = reach.map(\.x).min() ?? 0, right = reach.map(\.x).max() ?? 0
+        let down = reach.map(\.y).min() ?? 0, up = reach.map(\.y).max() ?? 0
         var grid = WorldMap.unproject(point)
-        let low = CGPoint(x: CGFloat(box.low.col) * tile + inset, y: CGFloat(box.low.row) * tile + inset)
-        let high = CGPoint(x: CGFloat(box.high.col + 1) * tile - inset, y: CGFloat(box.high.row + 1) * tile - inset)
+        let low = CGPoint(x: CGFloat(box.low.col) * tile + margin - left, y: CGFloat(box.low.row) * tile + margin - down)
+        let high = CGPoint(x: CGFloat(box.high.col + 1) * tile - margin - right, y: CGFloat(box.high.row + 1) * tile - margin - up)
         grid.x = low.x < high.x ? min(max(grid.x, low.x), high.x) : (low.x + high.x) / 2
         grid.y = low.y < high.y ? min(max(grid.y, low.y), high.y) : (low.y + high.y) / 2
-        return WorldMap.project(grid)
+        // You stay in sight, clear of the joystick and buttons along the screen's foot: that wins over the mist.
+        let kept = WorldMap.project(grid)
+        let room = CGSize(width: size.width * cam.xScale * 0.4, height: size.height * cam.yScale * 0.3)
+        return CGPoint(x: min(max(kept.x, point.x - room.width), point.x + room.width),
+                       y: min(max(kept.y, point.y - room.height), point.y + room.height))
     }
 
-    /// How far inside a boxed land's box the camera stays, in cells (`keptInBox`).
-    static let cameraInset: CGFloat = 10
+    /// How much of the screen, across and down from its middle, stays out of the mist (`keptInBox`).
+    static let viewShare: CGFloat = 0.85
+
+    /// How far inside the box those points stay, in cells: past the mist's darkest (`mistKeepOut`).
+    static let cameraMargin: CGFloat = 2
 
     /// How near a boxed land's edge you can walk, in cells (`inTheMist`; the mist there over 60% dark).
     static let mistKeepOut: CGFloat = 2
@@ -2027,7 +2044,13 @@ final class ContinentScene: SKScene {
         // world map meanwhile: one layout at a time (`MapLayouts`), and the land you walk into
         // waited behind them.
         if Self.singleLand {
-            context.setFillColor(fog.cgColor)
+            // The mist's own tone, lifted halfway to the land's ground: flat, the world's dark mist read as a
+            // black wedge on the minimap (the designer, 2026-12-08).
+            var (r, g, b, alpha) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+            fog.getRed(&r, green: &g, blue: &b, alpha: &alpha)
+            let ground = WorldScene.groundColor(of: def, art: art)
+            context.setFillColor(red: r * 0.55 + ground.0 * 0.45, green: g * 0.55 + ground.1 * 0.45,
+                                 blue: b * 0.55 + ground.2 * 0.45, alpha: 1)
             context.fill(CGRect(x: 0, y: 0, width: CGFloat(columns) * k, height: CGFloat(rows) * k))
         }
         for (other, offset) in Self.singleLand ? [] : Continent.lands(near: def, within: margin) {
