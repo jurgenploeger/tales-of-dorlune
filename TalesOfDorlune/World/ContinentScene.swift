@@ -925,6 +925,14 @@ final class ContinentScene: SKScene {
         cross(into: def)
     }
 
+    /// Walks you to the nearest cell where the road to `id` crosses the border (`walkout`).
+    func walkOutForDebug(_ id: String) {
+        let here = player.position
+        guard let cell = crossings.filter({ $0.value.land.id == id }).keys
+            .min(by: { Self.center(of: $0).distance(to: here) < Self.center(of: $1).distance(to: here) }) else { return }
+        walk(to: Self.center(of: cell), marked: true)
+    }
+
     func tapWalkForDebug(_ dx: Int, _ dy: Int) {
         let here = Self.cell(at: player.position)
         walk(to: Self.center(of: GridPoint(col: here.col + dx, row: here.row + dy)), marked: true)

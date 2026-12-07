@@ -147,6 +147,7 @@ import SpriteKit
 ///   walk=dx_dy     once the map is up, the hero walks a loop that way (walk=1_0: east, a step up, west,
 ///                  a step down) over and over, with no fights, so a still catches them mid-stride
 ///   glide=dx_dy    once the map is up, push the stick that way 1.2 s, let go 2 s, back, let go (ice glide)
+///   walkout=<land> once the map is up, walk over the road's crossing into that land (one land at a time)
 ///   tapwalk=dx_dy  once the map is up, tap the cell that far away, then back, every 5 s
 ///   openworld      the continuous world (no black edges, no loading card between lands)
 ///   bench=<s>      frame timing on, 20 s still, then 24 cells east every 8 s; per second fps, frame
@@ -1362,6 +1363,18 @@ enum DebugLaunch {
             }
         }
         #endif
+        // `walkout=<land>`: once the map is up (and 4 s on), walk to where the road to that land
+        // crosses the border, into the dark and through the loading card (one land at a time).
+        if let land = flags["walkout"] {
+            Task {
+                for _ in 0..<720 where !(coordinator.isReady && coordinator.mapScene.view != nil) {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                coordinator.mapScene.holdsEncounters = true
+                try? await Task.sleep(for: .seconds(4))
+                (coordinator.mapScene as? ContinentScene)?.walkOutForDebug(land)
+            }
+        }
         if let tap = flags["tapwalk"] {
             let way = tap.split(separator: "_").compactMap { Int($0) }
             if way.count == 2 {
