@@ -588,8 +588,15 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   starter's standing sheets brought in by `tools/cartoon_art.py import <package>` as the outfit `cartoon_starter`
   (prefix k, `cell` 192 = 3 pixels a point in the same 64-point cell, `smooth` → linear filtering, `stand` until its
   frames are drawn, `tone`: recoloured by `ToneMap` against the colour tables' source shades, not exact lookups).
-  Shown only with the debug flag `cartoon` (`cartoondye=<dye>`) until the user turns it on; saves don't change.
+  On by default since 0.9.321 (Jurgen, 2026-12-07; Settings > Advanced's Cartoon hero turns it off; `GameSettings.cartoonHero`);
+  debug launches and tests keep the pixel hero unless the flag `cartoon` (`cartoondye=<dye>`) asks; saves don't change.
+  It walks (walk trial A, the designer's, 2026-12-07) in the cartoon world only: `art/outfits/cartoon-walk.json` names the
+  stems with a walk atlas (`native/<stem>_walk.png`, 8 frames by 8 headings, short-haired human only so far), each frame's
+  own time (`ChibiMotion.walkTimes`; E 521 ms, W 472, the rest 500 a cycle) and its speed (48 points a second,
+  `ChibiMotion.walkSpeed`, `Walker.pacedSpeed`); its masks by `tools/cartoon_walk_masks.py` from the standing sheet's, so
+  skin, hair and dyes recolour by tone as standing. Elsewhere, or without an atlas, it walks on its standing frame.
 - Wearables paused (Jurgen, 2026-12-07: a clean slate, only the starter outfit first): `ItemType.pausedWearables`
+- Pinch to zoom is back (Jurgen, 2026-12-07; gone from 0.9.293 to 0.9.320): `PinchZoom` on the continent and in caves, `WorldScene.zoomRange` 0.85 to 2.2, a little give past the ends easing back; the continent's zoom kept all session (`WorldScene.zoom`), a cave starting at 1 (`caveStart`). Not while input is locked. Pixel art stays nearest filtered, unsnapped (no seams seen at fractional zooms).
 - Hero titles paused (Jurgen, 2026-12-07: "remove the hero titles from the game for now"): `GameSession.titlesPaused` hides the Character window's Titles page, the worn title, other adventurers' titles and the "New title" lines; titles are still earned and saved (`data.titles`, `data.title`). Set it false to bring them back.
   (armour, legs, hats, gloves, boots, necklaces, accessories, capes; not weapons). Nobody is drawn in them
   (`GameSession.registerArt`), `equipIssue` refuses them, and the paper doll, Bag, shops, trades, smith, the weaver's

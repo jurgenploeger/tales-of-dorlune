@@ -144,14 +144,19 @@ final class WorldScene: SKScene {
     /// The lands sharing a border with this one (none for a cave).
     private(set) lazy var neighbours: [Continent.Neighbour] = Continent.neighbours(of: def)
 
-    private let walkSpeed = Walker.heroSpeed
     private let talkRange: CGFloat = 50
 
-    /// How far in the view is. Always 1 in play since 0.9.293: every art pixel at its own size, the
-    /// sharpest the art looks (the user, 2026-12-03: "remove the ability to zoom"); debug launches
-    /// (`zoom=`) may still set it for screenshots.
+    /// How far in the continent's view is (`ContinentScene`, `PinchZoom`), kept all session: pinched
+    /// closer or further since 0.9.321 (Jurgen, 2026-12-07: "Bring back zooming in the game"; always 1
+    /// from 0.9.293, the user, 2026-12-03: "remove the ability to zoom"). A cave starts at `caveStart`
+    /// each time you go in, its lantern's circle drawn for that.
     static var zoom: CGFloat = 1
     static let zoomRange: ClosedRange<CGFloat> = 0.85...2.2
+    /// How far in a cave's view is as you go in (1; debug launches' `zoom=` too).
+    static var caveStart: CGFloat = 1
+    /// This cave's zoom, pinched while you're in it.
+    private var caveZoom: CGFloat = WorldScene.caveStart
+    private lazy var pinch = PinchZoom(camera: cam, read: { [unowned self] in caveZoom }, write: { [unowned self] in caveZoom = $0 })
 
     /// `entry` is the edge the player walked in through, or nil to use the saved position;
     /// `arrival`, a spot to stand on instead (walked across a border before the land was built).
@@ -219,7 +224,9 @@ final class WorldScene: SKScene {
     required init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     override func didMove(to view: SKView) {
-        cam.setScale(1 / Self.zoom)
+        pinch.isEnabled = { [unowned self] in !isInputLocked }
+        pinch.onBegin = { [unowned self] in player.path = [] }
+        pinch.attach(to: view)
         if session.mapName != def.name {
             session.post(L("You arrive at {map}.", ["map": def.name]))
             if def.danger == true {
@@ -234,10 +241,15 @@ final class WorldScene: SKScene {
         lastUpdate = 0
     }
 
+    override func willMove(from view: SKView) {
+        pinch.detach(from: view)
+    }
+
     #if DEBUG
-    /// Debug launches (`zoom=2`): the map opens zoomed, within `zoomRange`.
+    /// Debug launches (`zoom=2`): the map (and a cave) opens zoomed, within `zoomRange`.
     static func zoomForDebug(_ value: CGFloat) {
         zoom = min(zoomRange.upperBound, max(zoomRange.lowerBound, value))
+        caveStart = zoom
     }
     #endif
 
@@ -2536,7 +2548,7 @@ final class WorldScene: SKScene {
             if input.spendRunning(pace: pace, dt: dt, session: session) { player.say(L("Out of MP: too tired to run.")) }
             player.path = []
             talkTarget = nil
-            let step = stick * (walkSpeed * pace * CGFloat(dt))
+            let step = stick * (player.pacedSpeed * pace * CGFloat(dt))
             var next = player.position
             // Try each axis separately so you slide along walls instead of sticking.
             let alongX = CGPoint(x: next.x + step.dx, y: next.y)
