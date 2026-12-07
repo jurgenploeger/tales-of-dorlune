@@ -1613,8 +1613,8 @@ final class GameSession {
     /// paper-doll layers as a hero, so their hair takes its colour on every shade too (a whole-sheet
     /// recolour leaves the ginger's deep reds and pale tips).
     static func registerPerson(race sourceRaceID: String, look: Look, armor: ItemDef? = nil, worn: [ItemDef] = [],
-                               weapon: ItemDef? = nil, allowsTownArt: Bool = true) -> String {
-        let raceID = Content.appearanceRaceID(sourceRaceID)
+                               weapon: ItemDef? = nil, allowsTownArt: Bool = true, allowPaused: Bool = false) -> String {
+        let raceID = allowPaused ? sourceRaceID : Content.appearanceRaceID(sourceRaceID)
         let id = "adv:\(raceID):\(look.key):\(armor?.id ?? "-")" + worn.map { ":" + $0.id }.joined()
             + ":\(weapon?.id ?? "-"):\(allowsTownArt ? "town" : "classic")"
         let race = Content.shared.race(raceID)

@@ -6026,7 +6026,9 @@ struct OrdinaryCharacterAppearanceTests {
             for (index, local) in (map.locals ?? []).enumerated() {
                 let seed = "\(map.id)/local/\(index)"
                 let appearance = Crowd.registerLocal(local, seed: seed)
-                #expect(!appearance.art.hasPrefix("adv:dwarf:"))
+                // Ingothold's own dwarves stay dwarves (`Content.dwarfNPCs`); every other dwarf is paused.
+                #expect(appearance.art.hasPrefix("adv:dwarf:") == Content.dwarfNPCs.contains(seed))
+                if Content.dwarfNPCs.contains(seed) { continue }
                 #expect(appearance.art == Crowd.registerLocal(local, seed: seed).art)
                 #expect(appearance.held?.id == local.hold)
                 let cycle = art.walkCycle(appearance.art)
@@ -6040,8 +6042,8 @@ struct OrdinaryCharacterAppearanceTests {
             }
         }
         print("DORLUNE authored local routes \(counts), fallbacks \(fallbacks)")
-        #expect(counts.values.reduce(0, +) == 134)
-        #expect(counts["beta"] == 134)
+        #expect(counts.values.reduce(0, +) == 134 - Content.dwarfNPCs.count)
+        #expect(counts["beta"] == 134 - Content.dwarfNPCs.count)
     }
 
     @Test func namedDwarfSourcesHaveHumanWorldAndAvatarPresentations() throws {
@@ -6052,7 +6054,8 @@ struct OrdinaryCharacterAppearanceTests {
             for npc in map.npcs ?? [] {
                 let source = art.asset(npc.art)?.derive?.from
                 let replacement = GameSession.temporaryHumanNPCArt(npc.art)
-                #expect((replacement != nil) == (source?.hasPrefix("dwarf_") == true))
+                let ingothold = map.id == "goldburg" && npc.art.hasSuffix("_dwarf")
+                #expect((replacement != nil) == (source?.hasPrefix("dwarf_") == true && !ingothold))
                 guard let replacement else { continue }
                 #expect(replacement.hasPrefix("adv:human:"))
                 #expect(art.npcAvatar(npc.art) === art.face(replacement))
@@ -6062,7 +6065,28 @@ struct OrdinaryCharacterAppearanceTests {
                 sources.insert(npc.art)
             }
         }
-        #expect(affected == 27 && sources.count == 22)
+        #expect(affected == 24 && sources.count == 21)
+    }
+
+    /// Jurgen, 2026-12-07: "For Ingothold we need dwarves NPC". Ingothold's named dwarves draw their own
+    /// dwarf sheets (art ids of their own), the same art's other towns' people stay as they are, and a
+    /// dwarf hero is still drawn as a human.
+    @Test func ingotholdKeepsItsDwarvesWhileTheRaceIsPaused() throws {
+        let art = ArtLibrary.shared
+        let ingothold = try #require(Content.shared.maps.first { $0.id == "goldburg" })
+        for (id, own) in [("chief", "npc_chief_dwarf"), ("goldburg_smith", "npc_smith_dwarf"), ("goldburg_shop", "npc_trader_dwarf")] {
+            let npc = try #require(ingothold.npcs?.first { $0.id == id })
+            #expect(npc.art == own)
+            #expect(art.asset(own)?.derive?.from.hasPrefix("dwarf_") == true)
+            #expect(GameSession.temporaryHumanNPCArt(own) == nil)
+            #expect(art.npcConversationPortrait(own) === art.artImage("portrait_\(own)_neutral"))
+        }
+        #expect(GameSession.temporaryHumanNPCArt("npc_smith") != nil)
+        #expect(GameSession.temporaryHumanNPCArt("npc_trader") != nil)
+        let dunmore = try #require(ingothold.locals?.first)
+        #expect(Crowd.registerLocal(dunmore, seed: "goldburg/local/0").art.hasPrefix("adv:dwarf:"))
+        #expect(GameSession.registerPerson(race: "dwarf", look: .standard).hasPrefix("adv:human:"))
+        #expect(Content.appearanceRaceID("dwarf") == "human")
     }
 
     @Test func anArmedDyedBotUsesTheSameBetaFittingInWorldAndBattle() throws {

@@ -7936,7 +7936,7 @@
           "id": "goldburg_shop",
           "name": "Dwarven Forge",
           "role": "shop",
-          "art": "npc_trader",
+          "art": "npc_trader_dwarf",
           "x": 6,
           "y": 3,
           "greeting": "Forged in Ingothold, built to last a thousand years!",
@@ -8000,7 +8000,7 @@
           "id": "chief",
           "name": "Chief Brom",
           "role": "quests",
-          "art": "npc_chief",
+          "art": "npc_chief_dwarf",
           "x": 3,
           "y": -4,
           "greeting": "You cleared the cavern? Then Ingothold owes you one, friend."
@@ -8009,7 +8009,7 @@
           "id": "goldburg_smith",
           "name": "Smith Ingot",
           "role": "smith",
-          "art": "npc_smith",
+          "art": "npc_smith_dwarf",
           "x": -2,
           "y": -2,
           "greeting": "Ingothold steel is the finest there is. Show me what you've gathered."

@@ -316,7 +316,8 @@ final class Crowd {
         let hasKnownGear = (def.wear == nil || armor != nil) && (def.hold == nil || held != nil)
         let art = GameSession.registerPerson(race: def.race ?? race ?? "human", look: look, armor: armor,
                                              worn: [GameSession.headpiece(of: armor)].compactMap { $0 },
-                                             weapon: held, allowsTownArt: hasKnownGear)
+                                             weapon: held, allowsTownArt: hasKnownGear,
+                                             allowPaused: Content.dwarfNPCs.contains(seed))
         return (art, held, .random(in: 44...56, using: &draw))
     }
 

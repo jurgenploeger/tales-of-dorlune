@@ -1099,6 +1099,89 @@
       }
     },
     {
+      "id": "npc_trader_dwarf",
+      "kind": "walk_sheet",
+      "derive": {
+        "from": "dwarf_npc_walk",
+        "recolor": [
+          {
+            "hue": [
+              85,
+              170
+            ],
+            "minSaturation": 0.3,
+            "to": 28,
+            "saturation": 0.85,
+            "value": 0.85
+          }
+        ],
+        "layers": [
+          {
+            "id": "body_dwarf_npc"
+          },
+          {
+            "id": "locks_dwarf_npc",
+            "recolor": [
+              {
+                "hue": [
+                  340,
+                  70
+                ],
+                "minSaturation": 0.3,
+                "minValue": 0.12,
+                "to": 25,
+                "saturation": 0.75,
+                "value": 0.6
+              },
+              {
+                "hue": [
+                  85,
+                  170
+                ],
+                "minSaturation": 0.3,
+                "to": 28,
+                "saturation": 0.85,
+                "value": 0.85
+              }
+            ]
+          },
+          {
+            "id": "hair_dwarf_npc",
+            "recolor": [
+              {
+                "hue": [
+                  340,
+                  70
+                ],
+                "minSaturation": 0.3,
+                "minValue": 0.12,
+                "to": 25,
+                "saturation": 0.75,
+                "value": 0.6
+              },
+              {
+                "hue": [
+                  85,
+                  170
+                ],
+                "minSaturation": 0.3,
+                "to": 28,
+                "saturation": 0.85,
+                "value": 0.85
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "prompt": "cheerful merchant with a big backpack and cap, chibi",
+        "prompt_style": "rd_animation__four_angle_walking",
+        "width": 48,
+        "height": 48,
+        "return_spritesheet": true
+      }
+    },
+    {
       "id": "npc_elder",
       "kind": "walk_sheet",
       "derive": {
@@ -6103,6 +6186,76 @@
       }
     },
     {
+      "id": "npc_chief_dwarf",
+      "kind": "walk_sheet",
+      "derive": {
+        "from": "dwarf_npc_walk",
+        "recolor": [
+          {
+            "hue": [
+              85,
+              170
+            ],
+            "minSaturation": 0.3,
+            "to": 358
+          }
+        ],
+        "layers": [
+          {
+            "id": "body_dwarf_npc"
+          },
+          {
+            "id": "locks_dwarf_npc",
+            "recolor": [
+              {
+                "hue": [
+                  340,
+                  70
+                ],
+                "minSaturation": 0.3,
+                "minValue": 0.12,
+                "to": 40,
+                "saturation": 0.06,
+                "value": 1.3
+              },
+              {
+                "hue": [
+                  85,
+                  170
+                ],
+                "minSaturation": 0.3,
+                "to": 358
+              }
+            ]
+          },
+          {
+            "id": "hair_dwarf_npc",
+            "recolor": [
+              {
+                "hue": [
+                  340,
+                  70
+                ],
+                "minSaturation": 0.3,
+                "minValue": 0.12,
+                "to": 40,
+                "saturation": 0.06,
+                "value": 1.3
+              },
+              {
+                "hue": [
+                  85,
+                  170
+                ],
+                "minSaturation": 0.3,
+                "to": 358
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "tree_stump",
       "kind": "prop",
       "request": {
@@ -6712,6 +6865,100 @@
     },
     {
       "id": "npc_smith",
+      "kind": "walk_sheet",
+      "derive": {
+        "from": "dwarf_walk",
+        "recolor": [
+          {
+            "hue": [
+              5,
+              45
+            ],
+            "minSaturation": 0.08,
+            "maxSaturation": 0.54,
+            "minValue": 0.6,
+            "saturation": 1.5,
+            "value": 0.85
+          },
+          {
+            "hue": [
+              85,
+              170
+            ],
+            "minSaturation": 0.3,
+            "to": 24,
+            "saturation": 0.6,
+            "value": 0.7
+          }
+        ],
+        "layers": [
+          {
+            "id": "body_dwarf"
+          },
+          {
+            "id": "locks_dwarf",
+            "recolor": [
+              {
+                "hue": [
+                  340,
+                  70
+                ],
+                "minSaturation": 0.3,
+                "minValue": 0.12,
+                "to": 230,
+                "saturation": 0.25,
+                "value": 0.35
+              },
+              {
+                "hue": [
+                  85,
+                  170
+                ],
+                "minSaturation": 0.3,
+                "to": 24,
+                "saturation": 0.6,
+                "value": 0.7
+              }
+            ]
+          },
+          {
+            "id": "hair_crop_dwarf",
+            "recolor": [
+              {
+                "hue": [
+                  340,
+                  70
+                ],
+                "minSaturation": 0.3,
+                "minValue": 0.12,
+                "to": 230,
+                "saturation": 0.25,
+                "value": 0.35
+              },
+              {
+                "hue": [
+                  85,
+                  170
+                ],
+                "minSaturation": 0.3,
+                "to": 24,
+                "saturation": 0.6,
+                "value": 0.7
+              }
+            ]
+          }
+        ]
+      },
+      "request": {
+        "prompt": "stout dwarf blacksmith with a leather apron and a hammer, chibi",
+        "prompt_style": "rd_animation__four_angle_walking",
+        "width": 48,
+        "height": 48,
+        "return_spritesheet": true
+      }
+    },
+    {
+      "id": "npc_smith_dwarf",
       "kind": "walk_sheet",
       "derive": {
         "from": "dwarf_walk",

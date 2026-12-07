@@ -1424,6 +1424,11 @@ final class Content {
     static let shared = Content()
     // Retain the definitions for saved stats and equipment while these appearances are paused.
     static let pausedAppearanceRaces: Set<String> = ["dwarf"]
+    /// Ingothold's people stay dwarves while the race is paused for heroes, companions and everyone else
+    /// (Jurgen, 2026-12-07: "For Ingothold we need dwarves NPC"). Named NPCs come back through art ids of
+    /// their own (`npc_chief_dwarf`, ...: other towns share `npc_smith` and `npc_trader`); a map's local
+    /// is keyed by its seed, `<map>/local/<index>` (`Crowd.registerLocal`).
+    static let dwarfNPCs: Set<String> = ["goldburg/local/0"]
 
     static func appearanceRaceID(_ id: String) -> String {
         pausedAppearanceRaces.contains(id) ? "human" : id
