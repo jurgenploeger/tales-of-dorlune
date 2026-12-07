@@ -592,7 +592,7 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   debug launches and tests keep the pixel hero unless the flag `cartoon` (`cartoondye=<dye>`) asks; saves don't change.
   It walks (walk trial A, the designer's, 2026-12-07) in the cartoon world only: `art/outfits/cartoon-walk.json` names the
   stems with a walk atlas (`native/<stem>_walk.png`, 8 frames by 8 headings, short-haired human only so far), each frame's
-  own time (`ChibiMotion.walkTimes`; E 521 ms, W 472, the rest 500 a cycle) and its speed (48 points a second,
+  own time (`ChibiMotion.walkTimes`; E 521 ms, W 472, the rest 500 a cycle) and its speed (64 points a second since 0.9.322, Jurgen: 48 was too slow; the frames, drawn for 48, sped up to match,
   `ChibiMotion.walkSpeed`, `Walker.pacedSpeed`); its masks by `tools/cartoon_walk_masks.py` from the standing sheet's, so
   skin, hair and dyes recolour by tone as standing. Elsewhere, or without an atlas, it walks on its standing frame.
 - Wearables paused (Jurgen, 2026-12-07: a clean slate, only the starter outfit first): `ItemType.pausedWearables`

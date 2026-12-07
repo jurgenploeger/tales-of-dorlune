@@ -219,6 +219,8 @@ final class OutfitArt {
         struct Book: Decodable {
             let stems: [String]
             let speed: Double
+            /// The speed the frames' times are drawn for; walked faster, each frame is shorter in step.
+            let drawnFor: Double?
             let times: [[Double]]
         }
         guard fitting.outfit == Self.cartoonStarter, let entry = manifest?.outfits[fitting.outfit],
@@ -235,7 +237,8 @@ final class OutfitArt {
               let dye = PixelImage.pixels(of: dyeMask, width: width, height: height) else { return nil }
         toneRecolour(&pixels, skin: skin, hair: hair, dye: dye, entry: entry, fitting: fitting)
         guard let frames = textures(Sheet(pixels: pixels, width: width, cell: cell), columns: columns) else { return nil }
-        return (frames, book.times.map { $0.map { $0 / 1000 } }, CGFloat(book.speed))
+        let quicker = book.speed > 0 ? (book.drawnFor ?? book.speed) / book.speed : 1
+        return (frames, book.times.map { $0.map { $0 / 1000 * quicker } }, CGFloat(book.speed))
     }
 
     // MARK: Drawing

@@ -1,9 +1,10 @@
 {
- "_note": "Walk trial A (designer, 2026-12-07): the cartoon starter's walk atlas native/<stem>_walk.png, 8 headings N..NW down, 8 frames across, 192-pixel cells; each frame's time in ms by heading; the hero walks at speed points a second. Only the stems listed have it; the rest stand.",
+ "_note": "Walk trial A (designer, 2026-12-07): the cartoon starter's walk atlas native/<stem>_walk.png, 8 headings N..NW down, 8 frames across, 192-pixel cells; each frame's time in ms by heading; the hero walks at speed points a second, the frames sped up from the pace they're drawn for (drawnFor) to match, so the feet don't slide (Jurgen, 2026-12-07: 48 \"too slow\", 64). Only the stems listed have it; the rest stand.",
  "stems": [
   "k_short_human"
  ],
- "speed": 48,
+ "speed": 64,
+ "drawnFor": 48,
  "times": [
   [
    62,
