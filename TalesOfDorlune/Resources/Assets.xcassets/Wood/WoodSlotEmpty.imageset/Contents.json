@@ -4,17 +4,6 @@
       "filename": "WoodSlotEmpty.png",
       "idiom": "universal",
       "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "WoodSlotEmpty_dark.png",
-      "idiom": "universal",
-      "scale": "3x"
     }
   ],
   "info": {

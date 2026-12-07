@@ -2,16 +2,6 @@ import SpriteKit
 import SwiftUI
 
 extension Color {
-    /// A colour that follows the phone's look: `light` normally, `dark` in Dark Mode. SwiftUI
-    /// picks the one for wherever it's drawn, and switches when the phone does.
-    /// Nonisolated, with both resolved up front: UIKit may ask for the colour off the main thread.
-    nonisolated static func adaptive(light: Color, dark: Color) -> Color {
-        let light = UIColor(light), dark = UIColor(dark)
-        return Color(uiColor: UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? dark : light })
-    }
-}
-
-extension Color {
     /// A colour from its hex code, as the brand's and the mock-ups' are written (0x3D251F).
     nonisolated init(hex: UInt32) {
         self.init(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
@@ -24,7 +14,7 @@ private nonisolated struct OnPaperKey: EnvironmentKey {
 
 extension EnvironmentValues {
     /// Whether what's drawn here stands on a window's paper (`gameWindow`, `paperPanel`): text in
-    /// `PaperInk` reads dark on it in the light look. Off again on what's set on the paper in a dark
+    /// `PaperInk` reads dark on it. Off again on what's set on the paper in a dark
     /// colour of its own (a button, a badge, a plate: `offPaper()`).
     nonisolated var onPaper: Bool {
         get { self[OnPaperKey.self] }
@@ -32,14 +22,14 @@ extension EnvironmentValues {
     }
 }
 
-/// A text colour that follows what it stands on: `paper` on a window's cream paper in the light look,
-/// `glass` (the HUD's light colours) on the cocoa of Dark Mode and off the paper (`HUDStyle.text`).
+/// A text colour that follows what it stands on: `paper` on a window's cream paper, `glass` (the HUD's
+/// light colours) off the paper (`HUDStyle.text`). One look only, light (Jurgen, 2026-12-07: no Dark Mode).
 nonisolated struct PaperInk: ShapeStyle {
     let glass: Color
     let paper: Color
 
     func resolve(in environment: EnvironmentValues) -> Color.Resolved {
-        (environment.onPaper && environment.colorScheme == .light ? paper : glass).resolve(in: environment)
+        (environment.onPaper ? paper : glass).resolve(in: environment)
     }
     /// One colour on and off the paper alike (dark ink on a light plate, a fixed tint).
     static func fixed(_ color: Color) -> PaperInk { PaperInk(glass: color, paper: color) }
@@ -79,8 +69,8 @@ extension View {
 /// The game's look since 0.9.306, "Cream & Gold" (the user, 2026-12-05, after Fairyland Online's relaunch
 /// page: "implement the new look", docs/ai-sprite-test/hud-b): windows of warm cream paper in a quilted frame
 /// of golden honey, a chocolate title bar edged in gold, glossy sky-blue main buttons and rose-pink ones,
-/// four-point gold sparkles. In Dark Mode the paper turns a deep cocoa and the honey a deeper amber.
-/// Text on the paper is dark brown, on the cocoa cream: `text`, `textDim`, `textGold`, `textGreen`
+/// four-point gold sparkles. Light only: the game has no Dark Mode (Jurgen, 2026-12-07).
+/// Text on the paper is dark brown, off it cream: `text`, `textDim`, `textGold`, `textGreen`
 /// (`PaperInk`) follow whichever they stand on.
 enum HUDStyle {
     static let cream = Color(red: 1, green: 0.97, blue: 0.88)
@@ -105,21 +95,20 @@ enum HUDStyle {
     /// The dark track under a bar's fill (at 85%).
     static let barTrack = Color(red: 0.12, green: 0.07, blue: 0.04)
 
-    // The golden honey of the windows' frames (#FFE1A1 to #F2BF63, edged #AE7D4F; Dark Mode a deeper
-    // amber, still clearly gold), direction B (the user, 2026-12-05).
-    static let frameLight = Color.adaptive(light: Color(hex: 0xFFE1A1), dark: Color(hex: 0xD9A24A))
-    static let frameMid = Color.adaptive(light: Color(hex: 0xF2BF63), dark: Color(hex: 0xB07A2E))
-    static let frameDark = Color.adaptive(light: Color(hex: 0xAE7D4F), dark: Color(hex: 0x6A4520))
+    // The golden honey of the windows' frames (#FFE1A1 to #F2BF63, edged #AE7D4F), direction B (the user, 2026-12-05).
+    static let frameLight = Color(hex: 0xFFE1A1)
+    static let frameMid = Color(hex: 0xF2BF63)
+    static let frameDark = Color(hex: 0xAE7D4F)
     /// The windows' paper and the line round what's set on it (a card, a slot, a field): #E8C38A,
     /// and its shade under a raised one, #D9A35E.
-    static let paperLine = Color.adaptive(light: Color(hex: 0xE8C38A), dark: Color(hex: 0x8A6236))
-    static let paperShade = Color.adaptive(light: Color(hex: 0xD9A35E), dark: Color(hex: 0x241811))
-    /// A card or slot on the paper: white fading to cream; Dark Mode a cocoa a step lighter than the pane.
-    static let cardTop = Color.adaptive(light: .white, dark: Color(hex: 0x56402F))
-    static let cardFoot = Color.adaptive(light: Color(hex: 0xFFF3CE), dark: Color(hex: 0x4A3428))
+    static let paperLine = Color(hex: 0xE8C38A)
+    static let paperShade = Color(hex: 0xD9A35E)
+    /// A card or slot on the paper: white fading to cream.
+    static let cardTop = Color.white
+    static let cardFoot = Color(hex: 0xFFF3CE)
     /// The chocolate of the title bar and the plates for titles (#8A6040 to #5E3D24).
-    static let chocolate = [Color.adaptive(light: Color(hex: 0x8A6040), dark: Color(hex: 0x6E4A30)),
-                            Color.adaptive(light: Color(hex: 0x5E3D24), dark: Color(hex: 0x45291A))]
+    static let chocolate = [Color(hex: 0x8A6040),
+                            Color(hex: 0x5E3D24)]
     /// The deepest line, round a button or a badge (#3D251F).
     static let outline = Color(hex: 0x3D251F)
     /// The glossy sky blue of a main button (`PixelButtonStyle`'s gold tint) and the rose pink of a risky
@@ -127,8 +116,8 @@ enum HUDStyle {
     static let skyBlue = Color(hex: 0x1F6FE0)
     static let rosePink = Color(hex: 0xC9416D)
 
-    /// Text on a window's paper or off it (`PaperInk`): dark on the cream paper, the old light colours on
-    /// the cocoa of Dark Mode and anywhere off the paper (the HUD over the map, a dark plate). Each dark
+    /// Text on a window's paper or off it (`PaperInk`): dark on the cream paper, the old light colours
+    /// anywhere off the paper (the HUD over the map, a dark plate). Each dark
     /// one 4.5 : 1 or more against the paper's palest and deepest cream (measured: text 12.5, dim 6.1,
     /// gold 5.2, green 5.8, orange 5.4).
     static let text = PaperInk(glass: cream, paper: Color(hex: 0x3D251F))
@@ -136,27 +125,26 @@ enum HUDStyle {
     static let textGold = PaperInk(glass: gold, paper: Color(hex: 0x8A5A10))
     static let textGreen = PaperInk(glass: green, paper: Color(hex: 0x1F6B2A))
     static let textOrange = PaperInk(glass: orange, paper: Color(hex: 0xA8430A))
-    static let plate = Color.adaptive(light: Color(red: 0.97, green: 0.88, blue: 0.64), dark: Color(red: 0.78, green: 0.68, blue: 0.48))
-    static let plateDark = Color.adaptive(light: Color(red: 0.55, green: 0.41, blue: 0.18), dark: Color(red: 0.34, green: 0.24, blue: 0.09))
+    static let plate = Color(red: 0.97, green: 0.88, blue: 0.64)
+    static let plateDark = Color(red: 0.55, green: 0.41, blue: 0.18)
     /// A plate's lit top edge and its shaded foot.
-    static let plateLight = Color.adaptive(light: Color(red: 1, green: 0.95, blue: 0.78), dark: Color(red: 0.86, green: 0.77, blue: 0.58))
-    static let plateShade = Color.adaptive(light: Color(red: 0.86, green: 0.72, blue: 0.44), dark: Color(red: 0.64, green: 0.52, blue: 0.32))
+    static let plateLight = Color(red: 1, green: 0.95, blue: 0.78)
+    static let plateShade = Color(red: 0.86, green: 0.72, blue: 0.44)
 
     /// The light buttons' face (`PixelButtonStyle`, the title's round buttons) and the shine along
-    /// their top: cream and white, a softer parchment in Dark Mode so they don't glare.
-    static let buttonFace = Color.adaptive(light: cream, dark: Color(red: 0.84, green: 0.8, blue: 0.7))
-    static let buttonShine = Color.adaptive(light: .white, dark: Color(red: 0.93, green: 0.9, blue: 0.83))
+    /// their top: cream and white.
+    static let buttonFace = cream
+    static let buttonShine = Color.white
 
-    /// Behind a face in a portrait circle: cream, fading to sky blue at the rim. Dimmer in Dark
-    /// Mode, still light enough for the face's dark outline.
-    static let portrait = Color.adaptive(light: Color(red: 0.98, green: 0.95, blue: 0.85), dark: Color(red: 0.76, green: 0.73, blue: 0.66))
-    static let portraitRim = Color.adaptive(light: Color(red: 0.92, green: 0.8, blue: 0.6), dark: Color(red: 0.62, green: 0.52, blue: 0.42))
+    /// Behind a face in a portrait circle: cream, fading to sky blue at the rim.
+    static let portrait = Color(red: 0.98, green: 0.95, blue: 0.85)
+    static let portraitRim = Color(red: 0.92, green: 0.8, blue: 0.6)
 
     /// The toolbar buttons' glossy blue, top to bottom (`FLIconButton`).
     static let tile = [
-        Color.adaptive(light: Color(red: 0.62, green: 0.44, blue: 0.29), dark: Color(red: 0.42, green: 0.3, blue: 0.22)),
-        Color.adaptive(light: Color(red: 0.46, green: 0.31, blue: 0.2), dark: Color(red: 0.3, green: 0.21, blue: 0.15)),
-        Color.adaptive(light: Color(red: 0.33, green: 0.21, blue: 0.13), dark: Color(red: 0.2, green: 0.13, blue: 0.09)),
+        Color(red: 0.62, green: 0.44, blue: 0.29),
+        Color(red: 0.46, green: 0.31, blue: 0.2),
+        Color(red: 0.33, green: 0.21, blue: 0.13),
     ]
 
     /// The title and loading screens' display lettering only, in SF Pro Rounded Heavy: the version
@@ -220,28 +208,25 @@ enum HUDStyle {
     static let barGradient = LinearGradient(colors: chocolate, startPoint: .top, endPoint: .bottom)
     /// Lettering on the title bar: dark ink on its light blue (7.5 : 1 or more; white was 1.1 : 1 at
     /// its top, under the 3 : 1 large text needs, WCAG 1.4.3: "when the header just has a white
-    /// title, the contrast is not enough"); white in Dark Mode, where the bar is a deeper blue.
+    /// title, the contrast is not enough").
     static let barText = Color(hex: 0xFFF4DF)
     /// Its 1-point shadow: a pale highlight under dark ink (pressed into the bar), a dark one under white.
     static let barTextShadow = Color(hex: 0x3D251F)
 
-    /// The deep-blue glass of the windows (deeper still, nearly midnight, in Dark Mode).
+    /// The windows' paper, top to foot.
     static let glass = LinearGradient(
-        colors: [Color.adaptive(light: glassTopLight, dark: glassTopDark),
-                 Color.adaptive(light: glassFootLight, dark: glassFootDark)],
+        colors: [glassTopLight,
+                 glassFootLight],
         startPoint: .top, endPoint: .bottom
     )
     /// The glass at a window's top, solid: the tab you're on (`PageTabs`) is the window's own glass.
-    static let glassTop = Color.adaptive(light: glassTopLight, dark: glassTopDark)
+    static let glassTop = glassTopLight
     /// The glass at a window's foot, solid: what lies over the foot of a window is its own blue
     /// (the chat's bar, `ChatView`).
-    static let glassFoot = Color.adaptive(light: glassFootLight, dark: glassFootDark)
-    // The windows' paper: warm cream fading warmer toward its foot (#FFFEF8 to #FFF0CB); a deep warm
-    // cocoa in Dark Mode (#4A3428 to #3A2A22), where the text is light again (`PaperInk`).
+    static let glassFoot = glassFootLight
+    // The windows' paper: warm cream fading warmer toward its foot (#FFFEF8 to #FFF0CB).
     private static let glassTopLight = Color(hex: 0xFFFEF8)
-    private static let glassTopDark = Color(hex: 0x4A3428)
     private static let glassFootLight = Color(hex: 0xFFF0CB)
-    private static let glassFootDark = Color(hex: 0x3A2A22)
 
     /// Every window's corners: round and smooth (continuous, as iOS draws its own), 22 points
     /// (playtesting 2026-10-26: at 10 everything felt too sharp).
@@ -521,7 +506,7 @@ struct GlassCard: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         // A white card on the paper fading to cream, in the paper's honey line, its shade under it
-        // (direction B, the user, 2026-12-05); a cocoa a step lighter than the pane in Dark Mode.
+        // (direction B, the user, 2026-12-05).
         shape
             .fill(LinearGradient(colors: [HUDStyle.cardTop, HUDStyle.cardFoot], startPoint: .top, endPoint: .bottom))
             .background(shape.fill(HUDStyle.paperShade).offset(y: 2))
@@ -1452,10 +1437,10 @@ private struct MenuWindowMargins: ViewModifier {
 // MARK: - Direction B, "Cream & Gold" (the user, 2026-12-05)
 
 extension HUDStyle {
-    /// A groove sunk in the paper (a bar's track, a switch off): a pale brown; deep cocoa in Dark Mode.
-    static let groove = Color.adaptive(light: Color(hex: 0xEAD7B5), dark: Color(hex: 0x2A1C16))
-    /// A faint well on the paper (behind a portrait, an unpicked choice): honey, a little white in Dark Mode.
-    static let well = Color.adaptive(light: Color(hex: 0xF2BF63).opacity(0.2), dark: Color.white.opacity(0.08))
+    /// A groove sunk in the paper (a bar's track, a switch off): a pale brown.
+    static let groove = Color(hex: 0xEAD7B5)
+    /// A faint well on the paper (behind a portrait, an unpicked choice): honey.
+    static let well = Color(hex: 0xF2BF63).opacity(0.2)
 }
 
 /// A window's frame (`gameWindow`, `HUDStyle.panel`): a band of golden honey round its paper, quilted in a

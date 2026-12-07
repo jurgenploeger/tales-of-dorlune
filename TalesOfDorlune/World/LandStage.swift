@@ -90,6 +90,9 @@ final class LandStage {
     /// The walls along its borders that come down once you can cross (`placeBorders`): the border,
     /// and what's taken away (a gate's bar, or the whole fence).
     private var gates: [(neighbour: Continent.Neighbour, bar: [SKNode])] = []
+    /// The walls still standing along its borders, lit over the dark at a land's edge
+    /// (`ContinentScene.liftOutOfTheDark`).
+    var closedWalls: [SKNode] { gates.flatMap(\.bar) }
     /// Its scenery tall enough to hide someone: nobody's set down behind it (`SeeThrough`).
     private let see = SeeThrough()
     private static let chunkSize: CGFloat = 400
@@ -2331,7 +2334,8 @@ final class LandStage {
     private func placeBorders() {
         // Both lands would set the same wall down in the same places (`BorderArt.place`): on the
         // continent, the first of the two by id does.
-        for neighbour in Continent.neighbours(of: def) where def.id < neighbour.def.id {
+        // One land at a time (`ContinentScene.singleLand`), the land drawn sets down all of its own.
+        for neighbour in Continent.neighbours(of: def) where def.id < neighbour.def.id || ContinentScene.singleLand {
             let joined = Continent.joined(def.id, neighbour.def.id, done: session.hasCompleted)
             guard neighbour.isWalled(done: session.hasCompleted, joined: joined) else { continue }
             let open = neighbour.quest.map(session.hasCompleted) ?? false

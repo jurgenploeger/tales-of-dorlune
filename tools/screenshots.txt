@@ -15,27 +15,16 @@ title_settings_ru | saves=3,titlepage=settings,lang=ru | 6
 curtain      | curtain                           | 4
 curtain_land | curtain,landscape                 | 4
 travel_card  | curtain=travel                    | 4
-title_saves_dark | saves=3,dark                  | 6
-curtain_dark | curtain,dark                      | 4
-# The brand sky (blue by day, navy by night, 0.9) behind the title, the loading curtain and the
-# travel card, in both looks and both orientations.
-title_dark   | dark                              | 6
-title_land_dark | landscape,dark                 | 6
-curtain_land_dark | curtain,landscape,dark       | 4
-travel_card_dark | curtain=travel,dark           | 4
+# The brand sky behind the title, the loading curtain and the travel card, in both orientations
+# (one look, light, since 0.9.318).
 travel_card_land | curtain=travel,landscape      | 4
-travel_card_land_dark | curtain=travel,landscape,dark | 4
 lang_es      | newgame,lang=es                   | 8
 settings_zh_hant | newgame,lang=zh-Hant,menu=settings | 8
 settings     | newgame,menu=settings,weather=clear | 8
-settings_dark | newgame,menu=settings,weather=clear,dark | 8
-meadowbrook_dark | newgame,dark                  | 8
 land_banner  | newgame,map=sunny_meadow,weather=clear,hour=12 | 1
 land_banner_land | newgame,map=sunny_meadow,landscape,weather=clear,hour=12 | 1
 desert_homes | newgame,level=30,map=genie_desert,weather=clear,hour=12 | 8
 glimmerbough | newgame,level=40,map=starfall_isle,weather=clear,hour=12 | 8
-battle_dark  | newgame,map=sunny_meadow,battle,dark | 15
-npc_dark     | newgame,npc=elder,dark            | 8
 battle_ru    | newgame,lang=ru,map=sunny_meadow,battle | 15
 npc_ko       | newgame,lang=ko,npc=elder         | 8
 barber       | newgame,npc=barber,gold=2000,wares | 8
@@ -463,7 +452,6 @@ party_frames | newgame,level=15,class=fighter,pet=pineapple,map=sunny_meadow,wea
 party_frames_solo | newgame,level=15,class=fighter,map=sunny_meadow,weather=clear,hour=12 | 8
 party_frames_friends | newgame,level=22,class=fighter,pet=pineapple,friends=2,map=sunny_meadow,unfold,weather=clear,hour=12 | 8
 party_frames_land | newgame,level=15,class=fighter,pet=pineapple,map=sunny_meadow,landscape,weather=clear,hour=12 | 8
-party_frames_dark | newgame,level=15,class=fighter,pet=pineapple,map=sunny_meadow,dark,weather=clear,hour=12 | 8
 party_frames_fr | newgame,lang=fr,level=15,class=fighter,pet=pineapple,map=sunny_meadow,weather=clear,hour=12 | 8
 battle_party | newgame,level=22,class=fighter,pet=pineapple,friends=4,map=sunny_meadow,battle=3 | 15
 # Your party's faces bottom left while you choose, each ticked as that one locks in their move: with
@@ -1043,7 +1031,6 @@ hood_elf_side_map | newgame,race=elf,gender=female,level=30,class=tamer,equip=am
 tabs_chevron_ru | newgame,menu=settings,lang=ru | 8
 tabs_chevron_de | newgame,level=20,menu=character,lang=de | 8
 tabs_first_on | newgame,level=20,menu=character | 8
-tabs_first_on_dark | newgame,level=20,menu=character,dark | 8
 # The night's moonlit haze over its multiply (`Sky.haze`, 2026-11-17): a town with lamps, and the meadow's river.
 night_town   | newgame,map=sunny_meadow,weather=clear,hour=23 | 8
 night_meadow_land | newgame,map=sunny_meadow,landscape,weather=clear,hour=23 | 8

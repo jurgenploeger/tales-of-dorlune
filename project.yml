@@ -17,7 +17,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.9.317"
+    MARKETING_VERSION: "0.9.318"
     CURRENT_PROJECT_VERSION: "1"
 
 targets:
@@ -75,6 +75,7 @@ targets:
         # The chat SDK (StreamChat) carries voice-message recording, which Apple requires a purpose for
         # (ITMS-90683, build 453.1). The game never records: the system asks only if that is ever used.
         NSMicrophoneUsageDescription: "Tales of Dorlune uses the microphone only if you record a voice message in the chat."
+        UIUserInterfaceStyle: Light
     settings:
       base:
         # The bundle ID keeps the game's first name: App Store Connect, TestFlight and every

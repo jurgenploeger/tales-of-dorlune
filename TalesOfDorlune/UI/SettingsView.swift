@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 /// different groups that make sense and show them as modal tabs"). Its raw value is the debug name
 /// (`sub=sound`).
 nonisolated enum SettingsPage: String, CaseIterable {
-    /// The language, Light or Dark Mode, and what the game is.
+    /// The language and what the game is.
     case general
     /// Music and sound effects.
     case sound
@@ -50,11 +50,11 @@ struct SettingsView: View {
     @AppStorage(GameSettings.weatherKey) private var weather = true
     @AppStorage(GameSettings.curveNightKey) private var curveNight = false
     @AppStorage(GameSettings.cartoonHeroKey) private var cartoonHero = false
+    @AppStorage(GameSettings.cartoonWorldKey) private var cartoonWorld = true
     @AppStorage(GameSettings.commandCompanionKey) private var commandCompanion = true
     @AppStorage(GameSettings.turnTimerKey) private var turnTimer = 10.0
     @AppStorage(GameSettings.battleSpeedKey) private var battleSpeed = 1.0
     @AppStorage(GameSettings.autoBattleKey) private var autoBattle = false
-    @AppStorage(GameSettings.appearanceKey) private var appearance = "system"
     @AppStorage(GameSettings.devOffKey) private var devOff = ""
     @AppStorage(GameSettings.devStatsKey) private var devStats = false
     @AppStorage(GameSettings.devTimingKey) private var devTiming = false
@@ -98,21 +98,6 @@ struct SettingsView: View {
                         LanguageList()
                             .transition(.reveal)
                     }
-                }
-
-                // Light or Dark Mode, or whichever the phone is in.
-                section(L("Appearance"), icon: .moon) {
-                    PillChoices(choices: GameSettings.appearanceChoices, selection: $appearance) { choice in
-                        switch choice {
-                        case "light": L("Light Mode")
-                        case "dark": L("Dark Mode")
-                        default: L("System")
-                        }
-                    }
-                    Text(L("System follows your phone's Light or Dark Mode."))
-                        .font(HUDStyle.font(10))
-                        .foregroundStyle(HUDStyle.textDim)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 section(L("About"), icon: .star) {
@@ -239,7 +224,7 @@ struct SettingsView: View {
                 section(L("Hero"), icon: .user) {
                     Toggle(L("Cartoon hero (preview)"), isOn: $cartoonHero)
                         .onChange(of: cartoonHero) { _, _ in session?.cartoonHeroChanged() }
-                    Text(L("Draws your hero in the new cartoon style. Props and world stay pixel art for now."))
+                    Text(L("Draws your hero in the new cartoon style."))
                         .font(HUDStyle.font(10))
                         .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
@@ -259,6 +244,12 @@ struct SettingsView: View {
                     }
                     Toggle(L("Weather"), isOn: $weather)
                     Text(L("Off, the sky stays clear: no rain, storms, fog or snow."))
+                        .font(HUDStyle.font(10))
+                        .foregroundStyle(HUDStyle.textDim)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // The world's cartoon art to try in TestFlight (Jurgen, 2026-12-07), read at launch.
+                    Toggle(L("Cartoon world (preview)"), isOn: $cartoonWorld)
+                    Text(L("Cartoon trees, bushes, bridges and Meadowbrook's gate. Changes the next time you open the game."))
                         .font(HUDStyle.font(10))
                         .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)

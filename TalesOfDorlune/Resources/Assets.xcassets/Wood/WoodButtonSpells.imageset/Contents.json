@@ -4,17 +4,6 @@
       "filename": "WoodButtonSpells.png",
       "idiom": "universal",
       "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "WoodButtonSpells_dark.png",
-      "idiom": "universal",
-      "scale": "3x"
     }
   ],
   "info": {

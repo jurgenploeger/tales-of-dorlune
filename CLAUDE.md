@@ -196,11 +196,10 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   2026-11-25: a busy town ran at a few frames a second): as many adventurers walk about instead. Set it back to bring them back.
 - Monsters turn up 30% less often on a land's main roads (`WorldMap.mainRoads`, the roads out through its exits,
   not trails or footpaths; `ContinentScene.roadEncounterShare`; the user, 2026-11-25).
-- Dark Mode: the game follows the phone's look, or Settings → Appearance (`GameSettings.appearanceKey`, set on the
-  window by `RootView.applyAppearance`). `Color.adaptive(light:dark:)` (`TalesOfDorlune/UI/Style.swift`) gives the
-  HUD's light surfaces (frames, plates, buttons, portraits) a dimmer twin and the glass a deeper one;
-  lettering keeps its colours. The title and loading sky turns to night (`Brand.night*`, `TalesOfDorluneSky`), and
-  text straight on it uses `Brand.skyText`. Debug flag `dark` (or `light`) forces a look for screenshots.
+- One look only, light (Jurgen, 2026-12-07, since 0.9.318): no Dark Mode. `UIUserInterfaceStyle` is `Light` in
+  Info.plist, so the phone's Dark Mode changes nothing; there's no Appearance setting (the old `appearance` key
+  left in UserDefaults is never read), no `Color.adaptive`, no dark twins in the asset catalog, no night title sky.
+  Don't add dark variants of anything. (The app icon keeps its dark and tinted home-screen looks: that's iOS's.)
 - The app icon since 0.9.312 (2026-12-05) is the cartoon hero's close-up lunge, light, dark and tinted, copied as drawn from
   `~/OpenBot/Shared/Art/cartoon-app-icon-20261205/revision-1/` (the designer's pass; not its `alternative-overhead/`): `app_icon_art.py`
   (`CARTOON`) and `picked_icon_art.py` leave `AppIcon.appiconset` alone and still write the festive icons from the old drawing.
@@ -259,7 +258,7 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   alone. `tools/gear_preview.py --weapons out.png <ids>` shows weapons in hand on every body, direction and armour.
 - ChatGPT's art in the game since 0.9.266 (2026-11-28; docs/ai-sprite-test/, copied as drawn from `art-variants/`):
   the carved-wood HUD (`tools/hud_game_art.py` cuts ChatGPT's 1280-pixel pieces to 3 pixels a point into
-  `Assets.xcassets/Wood/`, each with its Dark Mode twin as the catalog's dark appearance; `TalesOfDorlune/UI/WoodArt.swift`:
+  `Assets.xcassets/Wood/`, light only since 0.9.318; `TalesOfDorlune/UI/WoodArt.swift`:
   `WoodFrame` over every window, (till 0.9.294, when every button became Style A's glossy `GameRoundTile` or `GlossyCapsule`: the user, 2026-12-03) `WoodButtonFace` for the round buttons with their enamel pictures, the close button,
   minimap ring and compass, joystick and portrait ring; since 0.9.267 `WoodThreeSlice`, pieces stretched along their length (caps by
   height): the title bar, the open tab (walnut in both looks), the text buttons' capsules (`PixelButtonStyle` gold and plain;
@@ -590,6 +589,12 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   (prefix k, `cell` 192 = 3 pixels a point in the same 64-point cell, `smooth` → linear filtering, `stand` until its
   frames are drawn, `tone`: recoloured by `ToneMap` against the colour tables' source shades, not exact lookups).
   Shown only with the debug flag `cartoon` (`cartoondye=<dye>`) until the user turns it on; saves don't change.
+- The cartoon world (since 0.9.318, Jurgen, 2026-12-07): Settings > Advanced > World's Cartoon world (preview),
+  on by default (`GameSettings.cartoonWorld`), read once at launch into `DebugLaunch.cartoonWorld`; in a debug launch
+  only the flag `cartoonworld` turns it on, so captures stay as they were. It draws the cartoon props
+  (art/cartoon/props), Meadowbrook's gate (art/cartoon/gate) and the bridges (art/cartoon/bridges: wood, rope and
+  the jetties from the 420 × 264 atlases at 3 px a point, smooth and ungraded, `BridgeArt.isCartoon`; the bow bridges,
+  stone and lacquer, stay pixel art). Water, terrain, buildings and NPCs aren't cartoon yet.
 - Cartoon props in the wind (debug `cartoonworld`, art/cartoon/props): they bend, not swap frames (`WindField.addBender`,
   one shared shader, its bend the attribute `a_bend`: none at the foot, the square of the height above), on the gusts and
   springs the rigged trees use (`WindBook.gustSeconds`, `push`), a tree's top about 4 points, a bush's 2: a rig's 48 frames

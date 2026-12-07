@@ -4,17 +4,6 @@
       "filename": "tamer_birch_selected.png",
       "idiom": "universal",
       "scale": "1x"
-    },
-    {
-      "filename": "tamer_walnut_selected.png",
-      "idiom": "universal",
-      "scale": "1x",
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ]
     }
   ],
   "info": {

@@ -18,10 +18,17 @@ enum BridgeArt {
     private struct DeckSwatch {
         static let face = 132, edge = 4, rows = 88
         let rgba: [UInt8]
+        /// Source pixels to one of the pixel-art swatch's: 1, or 3 for a cartoon atlas
+        /// (art/cartoon/bridges, 420 × 264, `cartoonworld` only).
+        let scale: Int
+        var face: Int { Self.face * scale }
+        var edge: Int { Self.edge * scale }
+        var rows: Int { Self.rows * scale }
 
-        init?(_ name: String) {
-            let width = Self.face + 2 * Self.edge, height = Self.rows
-            guard let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "art/bridges"),
+        init?(_ name: String, cartoon: Bool = false) {
+            scale = cartoon ? 3 : 1
+            let width = (Self.face + 2 * Self.edge) * scale, height = Self.rows * scale
+            guard let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: cartoon ? "art/cartoon/bridges" : "art/bridges"),
                   let file = CGImageSourceCreateWithURL(url as CFURL, nil),
                   let picture = CGImageSourceCreateImageAtIndex(file, 0, nil),
                   picture.width == width, picture.height == height,
@@ -40,18 +47,30 @@ enum BridgeArt {
             rgba = bytes
         }
 
-        /// Sample at the authored 44 px/cell, including lower-resolution map passes.
+        /// Sample at the authored 44 px/cell (132 for a cartoon atlas), including lower-resolution map passes.
         func column(_ across: Int, width: Int, pixels: Int) -> Int {
-            let x = across * 44 / pixels
-            let fromFar = (width - 1 - across) * 44 / pixels
-            if x < Self.edge { return Self.face + x }
-            if fromFar < Self.edge { return Self.face + 2 * Self.edge - 1 - fromFar }
-            return x % Self.face
+            let x = across * 44 * scale / pixels
+            let fromFar = (width - 1 - across) * 44 * scale / pixels
+            if x < edge { return face + x }
+            if fromFar < edge { return face + 2 * edge - 1 - fromFar }
+            return x % face
         }
 
         func tone(_ x: Int, row: Int) -> Tone {
-            let index = (row * (Self.face + 2 * Self.edge) + x) * 4
+            let index = (row * (face + 2 * edge) + x) * 4
             return (Double(rgba[index]), Double(rgba[index+1]), Double(rgba[index+2]))
+        }
+
+        /// The pixel-art sheet's pixel `x`, `row` (its coordinates whatever the scale), at `sub`
+        /// within it on a cartoon atlas (each of its 3 × 3 source pixels).
+        func fit(_ x: Int, row: Int, _ sub: (x: Int, y: Int)) -> Tone {
+            tone(x * scale + min(sub.x, scale - 1), row: row * scale + min(sub.y, scale - 1))
+        }
+
+        /// Its alpha there, 0...1 (a cartoon fitting's cut-out edges).
+        func alpha(_ x: Int, row: Int, _ sub: (x: Int, y: Int)) -> Double {
+            let index = ((row * scale + min(sub.y, scale - 1)) * (face + 2 * edge) + x * scale + min(sub.x, scale - 1)) * 4
+            return Double(rgba[index + 3]) / 255
         }
     }
 
@@ -63,6 +82,20 @@ enum BridgeArt {
     // bands at the bottom supply the stone and lacquer arch faces.
     private static let fittings = DeckSwatch("fittings")
 
+    // The cartoon atlases (Art Designer's batch T, 420 × 264, 3 px a point), with debug `cartoonworld`
+    // only (Jurgen, 2026-12-07: cartoon bridges drawn as their own textures, smooth, not palette-graded).
+    private static let cartoonDecks: [WorldMap.Bridge.Material: DeckSwatch] = [
+        .wood: DeckSwatch("wood", cartoon: true), .stone: DeckSwatch("stone", cartoon: true),
+        .lacquer: DeckSwatch("lacquer", cartoon: true), .rope: DeckSwatch("rope", cartoon: true),
+    ].compactMapValues { $0 }
+    private static let cartoonFittings = DeckSwatch("fittings", cartoon: true)
+
+    /// Whether bridges draw from the cartoon atlases now.
+    static var isCartoon: Bool { DebugLaunch.cartoonWorld && cartoonFittings != nil && !cartoonDecks.isEmpty }
+
+    /// The fittings the posts, rails, piles and beams are cut from: the cartoon sheet when on.
+    private static var pieceFittings: DeckSwatch? { isCartoon ? cartoonFittings : fittings }
+
     private static func fittingRow(_ material: WorldMap.Bridge.Material) -> Int {
         switch material {
         case .wood: 0
@@ -70,6 +103,17 @@ enum BridgeArt {
         case .lacquer: 32
         case .rope: 48
         }
+    }
+
+    /// A strip's row (and the row within it on the 3× sheet) drawn from a band of the cartoon
+    /// fittings, its 3× rows `from..<to` (the rail's or beam's own, not the clear rows round it)
+    /// stretched over the strip's `height` pixels, so a one-pixel rail is all rail.
+    private static func cartoonBand(_ row: Int, _ sub: Int, height: Int, reversed: Bool, from: Int, to: Int) -> (Int, Int) {
+        let tall = height * 3
+        let down = min(tall - 1, max(0, row * 3 + sub))
+        let at = reversed ? tall - 1 - down : down
+        let source = from + at * (to - from) / tall
+        return (source / 3, source % 3)
     }
 
     /// Keep both end fittings attached to the posts; repeat only the interior of long rails.
@@ -81,8 +125,9 @@ enum BridgeArt {
         return 8 + (x - 8) % 32
     }
 
-    private static func swatch(_ material: WorldMap.Bridge.Material) -> DeckSwatch? {
-        switch material {
+    private static func swatch(_ material: WorldMap.Bridge.Material, cartoon: Bool = false) -> DeckSwatch? {
+        if cartoon { return cartoonDecks[material] }
+        return switch material {
         case .wood: woodDeck
         case .stone: stoneDeck
         case .lacquer: lacquerDeck
@@ -119,7 +164,7 @@ enum BridgeArt {
     static func deck(for bridge: WorldMap.Bridge, pixels: Int, palette: MapPalette?) -> SKSpriteNode? {
         guard let picture = deckPicture(for: bridge, pixels: pixels, palette: palette) else { return nil }
         let texture = SKTexture(cgImage: picture.image)
-        texture.filteringMode = .nearest
+        texture.filteringMode = isCartoon ? .linear : .nearest
         let tile = WorldMap.tileSize
         let sprite = SKSpriteNode(texture: texture, size: CGSize(width: picture.frame.width * tile, height: picture.frame.height * tile))
         sprite.anchorPoint = .zero
@@ -130,8 +175,12 @@ enum BridgeArt {
     /// A bridge's deck as a picture, north up, and where it lies, in cells: planks across it, a beam
     /// along each side and a strip of shadow on the water past them, `pixels` to a cell like the
     /// tiles. Nil if it can't be drawn.
-    static func deckPicture(for bridge: WorldMap.Bridge, pixels: Int, palette: MapPalette?) -> (image: CGImage, frame: CGRect)? {
-        guard pixels > 0 else { return nil }
+    static func deckPicture(for bridge: WorldMap.Bridge, pixels mapPixels: Int, palette: MapPalette?,
+                            cartoon: Bool = isCartoon) -> (image: CGImage, frame: CGRect)? {
+        guard mapPixels > 0 else { return nil }
+        // A cartoon deck is drawn at three times the map's pixels (3 px a point at full size).
+        let cartoon = cartoon && swatch(bridge.material, cartoon: true) != nil
+        let pixels = cartoon ? mapPixels * 3 : mapPixels
         let before = bridge.landsAtStart ? overlap : 0, after = bridge.landsAtEnd ? overlap : 0
         let style = look(bridge.material)
         // How its ends meet the land (the user's picks from tools/bridge_preview.py --ends,
@@ -152,9 +201,9 @@ enum BridgeArt {
         // The picture's margin either side of the deck: its shadow's, or a sill's reach past it.
         let margin = shadow
         let deckWide = bridge.lanes * pixels
-        let surface = swatch(bridge.material)
+        let surface = swatch(bridge.material, cartoon: cartoon)
         let columns = surface.map { swatch in (0..<deckWide).map { swatch.column($0, width: deckWide, pixels: pixels) } } ?? []
-        let courseOffset = ((bridge.lane &* 3 &+ bridge.start) & 3) * 22
+        let courseOffset = ((bridge.lane &* 3 &+ bridge.start) & 3) * 22 * (surface?.scale ?? 1)
         let across = deckWide + 2 * margin
         let deckAlong = Int(((CGFloat(bridge.end - bridge.start + 1) + before + after) * CGFloat(pixels)).rounded())
         let along = deckAlong + lead + tail
@@ -195,7 +244,7 @@ enum BridgeArt {
                 continue
             }
             let board = v / plankDeep, inBoard = v % plankDeep
-            let swatchRow = (courseOffset + v * 44 / pixels) % DeckSwatch.rows
+            let swatchRow = (courseOffset + v * 44 * (surface?.scale ?? 1) / pixels) % (surface?.rows ?? DeckSwatch.rows)
             // Each plank a little lighter or darker than the next.
             let tone = 0.92 + 0.16 * noise(board, bridge.lane &* 31 &+ bridge.start)
             // How far onto a bank this row lies, in cells (0 over the water): there a worn deck's
@@ -247,7 +296,7 @@ enum BridgeArt {
             }
         }
         guard var image = Self.image(bytes, width: width, height: height) else { return nil }
-        if let palette, let graded = Recolor.grade(palette, image: image) { image = graded }
+        if !cartoon, let palette, let graded = Recolor.grade(palette, image: image) { image = graded }
         let low = CGFloat(bridge.start) - before - CGFloat(lead) / CGFloat(pixels)
         let side = CGFloat(bridge.lane) - CGFloat(margin) / CGFloat(pixels)
         let size = CGSize(width: CGFloat(width) / CGFloat(pixels), height: CGFloat(height) / CGFloat(pixels))
@@ -481,10 +530,10 @@ enum BridgeArt {
     /// The visible fittings are forged straps, a cut-stone cap, a brass ferrule, or hemp lashings.
     private static func postTexture(_ material: WorldMap.Bridge.Material, paint: RailPaint,
                                     palette: MapPalette?) -> SKTexture? {
-        if let fittings {
+        if let fittings = pieceFittings {
             let row = fittingRow(material)
-            return pieceTexture(width: material == .stone ? 5 : 3, height: material == .stone ? 12 : 10,
-                                palette: palette) { x, y in fittings.tone(x, row: row + y) }
+            return pieceTexture(width: material == .stone ? 5 : 3, height: material == .stone ? 12 : 10, palette: palette,
+                                alphaAt: { x, y, sub in fittings.alpha(x, row: row + y, sub) }) { x, y, sub in fittings.fit(x, row: row + y, sub) }
         }
         let rows: [String]
         switch material {
@@ -497,7 +546,7 @@ enum BridgeArt {
         let width = rows[0].count
         let pixels = Array(rows.joined().utf8)
         let colors = [paint.ink, paint.shade, paint.mid, paint.light, paint.rim, paint.binding, paint.glint]
-        return pieceTexture(width: width, height: rows.count, palette: palette) { x, y in
+        return pieceTexture(width: width, height: rows.count, palette: palette) { x, y, _ in
             colors[Int(pixels[y * width + x] - 48)]
         }
     }
@@ -509,12 +558,19 @@ enum BridgeArt {
     private static func railTexture(_ span: RailSpan, material: WorldMap.Bridge.Material,
                                     paint: RailPaint, palette: MapPalette?) -> SKTexture? {
         let base = fittingRow(material)
-        return pieceTexture(width: span.width, height: span.height, palette: palette) { x, row in
-            let y = span.reversed ? span.height - 1 - row : row
-            if let fittings {
+        if let fittings = pieceFittings {
+            func at(_ x: Int, _ row: Int, _ sub: (x: Int, y: Int)) -> (x: Int, row: Int, sub: (x: Int, y: Int)) {
                 let col = material == .rope ? (x + span.twist) % 5 : stripColumn(x, width: span.width)
-                return fittings.tone(10 + col, row: base + y)
+                let (y, subY) = cartoonBand(row, sub.y, height: span.height, reversed: span.reversed, from: 3, to: 12)
+                return (10 + col, base + y, (sub.x, subY))
             }
+            return pieceTexture(width: span.width, height: span.height, palette: palette,
+                                alphaAt: { let p = at($0, $1, $2); return fittings.alpha(p.x, row: p.row, p.sub) }) {
+                let p = at($0, $1, $2); return fittings.fit(p.x, row: p.row, p.sub)
+            }
+        }
+        return pieceTexture(width: span.width, height: span.height, palette: palette) { x, row, sub in
+            let y = span.reversed ? span.height - 1 - row : row
             let edge = min(x, span.width - 1 - x)
             if material == .rope {
                 // A twisting strand crosses from the upper to the lower row every five pixels.
@@ -539,10 +595,18 @@ enum BridgeArt {
     /// Two courses of dressed stone, with staggered joints, chipped corners and short top-left facets.
     private static func parapet(_ paint: RailPaint, wide: Int, seed: Int, reversed: Bool,
                                 palette: MapPalette?) -> SKTexture? {
-        pieceTexture(width: max(4, wide), height: 10, palette: palette) { x, row in
+        if let fittings = pieceFittings {
+            func at(_ x: Int, _ row: Int, _ sub: (x: Int, y: Int)) -> (x: Int, row: Int, sub: (x: Int, y: Int)) {
+                (10 + (x + (seed & 7)) % 48, fittingRow(.stone) + (reversed ? 9 - row : row), (sub.x, reversed ? 2 - sub.y : sub.y))
+            }
+            return pieceTexture(width: max(4, wide), height: 10, palette: palette,
+                                alphaAt: { let p = at($0, $1, $2); return fittings.alpha(p.x, row: p.row, p.sub) }) {
+                let p = at($0, $1, $2); return fittings.fit(p.x, row: p.row, p.sub)
+            }
+        }
+        return pieceTexture(width: max(4, wide), height: 10, palette: palette) { x, row, sub in
             let y = reversed ? 9 - row : row
             let phase = (seed & 7)
-            if let fittings { return fittings.tone(10 + (x + phase) % 48, row: fittingRow(.stone) + y) }
             if y <= 1 {
                 let joint = (x + phase) % 13
                 if joint == 0 { return y == 0 ? paint.light : paint.shade }
@@ -562,8 +626,12 @@ enum BridgeArt {
 
     private static func pileTexture(_ material: WorldMap.Bridge.Material, paint: RailPaint, palette: MapPalette?) -> SKTexture? {
         let row = fittingRow(material)
-        return pieceTexture(width: 3, height: 8, palette: palette) { x, y in
-            if let fittings { return fittings.tone(6 + x, row: row + y) }
+        if let fittings = pieceFittings {
+            return pieceTexture(width: 3, height: 8, palette: palette, alphaAt: { x, y, sub in fittings.alpha(6 + x, row: row + y, sub) }) { x, y, sub in
+                fittings.fit(6 + x, row: row + y, sub)
+            }
+        }
+        return pieceTexture(width: 3, height: 8, palette: palette) { x, y, sub in
             if y < 2 || x == 2 { return paint.ink }
             if y == 3 { return x == 0 ? paint.binding : paint.shade }
             if y > 5 { return x == 0 ? paint.shade : paint.ink }
@@ -575,12 +643,20 @@ enum BridgeArt {
     private static func fasciaTexture(_ material: WorldMap.Bridge.Material, paint: RailPaint,
                                       wide: Int, reversed: Bool, palette: MapPalette?) -> SKTexture? {
         let base = fittingRow(material)
-        return pieceTexture(width: wide, height: 5, palette: palette) { x, row in
-            let y = reversed ? 4 - row : row
-            if let fittings {
-                let col = material == .stone ? x % 48 : stripColumn(x, width: wide)
-                return fittings.tone(60 + col, row: base + y)
+        if let fittings = pieceFittings {
+            func at(_ x: Int, _ row: Int, _ sub: (x: Int, y: Int)) -> (x: Int, row: Int, sub: (x: Int, y: Int)) {
+                let (y, subY) = cartoonBand(row, sub.y, height: 5, reversed: reversed, from: 3, to: 15)
+                // The beam's interior only: its rounded, bolted ends at every post showed as a notch at each
+                // joint along a slanting side at 3 px a point.
+                return (60 + (material == .stone ? x % 48 : 8 + x % 32), base + y, (sub.x, subY))
             }
+            return pieceTexture(width: wide, height: 5, palette: palette,
+                                alphaAt: { let p = at($0, $1, $2); return fittings.alpha(p.x, row: p.row, p.sub) }) {
+                let p = at($0, $1, $2); return fittings.fit(p.x, row: p.row, p.sub)
+            }
+        }
+        return pieceTexture(width: wide, height: 5, palette: palette) { x, row, sub in
+            let y = reversed ? 4 - row : row
             let end = min(x, wide - 1 - x)
             if y == 4 { return paint.ink }
             if material == .stone {
@@ -596,21 +672,29 @@ enum BridgeArt {
         }
     }
 
+    /// A piece `width` × `height` of the world's pixels. `colorAt(x, y, sub)`: its colour at that
+    /// pixel, `sub` within it on a cartoon sheet, drawn at the sheet's 3 × 3 to a pixel, smooth and
+    /// not palette-graded (`isCartoon`).
     private static func pieceTexture(width: Int, height: Int, palette: MapPalette?,
-                                     colorAt: (Int, Int) -> Tone) -> SKTexture? {
-        var bytes = [UInt8](repeating: 255, count: width * height * 4)
-        for y in 0..<height {
-            for x in 0..<width {
-                let color = colorAt(x, y), i = (y * width + x) * 4
-                bytes[i] = UInt8(color.r)
-                bytes[i + 1] = UInt8(color.g)
-                bytes[i + 2] = UInt8(color.b)
+                                     alphaAt: ((Int, Int, (x: Int, y: Int)) -> Double)? = nil,
+                                     colorAt: (Int, Int, (x: Int, y: Int)) -> Tone) -> SKTexture? {
+        let k = isCartoon ? 3 : 1
+        let wide = width * k, tall = height * k
+        var bytes = [UInt8](repeating: 255, count: wide * tall * 4)
+        for y in 0..<tall {
+            for x in 0..<wide {
+                let color = colorAt(x / k, y / k, (x % k, y % k)), i = (y * wide + x) * 4
+                bytes[i] = UInt8(min(255, max(0, color.r)))
+                bytes[i + 1] = UInt8(min(255, max(0, color.g)))
+                bytes[i + 2] = UInt8(min(255, max(0, color.b)))
+                // A cartoon fitting's own cut-out (its colours come premultiplied already).
+                if let alphaAt { bytes[i + 3] = UInt8((min(1, max(0, alphaAt(x / k, y / k, (x % k, y % k)))) * 255).rounded()) }
             }
         }
-        guard var image = Self.image(bytes, width: width, height: height) else { return nil }
-        if let palette, let graded = Recolor.grade(palette, image: image) { image = graded }
+        guard var image = Self.image(bytes, width: wide, height: tall) else { return nil }
+        if k == 1, let palette, let graded = Recolor.grade(palette, image: image) { image = graded }
         let texture = SKTexture(cgImage: image)
-        texture.filteringMode = .nearest
+        texture.filteringMode = k == 1 ? .nearest : .linear
         return texture
     }
 
@@ -622,7 +706,7 @@ enum BridgeArt {
     /// pale coping along its top; and the wall mirrored in the water under it. Sorted just behind
     /// its far corner, under everyone who walks it, as a harbor's pier is.
     static func bowSprite(for bridge: WorldMap.Bridge, pixels: Int, palette: MapPalette?) -> SKSpriteNode? {
-        guard bridge.bowed, pixels > 0, let deck = deckPicture(for: bridge, pixels: pixels, palette: nil),
+        guard bridge.bowed, pixels > 0, let deck = deckPicture(for: bridge, pixels: pixels, palette: nil, cartoon: false),
               let source = PixelImage.pixels(of: deck.image, width: deck.image.width, height: deck.image.height) else { return nil }
         let style = look(bridge.material)
         let unit = WorldMap.tileSize / CGFloat(pixels)                 // points to one of the art's pixels

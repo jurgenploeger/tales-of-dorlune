@@ -4,17 +4,6 @@
       "filename": "WoodTabDivider.png",
       "idiom": "universal",
       "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "WoodTabDivider_dark.png",
-      "idiom": "universal",
-      "scale": "3x"
     }
   ],
   "info": {

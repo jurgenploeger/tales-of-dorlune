@@ -4,17 +4,6 @@
       "filename": "WoodTextFieldM.png",
       "idiom": "universal",
       "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "WoodTextFieldM_dark.png",
-      "idiom": "universal",
-      "scale": "3x"
     }
   ],
   "info": {

@@ -4,17 +4,6 @@
       "filename": "WoodButtonCompanions.png",
       "idiom": "universal",
       "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "WoodButtonCompanions_dark.png",
-      "idiom": "universal",
-      "scale": "3x"
     }
   ],
   "info": {

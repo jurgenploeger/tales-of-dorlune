@@ -4,17 +4,6 @@
       "filename": "mage_birch_idle.png",
       "idiom": "universal",
       "scale": "1x"
-    },
-    {
-      "filename": "mage_walnut_idle.png",
-      "idiom": "universal",
-      "scale": "1x",
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ]
     }
   ],
   "info": {

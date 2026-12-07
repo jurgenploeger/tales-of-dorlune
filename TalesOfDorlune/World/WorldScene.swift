@@ -1008,7 +1008,7 @@ final class WorldScene: SKScene {
         return (CGFloat(pixel[0]) / 255, CGFloat(pixel[1]) / 255, CGFloat(pixel[2]) / 255)
     }
 
-    private static func fogColor(from texture: SKTexture, cave: Bool) -> UIColor {
+    static func fogColor(from texture: SKTexture, cave: Bool) -> UIColor {
         let (r, g, b) = averageColor(of: texture)
         let average = [r, g, b]
         let haze: [CGFloat] = cave ? [0.05, 0.04, 0.06] : [0.86, 0.9, 0.94]
@@ -2800,9 +2800,8 @@ final class WorldScene: SKScene {
 }
 
 extension SKScene {
-    /// How white an encounter's double flash goes (the map's, the story's): softer in Dark Mode,
-    /// where a full white burst out of a dark screen was too bright (playtesting 2026-11-01).
+    /// How white an encounter's double flash goes (the map's, the story's).
     var encounterFlashPeak: CGFloat {
-        GameSettings.looksDark ? 0.4 : 0.85
+        0.85
     }
 }

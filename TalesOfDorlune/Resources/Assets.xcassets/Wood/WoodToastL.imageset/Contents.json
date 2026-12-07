@@ -4,17 +4,6 @@
       "filename": "WoodToastL.png",
       "idiom": "universal",
       "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "WoodToastL_dark.png",
-      "idiom": "universal",
-      "scale": "3x"
     }
   ],
   "info": {

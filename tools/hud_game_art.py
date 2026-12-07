@@ -3,8 +3,8 @@
 round button, sockets, joystick, minimap ring and compass, are Cream & Gold's kit B, art-variants/hud/kit_b/,
 docs/ai-sprite-test/hud-b): ChatGPT's 1280-pixel pieces (art-variants/hud/, docs/ai-sprite-test/hud/
 HANDOVER.md) cut and shrunk to 3 pixels a point into the asset catalog, `Assets.xcassets/Wood/`, each with its
-Dark Mode twin as the catalog's dark appearance (so SwiftUI swaps them as the look changes, `WoodArt`), but for
-kit B's (`KIT_B`), light in both looks since 0.9.307.
+light look only (Jurgen, 2026-12-07: the game has no Dark Mode since 0.9.318; the dark twins it once wrote
+are gone).
 
     python3 tools/hud_game_art.py
 
@@ -49,12 +49,8 @@ def write(name, light, dark):
     folder.mkdir(parents=True, exist_ok=True)
     light.save(folder / f"{name}.png")
     images = [{"filename": f"{name}.png", "idiom": "universal", "scale": "3x"}]
-    if name in KIT_B or name[:-1] in KIT_B:
-        (folder / f"{name}_dark.png").unlink(missing_ok=True)
-    else:
-        dark.save(folder / f"{name}_dark.png")
-        images.append({"appearances": [{"appearance": "luminosity", "value": "dark"}], "filename": f"{name}_dark.png",
-                       "idiom": "universal", "scale": "3x"})
+    # One look only, light (Jurgen, 2026-12-07: no Dark Mode): the dark twin is never written.
+    (folder / f"{name}_dark.png").unlink(missing_ok=True)
     (folder / "Contents.json").write_text(json.dumps({
         "images": images,
         "info": {"author": "xcode", "version": 1},
@@ -109,10 +105,9 @@ def panel_frame():
     """The window frame at half size, for the HUD's small panels (its corners 11 points)."""
     big = CAT / "WoodWindowFrame.imageset"
     out = []
-    for name in ("WoodWindowFrame.png", "WoodWindowFrame_dark.png"):
-        img = Image.open(big / name)
-        out.append(shrink(img, (img.width // 2, img.height // 2)))
-    write("WoodPanelFrame", *out)
+    img = Image.open(big / "WoodWindowFrame.png")
+    out.append(shrink(img, (img.width // 2, img.height // 2)))
+    write("WoodPanelFrame", out[0], None)
 
 
 # Pieces stretched along their length (`WoodThreeSlice`): each cut into a left cap, a strip of its middle that
