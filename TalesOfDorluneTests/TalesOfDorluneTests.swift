@@ -1432,7 +1432,7 @@ struct RulesTests {
         session.data.hero.level = 120
         session.retireRebirthsIfNeeded()
         #expect(session.data.hero.level == 120)
-        // That was on the old 200-level scale, which a save from before then brings to 100.
+        // That was on the old 200-level scale, which a save from before then brings to 100 (99 since 0.9.315).
         session.data.levelsHalved = nil
         session.halveLevelsIfNeeded()
         #expect(session.data.hero.level == 60)
@@ -1457,7 +1457,49 @@ struct RulesTests {
         #expect(session.unspentSkillPoints == 20 / GameSession.levelsPerSkillPoint - 2)
         session.halveLevelsIfNeeded()
         #expect(session.data.hero.level == 20)
-        #expect(GameSession.halvedLevel(1) == 1 && GameSession.halvedLevel(3) == 2 && GameSession.halvedLevel(200) == 100)
+        #expect(GameSession.halvedLevel(1) == 1 && GameSession.halvedLevel(3) == 2 && GameSession.halvedLevel(200) == GameSession.levelCap)
+    }
+
+    /// The cap is 99 since 0.9.315 (the user, 2026-12-07): a hero or companion at 100 comes down to
+    /// it as the game loads, keeping the mastery EXP; one within the cap is untouched.
+    @Test func levelsAboveTheCapComeDownToIt() throws {
+        #expect(GameSession.levelCap == 99)
+        let session = GameSession.newGame(name: "Test", raceID: "human")
+        session.data.hero.level = 100
+        session.data.hero.exp = 12
+        let pet = try #require(session.makePet(species: "jelly", level: 100))
+        session.addPet(pet, countsForQuests: false)
+        session.capLevelsIfNeeded()
+        #expect(session.data.hero.level == 99)
+        #expect(session.data.hero.exp == 12)
+        #expect(session.data.pets.allSatisfy { $0.level <= 99 })
+        session.data.hero.level = 40
+        session.capLevelsIfNeeded()
+        #expect(session.data.hero.level == 40)
+    }
+
+    /// Set up test heroes adds one who has beaten the game (the user, 2026-12-07): every quest
+    /// handed in, every boss beaten, every land visited, the Monster Book and its cards full, every
+    /// title earned and every cape owned, at the level cap.
+    @Test func theLegendTestHeroHasBeatenTheGame() throws {
+        let slot = TestHeroes.makeLegend()
+        defer { SaveStore.delete(slot: slot) }
+        let data = try #require(SaveStore.all().first { $0.slot == slot })
+        let session = GameSession(data: data)
+        let content = Content.shared
+        #expect(session.data.hero.level == GameSession.levelCap)
+        #expect(content.quests.allSatisfy { session.hasCompleted($0.id) })
+        let bosses = content.maps.flatMap { $0.npcs ?? [] }.filter { $0.role == .boss }
+        #expect(bosses.allSatisfy { session.isDefeated($0) })
+        #expect(content.maps.allSatisfy { session.hasVisited($0.id) })
+        #expect(session.cardCount == content.monsters.count)
+        #expect(content.monsters.allSatisfy { (session.sighting(of: $0.id)?.defeated ?? 0) > 0 })
+        #expect(content.titles.allSatisfy { session.data.titles?.contains($0.id) == true })
+        #expect(session.prizes.allSatisfy { session.hasCape($0) })
+        #expect(session.capesWaiting.isEmpty)
+        #expect(session.bagSlotsUsed <= session.bagSize)
+        let exits = content.maps.flatMap(\.exits)
+        #expect(exits.allSatisfy { session.canTravel($0) })
     }
 
     @Test func smithForgesFromMaterials() throws {

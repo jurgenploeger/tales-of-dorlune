@@ -298,7 +298,7 @@ struct SettingsView: View {
                         } message: {
                             Text(testHeroesMessage)
                         }
-                        Text(L("Three level 100 heroes, one of each class, to test with. Only in TestFlight and Xcode."))
+                        Text(L("Three level {level} heroes, one of each class, and one who has beaten the game, to test with. Only in TestFlight and Xcode.", ["level": GameSession.levelCap]))
                             .font(HUDStyle.font(10))
                             .foregroundStyle(HUDStyle.textDim)
                             .fixedSize(horizontal: false, vertical: true)
@@ -342,9 +342,9 @@ struct SettingsView: View {
     private var testHeroesMessage: String {
         let plan = TestHeroes.plan()
         guard let kept = plan.kept else {
-            return L("There's no game of {hero}'s, so none is deleted: three level 100 heroes are added, one of each class.", ["hero": TestHeroes.keptName])
+            return L("There's no game of {hero}'s, so none is deleted: three level {level} heroes are added, one of each class, and one who has beaten the game.", ["hero": TestHeroes.keptName, "level": GameSession.levelCap])
         }
-        return L("{hero}'s game is kept and raised to level 100, {count} other games are deleted for good, and a level 100 hero is added for each other class.", ["hero": kept.hero.name, "count": plan.deleted.count])
+        return L("{hero}'s game is kept at level {level}, {count} other games are deleted for good, and a level {level} hero is added for each other class, with one who has beaten the game.", ["hero": kept.hero.name, "count": plan.deleted.count, "level": GameSession.levelCap])
     }
 
     /// A group of settings: its name over it with a gold rule, as every window's groups are

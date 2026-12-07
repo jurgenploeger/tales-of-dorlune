@@ -63,8 +63,8 @@
     {"item": "quest_cape", "kind": "quests"},
     {"item": "bossbane_cape", "kind": "bosses"},
     {"item": "wayfarer_cape", "kind": "lands"},
-    {"item": "beastfriend_cape", "kind": "companion", "level": 100},
-    {"item": "legend_cape", "kind": "hero", "level": 100},
+    {"item": "beastfriend_cape", "kind": "companion", "level": 99},
+    {"item": "legend_cape", "kind": "hero", "level": 99},
     {"item": "storyleaf_cape", "kind": "capes"}
   ],
   "cards": {

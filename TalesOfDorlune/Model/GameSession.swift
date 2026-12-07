@@ -604,11 +604,35 @@ final class GameSession {
 
     // MARK: - Levels
     //
-    // Levels go to 100 since 0.9.305 (the user, 2026-12-05: "I want heroes to reach max lvl 100"),
-    // each one two of the old 200 (Fairyland Online's cap, `halveLevelsIfNeeded`). There's no rebirth
-    // (playtesting 2026-10-17): the Goldleaf gear Elder Oak gives at the cap is the prize at the top.
+    // Levels went to 100 in 0.9.305 (the user, 2026-12-05: "I want heroes to reach max lvl 100"),
+    // each one two of the old 200 (Fairyland Online's cap, `halveLevelsIfNeeded`), and to 99 since
+    // 0.9.315 (the user, 2026-12-07: "the max level should be 99 instead of 100"; `capLevelsIfNeeded`).
+    // There's no rebirth (playtesting 2026-10-17): the Goldleaf gear Elder Oak gives at the cap is the
+    // prize at the top.
 
-    static let levelCap = 100
+    static let levelCap = 99
+
+    /// A hero or companion over the level cap (level 100, from before the cap was 99) comes down to
+    /// it, keeping the EXP toward mastery; friends follow in `capFriendLevels`. Run on every load:
+    /// it changes nothing in a game within the cap.
+    func capLevelsIfNeeded() {
+        var changed = false
+        if data.hero.level > Self.levelCap {
+            data.hero.level = Self.levelCap
+            data.hero.exp = min(data.hero.exp, Self.masteryBar - 1)
+            restoreHero()
+            changed = true
+        }
+        for index in data.pets.indices where data.pets[index].level > Self.levelCap {
+            data.pets[index].level = Self.levelCap
+            data.pets[index].exp = 0
+            let stats = stats(of: data.pets[index])
+            data.pets[index].hp = stats.hp
+            data.pets[index].mp = stats.mp
+            changed = true
+        }
+        if changed { save() }
+    }
 
     /// Rebirth was taken out in 0.7.27. A hero reborn before then is put back at the level their
     /// last rebirth started from (101, and 5 more for each earlier one), with the skills they'd
@@ -709,7 +733,7 @@ final class GameSession {
             data.friends = friends
         }
         restoreHero()
-        post(L("Levels now go to 100 and skills to 5: you're level {level}, your skills are back at level 1 and their points are yours to spend again.", ["level": data.hero.level]), .reward)
+        post(L("Levels now go to {cap} and skills to 5: you're level {level}, your skills are back at level 1 and their points are yours to spend again.", ["cap": Self.levelCap, "level": data.hero.level]), .reward)
         save()
     }
 
