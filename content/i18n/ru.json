@@ -295,6 +295,7 @@
     "Found {item} in the treasure chest!": "В сундуке с сокровищами: {item}!",
     "{pet} hatched and joined you!": "{pet} вылупляется и присоединяется к тебе!",
     "Your bag is full: {item} left behind.": "Сумка полна: {item} остаётся лежать.",
+    "Not worn for now": "Пока не надевается",
     "Only for {classes}": "Только для: {classes}",
     "Needs level {level}": "Нужен уровень {level}",
     "{item} · {price}g": "{item} · {price} з.",

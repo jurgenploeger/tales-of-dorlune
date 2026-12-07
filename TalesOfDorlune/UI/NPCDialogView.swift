@@ -311,7 +311,8 @@ struct NPCDialogView: View {
     @ViewBuilder
     private var actions: some View {
         let shop = hasWares
-        let dyes = npc.role == .weaver || npc.role == .barber
+        // Dyeing is for worn gear: none while it's paused (`ItemType.pausedWearables`).
+        let dyes = (npc.role == .weaver || npc.role == .barber) && ItemType.pausedWearables.isEmpty
         if shop || dyes || npc.role == .bank || npc.role == .boss || npc.role == .healer {
             WrapRows(spacing: 8) {
                 if npc.role == .healer {
@@ -352,7 +353,11 @@ struct NPCDialogView: View {
     }
 
     /// Whether they have wares to look through in a window (`waresWindow`).
-    private var hasWares: Bool { ([.shop, .smith, .weaver, .barber] as [NPCRole]).contains(npc.role) }
+    /// The weaver sells only capes: none while wearables are paused (`ItemType.pausedWearables`).
+    private var hasWares: Bool {
+        if npc.role == .weaver, ItemType.cape.isPaused { return false }
+        return ([.shop, .smith, .weaver, .barber] as [NPCRole]).contains(npc.role)
+    }
 
     private var waresTitle: String {
         switch npc.role {
@@ -620,7 +625,7 @@ private struct ShopPanel: View {
     /// The wares by kind, as the Bag's shelves are (items, gear, materials), each a group of its own
     /// (the user, 2026-11-11: "I like this grouping of content to make everything more scannable").
     private var buyList: some View {
-        ForEach(WareShelf.of(stock.compactMap { session.content.item($0) })) { shelf in
+        ForEach(WareShelf.of(stock.compactMap { session.content.item($0) }.filter { !$0.type.isPaused })) { shelf in
             SectionTitle(text: shelf.shelf.title, detail: "\(shelf.items.count)")
             GroupedRows(shelf.items) { buyRow($0) }
         }
@@ -691,7 +696,7 @@ private struct ShopPanel: View {
     /// Everything in your bag the shop will take, at half price. What you're wearing stays on.
     @ViewBuilder
     private var sellList: some View {
-        let items = session.sellableItems
+        let items = session.sellableItems.filter { !$0.type.isPaused }
         if items.isEmpty {
             Text(L("Nothing to sell. Monsters drop materials, and gear you've outgrown can come here."))
                 .font(HUDStyle.font(11))

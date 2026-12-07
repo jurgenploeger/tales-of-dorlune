@@ -295,6 +295,7 @@
     "Found {item} in the treasure chest!": "宝箱から{item}が出てきた！",
     "{pet} hatched and joined you!": "{pet}が生まれて、なかまになった！",
     "Your bag is full: {item} left behind.": "バッグがいっぱい：{item}を置いていった。",
+    "Not worn for now": "今は着用できません",
     "Only for {classes}": "{classes}専用",
     "Needs level {level}": "レベル{level}が必要",
     "{item} · {price}g": "{item}・{price}G",

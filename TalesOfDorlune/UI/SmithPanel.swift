@@ -43,7 +43,7 @@ struct SmithPanel: View {
         let chosen = line ?? defaultLine
         let level = session.data.hero.level
         // Around the hero's level: a little behind (to catch up) and a little ahead (to aim for).
-        let shown = session.recipes.filter { Self.belongs($0, to: chosen) && ($0.level ?? 1) >= level - 8 && ($0.level ?? 1) <= level + 5 }
+        let shown = session.recipes.filter { !$0.type.isPaused && Self.belongs($0, to: chosen) && ($0.level ?? 1) >= level - 8 && ($0.level ?? 1) <= level + 5 }
         VStack(alignment: .leading, spacing: 8) {
             // The weapon lines in a row, each name whole, scrolling sideways when they don't all fit
             // (playtesting 2026-10-26: "If it doesn't fit, there should just be a horizontal scroll").

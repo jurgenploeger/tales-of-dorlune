@@ -295,6 +295,7 @@
     "Found {item} in the treasure chest!": "보물 상자에서 {item}을(를) 찾았어요!",
     "{pet} hatched and joined you!": "{pet}이(가) 알에서 태어나 함께하게 됐어요!",
     "Your bag is full: {item} left behind.": "가방이 가득 찼어요: {item}을(를) 두고 왔어요.",
+    "Not worn for now": "지금은 착용할 수 없음",
     "Only for {classes}": "{classes} 전용",
     "Needs level {level}": "레벨 {level} 필요",
     "{item} · {price}g": "{item} · {price}G",

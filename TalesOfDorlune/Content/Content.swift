@@ -275,6 +275,14 @@ nonisolated enum ItemType: String, Decodable, Sendable {
     /// Every slot the hero wears something in, in the order lists show them.
     static let equipmentSlots: [ItemType] = [.weapon, .armor, .legs, .head, .gloves, .boots, .necklace, .accessory, .cape]
 
+    /// Wearables paused (Jurgen, 2026-12-07: "only the starter outfit first"): capes, armour and every other
+    /// piece but the weapon. Nobody is drawn wearing them (`GameSession.registerArt`), they can't be put on
+    /// (`GameSession.equipIssue`), and the paper doll, Bag, shops, trades, smith and dyeing leave them out. Saves,
+    /// items and dyes don't change: what's owned stays in the bag, and what's worn stays on (its stats still
+    /// count). Set to `[]` to bring them all back, as `Content.pausedAppearanceRaces` does for dwarves.
+    static let pausedWearables: Set<ItemType> = [.armor, .legs, .head, .gloves, .boots, .necklace, .accessory, .cape]
+    var isPaused: Bool { Self.pausedWearables.contains(self) }
+
     /// The small pieces worn next to a weapon and armour: few next to dozens of weapons and
     /// armours, so they drop on a share of their own (`GameSession.accessoryShare`).
     var isTrinket: Bool { [.gloves, .necklace, .boots, .accessory].contains(self) }

@@ -295,6 +295,7 @@
     "Found {item} in the treasure chest!": "在宝箱里发现了{item}！",
     "{pet} hatched and joined you!": "{pet}孵化出来，成为了你的伙伴！",
     "Your bag is full: {item} left behind.": "背包满了：{item}只能留下。",
+    "Not worn for now": "暂时无法穿戴",
     "Only for {classes}": "仅限{classes}",
     "Needs level {level}": "需要{level}级",
     "{item} · {price}g": "{item} · {price}金",

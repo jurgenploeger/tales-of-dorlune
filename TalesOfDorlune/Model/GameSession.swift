@@ -509,6 +509,10 @@ final class GameSession {
     /// festive hat (`worn` too) sits on their head, over everything.
     private static func registerArt(_ id: String, race: RaceDef, look: Look, armor: ItemDef?, worn: [ItemDef] = [],
                                     cape: ItemDef? = nil, weapon: ItemDef? = nil, isHero: Bool = false, allowsTownArt: Bool = true, key: String) {
+        // Paused wearables (`ItemType.pausedWearables`) aren't drawn: the starter outfit instead.
+        let armor = armor.flatMap { $0.type.isPaused ? nil : $0 }
+        let worn = worn.filter { !$0.type.isPaused }
+        let cape = cape.flatMap { $0.type.isPaused ? nil : $0 }
         let necklace = worn.first { $0.type == .necklace }
         // A festive scarf is worn as a necklace, drawn round the neck instead of a pendant.
         let scarf = necklace?.wear == "scarf" ? necklace : nil
@@ -2108,6 +2112,7 @@ final class GameSession {
 
     /// Why the hero can't equip `item`, or nil if they can.
     func equipIssue(_ item: ItemDef) -> String? {
+        if item.type.isPaused { return L("Not worn for now") }
         if let classes = item.classes, !classes.contains(data.hero.classID) {
             let names = classes.map { content.classDef($0).name }.joined(separator: ", ")
             return L("Only for {classes}", ["classes": names])

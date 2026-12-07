@@ -295,6 +295,7 @@
     "Found {item} in the treasure chest!": "¡Encontraste {item} en el cofre del tesoro!",
     "{pet} hatched and joined you!": "¡{pet} salió del cascarón y se unió a ti!",
     "Your bag is full: {item} left behind.": "Tu bolsa está llena: dejas atrás {item}.",
+    "Not worn for now": "Sin usar por ahora",
     "Only for {classes}": "Solo para {classes}",
     "Needs level {level}": "Requiere nivel {level}",
     "{item} · {price}g": "{item} · {price} o",

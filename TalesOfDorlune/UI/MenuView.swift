@@ -1093,7 +1093,7 @@ private struct PaperDoll: View {
                 .frame(width: Self.radius * 2, height: Self.radius * 2)
             WalkingSprite(art: GameSession.heroArt, size: 128, weapon: session.equipped(.weapon))
                 .background(Circle().fill(HUDStyle.well))
-            ForEach(Self.ring, id: \.slot) { place in
+            ForEach(Self.ring.filter { !$0.slot.isPaused }, id: \.slot) { place in
                 let angle = place.angle * Double.pi / 180
                 DollSlot(session: session, slot: place.slot, selected: selectedSlot == place.slot) { change(place.slot) }
                     .frame(width: Self.slot.width, height: Self.slot.height)
@@ -1177,7 +1177,7 @@ struct WornDoll: View {
                 .frame(width: radius * 2, height: radius * 2)
             WalkingSprite(art: art, size: 128, weapon: weapon)
                 .background(Circle().fill(HUDStyle.well))
-            ForEach(PaperDoll.ring, id: \.slot) { place in
+            ForEach(PaperDoll.ring.filter { !$0.slot.isPaused }, id: \.slot) { place in
                 let angle = place.angle * Double.pi / 180
                 piece(place.slot)
                     .frame(width: slot.width, height: slot.height)
@@ -2156,7 +2156,7 @@ private struct BagTab: View {
             // Equipment and Materials sections should not exist, it's all the same"); the chips narrow it.
             let searching = !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || wearableOnly
             let kinds = session.bagItems.filter { item in
-                shelf.holds(item) && (!wearableOnly || (ItemType.equipmentSlots.contains(item.type) && session.equipIssue(item) == nil))
+                !item.type.isPaused && shelf.holds(item) && (!wearableOnly || (ItemType.equipmentSlots.contains(item.type) && session.equipIssue(item) == nil))
             }
             let shown = ItemFinder.arrange(kinds, search: search, sort: sort, session: session)
             // Unfiltered, the room left after them too, a faint empty slot for each free one (the user's UI
