@@ -135,6 +135,24 @@ final class Walker: SKNode {
                                                                          Float(CanopyPainter.lean.b), 1))]
         return shader
     }()
+    /// The contact round under a cartoon walker's soles (`cast`): a dark warm brown, not the trees' cool
+    /// tint, so it reads on light cobble, grass and sand alike (the iOS App Designer, 2026-12-08: the
+    /// hero's lay blue-grey and nearly invisible on cobble; at least as dark as the tree shade).
+    private static let contactShade = SIMD4<Float>(0.30, 0.20, 0.12, 1)
+    /// How dark its middle lies by full sun, over the texture's top step (0.88): about 0.5 on the ground.
+    private static let contactDarkness: CGFloat = 0.6
+    private static let contactRound: SKShader = {
+        let shader = SKShader(source: """
+        void main() {
+            // The texture's three steps (0.27, 0.56, 0.88) made firmer: its faint rim read as nothing on cobble.
+            float t = texture2D(u_texture, v_tex_coord).a;
+            float a = (t > 0.7 ? 1.0 : (t > 0.4 ? 0.8 : (t > 0.1 ? 0.45 : 0.0))) * v_color_mix.a;
+            gl_FragColor = vec4(vec3(1.0) - a * (vec3(1.0) - u_shade.rgb), 1.0);
+        }
+        """)
+        shader.uniforms = [SKUniform(name: "u_shade", vectorFloat4: contactShade)]
+        return shader
+    }()
     /// Where the light over the map comes from now, for anyone set down after it last moved
     /// (`WorldScene.follow`).
     static var sun = Sun.noon
@@ -281,13 +299,19 @@ final class Walker: SKNode {
         // figure read as two blobs; the iOS App Designer: touching the soles, one ellipse as wide as the feet).
         if let soles {
             figure.isHidden = true
-            shadow.position = CGPoint(x: soles.x, y: feet + 1)
-            shadow.size = CGSize(width: soles.width, height: max(4, (soles.width * 0.32).rounded()))
+            // A little wider than the soles and its middle just under them, so its lower half shows past the
+            // boots (centred on them, the boots hid most of it); never narrower than a side view's two feet.
+            let wide = max(18, (soles.width * 1.25).rounded())
+            let high = max(6, (wide * 0.36).rounded())
+            shadow.position = CGPoint(x: soles.x, y: feet - (high * 0.18).rounded())
+            shadow.size = CGSize(width: wide, height: high)
             shadow.zRotation = 0
-            shadow.alpha = 0.7 * max(0.6, CGFloat(sun.strength))
+            if shadow.shader !== Self.contactRound { shadow.shader = Self.contactRound }
+            shadow.alpha = Self.contactDarkness * max(0.6, CGFloat(sun.strength))
             return
         }
         figure.isHidden = false
+        if shadow.shader !== Self.round { shadow.shader = Self.round }
         let (middle, size, turn) = Lighting.Shadow.shape(wide: Double(cycle.size.width) * 0.75, sun: sun)
         // Under its feet, a little toward the way the shade falls: halfway along the shade, it lay
         // off from them and the walker seemed to hover (the user, 2026-11-18).
@@ -389,7 +413,9 @@ final class Walker: SKNode {
     /// Stands the figure on its feet (`feet`): turning about them, its own feet under them.
     private func standFigure() {
         guard let first = cycle.frames(.down).first else { return }
-        soles = first.filteringMode == .linear ? Self.soleSpan(cycle.standing(.down) ?? first, size: cycle.size, anchor: sprite.anchorPoint) : nil
+        // Everyone in the cartoon world gets the contact round, townsfolk too: their cast figure read as a
+        // long smear off the feet beside the hero's round (the iOS App Designer, 2026-12-08, Kiwi).
+        soles = first.filteringMode == .linear || DebugLaunch.cartoonWorld ? Self.soleSpan(cycle.standing(.down) ?? first, size: cycle.size, anchor: sprite.anchorPoint) : nil
         let found = Self.feetRows(first)
         let rows = CGFloat(found.rows), tall = CGFloat(max(1, found.tall))
         // A pixel into the feet, so the shadow starts under them, not a hair below.
