@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreImage
 
 /// The whole world at a glance, RuneScape-style: the continent's lands as they really lie and look
 /// (each land's minimap, `WorldOverview`), the sea all round, north up like a paper map (playtesting
@@ -173,6 +174,42 @@ struct WorldAtlas: View {
         return nil
         #endif
     }()
+    /// The painted picture's own edge colour (the mean of its outermost rows and columns), filling the
+    /// view round it, so where it doesn't reach (fit-all on a tall phone) reads as more of its parchment, not a
+    /// slab of another blue (the iOS App Designer, 2026-12-08).
+    static let curatedEdge: Color? = {
+        guard let image = curated else { return nil }
+        let side = 64
+        guard let context = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let data = context.data else { return nil }
+        context.interpolationQuality = .medium
+        context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+        let pixels = data.bindMemory(to: UInt8.self, capacity: side * side * 4)
+        var sum = (r: 0, g: 0, b: 0), count = 0
+        for y in 0..<side {
+            for x in 0..<side where x < 2 || y < 2 || x >= side - 2 || y >= side - 2 {
+                let i = (y * side + x) * 4
+                sum.r += Int(pixels[i]); sum.g += Int(pixels[i + 1]); sum.b += Int(pixels[i + 2]); count += 1
+            }
+        }
+        guard count > 0 else { return nil }
+        return Color(red: Double(sum.r) / Double(count) / 255, green: Double(sum.g) / Double(count) / 255,
+                     blue: Double(sum.b) / Double(count) / 255)
+    }()
+    /// The painted picture carried on past its edges, three times its size with the picture in the middle:
+    /// its outermost pixels stretched outward and blurred, so the sea and parchment run on softly into the
+    /// view wherever the picture doesn't reach (the iOS App Designer, 2026-12-08: a flat band round it, in
+    /// any one colour, read as unfinished; its rim is parchment at the corners and sea along the sides).
+    static let curatedSurround: CGImage? = {
+        guard let image = curated else { return nil }
+        let small = CIImage(cgImage: image).transformed(by: CGAffineTransform(scaleX: 0.125, y: 0.125))
+        let extent = small.extent
+        let wider = extent.insetBy(dx: -extent.width, dy: -extent.height)
+        let spread = small.clampedToExtent().applyingGaussianBlur(sigma: 10).cropped(to: wider)
+        return CIContext(options: [.useSoftwareRenderer: false]).createCGImage(spread, from: wider)
+    }()
     /// How far two fingers must twist before the map turns with them, so a pinch doesn't turn it
     /// (radians: about 7 degrees).
     private static let turnThreshold: CGFloat = 0.12
@@ -190,7 +227,7 @@ struct WorldAtlas: View {
             map(in: proxy.size, marks: shown)
         }
         .frame(maxHeight: .infinity)
-        .background(Self.sea)
+        .background(Self.curatedEdge ?? Self.sea)
         // Touches go through to the map under them.
         // The time and where you are over the top left, straight on the map: no band or blur under
         // it, nor under the controls at the foot (the user, 2026-11-11: "Remove the top and bottom
@@ -263,12 +300,21 @@ struct WorldAtlas: View {
         let squash = framing.squash
         let turned = CGAffineTransform(a: cosine, b: sine * squash, c: -sine, d: cosine * squash,
                                        tx: size.width / 2 + origin.x, ty: size.height / 2 + origin.y)
-        // Each land's name moved off the badges, locks, caves and you under it.
-        let nudges = nameNudges(marks, in: size)
+        // Each land's name moved off the badges, locks, caves and you under it, or left out.
+        let names = nameLayout(marks, in: size)
         return ZStack(alignment: .topLeading) {
             // The picture rides in an overlay, so its size never moves the view's.
             Color.clear
                 .frame(width: size.width, height: size.height)
+                .overlay(alignment: .topLeading) {
+                    if let surround = Self.curatedSurround, framing.scale > 0 {
+                        Image(decorative: surround, scale: 1)
+                            .interpolation(.medium)
+                            .resizable()
+                            .frame(width: CGFloat(columns) * 3, height: CGFloat(rows) * 3)
+                            .transformEffect(CGAffineTransform(translationX: -CGFloat(columns), y: -CGFloat(rows)).concatenating(turned))
+                    }
+                }
                 .overlay(alignment: .topLeading) {
                     if let picture, framing.scale > 0 {
                         // A soft painted map (`MapArt`), smoothed as it's enlarged.
@@ -280,9 +326,9 @@ struct WorldAtlas: View {
                     }
                 }
             ForEach(marks) { mark in
-                view(of: mark)
+                view(of: mark, named: names.shown.contains(mark.id))
                     .position(point(of: mark.spot, in: size))
-                    .offset(y: nudges[mark.id] ?? 0)
+                    .offset(y: names.nudges[mark.id] ?? 0)
             }
         }
         .frame(width: size.width, height: size.height)
@@ -863,7 +909,7 @@ struct WorldAtlas: View {
     }
 
     @ViewBuilder
-    private func view(of mark: Mark) -> some View {
+    private func view(of mark: Mark, named: Bool) -> some View {
         switch mark.kind {
         case .here:
             // Where you are, as map apps mark it (the user, 2026-11-11: "Have a pulsing yellow circle
@@ -887,6 +933,8 @@ struct WorldAtlas: View {
             } else if let kind = mark.badge {
                 MinimapIcon(kind: kind, compact: false, art: mark.art)
                     .frame(width: Self.badgeSize, height: Self.badgeSize)
+                    // Its point is the frame's middle (`MinimapIcon` lifts the pin by half its height).
+                    .scaleEffect(pinScale)
                     .allowsHitTesting(false)
             }
         case .lock:
@@ -900,6 +948,8 @@ struct WorldAtlas: View {
             let height = MapPin.height(compact: false, pointed: true)
             ZStack {
                 MapPin(kind: .stairsDown, icon: selected == mark.place ? "cave_selected" : "cave", compact: false, pointed: true, face: nil)
+                    .scaleEffect(pinScale, anchor: .bottom)
+                    .opacity(pinScale < 1 ? 0.88 : 1)
                     .offset(y: -height / 2)
                 if framing.scale >= 1.2 || selected == mark.place {
                     label(known ? Content.shared.map(mark.place)?.name ?? "" : "???", size: 11, color: .white.opacity(known ? 1 : 0.6))
@@ -915,7 +965,7 @@ struct WorldAtlas: View {
                 let state = status(of: def)
                 let known = state == .here || state == .visited
                 // Out where the whole continent shows, only where you are and what you tapped.
-                if framing.scale >= 0.45 || state == .here || selected == def.id {
+                if named {
                     HStack(spacing: 3) {
                         if known, def.fence == true { IconImage(.star, size: 12).foregroundStyle(HUDStyle.textGold) }
                         // White and bigger, so they read over any land (playtesting 2026-10-26: gold
@@ -929,14 +979,30 @@ struct WorldAtlas: View {
         }
     }
 
-    /// How far up or down each land's name moves on screen, by its mark's id, so it doesn't sit over a
-    /// badge, a group's number, a lock, a cave or the ring where you are (the user's UI review,
-    /// 2026-11-19: your ring sat inside "Pineapple Shore", "Meadowbrook" ran over a group's 8 and 2):
-    /// the first of a few places, nearest first, above or below its middle, that's clear of them all;
-    /// where none is, it stays put. Names stay upright however the map's turned, so the moves are
-    /// straight up and down the screen. Each name's width is guessed from its letters.
-    private func nameNudges(_ marks: [Mark], in size: CGSize) -> [String: CGFloat] {
-        var obstacles: [CGRect] = []
+    /// How big the pins stand: 60% where the whole continent shows, growing to their own size by 1.2 points
+    /// a cell (the iOS App Designer, 2026-12-08: at fit-all five 38-point cave pins hid the picture's landmarks).
+    private var pinScale: CGFloat {
+        min(1, max(0.6, 0.6 + 0.4 * (framing.scale - 0.6) / 0.6))
+    }
+
+    /// Which lands' names show, and how far up or down each moves on screen, by its mark's id. A name is
+    /// kept clear of a badge, a group's number, a lock, a cave, the ring where you are (the user's UI
+    /// review, 2026-11-19), the pills, compass and controls over the map, the view's edges and the names
+    /// already placed (the iOS App Designer, 2026-12-08: at fit-all they all ran into each other): the
+    /// first of a few places, nearest first, above or below its middle, that's clear; where none is, it's
+    /// left out till you zoom in. Placed in turn: towns you've been to, your land, what you tapped, then
+    /// the rest nearest the middle first. Out where the whole continent shows (under 0.45 points a cell),
+    /// only your land and what you tapped. Each name's width is guessed from its letters.
+    private func nameLayout(_ marks: [Mark], in size: CGSize) -> (nudges: [String: CGFloat], shown: Set<String>) {
+        var obstacles: [CGRect] = [
+            // The coordinates' pill at the top left, the compass at the top right, the filter and the
+            // buttons along the foot (`body`'s overlays), with a few points to spare.
+            CGRect(x: 0, y: 0, width: 170, height: 62),
+            CGRect(x: size.width - 96, y: 0, width: 96, height: 96),
+            CGRect(x: 0, y: size.height - 70, width: 180, height: 70),
+            CGRect(x: size.width - 180, y: size.height - 70, width: 180, height: 70),
+        ]
+        let pin = MapPin.size(compact: false) * pinScale, height = MapPin.height(compact: false, pointed: true) * pinScale
         for mark in marks where mark.kind != .land {
             let at = point(of: mark.spot, in: size)
             // Off screen, it can't be in a name's way.
@@ -944,38 +1010,60 @@ struct WorldAtlas: View {
             switch mark.kind {
             case .here:
                 obstacles.append(CGRect(x: at.x - 15, y: at.y - 15, width: 30, height: 30))
+            case .badge where mark.count == 1:
+                // A pin whose point is on the spot (`MinimapIcon`).
+                obstacles.append(CGRect(x: at.x - pin / 2, y: at.y - height, width: pin, height: height))
             case .badge, .lock:
                 let reach = (Self.badgeSize + (mark.count > 1 ? 4 : 0)) / 2 + 1
                 obstacles.append(CGRect(x: at.x - reach, y: at.y - reach, width: reach * 2, height: reach * 2))
             case .cave:
                 // Its pin over the mouth, and its name under it when that shows (`view(of:)`).
                 let named = framing.scale >= 1.2 || selected == mark.place
-                let pin = MapPin.size(compact: false), height = MapPin.height(compact: false, pointed: true)
                 let width: CGFloat = named ? max(pin, Self.guessedWidth(of: Content.shared.map(mark.place)?.name ?? "???", size: 11)) : pin
                 obstacles.append(CGRect(x: at.x - width / 2, y: at.y - height, width: width, height: height + (named ? 18 : 0)))
             case .land:
                 break
             }
         }
-        guard !obstacles.isEmpty else { return [:] }
-        let tries: [CGFloat] = [-20, 20, -36, 36, -52, 52]
-        var nudges: [String: CGFloat] = [:]
-        for mark in marks where mark.kind == .land {
-            guard let def = Content.shared.map(mark.place) else { continue }
-            let at = point(of: mark.spot, in: size)
-            guard at.x > -200, at.y > -60, at.x < size.width + 200, at.y < size.height + 60 else { continue }
+        let middle = CGPoint(x: size.width / 2, y: size.height / 2)
+        let lands: [(mark: Mark, def: MapDef, at: CGPoint, rank: Int)] = marks.compactMap { mark in
+            guard mark.kind == .land, let def = Content.shared.map(mark.place) else { return nil }
+            let state = status(of: def)
+            let known = state == .here || state == .visited
+            let rank = known && def.fence == true ? 0 : state == .here ? 1 : selected == def.id ? 2 : 3
+            guard framing.scale >= 0.45 || rank == 1 || rank == 2 else { return nil }
+            return (mark, def, point(of: mark.spot, in: size), rank)
+        }
+        .sorted { $0.rank != $1.rank ? $0.rank < $1.rank : $0.at.distance(to: middle) < $1.at.distance(to: middle) }
+        let tries: [CGFloat] = [0, -20, 20, -36, 36, -52, 52]
+        // On the picture, not out past it, and in the view.
+        let (_, columns, rows) = bounds
+        let corners = [CGPoint.zero, CGPoint(x: CGFloat(columns), y: 0), CGPoint(x: 0, y: CGFloat(rows)),
+                       CGPoint(x: CGFloat(columns), y: CGFloat(rows))].map { point(of: $0, in: size) }
+        let pictured = CGRect(x: corners.map(\.x).min() ?? 0, y: corners.map(\.y).min() ?? 0,
+                              width: (corners.map(\.x).max() ?? 0) - (corners.map(\.x).min() ?? 0),
+                              height: (corners.map(\.y).max() ?? 0) - (corners.map(\.y).min() ?? 0))
+        let inside = CGRect(origin: .zero, size: size).intersection(pictured).insetBy(dx: 4, dy: 4)
+        var nudges: [String: CGFloat] = [:], shown = Set<String>()
+        for (mark, def, at, rank) in lands {
             let state = status(of: def)
             let known = state == .here || state == .visited
             let width = Self.guessedWidth(of: known ? def.name : "???", size: 14) + (known && def.fence == true ? 15 : 0) + 4
-            let height: CGFloat = 20
+            func box(_ lift: CGFloat) -> CGRect { CGRect(x: at.x - width / 2, y: at.y + lift - 10, width: width, height: 20) }
             func clear(_ lift: CGFloat) -> Bool {
-                let box = CGRect(x: at.x - width / 2, y: at.y + lift - height / 2, width: width, height: height)
-                return !obstacles.contains { $0.intersects(box) }
+                let placed = box(lift)
+                return inside.contains(placed) && !obstacles.contains { $0.intersects(placed) }
             }
-            guard !clear(0), let lift = tries.first(where: clear) else { continue }
-            nudges[mark.id] = lift
+            if let lift = tries.first(where: clear) {
+                if lift != 0 { nudges[mark.id] = lift }
+                obstacles.append(box(lift))
+                shown.insert(mark.id)
+            } else if rank == 2 {
+                // What you tapped shows however crowded it is.
+                shown.insert(mark.id)
+            }
         }
-        return nudges
+        return (nudges, shown)
     }
 
     /// About how wide a line of the map's lettering is, in points: Latin letters a little over half
