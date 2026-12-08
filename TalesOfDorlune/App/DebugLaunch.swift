@@ -115,6 +115,7 @@ import SpriteKit
 ///   drop=a+b       once the map's up, drop all of those (put in the bag with bag=) in a pile beside you
 ///   info=<item>    with npc=<a shop>: open that item's info card
 ///   worldmap       open the world map
+///   mapall         with worldmap: open it with the whole continent in view
 ///   turn=<deg>     with worldmap: the map opens turned that far clockwise (its compass turned with it)
 ///   mapquest=<q>   with worldmap: the map opens on where that quest is done, as its Show on map does
 ///   visited=a+b    those lands visited (`all`: every one), for the world map
@@ -268,6 +269,8 @@ enum DebugLaunch {
     static let cartoonWorld: Bool = isActive ? flags["cartoonworld"] != nil : GameSettings.cartoonWorld
     /// `offlinechat`: no online chat (`OnlineChat`), only the game's own adventurers and villagers.
     static var offlineChat: Bool { flags["offlinechat"] != nil }
+    /// `mapall`: with worldmap, the map opens with the whole continent in view, for captures.
+    static var mapFitAll: Bool { flags["mapall"] != nil }
     /// `chatsay=<words_with_underscores>`: once in a land's online chat, the hero says this there (captures
     /// and tests of `OnlineChat` without typing). `chatwhisper=<user id>`: and whispers a line to that player.
     static var chatSay: String? { flags["chatsay"]?.replacingOccurrences(of: "_", with: " ") }

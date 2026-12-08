@@ -152,7 +152,27 @@ struct WorldAtlas: View {
         Color(red: Double(seaColor.r) / 255, green: Double(seaColor.g) / 255, blue: Double(seaColor.b) / 255)
     }
     private static let minScale: CGFloat = 0.15
-    private static let maxScale: CGFloat = 8
+    private static let mostScale: CGFloat = 8
+    /// The closest the map comes, in points a cell: with a painted picture (`curated`), no closer than
+    /// shows its pixels at twice their size on the screen (the iOS App Designer, 2026-12-08: an upscale is
+    /// soft past that); else 8.
+    private var maxScale: CGFloat {
+        guard let curated = Self.curated else { return Self.mostScale }
+        let perCell = CGFloat(curated.width) / CGFloat(max(1, bounds.columns))
+        return max(Self.minScale, min(Self.mostScale, 2 * perCell / UIScreen.main.scale))
+    }
+    /// A painted world map under trial (debug launches only): the picture at the path in the environment's
+    /// `TALES_OF_DORLUNE_MAPART`, covering the same canvas of cells as the drawn one (`bounds`), shown in its
+    /// place. Pins, names and you are laid over it by cell as before; the minimap keeps the real map.
+    static let curated: CGImage? = {
+        #if DEBUG
+        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_MAPART"],
+              let image = UIImage(contentsOfFile: path)?.cgImage else { return nil }
+        return image
+        #else
+        return nil
+        #endif
+    }()
     /// How far two fingers must twist before the map turns with them, so a pinch doesn't turn it
     /// (radians: about 7 degrees).
     private static let turnThreshold: CGFloat = 0.12
@@ -291,6 +311,10 @@ struct WorldAtlas: View {
             opening.scale = clamped(min(size.width * 0.8 / 150, size.height * 0.7 / 120), in: size)
         }
         if requestedCell != nil { selected = focus }
+        if DebugLaunch.mapFitAll {
+            opening.focus = CGPoint(x: CGFloat(columns) / 2, y: CGFloat(rows) / 2)
+            opening.scale = clamped(min(size.width / CGFloat(columns), size.height / CGFloat(rows)), in: size)
+        }
         framing = clampedFocus(opening)
         openingFrame = framing
     }
@@ -324,7 +348,7 @@ struct WorldAtlas: View {
         let (_, columns, rows) = bounds
         // At the least, the whole continent in view.
         let whole = min(size.width / CGFloat(max(1, columns)), size.height / CGFloat(max(1, rows)))
-        return min(Self.maxScale, max(min(whole, Self.minScale), value))
+        return min(maxScale, max(min(whole, Self.minScale), value))
     }
 
     /// Keeps the middle of the view over the continent. A framing with a number that isn't one (a
@@ -624,9 +648,9 @@ struct WorldAtlas: View {
             for (i, a) in group.members.enumerated() {
                 for b in group.members.dropFirst(i + 1) { nearest = min(nearest, a.distance(to: b)) }
             }
-            let parting = nearest > 0.0001 && nearest.isFinite ? Self.groupReach * 1.2 / nearest : Self.maxScale
+            let parting = nearest > 0.0001 && nearest.isFinite ? Self.groupReach * 1.2 / nearest : maxScale
             var next = framing
-            next.scale = clamped(max(framing.scale * 1.5, min(Self.maxScale, parting)), in: viewSize)
+            next.scale = clamped(max(framing.scale * 1.5, min(maxScale, parting)), in: viewSize)
             next.focus = group.spot
             glide(to: clampedFocus(next))
             return
@@ -729,7 +753,7 @@ struct WorldAtlas: View {
         // All the way in, no numbers (the user, 2026-11-16: "when you zoom all the way in, there are
         // no numbers showing when two things are close together"): a group's badges fan out round
         // where they are, just far enough apart on screen not to overlap.
-        let allIn = framing.scale >= Self.maxScale * 0.98
+        let allIn = framing.scale >= maxScale * 0.98
         if allIn {
             return groups.flatMap { group -> [Mark] in
                 guard group.count > 1 else { return group }
@@ -978,6 +1002,7 @@ struct WorldAtlas: View {
     /// rough patch of its ground's colour until that's drawn), faded where you haven't been, fogged
     /// where a dark land's still unseen.
     private func compose() -> CGImage? {
+        if let curated = Self.curated { return curated }
         let (low, columns, rows) = bounds
         // `MapArt.scale` pixels a cell, as the lands' pictures are drawn (`MapArt`).
         let scale = MapArt.scale, k = CGFloat(MapArt.scale)
