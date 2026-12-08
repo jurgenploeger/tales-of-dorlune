@@ -803,7 +803,10 @@ final class Walker: SKNode {
     func emote(_ emote: Emote, for duration: TimeInterval = 2.8) {
         // In the bubble speech has, its picture in it; its own drawn bubble if that's missing.
         let node: SKSpriteNode
-        if let icon = emote.icon {
+        if let glyph = emote.cartoonGlyph {
+            node = Nodes.emoteBubble(cartoon: glyph)
+            node.position = CGPoint(x: 0, y: bubbleHeight)
+        } else if let icon = emote.icon {
             node = Nodes.emoteBubble(icon)
             node.position = CGPoint(x: 0, y: bubbleHeight)
         } else if let texture = emote.texture {

@@ -38,9 +38,42 @@ enum Emote: String, CaseIterable, Identifiable {
     /// someone's head (`Nodes.emoteBubble`).
     var icon: UIImage? { ArtLibrary.shared.artImage("emote_" + rawValue + "_icon") }
 
+    /// Art Designer 2's cartoon emotes (chat-emotes review 01, 2026-12-08), private development only: read
+    /// from the review folder at `TALES_OF_DORLUNE_CHATEMOTES` in a Debug launch, never bundled; nil without it.
+    private static let cartoonFolder: String? = {
+        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_CHATEMOTES"],
+              FileManager.default.fileExists(atPath: path + "/manifest.json") else { return nil }
+        return path
+    }()
+
+    private static var cartoons: [String: UIImage] = [:]
+
+    /// A cartoon picture at 3 pixels a point (`side` pixels square), or nil.
+    private func cartoon(_ folder: String, side: CGFloat) -> UIImage? {
+        guard let root = Self.cartoonFolder else { return nil }
+        let key = folder + "/" + rawValue
+        if let known = Self.cartoons[key] { return known }
+        guard let picture = UIImage(contentsOfFile: "\(root)/\(folder)/\(rawValue).png")?.cgImage,
+              CGFloat(picture.width) == side, CGFloat(picture.height) == side else { return nil }
+        let image = UIImage(cgImage: picture, scale: 3, orientation: .up)
+        Self.cartoons[key] = image
+        return image
+    }
+
+    /// The cartoon glyph for a speech bubble: a 28-point transparent canvas, in its own colours.
+    var cartoonGlyph: UIImage? { cartoon("exports/3x", side: 84) }
+
+    /// The cartoon glyph for the picker: 32 points, in a 48 × 40 cell.
+    var pickerGlyph: UIImage? { cartoon("picker-3x", side: 96) }
+
     /// It in the bubble it pops up in (`Nodes.emoteBubbleImage`), for the chat's button and picker.
     var bubble: UIImage? {
         if let known = Self.bubbles[self] { return known }
+        if let glyph = cartoonGlyph {
+            let image = Nodes.emoteBubbleImage(cartoon: glyph).image
+            Self.bubbles[self] = image
+            return image
+        }
         guard let icon else { return nil }
         let image = Nodes.emoteBubbleImage(icon).image
         Self.bubbles[self] = image

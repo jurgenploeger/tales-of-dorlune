@@ -49,6 +49,20 @@ enum Nodes {
         }
     }
 
+    /// A cartoon emote (`Emote.cartoonGlyph`) in the same bubble: its 28-point canvas as it is, centred,
+    /// smoothly sampled, in its own colours.
+    static func emoteBubble(cartoon glyph: UIImage) -> SKSpriteNode {
+        let drawn = emoteBubbleImage(cartoon: glyph)
+        return node(of: drawn.image, tip: drawn.tip)
+    }
+
+    static func emoteBubbleImage(cartoon glyph: UIImage) -> (image: UIImage, tip: CGFloat) {
+        bubbleImage(around: glyph.size, padding: CGSize(width: 6, height: 4)) { box in
+            UIGraphicsGetCurrentContext()?.interpolationQuality = .high
+            glyph.draw(in: box)
+        }
+    }
+
     private static func bubble(around content: CGSize, padding: CGSize, draw: @escaping (CGRect) -> Void) -> SKSpriteNode {
         let drawn = bubbleImage(around: content, padding: padding, draw: draw)
         return node(of: drawn.image, tip: drawn.tip)
