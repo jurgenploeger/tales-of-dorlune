@@ -2348,7 +2348,7 @@ final class WorldScene: SKScene {
 
     func heroEmote(_ emote: Emote) {
         player.emote(emote)
-        crowd?.answer(emote, near: player.position)
+        crowd?.answer(emote, near: player.position, seen: { ClearView.shows($0, in: self) })
     }
 
     /// You said something in the Chat window: a bubble over your head, and maybe an answer.

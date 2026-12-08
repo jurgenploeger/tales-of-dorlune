@@ -1205,7 +1205,7 @@ final class ContinentScene: SKScene {
     /// You picked an emote: over your head, and maybe one back from someone about you.
     func heroEmote(_ emote: Emote) {
         player.emote(emote)
-        if let here, let stage = lands[here.id]?.stage { stage.crowd?.answer(emote, near: stage.local(player.position)) }
+        if let here, let stage = lands[here.id]?.stage { stage.crowd?.answer(emote, near: stage.local(player.position), seen: { ClearView.shows($0, in: self) }) }
     }
 
     /// An adventurer's answer (befriended, invited), in a bubble over them, wherever they are.

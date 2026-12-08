@@ -778,6 +778,9 @@ final class Walker: SKNode {
         }
     }
 
+    /// The top of an emote bubble over this walker, above its anchor (`ClearView`).
+    var emoteTop: CGFloat { bubbleHeight + 36 }
+
     private var bubbleHeight: CGFloat {
         let nameHeight = tag?.position.y ?? sprite.size.height
         let titleTop = titleTag?.calculateAccumulatedFrame().maxY ?? 0

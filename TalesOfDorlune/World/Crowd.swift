@@ -957,9 +957,11 @@ final class Crowd {
 
     /// Someone near `point` answers your emote with one of their own (`Emote.answer`), most times, after a
     /// moment.
-    func answer(_ emote: Emote, near point: CGPoint) {
+    /// Only someone standing where you can see them answers (`seen`, `ClearView.shows`): one under the HUD's
+    /// buttons or plate popped a bubble with nobody under it (Art Designer 2, 2026-12-08).
+    func answer(_ emote: Emote, near point: CGPoint, seen: (Walker) -> Bool = { _ in true }) {
         guard Int.random(in: 0..<3, using: &rng) > 0, !DebugLaunch.hidesHUD else { return }
-        let nearby = members.filter { $0.walker.position.distance(to: point) < 420 }
+        let nearby = members.filter { $0.walker.position.distance(to: point) < 420 && seen($0.walker) }
         guard let member = nearby.randomElement() else { return }
         let reply = emote.answer
         member.walker.run(.wait(forDuration: .random(in: 0.8...2))) { [weak member] in
@@ -972,5 +974,21 @@ final class Crowd {
         // App Store slides and covers): a passing remark ended up under a caption or the logo.
         if bubble && !DebugLaunch.hidesHUD { member.walker.say(line, for: max(3.5, Double(line.count) / 14)) }
         onChat?(member.name, line, member.kind, member.art, member.profile)
+    }
+}
+
+/// The part of the screen the HUD leaves clear: its plate and minimap along the top, the joystick and buttons
+/// along the bottom (in landscape, in the corners). A walker shows there when its feet and its emote bubble's
+/// top both do.
+enum ClearView {
+    static func shows(_ walker: Walker, in scene: SKScene) -> Bool {
+        guard let view = scene.view, walker.scene === scene else { return false }
+        let size = view.bounds.size
+        let wide = size.width > size.height
+        let clear = CGRect(x: size.width * (wide ? 0.2 : 0.08), y: size.height * (wide ? 0.24 : 0.22),
+                           width: size.width * (wide ? 0.6 : 0.84), height: size.height * (wide ? 0.52 : 0.6))
+        let feet = view.convert(scene.convert(CGPoint.zero, from: walker), from: scene)
+        let top = view.convert(scene.convert(CGPoint(x: 0, y: walker.emoteTop), from: walker), from: scene)
+        return clear.contains(feet) && clear.contains(top)
     }
 }
