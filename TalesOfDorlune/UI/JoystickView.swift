@@ -166,10 +166,15 @@ private struct JoystickCap: View {
     var body: some View {
         let size = radius * 2
         ZStack {
-            // The carved knob (tools/hud_game_art.py).
-            Image("WoodJoystickKnob")
-                .resizable()
-                .frame(width: size, height: size)
+            if FairyHUD.enabled && FairyHUD.warm {
+                // The warm HUD's clean brown knob (`FairyKnob`; Jurgen, 2026-12-08).
+                FairyKnob().frame(width: size * 0.92, height: size * 0.92)
+            } else {
+                // The carved knob (tools/hud_game_art.py).
+                Image("WoodJoystickKnob")
+                    .resizable()
+                    .frame(width: size, height: size)
+            }
         }
         .frame(width: size, height: size)
         .rotation3DEffect(

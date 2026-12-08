@@ -228,13 +228,23 @@ struct GameTimePill: View {
             let hours = GameClock.hours(at: context.date, since: session.data.startedAt)
             let hour = Int(hours) % 24
             let daytime = (6..<18).contains(hour) || !dayAndNight
-            // A pixel-art sun by day and moon by night (tools/hud_icon_art.py), as the gold's coin.
-            ArtPill(art: daytime ? "pill_sun" : "pill_moon", text: Self.text(hour: hour), size: size,
-                    fallback: daytime ? .sun : .moon)
+            let weather = Content.shared.map(session.data.mapID).flatMap {
+                Weather.on($0, at: context.date, since: session.data.startedAt)
+            }
+            if let weather, let icon = FairyHUD.weatherIcon(weather, night: !daytime, large: false) {
+                // The weather now, by day or night (Designer, 2026-12-08), over the chip's end as the moon is.
+                WoodPillBody(text: Self.text(hour: hour), size: size) {
+                    ChipPicture(image: icon, nudge: FairyHUD.inkNudge(icon, key: "weather_\(weather.rawValue)_\(daytime)"))
+                }
+            } else {
+                // A pixel-art sun by day and moon by night (tools/hud_icon_art.py), as the gold's coin.
+                ArtPill(art: daytime ? "pill_sun" : "pill_moon", text: Self.text(hour: hour), size: size,
+                        fallback: daytime ? .sun : .moon)
+            }
         }
     }
 
-    private static func text(hour: Int) -> String {
+    static func text(hour: Int) -> String {
         var calendar = Calendar(identifier: .gregorian)
         let utc = TimeZone(identifier: "UTC") ?? .current
         calendar.timeZone = utc
@@ -243,6 +253,150 @@ struct GameTimePill: View {
         }
         return date.formatted(Date.FormatStyle(locale: Localizer.shared.locale, calendar: calendar, timeZone: utc)
             .hour(.defaultDigits(amPM: .abbreviated)))
+    }
+}
+
+/// The weather where you are and what's coming (the user, 2026-12-08: tapping the time chip opens it):
+/// the weather now, big, with its name, the land and the hour; then the next spells, each at the hour
+/// it starts. Both come from `Weather`'s one seeded roll (`Weather.rolled`), so the forecast is never
+/// wrong. Stand-in symbols until the weather pictures are drawn.
+struct WeatherWindow: View {
+    let session: GameSession
+    let onClose: () -> Void
+    @AppStorage(GameSettings.dayAndNightKey) private var dayAndNight = true
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.45)
+                .ignoresSafeArea()
+                .onTapGesture(perform: onClose)
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                content(at: context.date)
+            }
+            .frame(maxWidth: 360, alignment: .leading)
+            .gameWindow()
+            .popIn()
+            .padding(24)
+        }
+        .foregroundStyle(HUDStyle.text)
+        .accessibilityAction(.escape, onClose)
+    }
+
+    @ViewBuilder
+    private func content(at date: Date) -> some View {
+        let map = Content.shared.map(session.data.mapID)
+        let hours = GameClock.hours(at: date, since: session.data.startedAt)
+        let hour = Int(hours) % 24
+        let now = map.flatMap { Weather.on($0, at: date, since: session.data.startedAt) }
+        let coming = map.map { Weather.forecast($0, at: date, since: session.data.startedAt) } ?? []
+        let crossesMidnight = coming.contains { $0.hour <= hour }
+        VStack(alignment: .leading, spacing: 0) {
+            WindowTitle(L("Weather"), onClose: onClose)
+            FitOrScroll {
+                VStack(alignment: .leading, spacing: 12) {
+                    if let now {
+                        HStack(spacing: 14) {
+                            WeatherPicture(weather: now, night: night(hour), size: 96)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(now.name)
+                                    .font(HUDStyle.title(18))
+                                    .foregroundStyle(HUDStyle.textGold)
+                                Text(GameTimePill.text(hour: hour))
+                                    .font(HUDStyle.font(14)).monospacedDigit()
+                                if let map {
+                                    Text(map.name)
+                                        .font(HUDStyle.font(12))
+                                        .foregroundStyle(HUDStyle.textDim)
+                                }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(12)
+                        .background(GlassCard())
+                        .accessibilityElement(children: .combine)
+                        SectionTitle(text: L("Forecast"))
+                        HStack(spacing: 6) {
+                            ForEach(Array(coming.enumerated()), id: \.offset) { index, slot in
+                                // Past midnight (a slot's hour not after now's: the forecast runs under a
+                                // day), the first of tomorrow's slots says so (iOS App Designer, 2026-12-08);
+                                // the others keep the line's room so the hours stay in a row.
+                                let tomorrow = slot.hour <= hour
+                                let firstTomorrow = tomorrow && (index == 0 || coming[index - 1].hour > hour)
+                                VStack(spacing: 4) {
+                                    if crossesMidnight {
+                                        Text(firstTomorrow ? L("Tomorrow") : " ")
+                                            .font(HUDStyle.font(10))
+                                            .foregroundStyle(HUDStyle.textGold)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.8)
+                                            .accessibilityHidden(!firstTomorrow)
+                                    }
+                                    Text(GameTimePill.text(hour: slot.hour))
+                                        .font(HUDStyle.font(11)).monospacedDigit()
+                                        .foregroundStyle(HUDStyle.textDim)
+                                    WeatherPicture(weather: slot.weather, night: night(slot.hour), size: 34)
+                                    Text(slot.weather.name)
+                                        .font(HUDStyle.font(10))
+                                        .multilineTextAlignment(.center)
+                                        .lineLimit(2)
+                                        .minimumScaleFactor(0.85)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 8)
+                                .accessibilityElement(children: .combine)
+                            }
+                        }
+                        .padding(.horizontal, 4)
+                        .background(GlassCard())
+                    } else {
+                        EmptyNote(L("No sky here: the weather can't reach you underground."))
+                    }
+                }
+                .padding(HUDStyle.windowInset)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private func night(_ hour: Int) -> Bool { dayAndNight && !(6..<18).contains(hour) }
+}
+
+/// A weather's picture: Art Designer 2's drawing (`FairyHUD.weatherIcon`, its 96-point set) where it's
+/// loaded, else the HUD's own sun and moon for clear skies and stand-in symbols for the rest.
+struct WeatherPicture: View {
+    let weather: Weather
+    let night: Bool
+    var size: CGFloat = 40
+
+    var body: some View {
+        Group {
+            if let drawn = FairyHUD.weatherIcon(weather, night: night, large: true) {
+                Image(uiImage: drawn).resizable().interpolation(.high).scaledToFit()
+            } else if weather == .clear, let chip = FairyHUD.chipIcon(night ? "moon" : "sun") {
+                Image(uiImage: chip).resizable().interpolation(.high).scaledToFit()
+            } else {
+                Image(systemName: symbol)
+                    .resizable().scaledToFit()
+                    .symbolRenderingMode(.multicolor)
+                    .foregroundStyle(HUDStyle.cream)
+                    .padding(size * 0.06)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+
+    private var symbol: String {
+        switch weather {
+        case .clear: night ? "moon.stars.fill" : "sun.max.fill"
+        case .cloudy: night ? "cloud.moon.fill" : "cloud.sun.fill"
+        case .rain: "cloud.rain.fill"
+        case .storm: "cloud.bolt.rain.fill"
+        case .fog: "cloud.fog.fill"
+        case .snow: "cloud.snow.fill"
+        }
     }
 }
 

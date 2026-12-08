@@ -433,6 +433,9 @@ struct WorldAtlas: View {
             opening.focus = CGPoint(x: CGFloat(columns) / 2, y: CGFloat(rows) / 2)
             opening.scale = clamped(min(size.width / CGFloat(columns), size.height / CGFloat(rows)), in: size)
         }
+        if let spot = DebugLaunch.mapSpot {
+            opening.focus = CGPoint(x: CGFloat(columns) * spot.x, y: CGFloat(rows) * spot.y)
+        }
         if let zoom = DebugLaunch.mapZoom {
             opening.scale = zoom == "max" ? maxScale : clamped(CGFloat(Double(zoom) ?? 1), in: size)
         }

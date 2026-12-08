@@ -238,7 +238,9 @@ struct GoldPill: View {
     var body: some View {
         // The carved pill (`WoodPill`): the bag's coin in its round socket, the amount in its groove.
         WoodPillBody(text: sign + (short ? HUDStyle.short(amount) : amount.formatted()), size: size) {
-            if let picture = ArtLibrary.shared.artImage(CoinsTile.art(for: 1)) {
+            if let chip = FairyHUD.chipIcon("coin") {
+                ChipPicture(image: chip, nudge: FairyHUD.chipNudge("coin"))
+            } else if let picture = ArtLibrary.shared.artImage(CoinsTile.art(for: 1)) {
                 Image(uiImage: picture).resizable().interpolation(.none)
             } else {
                 IconImage(.coins, size: size * 1.4).foregroundStyle(HUDStyle.textGold)
@@ -287,6 +289,8 @@ struct RewardStar: View {
 /// left end in place of the coin: the world map's time of day and where you are (tools/hud_icon_art.py:
 /// the user, 2026-11-11, "The top left pills should become the same as the coin pill").
 struct ArtPill: View {
+    /// The cartoon chips' own pictures for these (`FairyHUD.chipIcon`).
+    private static let chips = ["pill_sun": "sun", "pill_moon": "moon", "pill_pin": "location_pin"]
     let art: String
     let text: String
     var size: CGFloat = 13
@@ -295,7 +299,9 @@ struct ArtPill: View {
 
     var body: some View {
         WoodPillBody(text: text, size: size) {
-            if let image = ArtLibrary.shared.artImage(art) {
+            if let chip = FairyHUD.chipIcon(Self.chips[art] ?? "") {
+                ChipPicture(image: chip, nudge: FairyHUD.chipNudge(Self.chips[art] ?? ""))
+            } else if let image = ArtLibrary.shared.artImage(art) {
                 // In the chips the picture fills its place as the coin does (Jurgen's reference, 2026-12-08).
                 Image(uiImage: image).resizable().interpolation(.none).scaledToFit()
                     .frame(maxWidth: FairyHUD.enabled ? .infinity : image.size.width,
@@ -303,6 +309,21 @@ struct ArtPill: View {
             } else {
                 IconImage(fallback, size: size * 1.4).foregroundStyle(HUDStyle.textGold)
             }
+        }
+    }
+}
+
+/// A cartoon chip's picture (`FairyHUD.chipIcon`), moved right by `nudge` of its height so its ink's
+/// middle sits over the chip's end (`FairyHUD.chipNudge`).
+struct ChipPicture: View {
+    let image: UIImage
+    let nudge: CGFloat
+
+    var body: some View {
+        GeometryReader { proxy in
+            Image(uiImage: image).resizable().interpolation(.high).scaledToFit()
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .offset(x: nudge * proxy.size.height)
         }
     }
 }

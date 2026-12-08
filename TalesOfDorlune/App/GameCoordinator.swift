@@ -65,6 +65,8 @@ final class GameCoordinator {
         /// What a treasure chest held, laid out as a battle's pay (`TreasureCard`): its name, its
         /// picture, the item's id and the gold.
         case treasure(chest: String, art: String, item: String, gold: Int)
+        /// The weather now and what's coming (`WeatherWindow`), from the time chip.
+        case weather
     }
 
     /// A way to a town you've been to or a waystone you've woken: Bridge of Light (the skill's id) or

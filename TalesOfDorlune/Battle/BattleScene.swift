@@ -69,6 +69,13 @@ final class BattleScene: SKScene {
     /// Whose move you're choosing, its ring lit: your hero, then your companion.
     private var chooserID: Int?
     private lazy var choosingRing = {
+        // The cartoon world's cyan ring and its light, turning (CartoonFX), in place of the pixel rune.
+        if let rings = CartoonFX.rings {
+            let ring = CartoonFX.ring(rings.party, glow: rings.partyGlow, size: CGSize(width: 64, height: 32))
+            ring.name = "choosingRing"
+            ring.zPosition = -2
+            return ring
+        }
         let texture = BattlePixels.choosingRune
         let ring = SKSpriteNode(texture: texture)
         ring.name = "choosingRing"
@@ -1234,6 +1241,9 @@ final class BattleScene: SKScene {
             ?? PixelSpell(cast: BattlePixels.spark, fly: nil, flyUp: nil, impact: BattlePixels.spark)
         if skill.kind == .revive {
             await castRevive(pixel, level: level, from: actorID, targets: targets, hits: hits, color: color)
+        } else if CartoonFX.enabled, let family = CartoonFX.family(CartoonFX.familyName(for: skill)) {
+            await castCartoon(family, skill: skill, style: style, from: actorID, targets: targets, hits: hits, heal: heal,
+                              lands: skill.kind.isAttack || heal)
         } else {
             await castPixel(pixel, style: style, color: color, from: actorID, targets: targets, hits: hits, heal: heal,
                             lands: skill.kind.isAttack || heal)
@@ -1319,6 +1329,71 @@ final class BattleScene: SKScene {
         await pause(PixelSpell.frameTime * Double(hitFrame))
         if lands { impactAll(hits, heal: heal) }
         await pause(PixelSpell.frameTime * Double(pixel.impact.count - hitFrame))
+    }
+
+    /// A skill in the cartoon world (CartoonFX): its family's cast at the caster, its bolt to each
+    /// target, the impact on them (the hit lands on its second drawing, the art's peak) and the ground
+    /// ring and glow behind their feet. Swings, bites, charges and arrows keep their moves and burst
+    /// at contact; buffs ring the ground under the ones they touch, with no impact.
+    private func castCartoon(_ family: CartoonFX.Family, skill: SkillDef, style: String, from actorID: Int,
+                             targets: [BattleActor], hits: [Hit], heal: Bool, lands: Bool) async {
+        let caster = actors[actorID]
+        let impacts = CartoonFX.impacts(skill)
+        func ground(_ target: BattleActor) {
+            let scale = spellScale(target)
+            CartoonFX.play(family.ground, at: target.home, width: 64 * scale, perFrame: 0.12, z: target.zPosition - 0.5,
+                           anchor: CGPoint(x: 0.5, y: 0.5), in: stage)
+            CartoonFX.play(family.glow, at: target.home, width: 64 * scale, perFrame: 0.08, z: target.zPosition - 0.4,
+                           additive: 0.23, in: stage)
+        }
+        func burst(_ target: BattleActor) {
+            ground(target)
+            if impacts {
+                CartoonFX.play(family.impact, at: target.center, width: 64 * spellScale(target), perFrame: 0.06, in: stage)
+            }
+        }
+        let peak: TimeInterval = 0.06 * 2
+        if style == "slash", let caster, caster.hasBow, let target = targets.first {
+            await fireArrow(from: caster, to: target)
+            targets.forEach(burst)
+            await pause(peak)
+            if lands { impactAll(hits, heal: heal) }
+            await pause(0.12)
+            return
+        }
+        if Self.dashing.contains(style) || style == "bounce" {
+            let target = hits.first?.target ?? actorID
+            func contact() {
+                targets.forEach(burst)
+                if lands { impactAll(hits, heal: heal) }
+            }
+            if style == "bounce" {
+                await leap(actorID, onto: target, atContact: contact)
+            } else {
+                await lunge(actorID, toward: target, atContact: contact)
+            }
+            await pause(0.12)
+            return
+        }
+        if let caster {
+            // Up from the hands and chest: anchored low, so it grows above the caster's middle.
+            let length = CartoonFX.play(family.cast, at: caster.center, width: 0.6 * 64 * spellScale(caster), perFrame: 0.08,
+                                        anchor: CGPoint(x: 0.5, y: 0.35), in: stage)
+            if !impacts { ground(caster) }
+            await pause(length * 0.8)
+        }
+        if impacts, !family.projectile.isEmpty, let caster {
+            var longest: TimeInterval = 0
+            for target in targets where target !== caster {
+                let width = 64 * spellScale(caster) * (family.projectile[0].size().width > family.projectile[0].size().height * 1.05 ? 1.125 : 1)
+                longest = max(longest, CartoonFX.fly(family.projectile, from: caster.center, to: target.center, width: width, in: stage))
+            }
+            await pause(longest)
+        }
+        for target in targets where !(target === caster && !impacts) { burst(target) }
+        await pause(impacts ? peak : 0.3)
+        if lands { impactAll(hits, heal: heal) }
+        await pause(impacts ? 0.12 : 0.18)
     }
 
     // MARK: - Moves
@@ -1712,6 +1787,10 @@ final class BattleActor: SKNode {
         opposingTargetRune = fighter.side == .enemies ? BattlePixels.targetRune.map {
             // Keep the old footprint for large monsters. There are clear margins in the 64 px cell.
             let width = (ringWidth * 64 / 58).rounded()
+            if let rings = CartoonFX.rings {
+                // The cartoon world's orange-red ring and its light, turning, the same size.
+                return CartoonFX.ring(rings.opponent, glow: rings.opponentGlow, size: CGSize(width: width, height: width / 2))
+            }
             return SKSpriteNode(texture: $0, size: CGSize(width: width, height: width / 2))
         } : nil
         let showsEllipse = opposingTargetRune == nil && (fighter.side != .party || showsPartyRings)
@@ -1738,7 +1817,7 @@ final class BattleActor: SKNode {
         if let opposingTargetRune {
             opposingTargetRune.name = "opposingTargetRune"
             opposingTargetRune.zPosition = -2
-            opposingTargetRune.color = .lightGray
+            if CartoonFX.rings == nil { opposingTargetRune.color = .lightGray }
             addChild(opposingTargetRune)
             setHighlighted(false)
         }

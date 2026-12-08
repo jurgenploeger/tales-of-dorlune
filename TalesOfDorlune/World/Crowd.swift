@@ -315,7 +315,8 @@ final class Crowd {
         let held = def.hold.flatMap(content.item)
         let hasKnownGear = (def.wear == nil || armor != nil) && (def.hold == nil || held != nil)
         let speed = CGFloat.random(in: 44...56, using: &draw)
-        if let own = Content.localCartoonArt[seed], CartoonStatics.sheetURL(own) != nil { return (own, held, speed) }
+        // What they hold is drawn into their own cartoon art (Little Lou's wooden sword): none laid over it.
+        if let own = Content.localCartoonArt[seed], CartoonStatics.sheetURL(own) != nil { return (own, nil, speed) }
         let art = GameSession.registerPerson(race: def.race ?? race ?? "human", look: look, armor: armor,
                                              worn: [GameSession.headpiece(of: armor)].compactMap { $0 },
                                              weapon: held, allowsTownArt: hasKnownGear,

@@ -49,6 +49,8 @@ SINGLES = [
      "ingothold-dwarves/review-07-forge-static/portrait_npc_trader_dwarf_neutral.png", "Designer PASS cf37704a"),
     # A local: no portrait (locals have none).
     ("npc_miner_dunmore_dwarf", "ingothold-dwarves/review-08-dunmore-static/npc_miner_dunmore_dwarf_stand.png", None, "Designer PASS cf37704a"),
+    # Meadowbrook's Little Lou, his wooden sword drawn in (NPC-PROGRESS.md NPC-2: eight standing directions PASS).
+    ("npc_little_lou", "little-lou-standing-r1/sheets/npc_little_lou.png", None, "Designer PASS, NPC-PROGRESS.md NPC-2"),
 ]
 OUT = os.path.join(ROOT, "art", "cartoon")
 

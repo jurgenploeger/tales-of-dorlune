@@ -880,6 +880,8 @@ struct GameRoundTile<Picture: View>: View {
     var face: UIImage? = nil
     /// Drawn in Art Designer 2's HUD where it's on (not the orange close button: orange means closing).
     var fairy = true
+    /// A skill's own colour flowing through the face's middle in Art Designer 2's HUD (`FairyRoundFace`).
+    var glow: Color? = nil
     @ViewBuilder let picture: () -> Picture
 
     private var line: CGFloat { max(1.5, size * 0.025) }
@@ -890,7 +892,7 @@ struct GameRoundTile<Picture: View>: View {
 
     var body: some View {
         if fairy && FairyHUD.enabled {
-            FairyRoundFace(face: face, size: size, picture: picture)
+            FairyRoundFace(face: face, size: size, glow: glow, picture: picture)
         } else {
             carved
         }
@@ -1242,6 +1244,15 @@ struct PixelButtonStyle: ButtonStyle {
     var compact = false
     /// A screen's main choice (the title screen's Continue and New game): bigger lettering and room.
     var primary = false
+    /// The gel capsule's colour where it isn't the tint's own (`GelColour.for`): the title's Continue is gold.
+    var gel: GelColour? = nil
+
+    /// Art Designer 2's gel capsules in the cartoon world (Jurgen, 2026-12-08: "We need the new homescreen,
+    /// buttons and HUD"); the drawn glossy capsule without them.
+    private var gelColour: GelColour? {
+        guard FairyHUD.enabled, GelArt.available else { return nil }
+        return gel ?? GelColour.for(tint)
+    }
 
     /// Whether it's in a colour of its own (gold, red to undo or fight, green, orange); the cream and dim
     /// ones are on the light button face. Either way Style A's glossy capsule (`GlossyCapsule`).
@@ -1268,15 +1279,18 @@ struct PixelButtonStyle: ButtonStyle {
     }
 
     func makeBody(configuration: Configuration) -> some View {
+        let gel = gelColour
+        let white = lightText || gel != nil
         let label = configuration.label
             .labelStyle(ButtonLabelStyle())
             .font(HUDStyle.font(primary ? 18 : compact ? 11 : 13))
-            .foregroundStyle(lightText ? Color.white : HUDStyle.ink)
-            .shadow(color: lightText ? outline : .clear, radius: 0, x: 0, y: 1.5)
+            .foregroundStyle(white ? Color.white : HUDStyle.ink)
+            .shadow(color: gel?.ink ?? (lightText ? outline : .clear), radius: 0, x: 0, y: 1.5)
             // A light face reads as the paper (dark text in `PaperInk`), a blue or pink one as a dark plate.
-            .environment(\.onPaper, !lightText)
+            .environment(\.onPaper, !white)
             .padding(.vertical, primary ? 15 : compact ? 6 : 9)
-        return WoodCapsuleContent {
+        // The blue gel's sparkles stand two thirds of its height in from each end: the word keeps clear of them.
+        return WoodCapsuleContent(inset: gel == .blue ? 0.7 : 0.55) {
             label
                 .multilineTextAlignment(.center)
                 .lineLimit(4)
@@ -1284,8 +1298,14 @@ struct PixelButtonStyle: ButtonStyle {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .contentShape(Rectangle())
-        .background { face(pressed: configuration.isPressed) }
-        .offset(y: configuration.isPressed ? 2 : 0)
+        .background {
+            if let gel {
+                GelButtonFace(colour: gel, pressed: configuration.isPressed)
+            } else {
+                face(pressed: configuration.isPressed)
+            }
+        }
+        .offset(y: configuration.isPressed ? (gel == nil ? 2 : 1) : 0)
         .onChange(of: configuration.isPressed) { _, pressed in
             if pressed { SoundEffects.shared.play(.tap, volume: 0.7) }
         }

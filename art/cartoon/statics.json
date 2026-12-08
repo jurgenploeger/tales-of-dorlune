@@ -925,6 +925,10 @@
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-08-fenwick/exports/portrait_npc_lampwright_fenwick_neutral.png"
     },
+    "npc_little_lou": {
+      "sheet": "cartoon-npcs-20261205/little-lou-standing-r1/sheets/npc_little_lou.png",
+      "review": "Designer PASS, NPC-PROGRESS.md NPC-2"
+    },
     "npc_little_pig": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-09-little-pig/exports/npc_little_pig.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",

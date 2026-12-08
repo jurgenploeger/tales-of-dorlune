@@ -136,22 +136,8 @@ enum TestHeroes {
     static func makeLegend() -> String {
         let session = levelCapHero("fighter", name: "Test Legend", slot: legendSlot, race: "human", pet: "pineapple")
         let content = Content.shared
-        let finished = Date()
-        for (index, quest) in content.quests.enumerated() {
-            let pay = session.questPay(quest)
-            let when = finished.addingTimeInterval(Double(index - content.quests.count) * 60)
-            session.data.quests[quest.id] = QuestProgress(state: .completed, count: session.goal(of: quest),
-                                                          paidGold: pay.gold, paidEXP: pay.exp, taken: when, finished: when)
-        }
+        finishQuests(session)
         var bank = session.data.bank ?? [:]
-        var given = Set(session.data.questTreasuresGiven ?? [])
-        for quest in content.quests {
-            for id in quest.reward.items ?? [] where content.isQuestTreasure(id) && !given.contains(id) && content.item(id) != nil {
-                bank[id, default: 0] += 1
-                given.insert(id)
-            }
-        }
-        session.data.questTreasuresGiven = given.sorted()
         let bosses = content.maps.flatMap { $0.npcs ?? [] }.filter { $0.role == .boss }.map(\.id)
         session.data.defeatedBosses = Array(Set(bosses)).sorted()
         session.data.visitedMaps = content.maps.map(\.id)
@@ -178,9 +164,44 @@ enum TestHeroes {
         }
         session.data.bank = bank
         session.data.capesTold = session.prizes.map(\.item)
+        session.earnAllAchievements()
         session.restoreHero()
         SaveStore.save(session.data)
         return legendSlot
+    }
+
+    /// Every quest handed in, a minute apart up to now (not paid again: `paidGold`/`paidEXP` only
+    /// record what it pays), and each quest treasure not given yet put in the bank, so the bag has room.
+    private static func finishQuests(_ session: GameSession) {
+        let content = Content.shared
+        let finished = Date()
+        for (index, quest) in content.quests.enumerated() where session.data.quests[quest.id]?.state != .completed {
+            let pay = session.questPay(quest)
+            let when = finished.addingTimeInterval(Double(index - content.quests.count) * 60)
+            session.data.quests[quest.id] = QuestProgress(state: .completed, count: session.goal(of: quest),
+                                                          paidGold: pay.gold, paidEXP: pay.exp, taken: when, finished: when)
+        }
+        var bank = session.data.bank ?? [:]
+        var given = Set(session.data.questTreasuresGiven ?? [])
+        for quest in content.quests {
+            for id in quest.reward.items ?? [] where content.isQuestTreasure(id) && !given.contains(id) && content.item(id) != nil {
+                bank[id, default: 0] += 1
+                given.insert(id)
+            }
+        }
+        session.data.questTreasuresGiven = given.sorted()
+        session.data.bank = bank
+    }
+
+    /// The game being played with every quest handed in and every achievement earned (Jurgen,
+    /// 2026-12-08: "a dev tool that I can have all the quests and achievements finished"), Settings →
+    /// Developer. Its level, gold, bag and the rest are left as they are; saved at once.
+    static func finishQuestsAndAchievements(_ session: GameSession) {
+        finishQuests(session)
+        session.checkTitles(quietly: true)
+        session.earnAllAchievements()
+        session.post(L("Every quest is done and every achievement earned."), .reward)
+        session.save()
     }
 
     /// Every skill the class has by the level cap, then the points left a level at a time round them.

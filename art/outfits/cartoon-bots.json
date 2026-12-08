@@ -1,0 +1,5 @@
+{
+  "_about": "How bots (other adventurers) are drawn in the cartoon style (GameSession.registerCartoonBot, OutfitArt.BotLooks; Jurgen, 2026-12-08): all in one outfit for now, told apart by hair colour, handed out in this order so bots seen together differ; never the hero's own colour while there's another (ginger last, the starter hero's). Hair style comes from each bot's own look (short or long sheets). More outfits or styles later: list them here.",
+  "outfits": ["cartoon_starter"],
+  "hair": ["blue", "blonde", "black", "pink", "green", "purple", "white", "brown", "ginger"]
+}

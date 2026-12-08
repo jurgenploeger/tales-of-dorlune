@@ -26,6 +26,10 @@ final class MapArtTiles: ObservableObject {
     let perCell: CGFloat
     let overview: CGImage
     let tiles: [Tile]
+    /// The art's own repeating sea tile, if it comes with one (`sea-manifest.json` beside a streaming
+    /// manifest, the iOS App Designer's revision 2, 2026-12-08): its picture, its pixels a cell, and where
+    /// on the master it starts. Laid under the view in place of the sea made here (`MapSea`).
+    var seaTile: (image: CGImage, perCell: CGFloat, origin: CGPoint)?
     @Published private(set) var loaded: [Int: CGImage] = [:]
     private var loading: Set<Int> = []
     private var wanted: Set<Int> = []
@@ -53,7 +57,7 @@ final class MapArtTiles: ObservableObject {
     /// The map art at `path`: a manifest (`.json`) or a picture, covering `columns` cells across.
     static func load(path: String, columns: Int) -> MapArtTiles? {
         let url = URL(fileURLWithPath: path)
-        if url.pathExtension.lowercased() == "json" { return fromManifest(url) }
+        if url.pathExtension.lowercased() == "json" { return fromManifest(url) ?? fromStreaming(url) }
         guard let manifest = cut(url, columns: columns) else { return nil }
         return fromManifest(manifest)
     }
@@ -85,6 +89,52 @@ final class MapArtTiles: ObservableObject {
         }
         guard !tiles.isEmpty, let overview = makeOverview(size: size, tiles: tiles) else { return nil }
         return MapArtTiles(size: size, perCell: CGFloat(manifest.px_per_engine_cell), overview: overview, tiles: tiles)
+    }
+
+    /// The production master's streaming manifest (`streaming-manifest.json`: `size`, and each tile's `file`,
+    /// its `content_box` on the master, its `stored_size` and `gutter` round it), at 8 pixels a cell unless
+    /// a `sea-manifest.json` beside it says otherwise, with that sea's tile.
+    private struct Streaming: Codable {
+        struct Entry: Codable {
+            let file: String
+            let content_box: [Double]
+            let stored_size: [Double]
+            let gutter: Double
+        }
+        let size: [Double]
+        let tiles: [Entry]
+    }
+
+    private struct SeaManifest: Codable {
+        let tile: String
+        let origin: [Double]?
+        let scale_px_per_cell: Double?
+    }
+
+    private static func fromStreaming(_ url: URL) -> MapArtTiles? {
+        guard let data = try? Data(contentsOf: url),
+              let manifest = try? JSONDecoder().decode(Streaming.self, from: data), manifest.size.count == 2 else { return nil }
+        let folder = url.deletingLastPathComponent()
+        let size = CGSize(width: manifest.size[0], height: manifest.size[1])
+        let tiles: [Tile] = manifest.tiles.compactMap { entry in
+            let m = entry.content_box, e = entry.stored_size, g = entry.gutter
+            guard m.count == 4, e.count == 2 else { return nil }
+            // A gutter on every side, its edge pixels repeated where the master ends.
+            let rect = CGRect(x: m[0], y: m[1], width: m[2], height: m[3])
+            let drawn = CGRect(x: m[0] - g, y: m[1] - g, width: e[0], height: e[1])
+            return Tile(file: folder.appendingPathComponent(entry.file), rect: rect, drawn: drawn)
+        }
+        let seaURL = folder.appendingPathComponent("sea-manifest.json")
+        let sea = (try? Data(contentsOf: seaURL)).flatMap { try? JSONDecoder().decode(SeaManifest.self, from: $0) }
+        let perCell = CGFloat(sea?.scale_px_per_cell ?? 8)
+        guard !tiles.isEmpty, let overview = makeOverview(size: size, tiles: tiles) else { return nil }
+        let art = MapArtTiles(size: size, perCell: perCell, overview: overview, tiles: tiles)
+        if let sea, let source = CGImageSourceCreateWithURL(folder.appendingPathComponent(sea.tile) as CFURL, nil),
+           let image = CGImageSourceCreateImageAtIndex(source, 0, nil) {
+            let origin = sea.origin ?? [0, 0]
+            art.seaTile = (image, perCell, CGPoint(x: origin.first ?? 0, y: origin.count > 1 ? origin[1] : 0))
+        }
+        return art
     }
 
     /// The whole map small: each tile's file shrunk as it's read (ImageIO's thumbnail, never decoded whole),

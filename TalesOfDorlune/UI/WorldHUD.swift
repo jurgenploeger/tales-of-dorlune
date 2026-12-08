@@ -84,9 +84,21 @@ struct WorldHUD: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        GameTimePill(session: session, size: 13)
-                            .frame(minHeight: 30)
-                            .allowsHitTesting(false)
+                        // A tap opens the weather and what's coming (the user, 2026-12-08).
+                        Button {
+                            menuOpen = false
+                            coordinator.open(.weather)
+                        } label: {
+                            // 44 points to tap, the pill no taller: 7 invisible points over and under it
+                            // (iOS App Designer, 2026-12-08), and it shrinks a touch while pressed.
+                            GameTimePill(session: session, size: 13)
+                                .frame(minHeight: 30)
+                                .padding(.vertical, 7)
+                                .contentShape(Rectangle())
+                                .padding(.vertical, -7)
+                        }
+                        .buttonStyle(PressScaleStyle())
+                        .accessibilityHint(L("Shows the weather and what's coming"))
                     }
                     // The party you've joined: whose it is, and a way out of it.
                     if let joined = session.joinedParty, let leader = joined.leader {
@@ -1435,11 +1447,13 @@ struct AvatarImage: View {
     let image: UIImage
     let size: CGFloat
     let inset: CGFloat
+    /// Smooth art (the cartoon hero) scaled smoothly, pixel art kept crisp.
+    var smooth = false
 
     var body: some View {
         let innerSize = max(0, size - 2 * inset)
         Image(uiImage: image)
-            .interpolation(.none)
+            .interpolation(smooth ? .high : .none)
             .resizable()
             .scaledToFit()
             .frame(width: innerSize, height: innerSize)

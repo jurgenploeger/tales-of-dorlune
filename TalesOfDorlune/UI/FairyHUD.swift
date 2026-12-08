@@ -13,8 +13,6 @@ enum FairyHUD {
     /// plate parchment in a honey rim, the round faces' blue recoloured brown (`tools/cartoon_hud.py`, `_warm`),
     /// the timer's ring walnut. Debug flag `bluehud` keeps the blue as reviewed.
     static let warm = !DebugLaunch.blueHUD
-    /// The round buttons warm too; debug flag `bluebuttons` leaves them blue on the warm HUD, for the pick.
-    static let warmButtons = warm && !DebugLaunch.blueButtons
 
     // The review study's colours (review-03 render.py), and the warm HUD's.
     static let cream = Color(red: 1, green: 0.957, blue: 0.847)
@@ -37,7 +35,7 @@ enum FairyHUD {
     static let chip = Color(red: 0.200, green: 0.118, blue: 0.055)
 
     /// The blank ring every button without a face of its own draws its picture on.
-    static let ring = picture(warmButtons ? "ring_warm" : "ring")
+    static let ring = picture(warm ? "ring_warm" : "ring")
     static let level = picture(warm ? "level_warm" : "level")
     static let pane = picture("pane")
     static let capsule = picture("capsule")
@@ -59,12 +57,95 @@ enum FairyHUD {
         default: nil
         }
         guard enabled, let plain = named else { return nil }
-        let name = warmButtons ? plain + "_warm" : plain
+        let name = warm ? plain + "_warm" : plain
         if let face = faces[name] { return face }
         let face = picture(name)
         faces[name] = face
         return face
     }
+
+    /// Art Designer 2's chip pictures (2026-12-08, review-01, 34 points at 3 pixels a point, a point clear
+    /// round them): `coin`, `sun`, `moon`, `location_pin`. Nil outside the cartoon HUD.
+    static func chipIcon(_ name: String) -> UIImage? {
+        guard enabled else { return nil }
+        let key = "chip_" + name
+        if let cached = faces[key] { return cached }
+        let image = picture(key)
+        faces[key] = image
+        return image
+    }
+
+    /// How far right a chip's picture moves, as a share of its height, so the middle of its ink (not of
+    /// its box) sits over the chip's left end: the moon's crescent is all at its left, and the chip's end
+    /// showed clear of it (Jurgen, 2026-12-08: "the chip's left edge should sit visibly under the moon, like
+    /// the coin does"). The coin, sun and pin come out at a point or less.
+    static func chipNudge(_ name: String) -> CGFloat {
+        inkNudge(chipIcon(name), key: name)
+    }
+
+    /// `chipNudge` for any chip picture, remembered under `key`.
+    static func inkNudge(_ picture: UIImage?, key name: String) -> CGFloat {
+        if let known = nudges[name] { return known }
+        var nudge: CGFloat = 0
+        if let image = picture?.cgImage {
+            let width = image.width, height = image.height
+            var alpha = [UInt8](repeating: 0, count: width * height)
+            let drawn: Bool = alpha.withUnsafeMutableBytes { raw in
+                guard let context = CGContext(data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                              bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+                                              bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return false }
+                context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+                return true
+            }
+            if drawn {
+                var sum: Double = 0, moment: Double = 0
+                for y in 0..<height {
+                    for x in 0..<width {
+                        let a = Double(alpha[y * width + x]); sum += a; moment += a * (Double(x) + 0.5)
+                    }
+                }
+                if sum > 0 { nudge = CGFloat((Double(width) / 2 - moment / sum) / Double(height)) }
+            }
+        }
+        nudges[name] = nudge
+        return nudge
+    }
+    private static var nudges: [String: CGFloat] = [:]
+
+    /// Art Designer 2's weather pictures (weather-icons review-01, 2026-12-08: clear, cloudy, rain, storm,
+    /// fog and snow, by day and by night; clear's are the chips' sun and moon): `large` is the 96-point
+    /// drawing for the weather window, else the chip's 34. Not in the repository yet: a debug launch loads
+    /// them by the manifest at `TALES_OF_DORLUNE_WEATHERART`, as the map art is; without it, nil.
+    static func weatherIcon(_ weather: Weather, night: Bool, large: Bool) -> UIImage? {
+        guard enabled, let files = weatherFiles else { return nil }
+        let key = "\(weather.rawValue)_\(night ? "night" : "day")_\(large ? 288 : 102)"
+        if let cached = faces["weather_" + key] { return cached }
+        guard let file = files[key], let data = FileManager.default.contents(atPath: file),
+              let image = UIImage(data: data, scale: 3) else { return nil }
+        faces["weather_" + key] = image
+        return image
+    }
+
+    /// `weather_period_pixels` → its file, from the manifest's `files`.
+    private static let weatherFiles: [String: String]? = {
+        #if DEBUG
+        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_WEATHERART"],
+              let data = FileManager.default.contents(atPath: path),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let list = root["files"] as? [[String: Any]] else { return nil }
+        let folder = (path as NSString).deletingLastPathComponent
+        var out: [String: String] = [:]
+        for entry in list {
+            guard let weather = entry["weather"] as? String, let period = entry["period"] as? String,
+                  let file = entry["file"] as? String, let name = file.split(separator: "/").last,
+                  let pixels = name.split(separator: "_").last?.split(separator: ".").first else { continue }
+            out["\(weather)_\(period)_\(pixels)"] = (folder as NSString).appendingPathComponent(file)
+        }
+        return out.isEmpty ? nil : out
+        #else
+        return nil
+        #endif
+    }()
 
     private static func picture(_ name: String) -> UIImage? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "art/cartoon/hud"),
@@ -78,6 +159,9 @@ enum FairyHUD {
 struct FairyRoundFace<Picture: View>: View {
     let face: UIImage?
     let size: CGFloat
+    /// A skill's colour (Jurgen, 2026-12-08: "the colors of the skills should flow in the button"): soft
+    /// in the middle behind its picture, fading out into the brown ring's own middle at its edge.
+    var glow: Color? = nil
     @ViewBuilder let picture: () -> Picture
 
     var body: some View {
@@ -86,6 +170,20 @@ struct FairyRoundFace<Picture: View>: View {
                 Image(uiImage: face).resizable().interpolation(.high)
             } else {
                 if let ring = FairyHUD.ring { Image(uiImage: ring).resizable().interpolation(.high) }
+                if let glow {
+                    let middle = size * FairyHUD.middle
+                    Circle()
+                        .fill(RadialGradient(stops: [.init(color: glow.opacity(0.95), location: 0),
+                                                     .init(color: glow.opacity(0.75), location: 0.55),
+                                                     .init(color: glow.opacity(0), location: 1)],
+                                             center: UnitPoint(x: 0.5, y: 0.45), startRadius: 0, endRadius: middle * 0.56))
+                        .overlay(Ellipse()
+                            .fill(LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0)], startPoint: .top, endPoint: .bottom))
+                            .frame(width: middle * 0.62, height: middle * 0.34)
+                            .offset(y: -middle * 0.24))
+                        .frame(width: middle, height: middle)
+                        .clipShape(Circle())
+                }
                 picture()
                     .frame(width: size * RoundTile.inner, height: size * RoundTile.inner)
                     .scaleEffect(0.8)
@@ -207,49 +305,53 @@ struct FairyHeroPlate: View {
     let width: CGFloat
     @State private var pulse = false
 
-    static let height: CGFloat = 100
-    private static let ring: CGFloat = 50
-    private static let bar: CGFloat = 18
+    // The carved HUD's layout (Jurgen, 2026-12-08: "the bigger hero avatar and a small level badge"): the
+    // face's ring as tall as the row over the plate's left end, the level small on its lower left, the
+    // name and bars on the plate to its right.
+    static let height: CGFloat = 76
+    private static let ring: CGFloat = 76
+    private static let plateX: CGFloat = 22
+    private static let plateHeight: CGFloat = 68
+    private static let bar: CGFloat = 14
+    private static let badge: CGFloat = 26
 
     var body: some View {
-        let barsX: CGFloat = 12 + Self.ring + 6
-        HStack(alignment: .top, spacing: 0) {
-            VStack(spacing: 2) {
-                ZStack {
-                    // The gold ring's middle is painted blue: the face goes over it, inside the ring's 0.7.
-                    if let art = FairyHUD.level { Image(uiImage: art).resizable().interpolation(.high) }
-                    AvatarImage(image: face, size: Self.ring * 0.7, inset: Self.ring * 0.04)
-                        .background(Circle().fill(RadialGradient(colors: [HUDStyle.portrait, HUDStyle.portraitRim],
-                                                                 center: UnitPoint(x: 0.4, y: 0.35), startRadius: 1, endRadius: Self.ring * 0.4)))
-                        .clipShape(Circle())
-                }
-                .frame(width: Self.ring, height: Self.ring)
-                .shadow(color: glowing ? FairyHUD.gold.opacity(pulse ? 1 : 0.3) : .black.opacity(0.35),
-                        radius: glowing ? 8 : 2, y: glowing ? 0 : 2)
-                FairyLevelBadge(level: level, size: 30)
+        let plateY = (Self.height - Self.plateHeight) / 2
+        let barsX: CGFloat = Self.ring + 6
+        ZStack(alignment: .topLeading) {
+            Group {
+                if FairyHUD.warm { FairyParchment() } else { FairyPane() }
             }
-            .frame(width: Self.ring)
-            .padding(.leading, 12)
-            .padding(.top, 9)
-            VStack(alignment: .leading, spacing: 3) {
+            .frame(width: width - Self.plateX, height: Self.plateHeight)
+            .offset(x: Self.plateX, y: plateY)
+            VStack(alignment: .leading, spacing: 2) {
                 ViewThatFits(in: .horizontal) {
                     identity(HUDStyle.title(13)).fixedSize()
                     identity(HUDStyle.title(11)).fixedSize()
                     identity(HUDStyle.font(10)).minimumScaleFactor(0.7)
                 }
-                .frame(height: 16, alignment: .leading)
+                .frame(height: 14, alignment: .leading)
                 FairyBar(tag: L("HP"), value: hp.0, maximum: hp.1, color: FairyHUD.hp).frame(height: Self.bar)
                 FairyBar(tag: L("MP"), value: mp.0, maximum: mp.1, color: FairyHUD.mp).frame(height: Self.bar)
                 FairyBar(tag: L("XP"), value: exp.0, maximum: exp.1, color: FairyHUD.xp).frame(height: Self.bar)
             }
-            .frame(width: width - barsX - 12, alignment: .leading)
-            .padding(.leading, 6)
-            .padding(.top, 10)
+            .frame(width: width - barsX - 10, alignment: .leading)
+            .offset(x: barsX, y: plateY + 5)
+            ZStack {
+                // The gold ring's middle is painted over: the face fills its window, head and shoulders.
+                if let art = FairyHUD.level { Image(uiImage: art).resizable().interpolation(.high) }
+                AvatarImage(image: face, size: Self.ring * 0.7, inset: 0, smooth: true)
+                    .background(Circle().fill(RadialGradient(colors: [FairyHUD.parchment, FairyHUD.parchmentDeep],
+                                                             center: UnitPoint(x: 0.4, y: 0.35), startRadius: 1, endRadius: Self.ring * 0.4)))
+                    .clipShape(Circle())
+            }
+            .frame(width: Self.ring, height: Self.ring)
+            .shadow(color: glowing ? FairyHUD.gold.opacity(pulse ? 1 : 0.3) : .black.opacity(0.35),
+                    radius: glowing ? 8 : 2, y: glowing ? 0 : 2)
+            FairyLevelBadge(level: level, size: Self.badge)
+                .offset(x: -2, y: Self.height - Self.badge + 2)
         }
         .frame(width: width, height: Self.height, alignment: .topLeading)
-        .background {
-            if FairyHUD.warm { FairyParchment() } else { FairyPane() }
-        }
         .onAppear {
             guard glowing else { return }
             withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
@@ -295,17 +397,163 @@ struct FairyChip<Picture: View>: View {
                 .shadow(color: .black.opacity(0.7), radius: 0, x: 0, y: 1)
                 .lineLimit(1)
                 .fixedSize()
-                .padding(.leading, icon * 0.5 + 5)
+                // 10 points clear of the icon (iOS App Designer, 2026-12-08: the sun touched "1 PM" at 5).
+                .padding(.leading, icon * 0.5 + 10)
                 .padding(.trailing, 12)
                 .frame(height: height)
                 .background(Capsule().fill(FairyHUD.chip.opacity(0.78)))
                 .overlay(Capsule().strokeBorder(.black.opacity(0.25), lineWidth: 1))
                 .padding(.leading, icon * 0.5)
+            // The picture as big as the chip's icon (its art keeps a point clear round it).
             picture()
-                .frame(width: icon * 0.86, height: icon * 0.86)
                 .frame(width: icon, height: icon)
                 .shadow(color: .black.opacity(0.45), radius: 1, x: 0, y: 1.5)
         }
         .frame(height: icon)
+    }
+}
+
+/// The joystick's knob in the warm HUD (Jurgen, 2026-12-08: the blue knob's star removed, "a clean brown"):
+/// a honey-to-walnut dome in the plate's dark outline, a cream rim inside it and a soft light at its top
+/// left, drawn, so nothing is baked into it.
+struct FairyKnob: View {
+    var body: some View {
+        GeometryReader { proxy in
+            let side = min(proxy.size.width, proxy.size.height)
+            ZStack {
+                Circle().fill(RadialGradient(colors: [Color(red: 0.902, green: 0.682, blue: 0.408),
+                                                      Color(red: 0.690, green: 0.443, blue: 0.220),
+                                                      Color(red: 0.471, green: 0.282, blue: 0.125)],
+                                             center: UnitPoint(x: 0.4, y: 0.32), startRadius: 0, endRadius: side * 0.62))
+                Circle().inset(by: side * 0.07)
+                    .strokeBorder(FairyHUD.parchment.opacity(0.55), lineWidth: max(1.5, side * 0.035))
+                Ellipse()
+                    .fill(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0)], startPoint: .top, endPoint: .bottom))
+                    .frame(width: side * 0.5, height: side * 0.3)
+                    .offset(x: -side * 0.08, y: -side * 0.2)
+                Circle().strokeBorder(FairyHUD.outline, lineWidth: max(2, side * 0.045))
+            }
+            .frame(width: side, height: side)
+        }
+    }
+}
+
+// MARK: - Gel buttons and the home screen
+
+/// A gel capsule's colour (Art Designer 2's production 04, approved look): blue for every button, gold for
+/// the title's Continue, green to confirm, danger for a risk or a loss; grey when it can't be used.
+enum GelColour: String {
+    case blue, gold, green, danger
+
+    /// The button's tint as a gel: green and the warning tints as theirs, everything else blue.
+    static func `for`(_ tint: Color) -> GelColour {
+        switch tint {
+        case HUDStyle.green: .green
+        case HUDStyle.danger, HUDStyle.orange: .danger
+        default: .blue
+        }
+    }
+
+    /// The lettering's 1-point shadow: the gel's own deep shade.
+    var ink: Color {
+        switch self {
+        case .blue: Color(red: 0.035, green: 0.157, blue: 0.392)
+        case .gold: Color(red: 0.420, green: 0.235, blue: 0.020)
+        case .green: Color(red: 0.039, green: 0.235, blue: 0.067)
+        case .danger: Color(red: 0.333, green: 0.035, blue: 0.020)
+        }
+    }
+}
+
+/// The gel capsules' pictures (art/cartoon/buttons, `tools/cartoon_home.py`): drawn at 34, 44 and 56 points
+/// tall, scaled evenly to the button's own height so their round ends stay round, and stretched across
+/// their middle only.
+enum GelArt {
+    private struct Cap: Decodable { let height: CGFloat; let cap: CGFloat }
+    private static let caps: [String: Cap] = {
+        guard let url = Bundle.main.url(forResource: "buttons", withExtension: "json", subdirectory: "art/cartoon/buttons"),
+              let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: Cap].self, from: data)) ?? [:]
+    }()
+    private static var pictures: [String: CGImage] = [:]
+
+    static let available = !caps.isEmpty
+
+    /// The master nearest above `height` (the 56 for anything taller), named as the art is.
+    static func name(_ colour: GelColour, pressed: Bool, enabled: Bool, height: CGFloat) -> String {
+        let drawn = height <= 38 ? 34 : height <= 49 ? 44 : 56
+        guard enabled else { return "gel-grey-disabled-h\(drawn)" }
+        return "gel-\(colour.rawValue)-\(pressed ? "pressed" : "normal")-h\(drawn)"
+    }
+
+    /// The picture at `height` points tall, and its ends' width at that size.
+    static func picture(_ name: String, height: CGFloat) -> (image: UIImage, cap: CGFloat)? {
+        guard let cap = caps[name], height > 0 else { return nil }
+        let cgImage: CGImage
+        if let cached = pictures[name] {
+            cgImage = cached
+        } else {
+            guard let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "art/cartoon/buttons"),
+                  let data = try? Data(contentsOf: url), let image = UIImage(data: data)?.cgImage else { return nil }
+            pictures[name] = image
+            cgImage = image
+        }
+        let scale = CGFloat(cgImage.height) / height
+        return (UIImage(cgImage: cgImage, scale: scale, orientation: .up), cap.cap * height / cap.height)
+    }
+}
+
+/// A button's gel capsule, as big as the button: the picture scaled to its height, its ends kept whole and
+/// its middle stretched; on a button too short for both ends, squeezed whole.
+struct GelButtonFace: View {
+    let colour: GelColour
+    let pressed: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            let name = GelArt.name(colour, pressed: pressed, enabled: isEnabled, height: size.height)
+            if let (image, cap) = GelArt.picture(name, height: size.height) {
+                if size.width >= cap * 2 {
+                    Image(uiImage: image)
+                        .resizable(capInsets: EdgeInsets(top: 0, leading: cap, bottom: 0, trailing: cap), resizingMode: .stretch)
+                        .frame(width: size.width, height: size.height)
+                } else {
+                    Image(uiImage: image).resizable().frame(width: size.width, height: size.height)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// The home screen's painted clearing (Jurgen chose "A Sunlit Adventure Clearing"; home production 12):
+/// upright or on its side as the screen is, centred and filling it. Nil when the art isn't there.
+struct HomeBackdrop: View {
+    static let available = Bundle.main.url(forResource: "home_portrait", withExtension: "jpg", subdirectory: "art/cartoon/home") != nil
+
+    private static let portrait = picture("home_portrait")
+    private static let landscape = picture("home_landscape")
+
+    private static func picture(_ name: String) -> UIImage? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "art/cartoon/home"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return UIImage(data: data, scale: 3)
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let wide = proxy.size.width > proxy.size.height
+            if let image = wide ? Self.landscape : Self.portrait {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .clipped()
+            }
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 }
