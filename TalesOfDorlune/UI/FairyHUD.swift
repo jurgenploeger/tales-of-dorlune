@@ -19,9 +19,11 @@ enum FairyHUD {
     static let gold = Color(red: 1, green: 0.855, blue: 0.471)
     static let track = warm ? Color(red: 0.247, green: 0.153, blue: 0.075) : Color(red: 0.141, green: 0.247, blue: 0.337)
     static let trackLine = warm ? Color(red: 0.443, green: 0.278, blue: 0.133) : Color(red: 0.502, green: 0.686, blue: 0.749)
-    static let hp = Color(red: 0.580, green: 0.082, blue: 0.173)
-    static let mp = Color(red: 0.082, green: 0.314, blue: 0.541)
-    static let xp = Color(red: 0.510, green: 0.353, blue: 0.082)
+    // The carved HUD's bright red, blue and green (Jurgen, 2026-12-08: "they should have the previous
+    // colors"; the review's wine, navy and brown read too dark).
+    static let hp = HUDStyle.hp
+    static let mp = HUDStyle.mp
+    static let xp = HUDStyle.exp
     static let deep = warm ? Color(red: 0.247, green: 0.141, blue: 0.063) : Color(red: 0.071, green: 0.208, blue: 0.322)
     static let urgent = Color(red: 1, green: 0.45, blue: 0.4)
     /// The warm plate: parchment, its honey rim, its dark outline, and the ink on it.
@@ -262,14 +264,14 @@ struct FairyBar: View {
         GeometryReader { proxy in
             let share: CGFloat = maximum > 0 ? min(1, max(0, CGFloat(value) / CGFloat(maximum))) : 0
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 6).fill(FairyHUD.track)
+                Capsule().fill(FairyHUD.track.opacity(0.75))
                 if share > 0 {
-                    RoundedRectangle(cornerRadius: 5)
-                        .fill(LinearGradient(colors: [color.opacity(0.85), color], startPoint: .top, endPoint: .bottom))
-                        .frame(width: max(8, (proxy.size.width - 4) * share))
-                        .padding(2)
+                    Capsule()
+                        .fill(LinearGradient(colors: [color.opacity(0.8), color], startPoint: .top, endPoint: .bottom))
+                        .frame(width: max(proxy.size.height - 2, (proxy.size.width - 2) * share))
+                        .padding(1)
                 }
-                RoundedRectangle(cornerRadius: 6).strokeBorder(FairyHUD.trackLine, lineWidth: 1.2)
+                Capsule().strokeBorder(FairyHUD.trackLine, lineWidth: 1)
             }
             .overlay {
                 HStack(spacing: 2) {
@@ -277,12 +279,12 @@ struct FairyBar: View {
                     Spacer(minLength: 0)
                     Text(verbatim: "\(value)/\(maximum)").monospacedDigit()
                 }
-                .font(HUDStyle.font(11))
-                .foregroundStyle(FairyHUD.cream)
-                .shadow(color: .black.opacity(0.6), radius: 0, x: 0.5, y: 0.5)
+                .font(HUDStyle.font(8))
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.8), radius: 0, x: 0.5, y: 0.5)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .padding(.horizontal, 6)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 5)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -311,8 +313,9 @@ struct FairyHeroPlate: View {
     static let height: CGFloat = 76
     private static let ring: CGFloat = 76
     private static let plateX: CGFloat = 22
-    private static let plateHeight: CGFloat = 68
-    private static let bar: CGFloat = 14
+    // Bars as slim as the carved plate's (Jurgen, 2026-12-08: at 14 "way too big").
+    private static let plateHeight: CGFloat = 56
+    private static let bar: CGFloat = 10
     private static let badge: CGFloat = 26
 
     var body: some View {
@@ -324,7 +327,7 @@ struct FairyHeroPlate: View {
             }
             .frame(width: width - Self.plateX, height: Self.plateHeight)
             .offset(x: Self.plateX, y: plateY)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 ViewThatFits(in: .horizontal) {
                     identity(HUDStyle.title(13)).fixedSize()
                     identity(HUDStyle.title(11)).fixedSize()
@@ -336,7 +339,7 @@ struct FairyHeroPlate: View {
                 FairyBar(tag: L("XP"), value: exp.0, maximum: exp.1, color: FairyHUD.xp).frame(height: Self.bar)
             }
             .frame(width: width - barsX - 10, alignment: .leading)
-            .offset(x: barsX, y: plateY + 5)
+            .offset(x: barsX, y: plateY + 4)
             ZStack {
                 // The gold ring's middle is painted over: the face fills its window, head and shoulders.
                 if let art = FairyHUD.level { Image(uiImage: art).resizable().interpolation(.high) }
@@ -387,19 +390,20 @@ struct FairyChip<Picture: View>: View {
     @ViewBuilder let picture: () -> Picture
 
     var body: some View {
-        let height = (size * 2.3).rounded()
-        let icon = (height * 1.12).rounded()
+        // Smaller than 0.9.326's 30-point chip (Jurgen, 2026-12-08: "the money and time chips are too big").
+        let height = (size * 1.85).rounded()
+        let icon = (height * 1.15).rounded()
         ZStack(alignment: .leading) {
             Text(text)
-                .font(HUDStyle.font(size + 2).weight(.heavy))
+                .font(HUDStyle.font(size - 1).weight(.heavy))
                 .monospacedDigit()
                 .foregroundStyle(.white)
                 .shadow(color: .black.opacity(0.7), radius: 0, x: 0, y: 1)
                 .lineLimit(1)
                 .fixedSize()
                 // 10 points clear of the icon (iOS App Designer, 2026-12-08: the sun touched "1 PM" at 5).
-                .padding(.leading, icon * 0.5 + 10)
-                .padding(.trailing, 12)
+                .padding(.leading, icon * 0.5 + 8)
+                .padding(.trailing, 10)
                 .frame(height: height)
                 .background(Capsule().fill(FairyHUD.chip.opacity(0.78)))
                 .overlay(Capsule().strokeBorder(.black.opacity(0.25), lineWidth: 1))
@@ -480,10 +484,13 @@ enum GelArt {
     static let available = !caps.isEmpty
 
     /// The master nearest above `height` (the 56 for anything taller), named as the art is.
-    static func name(_ colour: GelColour, pressed: Bool, enabled: Bool, height: CGFloat) -> String {
+    /// `sparkles` false: blue's plain twin, its two painted sparkles cleared (`-plain`, tools/cartoon_home.py),
+    /// for the small compact buttons (Jurgen, 2026-12-08).
+    static func name(_ colour: GelColour, pressed: Bool, enabled: Bool, height: CGFloat, sparkles: Bool = true) -> String {
         let drawn = height <= 38 ? 34 : height <= 49 ? 44 : 56
         guard enabled else { return "gel-grey-disabled-h\(drawn)" }
-        return "gel-\(colour.rawValue)-\(pressed ? "pressed" : "normal")-h\(drawn)"
+        let name = "gel-\(colour.rawValue)-\(pressed ? "pressed" : "normal")-h\(drawn)"
+        return !sparkles && caps[name + "-plain"] != nil ? name + "-plain" : name
     }
 
     /// The picture at `height` points tall, and its ends' width at that size.
@@ -508,12 +515,13 @@ enum GelArt {
 struct GelButtonFace: View {
     let colour: GelColour
     let pressed: Bool
+    var sparkles = true
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
-            let name = GelArt.name(colour, pressed: pressed, enabled: isEnabled, height: size.height)
+            let name = GelArt.name(colour, pressed: pressed, enabled: isEnabled, height: size.height, sparkles: sparkles)
             if let (image, cap) = GelArt.picture(name, height: size.height) {
                 if size.width >= cap * 2 {
                     Image(uiImage: image)

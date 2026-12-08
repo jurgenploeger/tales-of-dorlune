@@ -163,7 +163,7 @@ struct PaddedItemTile: View {
             }
             .overlay(alignment: .bottomLeading) {
                 if forTrade {
-                    IconImage(.coins, size: 11)
+                    GoldCoin(size: 11)
                         .padding(2)
                         .background(Circle().fill(HUDStyle.ink.opacity(0.85)))
                         .offPaper()
@@ -260,21 +260,44 @@ struct GoldReward: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Group {
-                if let picture = ArtLibrary.shared.artImage(CoinsTile.art(for: 1)) {
-                    Image(uiImage: picture).resizable().interpolation(.none)
-                } else {
-                    IconImage(.coins, size: coin * 0.8).foregroundStyle(HUDStyle.textGold)
+            if FairyHUD.chipIcon("coin") != nil {
+                GoldCoin(size: coin)
+            } else {
+                Group {
+                    if let picture = ArtLibrary.shared.artImage(CoinsTile.art(for: 1)) {
+                        Image(uiImage: picture).resizable().interpolation(.none)
+                    } else {
+                        IconImage(.coins, size: coin * 0.8).foregroundStyle(HUDStyle.textGold)
+                    }
                 }
+                .frame(width: coin, height: coin)
+                .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 1)
             }
-            .frame(width: coin, height: coin)
-            .shadow(color: .black.opacity(0.4), radius: 0, x: 0, y: 1)
             Text("+" + amount.formatted())
                 .lineLimit(1)
                 .fixedSize()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L("{gold} gold", ["gold": amount]))
+    }
+}
+
+/// Gold's coin beside an amount: the cartoon HUD's chip coin wherever it's in (Jurgen, 2026-12-08: "The coin
+/// visual is still old here. Check everywhere for consistency"), else the old glyph.
+struct GoldCoin: View {
+    var size: CGFloat
+
+    var body: some View {
+        if let chip = FairyHUD.chipIcon("coin") {
+            Image(uiImage: chip)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
+        } else {
+            IconImage(.coins, size: size)
+        }
     }
 }
 

@@ -156,7 +156,7 @@ struct ItemDealWindow: View {
                         Text(L("Total"))
                             .font(HUDStyle.font(11))
                             .foregroundStyle(HUDStyle.textDim)
-                        IconImage(.coins, size: 14)
+                        GoldCoin(size: 16)
                         Text(total.formatted())
                             .font(HUDStyle.mono(13))
                             .foregroundStyle(HUDStyle.textGold)

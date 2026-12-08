@@ -298,6 +298,10 @@ enum DebugLaunch {
 
     /// A debug game (tests, screenshots): the first-play tour stays hidden unless `coach` is set.
     static var isActive: Bool { flags["newgame"] != nil }
+    /// `chattop`: the chat opens at its first line, scrolled up from the latest, so its button back down shows.
+    static var chatAtTop: Bool { isActive && flags["chattop"] != nil }
+    /// `chatemotes`: the chat opens with its emotes laid out over the box.
+    static var chatEmotes: Bool { isActive && flags["chatemotes"] != nil }
     /// `use=potion`: with menu=bag, the Bag's window for who gets it is open for that item.
     static var picksTargetFor: String? { flags["use"] }
     /// `sub=skills`: the menu tab opens on that page of its smaller tabs (`book` opens the Monster Book).
@@ -955,6 +959,17 @@ enum DebugLaunch {
                 session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot) ?? spot)
             }
         }
+        // `falls=0`: a few cells out in front of the land's first (nth) waterfall over a terrace's face
+        // (`LandPlanner.planCliffFalls`), looking up at it.
+        if let pick = flags["falls"].flatMap({ Int($0) }), let def = Content.shared.map(session.data.mapID) {
+            let grid = WorldMap(def: def)
+            let falls = LandPlanner(def: def, map: grid, art: ArtLibrary.shared).planCliffFallsForDebug()
+            if falls.indices.contains(pick) {
+                let foot = falls[pick].foot
+                let spot = GridPoint(col: Int(foot.x) - 3, row: Int(foot.y) - 3)
+                session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot) ?? spot)
+            }
+        }
         #endif
         if let pick = flags["hill"], let def = Content.shared.map(session.data.mapID) {
             let grid = WorldMap(def: def)
@@ -1487,6 +1502,39 @@ enum DebugLaunch {
         }
         if flags["finishall"] != nil {
             TestHeroes.finishQuestsAndAchievements(coordinator.session)
+        }
+        // `chatfeed=<seconds>`: once the map is on screen, fourteen lines said at once, then one more every
+        // that many seconds, to watch the chat follow the latest (or count what came in while you're scrolled up).
+        if let every = flags["chatfeed"].flatMap(Double.init), every > 0 {
+            let session = coordinator.session
+            let names = ["Mira", "Tobin", "Wren", "Pell"]
+            Task {
+                for _ in 0..<600 {
+                    if coordinator.isReady { break }
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+                for index in 1...14 { session.postChat("Test line \(index): the road east is clear.", from: names[index % 4], kind: .villager) }
+                var index = 15
+                while index < 1000 {
+                    try? await Task.sleep(for: .seconds(every))
+                    session.postChat("Test line \(index): anyone heading to the market?", from: names[index % 4], kind: .villager)
+                    index += 1
+                }
+            }
+        }
+        // `emote=<id>`: once the map is on screen, the hero shows that emote over their head, again every
+        // 2.5 seconds, so a capture catches it.
+        if let emote = flags["emote"].flatMap(Emote.init(rawValue:)) {
+            Task {
+                for _ in 0..<240 {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    if coordinator.isReady { break }
+                }
+                for _ in 0..<40 {
+                    coordinator.emote(emote)
+                    try? await Task.sleep(for: .milliseconds(2500))
+                }
+            }
         }
         if let tab = flags["menu"].flatMap({ MenuTab(rawValue: $0.capitalized) }) {
             coordinator.open(.menu(tab))

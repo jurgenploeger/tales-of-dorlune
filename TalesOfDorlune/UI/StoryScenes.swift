@@ -171,7 +171,7 @@ private struct VignetteHUDView: View {
                                 .foregroundStyle(HUDStyle.textGold)
                             HStack(spacing: 10) {
                                 Label { Text(L("+{exp} EXP", ["exp": reward.exp])) } icon: { IconImage(.star, size: 11).foregroundStyle(HUDStyle.exp) }
-                                Label { Text(verbatim: "+\(reward.gold)") } icon: { IconImage(.coins, size: 11).foregroundStyle(HUDStyle.coin) }
+                                Label { Text(verbatim: "+\(reward.gold)") } icon: { GoldCoin(size: 13) }
                             }
                             .labelStyle(CompactLabelStyle())
                             .font(HUDStyle.font(11))

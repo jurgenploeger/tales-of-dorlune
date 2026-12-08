@@ -13,7 +13,7 @@ struct ChatView: View {
     /// An emote picked by the box (`Emote`): popped over your head on the map.
     var onEmote: (Emote) -> Void = { _ in }
     /// The emotes laid out over the box, to pick one.
-    @State private var showsEmotes = false
+    @State private var showsEmotes = DebugLaunch.chatEmotes
     /// The adventurer whose profile is open over the chat.
     @State private var profile: Adventurer?
     /// How far down the list's foot is in the scroll view, and how tall the scroll view is: whether
@@ -22,6 +22,14 @@ struct ChatView: View {
     @State private var shownHeight: CGFloat = 0
     /// Lines said since you scrolled up from the latest, counted on the button back down.
     @State private var unseen = 0
+    /// Whether you're following the latest: at the foot when the last line came in, and not scrolled
+    /// up since. Kept apart from `atLatest`, which a new line pushing the foot down turns false for a
+    /// moment: read then, a line that came in while you were at the latest was counted, not shown
+    /// (Jurgen, 2026-12-08: at the bottom, a new message must scroll into sight).
+    @State private var following = true
+    /// While the list is being taken down to a new line, so the foot's moving doesn't count as you
+    /// scrolling up.
+    @State private var catchingUp = false
     @State private var draft = ""
     /// The player you're whispering to, picked by tapping their name (`ChatLineView.onWhisper`): what
     /// you type goes only to them until you clear it.
@@ -40,6 +48,7 @@ struct ChatView: View {
                 WindowTitle(session.mapName.isEmpty ? L("Chat") : L("Chat · {map}", ["map": session.mapName]), onClose: onClose)
                 ScrollViewReader { reader in
                     ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
                         LazyVStack(alignment: .leading, spacing: 6) {
                             // Only what people say is here (2026-12-04), so a quiet map's chat can be empty.
                             if session.chat.isEmpty {
@@ -54,10 +63,14 @@ struct ChatView: View {
                                 })
                                 .id(line.id)
                             }
-                            // The list's foot, to tell whether you've scrolled up from the latest.
-                            Color.clear
-                                .frame(height: 1)
-                                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.scroll)).minY } action: { footY = $0 }
+                        }
+                        // The list's foot, to tell whether you've scrolled up from the latest. Outside the
+                        // lazy stack, so it's always there to measure and scroll to (inside it, once
+                        // scrolled out of a small screen it went stale and the chat stopped following).
+                        Color.clear
+                            .frame(height: 1)
+                            .id(Self.foot)
+                            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.scroll)).minY } action: { footY = $0 }
                         }
                         .padding(HUDStyle.windowInset)
                     }
@@ -71,7 +84,12 @@ struct ChatView: View {
                     // 2026-11-16: "The chat should start from the top here. Then when new messages come
                     // in, it stays pinned at the latest").
                     .onAppear {
-                        if let last = session.chat.last?.id { reader.scrollTo(last, anchor: .bottom) }
+                        if DebugLaunch.chatAtTop {
+                            following = false
+                            if let first = session.chat.first?.id { reader.scrollTo(first, anchor: .top) }
+                        } else {
+                            reader.scrollTo(Self.foot, anchor: .bottom)
+                        }
                     }
                     .onChange(of: session.chat.last?.id) {
                         session.unreadChat = 0
@@ -79,13 +97,20 @@ struct ChatView: View {
                         // you down, it's counted on the button back down (the user, 2026-11-16); what
                         // you say yourself does take you down.
                         let yours = session.chat.last?.kind == .you
-                        guard atLatest || yours, let last = session.chat.last?.id else {
+                        guard following || yours else {
                             unseen += 1
                             return
                         }
-                        withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo(last, anchor: .bottom) }
+                        followLatest(reader)
                     }
-                    .onChange(of: atLatest) { _, latest in if latest { unseen = 0 } }
+                    .onChange(of: atLatest) { _, latest in
+                        if latest {
+                            unseen = 0
+                            following = true
+                        } else if !catchingUp {
+                            following = false
+                        }
+                    }
                 }
                 .frame(maxHeight: .infinity)
 
@@ -178,10 +203,21 @@ struct ChatView: View {
         // send button)"), with how many lines came in since.
         .overlay(alignment: .topTrailing) {
             if !atLatest {
-                FLIconButton(icon: .arrowDown, label: L("Latest messages"), size: 44) {
-                    guard let last = session.chat.last?.id else { return }
-                    withAnimation(.easeOut(duration: 0.25)) { reader.scrollTo(last, anchor: .bottom) }
+                // A chevron pointing down on the round brown button (Jurgen, 2026-12-08: the arrow over
+                // a tray read as save or download).
+                Button {
+                    SoundEffects.shared.play(.tap, volume: 0.7)
+                    followLatest(reader)
+                } label: {
+                    IconImage(.chevronDown, size: 20)
+                        .foregroundStyle(PaperInk.fixed(HUDStyle.cream))
+                        .shadow(color: .black.opacity(0.6), radius: 0, x: 0, y: 1.5)
+                        .frame(width: 44, height: 44)
+                        .background(GameRoundTile(tint: RoundTile.commandTint, size: 44) { EmptyView() })
+                        .contentShape(Circle())
                 }
+                .buttonStyle(RoundTilePressStyle())
+                .accessibilityLabel(L("Latest messages"))
                 .overlay(alignment: .topTrailing) {
                     if unseen > 0 {
                         CountBadge(count: unseen)
@@ -249,6 +285,21 @@ struct ChatView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
+
+    /// Down to the latest line, once it's laid out (scrolled to in the same update, a line just come
+    /// in wasn't there yet to scroll to), following it from then on.
+    private func followLatest(_ reader: ScrollViewProxy) {
+        following = true
+        catchingUp = true
+        unseen = 0
+        DispatchQueue.main.async {
+            withAnimation(.easeOut(duration: 0.25)) { reader.scrollTo(Self.foot, anchor: .bottom) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { catchingUp = false }
+        }
+    }
+
+    /// The list's foot, the last thing in it: what the chat scrolls to for the latest.
+    private static var foot: String { "ChatView.foot" }
 
     /// The scroll view, for where the list's foot is in it.
     private static var scroll: String { "ChatView.scroll" }
