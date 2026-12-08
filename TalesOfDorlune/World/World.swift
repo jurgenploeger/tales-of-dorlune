@@ -49,6 +49,8 @@ nonisolated final class World: @unchecked Sendable {
     /// The harbors' piers, out over the sea (`Region.Road.pierCells`), walked on as the land
     /// they're built from (its id), though no land owns them.
     private var piers: [GridPoint: String] = [:]
+    /// Each cell's owner, walking and river as the painting has them, for `focus` to start from.
+    private var painted: (owner: [UInt8], walkable: [Bool], river: [Bool]) = ([], [], [])
 
     /// `lands`: each land with its shape (`Region`), whose own cells it gets.
     init(lands: [(land: Land, region: Region)]) {
@@ -95,6 +97,29 @@ nonisolated final class World: @unchecked Sendable {
                     walkable[index] = true
                     piers[spot] = item.land.id
                 }
+            }
+        }
+        painted = (owner, walkable, river)
+    }
+
+    /// One land at a time (`ContinentScene.confine`): the store as painted again, nothing laid out,
+    /// then `id`'s land as `shape` has it (`Continent.shape`): where that's its whole box
+    /// (`Region.isBoxed`), every cell of the box its own but the sea's.
+    func focus(on id: String, shape: Region?) {
+        owner = painted.owner
+        walkable = painted.walkable
+        river = painted.river
+        grounds = [UInt8](repeating: 0, count: grounds.count)
+        laidOut = []
+        guard let shape, shape.isBoxed, let number = lands.firstIndex(where: { $0.id == id }) else { return }
+        let land = lands[number]
+        for row in 0..<land.rows {
+            for col in 0..<land.columns {
+                let cell = GridPoint(col: col, row: row)
+                guard shape.owns(cell), let index = index(world(cell, of: land)) else { continue }
+                owner[index] = UInt8(number + 1)
+                river[index] = shape.isRiver(cell)
+                walkable[index] = !shape.isRiver(cell) || frozen.contains(number + 1)
             }
         }
     }

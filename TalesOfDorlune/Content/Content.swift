@@ -608,6 +608,9 @@ nonisolated struct MapDef: Decodable, Identifiable, Sendable {
         let places: [Site]?
         /// Ground outside a fenced town.
         let border: String?
+        /// The mist round the land one land at a time ("#RRGGBB"), where its ground's own deep shade
+        /// reads off (`WorldScene.edgeFogColor`): Candy Mountain's berry, Pineapple Shore's umber.
+        let mist: String?
         /// Water tile for ponds.
         let water: String?
         let ponds: Int?

@@ -14,6 +14,8 @@ nonisolated struct Region: Sendable {
     /// land's own, 2 the sea it draws (the sea nearest it), 3 the land's own under a river, 4 a land
     /// next door's under a river.
     private let codes: [UInt8]
+    /// Whether it's the land's whole box (`boxed`): one land at a time, a rectangle of its own.
+    private(set) var isBoxed = false
     /// The land's middle, in its cells: what everything set down by hand is placed out from.
     let middle: GridPoint
     /// Where each road crosses the land's border, by the map it leads to.
@@ -86,6 +88,79 @@ nonisolated struct Region: Sendable {
             }
         }
         self.codes = codes
+    }
+
+    /// The land as a rectangle (Jurgen, 2026-12-07: "each land fills its whole rectangular box with
+    /// its own ground; straight edges and square corners at the borders with other lands"): every cell
+    /// of its box another land's shape has (`claim`: nil where none does, else whether it runs under that
+    /// land's river) is its own, a river where that land's was; the sea in its box stays the sea, so its
+    /// coast keeps its outline. Each road to a land next door runs on straight the way it leaves
+    /// (`exits`) to the box's edge, its old crossing one of its turns; into a cave or by ship as before.
+    func boxed(claim: (GridPoint) -> Bool?, exits: [String: Edge]) -> Region {
+        let width = columns + 2 * margin
+        var codes = codes
+        var claimed: [Int] = []
+        for row in 0..<rows {
+            for col in 0..<columns {
+                let index = (row + margin) * width + col + margin
+                guard codes[index] != 1, codes[index] != 3, let river = claim(GridPoint(col: col, row: row)) else { continue }
+                claimed.append(index)
+                codes[index] = river ? 3 : 1
+            }
+        }
+        // Land taken beyond a river taken with it (a neighbour's, with no bridge of this land's over it)
+        // can't be walked to: it's given back to the mist, and the rivers along only it with it.
+        var reached = Set<Int>()
+        var queue = (0..<codes.count).filter { self.codes[$0] == 1 }
+        reached.formUnion(queue)
+        let height = rows + 2 * margin
+        while let index = queue.popLast() {
+            let x = index % width, y = index / width
+            for dy in -1...1 {
+                for dx in -1...1 {
+                    let nx = x + dx, ny = y + dy
+                    guard nx >= 0, ny >= 0, nx < width, ny < height else { continue }
+                    let next = ny * width + nx
+                    if codes[next] == 1, reached.insert(next).inserted { queue.append(next) }
+                }
+            }
+        }
+        let stranded = claimed.filter { codes[$0] == 1 && !reached.contains($0) }
+        for index in stranded { codes[index] = self.codes[index] }
+        for index in claimed where codes[index] == 3 {
+            let x = index % width, y = index / width
+            let beside = (-1...1).flatMap { dy in (-1...1).map { dx in (y + dy) * width + x + dx } }
+            if !beside.contains(where: { $0 >= 0 && $0 < codes.count && reached.contains($0) }) { codes[index] = self.codes[index] }
+        }
+        var roads = roads
+        for (to, road) in roads where road.into == nil && road.pier == nil {
+            guard let edge = exits[to] else { continue }
+            var at = road.at, steps = 0
+            while true {
+                let next = at.stepped(edge)
+                guard next.col >= 0, next.row >= 0, next.col < columns, next.row < rows else { break }
+                at = next
+                steps += 1
+            }
+            guard steps > 0 else { continue }
+            // Its last five cells run straight at the edge (`WorldMap.carveRoad`): the old crossing a
+            // turn only when it lies before them.
+            let via = steps > 6 ? road.via + [[road.at.col - middle.col, road.at.row - middle.row]] : road.via
+            roads[to] = Road(at: at, via: via)
+        }
+        var shape = Region(margin: margin, columns: columns, rows: rows, codes: codes, middle: middle, roads: roads, rivers: rivers)
+        shape.isBoxed = true
+        return shape
+    }
+
+    private init(margin: Int, columns: Int, rows: Int, codes: [UInt8], middle: GridPoint, roads: [String: Road], rivers: [[CGPoint]]) {
+        self.margin = margin
+        self.columns = columns
+        self.rows = rows
+        self.codes = codes
+        self.middle = middle
+        self.roads = roads
+        self.rivers = rivers
     }
 
     private func code(_ cell: GridPoint) -> UInt8 {

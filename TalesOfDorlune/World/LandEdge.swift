@@ -4,9 +4,10 @@ import SpriteKit
 /// with a loading card between them, the screen going black near a land's edge): the continent
 /// scene draws only the land you're in (`ContinentScene.singleLand`), and over the last cells
 /// before a border with another land everything fades smoothly into fog (`fade` cells), the other
-/// land never drawn. The fog is the land's own: its border or ground tile's colour, hazed pale (a
-/// cave's dark), as the lands' edges were before the continent (Jurgen, 2026-12-07: "instead of pure
-/// black, a fog that matches the land's esthetic"). Walkers (you, your party, its people) and the walls a quest keeps closed stay
+/// land never drawn. The fog is the land's own (Jurgen, 2026-12-07: "instead of pure black, a fog that
+/// matches the land's esthetic"): a deep shade of its border or ground tile's colour (`WorldScene.edgeFogColor`:
+/// pale, it washed out the HUD and hid a corner's edge, the designer's review; Jurgen picked dark land-tinted),
+/// drifting in over the land in soft banks (`mist`). Walkers (you, your party, its people) and the walls a quest keeps closed stay
 /// lit over the dark (`ContinentScene.liftOutOfTheDark`). You cross only where a road does, through
 /// a short fade into the loading card.
 nonisolated enum LandEdge {
@@ -30,6 +31,30 @@ nonisolated enum LandEdge {
         return t * t * (3 - 2 * t)
     }
 
+    /// How far the mist's edge wanders in and out, in cells (`mist`): it drifts into the land in soft
+    /// banks rather than along a ruled line (Jurgen, 2026-12-07: "The haze should be nicely
+    /// incorporated in the land").
+    static let wander: CGFloat = 1.6
+
+    /// Smooth value noise, −1...1, about `scale` cells across, at a point in world cells: the same at
+    /// a chunk's seam from either side.
+    static func mist(x: CGFloat, y: CGFloat, scale: CGFloat = 3.5) -> CGFloat {
+        let fx = x / scale, fy = y / scale
+        let x0 = Int(fx.rounded(.down)), y0 = Int(fy.rounded(.down))
+        let tx = fx - CGFloat(x0), ty = fy - CGFloat(y0)
+        func corner(_ cx: Int, _ cy: Int) -> CGFloat {
+            var h = UInt64(bitPattern: Int64(cx)) &* 0x9E37_79B9_7F4A_7C15 ^ UInt64(bitPattern: Int64(cy)) &* 0xC2B2_AE3D_27D4_EB4F
+            h ^= h >> 29
+            h = h &* 0xBF58_476D_1CE4_E5B9
+            h ^= h >> 32
+            return CGFloat(h % 10_000) / 5_000 - 1
+        }
+        let sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty)
+        let top = corner(x0, y0) + (corner(x0 + 1, y0) - corner(x0, y0)) * sx
+        let bottom = corner(x0, y0 + 1) + (corner(x0 + 1, y0 + 1) - corner(x0, y0 + 1)) * sx
+        return top + (bottom - top) * sy
+    }
+
     /// How many cells round a chunk are looked at for another land (`picture`, `distance`).
     static let margin = Int(fade.rounded(.up)) + 1
 
@@ -38,7 +63,8 @@ nonisolated enum LandEdge {
     /// cells a side at `pixelsPerCell`, top row first; nil where no other land comes near it.
     /// `foreign`: `(side + 2 * margin)²` flags, row by row from the south-west, true where another
     /// land lies. Pure: run off the main thread.
-    static func picture(side: Int, foreign: [Bool], tint: (r: UInt8, g: UInt8, b: UInt8) = (0, 0, 0)) -> [UInt8]? {
+    static func picture(side: Int, foreign: [Bool], tint: (r: UInt8, g: UInt8, b: UInt8) = (0, 0, 0),
+                        origin: GridPoint? = nil) -> [UInt8]? {
         guard foreign.contains(true) else { return nil }
         let span = side + 2 * margin
         let k = pixelsPerCell, size = side * k
@@ -65,7 +91,13 @@ nonisolated enum LandEdge {
                         if d < nearest { nearest = d }
                     }
                 }
-                let alpha = darkness(distance: nearest)
+                // Given its world place (`origin`, the chunk's first cell), the mist's edge wanders.
+                var distance = nearest
+                if let origin, nearest > 0 {
+                    let drift = mist(x: CGFloat(origin.col) + x, y: CGFloat(origin.row) + y) * wander
+                    distance = max(0.05, nearest + drift * min(1, nearest))
+                }
+                let alpha = darkness(distance: distance)
                 guard alpha > 0 else { continue }
                 any = true
                 let index = ((size - 1 - py) * size + px) * 4
