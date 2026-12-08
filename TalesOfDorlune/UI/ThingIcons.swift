@@ -296,8 +296,10 @@ struct ArtPill: View {
     var body: some View {
         WoodPillBody(text: text, size: size) {
             if let image = ArtLibrary.shared.artImage(art) {
+                // In the chips the picture fills its place as the coin does (Jurgen's reference, 2026-12-08).
                 Image(uiImage: image).resizable().interpolation(.none).scaledToFit()
-                    .frame(maxWidth: image.size.width, maxHeight: image.size.height)
+                    .frame(maxWidth: FairyHUD.enabled ? .infinity : image.size.width,
+                           maxHeight: FairyHUD.enabled ? .infinity : image.size.height)
             } else {
                 IconImage(fallback, size: size * 1.4).foregroundStyle(HUDStyle.textGold)
             }
@@ -314,8 +316,16 @@ struct WoodPillBody<Picture: View>: View {
     @ViewBuilder let picture: () -> Picture
 
     var body: some View {
+        if FairyHUD.enabled {
+            FairyChip(text: text, size: size, picture: picture)
+        } else {
+            carved
+        }
+    }
+
+    private var carved: some View {
         let height = (size * 2.3).rounded()
-        HStack(spacing: 0) {
+        return HStack(spacing: 0) {
             picture()
                 .frame(width: height * 0.62, height: height * 0.62)
                 .frame(width: height * 0.98, height: height)

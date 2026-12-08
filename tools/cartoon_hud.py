@@ -15,6 +15,9 @@ their drawing and scaled, as the review study draws them (a pane's caps 16 point
     pane                                    the blue glass pane at half size (hero plate): its 16-point corners and a strip
                                             of its middle, nine-sliced in the game
     capsule                                 the blue capsule (pills), three-sliced in the game
+    <face>_warm, ring_warm, level_warm      the round faces and level badge with their blue recoloured to the
+                                            HUD's warm brown, by brightness (Jurgen, 2026-12-08: "more light
+                                            brown like before"); cream pictures and gold rings kept
 """
 
 import os
@@ -72,6 +75,28 @@ def blank(more):
     return image
 
 
+# The warm brown the blue goes to, dark to light (the carved HUD's walnut to honey).
+WARM = [(0.0, (38, 20, 8)), (0.25, (82, 46, 20)), (0.5, (139, 88, 44)), (0.75, (196, 146, 86)), (1.0, (246, 222, 170))]
+
+
+def warm(image):
+    """`image` with every blue pixel laid on `WARM` by its brightness; the rest (cream, gold) as drawn."""
+    out = image.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            if a == 0 or b < r + 12:
+                continue
+            level = min(1.0, (0.3 * r + 0.59 * g + 0.11 * b) / 255 * 1.25 + 0.04)
+            for (l0, c0), (l1, c1) in zip(WARM, WARM[1:]):
+                if level <= l1:
+                    t = (level - l0) / (l1 - l0)
+                    px[x, y] = tuple(round(c0[i] + (c1[i] - c0[i]) * t) for i in range(3)) + (a,)
+                    break
+    return out
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name in FACES:
@@ -94,6 +119,9 @@ def main():
     capsule = drawn(os.path.join(SRC, "capsule-original.png"))
     capsule.resize((round(capsule.width * 132 / capsule.height), 132), Image.Resampling.LANCZOS) \
         .save(os.path.join(OUT, "capsule.png"))
+    for name in FACES + ["ring"]:
+        warm(Image.open(os.path.join(OUT, f"{name}.png")).convert("RGBA")) \
+            .save(os.path.join(OUT, f"{name}_warm.png"))
     for name in sorted(os.listdir(OUT)):
         print(f"art/cartoon/hud/{name}", Image.open(os.path.join(OUT, name)).size)
 

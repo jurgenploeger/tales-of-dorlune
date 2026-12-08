@@ -617,7 +617,10 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   the jetties from the 420 × 264 atlases at 3 px a point, smooth and ungraded, `BridgeArt.isCartoon`; the bow bridges,
   stone and lacquer, stay pixel art), and since 0.9.325 Art Designer 2's HUD (`FairyHUD`, art/cartoon/hud from
   `tools/cartoon_hud.py`): blue round buttons, the hero's plate with its gold face ring, level badge and bars, blue
-  pills and the turn timer's gold arc; debug flag `oldhud` keeps the carved HUD. Water, terrain, buildings and NPCs aren't cartoon yet.
+  pills and the turn timer's gold arc; debug flag `oldhud` keeps the carved HUD. Since 0.9.326 warm brown (Jurgen, 2026-12-08: "more light brown like before"): the plate parchment in a honey rim
+  (`FairyParchment`), the round faces recoloured brown (`cartoon_hud.py`'s `_warm` PNGs), the timer's ring walnut, and the gold
+  and time pills compact see-through dark brown chips with bold white figures, the picture bigger than the chip over its left
+  end (`FairyChip`); debug `bluehud` keeps 0.9.325's blue, `bluebuttons` the warm HUD with blue round buttons. Water, terrain, buildings and NPCs aren't cartoon yet.
 - Cartoon props in the wind (debug `cartoonworld`, art/cartoon/props): they bend, not swap frames (`WindField.addBender`,
   one shared shader, its bend the attribute `a_bend`: none at the foot, the square of the height above), on the gusts and
   springs the rigged trees use (`WindBook.gustSeconds`, `push`), a tree's top about 4 points, a bush's 2: a rig's 48 frames

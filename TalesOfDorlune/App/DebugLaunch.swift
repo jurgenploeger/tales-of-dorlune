@@ -266,6 +266,10 @@ enum DebugLaunch {
     static var fairyUI: Bool { flags["fairyui"] != nil }
     /// `oldhud`: the carved HUD and round buttons in the cartoon world, not Art Designer 2's (`FairyHUD`).
     static var oldHUD: Bool { flags["oldhud"] != nil }
+    /// `bluehud`: Art Designer 2's HUD in its blue, as 0.9.325 was reviewed, not the warm brown (`FairyHUD.warm`).
+    static var blueHUD: Bool { flags["bluehud"] != nil }
+    /// `bluebuttons`: the warm brown HUD with the round buttons left blue (`FairyHUD.warmButtons`).
+    static var blueButtons: Bool { flags["bluebuttons"] != nil }
     /// `cartoonworld`: the cartoon repaints of the starting land's trees and bushes (art/cartoon/props) and
     /// Meadowbrook's cartoon gate (art/cartoon/gate) instead of the pixel art, not yet in play.
     /// Outside a debug launch, Settings > Advanced's Cartoon world (`GameSettings.cartoonWorld`), as it was
