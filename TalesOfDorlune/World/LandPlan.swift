@@ -646,6 +646,12 @@ final class LandPlanner {
         planFairyRings()
         return plan.fairyRings
     }
+
+    /// Its waterfalls over the terraces' faces, foot and lip in cells (debug `falls=`).
+    func planCliffFallsForDebug() -> [(foot: CGPoint, lip: CGPoint)] {
+        planCliffFalls()
+        return plan.cliffFalls
+    }
     #endif
 
     /// How many cells a lined stretch of road runs, fewest to most.
