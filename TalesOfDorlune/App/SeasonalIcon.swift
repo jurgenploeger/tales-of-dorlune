@@ -95,10 +95,10 @@ enum SeasonalIcon {
         Character(id: "default", tile: "Classic", icon: nil,
                   festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-\($0)") }), ready: true),
         Character(id: "heroine", tile: "Classic", icon: "AppIcon-heroine",
-                  festive: previewTile("heroine-Christmas") == nil ? [:] : ["Christmas": "AppIcon-heroine-Christmas"],
+                  festive: previewFestive("heroine"),
                   ready: previewTile("heroine") != nil),
         Character(id: "heroine2", tile: "Classic", icon: "AppIcon-heroine2",
-                  festive: previewTile("heroine2-Christmas") == nil ? [:] : ["Christmas": "AppIcon-heroine2-Christmas"],
+                  festive: previewFestive("heroine2"),
                   ready: previewTile("heroine2") != nil),
         Character(id: "hero2", tile: "Classic", icon: "AppIcon-hero2", festive: [:], ready: false),
     ]
@@ -107,22 +107,43 @@ enum SeasonalIcon {
     /// 180-pixel previews read from the review folder at `TALES_OF_DORLUNE_ICONART` in a Debug launch, never
     /// bundled, so the picker shows them while iOS has no such icon to switch to (`isBundled`). Light only; the
     /// dark and tinted looks and the other seasons aren't drawn, so those fall back to the character's light icon.
-    private static let previewFolder: String? = {
-        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_ICONART"],
-              FileManager.default.fileExists(atPath: path + "/previews") else { return nil }
-        return path
+    /// Their Halloween, New Year and Easter looks (review 02, 2026-12-09) come from a second review folder,
+    /// `TALES_OF_DORLUNE_ICONART_SEASONS`, searched after the first; the same rules.
+    private static let previewFolders: [String] = {
+        guard DebugLaunch.isActive else { return [] }
+        let environment = ProcessInfo.processInfo.environment
+        return ["TALES_OF_DORLUNE_ICONART", "TALES_OF_DORLUNE_ICONART_SEASONS"].compactMap { key in
+            guard let path = environment[key], FileManager.default.fileExists(atPath: path + "/previews") else { return nil }
+            return path
+        }
     }()
 
     /// A preview tile for AppIcon-<name>, 60 points at 3x, or nil.
     static func previewTile(_ name: String) -> UIImage? {
-        guard let root = previewFolder,
-              let picture = UIImage(contentsOfFile: "\(root)/previews/AppIcon-\(name)-180px.png")?.cgImage,
-              picture.width == 180, picture.height == 180 else { return nil }
-        return UIImage(cgImage: picture, scale: 3, orientation: .up)
+        for root in previewFolders {
+            if let picture = UIImage(contentsOfFile: "\(root)/previews/AppIcon-\(name)-180px.png")?.cgImage,
+               picture.width == 180, picture.height == 180 {
+                return UIImage(cgImage: picture, scale: 3, orientation: .up)
+            }
+        }
+        return nil
     }
 
-    /// The tile the picker shows: the preview when there is one, else IconTile-<tile> from the asset catalog.
-    static func tileImage(_ character: Character) -> Image {
+    /// A previewed character's festive icons: each season whose preview is there.
+    private static func previewFestive(_ id: String) -> [String: String] {
+        Dictionary(uniqueKeysWithValues: seasons.compactMap { season in
+            previewTile("\(id)-\(season)") == nil ? nil : (season, "AppIcon-\(id)-\(season)")
+        })
+    }
+
+    /// The tile the picker shows: with the seasons on, on a festive day (debug `date=`), the character's
+    /// festive look (a preview, or the default's IconTile-<Season>); else its own preview, else IconTile-<tile>.
+    /// A season it has no look for shows its own light tile, as the home screen would.
+    static func tileImage(_ character: Character, festive: Bool = Self.festive) -> Image {
+        if festive, let season = season(on: GameSession.today), character.festive[season] != nil {
+            if let preview = previewTile("\(character.id)-\(season)") { return Image(uiImage: preview) }
+            if character.id == "default" { return Image("IconTile-\(season)") }
+        }
         if let preview = previewTile(character.id) { return Image(uiImage: preview) }
         return Image("IconTile-\(character.tile)")
     }

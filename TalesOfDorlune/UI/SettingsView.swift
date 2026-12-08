@@ -475,7 +475,7 @@ private struct AppIconPicker: View {
             SeasonalIcon.choose(character)
         } label: {
             VStack(spacing: 6) {
-                SeasonalIcon.tileImage(character)
+                SeasonalIcon.tileImage(character, festive: festive)
                     .resizable()
                     .frame(width: Self.tile, height: Self.tile)
                     .saturation(character.ready ? 1 : 0)
