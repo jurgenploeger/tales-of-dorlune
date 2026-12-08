@@ -149,10 +149,100 @@ final class Walker: SKNode {
         }
     }
 
+    /// How far the name tag stands raised over `nameHeight`, so it clears the names, bubbles and heads of
+    /// those nearer the viewer (`declutterTags`), and where it's heading.
+    private var tagLift: CGFloat = 0
+    private var tagLiftWanted: CGFloat = 0
+    /// The most a tag is raised: past it, two names may still touch rather than float off their owner.
+    private static let maxTagLift: CGFloat = 48
+
+    /// Keeps the names in `scene` from running into each other (the iOS App Designer's review of 0.9.323:
+    /// Willow, Thistle and Mangonutmeg overlapping in landscape, Little Lou's name on the hero's head, the hero's
+    /// touching a bubble's tail). The nearest walker (lowest on screen) keeps its name where it is; each one
+    /// farther back is raised just clear of the names, bubbles and heads in front of it, eased there. Colours
+    /// and outline are the tag's own, so its contrast doesn't change.
+    static func declutterTags(in scene: SKScene, dt: TimeInterval) {
+        // Only those on screen, about: a crowded land holds hundreds.
+        let middle = scene.camera?.position ?? CGPoint(x: scene.size.width / 2, y: scene.size.height / 2)
+        let reach = CGSize(width: scene.size.width * (scene.camera?.xScale ?? 1), height: scene.size.height * (scene.camera?.yScale ?? 1))
+        let seen = CGRect(x: middle.x - reach.width / 2, y: middle.y - reach.height / 2, width: reach.width, height: reach.height)
+        let walkers = everyone.allObjects.filter { $0.scene === scene && !$0.isHidden && $0.parent != nil }
+            .map { (walker: $0, foot: $0.parent!.convert($0.position, to: scene)) }
+            .filter { seen.insetBy(dx: -60, dy: -80).contains($0.foot) }
+            .sorted { $0.foot.y < $1.foot.y }
+        var taken: [CGRect] = []
+        for (walker, foot) in walkers {
+            guard let tag = walker.tag, !tag.isHidden, tag.alpha > 0.05 else {
+                walker.addObstacles(to: &taken, in: scene, foot: foot)
+                continue
+            }
+            let base = walker.nameHeight
+            let size = tag.calculateAccumulatedFrame().size
+            var box = CGRect(x: foot.x - size.width / 2, y: foot.y + base, width: size.width, height: size.height)
+                .insetBy(dx: 2, dy: 1)
+            var lift: CGFloat = 0
+            for _ in 0..<6 {
+                guard let hit = taken.first(where: { $0.intersects(box) }) else { break }
+                let raise = hit.maxY - box.minY + 1
+                lift += raise
+                box.origin.y += raise
+                if lift >= maxTagLift { lift = maxTagLift; break }
+            }
+            walker.tagLiftWanted = lift
+            let ease = CGFloat(min(1, dt * 10))
+            walker.tagLift += (walker.tagLiftWanted - walker.tagLift) * ease
+            if abs(walker.tagLift - walker.tagLiftWanted) < 0.5 { walker.tagLift = walker.tagLiftWanted }
+            let y = (base + walker.tagLift).rounded()
+            if tag.position.y != y {
+                // Its bubble, over the name, goes up and down with it.
+                if let bubble = walker.bubble, bubble.parent != nil { bubble.position.y += y - tag.position.y }
+                tag.position.y = y
+            }
+            taken.append(box)
+            walker.addObstacles(to: &taken, in: scene, foot: foot)
+        }
+        keepBubblesOnScreen(walkers, in: scene, seen: seen)
+    }
+
+    /// Keeps every speech bubble on screen (the iOS App Designer's review of 0.9.323: the Elder Oak's ran off the
+    /// right edge on an SE, one went under the minimap's ring in landscape): inside the safe area and clear of the
+    /// minimap in the top right corner, slid sideways as far as it must. Its tail stays on its own left corner.
+    private static func keepBubblesOnScreen(_ walkers: [(walker: Walker, foot: CGPoint)], in scene: SKScene, seen: CGRect) {
+        let zoom = scene.camera?.xScale ?? 1
+        let safe = scene.view?.safeAreaInsets ?? .zero
+        let left = seen.minX + (max(safe.left, 0) + 12) * zoom
+        let right = seen.maxX - (max(safe.right, 0) + 12) * zoom
+        // The minimap's ring and the compass, top right (`WorldHUD`), about 130 points square.
+        let corner = CGRect(x: seen.maxX - (safe.right + 140) * zoom, y: seen.maxY - (safe.top + 140) * zoom,
+                            width: (safe.right + 140) * zoom, height: (safe.top + 140) * zoom)
+        for (walker, foot) in walkers {
+            guard let bubble = walker.bubble as? SKSpriteNode, bubble.parent != nil else { continue }
+            let width = bubble.size.width / max(0.01, bubble.xScale)
+            let tipX = foot.x
+            var x = tipX - bubble.anchorPoint.x * width
+            let top = foot.y + bubble.position.y + bubble.size.height / max(0.01, bubble.yScale)
+            if x + width > right { x = right - width }
+            if top > corner.minY, x + width > corner.minX { x = min(x, corner.minX - width) }
+            if x < left { x = left }
+            let shift = (x - (tipX - bubble.anchorPoint.x * width)).rounded()
+            if bubble.position.x != shift { bubble.position.x = shift }
+        }
+    }
+
+    /// What of this walker a farther name keeps clear of: its head (the top half of its drawn height) and
+    /// its speech bubble.
+    private func addObstacles(to taken: inout [CGRect], in scene: SKScene, foot: CGPoint) {
+        let top = nameHeight
+        taken.append(CGRect(x: foot.x - 12, y: foot.y + top * 0.55, width: 24, height: top * 0.45 - 2))
+        if let bubble, bubble.parent != nil, !bubble.isHidden, bubble.alpha > 0.05 {
+            taken.append(bubble.calculateAccumulatedFrame().offsetBy(dx: foot.x, dy: foot.y))
+        }
+    }
+
     /// Hides everyone's cast shadow, or shows it again: out of a picture of the map
     /// (`ContinentScene.battleBackdrop`).
     static func hideFigures(_ hidden: Bool) {
-        for walker in everyone.allObjects { walker.figure.isHidden = hidden }
+        for walker in everyone.allObjects { walker.figure.isHidden = hidden || walker.soles != nil }
     }
 
     /// Casts everyone's shadow away from `sun` from now on, and anyone's set down later.
@@ -186,6 +276,18 @@ final class Walker: SKNode {
     /// shade falls (`CanopyShade.falling`), as long for its height, and a stepped round under its feet
     /// (`Lighting.Shadow.shape`), fainter by moonlight.
     func cast(from sun: Sun) {
+        // Cartoon art: one round right under its soles, read from its sheet (`soles`), the figure not cast
+        // (Jurgen, 2026-12-08: the shadow lay 10 to 20 points off the feet, toward the shade, and with the
+        // figure read as two blobs; the iOS App Designer: touching the soles, one ellipse as wide as the feet).
+        if let soles {
+            figure.isHidden = true
+            shadow.position = CGPoint(x: soles.x, y: feet + 1)
+            shadow.size = CGSize(width: soles.width, height: max(4, (soles.width * 0.32).rounded()))
+            shadow.zRotation = 0
+            shadow.alpha = 0.7 * max(0.6, CGFloat(sun.strength))
+            return
+        }
+        figure.isHidden = false
         let (middle, size, turn) = Lighting.Shadow.shape(wide: Double(cycle.size.width) * 0.75, sun: sun)
         // Under its feet, a little toward the way the shade falls: halfway along the shade, it lay
         // off from them and the walker seemed to hover (the user, 2026-11-18).
@@ -287,6 +389,7 @@ final class Walker: SKNode {
     /// Stands the figure on its feet (`feet`): turning about them, its own feet under them.
     private func standFigure() {
         guard let first = cycle.frames(.down).first else { return }
+        soles = first.filteringMode == .linear ? Self.soleSpan(cycle.standing(.down) ?? first, size: cycle.size, anchor: sprite.anchorPoint) : nil
         let found = Self.feetRows(first)
         let rows = CGFloat(found.rows), tall = CGFloat(max(1, found.tall))
         // A pixel into the feet, so the shadow starts under them, not a hair below.
@@ -296,9 +399,40 @@ final class Walker: SKNode {
         figure.position = CGPoint(x: 0, y: (share - sprite.anchorPoint.y) * cycle.size.height)
     }
 
+    /// A cartoon walker's feet on the ground (`cast`): the middle of its lowest drawn rows across, and a
+    /// little wider than they are, in points from its position. Nil for pixel sheets.
+    private var soles: (x: CGFloat, width: CGFloat)?
+
+    /// Where the drawn soles of `texture`'s frame lie across: the opaque span of its lowest 5% of drawn
+    /// rows (a slime's base, a hero's two boots), as the middle and width of the round under them.
+    private static func soleSpan(_ texture: SKTexture, size: CGSize, anchor: CGPoint) -> (x: CGFloat, width: CGFloat)? {
+        let image = ArtLibrary.shared.picture(of: texture)
+        let w = image.width, h = image.height
+        guard w > 0, h > 0, let context = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                                    space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let data = context.data else { return nil }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        let bytes = data.bindMemory(to: UInt8.self, capacity: w * h * 4)
+        var low = w, high = -1, seen = 0
+        let band = max(2, h / 20)
+        for row in stride(from: h - 1, through: 0, by: -1) {
+            var any = false
+            for x in 0..<w where bytes[(row * w + x) * 4 + 3] > 64 {
+                low = min(low, x); high = max(high, x); any = true
+            }
+            if any || seen > 0 { seen += 1 }
+            if seen >= band { break }
+        }
+        guard high >= low else { return nil }
+        let point = size.width / CGFloat(w)
+        let middle = (CGFloat(low + high + 1) / 2 - anchor.x * CGFloat(w)) * point
+        return (middle, max(8, CGFloat(high - low + 1) * point * 1.15))
+    }
+
     /// The figure shows the frame the sprite shows, and lies just over the ground (`figureDepth`)
     /// wherever the walker stands in the scene's depth. Every frame.
     private func followFigure() {
+        walkByGround()
         if figure.texture !== sprite.texture { showFrame() }
         let wide = facing == .left || facing == .right ? Self.figureWidth.side : Self.figureWidth.front
         if figure.xScale != turn.xScale * wide { figure.xScale = turn.xScale * wide }
@@ -321,6 +455,31 @@ final class Walker: SKNode {
         // The name tag over the night's shade too, in its own colours: under it the yellow went dark
         // blue on dark ground at night (design review, 2026-12-03). Under the bubbles.
         tag?.zPosition = Self.tagDepth + min(50, max(-50, depth * 0.001)) - (depth - body.zPosition)
+    }
+
+    /// The cartoon walk's frames for the heading it walks, and where in a stride each ends (0 to 1); empty
+    /// for every other walk, which runs on the clock.
+    private var strideFrames: [SKTexture] = []
+    private var strideEnds: [CGFloat] = []
+    /// The ground a whole cycle of the cartoon walk covers, in points: its speed times its frames' times
+    /// (25 for the starter's walk at 64 points a second).
+    private var strideLength: CGFloat = 25
+    /// How far into its stride it is (0 to 1), kept across turns so the feet don't jump.
+    private var stridePhase: CGFloat = 0
+    private var lastSpot: CGPoint?
+
+    /// The cartoon walk's legs go by the ground walked, not the clock (the iOS App Designer, 2026-12-08:
+    /// the walk frame phase driven by distance travelled), so the planted foot stays put however hard the
+    /// stick is pushed, at a run, or against a wall, where the legs stop. A jump (a new map) counts as a step.
+    private func walkByGround() {
+        let spot = position
+        defer { lastSpot = spot }
+        guard isWalking, !strideFrames.isEmpty, let last = lastSpot, strideLength > 0 else { return }
+        let moved = min(12, hypot(spot.x - last.x, spot.y - last.y))
+        guard moved > 0 else { return }
+        stridePhase = (stridePhase + moved / strideLength).truncatingRemainder(dividingBy: 1)
+        let frame = strideFrames[min(strideFrames.count - 1, strideEnds.firstIndex { stridePhase < $0 } ?? 0)]
+        if sprite.texture !== frame { sprite.texture = frame }
     }
 
     /// `badge`: BOT after the name.
@@ -358,7 +517,7 @@ final class Walker: SKNode {
         Self.lit(sprite)
         if let label {
             let tag = NameTag(label, color: labelColor, size: 11, badge: Self.showsWorldBadges ? badge : nil)
-            tag.position = CGPoint(x: 0, y: nameHeight)
+            tag.position = CGPoint(x: 0, y: nameHeight + tagLift)
             addChild(tag)
             self.tag = tag
         }
@@ -373,7 +532,7 @@ final class Walker: SKNode {
         sprite.anchorPoint = cycle.anchor ?? (cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.08) : ChibiMotion.anchor)
         figure.size = cycle.size
         standFigure()
-        tag?.position = CGPoint(x: 0, y: nameHeight)
+        tag?.position = CGPoint(x: 0, y: (nameHeight + tagLift).rounded())
         cast(from: Self.sun)
         mirror()
         animate()
@@ -901,12 +1060,15 @@ final class Walker: SKNode {
             breathe()
             return
         }
+        strideFrames = []
         if let times = cycle.chibi?.walkTimes?[heading.rawValue], times.count == frames.count, frames.count > 1 {
-            // Each frame its own time (the cartoon walk).
-            let steps = zip(frames, times).flatMap { texture, hold -> [SKAction] in
-                [.setTexture(texture), .wait(forDuration: hold)]
-            }
-            sprite.run(.repeatForever(.sequence(steps)), withKey: "walk")
+            // Each frame its own share of the ground walked (the cartoon walk): `walkByGround`, every frame.
+            let total = times.reduce(0, +)
+            var sum = 0.0
+            strideEnds = times.map { sum += $0; return CGFloat(sum / total) }
+            strideFrames = frames
+            strideLength = pacedSpeed * CGFloat(total)
+            sprite.texture = frames[strideEnds.firstIndex { stridePhase < $0 } ?? 0]
         } else if frames.count > 1 {
             let interval = cycle.chibi?.walkStep ?? 0.16
             sprite.run(.repeatForever(.animate(with: frames, timePerFrame: interval)), withKey: "walk")

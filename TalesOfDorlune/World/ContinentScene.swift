@@ -338,6 +338,15 @@ final class ContinentScene: SKScene {
         backgroundColor = Self.singleLand ? .black : UIColor(red: 0.36, green: 0.62, blue: 0.82, alpha: 1)
         NotificationCenter.default.addObserver(self, selector: #selector(freeMemory),
                                                name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(groundAfresh),
+                                               name: UIApplication.willEnterForegroundNotification, object: nil)
+    }
+
+    /// Every chunk's tile maps made afresh as you come near (`stale`, `redraw`): after a memory warning
+    /// or back from the background a chunk's ground map could stop showing, the sea's cartoon water under
+    /// it filling the screen round the trees (Jurgen, 2026-12-08, Emerald Road, 0.9.323), as after a fight.
+    @objc private func groundAfresh() {
+        stale.formUnion(chunks.keys)
     }
 
     /// The system's short of memory: every land but the one you're in let go now, not when you're
@@ -349,6 +358,7 @@ final class ContinentScene: SKScene {
         }
         art.letGoOfSources(force: true)
         edgeDistances = [:]
+        groundAfresh()
     }
 
     required init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
@@ -463,7 +473,9 @@ final class ContinentScene: SKScene {
         // Not zoomed in past the usual view: there SpriteKit drew nothing at all through the scene's
         // effect, only the sky's blue behind it, till you zoomed back out (the user, 2026-11-19; at
         // 2.2× in the screenshots too). The sky's own shade stands in meanwhile.
-        let curved = GameSettings.curveNight && WorldScene.zoom <= Self.curveZoomLimit && curveFits()
+        // Nor zoomed out: its picture is the screen's at the usual view, so past it the land stopped in a hard
+        // edge with flat bands round it (Jurgen, 2026-12-08, Meadowbrook pinched out at 7 AM). Only at 1.
+        let curved = GameSettings.curveNight && abs(cam.xScale - 1) < 0.01 && curveFits()
         var multiply = (r: 1.0, g: 1.0, b: 1.0)
         var night = 0.0
         for air in airs.values {
@@ -776,6 +788,7 @@ final class ContinentScene: SKScene {
         }
         FrameTiming.shared.lap("prints")
         updateAir(dt)
+        Walker.declutterTags(in: self, dt: dt)
         FrameTiming.shared.lap("air")
         if currentTime - lookedAround > 0.25 {
             lookedAround = currentTime
@@ -876,12 +889,19 @@ final class ContinentScene: SKScene {
         let high = CGPoint(x: CGFloat(box.high.col + 1) * tile - margin - right, y: CGFloat(box.high.row + 1) * tile - margin - up)
         grid.x = low.x < high.x ? min(max(grid.x, low.x), high.x) : (low.x + high.x) / 2
         grid.y = low.y < high.y ? min(max(grid.y, low.y), high.y) : (low.y + high.y) / 2
-        // You stay in sight, clear of the joystick and buttons along the screen's foot: that wins over the mist.
+        // You stay near the middle, in reach of a tap and clear of the joystick and buttons along the screen's
+        // foot: that wins over the mist (Jurgen, 2026-12-08: at an edge the hero stood 90% across, by the
+        // buttons, a gate and its fence half in the dark; the designer: in the middle 70% at most, the camera
+        // running on past the edge into the mist).
         let kept = WorldMap.project(grid)
-        let room = CGSize(width: size.width * cam.xScale * 0.4, height: size.height * cam.yScale * 0.3)
+        let room = CGSize(width: size.width * cam.xScale * Self.heroRoom, height: size.height * cam.yScale * Self.heroRoom)
         return CGPoint(x: min(max(kept.x, point.x - room.width), point.x + room.width),
                        y: min(max(kept.y, point.y - room.height), point.y + room.height))
     }
+
+    /// How far from the screen's middle the camera lets you stand at a land's edge, a share of the screen
+    /// (`keptInBox`): 0.2, the middle 40%, so a gate or fence at the edge shows whole with room past it.
+    static let heroRoom: CGFloat = 0.2
 
     /// How much of the screen, across and down from its middle, stays out of the mist (`keptInBox`).
     static let viewShare: CGFloat = 0.85

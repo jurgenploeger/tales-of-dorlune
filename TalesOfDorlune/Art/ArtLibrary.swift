@@ -326,6 +326,27 @@ final class ArtLibrary {
     /// Whether `id` is drawn from its cartoon repaint (`cartoonURL`).
     func isCartoon(_ id: String) -> Bool { cartoonURL(id) != nil }
 
+    /// Whether `id` is a plant that moves in the wind: rigged (art/wind.json, its own or its base's), or a tree, bush,
+    /// fern, reed or bamboo by its name (the cartoon world's bushes with no rig of their own).
+    func isPlant(_ id: String) -> Bool {
+        windRig(id) != nil || ["tree", "bush", "fern", "thicket", "reed", "bamboo"].contains { id.contains($0) }
+    }
+
+    /// A cartoon cave mouth's (or its shadow mask's) ground anchor in its own pixels, from art/cartoon/lands.json
+    /// `caves` (tools/cartoon_lands.py, review-51's measured anchors): the asset's `groundAnchor` is the pixel art's.
+    func cartoonAnchor(_ id: String) -> CGPoint? {
+        guard isCartoon(id), let pair = Self.cartoonCaves[id], pair.count == 2 else { return nil }
+        return CGPoint(x: pair[0], y: pair[1])
+    }
+
+    private static let cartoonCaves: [String: [CGFloat]] = {
+        guard let url = Bundle.main.url(forResource: "lands", withExtension: "json", subdirectory: "art/cartoon"),
+              let data = try? Data(contentsOf: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let caves = json["caves"] as? [String: [String: Any]] else { return [:] }
+        return caves.compactMapValues { ($0["groundAnchor"] as? [NSNumber])?.map { CGFloat($0.doubleValue) } }
+    }()
+
     /// Cartoon art is drawn at 3 pixels a point.
     static let cartoonScale: CGFloat = 1.0 / 3
 

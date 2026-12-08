@@ -96,8 +96,9 @@ struct WorldHUD: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { facesHeight = $0 }
                 // What just happened, top centre under the panels on both sides (walking into a land
                 // too: its toast, no banner of its own; playtesting 2026-10-24).
-                // The autosave's "Saved" under them, in the same style.
-                VStack(spacing: 4) {
+                // The autosave's "Saved" under them, in the same style, 10 points clear of the toast over
+                // it (at 4 it ran into a two-line rare sighting; the iOS App Designer, 2026-12-08).
+                VStack(spacing: 10) {
                     GameToasts(lines: session.log)
                     SavedBadge(lastSaved: session.lastSaved)
                 }

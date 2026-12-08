@@ -468,17 +468,22 @@ final class LandStage {
         let node = addScenery(drawn, at: placement.cell, nudge: placement.nudge, sway: placement.sway, scale: placement.scale,
                               wind: placement.art)
         reflect(node, picture: drawn.texture, art: placement.art, cell: placement.cell)
-        addFire(to: node, art: placement.art)
-        addWindows(to: node, art: placement.art, colour: placement.prop?.glow.flatMap { UIColor(hex: $0) })
+        // A cartoon repaint (art/cartoon/props) takes none of what's cut from its pixel twin's picture: the
+        // fire, lit windows, smoke holes and lamp-lit edges were all found on the pixel art's own pixels.
+        let cartoon = art.isCartoon(placement.art)
+        if !cartoon {
+            addFire(to: node, art: placement.art)
+            addWindows(to: node, art: placement.art, colour: placement.prop?.glow.flatMap { UIColor(hex: $0) })
+        }
         if placement.art == "lighthouse" { addBeam(to: node) }
         if placement.art == "brazier" {
             addSmoke(to: node)
-        } else if let hole = Self.smokeHoles[placement.art] {
+        } else if !cartoon, let hole = Self.smokeHoles[placement.art] {
             addSmoke(to: node, from: hole, colour: Self.smokeColours[placement.art])
         }
         // Lit by a lamp nearby at night (`LampLight`): not a light itself, nor what moves in the wind
         // (its picture changes, the light's copy wouldn't).
-        if !lamps.isEmpty, node.texture === drawn.texture, node.shader == nil, !lights.contains(placement.art), placement.prop?.glow == nil {
+        if !cartoon, !lamps.isEmpty, node.texture === drawn.texture, node.shader == nil, !lights.contains(placement.art), placement.prop?.glow == nil {
             LampLight.shared.light(node, picture: art.picture(of: drawn.texture), key: "\(placement.art)@\(placement.land?.id ?? def.id)",
                                    from: lamps)
         }
@@ -983,13 +988,17 @@ final class LandStage {
             let reach = max(0, Int((node.size.width / WorldMap.tileSize / 2).rounded(.down)))
             shade(node, standingOn: cell, reach: reach)
         }
-        if let wind, art.isCartoon(wind), node.colorBlendFactor == 0 {
-            // A cartoon tree or bush (all of art/cartoon/props) bends in the gusts (`WindField.addBender`): its pixel twin's rig, cut
-            // at 3 pixels a point, would have been some 200 MB of frames. A tree's top bows about 4 points,
-            // a bush's 2, on the springs the rigged ones use (tools/wind_art.py KINDS).
-            let bush = node.size.height < 40
-            WindField.shared.addBender(node, at: CGPoint(x: position.x + shift.dx, y: position.y + shift.dy),
-                                       points: bush ? 2 : 4, period: bush ? 1.0 : 2.2, land: world)
+        if let wind, art.isCartoon(wind) {
+            // A cartoon tree or bush bends in the gusts; a cartoon building, or a prop that isn't a plant (the lands'
+            // carts, lanterns, statues), stands still: never its pixel twin's frames, cut from the wrong picture.
+            // It bends by `WindField.addBender`: its pixel twin's rig, cut at 3 pixels a point, would have been some
+            // 200 MB of frames. A tree's top bows about 4 points, a bush's 2, on the springs the rigged ones use
+            // (tools/wind_art.py KINDS).
+            if node.colorBlendFactor == 0, art.asset(wind)?.kind != "building", art.isPlant(wind) {
+                let bush = node.size.height < 40
+                WindField.shared.addBender(node, at: CGPoint(x: position.x + shift.dx, y: position.y + shift.dy),
+                                           points: bush ? 2 : 4, period: bush ? 1.0 : 2.2, land: world)
+            }
         } else if let wind, let frames = art.windFrames(wind, texture: sprite.texture) {
             // Timed by where it stands on the continent, so the wind runs on across the border.
             WindField.shared.add(node, frames: frames, at: CGPoint(x: position.x + shift.dx, y: position.y + shift.dy), land: world)
@@ -2045,9 +2054,13 @@ final class LandStage {
         let node: SKSpriteNode
         let castShadow: SKTexture
         let lift = hill.height(atCells: mouth.x, mouth.y)
-        if let anchor = art.asset(id)?.groundAnchor, let texture = art.generatedTexture(id) {
+        // A cartoon mouth (the cartoon world, review-51) is anchored in its own 3x pixels, and casts only its own
+        // mask: the pixel art's, a third its size, would hang off a different anchor.
+        let cartoon = art.isCartoon(id)
+        if let anchor = cartoon ? art.cartoonAnchor(id) : art.asset(id)?.groundAnchor, let texture = art.generatedTexture(id) {
             // The ground-level apron receives shadows. Only the raised arch casts them.
-            castShadow = art.generatedTexture(id + "-shadow") ?? texture
+            let mask = id + "-shadow"
+            castShadow = (cartoon && !art.isCartoon(mask) ? nil : art.generatedTexture(mask)) ?? texture
             let source = texture.size()
             // The directional drawings were painted larger than the 128 × 80 gate they replace
             // (the Rat's is 213 × 160), so drawing them a point a pixel made the mouth tower over
