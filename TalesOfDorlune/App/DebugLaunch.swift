@@ -103,7 +103,7 @@ import SpriteKit
 ///                  nearest one's card shows Befriend, Trade (and Duel where duels are allowed)
 ///   quiet          footsteps switched off in Settings, and left off (so its screenshot runs last)
 ///   menu=<tab>     open that menu window: character | companions | friends | bag | quests | settings
-///   sub=<page>     a menu window's tab: skills | titles (menu=character), daily (menu=quests),
+///   sub=<page>     a menu window's tab: skills | titles (menu=character), daily | achievements (menu=quests),
 ///                  sound | gameplay | saves | advanced (menu=settings, or titlepage=settings),
 ///                  companion (profile=friend: their companion's page)
 ///   profile=<who>  tap a face in the top-left corner: hero (the Hero window) | pet (with pet=: the
@@ -259,6 +259,8 @@ enum DebugLaunch {
     /// `nocartoon`: the pixel hero whatever the setting says, for captures.
     static var noCartoonHero: Bool { flags["nocartoon"] != nil }
     static var cartoonDye: String? { flags["cartoondye"] }
+    /// `fairyui`: windows in Art Designer 2's Fairyland frame kit 01 (`FairyFrame`), not yet in play.
+    static var fairyUI: Bool { flags["fairyui"] != nil }
     /// `cartoonworld`: the cartoon repaints of the starting land's trees and bushes (art/cartoon/props) and
     /// Meadowbrook's cartoon gate (art/cartoon/gate) instead of the pixel art, not yet in play.
     /// Outside a debug launch, Settings > Advanced's Cartoon world (`GameSettings.cartoonWorld`), as it was
@@ -281,6 +283,8 @@ enum DebugLaunch {
     static var picksTargetFor: String? { flags["use"] }
     /// `sub=skills`: the menu tab opens on that page of its smaller tabs (`book` opens the Monster Book).
     static var subTab: String? { flags["sub"] }
+    /// `shelf=earned`: with sub=achievements, the list opens on that filter (all | earned | going).
+    static var achievementShelf: String? { flags["shelf"] }
 
     /// Debug launches leave `Documents/debug-ready` once the map or battle is on screen (or How to
     /// play's part, with `clip`), so tools/screenshots.sh knows when to shoot (the loading curtain
@@ -865,6 +869,35 @@ enum DebugLaunch {
                     let stair = terrace.stairs[at.hasSuffix("side") ? 1 : 0]
                     let foot = at.hasSuffix("side") ? GridPoint(col: stair.col - 1, row: stair.row) : GridPoint(col: stair.col, row: stair.row - 1)
                     session.playerPosition = grid.center(of: foot)
+                }
+            } else if at.hasPrefix("corner"), at.count == 8 {
+                // `at=cornerne` (ne, nw, se, sw): 6 cells in from that corner of the land's box (one land
+                // at a time's edge captures), on the nearest cell you can walk.
+                let grid = WorldMap(def: def)
+                let north = at.hasSuffix("ne") || at.hasSuffix("nw"), east = at.hasSuffix("ne") || at.hasSuffix("se")
+                let spot = GridPoint(col: east ? def.width - 7 : 6, row: north ? def.height - 7 : 6)
+                session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot, within: 24) ?? spot)
+            } else if at == "takenriver", let shape = Continent.shape(of: def), let raw = Continent.region(of: def) {
+                // `at=takenriver`: beside the middle of the river cells a boxed land took from a neighbour.
+                let grid = WorldMap(def: def)
+                var taken: [GridPoint] = []
+                for row in 0..<def.height {
+                    for col in 0..<def.width {
+                        let cell = GridPoint(col: col, row: row)
+                        if shape.isRiver(cell), shape.owns(cell), !raw.owns(cell) { taken.append(cell) }
+                    }
+                }
+                if !taken.isEmpty {
+                    let spot = taken[taken.count / 2]
+                    session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot, within: 12) ?? spot)
+                }
+            } else if at.hasPrefix("exit"), let shape = Continent.shape(of: def) {
+                // `at=exit<land>`: on the road out to that land, 7 cells in from where it leaves the box.
+                let to = String(at.dropFirst(4))
+                let grid = WorldMap(def: def)
+                if let road = shape.roads[to], let edge = def.exits.first(where: { $0.to == to })?.edge {
+                    let spot = road.at.stepped(edge.opposite, by: 7)
+                    session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot, within: 8) ?? spot)
                 }
             } else if parts.count == 2 {
                 let grid = WorldMap(def: def)

@@ -63,7 +63,9 @@ struct NPCDialogView: View {
                     .onTapGesture { if !cornered { onClose() } }
 
                 // Out of sight under the wares' window, so what they said doesn't show through it.
-                Group {
+                // One view (a ZStack, not a Group, whose modifiers went to each child), so the close button
+                // below is drawn over the character.
+                ZStack(alignment: .bottomTrailing) {
                     if parchment {
                         parchmentStack(proxy: proxy, screen: screen, bust: bust, bottom: bottom)
                     } else {
@@ -78,7 +80,7 @@ struct NPCDialogView: View {
 
                         // Standing where the window's corner is, past it to the screen's edge.
                         Image(uiImage: bust ?? art.npcDoll(npc, mapID: session.data.mapID))
-                            .interpolation(.none)
+                            .interpolation(art.isCartoonSpeaker(npc.art) ? .high : .none)
                             .resizable()
                             .scaledToFit()
                             .frame(width: bust == nil ? portrait : bustHeight * 0.8,
@@ -87,6 +89,18 @@ struct NPCDialogView: View {
                                     y: bust == nil ? portrait * 0.16 : 0)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
+                    }
+                }
+                // In the kit's frame its close button sits inside the window's corner, where the character
+                // stands over it: drawn here, over them both, at the window's corner (`SpeechWindowKey`).
+                .overlayPreferenceValue(SpeechWindowKey.self) { window in
+                    if fairy, !cornered, let window {
+                        GeometryReader { space in
+                            let corner = space[window]
+                            FairyCloseButton(action: onClose)
+                                .frame(width: corner.width, height: corner.height, alignment: .topTrailing)
+                                .offset(x: corner.minX, y: corner.minY)
+                        }
                     }
                 }
                 // Nor under the dyeing window: the speech window's close button and its Dye gear button
@@ -155,7 +169,10 @@ struct NPCDialogView: View {
     /// The prototype dialogue (the user, 2026-12-01, after Caramel): the character big above a flat parchment
     /// box, overlapping its top edge, a name tab on the box's top-left corner, the world dimmed.
     /// Debug flag `parchment`.
-    private var parchment: Bool { DebugLaunch.parchmentDialogue }
+    /// Not in the kit's frame (`FairyFrame`, debug `fairyui`): speech takes its plain variant instead.
+    private var parchment: Bool { DebugLaunch.parchmentDialogue && !FairyFrame.enabled }
+    /// The speech window in the kit's plain frame (`FairyFrame`).
+    private var fairy: Bool { FairyFrame.enabled }
     private static let parchmentColor = Color(red: 0.98, green: 0.94, blue: 0.84)
     /// Every parchment conversation's box this tall (the user, 2026-12-02: "The conversation boxes should always have
     /// the same height"): room for three lines and a row of buttons; only more than that (a quest's offer) grows it.
@@ -172,7 +189,9 @@ struct NPCDialogView: View {
         // nearest whole number of screen pixels to that, at least a point's worth.
         let deviceScale = max(1, displayScale)
         let devicePixels = max(Int(deviceScale.rounded()), Int((proxy.size.height * 0.30 * deviceScale / CGFloat(pixelsHigh)).rounded()))
-        let perPixel = CGFloat(devicePixels) / deviceScale
+        // Cartoon art (`isCartoonSpeaker`) is drawn smooth at that height as it is, not in whole pixels.
+        let cartoon = art.isCartoonSpeaker(npc.art)
+        let perPixel = cartoon ? proxy.size.height * 0.30 / CGFloat(pixelsHigh) : CGFloat(devicePixels) / deviceScale
         let height = CGFloat(pixelsHigh) * perPixel, width = CGFloat(pixelsWide) * perPixel
         return VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
@@ -181,7 +200,7 @@ struct NPCDialogView: View {
             // conversation box"), at its left, in line with what's said in it, and turned to face right, into the
             // box, whichever way it was drawn. The name tab stands over its foot (`bubble`).
             Image(uiImage: picture)
-                .interpolation(.none)
+                .interpolation(cartoon ? .high : .none)
                 .resizable()
                 .frame(width: width, height: height)
                 .scaleEffect(x: -1, y: 1)
@@ -226,12 +245,15 @@ struct NPCDialogView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(parchment ? PaperInk.fixed(HUDStyle.ink) : HUDStyle.text)
-        .onPaper()
-        .clipShape(window)
+        // In the kit's frame (`FairyFrame`, debug `fairyui`): its plain variant, cream text on its glass.
+        .environment(\.onPaper, !fairy)
+        .clipShape(fairy ? AnyShape(FairyFrame.pane) : AnyShape(window))
         // The frame all the way round, like every window's (`gameWindow`), the close button over its corner.
         // The prototype: flat parchment with a thin dark border, no glow.
-        .background(parchment ? AnyView(window.fill(Self.parchmentColor)) : AnyView(window.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)))
-        .overlay { if parchment { window.strokeBorder(HUDStyle.ink, lineWidth: 2) } else { WoodFrame() } }
+        .background(parchment ? AnyView(window.fill(Self.parchmentColor))
+                    : fairy ? AnyView(FairyWindowArt(titled: false))
+                    : AnyView(window.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)))
+        .overlay { if parchment { window.strokeBorder(HUDStyle.ink, lineWidth: 2) } else if !fairy { WoodFrame() } }
         .overlay(alignment: .topLeading) {
             if parchment {
                 // A line of no height along the box's top edge, the name tab's foot on it: the tab stands wholly
@@ -260,10 +282,16 @@ struct NPCDialogView: View {
         // The close button over its corner; none while a boss has you cornered.
         .overlay(alignment: .topTrailing) {
             if !cornered {
-                OrangeCloseButton(action: onClose)
-                    .offset(x: OrangeCloseButton.overhang, y: -OrangeCloseButton.overhang)
+                if fairy {
+                    // Drawn over the character instead (`SpeechWindowKey`).
+                    EmptyView()
+                } else {
+                    OrangeCloseButton(action: onClose)
+                        .offset(x: OrangeCloseButton.overhang, y: -OrangeCloseButton.overhang)
+                }
             }
         }
+        .anchorPreference(key: SpeechWindowKey.self, value: .bounds) { $0 }
         // Opens as every window does.
         .popIn()
     }
@@ -1497,4 +1525,10 @@ enum SpeechInk {
     static var dim: PaperInk { parchment ? .fixed(Color(red: 0.42, green: 0.34, blue: 0.25)) : HUDStyle.textDim }
     static var orange: PaperInk { parchment ? .fixed(Color(red: 0.66, green: 0.24, blue: 0)) : HUDStyle.textOrange }
     static var green: PaperInk { parchment ? .fixed(Color(red: 0.12, green: 0.42, blue: 0.16)) : HUDStyle.textGreen }
+}
+
+/// Where the speech window is, so its close button in the kit's frame (`FairyFrame`) is drawn over the character.
+private struct SpeechWindowKey: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>? { nil }
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) { value = value ?? nextValue() }
 }

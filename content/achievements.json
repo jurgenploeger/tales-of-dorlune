@@ -1,0 +1,771 @@
+{
+  "_about": "Achievements (GameSession+Achievements): what earns each is `kind` (with `count`, or all there are when it has none, and `target` for one quest or boss), shown under its `family`, its medal's metal by `tier` (1 bronze, 2 silver, 3 gold). `art`: badge:<name> is the approved achievement art (art/achievements), icon:<GameIcon>, sprite:<art id> or boss (the boss's own picture) are provisional, the game's existing art until each gets its badge. Once earned, always earned. Separate from the hero titles (titles.json), which are paused. Counts said to be 'at once' or 'you have now' are what you have now, not a lifetime total.",
+  "achievements": [
+    {
+      "id": "gift_from_the_elder",
+      "family": "story",
+      "kind": "quest",
+      "target": "hope_of_meadowbrook",
+      "name": "A Gift from the Elder",
+      "text": "Finish Elder Oak's first quest, Hope of Meadowbrook.",
+      "tier": 1,
+      "art": "icon:gift"
+    },
+    {
+      "id": "path_chosen",
+      "family": "story",
+      "kind": "path",
+      "name": "Path Chosen",
+      "text": "Join a guild: become a Fighter, Mage or Beast Tamer.",
+      "tier": 1,
+      "art": "icon:shield"
+    },
+    {
+      "id": "make_a_wish",
+      "family": "story",
+      "kind": "quest",
+      "target": "wish_upon_a_star",
+      "name": "Make a Wish",
+      "text": "Finish Wish Upon a Star.",
+      "tier": 2,
+      "art": "icon:star"
+    },
+    {
+      "id": "goddess_treasure",
+      "family": "story",
+      "kind": "quest",
+      "target": "treasures_of_shiria",
+      "name": "The Goddess's Treasure",
+      "text": "Finish Treasures of Goddess Liora.",
+      "tier": 3,
+      "art": "icon:diamond"
+    },
+    {
+      "id": "roads_end",
+      "family": "story",
+      "kind": "quest",
+      "target": "emerald_dragon",
+      "name": "Road's End",
+      "text": "Finish At the End of the Road.",
+      "tier": 3,
+      "art": "icon:map"
+    },
+    {
+      "id": "first_favour",
+      "family": "quests",
+      "kind": "quests",
+      "count": 1,
+      "name": "First Favour",
+      "text": "Finish your first quest.",
+      "tier": 1,
+      "art": "badge:quests"
+    },
+    {
+      "id": "busy_hands",
+      "family": "quests",
+      "kind": "quests",
+      "count": 5,
+      "name": "Busy Hands",
+      "text": "Finish 5 quests.",
+      "tier": 1,
+      "art": "badge:quests"
+    },
+    {
+      "id": "village_ally",
+      "family": "quests",
+      "kind": "quests",
+      "count": 50,
+      "name": "Village Ally",
+      "text": "Finish 50 quests.",
+      "tier": 2,
+      "art": "badge:quests"
+    },
+    {
+      "id": "pillar_of_dorlune",
+      "family": "quests",
+      "kind": "quests",
+      "count": 100,
+      "name": "Pillar of Dorlune",
+      "text": "Finish 100 quests.",
+      "tier": 3,
+      "art": "badge:quests"
+    },
+    {
+      "id": "every_tale_told",
+      "family": "quests",
+      "kind": "quests",
+      "name": "Every Tale Told",
+      "text": "Finish every quest in Dorlune.",
+      "tier": 3,
+      "art": "badge:quests"
+    },
+    {
+      "id": "odd_jobs",
+      "family": "quests",
+      "kind": "bounties",
+      "count": 1,
+      "name": "Odd Jobs",
+      "text": "Finish a daily bounty.",
+      "tier": 1,
+      "art": "icon:check-circle"
+    },
+    {
+      "id": "job_board_regular",
+      "family": "quests",
+      "kind": "bounties",
+      "count": 25,
+      "name": "Job Board Regular",
+      "text": "Finish 25 daily bounties.",
+      "tier": 2,
+      "art": "icon:check-circle"
+    },
+    {
+      "id": "town_hero",
+      "family": "quests",
+      "kind": "bounties",
+      "count": 100,
+      "name": "Town Hero",
+      "text": "Finish 100 daily bounties.",
+      "tier": 3,
+      "art": "icon:check-circle"
+    },
+    {
+      "id": "finding_your_feet",
+      "family": "growth",
+      "kind": "level",
+      "count": 10,
+      "name": "Finding Your Feet",
+      "text": "Reach level 10.",
+      "tier": 1,
+      "art": "icon:sparkles"
+    },
+    {
+      "id": "twenty_five_strong",
+      "family": "growth",
+      "kind": "level",
+      "count": 25,
+      "name": "Twenty-Five Strong",
+      "text": "Reach level 25.",
+      "tier": 1,
+      "art": "icon:sparkles"
+    },
+    {
+      "id": "rising_star",
+      "family": "growth",
+      "kind": "level",
+      "count": 40,
+      "name": "Rising Star",
+      "text": "Reach level 40.",
+      "tier": 2,
+      "art": "icon:sparkles"
+    },
+    {
+      "id": "high_climber",
+      "family": "growth",
+      "kind": "level",
+      "count": 60,
+      "name": "High Climber",
+      "text": "Reach level 60.",
+      "tier": 2,
+      "art": "icon:sparkles"
+    },
+    {
+      "id": "near_the_summit",
+      "family": "growth",
+      "kind": "level",
+      "count": 90,
+      "name": "Near the Summit",
+      "text": "Reach level 90.",
+      "tier": 3,
+      "art": "icon:sparkles"
+    },
+    {
+      "id": "quick_study",
+      "family": "growth",
+      "kind": "skills",
+      "count": 3,
+      "name": "Quick Study",
+      "text": "Learn 3 skills.",
+      "tier": 1,
+      "art": "icon:wand"
+    },
+    {
+      "id": "many_talents",
+      "family": "growth",
+      "kind": "skills",
+      "count": 10,
+      "name": "Many Talents",
+      "text": "Learn 10 skills.",
+      "tier": 2,
+      "art": "icon:wand"
+    },
+    {
+      "id": "beyond_the_gate",
+      "family": "exploration",
+      "kind": "lands",
+      "count": 5,
+      "name": "Beyond the Gate",
+      "text": "Visit 5 different lands.",
+      "tier": 1,
+      "art": "badge:exploration"
+    },
+    {
+      "id": "long_road",
+      "family": "exploration",
+      "kind": "lands",
+      "count": 15,
+      "name": "The Long Road",
+      "text": "Visit 15 different lands.",
+      "tier": 2,
+      "art": "badge:exploration"
+    },
+    {
+      "id": "far_and_wide",
+      "family": "exploration",
+      "kind": "lands",
+      "count": 30,
+      "name": "Far and Wide",
+      "text": "Visit 30 different lands.",
+      "tier": 3,
+      "art": "badge:exploration"
+    },
+    {
+      "id": "into_the_dark",
+      "family": "exploration",
+      "kind": "caves",
+      "count": 1,
+      "name": "Into the Dark",
+      "text": "Step into a cave.",
+      "tier": 1,
+      "art": "icon:mountain"
+    },
+    {
+      "id": "deep_delver",
+      "family": "exploration",
+      "kind": "caves",
+      "count": 3,
+      "name": "Deep Delver",
+      "text": "Step into 3 different caves.",
+      "tier": 2,
+      "art": "icon:mountain"
+    },
+    {
+      "id": "every_cave",
+      "family": "exploration",
+      "kind": "caves",
+      "name": "No Stone Unturned",
+      "text": "Step into every cave in Dorlune.",
+      "tier": 3,
+      "art": "icon:mountain"
+    },
+    {
+      "id": "finders_keepers",
+      "family": "exploration",
+      "kind": "chests",
+      "count": 1,
+      "name": "Finders Keepers",
+      "text": "Open a treasure chest.",
+      "tier": 1,
+      "art": "sprite:chest_wood"
+    },
+    {
+      "id": "treasure_seeker",
+      "family": "exploration",
+      "kind": "chests",
+      "count": 10,
+      "name": "Treasure Seeker",
+      "text": "Open 10 different treasure chests.",
+      "tier": 2,
+      "art": "sprite:chest_wood"
+    },
+    {
+      "id": "hoard_finder",
+      "family": "exploration",
+      "kind": "chests",
+      "count": 25,
+      "name": "Hoard Finder",
+      "text": "Open 25 different treasure chests.",
+      "tier": 3,
+      "art": "sprite:chest_wood"
+    },
+    {
+      "id": "curious_meeting",
+      "family": "monsters",
+      "kind": "book",
+      "count": 1,
+      "name": "A Curious Meeting",
+      "text": "Meet your first kind of monster in battle.",
+      "tier": 1,
+      "art": "badge:discovery"
+    },
+    {
+      "id": "field_notes",
+      "family": "monsters",
+      "kind": "book",
+      "count": 5,
+      "name": "Field Notes",
+      "text": "Meet 5 kinds of monster in battle.",
+      "tier": 1,
+      "art": "badge:discovery"
+    },
+    {
+      "id": "well_read",
+      "family": "monsters",
+      "kind": "book",
+      "count": 40,
+      "name": "Well Read",
+      "text": "Meet 40 kinds of monster in battle.",
+      "tier": 2,
+      "art": "badge:discovery"
+    },
+    {
+      "id": "living_bestiary",
+      "family": "monsters",
+      "kind": "book",
+      "count": 100,
+      "name": "Living Bestiary",
+      "text": "Meet 100 kinds of monster in battle.",
+      "tier": 3,
+      "art": "badge:discovery"
+    },
+    {
+      "id": "first_card",
+      "family": "monsters",
+      "kind": "cards",
+      "count": 1,
+      "name": "First Card",
+      "text": "Find a monster card.",
+      "tier": 1,
+      "art": "icon:book"
+    },
+    {
+      "id": "card_album",
+      "family": "monsters",
+      "kind": "cards",
+      "count": 25,
+      "name": "Card Album",
+      "text": "Find 25 different monster cards.",
+      "tier": 2,
+      "art": "icon:book"
+    },
+    {
+      "id": "full_deck",
+      "family": "monsters",
+      "kind": "cards",
+      "count": 75,
+      "name": "Full Deck",
+      "text": "Find 75 different monster cards.",
+      "tier": 3,
+      "art": "icon:book"
+    },
+    {
+      "id": "first_scuffles",
+      "family": "battle",
+      "kind": "defeated",
+      "count": 10,
+      "name": "First Scuffles",
+      "text": "Defeat 10 monsters (counted in your Monster Book).",
+      "tier": 1,
+      "art": "icon:sword"
+    },
+    {
+      "id": "hundred_down",
+      "family": "battle",
+      "kind": "defeated",
+      "count": 100,
+      "name": "A Hundred Down",
+      "text": "Defeat 100 monsters (counted in your Monster Book).",
+      "tier": 2,
+      "art": "icon:sword"
+    },
+    {
+      "id": "battle_hardened",
+      "family": "battle",
+      "kind": "defeated",
+      "count": 500,
+      "name": "Battle-Hardened",
+      "text": "Defeat 500 monsters (counted in your Monster Book).",
+      "tier": 2,
+      "art": "icon:sword"
+    },
+    {
+      "id": "unstoppable",
+      "family": "battle",
+      "kind": "defeated",
+      "count": 2000,
+      "name": "Unstoppable",
+      "text": "Defeat 2,000 monsters (counted in your Monster Book).",
+      "tier": 3,
+      "art": "icon:sword"
+    },
+    {
+      "id": "tale_mended",
+      "family": "battle",
+      "kind": "bosses",
+      "count": 1,
+      "name": "A Tale Mended",
+      "text": "Defeat a boss.",
+      "tier": 1,
+      "art": "icon:shield-star"
+    },
+    {
+      "id": "storybook_saviour",
+      "family": "battle",
+      "kind": "bosses",
+      "count": 5,
+      "name": "Storybook Saviour",
+      "text": "Defeat 5 different bosses.",
+      "tier": 2,
+      "art": "icon:shield-star"
+    },
+    {
+      "id": "tale_keeper",
+      "family": "battle",
+      "kind": "bosses",
+      "count": 12,
+      "name": "Tale Keeper",
+      "text": "Defeat 12 different bosses.",
+      "tier": 3,
+      "art": "icon:shield-star"
+    },
+    {
+      "id": "happily_ever_after",
+      "family": "battle",
+      "kind": "bosses",
+      "name": "Happily Ever After",
+      "text": "Defeat every boss in Dorlune.",
+      "tier": 3,
+      "art": "icon:shield-star"
+    },
+    {
+      "id": "smiles_again",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "oak_grove",
+      "name": "Smiles Again",
+      "text": "Defeat the Grumpy Old Oak.",
+      "tier": 1,
+      "art": "boss"
+    },
+    {
+      "id": "throne_toppled",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "rat_throne",
+      "name": "Throne Toppled",
+      "text": "Defeat the Rat King.",
+      "tier": 1,
+      "art": "boss"
+    },
+    {
+      "id": "light_snuffed",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "wisp_hollow",
+      "name": "Light Snuffed",
+      "text": "Defeat the Great Wisp.",
+      "tier": 2,
+      "art": "boss"
+    },
+    {
+      "id": "all_that_glitters",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "slime_throne",
+      "name": "All That Glitters",
+      "text": "Defeat the Gilded Brute.",
+      "tier": 2,
+      "art": "boss"
+    },
+    {
+      "id": "sobered_up",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "dragon_oasis",
+      "name": "Sobered Up",
+      "text": "Defeat the Drunk Dragon.",
+      "tier": 2,
+      "art": "boss"
+    },
+    {
+      "id": "wolf_at_bay",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "wolf_den",
+      "name": "Wolf at Bay",
+      "text": "Defeat the Big Bad Wolf.",
+      "tier": 2,
+      "art": "boss"
+    },
+    {
+      "id": "mochi_returned",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "moon_throne",
+      "name": "Mochi Returned",
+      "text": "Defeat the Moon Rabbit Queen.",
+      "tier": 2,
+      "art": "boss"
+    },
+    {
+      "id": "howl_hushed",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "wolf_den_leader",
+      "name": "Howl Hushed",
+      "text": "Defeat the Howlmaster.",
+      "tier": 2,
+      "art": "boss"
+    },
+    {
+      "id": "strings_cut",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "puppet_throne",
+      "name": "Strings Cut",
+      "text": "Defeat the Marionette King.",
+      "tier": 2,
+      "art": "boss"
+    },
+    {
+      "id": "rock_bottom",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "rock_cave",
+      "name": "Rock Bottom",
+      "text": "Defeat the Craghulk.",
+      "tier": 2,
+      "art": "boss"
+    },
+    {
+      "id": "treasure_won",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "treasure_of_queen",
+      "name": "Treasure Won",
+      "text": "Defeat the Morvane.",
+      "tier": 3,
+      "art": "boss"
+    },
+    {
+      "id": "calm_waters",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "temple_depths",
+      "name": "Calm Waters",
+      "text": "Defeat the Wavecrest Dragon.",
+      "tier": 3,
+      "art": "boss"
+    },
+    {
+      "id": "silver_way",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "silver_depths",
+      "name": "The Silver Way",
+      "text": "Defeat the Silverfang Warden.",
+      "tier": 3,
+      "art": "boss"
+    },
+    {
+      "id": "star_set_right",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "fallen_star_hill",
+      "name": "A Star Set Right",
+      "text": "Defeat The Fallen Star.",
+      "tier": 3,
+      "art": "boss"
+    },
+    {
+      "id": "emerald_gate",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "emerald_gate",
+      "name": "Through the Emerald Gate",
+      "text": "Defeat the Emerald Dragon.",
+      "tier": 3,
+      "art": "boss"
+    },
+    {
+      "id": "prism_shattered",
+      "family": "bosses",
+      "kind": "boss",
+      "target": "prism_drake_lair",
+      "name": "Prism Shattered",
+      "text": "Defeat the Prism Drake.",
+      "tier": 3,
+      "art": "boss"
+    },
+    {
+      "id": "first_companion",
+      "family": "companions",
+      "kind": "companions",
+      "count": 1,
+      "name": "First Companion",
+      "text": "Have a companion travelling with you.",
+      "tier": 1,
+      "art": "icon:paw"
+    },
+    {
+      "id": "pack_of_three",
+      "family": "companions",
+      "kind": "companions",
+      "count": 3,
+      "name": "Pack of Three",
+      "text": "Have 3 companions at the same time.",
+      "tier": 2,
+      "art": "icon:paw"
+    },
+    {
+      "id": "full_pack",
+      "family": "companions",
+      "kind": "companions",
+      "count": 5,
+      "name": "Full House",
+      "text": "Have 5 companions at the same time.",
+      "tier": 2,
+      "art": "icon:paw"
+    },
+    {
+      "id": "raised_with_care",
+      "family": "companions",
+      "kind": "companionLevel",
+      "count": 20,
+      "name": "Raised with Care",
+      "text": "Raise a companion you have now to level 20.",
+      "tier": 2,
+      "art": "icon:heart"
+    },
+    {
+      "id": "best_of_friends",
+      "family": "companions",
+      "kind": "companionLevel",
+      "count": 50,
+      "name": "Best of Friends",
+      "text": "Raise a companion you have now to level 50.",
+      "tier": 3,
+      "art": "icon:heart"
+    },
+    {
+      "id": "hello_there",
+      "family": "social",
+      "kind": "friends",
+      "count": 1,
+      "name": "Hello There",
+      "text": "Have a friend among the adventurers.",
+      "tier": 1,
+      "art": "icon:users"
+    },
+    {
+      "id": "popular",
+      "family": "social",
+      "kind": "friends",
+      "count": 10,
+      "name": "Popular",
+      "text": "Have 10 friends at the same time.",
+      "tier": 2,
+      "art": "icon:users"
+    },
+    {
+      "id": "life_of_the_town",
+      "family": "social",
+      "kind": "friends",
+      "count": 25,
+      "name": "Life of the Town",
+      "text": "Have 25 friends at the same time.",
+      "tier": 3,
+      "art": "icon:users"
+    },
+    {
+      "id": "fair_deal",
+      "family": "social",
+      "kind": "trades",
+      "count": 1,
+      "name": "Fair Deal",
+      "text": "Make a trade with another adventurer.",
+      "tier": 1,
+      "art": "icon:coins"
+    },
+    {
+      "id": "market_regular",
+      "family": "social",
+      "kind": "trades",
+      "count": 10,
+      "name": "Market Regular",
+      "text": "Make 10 trades with other adventurers.",
+      "tier": 2,
+      "art": "icon:coins"
+    },
+    {
+      "id": "daily_gift",
+      "family": "daily",
+      "kind": "days",
+      "count": 1,
+      "name": "A Little Something",
+      "text": "Collect the daily gift.",
+      "tier": 1,
+      "art": "icon:gift"
+    },
+    {
+      "id": "fourteen_gifts",
+      "family": "daily",
+      "kind": "days",
+      "count": 14,
+      "name": "Fourteen Gifts",
+      "text": "Collect the daily gift on 14 days.",
+      "tier": 2,
+      "art": "icon:gift"
+    },
+    {
+      "id": "regular_visitor",
+      "family": "daily",
+      "kind": "days",
+      "count": 60,
+      "name": "Regular Visitor",
+      "text": "Collect the daily gift on 60 days.",
+      "tier": 3,
+      "art": "icon:gift"
+    },
+    {
+      "id": "festive_spirit",
+      "family": "daily",
+      "kind": "seasons",
+      "count": 1,
+      "name": "Festive Spirit",
+      "text": "Collect a festive season's gift.",
+      "tier": 2,
+      "art": "icon:gift"
+    },
+    {
+      "id": "pocket_money",
+      "family": "wealth",
+      "kind": "gold",
+      "count": 1000,
+      "name": "Pocket Money",
+      "text": "Carry 1,000 gold at once.",
+      "tier": 1,
+      "art": "sprite:item_coins_2"
+    },
+    {
+      "id": "full_purse",
+      "family": "wealth",
+      "kind": "gold",
+      "count": 10000,
+      "name": "Full Purse",
+      "text": "Carry 10,000 gold at once.",
+      "tier": 2,
+      "art": "sprite:item_coins_3"
+    },
+    {
+      "id": "dragons_hoard",
+      "family": "wealth",
+      "kind": "gold",
+      "count": 100000,
+      "name": "A Dragon's Hoard",
+      "text": "Carry 100,000 gold at once.",
+      "tier": 3,
+      "art": "sprite:item_coins_4"
+    }
+  ]
+}

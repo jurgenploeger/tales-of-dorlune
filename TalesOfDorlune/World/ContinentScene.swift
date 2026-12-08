@@ -49,7 +49,10 @@ final class ContinentScene: SKScene {
         /// first wanted; and remembered for the world map and the lands round it (`WorldOverview`).
         lazy var overview: CGImage = {
             let image = WorldScene.illustrated(of: self.map, plan: self.stage.plan, art: ArtLibrary.shared)
-            WorldOverview.shared.remember(self.def.id, image, spots: WorldOverview.spots(of: self.map))
+            // A land drawn as its box (`Continent.isBoxed`) isn't the world map's: that keeps its shape.
+            if !Continent.isBoxed(self.def) {
+                WorldOverview.shared.remember(self.def.id, image, spots: WorldOverview.spots(of: self.map))
+            }
             return image
         }()
 
@@ -754,7 +757,7 @@ final class ContinentScene: SKScene {
             }
         }
         player.settle()
-        cam.position = player.position + CGVector(dx: 0, dy: player.lift)
+        cam.position = keptInBox(player.position + CGVector(dx: 0, dy: player.lift))
         FrameTiming.shared.lap("you")
         for id in nearLands {
             lands[id]?.stage.update(dt: dt, player: player.position, camera: cam.position, scale: cam.xScale, screen: size,
@@ -833,12 +836,61 @@ final class ContinentScene: SKScene {
     private func canStand(at point: CGPoint) -> Bool {
         let cell = Self.cell(at: point)
         guard store.isWalkable(cell) else { return false }
+        guard !inTheMist(cell) else { return false }
         guard canCross(from: Self.cell(at: player.position), to: cell) else {
             if Self.singleLand, let crossing = crossings[cell] { sayClosed(crossing) }
             return false
         }
         return true
     }
+
+    /// Whether a cell lies in the darkest of a boxed land's edge (`mistKeepOut` cells from it), away
+    /// from a road's crossing: you're kept out of it, so you never walk in a mostly dark view (the
+    /// designer, 2026-12-07). The roads still take you to their crossings.
+    private func inTheMist(_ cell: GridPoint) -> Bool {
+        guard Self.singleLand, onlyBoxed, edgeDistance(of: cell) < Self.mistKeepOut else { return false }
+        for dr in -3...3 {
+            for dc in -3...3 where crossings[GridPoint(col: cell.col + dc, row: cell.row + dr)] != nil { return false }
+        }
+        return true
+    }
+
+    /// The camera kept so the view shows land, not mist, at a boxed land's edges and corners (the designer,
+    /// 2026-12-07; then 2026-12-08: on a 16 Pro's tall screen still a fifth of it mist, at most about 15%):
+    /// points `viewShare` of the way from the screen's middle to its edges and corners stay `cameraMargin`
+    /// cells inside the box, so only the outer band of the screen reaches into the mist, at any zoom and on
+    /// any screen. You walk on toward the edge under it. Where the box is too small for that across, the
+    /// camera stays on its middle that way.
+    private func keptInBox(_ point: CGPoint) -> CGPoint {
+        guard Self.singleLand, onlyBoxed, let box = onlyBox else { return point }
+        let tile = WorldMap.tileSize, margin = Self.cameraMargin * tile
+        let half = CGSize(width: size.width * cam.xScale * Self.viewShare / 2, height: size.height * cam.yScale * Self.viewShare / 2)
+        // The screen's reach in grid points from its middle (the projection is linear): its corners and edges' middles.
+        let reach = [(-1, -1), (-1, 1), (1, -1), (1, 1), (0, -1), (0, 1), (-1, 0), (1, 0)].map {
+            WorldMap.unproject(CGPoint(x: CGFloat($0.0) * half.width, y: CGFloat($0.1) * half.height))
+        }
+        let left = reach.map(\.x).min() ?? 0, right = reach.map(\.x).max() ?? 0
+        let down = reach.map(\.y).min() ?? 0, up = reach.map(\.y).max() ?? 0
+        var grid = WorldMap.unproject(point)
+        let low = CGPoint(x: CGFloat(box.low.col) * tile + margin - left, y: CGFloat(box.low.row) * tile + margin - down)
+        let high = CGPoint(x: CGFloat(box.high.col + 1) * tile - margin - right, y: CGFloat(box.high.row + 1) * tile - margin - up)
+        grid.x = low.x < high.x ? min(max(grid.x, low.x), high.x) : (low.x + high.x) / 2
+        grid.y = low.y < high.y ? min(max(grid.y, low.y), high.y) : (low.y + high.y) / 2
+        // You stay in sight, clear of the joystick and buttons along the screen's foot: that wins over the mist.
+        let kept = WorldMap.project(grid)
+        let room = CGSize(width: size.width * cam.xScale * 0.4, height: size.height * cam.yScale * 0.3)
+        return CGPoint(x: min(max(kept.x, point.x - room.width), point.x + room.width),
+                       y: min(max(kept.y, point.y - room.height), point.y + room.height))
+    }
+
+    /// How much of the screen, across and down from its middle, stays out of the mist (`keptInBox`).
+    static let viewShare: CGFloat = 0.85
+
+    /// How far inside the box those points stay, in cells: past the mist's darkest (`mistKeepOut`).
+    static let cameraMargin: CGFloat = 2
+
+    /// How near a boxed land's edge you can walk, in cells (`inTheMist`; the mist there over 60% dark).
+    static let mistKeepOut: CGFloat = 2
 
     /// When you last heard a road was closed (`sayClosed`), so it's said once every few seconds.
     private var lastClosedNotice = Date.distantPast
@@ -1743,9 +1795,16 @@ final class ContinentScene: SKScene {
     private func confine(to def: MapDef) {
         guard only != def.id else { return }
         only = def.id
-        fog = WorldScene.fogColor(from: art.tileTexture(def.theme.border ?? def.theme.ground), cave: def.theme.cave != nil)
+        fog = def.theme.mist.flatMap { UIColor(hex: $0) }
+            ?? WorldScene.edgeFogColor(from: art.tileTexture(def.theme.border ?? def.theme.ground), cave: def.theme.cave != nil)
+        onlyBoxed = Continent.isBoxed(def)
+        onlyBox = Continent.origin(of: def).map { ($0, GridPoint(col: $0.col + def.width - 1, row: $0.row + def.height - 1)) }
         backgroundColor = fog
         for id in Array(lands.keys) where id != def.id && id != building { letGo(id) }
+        // Its cells as it's drawn (`Continent.shape`: a boxed land's whole box), the rest as painted.
+        store.focus(on: def.id, shape: Continent.shape(of: def))
+        if let land = lands[def.id] { store.add(land.map) }
+        placeholderRoadCells = [:]
         for key in Array(chunks.keys) { dropChunk(key) }
         edgeDistances = [:]
         for (_, entry) in liftedNodes { entry.node.zPosition = entry.z }
@@ -1853,10 +1912,23 @@ final class ContinentScene: SKScene {
     }
 
     /// Whether a world cell is another land's than the one drawn (not the sea).
+    /// A boxed land's (`onlyBoxed`) every cell outside its box counts, the sea and no land's too: its
+    /// whole edge goes dark, not only where another land is (the designer, 2026-12-07: a corner with no
+    /// land past it showed the bare fog).
     private func isForeign(_ cell: GridPoint) -> Bool {
-        guard let only, let owner = store.land(at: cell) else { return false }
+        guard let only else { return false }
+        guard let owner = store.land(at: cell) else {
+            // The sea in its box is its coast's (kept as drawn); only past its box is the mist.
+            guard onlyBoxed, let box = onlyBox else { return false }
+            return cell.col < box.low.col || cell.row < box.low.row || cell.col > box.high.col || cell.row > box.high.row
+        }
         return owner.id != only
     }
+
+    /// Whether the land drawn on its own is a boxed one (`Continent.isBoxed`, `confine`).
+    private var onlyBoxed = false
+    /// A boxed land's box, in world cells (`confine`).
+    private var onlyBox: (low: GridPoint, high: GridPoint)?
 
     /// The dark over a chunk's cells near another land (`LandEdge`), worked out off the main thread.
     private func drawEdge(of drawn: Chunk, at chunk: GridPoint) {
@@ -1874,7 +1946,7 @@ final class ContinentScene: SKScene {
         guard any else { return }
         let tile = WorldMap.tileSize
         let flags = foreign, tint = fogBytes
-        let work = Task.detached(priority: .userInitiated) { [flags, side] in LandEdge.picture(side: side, foreign: flags, tint: tint) }
+        let work = Task.detached(priority: .userInitiated) { [flags, side] in LandEdge.picture(side: side, foreign: flags, tint: tint, origin: GridPoint(col: chunk.col * side, row: chunk.row * side)) }
         Task { [weak self, weak drawn] in
             let pixels = await work.value
             guard let self, let drawn, let pixels, self.chunks[chunk] === drawn,
@@ -1982,7 +2054,13 @@ final class ContinentScene: SKScene {
         // world map meanwhile: one layout at a time (`MapLayouts`), and the land you walk into
         // waited behind them.
         if Self.singleLand {
-            context.setFillColor(fog.cgColor)
+            // The mist's own tone, lifted halfway to the land's ground: flat, the world's dark mist read as a
+            // black wedge on the minimap (the designer, 2026-12-08).
+            var (r, g, b, alpha) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+            fog.getRed(&r, green: &g, blue: &b, alpha: &alpha)
+            let ground = WorldScene.groundColor(of: def, art: art)
+            context.setFillColor(red: r * 0.55 + ground.0 * 0.45, green: g * 0.55 + ground.1 * 0.45,
+                                 blue: b * 0.55 + ground.2 * 0.45, alpha: 1)
             context.fill(CGRect(x: 0, y: 0, width: CGFloat(columns) * k, height: CGFloat(rows) * k))
         }
         for (other, offset) in Self.singleLand ? [] : Continent.lands(near: def, within: margin) {
@@ -3117,7 +3195,7 @@ final class ContinentScene: SKScene {
     /// `placeholderRoads` worked out, its box starting at the world cell `origin`.
     static func placeholderRoads(of def: MapDef, origin: GridPoint) -> Set<GridPoint> {
         var cells: Set<GridPoint> = []
-        if let region = Content.shared.regions[def.id] {
+        if let region = Continent.shape(of: def) {
             func point(_ pair: [Int]) -> CGPoint {
                 CGPoint(x: CGFloat(region.middle.col + (pair.first ?? 0)) + 0.5, y: CGFloat(region.middle.row + (pair.count > 1 ? pair[1] : 0)) + 0.5)
             }

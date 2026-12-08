@@ -99,6 +99,8 @@ struct LandEdgeTests {
             let def = try #require(content.map(id))
             let map = WorldMap(def: def)
             let land = try #require(world.land(id))
+            // One land at a time, as it's drawn (`ContinentScene.confine`).
+            world.focus(on: id, shape: Continent.shape(of: def))
             for exit in def.exits where content.world[exit.to] != nil && exit.ship != true {
                 let cell = try #require(ContinentScene.arrivalCell(in: map, from: exit.to), "\(id): no way in from \(exit.to)")
                 #expect(map.isWalkable(cell), "\(id) from \(exit.to): \(cell) not walkable")

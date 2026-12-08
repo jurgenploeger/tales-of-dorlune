@@ -328,7 +328,7 @@ final class Walker: SKNode {
         self.cycle = cycle
         let first = cycle.chibi == nil ? cycle.frames(.down).first : cycle.standing(.down)
         sprite = SKSpriteNode(texture: first, size: cycle.size)
-        sprite.anchorPoint = cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.08) : ChibiMotion.anchor
+        sprite.anchorPoint = cycle.anchor ?? (cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.08) : ChibiMotion.anchor)
         super.init()
         super.addChild(body)
         // The trees' shade's colour, multiplied over the ground as the figure is.
@@ -370,7 +370,7 @@ final class Walker: SKNode {
     func setCycle(_ cycle: WalkCycle) {
         self.cycle = cycle
         sprite.size = cycle.size
-        sprite.anchorPoint = cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.08) : ChibiMotion.anchor
+        sprite.anchorPoint = cycle.anchor ?? (cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.08) : ChibiMotion.anchor)
         figure.size = cycle.size
         standFigure()
         tag?.position = CGPoint(x: 0, y: nameHeight)

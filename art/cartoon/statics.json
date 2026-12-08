@@ -1,0 +1,1035 @@
+{
+  "_about": "Final cartoon statics and where they came from (tools/cartoon_statics.py).",
+  "statics": {
+    "boss_big_bad_wolf": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_big_bad_wolf.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_big_bad_wolf_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-01/exports/portrait_boss_big_bad_wolf_neutral.png"
+    },
+    "boss_drunk_dragon": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_drunk_dragon.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_drunk_dragon_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-01/exports/portrait_boss_drunk_dragon_neutral.png"
+    },
+    "boss_emerald_dragon": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_emerald_dragon.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_emerald_dragon_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-03/exports/portrait_boss_emerald_dragon_neutral.png"
+    },
+    "boss_fallen_star": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_fallen_star.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_fallen_star_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-03/exports/portrait_boss_fallen_star_neutral.png"
+    },
+    "boss_golden_grunt": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_golden_grunt.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_golden_grunt_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-01/exports/portrait_boss_golden_grunt_neutral.png"
+    },
+    "boss_great_wisp": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_great_wisp.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_great_wisp_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-03/revision-2/exports/portrait_boss_great_wisp_neutral.png"
+    },
+    "boss_grumpy_oak": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_grumpy_oak.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_grumpy_oak_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-03/exports/portrait_boss_grumpy_oak_neutral.png"
+    },
+    "boss_idreus": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_idreus.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_idreus_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-02/idreus/exports/portrait_boss_idreus_neutral.png"
+    },
+    "boss_moon_rabbit_queen": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_moon_rabbit_queen.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_moon_rabbit_queen_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-03/exports/portrait_boss_moon_rabbit_queen_neutral.png"
+    },
+    "boss_prism_drake": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_prism_drake.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_prism_drake_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-04/exports/portrait_boss_prism_drake_neutral.png"
+    },
+    "boss_puppet_king": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_puppet_king.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_puppet_king_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-02/puppet_king/exports/portrait_boss_puppet_king_neutral.png"
+    },
+    "boss_rat_king": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_rat_king.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_rat_king_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-01/exports/portrait_boss_rat_king_neutral.png"
+    },
+    "boss_rock_monster": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_rock_monster.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_rock_monster_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-02/rock_monster/exports/portrait_boss_rock_monster_neutral.png"
+    },
+    "boss_silver_lieutenant": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_silver_lieutenant.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_silver_lieutenant_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-02/silver_lieutenant/exports/portrait_boss_silver_lieutenant_neutral.png"
+    },
+    "boss_tide_dragon": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_tide_dragon.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_tide_dragon_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-02/tide_dragon/exports/portrait_boss_tide_dragon_neutral.png"
+    },
+    "boss_wolf_leader": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_wolf_leader.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "boss",
+      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_wolf_leader_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-01/exports/portrait_boss_wolf_leader_neutral.png"
+    },
+    "monster_black_kong": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-23-apes/registered/exports/monster_black_kong.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-23-apes/registered/exports/monster_black_kong_icon_S.png"
+    },
+    "monster_black_kong_mint": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-23-apes/registered/exports/monster_black_kong_mint.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-23-apes/registered/exports/monster_black_kong_mint_icon_S.png"
+    },
+    "monster_black_lizard": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-48-lizards/registered/exports/monster_black_lizard.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-48-lizards/registered/exports/monster_black_lizard_icon_S.png"
+    },
+    "monster_black_lizard_mining": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-48-lizards/registered/exports/monster_black_lizard_mining.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-48-lizards/registered/exports/monster_black_lizard_mining_icon_S.png"
+    },
+    "monster_black_lizard_violet": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-48-lizards/registered/exports/monster_black_lizard_violet.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-48-lizards/registered/exports/monster_black_lizard_violet_icon_S.png"
+    },
+    "monster_black_widow": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-47-widows/registered/exports/monster_black_widow.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-47-widows/registered/exports/monster_black_widow_icon_S.png"
+    },
+    "monster_black_widow_mint": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-47-widows/registered/exports/monster_black_widow_mint.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-47-widows/registered/exports/monster_black_widow_mint_icon_S.png"
+    },
+    "monster_bun": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-08-buns/registered/exports/monster_bun.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-08-buns/registered/exports/monster_bun_icon_S.png"
+    },
+    "monster_bun_cotton": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-08-buns/registered/exports/monster_bun_cotton.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-08-buns/registered/exports/monster_bun_cotton_icon_S.png"
+    },
+    "monster_bun_ember": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-08-buns/registered/exports/monster_bun_ember.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-08-buns/registered/exports/monster_bun_ember_icon_S.png"
+    },
+    "monster_bun_night": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-08-buns/registered/exports/monster_bun_night.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-08-buns/registered/exports/monster_bun_night_icon_S.png"
+    },
+    "monster_candy_puff": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-03-sacred-slimes/registered/exports/monster_candy_puff.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-03-sacred-slimes/registered/exports/monster_candy_puff_icon_S.png"
+    },
+    "monster_comet_hare": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_comet_hare.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_comet_hare_icon_S.png"
+    },
+    "monster_comet_hare_dusk": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_comet_hare_dusk.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_comet_hare_dusk_icon_S.png"
+    },
+    "monster_crab_prism": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-20-crabs/registered/exports/monster_crab_prism.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-20-crabs/registered/exports/monster_crab_prism_icon_S.png"
+    },
+    "monster_crystal_serpent": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-24-snakes/registered/exports/monster_crystal_serpent.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-24-snakes/registered/exports/monster_crystal_serpent_icon_S.png"
+    },
+    "monster_crystal_widow": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-47-widows/registered/exports/monster_crystal_widow.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-47-widows/registered/exports/monster_crystal_widow_icon_S.png"
+    },
+    "monster_dark_beetle": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-40-beetles/registered/exports/monster_dark_beetle.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-40-beetles/registered/exports/monster_dark_beetle_icon_S.png"
+    },
+    "monster_dark_beetle_azure": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-40-beetles/registered/exports/monster_dark_beetle_azure.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-40-beetles/registered/exports/monster_dark_beetle_azure_icon_S.png"
+    },
+    "monster_dream_phantom": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-54-phantoms/registered/exports/monster_dream_phantom.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-54-phantoms/registered/exports/monster_dream_phantom_icon_S.png"
+    },
+    "monster_earth_lion": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-44-earth-lions/registered/exports/monster_earth_lion.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-44-earth-lions/registered/exports/monster_earth_lion_icon_S.png"
+    },
+    "monster_earth_lion_frosted": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-44-earth-lions/registered/exports/monster_earth_lion_frosted.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-44-earth-lions/registered/exports/monster_earth_lion_frosted_icon_S.png"
+    },
+    "monster_earth_wolf": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-27-wolves/registered/exports/monster_earth_wolf.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-27-wolves/registered/exports/monster_earth_wolf_icon_S.png"
+    },
+    "monster_emerald_pegasus": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-53-pegasi/registered/exports/monster_emerald_pegasus.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-53-pegasi/registered/exports/monster_emerald_pegasus_icon_S.png"
+    },
+    "monster_fire_bear": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-52-bears/registered/exports/monster_fire_bear.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-52-bears/registered/exports/monster_fire_bear_icon_S.png"
+    },
+    "monster_fire_bear_frost": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-52-bears/registered/exports/monster_fire_bear_frost.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-52-bears/registered/exports/monster_fire_bear_frost_icon_S.png"
+    },
+    "monster_fire_bear_starry": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-52-bears/registered/exports/monster_fire_bear_starry.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-52-bears/registered/exports/monster_fire_bear_starry_icon_S.png"
+    },
+    "monster_fire_rat": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-46-fire-rats/registered/exports/monster_fire_rat.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-46-fire-rats/registered/exports/monster_fire_rat_icon_S.png"
+    },
+    "monster_fire_rat_sunny": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-46-fire-rats/registered/exports/monster_fire_rat_sunny.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-46-fire-rats/registered/exports/monster_fire_rat_sunny_icon_S.png"
+    },
+    "monster_flame_sheep": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-25-sheep/registered/exports/monster_flame_sheep.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-25-sheep/registered/exports/monster_flame_sheep_icon_S.png"
+    },
+    "monster_flame_sheep_mint": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-25-sheep/registered/exports/monster_flame_sheep_mint.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-25-sheep/registered/exports/monster_flame_sheep_mint_icon_S.png"
+    },
+    "monster_flame_wolf": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-27-wolves/registered/exports/monster_flame_wolf.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-27-wolves/registered/exports/monster_flame_wolf_icon_S.png"
+    },
+    "monster_floating_geode": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_floating_geode.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_floating_geode_icon_S.png"
+    },
+    "monster_floating_stone": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-49-stones/registered/exports/monster_floating_stone.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-49-stones/registered/exports/monster_floating_stone_icon_S.png"
+    },
+    "monster_floating_stone_amber": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/amber_floating_stone/exports/monster_floating_stone_amber.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/amber_floating_stone/exports/monster_floating_stone_amber_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/amber_floating_stone/exports/portrait_monster_floating_stone_amber_neutral.png"
+    },
+    "monster_gem_crawler": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-51-gem-crawlers/registered/exports/monster_gem_crawler.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-51-gem-crawlers/registered/exports/monster_gem_crawler_icon_S.png"
+    },
+    "monster_gem_crawler_crimson": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-51-gem-crawlers/registered/exports/monster_gem_crawler_crimson.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-51-gem-crawlers/registered/exports/monster_gem_crawler_crimson_icon_S.png"
+    },
+    "monster_geode_golem": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_geode_golem.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_geode_golem_icon_S.png"
+    },
+    "monster_geode_golem_heart": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_geode_golem_heart.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_geode_golem_heart_icon_S.png"
+    },
+    "monster_geode_golem_sapphire": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_geode_golem_sapphire.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_geode_golem_sapphire_icon_S.png"
+    },
+    "monster_golden_cloud": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-50-clouds/registered/exports/monster_golden_cloud.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-50-clouds/registered/exports/monster_golden_cloud_icon_S.png"
+    },
+    "monster_golden_cloud_azure": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-50-clouds/registered/exports/monster_golden_cloud_azure.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-50-clouds/registered/exports/monster_golden_cloud_azure_icon_S.png"
+    },
+    "monster_golden_hamster": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-04-hamsters/registered/exports/monster_golden_hamster.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-04-hamsters/registered/exports/monster_golden_hamster_icon_S.png"
+    },
+    "monster_golden_hamster_azure": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-04-hamsters/registered/exports/monster_golden_hamster_azure.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-04-hamsters/registered/exports/monster_golden_hamster_azure_icon_S.png"
+    },
+    "monster_golden_hamster_light": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/light_mouse/exports/monster_golden_hamster_light.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/light_mouse/exports/monster_golden_hamster_light_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/light_mouse/exports/portrait_monster_golden_hamster_light_neutral.png"
+    },
+    "monster_golden_slime": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-03-sacred-slimes/registered/exports/monster_golden_slime.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-03-sacred-slimes/registered/exports/monster_golden_slime_icon_S.png"
+    },
+    "monster_hedgehog": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-06-hedgehogs/registered/exports/monster_hedgehog.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-06-hedgehogs/registered/exports/monster_hedgehog_icon_S.png"
+    },
+    "monster_hedgehog_crystal": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_hedgehog_crystal.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_hedgehog_crystal_icon_S.png"
+    },
+    "monster_hedgehog_light": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-06-hedgehogs/registered/exports/monster_hedgehog_light.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-06-hedgehogs/registered/exports/monster_hedgehog_light_icon_S.png"
+    },
+    "monster_hedgehog_mossy": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-06-hedgehogs/registered/exports/monster_hedgehog_mossy.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-06-hedgehogs/registered/exports/monster_hedgehog_mossy_icon_S.png"
+    },
+    "monster_hedgehog_starry": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-06-hedgehogs/registered/exports/monster_hedgehog_starry.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-06-hedgehogs/registered/exports/monster_hedgehog_starry_icon_S.png"
+    },
+    "monster_jelly": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-01-jellies/registered/exports/monster_jelly.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-01-jellies/registered/exports/monster_jelly_icon_S.png"
+    },
+    "monster_jelly_ember": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-01-jellies/revision-2/registered/exports/monster_jelly_ember.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-01-jellies/revision-2/registered/exports/monster_jelly_ember_icon_S.png"
+    },
+    "monster_jelly_frost": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-01-jellies/revision-2/registered/exports/monster_jelly_frost.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-01-jellies/revision-2/registered/exports/monster_jelly_frost_icon_S.png"
+    },
+    "monster_jelly_mud": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-01-jellies/revision-2/registered/exports/monster_jelly_mud.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-01-jellies/revision-2/registered/exports/monster_jelly_mud_icon_S.png"
+    },
+    "monster_jelly_nebula": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_jelly_nebula.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_jelly_nebula_icon_S.png"
+    },
+    "monster_jelly_shade": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-01-jellies/revision-2/registered/exports/monster_jelly_shade.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-01-jellies/revision-2/registered/exports/monster_jelly_shade_icon_S.png"
+    },
+    "monster_lantern_sprite": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_lantern_sprite.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_lantern_sprite_icon_S.png"
+    },
+    "monster_lantern_sprite_moon": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_lantern_sprite_moon.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_lantern_sprite_moon_icon_S.png"
+    },
+    "monster_lotus_sprite": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_lotus_sprite.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_lotus_sprite_icon_S.png"
+    },
+    "monster_mud_eagle": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-21-eagles/registered/exports/monster_mud_eagle.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-21-eagles/registered/exports/monster_mud_eagle_icon_S.png"
+    },
+    "monster_mud_eagle_frosted": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-21-eagles/revision-2/registered/exports/monster_mud_eagle_frosted.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-21-eagles/revision-2/registered/exports/monster_mud_eagle_frosted_icon_S.png"
+    },
+    "monster_ore_golem": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_ore_golem.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_ore_golem_icon_S.png"
+    },
+    "monster_pegasus": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-53-pegasi/registered/exports/monster_pegasus.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-53-pegasi/registered/exports/monster_pegasus_icon_S.png"
+    },
+    "monster_pegasus_midnight": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-53-pegasi/registered/exports/monster_pegasus_midnight.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-53-pegasi/registered/exports/monster_pegasus_midnight_icon_S.png"
+    },
+    "monster_pegasus_rosy": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/rosy_pegasus/exports/monster_pegasus_rosy.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/rosy_pegasus/exports/monster_pegasus_rosy_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/rosy_pegasus/exports/portrait_monster_pegasus_rosy_neutral.png"
+    },
+    "monster_phantom": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-54-phantoms/registered/exports/monster_phantom.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-54-phantoms/registered/exports/monster_phantom_icon_S.png"
+    },
+    "monster_phantom_frosted": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-54-phantoms/registered/exports/monster_phantom_frosted.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-54-phantoms/registered/exports/monster_phantom_frosted_icon_S.png"
+    },
+    "monster_pineapple": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-07-pineapples/registered/exports/monster_pineapple.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-07-pineapples/registered/exports/monster_pineapple_icon_S.png"
+    },
+    "monster_pineapple_dragon": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-07-pineapples/registered/exports/monster_pineapple_dragon.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-07-pineapples/registered/exports/monster_pineapple_dragon_icon_S.png"
+    },
+    "monster_pineapple_frost": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-07-pineapples/registered/exports/monster_pineapple_frost.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-07-pineapples/registered/exports/monster_pineapple_frost_icon_S.png"
+    },
+    "monster_poison_skeleton": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-56-skeletons/registered/exports/monster_poison_skeleton.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-56-skeletons/registered/exports/monster_poison_skeleton_icon_S.png"
+    },
+    "monster_poison_skeleton_crimson": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-56-skeletons/registered/exports/monster_poison_skeleton_crimson.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-56-skeletons/registered/exports/monster_poison_skeleton_crimson_icon_S.png"
+    },
+    "monster_poison_skeleton_ember": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-56-skeletons/registered/exports/monster_poison_skeleton_ember.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-56-skeletons/registered/exports/monster_poison_skeleton_ember_icon_S.png"
+    },
+    "monster_poison_skeleton_frost": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-56-skeletons/registered/exports/monster_poison_skeleton_frost.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-56-skeletons/registered/exports/monster_poison_skeleton_frost_icon_S.png"
+    },
+    "monster_poison_skeleton_grave": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-56-skeletons/registered/exports/monster_poison_skeleton_grave.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-56-skeletons/registered/exports/monster_poison_skeleton_grave_icon_S.png"
+    },
+    "monster_poison_skeleton_sunny": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-56-skeletons/registered/exports/monster_poison_skeleton_sunny.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-56-skeletons/registered/exports/monster_poison_skeleton_sunny_icon_S.png"
+    },
+    "monster_red_bull": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-45-bulls/registered/exports/monster_red_bull.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-45-bulls/registered/exports/monster_red_bull_icon_S.png"
+    },
+    "monster_red_bull_black": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-45-bulls/registered/exports/monster_red_bull_black.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-45-bulls/registered/exports/monster_red_bull_black_icon_S.png"
+    },
+    "monster_red_bull_shadow": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-45-bulls/registered/exports/monster_red_bull_shadow.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-45-bulls/registered/exports/monster_red_bull_shadow_icon_S.png"
+    },
+    "monster_shardwing_bat": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_shardwing_bat.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_shardwing_bat_icon_S.png"
+    },
+    "monster_shardwing_bat_gloom": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_shardwing_bat_gloom.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_shardwing_bat_gloom_icon_S.png"
+    },
+    "monster_shardwing_bat_rose": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_shardwing_bat_rose.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_shardwing_bat_rose_icon_S.png"
+    },
+    "monster_snowman": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/snowman/exports/monster_snowman.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/snowman/exports/monster_snowman_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/snowman/exports/portrait_monster_snowman_neutral.png"
+    },
+    "monster_snowman_shadow": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-55-snowmen/registered/exports/monster_snowman_shadow.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-55-snowmen/registered/exports/monster_snowman_shadow_icon_S.png"
+    },
+    "monster_temple_jelly": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-03-sacred-slimes/registered/exports/monster_temple_jelly.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-03-sacred-slimes/registered/exports/monster_temple_jelly_icon_S.png"
+    },
+    "monster_tree_snake": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-24-snakes/registered/exports/monster_tree_snake.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-24-snakes/registered/exports/monster_tree_snake_icon_S.png"
+    },
+    "monster_tree_snake_earth": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-24-snakes/registered/exports/monster_tree_snake_earth.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-24-snakes/registered/exports/monster_tree_snake_earth_icon_S.png"
+    },
+    "monster_tree_snake_light": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-24-snakes/registered/exports/monster_tree_snake_light.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-24-snakes/registered/exports/monster_tree_snake_light_icon_S.png"
+    },
+    "monster_tree_snake_sunny": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-24-snakes/revision-2/registered/exports/monster_tree_snake_sunny.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-24-snakes/revision-2/registered/exports/monster_tree_snake_sunny_icon_S.png"
+    },
+    "monster_treefrog": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-41-treefrogs/registered/exports/monster_treefrog.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-41-treefrogs/registered/exports/monster_treefrog_icon_S.png"
+    },
+    "monster_treefrog_blue": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-41-treefrogs/registered/exports/monster_treefrog_blue.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-41-treefrogs/registered/exports/monster_treefrog_blue_icon_S.png"
+    },
+    "monster_treefrog_crimson": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-41-treefrogs/registered/exports/monster_treefrog_crimson.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-41-treefrogs/registered/exports/monster_treefrog_crimson_icon_S.png"
+    },
+    "monster_treefrog_gold": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-41-treefrogs/registered/exports/monster_treefrog_gold.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-41-treefrogs/registered/exports/monster_treefrog_gold_icon_S.png"
+    },
+    "monster_treefrog_shadow": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-41-treefrogs/registered/exports/monster_treefrog_shadow.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-41-treefrogs/registered/exports/monster_treefrog_shadow_icon_S.png"
+    },
+    "monster_treefrog_snow": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-41-treefrogs/registered/exports/monster_treefrog_snow.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-41-treefrogs/registered/exports/monster_treefrog_snow_icon_S.png"
+    },
+    "monster_water_slug": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-42-water-slugs/registered/exports/monster_water_slug.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-42-water-slugs/registered/exports/monster_water_slug_icon_S.png"
+    },
+    "monster_water_slug_starry": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-42-water-slugs/registered/exports/monster_water_slug_starry.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-42-water-slugs/registered/exports/monster_water_slug_starry_icon_S.png"
+    },
+    "monster_werewolf": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-27-wolves/registered/exports/monster_werewolf.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-27-wolves/registered/exports/monster_werewolf_icon_S.png"
+    },
+    "monster_werewolf_amber": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-27-wolves/registered/exports/monster_werewolf_amber.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-27-wolves/registered/exports/monster_werewolf_amber_icon_S.png"
+    },
+    "monster_wisp": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/wisp/exports/monster_wisp.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/wisp/exports/monster_wisp_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/wisp/exports/portrait_monster_wisp_neutral.png"
+    },
+    "monster_wisp_rosy": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-43-wisps/registered/exports/monster_wisp_rosy.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-43-wisps/registered/exports/monster_wisp_rosy_icon_S.png"
+    },
+    "monster_wood_crab": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/wood_crab/exports/monster_wood_crab.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/wood_crab/exports/monster_wood_crab_icon_S.png",
+      "portrait": "cartoon-remaining-20261207/creatures/batch-09-unified-overlaps/wood_crab/exports/portrait_monster_wood_crab_neutral.png"
+    },
+    "monster_wood_crab_fire": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-20-crabs/revision-2/registered/exports/monster_wood_crab_fire.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-20-crabs/revision-2/registered/exports/monster_wood_crab_fire_icon_S.png"
+    },
+    "monster_wood_crab_rosy": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-20-crabs/revision-2/registered/exports/monster_wood_crab_rosy.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-20-crabs/revision-2/registered/exports/monster_wood_crab_rosy_icon_S.png"
+    },
+    "monster_wood_hog": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-26-hogs/registered/exports/monster_wood_hog.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-26-hogs/registered/exports/monster_wood_hog_icon_S.png"
+    },
+    "monster_wood_hog_violet": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-26-hogs/revision-2/registered/exports/monster_wood_hog_violet.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-26-hogs/revision-2/registered/exports/monster_wood_hog_violet_icon_S.png"
+    },
+    "monster_wood_monkey": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-22-monkeys/registered/exports/monster_wood_monkey.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-22-monkeys/registered/exports/monster_wood_monkey_icon_S.png"
+    },
+    "monster_wood_monkey_night": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-22-monkeys/revision-2/registered/exports/monster_wood_monkey_night.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-22-monkeys/revision-2/registered/exports/monster_wood_monkey_night_icon_S.png"
+    },
+    "monster_wood_monkey_shadow": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-22-monkeys/registered/exports/monster_wood_monkey_shadow.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-22-monkeys/registered/exports/monster_wood_monkey_shadow_icon_S.png"
+    },
+    "monster_wooden_puppet": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_wooden_puppet.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_wooden_puppet_icon_S.png"
+    },
+    "monster_yellow_butterfly": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-05-butterflies/registered/exports/monster_yellow_butterfly.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-05-butterflies/registered/exports/monster_yellow_butterfly_icon_S.png"
+    },
+    "monster_yellow_butterfly_crimson": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-05-butterflies/registered/exports/monster_yellow_butterfly_crimson.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-05-butterflies/registered/exports/monster_yellow_butterfly_crimson_icon_S.png"
+    },
+    "monster_yellow_butterfly_dawn": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_yellow_butterfly_dawn.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_yellow_butterfly_dawn_icon_S.png"
+    },
+    "monster_yellow_butterfly_red": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-05-butterflies/registered/exports/monster_yellow_butterfly_red.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-05-butterflies/registered/exports/monster_yellow_butterfly_red_icon_S.png"
+    },
+    "monster_yellow_butterfly_star": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_yellow_butterfly_star.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-70-late-lands/revision-3/exports/monster_yellow_butterfly_star_icon_S.png"
+    },
+    "npc_banker": {
+      "sheet": "cartoon-npcs-20261205/batch-2-standing-r1/sheets/npc_banker.png",
+      "handoff": "static-completion/existing-compliant-handoff.json",
+      "portrait": "cartoon-npcs-20261205/batch-2-portraits-r1/portrait_npc_banker_neutral.png"
+    },
+    "npc_banker_dwarf": {
+      "sheet": "cartoon-npcs-20261205/ingothold-dwarves/art-designer-1-services/batch-03-gunnar/exports/npc_banker_dwarf_stand.png",
+      "handoff": "ingothold-dwarves/art-designer-1-services/HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/ingothold-dwarves/art-designer-1-services/batch-03-gunnar/exports/portrait_npc_banker_dwarf_neutral.png"
+    },
+    "npc_barber": {
+      "sheet": "cartoon-npcs-20261205/batch-1-standing/npc_barber.png",
+      "handoff": "static-completion/existing-compliant-handoff.json",
+      "portrait": "cartoon-npcs-20261205/portraits/portrait_npc_barber_neutral.png"
+    },
+    "npc_barber_dwarf": {
+      "sheet": "cartoon-npcs-20261205/ingothold-dwarves/art-designer-1-services/batch-02-thorne/exports/npc_barber_dwarf_stand.png",
+      "handoff": "ingothold-dwarves/art-designer-1-services/HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/ingothold-dwarves/art-designer-1-services/batch-02-thorne/exports/portrait_npc_barber_dwarf_neutral.png"
+    },
+    "npc_beekeeper_barnaby": {
+      "sheet": "cartoon-npcs-20261205/batch-3-standing-r1/sheets/npc_beekeeper_barnaby.png",
+      "handoff": "static-completion/existing-compliant-handoff.json",
+      "portrait": "cartoon-npcs-20261205/batch-3-portraits-r1/portrait_npc_beekeeper_barnaby_neutral.png"
+    },
+    "npc_bellringer_prue": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-20-prue/exports/npc_bellringer_prue.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-20-prue/exports/portrait_npc_bellringer_prue_neutral.png"
+    },
+    "npc_chief_dwarf": {
+      "sheet": "cartoon-npcs-20261205/ingothold-dwarves/review-02-chief-static/npc_chief_dwarf_stand.png",
+      "review": "Designer PASS 3ad66139",
+      "portrait": "cartoon-npcs-20261205/ingothold-dwarves/review-02-chief-static/portrait_npc_chief_dwarf_neutral.png"
+    },
+    "npc_confectioner_clementine": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-31-clementine/exports/npc_confectioner_clementine.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-31-clementine/exports/portrait_npc_confectioner_clementine_neutral.png"
+    },
+    "npc_diviner": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-02-diviner/exports/npc_diviner.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-02-diviner/exports/portrait_npc_diviner_neutral.png"
+    },
+    "npc_eelcatcher_ida": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-17-ida/exports/npc_eelcatcher_ida.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-17-ida/exports/portrait_npc_eelcatcher_ida_neutral.png"
+    },
+    "npc_elder": {
+      "sheet": "cartoon-npcs-20261205/batch-1-standing/npc_elder.png",
+      "handoff": "static-completion/existing-compliant-handoff.json",
+      "portrait": "cartoon-npcs-20261205/portraits/portrait_npc_elder_neutral.png"
+    },
+    "npc_festival_selene": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-28-selene/exports/npc_festival_selene.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-28-selene/exports/portrait_npc_festival_selene_neutral.png"
+    },
+    "npc_fishwife_marla": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-06-marla/exports/npc_fishwife_marla.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-06-marla/exports/portrait_npc_fishwife_marla_neutral.png"
+    },
+    "npc_frog_prince": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-15-frog-prince/exports/npc_frog_prince.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-15-frog-prince/exports/portrait_npc_frog_prince_neutral.png"
+    },
+    "npc_gemcutter_iolanthe": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-26-iolanthe/exports/npc_gemcutter_iolanthe.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-26-iolanthe/exports/portrait_npc_gemcutter_iolanthe_neutral.png"
+    },
+    "npc_healer": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-03-healer/exports/npc_healer.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-03-healer/exports/portrait_npc_healer_neutral.png"
+    },
+    "npc_healer_dwarf": {
+      "sheet": "cartoon-npcs-20261205/ingothold-dwarves/art-designer-1-services/batch-01-brunhild/exports/npc_healer_dwarf_stand.png",
+      "handoff": "ingothold-dwarves/art-designer-1-services/HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/ingothold-dwarves/art-designer-1-services/batch-01-brunhild/exports/portrait_npc_healer_dwarf_neutral.png"
+    },
+    "npc_herbalist_mungo": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-18-mungo/exports/npc_herbalist_mungo.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-18-mungo/exports/portrait_npc_herbalist_mungo_neutral.png"
+    },
+    "npc_housekeeper_blanche": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-14-blanche/exports/npc_housekeeper_blanche.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-14-blanche/exports/portrait_npc_housekeeper_blanche_neutral.png"
+    },
+    "npc_journeyman": {
+      "sheet": "cartoon-npcs-20261205/batch-2-standing-r1/sheets/npc_journeyman.png",
+      "handoff": "static-completion/existing-compliant-handoff.json",
+      "portrait": "cartoon-npcs-20261205/batch-2-portraits-r1/portrait_npc_journeyman_neutral.png"
+    },
+    "npc_lampseller_kasim": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-23-kasim/exports/npc_lampseller_kasim.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-23-kasim/exports/portrait_npc_lampseller_kasim_neutral.png"
+    },
+    "npc_lampwright_fenwick": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-08-fenwick/exports/npc_lampwright_fenwick.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-08-fenwick/exports/portrait_npc_lampwright_fenwick_neutral.png"
+    },
+    "npc_little_pig": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-09-little-pig/exports/npc_little_pig.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-09-little-pig/exports/portrait_npc_little_pig_neutral.png"
+    },
+    "npc_little_red": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-32-little-red/exports/npc_little_red.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-32-little-red/exports/portrait_npc_little_red_neutral.png"
+    },
+    "npc_mayor": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-11-mayor/exports/npc_mayor.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-11-mayor/exports/portrait_npc_mayor_neutral.png"
+    },
+    "npc_miller_rosie": {
+      "sheet": "cartoon-npcs-20261205/batch-3-standing-r1/sheets/npc_miller_rosie.png",
+      "handoff": "static-completion/existing-compliant-handoff.json",
+      "portrait": "cartoon-npcs-20261205/batch-3-portraits-r1/portrait_npc_miller_rosie_neutral.png"
+    },
+    "npc_miner_dunmore_dwarf": {
+      "sheet": "cartoon-npcs-20261205/ingothold-dwarves/review-08-dunmore-static/npc_miner_dunmore_dwarf_stand.png",
+      "review": "Designer PASS cf37704a"
+    },
+    "npc_orchard_moss": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-10-orchard-moss/exports/npc_orchard_moss.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-10-orchard-moss/exports/portrait_npc_orchard_moss_neutral.png"
+    },
+    "npc_puss_in_boots": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-22-puss/exports/npc_puss_in_boots.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-22-puss/exports/portrait_npc_puss_in_boots_neutral.png"
+    },
+    "npc_ratcatcher_bodkin": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-21-bodkin/exports/npc_ratcatcher_bodkin.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-21-bodkin/exports/portrait_npc_ratcatcher_bodkin_neutral.png"
+    },
+    "npc_smith": {
+      "sheet": "cartoon-npcs-20261205/batch-1-standing/npc_smith.png",
+      "handoff": "static-completion/existing-compliant-handoff.json",
+      "portrait": "cartoon-npcs-20261205/portraits/revision-2-smith/portrait_npc_smith_neutral.png"
+    },
+    "npc_smith_dwarf": {
+      "sheet": "cartoon-npcs-20261205/ingothold-dwarves/review-06-smith-static/npc_smith_dwarf_stand.png",
+      "review": "Designer PASS cf37704a",
+      "portrait": "cartoon-npcs-20261205/ingothold-dwarves/review-06-smith-static/portrait_npc_smith_dwarf_neutral.png"
+    },
+    "npc_stargazer_bellamy": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-29-bellamy/exports/npc_stargazer_bellamy.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-29-bellamy/exports/portrait_npc_stargazer_bellamy_neutral.png"
+    },
+    "npc_toymaker": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-12-toymaker/exports/npc_toymaker.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-12-toymaker/exports/portrait_npc_toymaker_neutral.png"
+    },
+    "npc_trader": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-04-trader/exports/npc_trader.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-04-trader/exports/portrait_npc_trader_neutral.png"
+    },
+    "npc_trader_dwarf": {
+      "sheet": "cartoon-npcs-20261205/ingothold-dwarves/review-07-forge-static/npc_trader_dwarf_stand.png",
+      "review": "Designer PASS cf37704a",
+      "portrait": "cartoon-npcs-20261205/ingothold-dwarves/review-07-forge-static/portrait_npc_trader_dwarf_neutral.png"
+    },
+    "npc_ugly_duckling": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-16-duckling/exports/npc_ugly_duckling.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-16-duckling/exports/portrait_npc_ugly_duckling_neutral.png"
+    },
+    "npc_warrior": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-01-warrior/exports/npc_warrior.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-01-warrior/exports/portrait_npc_warrior_neutral.png"
+    },
+    "npc_washerwoman_wenna": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-30-wenna/exports/npc_washerwoman_wenna.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-30-wenna/exports/portrait_npc_washerwoman_wenna_neutral.png"
+    },
+    "npc_weaver": {
+      "sheet": "cartoon-npcs-20261205/batch-1-standing/npc_weaver.png",
+      "handoff": "static-completion/existing-compliant-handoff.json",
+      "portrait": "cartoon-npcs-20261205/portraits/portrait_npc_weaver_neutral.png"
+    },
+    "npc_wellkeeper_samira": {
+      "sheet": "cartoon-npcs-20261205/static-completion/batch-24-samira/exports/npc_wellkeeper_samira.png",
+      "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
+      "portrait": "cartoon-npcs-20261205/static-completion/batch-24-samira/exports/portrait_npc_wellkeeper_samira_neutral.png"
+    },
+    "pet_walk": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-02-bunnies/registered/exports/pet_walk.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-02-bunnies/registered/exports/pet_walk_icon_S.png"
+    },
+    "pet_walk_sakura": {
+      "sheet": "cartoon-remaining-20261207/creatures/batch-02-bunnies/registered/exports/pet_walk_sakura.png",
+      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "kind": "monster",
+      "icon": "cartoon-remaining-20261207/creatures/batch-02-bunnies/registered/exports/pet_walk_sakura_icon_S.png"
+    }
+  }
+}

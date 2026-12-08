@@ -81,6 +81,48 @@ enum Continent {
     /// `def`'s shape on the continent, or nil off it (a cave).
     static func region(of def: MapDef) -> Region? { Content.shared.regions[def.id] }
 
+    /// The lands drawn as rectangles one land at a time (`Region.boxed`; Jurgen, 2026-12-07, option A),
+    /// a pilot first: Meadowbrook and Sunny Meadow. Laid out so in a single-land game only
+    /// (`ContinentScene.singleLand`); the world map keeps every land's own shape (`WorldOverview`).
+    static let boxedLands: Set<String> = [
+        "meadowbrook", "sunny_meadow",
+        // Batch 1 (2026-12-07): the lands round the pilot.
+        "northern_grassland", "pineapple_shore", "twilight_woods", "frog_swamp", "candy_mountain", "valley_of_fear",
+        // Batch 2.
+        "swan_lake", "lotus_land", "goldburg_lake", "smiling_forest", "wolf_lair", "bluebird",
+        // Batch 3.
+        "goldburg", "snow_white_forest", "puppet_hill", "rainbow_city", "genie_desert", "crystal_mountain",
+    ]
+
+    /// Whether `def` is laid out and walked as its whole box (`shape(of:)`).
+    static func isBoxed(_ def: MapDef) -> Bool {
+        ContinentScene.singleLand && boxedLands.contains(def.id)
+    }
+
+    private static var boxes: [String: Region] = [:]
+
+    /// `def`'s shape as it's laid out and walked: its whole box where it's boxed (`isBoxed`), else as
+    /// painted (`region(of:)`). Nil off the continent.
+    static func shape(of def: MapDef) -> Region? {
+        guard let region = region(of: def) else { return nil }
+        guard isBoxed(def), let origin = origin(of: def) else { return region }
+        if let known = boxes[def.id] { return known }
+        let regions = Content.shared.regions
+        let others = lands.filter { $0.def.id != def.id }
+        let shape = region.boxed(claim: { cell in
+            let world = GridPoint(col: cell.col + origin.col, row: cell.row + origin.row)
+            for land in others {
+                let local = GridPoint(col: world.col - land.origin.col, row: world.row - land.origin.row)
+                guard local.col >= 0, local.row >= 0, local.col < land.def.width, local.row < land.def.height,
+                      let other = regions[land.def.id], other.owns(local) else { continue }
+                return other.isRiver(local)
+            }
+            return nil
+        }, exits: Dictionary(def.exits.map { ($0.to, $0.edge) }, uniquingKeysWith: { first, _ in first }))
+        boxes[def.id] = shape
+        return shape
+    }
+
     /// The land a world cell lies in, if any (none: the sea).
     static func owner(atWorld cell: GridPoint) -> MapDef? {
         let regions = Content.shared.regions
@@ -107,7 +149,7 @@ enum Continent {
     /// The lands sharing a stretch of border with `here` (none for a cave), each with the road
     /// across, if one crosses.
     static func neighbours(of here: MapDef) -> [Neighbour] {
-        guard let origin = origin(of: here), let region = region(of: here) else { return [] }
+        guard let origin = origin(of: here), let region = shape(of: here) else { return [] }
         let regions = Content.shared.regions
         // The lands whose boxes come within a cell of here's, with their shapes and offsets.
         let near: [(def: MapDef, region: Region, offset: GridPoint)] = lands.compactMap { land in
@@ -173,9 +215,10 @@ enum Continent {
     }
 
     /// Where `here` lies among the lands, for laying it out off the main actor (`WorldMap`): its shape,
-    /// and which land holds each cell of its box and the margin round it. Nil for a cave.
-    static func neighbourhood(of here: MapDef) -> Neighbourhood? {
-        guard let origin = origin(of: here), let region = region(of: here) else { return nil }
+    /// and which land holds each cell of its box and the margin round it. Nil for a cave. `boxed`: as
+    /// it's laid out and walked (`shape(of:)`); false, as painted (the world map's).
+    static func neighbourhood(of here: MapDef, boxed: Bool = true) -> Neighbourhood? {
+        guard let origin = origin(of: here), let region = boxed ? shape(of: here) : region(of: here) else { return nil }
         let regions = Content.shared.regions
         let margin = region.margin
         let width = here.width + 2 * margin, height = here.height + 2 * margin
@@ -200,6 +243,14 @@ enum Continent {
             guard any else { continue }
             ids.append(land.def.id)
             blends.append(land.def.theme.blend ?? Seam.blend)
+        }
+        // A land as its box: every cell of it its own, whoever's shape had it.
+        if region.isBoxed, let index = ids.firstIndex(of: here.id).map(Int16.init) {
+            for row in 0..<here.height {
+                for col in 0..<here.width where region.owns(GridPoint(col: col, row: row)) {
+                    owners[(row + margin) * width + col + margin] = index
+                }
+            }
         }
         return Neighbourhood(region: region, origin: origin, lands: ids, owners: owners, blends: blends)
     }

@@ -404,8 +404,17 @@ final class BattleScene: SKScene {
         let ids = Set(group.map(\.id))
         let followers = group.filter { fighter in fighter.ownerID.map { ids.contains($0) } == true }
         guard !followers.isEmpty else {
-            if isPortrait, !group.contains(where: { actors[$0.id]?.isBoss == true }) {
+            let bosses = group.filter { actors[$0.id]?.isBoss == true }
+            if isPortrait, bosses.isEmpty {
                 arrangeStaggered(group, around: center, facing: facing)
+            } else if isPortrait, bosses.count == 1, group.count >= 4 {
+                // A boss with a crowd (the designer, 2026-12-08: in a line of five behind the cartoon oak,
+                // the minions' nameplates ran into each other on an SE): the crowd staggered across the
+                // screen behind, the boss alone in front, in the middle.
+                let away: CGFloat = facing == .down ? 1 : -1
+                arrangeStaggered(group.filter { actors[$0.id]?.isBoss != true },
+                                 around: CGPoint(x: center.x, y: center.y + away * 34 * fieldScale), facing: facing)
+                place(bosses[0], at: CGPoint(x: center.x, y: center.y - away * 52 * fieldScale), facing: facing)
             } else {
                 arrange(rows: rows(of: group), around: center, facing: facing)
             }
@@ -545,8 +554,12 @@ final class BattleScene: SKScene {
         let ids = Set(group.map(\.id))
         let followers = group.filter { fighter in fighter.ownerID.map { ids.contains($0) } == true }
         guard !followers.isEmpty else {
-            if isPortrait, !group.contains(where: { actors[$0.id]?.isBoss == true }) {
+            let bosses = group.filter { actors[$0.id]?.isBoss == true }.count
+            if isPortrait, bosses == 0 {
                 return Self.formationRows(group.count).map { (count: $0, overhang: 0) }
+            }
+            if isPortrait, bosses == 1, group.count >= 4 {
+                return (Self.formationRows(group.count - 1) + [1]).map { (count: $0, overhang: 0) }
             }
             return rows(of: group).map { (count: $0.count, overhang: 0) }
         }
@@ -1689,7 +1702,7 @@ final class BattleActor: SKNode {
         isBoss = BattleController.isBoss(fighter)
         let size = cycle.size * (isBoss ? 3 : 2)
         sprite = SKSpriteNode(texture: cycle.standing(.down), size: size)
-        sprite.anchorPoint = cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.05) : ChibiMotion.anchor
+        sprite.anchorPoint = cycle.anchor ?? (cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.05) : ChibiMotion.anchor)
         // Everyone with MP shows it in a blue bar under their HP.
         bar = HealthBar(width: 44, level: fighter.level, mana: fighter.stats.mp > 0)
         // Every ground circle is seen from the same angle: its height keeps to its width, so a

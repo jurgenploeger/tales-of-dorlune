@@ -11,5 +11,6 @@
   "quests": ["title", "description", "text"],
   "rewards": ["greeting"],
   "skills": ["name", "description"],
-  "titles": ["name"]
+  "titles": ["name"],
+  "achievements": ["name", "text"]
 }

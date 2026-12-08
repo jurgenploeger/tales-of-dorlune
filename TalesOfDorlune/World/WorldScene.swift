@@ -1029,6 +1029,20 @@ final class WorldScene: SKScene {
         return UIColor(red: channel[0], green: channel[1], blue: channel[2], alpha: 1)
     }
 
+    /// The dark outside a land drawn on its own (`ContinentScene.singleLand`): a deep shade of its ground's
+    /// own colour (Jurgen, 2026-12-07: "dark land-tinted", after the designer's review: the pale haze
+    /// washed out the HUD and hid the land's edge), a cave's as `fogColor`.
+    static func edgeFogColor(from texture: SKTexture, cave: Bool) -> UIColor {
+        if cave { return fogColor(from: texture, cave: true) }
+        let (r, g, b) = averageColor(of: texture)
+        var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+        UIColor(red: r, green: g, blue: b, alpha: 1).getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+        // A deep shade at one depth whatever the ground (sand and snow went muddy, multiplied down),
+        // richer than the ground so it doesn't read grey; a near-white ground (snow) a cool slate.
+        if saturation < 0.15 { return UIColor(hue: 0.6, saturation: 0.38, brightness: 0.26, alpha: 1) }
+        return UIColor(hue: hue, saturation: min(1, saturation * 1.25), brightness: min(brightness * 0.3, 0.27), alpha: 1)
+    }
+
     private func placeFence() {
         guard !map.fenceCells.isEmpty else { return }
         let before = Set(world.children.map { ObjectIdentifier($0) })

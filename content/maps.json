@@ -2075,6 +2075,7 @@
       "music": "shore",
       "theme": {
         "ground": "tile_sand",
+        "mist": "#3d2512",
         "chest": "chest_beach",
         "path": "tile_path",
         "accent": "tile_shells",
@@ -7908,7 +7909,7 @@
           "id": "goldburg_healer",
           "name": "Healer Brunhild",
           "role": "healer",
-          "art": "npc_healer",
+          "art": "npc_healer_dwarf",
           "x": -6,
           "y": 3,
           "greeting": "Hammer-bruised? Sit down, I'll patch you up."
@@ -7917,7 +7918,7 @@
           "id": "goldburg_barber",
           "name": "Barber Thorne",
           "role": "barber",
-          "art": "npc_barber",
+          "art": "npc_barber_dwarf",
           "x": -6,
           "y": -3,
           "price": 1000,
@@ -7927,7 +7928,7 @@
           "id": "goldburg_banker",
           "name": "Banker Gunnar",
           "role": "bank",
-          "art": "npc_banker",
+          "art": "npc_banker_dwarf",
           "x": -8,
           "y": 7,
           "greeting": "Dwarven vaults, carved in solid rock. Your gold won't be safer anywhere in the world."
@@ -7936,7 +7937,7 @@
           "id": "goldburg_shop",
           "name": "Dwarven Forge",
           "role": "shop",
-          "art": "npc_trader",
+          "art": "npc_trader_dwarf",
           "x": 6,
           "y": 3,
           "greeting": "Forged in Ingothold, built to last a thousand years!",
@@ -8000,7 +8001,7 @@
           "id": "chief",
           "name": "Chief Brom",
           "role": "quests",
-          "art": "npc_chief",
+          "art": "npc_chief_dwarf",
           "x": 3,
           "y": -4,
           "greeting": "You cleared the cavern? Then Ingothold owes you one, friend."
@@ -8009,7 +8010,7 @@
           "id": "goldburg_smith",
           "name": "Smith Ingot",
           "role": "smith",
-          "art": "npc_smith",
+          "art": "npc_smith_dwarf",
           "x": -2,
           "y": -2,
           "greeting": "Ingothold steel is the finest there is. Show me what you've gathered."
@@ -11343,6 +11344,7 @@
       "music": "meadow",
       "theme": {
         "ground": "tile_grass",
+        "mist": "#3a1631",
         "chest": "chest_candy",
         "path": "tile_sugar_path",
         "accent": "tile_flowers",
