@@ -242,6 +242,8 @@ enum DebugLaunch {
     static var bossWave: Int? { flags["wave"].flatMap { Int($0) } }
     /// `turn=30`: the world map opens turned that many degrees clockwise, as if twisted with two fingers.
     static var mapTurn: Double? { flags["turn"].flatMap(Double.init) }
+    /// The world map opened this close, in points a cell (`mapzoom=4`), or as close as it goes (`mapzoom=max`).
+    static var mapZoom: String? { flags["mapzoom"] }
     /// `arrange`: battles open with the buttons already wiggling, ready to rearrange.
     static var arrangesButtons: Bool { flags["arrange"] != nil }
     /// `dragbutton=guard`: with `arrange`, that button picked up and carried a place and a half left.

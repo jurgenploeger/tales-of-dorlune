@@ -127,14 +127,18 @@ struct WorldAtlas: View {
         var held: CGFloat?
     }
 
-    private var lands: [Land] {
+    private var lands: [Land] { Self.allLands }
+    private static var allLands: [Land] {
         let content = Content.shared
         return content.maps.compactMap { def in content.world[def.id].map { Land(def: def, origin: $0) } }
     }
 
+    /// How many cells the canvas spans across (`bounds`), for the painted map's pixels a cell.
+    static var canvasColumns: Int { canvas.columns }
+    private var bounds: (low: GridPoint, columns: Int, rows: Int) { Self.canvas }
     /// The continent's cells, with a border of sea: its south-west cell and how many it spans.
-    private var bounds: (low: GridPoint, columns: Int, rows: Int) {
-        let all = lands
+    private static var canvas: (low: GridPoint, columns: Int, rows: Int) {
+        let all = allLands
         let sea = 24
         let low = GridPoint(col: (all.map(\.origin.col).min() ?? 0) - sea, row: (all.map(\.origin.row).min() ?? 0) - sea)
         let high = GridPoint(col: (all.map { $0.origin.col + $0.def.width }.max() ?? 0) + sea,
@@ -158,22 +162,25 @@ struct WorldAtlas: View {
     /// shows its pixels at twice their size on the screen (the iOS App Designer, 2026-12-08: an upscale is
     /// soft past that); else 8.
     private var maxScale: CGFloat {
-        guard let curated = Self.curated else { return Self.mostScale }
-        let perCell = CGFloat(curated.width) / CGFloat(max(1, bounds.columns))
-        return max(Self.minScale, min(Self.mostScale, 2 * perCell / UIScreen.main.scale))
+        guard let art = Self.curatedArt else { return Self.mostScale }
+        return max(Self.minScale, min(Self.mostScale, 2 * art.perCell / UIScreen.main.scale))
     }
     /// A painted world map under trial (debug launches only): the picture at the path in the environment's
     /// `TALES_OF_DORLUNE_MAPART`, covering the same canvas of cells as the drawn one (`bounds`), shown in its
     /// place. Pins, names and you are laid over it by cell as before; the minimap keeps the real map.
-    static let curated: CGImage? = {
+    /// The path is a tile manifest or one picture (`MapArtTiles`): never decoded whole while shown, only its
+    /// small overview (`curated`) and the full-size tiles in view.
+    static let curatedArt: MapArtTiles? = {
         #if DEBUG
-        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_MAPART"],
-              let image = UIImage(contentsOfFile: path)?.cgImage else { return nil }
-        return image
+        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_MAPART"]
+        else { return nil }
+        return MapArtTiles.load(path: path, columns: WorldAtlas.canvasColumns)
         #else
         return nil
         #endif
     }()
+    /// The painted map's overview, the whole of it small.
+    static var curated: CGImage? { curatedArt?.overview }
     /// The painted picture's own edge colour (the mean of its outermost rows and columns), filling the
     /// view round it, so where it doesn't reach (fit-all on a tall phone) reads as more of its parchment, not a
     /// slab of another blue (the iOS App Designer, 2026-12-08).
@@ -325,10 +332,16 @@ struct WorldAtlas: View {
                 .overlay(alignment: .topLeading) {
                     if let picture, framing.scale > 0 {
                         // A soft painted map (`MapArt`), smoothed as it's enlarged.
-                        Image(decorative: picture, scale: 1)
-                            .interpolation(.medium)
-                            .resizable()
-                            .frame(width: CGFloat(columns), height: CGFloat(rows))
+                        ZStack(alignment: .topLeading) {
+                            Image(decorative: picture, scale: 1)
+                                .interpolation(.medium)
+                                .resizable()
+                            // Past what the overview holds, the full-size tiles in view over it.
+                            if let art = Self.curatedArt {
+                                MapArtTileLayer(art: art, shown: tilesInView(art, size: size, turned: turned))
+                            }
+                        }
+                            .frame(width: CGFloat(columns), height: CGFloat(rows), alignment: .topLeading)
                             .mask {
                                 // A painted picture's edge feathered into its surround, in cells.
                                 if Self.curatedSurround != nil {
@@ -347,6 +360,18 @@ struct WorldAtlas: View {
             }
         }
         .frame(width: size.width, height: size.height)
+    }
+
+    /// The painted map's tiles under the view (`turned` takes a cell of the map to the view), none while the
+    /// overview holds as many pixels a cell as the screen shows.
+    private func tilesInView(_ art: MapArtTiles, size: CGSize, turned: CGAffineTransform) -> [Int] {
+        guard framing.scale * UIScreen.main.scale > art.overviewPerCell * 1.05 else { return [] }
+        let back = turned.inverted()
+        let corners = [CGPoint.zero, CGPoint(x: size.width, y: 0), CGPoint(x: 0, y: size.height),
+                       CGPoint(x: size.width, y: size.height)].map { $0.applying(back) }
+        let xs = corners.map(\.x), ys = corners.map(\.y)
+        guard let x0 = xs.min(), let x1 = xs.max(), let y0 = ys.min(), let y1 = ys.max() else { return [] }
+        return art.tiles(crossing: CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0).insetBy(dx: -4, dy: -4))
     }
 
     /// Fit the land's extent around its centre. Centring on the hero could clip one coast when
@@ -375,6 +400,9 @@ struct WorldAtlas: View {
         if DebugLaunch.mapFitAll {
             opening.focus = CGPoint(x: CGFloat(columns) / 2, y: CGFloat(rows) / 2)
             opening.scale = clamped(min(size.width / CGFloat(columns), size.height / CGFloat(rows)), in: size)
+        }
+        if let zoom = DebugLaunch.mapZoom {
+            opening.scale = zoom == "max" ? maxScale : clamped(CGFloat(Double(zoom) ?? 1), in: size)
         }
         framing = clampedFocus(opening)
         openingFrame = framing
