@@ -52,6 +52,9 @@ SINGLES = [
     # Meadowbrook's Little Lou, his wooden sword drawn in (NPC-PROGRESS.md NPC-2: eight standing directions PASS).
     ("npc_little_lou", "little-lou-standing-r1/sheets/npc_little_lou.png", None, "Designer PASS, NPC-PROGRESS.md NPC-2"),
 ]
+# Eight bosses' new faces (Jurgen, 2026-12-09: "The new ones look good"): their portraits and their E, SE, S, SW and W
+# cells (N, NE and NW as before) and south icons, over the creature index's. Fallen Star and the other seven keep theirs.
+BOSS_FACES = "boss-face-review-20261209/combined-review-01/manifest.json"
 OUT = os.path.join(ROOT, "art", "cartoon")
 
 
@@ -110,6 +113,17 @@ def main():
         elif art in book and book[art].get("portrait"):
             entry["portrait"] = book[art]["portrait"]
         book[art] = entry
+    faces = os.path.join(SHARED, BOSS_FACES)
+    for m in json.load(open(faces)):
+        art = "boss_" + m["id"]
+        assets = {kind: (os.path.join(os.path.dirname(faces), a["file"]), a["sha256"]) for kind, a in m["assets"].items()}
+        check_sheet(assets["body"][0])
+        assert Image.open(assets["portrait"][0]).size == (384, 480), assets["portrait"][0]
+        book[art] = dict(book.get(art, {}),
+                         sheet=copy(*assets["body"], f"{OUT}/statics/{art}.png"),
+                         icon=copy(*assets["icon"], f"{OUT}/statics/icons/{art}.png"),
+                         portrait=copy(*assets["portrait"], f"{OUT}/portraits/portrait_{art}_neutral.png"),
+                         handoff=BOSS_FACES)
     with open(f"{OUT}/statics.json", "w") as f:
         json.dump({"_about": "Final cartoon statics and where they came from (tools/cartoon_statics.py).",
                    "statics": dict(sorted(book.items()))}, f, indent=2)
