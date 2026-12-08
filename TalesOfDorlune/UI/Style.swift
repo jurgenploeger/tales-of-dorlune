@@ -432,7 +432,52 @@ struct WindowTitle: View {
         return Text(title) + Text("  " + detail).font(HUDStyle.font(13)).foregroundStyle(PaperInk.matching(tint))
     }
 
+    /// In the kit's frame (`FairyFrame`): a title on the bar stands in its fixed 48-point band, on one line.
+    private var fairyBar: Bool { bar && FairyFrame.enabled }
+
     var body: some View {
+        if fairyBar {
+            fairyBody
+        } else {
+            classicBody
+        }
+    }
+
+    /// The kit's header: cream lettering in the band above its painted rule (about 10 to 42 points down),
+    /// shrinking rather than wrapping, so the band never changes height (`FairyFrame.header`).
+    private var fairyBody: some View {
+        HStack(spacing: 8) {
+            Sparkle(size: 12)
+            text
+                .font(HUDStyle.title(17))
+                .foregroundStyle(PaperInk.fixed(HUDStyle.cream))
+                .shadow(color: Color.black.opacity(0.45), radius: 0, x: 0, y: 1.5)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            if let badge {
+                Text(badge)
+                    .font(HUDStyle.font(12))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .frame(minWidth: 24)
+                    .background(Capsule().fill(badgeFill ?? HUDStyle.frameDark))
+                    .fixedSize()
+                    .accessibilityLabel(L("{count} in all", ["count": badge]))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, leadingInset + Self.cornerLeaf)
+        .padding(.trailing, OrangeCloseButton.room + 8 + trailingRoom)
+        .frame(height: FairyFrame.header - 4)
+        .padding(.top, 4)
+        .background { WindowBar(sageInlay: sageInlay) }
+        .accessibilityAddTraits(.isHeader)
+        .preference(key: WindowCloseKey.self, value: onClose.map { WindowCloseKey.Action(run: $0) })
+    }
+
+    private var classicBody: some View {
         HStack(spacing: 8) {
             if bar { Sparkle(size: 12) }
             text
@@ -480,6 +525,19 @@ struct WindowBar: View {
     var sageInlay = false
 
     var body: some View {
+        if FairyFrame.enabled {
+            // The kit's frame paints its own header band (`FairyWindowArt`): nothing here but the word that
+            // this window has one.
+            Color.clear
+                .preference(key: FairyHeaderKey.self, value: true)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        } else {
+            classic
+        }
+    }
+
+    private var classic: some View {
         // Chocolate edged in gold (direction B, the user, 2026-12-05), lit faintly along its top.
         Rectangle()
             .fill(HUDStyle.barGradient)
@@ -505,6 +563,20 @@ struct GlassCard: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        if FairyFrame.enabled {
+            // Stand-in until the kit's plates are drawn: sunk into the blue glass, darker than it, so the
+            // window's cream text reads on it.
+            shape.fill(Color.black.opacity(lit ? 0.14 : 0.24))
+                .overlay {
+                    if gold { shape.strokeBorder(HUDStyle.gold, lineWidth: 2) }
+                    else { shape.strokeBorder(Color.white.opacity(0.14), lineWidth: 1) }
+                }
+        } else {
+            classic(shape)
+        }
+    }
+
+    private func classic(_ shape: RoundedRectangle) -> some View {
         // A white card on the paper fading to cream, in the paper's honey line, its shade under it
         // (direction B, the user, 2026-12-05).
         shape
@@ -735,8 +807,9 @@ struct OrangeCloseButton: View {
     /// How far out past a window's top-right corner the button sits, both ways: its round hangs 4
     /// points over the frame.
     static let overhang: CGFloat = 9
-    /// The room it covers inside the window along the top edge, to keep a title or tabs clear of.
-    static let room: CGFloat = 26
+    /// The room it covers inside the window along the top edge, to keep a title or tabs clear of; the
+    /// kit's (`FairyFrame`) 44-point hit box 6 in from the side, less the 8 every title adds.
+    static var room: CGFloat { FairyFrame.enabled ? FairyFrame.closeHit + FairyFrame.closeSide - 8 : 26 }
 }
 
 extension View {
@@ -746,8 +819,13 @@ extension View {
     /// of the corner (`OrangeCloseButton.room`).
     func windowCloseButton(_ action: @escaping () -> Void) -> some View {
         overlay(alignment: .topTrailing) {
-            OrangeCloseButton(action: action)
-                .offset(x: OrangeCloseButton.overhang, y: -OrangeCloseButton.overhang)
+            if FairyFrame.enabled {
+                // The kit's close button, inside the corner.
+                FairyCloseButton(action: action)
+            } else {
+                OrangeCloseButton(action: action)
+                    .offset(x: OrangeCloseButton.overhang, y: -OrangeCloseButton.overhang)
+            }
         }
     }
 }
@@ -1361,7 +1439,16 @@ extension View {
     /// The game's window around this content: deep-blue glass behind it, the content clipped to the
     /// window's shape, and the frame drawn over it all the way round, and its title's close button
     /// (`WindowTitle`) over the corner. Every modal and dialog uses it.
+    @ViewBuilder
     func gameWindow(_ shape: some InsettableShape) -> some View {
+        if FairyFrame.enabled {
+            modifier(FairyWindow())
+        } else {
+            classicGameWindow(shape)
+        }
+    }
+
+    private func classicGameWindow(_ shape: some InsettableShape) -> some View {
         onPaper()
             .clipShape(shape)
             .background(shape.fill(HUDStyle.glass).shadow(color: HUDStyle.outline.opacity(0.4), radius: 9, x: 0, y: 5))

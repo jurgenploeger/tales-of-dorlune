@@ -155,7 +155,10 @@ struct NPCDialogView: View {
     /// The prototype dialogue (the user, 2026-12-01, after Caramel): the character big above a flat parchment
     /// box, overlapping its top edge, a name tab on the box's top-left corner, the world dimmed.
     /// Debug flag `parchment`.
-    private var parchment: Bool { DebugLaunch.parchmentDialogue }
+    /// Not in the kit's frame (`FairyFrame`, debug `fairyui`): speech takes its plain variant instead.
+    private var parchment: Bool { DebugLaunch.parchmentDialogue && !FairyFrame.enabled }
+    /// The speech window in the kit's plain frame (`FairyFrame`).
+    private var fairy: Bool { FairyFrame.enabled }
     private static let parchmentColor = Color(red: 0.98, green: 0.94, blue: 0.84)
     /// Every parchment conversation's box this tall (the user, 2026-12-02: "The conversation boxes should always have
     /// the same height"): room for three lines and a row of buttons; only more than that (a quest's offer) grows it.
@@ -226,12 +229,15 @@ struct NPCDialogView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(parchment ? PaperInk.fixed(HUDStyle.ink) : HUDStyle.text)
-        .onPaper()
-        .clipShape(window)
+        // In the kit's frame (`FairyFrame`, debug `fairyui`): its plain variant, cream text on its glass.
+        .environment(\.onPaper, !fairy)
+        .clipShape(fairy ? AnyShape(FairyFrame.pane) : AnyShape(window))
         // The frame all the way round, like every window's (`gameWindow`), the close button over its corner.
         // The prototype: flat parchment with a thin dark border, no glow.
-        .background(parchment ? AnyView(window.fill(Self.parchmentColor)) : AnyView(window.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)))
-        .overlay { if parchment { window.strokeBorder(HUDStyle.ink, lineWidth: 2) } else { WoodFrame() } }
+        .background(parchment ? AnyView(window.fill(Self.parchmentColor))
+                    : fairy ? AnyView(FairyWindowArt(titled: false))
+                    : AnyView(window.fill(HUDStyle.glass).shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)))
+        .overlay { if parchment { window.strokeBorder(HUDStyle.ink, lineWidth: 2) } else if !fairy { WoodFrame() } }
         .overlay(alignment: .topLeading) {
             if parchment {
                 // A line of no height along the box's top edge, the name tab's foot on it: the tab stands wholly
@@ -260,8 +266,12 @@ struct NPCDialogView: View {
         // The close button over its corner; none while a boss has you cornered.
         .overlay(alignment: .topTrailing) {
             if !cornered {
-                OrangeCloseButton(action: onClose)
-                    .offset(x: OrangeCloseButton.overhang, y: -OrangeCloseButton.overhang)
+                if fairy {
+                    FairyCloseButton(action: onClose)
+                } else {
+                    OrangeCloseButton(action: onClose)
+                        .offset(x: OrangeCloseButton.overhang, y: -OrangeCloseButton.overhang)
+                }
             }
         }
         // Opens as every window does.

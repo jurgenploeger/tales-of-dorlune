@@ -259,6 +259,8 @@ enum DebugLaunch {
     /// `nocartoon`: the pixel hero whatever the setting says, for captures.
     static var noCartoonHero: Bool { flags["nocartoon"] != nil }
     static var cartoonDye: String? { flags["cartoondye"] }
+    /// `fairyui`: windows in Art Designer 2's Fairyland frame kit 01 (`FairyFrame`), not yet in play.
+    static var fairyUI: Bool { flags["fairyui"] != nil }
     /// `cartoonworld`: the cartoon repaints of the starting land's trees and bushes (art/cartoon/props) and
     /// Meadowbrook's cartoon gate (art/cartoon/gate) instead of the pixel art, not yet in play.
     /// Outside a debug launch, Settings > Advanced's Cartoon world (`GameSettings.cartoonWorld`), as it was
