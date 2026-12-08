@@ -790,7 +790,7 @@ struct OrangeCloseButton: View {
     var body: some View {
         Button(action: action) {
             // Style A's glossy round in orange, a white cross on it (the user, 2026-12-03: every button glossy).
-            GameRoundTile(tint: HUDStyle.orange, size: 30) {
+            GameRoundTile(tint: HUDStyle.orange, size: 30, fairy: false) {
                 IconImage(.close, size: 14)
                     .foregroundStyle(.white)
                     .shadow(color: HUDStyle.ink.opacity(0.6), radius: 0, x: 0, y: 1)
@@ -876,6 +876,10 @@ nonisolated enum RoundTile {
 struct GameRoundTile<Picture: View>: View {
     let tint: Color
     let size: CGFloat
+    /// In Art Designer 2's HUD (`FairyHUD`), the button's own face, drawn whole in place of the picture.
+    var face: UIImage? = nil
+    /// Drawn in Art Designer 2's HUD where it's on (not the orange close button: orange means closing).
+    var fairy = true
     @ViewBuilder let picture: () -> Picture
 
     private var line: CGFloat { max(1.5, size * 0.025) }
@@ -885,6 +889,14 @@ struct GameRoundTile<Picture: View>: View {
     private var disc: CGFloat { size - 2 * (line + rim) }
 
     var body: some View {
+        if fairy && FairyHUD.enabled {
+            FairyRoundFace(face: face, size: size, picture: picture)
+        } else {
+            carved
+        }
+    }
+
+    private var carved: some View {
         ZStack {
             Circle()
                 .fill(RoundTile.outline)
@@ -1036,7 +1048,7 @@ struct FLIconButton: View {
     private var tile: some View {
         Group {
             // Style A's round tile, as in battle (the user, 2026-12-01; every round button, 2026-12-03).
-            GameRoundTile(tint: RoundTile.commandTint, size: size) {
+            GameRoundTile(tint: RoundTile.commandTint, size: size, face: FairyHUD.face(icon, inBattle: false)) {
                 GameControlArt(icon: icon, size: size * RoundTile.inner)
             }
             .contentShape(Circle())

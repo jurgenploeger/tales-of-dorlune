@@ -66,10 +66,10 @@ struct MoreButtonFace: View {
 
     var body: some View {
         Group {
-            if GameControlArt.approvedImage(inBattle ? "more" : "menu", inBattle: inBattle) != nil {
+            if !FairyHUD.enabled, GameControlArt.approvedImage(inBattle ? "more" : "menu", inBattle: inBattle) != nil {
                 GameControlArt(icon: .more, size: inBattle ? size : 48, inBattle: inBattle)
             } else {
-                GameRoundTile(tint: RoundTile.commandTint, size: size) {
+                GameRoundTile(tint: RoundTile.commandTint, size: size, face: FairyHUD.face(.more, inBattle: inBattle)) {
                     GameControlArt(icon: .more, size: size * RoundTile.inner, inBattle: inBattle)
                 }
                 .brightness(pressed ? RoundTile.pressedDarken : 0)

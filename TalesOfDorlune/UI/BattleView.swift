@@ -481,18 +481,28 @@ private struct TurnRing: View {
             let share = CGFloat(min(1, shown / max(window, 1)))
             let urgent = deadline != nil && left <= TurnClockPill.urgentSeconds
             ZStack {
-                // The carved timer ring (tools/hud_game_art.py), the time left a line along it.
-                Image("WoodTimerRing").resizable().padding(-Self.lineWidth)
                 let arc = Circle().trim(from: 0, to: share)
-                let progress = Self.lightProgress
-                let finalSeconds = Self.lightUrgent
-                ZStack {
-                    arc.stroke(!urgent ? Self.warmIvory : Self.deepPlum,
-                               style: StrokeStyle(lineWidth: Self.separatorWidth, lineCap: .round))
-                    arc.stroke(urgent ? finalSeconds : progress,
+                if FairyHUD.enabled {
+                    // Art Designer 2's HUD (`FairyHUD`): a deep blue ring in the kit's light line, the time
+                    // left a gold line along it, red for the last three seconds.
+                    Circle().stroke(FairyHUD.deep, lineWidth: Self.separatorWidth + 1)
+                    Circle().stroke(FairyHUD.trackLine, lineWidth: 1).padding(-(Self.separatorWidth + 1) / 2)
+                    arc.stroke(urgent ? FairyHUD.urgent : FairyHUD.gold,
                                style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                } else {
+                    // The carved timer ring (tools/hud_game_art.py), the time left a line along it.
+                    Image("WoodTimerRing").resizable().padding(-Self.lineWidth)
+                    let progress = Self.lightProgress
+                    let finalSeconds = Self.lightUrgent
+                    ZStack {
+                        arc.stroke(!urgent ? Self.warmIvory : Self.deepPlum,
+                                   style: StrokeStyle(lineWidth: Self.separatorWidth, lineCap: .round))
+                        arc.stroke(urgent ? finalSeconds : progress,
+                                   style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
+                    }
+                    .rotationEffect(.degrees(-90))
                 }
-                .rotationEffect(.degrees(-90))
             }
             .padding(Self.lineWidth / 2)
             .accessibilityElement(children: .ignore)
@@ -562,8 +572,19 @@ private struct TurnClockPill: View {
         }
         .padding(.horizontal, 2)
         .padding(.vertical, 1)
-        .mapPill()
+        .modifier(ClockPillBackground())
         .overlay(Capsule().strokeBorder(Self.urgentRed, lineWidth: 1.5).opacity(urgent ? 1 : 0))
+    }
+}
+
+/// The clock pill's backdrop: the map's pill, or in Art Designer 2's HUD (`FairyHUD`) its blue capsule.
+private struct ClockPillBackground: ViewModifier {
+    func body(content: Self.Content) -> some View {
+        if FairyHUD.enabled {
+            content.padding(.horizontal, 12).padding(.vertical, 7).background(FairyCapsule())
+        } else {
+            content.mapPill()
+        }
     }
 }
 
@@ -1433,11 +1454,13 @@ struct RoundCommandButton: View {
 
     var body: some View {
         PressButton(action: action, onHold: onHold) {
-            GameRoundTile(tint: RoundTile.commandTint, size: size) {
+            GameRoundTile(tint: RoundTile.commandTint, size: size,
+                          face: text == nil ? FairyHUD.face(icon, inBattle: true) : nil) {
                 if let text {
                     Text(text)
                         .font(HUDStyle.font(size * 0.27))
-                        .foregroundStyle(tint == .lit ? HUDStyle.textGold : HUDStyle.text)
+                        .foregroundStyle(FairyHUD.enabled ? AnyShapeStyle(tint == .lit ? FairyHUD.gold : FairyHUD.cream)
+                                                          : AnyShapeStyle(tint == .lit ? HUDStyle.textGold : HUDStyle.text))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 } else {

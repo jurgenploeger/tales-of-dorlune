@@ -115,6 +115,7 @@ import SpriteKit
 ///   drop=a+b       once the map's up, drop all of those (put in the bag with bag=) in a pile beside you
 ///   info=<item>    with npc=<a shop>: open that item's info card
 ///   worldmap       open the world map
+///   mapall         with worldmap: open it with the whole continent in view
 ///   turn=<deg>     with worldmap: the map opens turned that far clockwise (its compass turned with it)
 ///   mapquest=<q>   with worldmap: the map opens on where that quest is done, as its Show on map does
 ///   visited=a+b    those lands visited (`all`: every one), for the world map
@@ -241,6 +242,8 @@ enum DebugLaunch {
     static var bossWave: Int? { flags["wave"].flatMap { Int($0) } }
     /// `turn=30`: the world map opens turned that many degrees clockwise, as if twisted with two fingers.
     static var mapTurn: Double? { flags["turn"].flatMap(Double.init) }
+    /// The world map opened this close, in points a cell (`mapzoom=4`), or as close as it goes (`mapzoom=max`).
+    static var mapZoom: String? { flags["mapzoom"] }
     /// `arrange`: battles open with the buttons already wiggling, ready to rearrange.
     static var arrangesButtons: Bool { flags["arrange"] != nil }
     /// `dragbutton=guard`: with `arrange`, that button picked up and carried a place and a half left.
@@ -261,6 +264,8 @@ enum DebugLaunch {
     static var cartoonDye: String? { flags["cartoondye"] }
     /// `fairyui`: windows in Art Designer 2's Fairyland frame kit 01 (`FairyFrame`), not yet in play.
     static var fairyUI: Bool { flags["fairyui"] != nil }
+    /// `oldhud`: the carved HUD and round buttons in the cartoon world, not Art Designer 2's (`FairyHUD`).
+    static var oldHUD: Bool { flags["oldhud"] != nil }
     /// `cartoonworld`: the cartoon repaints of the starting land's trees and bushes (art/cartoon/props) and
     /// Meadowbrook's cartoon gate (art/cartoon/gate) instead of the pixel art, not yet in play.
     /// Outside a debug launch, Settings > Advanced's Cartoon world (`GameSettings.cartoonWorld`), as it was
@@ -268,6 +273,8 @@ enum DebugLaunch {
     static let cartoonWorld: Bool = isActive ? flags["cartoonworld"] != nil : GameSettings.cartoonWorld
     /// `offlinechat`: no online chat (`OnlineChat`), only the game's own adventurers and villagers.
     static var offlineChat: Bool { flags["offlinechat"] != nil }
+    /// `mapall`: with worldmap, the map opens with the whole continent in view, for captures.
+    static var mapFitAll: Bool { flags["mapall"] != nil }
     /// `chatsay=<words_with_underscores>`: once in a land's online chat, the hero says this there (captures
     /// and tests of `OnlineChat` without typing). `chatwhisper=<user id>`: and whispers a line to that player.
     static var chatSay: String? { flags["chatsay"]?.replacingOccurrences(of: "_", with: " ") }

@@ -303,7 +303,9 @@ final class Walker: SKNode {
             // boots (centred on them, the boots hid most of it); never narrower than a side view's two feet.
             let wide = max(18, (soles.width * 1.25).rounded())
             let high = max(6, (wide * 0.36).rounded())
-            shadow.position = CGPoint(x: soles.x, y: feet - (high * 0.18).rounded())
+            // Its top tucked under the soles on every ground (the iOS App Designer, 2026-12-08: on cobble
+            // and grass a strip of light ground showed between boots and shadow; 2.5 points up closed it).
+            shadow.position = CGPoint(x: soles.x, y: feet - (high * 0.18).rounded() + 2.5)
             shadow.size = CGSize(width: wide, height: high)
             shadow.zRotation = 0
             if shadow.shader !== Self.contactRound { shadow.shader = Self.contactRound }

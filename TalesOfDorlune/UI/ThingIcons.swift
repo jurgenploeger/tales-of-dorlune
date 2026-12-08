@@ -323,15 +323,18 @@ struct WoodPillBody<Picture: View>: View {
                 .font(HUDStyle.mono(max(10, size - 1)))
                 .monospacedDigit()
                 // Cream on the pill's chocolate, in both looks (kit B).
-                .foregroundStyle(HUDStyle.barText)
+                .foregroundStyle(FairyHUD.enabled ? FairyHUD.cream : HUDStyle.barText)
                 .lineLimit(1)
                 .fixedSize()
                 // Leave clearance beyond the icon socket and before the right cap's leaf.
-                .padding(.leading, (height * 0.19).rounded())
+                .padding(.leading, (height * (FairyHUD.enabled ? 0.05 : 0.19)).rounded())
                 .padding(.trailing, (height * 0.50).rounded())
         }
         .frame(height: height)
-        .background(WoodThreeSlice.pill)
+        .background {
+            // Art Designer 2's blue capsule in the cartoon world (`FairyHUD`).
+            if FairyHUD.enabled { FairyCapsule() } else { WoodThreeSlice.pill }
+        }
     }
 }
 
