@@ -202,14 +202,21 @@ struct WorldAtlas: View {
     /// its outermost pixels stretched outward and blurred, so the sea and parchment run on softly into the
     /// view wherever the picture doesn't reach (the iOS App Designer, 2026-12-08: a flat band round it, in
     /// any one colour, read as unfinished; its rim is parchment at the corners and sea along the sides).
+    /// Since review r2 (the iOS App Designer: the stretched edge showed streaks and a seam) it's a soft
+    /// gradient of the edge's colours only: the picture shrunk to a dozen pixels across first, so no
+    /// detail is left to stretch, and the picture's own edge feathered into it (`feather`).
     static let curatedSurround: CGImage? = {
         guard let image = curated else { return nil }
-        let small = CIImage(cgImage: image).transformed(by: CGAffineTransform(scaleX: 0.125, y: 0.125))
+        let across: CGFloat = 12
+        let factor = across / CGFloat(image.width)
+        let small = CIImage(cgImage: image).transformed(by: CGAffineTransform(scaleX: factor, y: factor))
         let extent = small.extent
         let wider = extent.insetBy(dx: -extent.width, dy: -extent.height)
-        let spread = small.clampedToExtent().applyingGaussianBlur(sigma: 10).cropped(to: wider)
+        let spread = small.clampedToExtent().applyingGaussianBlur(sigma: 2.5).cropped(to: wider)
         return CIContext(options: [.useSoftwareRenderer: false]).createCGImage(spread, from: wider)
     }()
+    /// How far in from its edge, in cells, a painted picture fades into its surround.
+    private static let feather: CGFloat = 8
     /// How far two fingers must twist before the map turns with them, so a pinch doesn't turn it
     /// (radians: about 7 degrees).
     private static let turnThreshold: CGFloat = 0.12
@@ -322,6 +329,14 @@ struct WorldAtlas: View {
                             .interpolation(.medium)
                             .resizable()
                             .frame(width: CGFloat(columns), height: CGFloat(rows))
+                            .mask {
+                                // A painted picture's edge feathered into its surround, in cells.
+                                if Self.curatedSurround != nil {
+                                    Rectangle().padding(Self.feather).blur(radius: Self.feather / 2)
+                                } else {
+                                    Rectangle()
+                                }
+                            }
                             .transformEffect(turned)
                     }
                 }
@@ -919,15 +934,24 @@ struct WorldAtlas: View {
         case .badge:
             if mark.count > 1 {
                 // The count stays live and fits within the drawn rim as groups merge or split.
+                // Round, in the pins' carved brown ring on their cream backing (the iOS App Designer,
+                // 2026-12-08: the square cluster read as a placeholder beside the round pins).
                 Text(verbatim: "\(mark.count)")
-                    .font(HUDStyle.font(12))
+                    .font(HUDStyle.title(13))
                     .monospacedDigit()
-                    .foregroundStyle(HUDStyle.text)
+                    .foregroundStyle(Color(red: 0x42 / 255, green: 0x28 / 255, blue: 0x1A / 255))
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
-                    .frame(width: 20)
+                    .frame(width: 18)
                     .frame(width: Self.badgeSize + 4, height: Self.badgeSize + 4)
-                    .background { MapPOIArt("cluster") }
+                    .background {
+                        Circle()
+                            .fill(Color(red: 0xF6 / 255, green: 0xE6 / 255, blue: 0xBE / 255))
+                            .overlay(Circle().strokeBorder(Color(red: 0x6E / 255, green: 0x46 / 255, blue: 0x28 / 255), lineWidth: 3))
+                            .overlay(Circle().strokeBorder(Color(red: 0x42 / 255, green: 0x28 / 255, blue: 0x1A / 255), lineWidth: 1))
+                            .shadow(color: .black.opacity(0.3), radius: 1.5, y: 1)
+                    }
+                    .scaleEffect(max(pinScale, 0.8))
                     .allowsHitTesting(false)
                     .accessibilityLabel(L("{count} places", ["count": mark.count]))
             } else if let kind = mark.badge {
