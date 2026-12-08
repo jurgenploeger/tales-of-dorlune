@@ -316,8 +316,12 @@ final class ArtLibrary {
     func cartoonURL(_ id: String) -> URL? {
         guard DebugLaunch.cartoonWorld else { return nil }
         return Bundle.main.url(forResource: id, withExtension: "png", subdirectory: "art/cartoon/props")
-            ?? CartoonStatics.iconURL(id)
+            // A creature's final static picture; not a walk sheet's (pet_walk): `image` crops a sheet's cells.
+            ?? (kind(of: id) == "walk_sheet" ? nil : CartoonStatics.iconURL(id))
     }
+
+    /// Whether `image(id)` is cartoon art, to be drawn smooth: a repaint or a final static.
+    func isCartoonPicture(_ id: String) -> Bool { cartoonURL(id) != nil || CartoonStatics.sheetURL(id) != nil }
 
     /// Whether `id` is drawn from its cartoon repaint (`cartoonURL`).
     func isCartoon(_ id: String) -> Bool { cartoonURL(id) != nil }
@@ -2299,7 +2303,10 @@ final class ArtLibrary {
         let asset = asset(id)
         let kind = kind(of: id)
         var cgImage: CGImage?
-        if chibiFittings[id] != nil || outfitFittings[id] != nil, let chibi = walkCycle(id).chibi,
+        if let cartoon = CartoonStatics.picture(id, facing: direction) {
+            // A final cartoon static (the cartoon world): its standing cell that way.
+            cgImage = cartoon
+        } else if chibiFittings[id] != nil || outfitFittings[id] != nil, let chibi = walkCycle(id).chibi,
            let face = chibi.idle[ChibiHeading(direction).rawValue].first {
             cgImage = picture(of: face)
         } else if let full = sourceImage(id) {

@@ -1094,7 +1094,7 @@ struct SpriteImage: View {
 
     var body: some View {
         Image(uiImage: ArtLibrary.shared.image(art))
-            .interpolation(.none)
+            .interpolation(ArtLibrary.shared.isCartoonPicture(art) ? .high : .none)
             .resizable()
             .scaledToFit()
             .frame(width: size, height: size)

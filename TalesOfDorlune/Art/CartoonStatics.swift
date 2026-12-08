@@ -39,6 +39,14 @@ enum CartoonStatics {
         return Bundle.main.url(forResource: "portrait_\(art)_neutral", withExtension: "png", subdirectory: portraitDirectory)
     }
 
+    /// Its standing cell facing `direction` (N 0, E 2, S 4, W 6), for the windows' pictures (`ArtLibrary.image`).
+    static func picture(_ art: String, facing direction: Direction) -> CGImage? {
+        guard let url = sheetURL(art), let image = UIImage(contentsOfFile: url.path)?.cgImage,
+              image.width == image.height * 8 else { return nil }
+        let index = [Direction.up: 0, .right: 2, .down: 4, .left: 6][direction] ?? 4
+        return image.cropping(to: CGRect(x: index * image.height, y: 0, width: image.height, height: image.height))
+    }
+
     /// Its standing frames as a walk cycle `scale` times its drawn size (an asset's `scale`: Thumbelina's 0.7).
     static func cycle(_ art: String, scale: CGFloat) -> WalkCycle? {
         guard let url = sheetURL(art), let image = UIImage(contentsOfFile: url.path)?.cgImage,
