@@ -596,12 +596,20 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   `ChibiMotion.walkSpeed`, `Walker.pacedSpeed`); its masks by `tools/cartoon_walk_masks.py` from the standing sheet's, so
   skin, hair and dyes recolour by tone as standing. Elsewhere, or without an atlas, it walks on its standing frame.
 - Wearables paused (Jurgen, 2026-12-07: a clean slate, only the starter outfit first): `ItemType.pausedWearables`
-- Pinch to zoom is back (Jurgen, 2026-12-07; gone from 0.9.293 to 0.9.320): `PinchZoom` on the continent and in caves, `WorldScene.zoomRange` 0.85 to 2.2, a little give past the ends easing back; the continent's zoom kept all session (`WorldScene.zoom`), a cave starting at 1 (`caveStart`). Not while input is locked. Pixel art stays nearest filtered, unsnapped (no seams seen at fractional zooms).
-- Hero titles paused (Jurgen, 2026-12-07: "remove the hero titles from the game for now"): `GameSession.titlesPaused` hides the Character window's Titles page, the worn title, other adventurers' titles and the "New title" lines; titles are still earned and saved (`data.titles`, `data.title`). Set it false to bring them back.
   (armour, legs, hats, gloves, boots, necklaces, accessories, capes; not weapons). Nobody is drawn in them
   (`GameSession.registerArt`), `equipIssue` refuses them, and the paper doll, Bag, shops, trades, smith, the weaver's
   capes and dyeing leave them out. Saves, items and dyes are untouched; worn pieces stay on and their stats count.
   Set it to `[]` to bring them back.
+- Pinch to zoom is back (Jurgen, 2026-12-07; gone from 0.9.293 to 0.9.320): `PinchZoom` on the continent and in caves, `WorldScene.zoomRange` 0.85 to 2.2, a little give past the ends easing back; the continent's zoom kept all session (`WorldScene.zoom`), a cave starting at 1 (`caveStart`). Not while input is locked. Pixel art stays nearest filtered, unsnapped (no seams seen at fractional zooms).
+- Hero titles paused (Jurgen, 2026-12-07: "remove the hero titles from the game for now"): `GameSession.titlesPaused` hides the Character window's Titles page, the worn title, other adventurers' titles and the "New title" lines; titles are still earned and saved (`data.titles`, `data.title`). Set it false to bring them back.
+- Achievements (Jurgen, 2026-12-07: "Add more achievements to the game, similar to what Fairyland Online had"):
+  content/achievements.json (77, by family; names and goals our own, no title wording), `GameSession+Achievements`,
+  the Quests window's Achievements page (`AchievementsView.swift`). Counted only from what the save already keeps
+  (no lifetime counters invented; "at once"/"you have now" in a goal's text where it counts what you have now).
+  Saves gain optional `achievements`, `achievementDates`, `achievementsSeen`: an older save's first look earns what it
+  deserves quietly and undated; after that each is dated and said; earned for good. Checked wherever titles are
+  (`checkTitles`) and when the page opens. Badges: the designer's approved review-01 medals (art/achievements,
+  `badge:`); the rest show existing game art on a plain ring, provisional until their medals are drawn.
 - The cartoon world (since 0.9.318, Jurgen, 2026-12-07): Settings > Advanced > World's Cartoon world (preview),
   on by default (`GameSettings.cartoonWorld`), read once at launch into `DebugLaunch.cartoonWorld`; in a debug launch
   only the flag `cartoonworld` turns it on, so captures stay as they were. It draws the cartoon props

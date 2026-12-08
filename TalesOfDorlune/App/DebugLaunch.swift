@@ -103,7 +103,7 @@ import SpriteKit
 ///                  nearest one's card shows Befriend, Trade (and Duel where duels are allowed)
 ///   quiet          footsteps switched off in Settings, and left off (so its screenshot runs last)
 ///   menu=<tab>     open that menu window: character | companions | friends | bag | quests | settings
-///   sub=<page>     a menu window's tab: skills | titles (menu=character), daily (menu=quests),
+///   sub=<page>     a menu window's tab: skills | titles (menu=character), daily | achievements (menu=quests),
 ///                  sound | gameplay | saves | advanced (menu=settings, or titlepage=settings),
 ///                  companion (profile=friend: their companion's page)
 ///   profile=<who>  tap a face in the top-left corner: hero (the Hero window) | pet (with pet=: the
@@ -281,6 +281,8 @@ enum DebugLaunch {
     static var picksTargetFor: String? { flags["use"] }
     /// `sub=skills`: the menu tab opens on that page of its smaller tabs (`book` opens the Monster Book).
     static var subTab: String? { flags["sub"] }
+    /// `shelf=earned`: with sub=achievements, the list opens on that filter (all | earned | going).
+    static var achievementShelf: String? { flags["shelf"] }
 
     /// Debug launches leave `Documents/debug-ready` once the map or battle is on screen (or How to
     /// play's part, with `clip`), so tools/screenshots.sh knows when to shoot (the loading curtain
