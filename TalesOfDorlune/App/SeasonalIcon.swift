@@ -1,4 +1,5 @@
 import UIKit
+import SwiftUI
 
 /// The app icon for the festive time of year, switched by the game itself and never picked by the player
 /// (Jurgen via the iOS App Designer, 2026-12-08: "The festive icons are never listed. They switch on by
@@ -93,10 +94,46 @@ enum SeasonalIcon {
     static let characters: [Character] = [
         Character(id: "default", tile: "Classic", icon: nil,
                   festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-\($0)") }), ready: true),
-        Character(id: "heroine", tile: "Classic", icon: "AppIcon-heroine", festive: [:], ready: false),
-        Character(id: "heroine2", tile: "Classic", icon: "AppIcon-heroine2", festive: [:], ready: false),
+        Character(id: "heroine", tile: "Classic", icon: "AppIcon-heroine",
+                  festive: previewTile("heroine-Christmas") == nil ? [:] : ["Christmas": "AppIcon-heroine-Christmas"],
+                  ready: previewTile("heroine") != nil),
+        Character(id: "heroine2", tile: "Classic", icon: "AppIcon-heroine2",
+                  festive: previewTile("heroine2-Christmas") == nil ? [:] : ["Christmas": "AppIcon-heroine2-Christmas"],
+                  ready: previewTile("heroine2") != nil),
         Character(id: "hero2", tile: "Classic", icon: "AppIcon-hero2", festive: [:], ready: false),
     ]
+
+    /// Art Designer 2's heroine icons (app-icons-female review 01, 2026-12-09), private development only: their
+    /// 180-pixel previews read from the review folder at `TALES_OF_DORLUNE_ICONART` in a Debug launch, never
+    /// bundled, so the picker shows them while iOS has no such icon to switch to (`isBundled`). Light only; the
+    /// dark and tinted looks and the other seasons aren't drawn, so those fall back to the character's light icon.
+    private static let previewFolder: String? = {
+        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_ICONART"],
+              FileManager.default.fileExists(atPath: path + "/previews") else { return nil }
+        return path
+    }()
+
+    /// A preview tile for AppIcon-<name>, 60 points at 3x, or nil.
+    static func previewTile(_ name: String) -> UIImage? {
+        guard let root = previewFolder,
+              let picture = UIImage(contentsOfFile: "\(root)/previews/AppIcon-\(name)-180px.png")?.cgImage,
+              picture.width == 180, picture.height == 180 else { return nil }
+        return UIImage(cgImage: picture, scale: 3, orientation: .up)
+    }
+
+    /// The tile the picker shows: the preview when there is one, else IconTile-<tile> from the asset catalog.
+    static func tileImage(_ character: Character) -> Image {
+        if let preview = previewTile(character.id) { return Image(uiImage: preview) }
+        return Image("IconTile-\(character.tile)")
+    }
+
+    /// Whether iOS has this icon to switch to (nil, the primary, always): the previews aren't in the app.
+    static func isBundled(_ icon: String?) -> Bool {
+        guard let icon else { return true }
+        let icons = Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any]
+        let alternates = icons?["CFBundleAlternateIcons"] as? [String: Any]
+        return alternates?[icon] != nil
+    }
 
     static let characterKey = "appIconCharacter"
     static let festiveKey = "appIconFestive"
@@ -127,7 +164,7 @@ enum SeasonalIcon {
         if let festive { UserDefaults.standard.set(festive, forKey: festiveKey) }
         let app = UIApplication.shared
         let icon = wanted(on: GameSession.today, character: Self.character, festive: Self.festive)
-        guard app.supportsAlternateIcons, app.alternateIconName != icon else { return }
+        guard app.supportsAlternateIcons, isBundled(icon), app.alternateIconName != icon else { return }
         app.setAlternateIconName(icon) { _ in }
     }
 
@@ -138,7 +175,7 @@ enum SeasonalIcon {
         let app = UIApplication.shared
         guard app.supportsAlternateIcons, app.applicationState == .active else { return }
         let wanted = wanted(on: date, character: character, festive: festive)
-        guard app.alternateIconName != wanted else { return }
+        guard isBundled(wanted), app.alternateIconName != wanted else { return }
         app.setAlternateIconName(wanted) { _ in }
     }
 }
