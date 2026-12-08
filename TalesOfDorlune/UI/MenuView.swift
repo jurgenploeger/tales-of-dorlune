@@ -385,7 +385,7 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
                 .background(alignment: .topLeading) { highlight }
                 .padding(.leading, PageFillet.side + FlaredTab.flare)
                 .padding(.trailing, OrangeCloseButton.room + 8)
-                .padding(.top, TabEdge.inset)
+                .padding(.top, TabEdge.top)
             }
             .coordinateSpace(name: Self.strip)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { shownWidth = $0 }
@@ -473,7 +473,7 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
                 .padding(.horizontal, 13)
                 // Every tab as tall, so a name stays where it is as the glass slides under it (the user,
                 // 2026-11-16: "The labels shouldn't move in y position from inactive and active").
-                .padding(.vertical, 9)
+                .padding(.vertical, 10)
                 .background {
                     // The one you're on flares out at its foot, its bottom corners rounded the other way
                     // into the bar (the user, 2026-11-11: "The bottom of the tabs should have rounded
@@ -700,6 +700,10 @@ private nonisolated struct PageFillet: Shape {
 private nonisolated struct TabEdge: Shape {
     /// How far the tabs stand in from the window's top and side.
     static let inset: CGFloat = 10
+    /// How far the tabs stand down from the window's top: a little more than from its side, so the bar is
+    /// taller and the close button over its corner clears the tabs (Jurgen, 2026-12-08: "The tab bar should
+    /// be slightly larger so it won't clash with the close button").
+    static let top: CGFloat = 14
     /// A tab's top corners: the window's own (`HUDStyle.windowRadius`, 22) less how far in the tabs
     /// stand (`inset`), so the first tab's corner runs alongside the window's, the same distance off
     /// all the way round (the user, 2026-11-11: "Have the tabs rounded corners the right corner based

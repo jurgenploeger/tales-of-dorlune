@@ -75,7 +75,7 @@ struct AmountPicker: View {
     private func plate(_ value: Int, border: Color, size: CGFloat, height: CGFloat) -> some View {
         HStack(spacing: 5) {
             if coins {
-                IconImage(.coins, size: size)
+                GoldCoin(size: size * 1.15)
             }
             Text(value.formatted())
                 .font(HUDStyle.mono(size))

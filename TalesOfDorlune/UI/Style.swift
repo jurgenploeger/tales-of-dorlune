@@ -789,12 +789,10 @@ struct OrangeCloseButton: View {
 
     var body: some View {
         Button(action: action) {
-            // Style A's glossy round in orange, a white cross on it (the user, 2026-12-03: every button glossy).
-            GameRoundTile(tint: HUDStyle.orange, size: 30, fairy: false) {
-                IconImage(.close, size: 14)
-                    .foregroundStyle(.white)
-                    .shadow(color: HUDStyle.ink.opacity(0.6), radius: 0, x: 0, y: 1)
-            }
+            // A bright orange-red glossy disc in a thin white rim, a white cross on it, as Fairyland
+            // Online's site has it (Jurgen, 2026-12-08: "shouldn't have that much dark border. It should be
+            // more orange/red like the fairyland online website"); before, Style A's carved round in orange.
+            CloseDisc(size: 30)
             .frame(width: minimumHitSize, height: minimumHitSize)
             .contentShape(Rectangle())
         }
@@ -810,6 +808,33 @@ struct OrangeCloseButton: View {
     /// The room it covers inside the window along the top edge, to keep a title or tabs clear of; the
     /// kit's (`FairyFrame`) 44-point hit box 6 in from the side, less the 8 every title adds.
     static var room: CGFloat { FairyFrame.enabled ? FairyFrame.closeHit + FairyFrame.closeSide - 8 : 26 }
+}
+
+/// The close button's face: an orange-red disc lit from the top, a gloss over its upper half, a thin
+/// white rim and a hairline of deep red round it (`OrangeCloseButton`).
+struct CloseDisc: View {
+    var size: CGFloat
+
+    private static let top = Color(red: 1.0, green: 0.55, blue: 0.24)
+    private static let foot = Color(red: 0.89, green: 0.22, blue: 0.1)
+    private static let edge = Color(red: 0.6, green: 0.13, blue: 0.05)
+
+    var body: some View {
+        ZStack {
+            Circle().fill(LinearGradient(colors: [Self.top, Self.foot], startPoint: .top, endPoint: .bottom))
+            Ellipse()
+                .fill(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom))
+                .frame(width: size * 0.68, height: size * 0.36)
+                .offset(y: -size * 0.2)
+            Circle().strokeBorder(Color.white.opacity(0.92), lineWidth: max(1.5, size * 0.065))
+            Circle().strokeBorder(Self.edge.opacity(0.55), lineWidth: 0.75)
+            IconImage(.close, size: size * 0.46)
+                .foregroundStyle(.white)
+                .shadow(color: Self.edge.opacity(0.7), radius: 0, x: 0, y: 1)
+        }
+        .frame(width: size, height: size)
+        .shadow(color: .black.opacity(0.25), radius: 1.5, x: 0, y: 1.5)
+    }
 }
 
 extension View {
@@ -1290,7 +1315,10 @@ struct PixelButtonStyle: ButtonStyle {
             .environment(\.onPaper, !white)
             .padding(.vertical, primary ? 15 : compact ? 6 : 9)
         // The blue gel's sparkles stand two thirds of its height in from each end: the word keeps clear of them.
-        return WoodCapsuleContent(inset: gel == .blue ? 0.7 : 0.55) {
+        // Only the full-size buttons wear them; the small compact ones in rows (a price, Buy, Use) are plain
+        // blue (Jurgen, 2026-12-08: "the stars in the buttons should go in those smaller non-important buttons").
+        let sparkles = gel == .blue && !compact
+        return WoodCapsuleContent(inset: sparkles ? 0.7 : 0.55) {
             label
                 .multilineTextAlignment(.center)
                 .lineLimit(4)
@@ -1300,7 +1328,7 @@ struct PixelButtonStyle: ButtonStyle {
         .contentShape(Rectangle())
         .background {
             if let gel {
-                GelButtonFace(colour: gel, pressed: configuration.isPressed)
+                GelButtonFace(colour: gel, pressed: configuration.isPressed, sparkles: sparkles)
             } else {
                 face(pressed: configuration.isPressed)
             }
