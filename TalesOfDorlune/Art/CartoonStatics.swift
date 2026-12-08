@@ -67,6 +67,10 @@ enum CartoonStatics {
         let side = CGFloat(cell) * ArtLibrary.cartoonScale * scale
         var cycle = WalkCycle(frames: frames, size: CGSize(width: side, height: side))
         cycle.idle = frames
+        // Its up-left cell (index 7) for a portrait battle, where the party faces up-left (Jurgen's
+        // direction); without it a companion stood side-on beside a hero turned up-left. No drawn
+        // attack: it lunges, as it does side-on.
+        if let northwest = texture(7) { cycle.northwest = (idle: [northwest], attack: []) }
         cycle.anchor = anchor(cell: cell)
         return cycle
     }
