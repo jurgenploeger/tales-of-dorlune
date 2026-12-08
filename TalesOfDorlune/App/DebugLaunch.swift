@@ -264,6 +264,8 @@ enum DebugLaunch {
     static var cartoonDye: String? { flags["cartoondye"] }
     /// `fairyui`: windows in Art Designer 2's Fairyland frame kit 01 (`FairyFrame`), not yet in play.
     static var fairyUI: Bool { flags["fairyui"] != nil }
+    /// `oldhud`: the carved HUD and round buttons in the cartoon world, not Art Designer 2's (`FairyHUD`).
+    static var oldHUD: Bool { flags["oldhud"] != nil }
     /// `cartoonworld`: the cartoon repaints of the starting land's trees and bushes (art/cartoon/props) and
     /// Meadowbrook's cartoon gate (art/cartoon/gate) instead of the pixel art, not yet in play.
     /// Outside a debug launch, Settings > Advanced's Cartoon world (`GameSettings.cartoonWorld`), as it was

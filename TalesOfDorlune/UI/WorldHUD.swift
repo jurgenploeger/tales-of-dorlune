@@ -283,11 +283,19 @@ private struct StatusCluster: View {
             Button { onInspect(.hero) } label: {
                 // Your face in its carved ring, your name and bars on the carved plate behind it (the
                 // user, 2026-11-28: the companion's small face on its corner is gone).
-                HeroPlateRow(face: ArtLibrary.shared.heroPortrait(hero), level: hero.level, name: hero.name,
-                             detail: session.heroClass.name,
-                             hp: (hero.hp, stats.hp), mp: (hero.mp, stats.mp),
-                             exp: (hero.exp, hero.level >= GameSession.levelCap ? GameSession.masteryBar : GameSession.expToNext(level: hero.level)),
-                             glowing: session.canChooseClass || session.canSpendSkillPoint || session.hasNewSkills)
+                let exp = (hero.exp, hero.level >= GameSession.levelCap ? GameSession.masteryBar : GameSession.expToNext(level: hero.level))
+                let glowing = session.canChooseClass || session.canSpendSkillPoint || session.hasNewSkills
+                if FairyHUD.enabled {
+                    // Art Designer 2's plate (review-03; Jurgen, 2026-12-08).
+                    FairyHeroPlate(face: ArtLibrary.shared.heroPortrait(hero), level: hero.level, name: hero.name,
+                                   detail: session.heroClass.name, hp: (hero.hp, stats.hp), mp: (hero.mp, stats.mp),
+                                   exp: exp, glowing: glowing, width: TopLeft.width)
+                } else {
+                    HeroPlateRow(face: ArtLibrary.shared.heroPortrait(hero), level: hero.level, name: hero.name,
+                                 detail: session.heroClass.name,
+                                 hp: (hero.hp, stats.hp), mp: (hero.mp, stats.mp),
+                                 exp: exp, glowing: glowing)
+                }
             }
             .buttonStyle(.plain)
             .accessibilityLabel(L("{name}, level {level}: stats", ["name": hero.name, "level": hero.level]))
@@ -927,7 +935,7 @@ private struct GameMenu: View {
             SoundEffects.shared.play(.tap, volume: 0.7)
             open.toggle()
         } label: {
-            GameRoundTile(tint: RoundTile.commandTint, size: Self.button) {
+            GameRoundTile(tint: RoundTile.commandTint, size: Self.button, face: FairyHUD.face(.more, inBattle: false)) {
                 GameControlArt(icon: .more, size: Self.button * RoundTile.inner)
             }
                 .brightness(open ? RoundTile.pressedDarken : 0)
