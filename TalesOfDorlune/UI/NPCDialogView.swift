@@ -63,7 +63,9 @@ struct NPCDialogView: View {
                     .onTapGesture { if !cornered { onClose() } }
 
                 // Out of sight under the wares' window, so what they said doesn't show through it.
-                Group {
+                // One view (a ZStack, not a Group, whose modifiers went to each child), so the close button
+                // below is drawn over the character.
+                ZStack(alignment: .bottomTrailing) {
                     if parchment {
                         parchmentStack(proxy: proxy, screen: screen, bust: bust, bottom: bottom)
                     } else {
@@ -87,6 +89,18 @@ struct NPCDialogView: View {
                                     y: bust == nil ? portrait * 0.16 : 0)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
+                    }
+                }
+                // In the kit's frame its close button sits inside the window's corner, where the character
+                // stands over it: drawn here, over them both, at the window's corner (`SpeechWindowKey`).
+                .overlayPreferenceValue(SpeechWindowKey.self) { window in
+                    if fairy, !cornered, let window {
+                        GeometryReader { space in
+                            let corner = space[window]
+                            FairyCloseButton(action: onClose)
+                                .frame(width: corner.width, height: corner.height, alignment: .topTrailing)
+                                .offset(x: corner.minX, y: corner.minY)
+                        }
                     }
                 }
                 // Nor under the dyeing window: the speech window's close button and its Dye gear button
@@ -267,13 +281,15 @@ struct NPCDialogView: View {
         .overlay(alignment: .topTrailing) {
             if !cornered {
                 if fairy {
-                    FairyCloseButton(action: onClose)
+                    // Drawn over the character instead (`SpeechWindowKey`).
+                    EmptyView()
                 } else {
                     OrangeCloseButton(action: onClose)
                         .offset(x: OrangeCloseButton.overhang, y: -OrangeCloseButton.overhang)
                 }
             }
         }
+        .anchorPreference(key: SpeechWindowKey.self, value: .bounds) { $0 }
         // Opens as every window does.
         .popIn()
     }
@@ -1507,4 +1523,10 @@ enum SpeechInk {
     static var dim: PaperInk { parchment ? .fixed(Color(red: 0.42, green: 0.34, blue: 0.25)) : HUDStyle.textDim }
     static var orange: PaperInk { parchment ? .fixed(Color(red: 0.66, green: 0.24, blue: 0)) : HUDStyle.textOrange }
     static var green: PaperInk { parchment ? .fixed(Color(red: 0.12, green: 0.42, blue: 0.16)) : HUDStyle.textGreen }
+}
+
+/// Where the speech window is, so its close button in the kit's frame (`FairyFrame`) is drawn over the character.
+private struct SpeechWindowKey: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>? { nil }
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) { value = value ?? nextValue() }
 }

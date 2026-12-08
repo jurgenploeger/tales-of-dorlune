@@ -24,6 +24,8 @@ struct DailyGiftCard: View {
                 .onTapGesture(perform: thanks)
             VStack(spacing: 0) {
                 WindowTitle(L("Daily gift"), onClose: thanks)
+                // Scrolls only where it doesn't fit (a small phone on its side, the kit's taller header).
+                FitOrScroll {
                 VStack(spacing: 12) {
                     Text(L("Day {day} of {days}", ["day": gift.day, "days": gift.days]))
                         .font(HUDStyle.font(14))
@@ -58,6 +60,7 @@ struct DailyGiftCard: View {
                         .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
                 }
                 .padding(HUDStyle.windowInset)
+                }
             }
             .frame(maxWidth: 360)
             .gameWindow()
