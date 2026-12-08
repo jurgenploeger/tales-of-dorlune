@@ -294,12 +294,11 @@ struct FairyBar: View {
 }
 
 /// The hero's plate in the kit (review-03's study): the blue pane, the face in the gold ring at its top left
-/// and the level on the small gold ring under it; the name and class in gold and the three bars beside them.
+/// and the level on the small gold ring under it; the three bars beside them (no name or class since 0.9.330,
+/// Jurgen, 2026-12-08: "The name and class can be removed from the hero HUD").
 struct FairyHeroPlate: View {
     let face: UIImage
     let level: Int
-    let name: String
-    let detail: String
     let hp: (Int, Int)
     let mp: (Int, Int)
     let exp: (Int, Int)
@@ -309,7 +308,7 @@ struct FairyHeroPlate: View {
 
     // The carved HUD's layout (Jurgen, 2026-12-08: "the bigger hero avatar and a small level badge"): the
     // face's ring as tall as the row over the plate's left end, the level small on its lower left, the
-    // name and bars on the plate to its right.
+    // bars on the plate to its right (no name or class since 0.9.330).
     static let height: CGFloat = 76
     private static let ring: CGFloat = 76
     private static let plateX: CGFloat = 22
@@ -317,6 +316,7 @@ struct FairyHeroPlate: View {
     private static let plateHeight: CGFloat = 56
     private static let bar: CGFloat = 10
     private static let badge: CGFloat = 26
+    private static let barGap: CGFloat = 4
 
     var body: some View {
         let plateY = (Self.height - Self.plateHeight) / 2
@@ -327,19 +327,14 @@ struct FairyHeroPlate: View {
             }
             .frame(width: width - Self.plateX, height: Self.plateHeight)
             .offset(x: Self.plateX, y: plateY)
-            VStack(alignment: .leading, spacing: 3) {
-                ViewThatFits(in: .horizontal) {
-                    identity(HUDStyle.title(13)).fixedSize()
-                    identity(HUDStyle.title(11)).fixedSize()
-                    identity(HUDStyle.font(10)).minimumScaleFactor(0.7)
-                }
-                .frame(height: 14, alignment: .leading)
+            // The three bars in the plate's middle, now the name's line above them is gone.
+            VStack(alignment: .leading, spacing: Self.barGap) {
                 FairyBar(tag: L("HP"), value: hp.0, maximum: hp.1, color: FairyHUD.hp).frame(height: Self.bar)
                 FairyBar(tag: L("MP"), value: mp.0, maximum: mp.1, color: FairyHUD.mp).frame(height: Self.bar)
                 FairyBar(tag: L("XP"), value: exp.0, maximum: exp.1, color: FairyHUD.xp).frame(height: Self.bar)
             }
-            .frame(width: width - barsX - 10, alignment: .leading)
-            .offset(x: barsX, y: plateY + 4)
+            .frame(width: width - barsX - 10, height: Self.plateHeight, alignment: .leading)
+            .offset(x: barsX, y: plateY)
             ZStack {
                 // The gold ring's middle is painted over: the face fills its window, head and shoulders.
                 if let art = FairyHUD.level { Image(uiImage: art).resizable().interpolation(.high) }
@@ -359,12 +354,6 @@ struct FairyHeroPlate: View {
             guard glowing else { return }
             withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
         }
-    }
-
-    private func identity(_ font: Font) -> some View {
-        Text("\(Text(name).font(font))  \(Text(detail).font(HUDStyle.font(10)).foregroundStyle(FairyHUD.warm ? FairyHUD.inkDim : FairyHUD.cream.opacity(0.85)))")
-            .foregroundStyle(FairyHUD.warm ? FairyHUD.ink : FairyHUD.gold)
-            .lineLimit(1)
     }
 }
 
