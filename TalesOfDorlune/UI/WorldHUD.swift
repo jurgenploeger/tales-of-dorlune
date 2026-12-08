@@ -293,18 +293,17 @@ private struct StatusCluster: View {
                             : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
         layout {
             Button { onInspect(.hero) } label: {
-                // Your face in its carved ring, your name and bars on the carved plate behind it (the
-                // user, 2026-11-28: the companion's small face on its corner is gone).
+                // Your face in its carved ring, your bars on the carved plate behind it (the user, 2026-11-28:
+                // the companion's small face on its corner is gone; Jurgen, 2026-12-08: no name or class).
                 let exp = (hero.exp, hero.level >= GameSession.levelCap ? GameSession.masteryBar : GameSession.expToNext(level: hero.level))
                 let glowing = session.canChooseClass || session.canSpendSkillPoint || session.hasNewSkills
                 if FairyHUD.enabled {
                     // Art Designer 2's plate (review-03; Jurgen, 2026-12-08).
-                    FairyHeroPlate(face: ArtLibrary.shared.heroPortrait(hero), level: hero.level, name: hero.name,
-                                   detail: session.heroClass.name, hp: (hero.hp, stats.hp), mp: (hero.mp, stats.mp),
+                    FairyHeroPlate(face: ArtLibrary.shared.heroPortrait(hero), level: hero.level,
+                                   hp: (hero.hp, stats.hp), mp: (hero.mp, stats.mp),
                                    exp: exp, glowing: glowing, width: TopLeft.width)
                 } else {
-                    HeroPlateRow(face: ArtLibrary.shared.heroPortrait(hero), level: hero.level, name: hero.name,
-                                 detail: session.heroClass.name,
+                    HeroPlateRow(face: ArtLibrary.shared.heroPortrait(hero), level: hero.level,
                                  hp: (hero.hp, stats.hp), mp: (hero.mp, stats.mp),
                                  exp: exp, glowing: glowing)
                 }
@@ -369,7 +368,7 @@ private struct StatusCluster: View {
 }
 
 /// Your face in the top-left: bigger than the rest (2026-10-26), at least this tall, taller if your
-/// name and bars beside it need more.
+/// bars beside it need more.
 private enum HeroFace {
     static let size: CGFloat = 72
     /// Your bars' height, beside it.
@@ -377,14 +376,12 @@ private enum HeroFace {
 }
 
 /// Your face and bars, carved (tools/hud_game_art.py, the user's pick, 2026-11-27): the plate (`WoodHeroPlate`)
-/// behind, its name strip along the top and its three grooves holding HP, MP and XP, laid where the plate's
+/// behind, its three grooves holding HP, MP and XP, laid where the plate's
 /// own drawing has them (its 1280-pixel canvas, `asset_checks.json`), and your face in the carved ring over
 /// its left end (`HeroRing`). As wide as the top-left column, as tall as the ring.
 private struct HeroPlateRow: View {
     let face: UIImage
     let level: Int
-    let name: String
-    let detail: String
     let hp: (Int, Int)
     let mp: (Int, Int)
     let exp: (Int, Int)
@@ -402,25 +399,14 @@ private struct HeroPlateRow: View {
         let k: CGFloat = Self.plateHeight / 396
         let grooveX: CGFloat = Self.plateX + 379 * k
         let grooveWidth: CGFloat = Self.plateX + plateWidth - 85 * k - grooveX
-        let nameX: CGFloat = grooveX + GrooveBar.labelInset
-        let nameWidth: CGFloat = grooveWidth - 2 * GrooveBar.labelInset
         let grooveHeight: CGFloat = 52 * k
         let hpY: CGFloat = plateY + 125 * k
-        let nameHeight: CGFloat = 16
-        let nameY: CGFloat = hpY - nameHeight - 1
         let mpY: CGFloat = plateY + 205 * k
         let xpY: CGFloat = plateY + 285 * k
         ZStack(alignment: .topLeading) {
             WoodThreeSlice.heroPlate
                 .frame(width: plateWidth, height: Self.plateHeight)
                 .offset(x: Self.plateX, y: plateY)
-            ViewThatFits(in: .horizontal) {
-                identity(nameFont: HUDStyle.title(14)).fixedSize()
-                identity(nameFont: HUDStyle.title(12)).fixedSize()
-                identity(nameFont: HUDStyle.font(10)).minimumScaleFactor(0.7)
-            }
-            .frame(width: nameWidth, height: nameHeight, alignment: .leading)
-            .offset(x: nameX, y: nameY)
             GrooveBar(tag: L("HP"), value: hp.0, maximum: hp.1, color: HUDStyle.hp)
                 .frame(width: grooveWidth, height: grooveHeight)
                 .offset(x: grooveX, y: hpY)
@@ -433,15 +419,6 @@ private struct HeroPlateRow: View {
             HeroRing(face: face, level: level, glowing: glowing)
         }
         .frame(width: TopLeft.width, height: HeroRing.side, alignment: .topLeading)
-    }
-
-    /// Fit the whole name and class at the largest size the plate can hold.
-    private func identity(nameFont: Font) -> some View {
-        let heroName = Text(name).font(nameFont)
-        let heroClass = Text(detail).font(HUDStyle.font(8)).foregroundStyle(HUDStyle.woodText.opacity(0.85))
-        return Text("\(heroName)  \(heroClass)")
-            .foregroundStyle(HUDStyle.woodText)
-            .lineLimit(1)
     }
 }
 
