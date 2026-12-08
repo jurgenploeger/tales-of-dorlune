@@ -2,25 +2,25 @@
   "_about": "Final cartoon statics and where they came from (tools/cartoon_statics.py).",
   "statics": {
     "boss_big_bad_wolf": {
-      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_big_bad_wolf.png",
-      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "sheet": "boss-face-review-20261209/combined-review-01/assets/big_bad_wolf/body.png",
+      "handoff": "boss-face-review-20261209/combined-review-01/manifest.json",
       "kind": "boss",
-      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_big_bad_wolf_icon_S.png",
-      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-01/exports/portrait_boss_big_bad_wolf_neutral.png"
+      "icon": "boss-face-review-20261209/combined-review-01/assets/big_bad_wolf/icon.png",
+      "portrait": "boss-face-review-20261209/combined-review-01/assets/big_bad_wolf/portrait.png"
     },
     "boss_drunk_dragon": {
-      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_drunk_dragon.png",
-      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "sheet": "boss-face-review-20261209/combined-review-01/assets/drunk_dragon/body.png",
+      "handoff": "boss-face-review-20261209/combined-review-01/manifest.json",
       "kind": "boss",
-      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_drunk_dragon_icon_S.png",
-      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-01/exports/portrait_boss_drunk_dragon_neutral.png"
+      "icon": "boss-face-review-20261209/combined-review-01/assets/drunk_dragon/icon.png",
+      "portrait": "boss-face-review-20261209/combined-review-01/assets/drunk_dragon/portrait.png"
     },
     "boss_emerald_dragon": {
-      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_emerald_dragon.png",
-      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "sheet": "boss-face-review-20261209/combined-review-01/assets/emerald_dragon/body.png",
+      "handoff": "boss-face-review-20261209/combined-review-01/manifest.json",
       "kind": "boss",
-      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_emerald_dragon_icon_S.png",
-      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-03/exports/portrait_boss_emerald_dragon_neutral.png"
+      "icon": "boss-face-review-20261209/combined-review-01/assets/emerald_dragon/icon.png",
+      "portrait": "boss-face-review-20261209/combined-review-01/assets/emerald_dragon/portrait.png"
     },
     "boss_fallen_star": {
       "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_fallen_star.png",
@@ -37,11 +37,11 @@
       "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-01/exports/portrait_boss_golden_grunt_neutral.png"
     },
     "boss_great_wisp": {
-      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_great_wisp.png",
-      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "sheet": "boss-face-review-20261209/combined-review-01/assets/great_wisp/body.png",
+      "handoff": "boss-face-review-20261209/combined-review-01/manifest.json",
       "kind": "boss",
-      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_great_wisp_icon_S.png",
-      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-03/revision-2/exports/portrait_boss_great_wisp_neutral.png"
+      "icon": "boss-face-review-20261209/combined-review-01/assets/great_wisp/icon.png",
+      "portrait": "boss-face-review-20261209/combined-review-01/assets/great_wisp/portrait.png"
     },
     "boss_grumpy_oak": {
       "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_grumpy_oak.png",
@@ -58,18 +58,18 @@
       "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-02/idreus/exports/portrait_boss_idreus_neutral.png"
     },
     "boss_moon_rabbit_queen": {
-      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_moon_rabbit_queen.png",
-      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "sheet": "boss-face-review-20261209/combined-review-01/assets/moon_rabbit_queen/body.png",
+      "handoff": "boss-face-review-20261209/combined-review-01/manifest.json",
       "kind": "boss",
-      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_moon_rabbit_queen_icon_S.png",
-      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-03/exports/portrait_boss_moon_rabbit_queen_neutral.png"
+      "icon": "boss-face-review-20261209/combined-review-01/assets/moon_rabbit_queen/icon.png",
+      "portrait": "boss-face-review-20261209/combined-review-01/assets/moon_rabbit_queen/portrait.png"
     },
     "boss_prism_drake": {
-      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_prism_drake.png",
-      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "sheet": "boss-face-review-20261209/combined-review-01/assets/prism_drake/body.png",
+      "handoff": "boss-face-review-20261209/combined-review-01/manifest.json",
       "kind": "boss",
-      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_prism_drake_icon_S.png",
-      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-04/exports/portrait_boss_prism_drake_neutral.png"
+      "icon": "boss-face-review-20261209/combined-review-01/assets/prism_drake/icon.png",
+      "portrait": "boss-face-review-20261209/combined-review-01/assets/prism_drake/portrait.png"
     },
     "boss_puppet_king": {
       "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_puppet_king.png",
@@ -79,18 +79,18 @@
       "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-02/puppet_king/exports/portrait_boss_puppet_king_neutral.png"
     },
     "boss_rat_king": {
-      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_rat_king.png",
-      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "sheet": "boss-face-review-20261209/combined-review-01/assets/rat_king/body.png",
+      "handoff": "boss-face-review-20261209/combined-review-01/manifest.json",
       "kind": "boss",
-      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_rat_king_icon_S.png",
-      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-01/exports/portrait_boss_rat_king_neutral.png"
+      "icon": "boss-face-review-20261209/combined-review-01/assets/rat_king/icon.png",
+      "portrait": "boss-face-review-20261209/combined-review-01/assets/rat_king/portrait.png"
     },
     "boss_rock_monster": {
-      "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_rock_monster.png",
-      "handoff": "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json",
+      "sheet": "boss-face-review-20261209/combined-review-01/assets/rock_monster/body.png",
+      "handoff": "boss-face-review-20261209/combined-review-01/manifest.json",
       "kind": "boss",
-      "icon": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_rock_monster_icon_S.png",
-      "portrait": "cartoon-remaining-20261207/creatures/batch-91-boss-portraits/batch-02/rock_monster/exports/portrait_boss_rock_monster_neutral.png"
+      "icon": "boss-face-review-20261209/combined-review-01/assets/rock_monster/icon.png",
+      "portrait": "boss-face-review-20261209/combined-review-01/assets/rock_monster/portrait.png"
     },
     "boss_silver_lieutenant": {
       "sheet": "cartoon-remaining-20261207/creatures/batch-90-bosses/revision-3/exports/boss_silver_lieutenant.png",
