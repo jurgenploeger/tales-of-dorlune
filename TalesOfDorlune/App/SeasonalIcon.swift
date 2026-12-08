@@ -59,13 +59,85 @@ enum SeasonalIcon {
     /// 0.9.325's picker kept a player's pick and stopped the seasons switching it; it's gone, so is that.
     private static let chosenKey = "appIconChosen"
 
+    // MARK: Characters (debug flag `iconpicker`, the iOS App Designer for Jurgen, 2026-12-08)
+
+    /// A face the player can pick for the icon. The seasons still dress it: with `festiveKey` on, during a
+    /// season the icon is the character's own festive one (`festive`), and its normal one when it has none.
+    /// Alternate icons are named AppIcon-<id> and AppIcon-<id>-<Season>; the default is the primary icon
+    /// (nil to iOS) and keeps the existing AppIcon-<Season> sets.
+    struct Character: Identifiable {
+        let id: String
+        /// IconTile-<tile> in the asset catalog, 60 points at 3x.
+        let tile: String
+        /// The alternate icon's name; nil for the primary icon.
+        let icon: String?
+        /// The season's name ("Christmas") to its alternate icon.
+        let festive: [String: String]
+        /// False while its art isn't in: shown only in a debug launch, greyed and not pickable.
+        let ready: Bool
+
+        var title: String {
+            switch id {
+            case "default": L("Hero")
+            case "heroine": L("Heroine")
+            case "heroine2": L("Heroine 2")
+            default: L("Hero 2")
+            }
+        }
+    }
+
+    static let seasons = ["Halloween", "Christmas", "NewYear", "Easter"]
+
+    /// The default first, then the characters. Placeholders stand in for Art Designer 2's two heroines and
+    /// the third character until their icons are drawn; they never ship (`ready` false, debug only).
+    static let characters: [Character] = [
+        Character(id: "default", tile: "Classic", icon: nil,
+                  festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-\($0)") }), ready: true),
+        Character(id: "heroine", tile: "Classic", icon: "AppIcon-heroine", festive: [:], ready: false),
+        Character(id: "heroine2", tile: "Classic", icon: "AppIcon-heroine2", festive: [:], ready: false),
+        Character(id: "hero2", tile: "Classic", icon: "AppIcon-hero2", festive: [:], ready: false),
+    ]
+
+    static let characterKey = "appIconCharacter"
+    static let festiveKey = "appIconFestive"
+
+    static var character: Character {
+        let id = UserDefaults.standard.string(forKey: characterKey)
+        return characters.first { $0.id == id && $0.ready } ?? characters[0]
+    }
+
+    static var festive: Bool { UserDefaults.standard.object(forKey: festiveKey) as? Bool ?? true }
+
+    /// The season's name for `date` ("Christmas"), nil outside one.
+    static func season(on date: Date, calendar: Calendar = .current) -> String? {
+        icon(on: date, calendar: calendar).map { String($0.dropFirst("AppIcon-".count)) }
+    }
+
+    /// The icon that belongs on the home screen on `date` for this character and festive switch.
+    static func wanted(on date: Date, character: Character, festive: Bool, calendar: Calendar = .current) -> String? {
+        if festive, let season = season(on: date, calendar: calendar), let dressed = character.festive[season] {
+            return dressed
+        }
+        return character.icon
+    }
+
+    /// Keeps the player's pick and puts the icon on the home screen now (iOS says so in its own alert).
+    static func choose(_ character: Character? = nil, festive: Bool? = nil) {
+        if let character, character.ready { UserDefaults.standard.set(character.id, forKey: characterKey) }
+        if let festive { UserDefaults.standard.set(festive, forKey: festiveKey) }
+        let app = UIApplication.shared
+        let icon = wanted(on: GameSession.today, character: Self.character, festive: Self.festive)
+        guard app.supportsAlternateIcons, app.alternateIconName != icon else { return }
+        app.setAlternateIconName(icon) { _ in }
+    }
+
     static func update(on date: Date = GameSession.today) {
         UserDefaults.standard.removeObject(forKey: chosenKey)
         let environment = ProcessInfo.processInfo.environment
         guard environment["XCTestConfigurationFilePath"] == nil, (environment["TALES_OF_DORLUNE_DEBUG"] ?? "").isEmpty else { return }
         let app = UIApplication.shared
         guard app.supportsAlternateIcons, app.applicationState == .active else { return }
-        let wanted = icon(on: date)
+        let wanted = wanted(on: date, character: character, festive: festive)
         guard app.alternateIconName != wanted else { return }
         app.setAlternateIconName(wanted) { _ in }
     }

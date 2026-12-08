@@ -106,7 +106,7 @@ struct SettingsView: View {
 
                 if UIApplication.shared.supportsAlternateIcons {
                     section(L("App icon"), icon: .star) {
-                        AppIconNote()
+                        if DebugLaunch.iconPicker { AppIconPicker() } else { AppIconNote() }
                     }
                 }
 
@@ -424,6 +424,102 @@ struct SettingsView: View {
         let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = info?["CFBundleVersion"] as? String ?? "1"
         return "\(short) (\(build))"
+    }
+}
+
+/// The app's icon, picked (debug flag `iconpicker` for now; the iOS App Designer for Jurgen, 2026-12-08): a
+/// grid of the characters (`SeasonalIcon.characters`), each a rounded-square tile with its name under it, the
+/// one on the home screen in a gold ring with a check; then a switch for the festive looks, which the seasons
+/// put on and take off by themselves (`SeasonalIcon.wanted`). A character whose art isn't in yet is greyed,
+/// marked Soon and can't be picked. Light, dark or tinted stays the Home Screen's own choice.
+private struct AppIconPicker: View {
+    @State private var chosen = SeasonalIcon.character.id
+    @State private var festive = SeasonalIcon.festive
+
+    static let tile: CGFloat = 60
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // Four across on every phone, SE included (adaptive wrapped the fourth onto a row of its own there).
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: Self.tile + 8), spacing: 4, alignment: .top), count: 4),
+                      alignment: .leading, spacing: 12) {
+                ForEach(SeasonalIcon.characters) { character in
+                    tile(character)
+                }
+            }
+            Hairline()
+            Toggle(isOn: Binding(get: { festive }, set: { on in
+                festive = on
+                SeasonalIcon.choose(festive: on)
+            })) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L("Festive icons"))
+                    Text(L("Halloween, Christmas, New Year and Easter dress your icon up for a few days, then it goes back."))
+                        .font(HUDStyle.font(10))
+                        .foregroundStyle(HUDStyle.textDim)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Text(L("Light, dark or tinted: touch and hold the Home Screen, tap Edit, then Customize."))
+                .font(HUDStyle.font(10))
+                .foregroundStyle(HUDStyle.textDim)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func tile(_ character: SeasonalIcon.Character) -> some View {
+        let picked = chosen == character.id
+        let radius = Self.tile * 0.225
+        return Button {
+            chosen = character.id
+            SeasonalIcon.choose(character)
+        } label: {
+            VStack(spacing: 6) {
+                Image("IconTile-\(character.tile)")
+                    .resizable()
+                    .frame(width: Self.tile, height: Self.tile)
+                    .saturation(character.ready ? 1 : 0)
+                    .opacity(character.ready ? 1 : 0.45)
+                    .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+                    .padding(4)
+                    .overlay(RoundedRectangle(cornerRadius: radius + 4, style: .continuous)
+                        .strokeBorder(picked ? HUDStyle.gold : .clear, lineWidth: 3))
+                    .overlay(alignment: .topTrailing) {
+                        if picked {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 11, weight: .black))
+                                .foregroundStyle(.white)
+                                .frame(width: 22, height: 22)
+                                .background(Circle().fill(HUDStyle.gold))
+                                .overlay(Circle().strokeBorder(.white, lineWidth: 2))
+                                .offset(x: 4, y: -4)
+                        }
+                    }
+                    .overlay(alignment: .bottom) {
+                        if !character.ready {
+                            Text(L("Soon"))
+                                .font(HUDStyle.font(10))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(Color.black.opacity(0.55)))
+                                .padding(.bottom, 8)
+                        }
+                    }
+                Text(character.title)
+                    .font(HUDStyle.font(11))
+                    .foregroundStyle(picked ? HUDStyle.textGold : (character.ready ? HUDStyle.text : HUDStyle.textDim))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressScaleStyle())
+        .disabled(!character.ready)
+        .accessibilityLabel(character.ready ? character.title : L("{name}, coming soon", ["name": character.title]))
+        .accessibilityAddTraits(picked ? .isSelected : [])
     }
 }
 

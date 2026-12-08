@@ -283,6 +283,9 @@ enum DebugLaunch {
     /// Outside a debug launch, Settings > Advanced's Cartoon world (`GameSettings.cartoonWorld`), as it was
     /// when the game opened: the art already made stays as it is till the next launch.
     static let cartoonWorld: Bool = isActive ? flags["cartoonworld"] != nil : GameSettings.cartoonWorld
+    /// `iconpicker`: Settings > General's app icon picker (`AppIconPicker`) in place of the read-only note,
+    /// with placeholder tiles for the characters still to be drawn.
+    static var iconPicker: Bool { flags["iconpicker"] != nil }
     /// `offlinechat`: no online chat (`OnlineChat`), only the game's own adventurers and villagers.
     static var offlineChat: Bool { flags["offlinechat"] != nil }
     /// `mapall`: with worldmap, the map opens with the whole continent in view, for captures.
