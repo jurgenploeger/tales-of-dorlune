@@ -219,6 +219,11 @@ struct NPCDialogView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
     }
 
+    /// The speech window is as tall as what's said, at least this: the speaker stands above it where it's
+    /// shorter than them (the iOS App Designer's review of 0.9.323: at twice the speaker's room the Elder's
+    /// window stood half empty).
+    private static let shortestWindow: CGFloat = 116
+
     private func bubble(maxHeight: CGFloat, speakerRoom: CGFloat, speakerRise: CGFloat) -> some View {
         let window = RoundedRectangle(cornerRadius: HUDStyle.windowRadius)
         // What they say runs the window's width, and only what would stand beside the character gives
@@ -228,7 +233,7 @@ struct NPCDialogView: View {
         // it a strip under their feet. 0.9.74's floor (1.2 times their room) and 0.9.75's (1.6) were
         // about as tall as the window already was, so it didn't grow (0.9.76, the user's call). Held on
         // its side, no more than most of the room it has.
-        return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: parchment ? Self.parchmentHeight : min(speakerRoom * 2, maxHeight * 0.8)) {
+        return AroundSpeaker(room: speakerRoom, rise: speakerRise, minHeight: parchment ? Self.parchmentHeight : min(Self.shortestWindow, maxHeight * 0.8)) {
             // The prototype's name is a tab over the box's corner instead (below).
             if parchment { Color.clear.frame(height: 4) } else { SpeakerPlaque(name: npc.name) }
             // Clear of the close button over the corner (`OrangeCloseButton.room`) all the way down the right:

@@ -100,6 +100,12 @@ struct SettingsView: View {
                     }
                 }
 
+                if UIApplication.shared.supportsAlternateIcons {
+                    section(L("App icon"), icon: .star) {
+                        AppIconPicker()
+                    }
+                }
+
                 section(L("About"), icon: .star) {
                     Text(L("Tales of Dorlune {version}", ["version": Self.version]))
                     Text(L("Art made with Retro Diffusion, icons by Iconaut (MIT). Music and sound effects are synthesized in the game."))
@@ -390,6 +396,57 @@ struct SettingsView: View {
         let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = info?["CFBundleVersion"] as? String ?? "1"
         return "\(short) (\(build))"
+    }
+}
+
+/// The app's icon: a tile for each of `SeasonalIcon.choices`, its name under it, the one on the home screen
+/// in a gold ring; a tap puts it there (iOS says so in an alert of its own). The tiles are 44 points, iOS's
+/// rounding drawn over them as the home screen draws it.
+private struct AppIconPicker: View {
+    @State private var current = UIApplication.shared.alternateIconName
+
+    var body: some View {
+        SideScroll {
+            HStack(alignment: .top, spacing: 14) {
+                ForEach(SeasonalIcon.choices, id: \.name) { choice in
+                    let chosen = current == choice.icon
+                    Button {
+                        SeasonalIcon.choose(choice.icon)
+                        current = choice.icon
+                    } label: {
+                        VStack(spacing: 5) {
+                            Image("IconTile-\(choice.name)")
+                                .resizable()
+                                .frame(width: 44, height: 44)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .padding(3)
+                                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous)
+                                    .strokeBorder(chosen ? HUDStyle.gold : .clear, lineWidth: 2.5))
+                            Text(Self.title(choice.name))
+                                .font(HUDStyle.font(10))
+                                .foregroundStyle(chosen ? HUDStyle.textGold : HUDStyle.text)
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressScaleStyle())
+                    .accessibilityLabel(Self.title(choice.name))
+                    .accessibilityAddTraits(chosen ? .isSelected : [])
+                }
+            }
+            .padding(.vertical, 2)
+        }
+    }
+
+    private static func title(_ name: String) -> String {
+        switch name {
+        case "Christmas": L("Christmas")
+        case "NewYear": L("New Year")
+        case "Halloween": L("Halloween")
+        case "Easter": L("Easter")
+        default: L("Classic")
+        }
     }
 }
 

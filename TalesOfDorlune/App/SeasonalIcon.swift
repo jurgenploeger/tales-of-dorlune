@@ -18,7 +18,27 @@ enum SeasonalIcon {
         }
     }
 
+    /// The icons the player can pick in Settings > General (`AppIconPicker`): Classic (the usual one, nil to
+    /// iOS) first, then the festive ones (the iOS App Designer for Jurgen, 2026-12-08). Each has a tile,
+    /// IconTile-<name> in the asset catalog.
+    static let choices: [(name: String, icon: String?)] = [
+        ("Classic", nil), ("Christmas", "AppIcon-Christmas"), ("NewYear", "AppIcon-NewYear"),
+        ("Halloween", "AppIcon-Halloween"), ("Easter", "AppIcon-Easter"),
+    ]
+
+    /// Set once the player picks an icon: from then on theirs stays, and the seasons no longer switch it.
+    static let chosenKey = "appIconChosen"
+
+    /// Shows `icon` (nil: Classic) and keeps it as the player's choice.
+    static func choose(_ icon: String?) {
+        UserDefaults.standard.set(true, forKey: chosenKey)
+        let app = UIApplication.shared
+        guard app.supportsAlternateIcons, app.alternateIconName != icon else { return }
+        app.setAlternateIconName(icon) { _ in }
+    }
+
     static func update(on date: Date = GameSession.today) {
+        guard !UserDefaults.standard.bool(forKey: chosenKey) else { return }
         let environment = ProcessInfo.processInfo.environment
         guard environment["XCTestConfigurationFilePath"] == nil, (environment["TALES_OF_DORLUNE_DEBUG"] ?? "").isEmpty else { return }
         let app = UIApplication.shared

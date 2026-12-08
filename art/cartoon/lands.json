@@ -1,0 +1,839 @@
+{
+ "_about": "The lands' cartoon buildings and props in art/cartoon/props and where they came from (tools/cartoon_lands.py).",
+ "props": {
+  "apple_basket": {
+   "land": "review-48-snow-white-forest",
+   "kind": "prop",
+   "source": "review-48-snow-white-forest/assets/apple_basket@3x.png",
+   "sha256": "184f028822b6a301288f88d03f76f44a9f5739ce7107bc712480df63230c1cee",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "apple_cellar": {
+   "land": "review-48-snow-white-forest",
+   "kind": "building",
+   "source": "review-48-snow-white-forest/assets/apple_cellar@3x.png",
+   "sha256": "f4de50da03aaf9a79e1d623ec113780f339b2a52ab49ea020c2b62c90d95f54c",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "autumn_reeds": {
+   "land": "review-42-frog-swamp",
+   "kind": "prop",
+   "source": "review-42-frog-swamp/assets/autumn_reeds@3x.png",
+   "sha256": "21c307847b4bed916b9bc6a9163d2b8a13fe67e7e166781e0b726548db5030ad",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "bamboo_clump": {
+   "land": "review-44-lotus-land",
+   "kind": "prop",
+   "source": "review-44-lotus-land/revision-2/assets/bamboo_clump@3x.png",
+   "sha256": "d91c5cbb77fff16d3a92612949f13293a96ba974e006c19853484de10a880ed1",
+   "points": [
+    32,
+    48
+   ]
+  },
+  "big_ice_cluster": {
+   "land": "review-48-snow-white-forest",
+   "kind": "prop",
+   "source": "review-48-snow-white-forest/assets/big_ice_cluster@3x.png",
+   "sha256": "6d89c3f03f9cc53d8a0de952a61273d7d534ab5c692ea23eb93524c820b7a8a8",
+   "points": [
+    52,
+    52
+   ]
+  },
+  "big_swamp_tree": {
+   "land": "review-42-frog-swamp",
+   "kind": "prop",
+   "source": "review-42-frog-swamp/assets/big_swamp_tree@3x.png",
+   "sha256": "e378c5344b2ddd25f04c73491dc6d91a0680dca367934f987eb48c76b7cb4817",
+   "points": [
+    108,
+    108
+   ]
+  },
+  "bone_pile": {
+   "land": "review-45-wolf-lair",
+   "kind": "prop",
+   "source": "review-45-wolf-lair/revision-2/assets/bone_pile@3x.png",
+   "sha256": "a55073646c2791a950bfdf436a3610aeaf09a2f2d45bbe24def0a8813b4bdd47",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "brick_house": {
+   "land": "review-45-wolf-lair",
+   "kind": "building",
+   "source": "review-45-wolf-lair/assets/brick_house@3x.png",
+   "sha256": "f75fae9c5bf7b3a0abaccd77361a5f093fa08512a25cbeb09cf6d100da375d57",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "cattail_log": {
+   "land": "review-42-frog-swamp",
+   "kind": "prop",
+   "source": "review-42-frog-swamp/assets/cattail_log@3x.png",
+   "sha256": "18e84c93bf4beba3f9850276196540b25bca447c7864ae41780f29eb59201ca9",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "chest_swamp": {
+   "land": "review-42-frog-swamp",
+   "kind": "prop",
+   "source": "review-42-frog-swamp/assets/chest_swamp@3x.png",
+   "sha256": "fc7d8cb03181c76fff5e30b7626cf5fbc47bbd12552cf290cf1344b2dd337691",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "chest_swamp_open": {
+   "land": "review-42-frog-swamp",
+   "kind": "prop",
+   "source": "review-42-frog-swamp/assets/chest_swamp_open@3x.png",
+   "sha256": "3a006ca9b27c47f2a6a6406f2b937e2bc70f6ff0f583b93013e36389a1902fa2",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "chime_cottage": {
+   "land": "review-46-windswept-downs",
+   "kind": "building",
+   "source": "review-46-windswept-downs/assets/chime_cottage@3x.png",
+   "sha256": "8e70f6522abdc5cb8f878138b15d1fe15f33b7c2fb11b5e232676ee483693008",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "chopped_woodpile": {
+   "land": "review-45-wolf-lair",
+   "kind": "prop",
+   "source": "review-45-wolf-lair/assets/chopped_woodpile@3x.png",
+   "sha256": "6cb4bb4ae56c625c434e51af6ecfc74bf208f86ef1ff964a8dfac5146ec40fc0",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "dwarf_boathouse": {
+   "land": "review-50-ingothold-lake",
+   "kind": "building",
+   "source": "review-50-ingothold-lake/assets/dwarf_boathouse@3x.png",
+   "sha256": "7be5368ba73ee9fbdf628b32d868a870d5dc33a12343c1842b0dd5d4e761acf0",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "dwarf_cottage": {
+   "land": "review-48-snow-white-forest",
+   "kind": "building",
+   "source": "review-48-snow-white-forest/assets/dwarf_cottage@3x.png",
+   "sha256": "5beeec191f65ffbe4877d7478a71631960711ffaa0cc7cbda77b62b60639e687",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "firefly_jar_post": {
+   "land": "review-41-twilight-woods",
+   "kind": "prop",
+   "source": "review-41-twilight-woods/assets/firefly_jar_post@3x.png",
+   "sha256": "5a21eefb5a3e6edb8084a7e4f3a86d7b4e94cdfc3d6e616e62fa0336409683e9",
+   "points": [
+    32,
+    48
+   ]
+  },
+  "fish_drying_rack": {
+   "land": "review-50-ingothold-lake",
+   "kind": "prop",
+   "source": "review-50-ingothold-lake/assets/fish_drying_rack@3x.png",
+   "sha256": "cb2c41fc2585932e979f5402ab501ed6e4df79bbb14efb47b88f62b51bac94f0",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "frog_hut": {
+   "land": "review-42-frog-swamp",
+   "kind": "building",
+   "source": "review-42-frog-swamp/assets/frog_hut@3x.png",
+   "sha256": "a6fde6fd73a0e6ccdfd47311f129f4debfebd6161b975b03d9633588d13a2d45",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "frog_statue": {
+   "land": "review-42-frog-swamp",
+   "kind": "prop",
+   "source": "review-42-frog-swamp/assets/frog_statue@3x.png",
+   "sha256": "a7adff56735d67d31d9b7cfa55dfcd7e50049d2932ac9c8585ecc502d8e4faad",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "giant_ladybug": {
+   "land": "review-44-lotus-land",
+   "kind": "prop",
+   "source": "review-44-lotus-land/revision-2/assets/giant_ladybug@3x.png",
+   "sha256": "0578b26e8322debf97eada339cc4c3f1c68ed5b66f522787715a09eab89c4eb7",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "hay_cart": {
+   "land": "review-46-windswept-downs",
+   "kind": "prop",
+   "source": "review-46-windswept-downs/assets/hay_cart@3x.png",
+   "sha256": "faf1ae99f95de1e78486217a1046a540f103ee13063534449afa542d2a395fe6",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "ice_boulder": {
+   "land": "review-48-snow-white-forest",
+   "kind": "prop",
+   "source": "review-48-snow-white-forest/assets/ice_boulder@3x.png",
+   "sha256": "954c819ade71acca8582dfba10122c6b46a58eeaf4723917eaffc6c07a774c97",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "ice_cluster": {
+   "land": "review-48-snow-white-forest",
+   "kind": "prop",
+   "source": "review-48-snow-white-forest/assets/ice_cluster@3x.png",
+   "sha256": "d3eb3ec06ca8f8ddd1e37e360c83b1d60d91fefdbdc04235adbdb0173b539900",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "jack_in_the_box": {
+   "land": "review-47-marionette-rise",
+   "kind": "prop",
+   "source": "review-47-marionette-rise/assets/jack_in_the_box@3x.png",
+   "sha256": "dd0539916c7a7ff5d02c5604f969a00337ac311b7361d33d4f4f9049df6cb80f",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "lake_pavilion": {
+   "land": "review-43-swan-lake",
+   "kind": "building",
+   "source": "review-43-swan-lake/assets/lake_pavilion@3x.png",
+   "sha256": "3d26c3082924ca89bb32d2194a058aab32c88e968330aff78438859eb4638faf",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "lantern_cottage": {
+   "land": "review-41-twilight-woods",
+   "kind": "building",
+   "source": "review-41-twilight-woods/assets/lantern_cottage@3x.png",
+   "sha256": "d32f7d6fa85f5a312dc15ec84fdd16f45ec391e0daa547c1ffe50547cfc6d785",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "lily_cottage": {
+   "land": "review-42-frog-swamp",
+   "kind": "building",
+   "source": "review-42-frog-swamp/assets/lily_cottage@3x.png",
+   "sha256": "e6248f5cd5fe0a6b894fe178b479fbc371444c5aa51037e6bcf6b9c0e05bc316",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "lobster_pots": {
+   "land": "review-50-ingothold-lake",
+   "kind": "prop",
+   "source": "review-50-ingothold-lake/assets/lobster_pots@3x.png",
+   "sha256": "5a4b0623325c80150fd3b7cb96d38267ca24d9bcd0971a02768f0bbed389475b",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "lotus": {
+   "land": "review-42-frog-swamp",
+   "kind": "prop",
+   "source": "review-42-frog-swamp/assets/lotus@3x.png",
+   "sha256": "e2429cffab6cde5c17914e8ed499b0c2c6f56fff2eb92685971097003db46218",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "lotus_pagoda": {
+   "land": "review-44-lotus-land",
+   "kind": "building",
+   "source": "review-44-lotus-land/assets/lotus_pagoda@3x.png",
+   "sha256": "02aebcc6eee7dc705fdd756eb81aa61f77a80f6233158667d9d4ca5fff7459a1",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "marionette": {
+   "land": "review-47-marionette-rise",
+   "kind": "prop",
+   "source": "review-47-marionette-rise/assets/marionette@3x.png",
+   "sha256": "1bf4ab95be9e777d4b8e7009c562877c83328329a711a63635b474e7c1b9b144",
+   "points": [
+    32,
+    48
+   ]
+  },
+  "mine_cart": {
+   "land": "review-48-snow-white-forest",
+   "kind": "prop",
+   "source": "review-48-snow-white-forest/assets/mine_cart@3x.png",
+   "sha256": "36bc34671b9b050e0309ef4ad2efc5ea25bed38e224f2bbfc2369551ab4113a7",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "mine_lantern_post": {
+   "land": "review-48-snow-white-forest",
+   "kind": "prop",
+   "source": "review-48-snow-white-forest/assets/mine_lantern_post@3x.png",
+   "sha256": "1e99568c122355396b8384ab797b47a0f12554d6eb447240f1a3d6d69d0024c7",
+   "points": [
+    32,
+    48
+   ]
+  },
+  "mochi_stack": {
+   "land": "review-49-moonwhisper",
+   "kind": "prop",
+   "source": "review-49-moonwhisper/assets/mochi_stack@3x.png",
+   "sha256": "38fbf7503a9b06adc5b44dc910942807851dd2d98381afdd521b2addaed86bd6",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "moon_gate": {
+   "land": "review-49-moonwhisper",
+   "kind": "prop",
+   "source": "review-49-moonwhisper/assets/moon_gate@3x.png",
+   "sha256": "63de23947fc0a58f207897132ef60456c392989e459c05b2b17e64e20d7ae518",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "moon_pagoda": {
+   "land": "review-49-moonwhisper",
+   "kind": "building",
+   "source": "review-49-moonwhisper/assets/moon_pagoda@3x.png",
+   "sha256": "f7232866d8acdbf34285ce8c33045a021c0950eb62a40eeef11ddef7cb0a6a02",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "moon_rabbit_statue": {
+   "land": "review-49-moonwhisper",
+   "kind": "prop",
+   "source": "review-49-moonwhisper/assets/moon_rabbit_statue@3x.png",
+   "sha256": "a15278bbbd84989426cef31849de3b74d4a40e6ecf9eebc17c6df9aaf3793ca2",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "moon_teahouse": {
+   "land": "review-49-moonwhisper",
+   "kind": "building",
+   "source": "review-49-moonwhisper/assets/moon_teahouse@3x.png",
+   "sha256": "15c13d1afa3f1c6f2fdcda95d2c5093ebd55cf83c24f9f67ac85b8f53409c8b7",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "moss_bush": {
+   "land": "review-42-frog-swamp",
+   "kind": "prop",
+   "source": "review-42-frog-swamp/assets/moss_bush@3x.png",
+   "sha256": "d8ccce3f7f932961fb43842fe0171eb347b1d445412494d87244d8352ef88000",
+   "points": [
+    29,
+    29
+   ]
+  },
+  "music_box_house": {
+   "land": "review-47-marionette-rise",
+   "kind": "building",
+   "source": "review-47-marionette-rise/assets/music_box_house@3x.png",
+   "sha256": "18bf94c19f32668be0af79afc6b95dff9b1e1dce6dd687f054211b58c574dc26",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "ore_vein": {
+   "land": "review-48-snow-white-forest",
+   "kind": "prop",
+   "source": "review-48-snow-white-forest/assets/ore_vein@3x.png",
+   "sha256": "b542066e60dc457f705e1742d10b1cf2012ebfd204080c3655e3c6e158f3b76e",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "owl_tower": {
+   "land": "review-41-twilight-woods",
+   "kind": "building",
+   "source": "review-41-twilight-woods/assets/owl_tower@3x.png",
+   "sha256": "a5c291c610e1d6b19f2c6d28e110fa4bbf0f65bf8e60add0817d931f15ed8ad3",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "picnic_basket": {
+   "land": "review-45-wolf-lair",
+   "kind": "prop",
+   "source": "review-45-wolf-lair/assets/picnic_basket@3x.png",
+   "sha256": "aa84ec9fdc519a91a8f70dc7c45ce4bb784295402cdce3db29b786990eb08c9c",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "pineapple_cart": {
+   "land": "review-40-pineapple-shore",
+   "kind": "prop",
+   "source": "review-40-pineapple-shore/assets/pineapple_cart@3x.png",
+   "sha256": "1c0ba09dc97e34803b650e68b14d972f9447bd7893d20e7265a5d9e6aaa1018f",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "pineapple_hut": {
+   "land": "review-40-pineapple-shore",
+   "kind": "building",
+   "source": "review-40-pineapple-shore/assets/pineapple_hut@3x.png",
+   "sha256": "b555a02ff804a1dbcadc2f6b26443ad529fd5fed9bff02fe30a9a6191d2a3247",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "puppet_theater": {
+   "land": "review-47-marionette-rise",
+   "kind": "building",
+   "source": "review-47-marionette-rise/assets/puppet_theater@3x.png",
+   "sha256": "b6b3abe0616294843e89c3ab3132d9082ebcbf7582e91856c7340ca37455799d",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "raft_teahouse": {
+   "land": "review-44-lotus-land",
+   "kind": "building",
+   "source": "review-44-lotus-land/assets/raft_teahouse@3x.png",
+   "sha256": "3a769b723aed5aee16d38c0f69ba221ffa7a6e7fdb475f54aa2663aafae78be9",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "reed_boathouse": {
+   "land": "review-42-frog-swamp",
+   "kind": "building",
+   "source": "review-42-frog-swamp/assets/reed_boathouse@3x.png",
+   "sha256": "5f3872e9929e4cf2a97b2469952b9b55f1a2d62b3d729d2a7f496f2a3e73b3ba",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "rocking_horse": {
+   "land": "review-47-marionette-rise",
+   "kind": "prop",
+   "source": "review-47-marionette-rise/assets/rocking_horse@3x.png",
+   "sha256": "9a44e79dde8e0126b39bf91b5d41d089a1410136840ab0a7d6ea8025c8f8fd34",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "rowboat_ashore": {
+   "land": "review-43-swan-lake",
+   "kind": "prop",
+   "source": "review-43-swan-lake/assets/rowboat_ashore@3x.png",
+   "sha256": "202cf6f5224b2871356602702a1e6d0b2c7909ecfa91e8dec70d29c8d1c2d5af",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "seed_sail": {
+   "land": "review-46-windswept-downs",
+   "kind": "prop",
+   "source": "review-46-windswept-downs/assets/seed_sail@3x.png",
+   "sha256": "bdce3cc818061ceefa728ab30e6b7ff077458e3ac8073cc7d0deda4160405514",
+   "points": [
+    96,
+    96
+   ]
+  },
+  "smokehouse": {
+   "land": "review-50-ingothold-lake",
+   "kind": "building",
+   "source": "review-50-ingothold-lake/assets/smokehouse@3x.png",
+   "sha256": "b1a7b0bc88662b09a59fd95f814ed015119520319a5ab9ee1b476caa99d9b871",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "snow_cabin": {
+   "land": "review-48-snow-white-forest",
+   "kind": "building",
+   "source": "review-48-snow-white-forest/assets/snow_cabin@3x.png",
+   "sha256": "65011868bc12a8ab2b7609c28cd4339e80b56492d3f5fa5cea600c9c2c9357c6",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "stalagmite": {
+   "land": "review-49-moonwhisper",
+   "kind": "prop",
+   "source": "review-49-moonwhisper/assets/stalagmite@3x.png",
+   "sha256": "38e2fb7064c9768d8e688b7f439a0559a7db510569251913b22164f6eb31239f",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "star_dome": {
+   "land": "review-49-moonwhisper",
+   "kind": "building",
+   "source": "review-49-moonwhisper/assets/star_dome@3x.png",
+   "sha256": "94175e6e9162108c4c2a73565d8f248df6b39112a0a6e5faed45a49e76dfc26f",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "stick_house": {
+   "land": "review-45-wolf-lair",
+   "kind": "building",
+   "source": "review-45-wolf-lair/assets/stick_house@3x.png",
+   "sha256": "013e513ee12560eae061157812503600f8ae75e4df4ef37305a91feb1e9f50bc",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "stone_cairn": {
+   "land": "review-46-windswept-downs",
+   "kind": "prop",
+   "source": "review-46-windswept-downs/assets/stone_cairn@3x.png",
+   "sha256": "49bb29e57cb764328fd8c39b97844f0f7c86520e322eb459295ba0a39efb6582",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "stone_hut": {
+   "land": "review-49-moonwhisper",
+   "kind": "building",
+   "source": "review-49-moonwhisper/assets/stone_hut@3x.png",
+   "sha256": "6bddbe40921780f997db6ebe74034dfaeee1c46a9540159f96261d2d6630deb5",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "stone_lantern": {
+   "land": "review-44-lotus-land",
+   "kind": "prop",
+   "source": "review-44-lotus-land/revision-2/assets/stone_lantern@3x.png",
+   "sha256": "36fa7b05c51bab0bb4bc007c6d92bd8c9c73717db8bfd79116f4d89ceb37846f",
+   "points": [
+    32,
+    48
+   ]
+  },
+  "straw_house": {
+   "land": "review-45-wolf-lair",
+   "kind": "building",
+   "source": "review-45-wolf-lair/assets/straw_house@3x.png",
+   "sha256": "46f6e2fda4642ca7f6328138e0e767d21919a982af55ecbb4513ad043945b038",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "sunken_rowboat": {
+   "land": "review-42-frog-swamp",
+   "kind": "prop",
+   "source": "review-42-frog-swamp/assets/sunken_rowboat@3x.png",
+   "sha256": "d6aac45dff3b213c8d55d9a59f6df314e9b876aba08843c9ae6e9a5bdf101d98",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "swamp_stilt_hut": {
+   "land": "review-42-frog-swamp",
+   "kind": "building",
+   "source": "review-42-frog-swamp/assets/swamp_stilt_hut@3x.png",
+   "sha256": "4c71c5707d3a30d0516f65ece0723230af19be80df5d6d2da866c712e232ae8a",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "swamp_stump": {
+   "land": "review-42-frog-swamp",
+   "kind": "prop",
+   "source": "review-42-frog-swamp/assets/swamp_stump@3x.png",
+   "sha256": "06f51fdf85edbb47da544c243e137cced4aa9b4dc0813400bfe201ccb2fcff20",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "swamp_tree": {
+   "land": "review-42-frog-swamp",
+   "kind": "prop",
+   "source": "review-42-frog-swamp/assets/swamp_tree@3x.png",
+   "sha256": "5de73de4737a3cee19c6eda9d91b95bee4726235bf76184a755c6d06c4c31d80",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "swan_boathouse": {
+   "land": "review-43-swan-lake",
+   "kind": "building",
+   "source": "review-43-swan-lake/assets/swan_boathouse@3x.png",
+   "sha256": "767ac9d7354336653e16c8a251a93bb03966e52585ef22d9baeb2c7bee42d15d",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "swan_topiary": {
+   "land": "review-43-swan-lake",
+   "kind": "prop",
+   "source": "review-43-swan-lake/assets/swan_topiary@3x.png",
+   "sha256": "2145868c0fc8756d4f4c84ab1e0c0facb11a6be33d3b9dc1660f4d862546c2fe",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "tiki_torch": {
+   "land": "review-40-pineapple-shore",
+   "kind": "prop",
+   "source": "review-40-pineapple-shore/assets/tiki_torch@3x.png",
+   "sha256": "51fd1629f793372705c1ce633ebdda1b56de59304c0b0af43ec33ff73fc46150",
+   "points": [
+    32,
+    48
+   ]
+  },
+  "tin_soldier": {
+   "land": "review-47-marionette-rise",
+   "kind": "prop",
+   "source": "review-47-marionette-rise/assets/tin_soldier@3x.png",
+   "sha256": "29b174560bb7b480e0ea9e20c3b8e629a6a5b9a1a886b45af5253971da1c23a8",
+   "points": [
+    32,
+    48
+   ]
+  },
+  "torn_tent": {
+   "land": "review-48-snow-white-forest",
+   "kind": "prop",
+   "source": "review-48-snow-white-forest/assets/torn_tent@3x.png",
+   "sha256": "48f3b7d9a07485adf7ae623ad70d8e4855ffdd9a490f9108e2076ff95b884f2b",
+   "points": [
+    48,
+    48
+   ]
+  },
+  "toy_blocks": {
+   "land": "review-47-marionette-rise",
+   "kind": "prop",
+   "source": "review-47-marionette-rise/assets/toy_blocks@3x.png",
+   "sha256": "e70bed5c15a55896ec4c11a2a0f4b3cbb3a595cb9bc7c0af60d1f16a857b0088",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "toymaker_workshop": {
+   "land": "review-47-marionette-rise",
+   "kind": "building",
+   "source": "review-47-marionette-rise/assets/toymaker_workshop@3x.png",
+   "sha256": "6db7677136fa4459c5d681a93e2f18ae9e2ad27eca549b22ff67025795f1e65c",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "twisted_root_arch": {
+   "land": "review-41-twilight-woods",
+   "kind": "prop",
+   "source": "review-41-twilight-woods/assets/twisted_root_arch@3x.png",
+   "sha256": "b3b3c4941b521a9d9ffc1da6c20e53b0035e8a4bc6cda184841573c0dddd98e7",
+   "points": [
+    64,
+    64
+   ]
+  }
+ },
+ "caves": {
+  "cave_mouth_glimmer-left": {
+   "source": "review-09-starfall-props-cave/assets/cave_mouth_glimmer-left@3x.png",
+   "sha256": "8d473fd8caa908bb53e9fef0abbe8cd554e3a75e5482309b8c1c58b126fcf6c2",
+   "groundAnchor": [
+    174,
+    276
+   ]
+  },
+  "cave_mouth_glimmer-left-shadow": {
+   "source": "review-51-cave-caster-masks/cave_mouth_glimmer-left-shadow@3x.png",
+   "sha256": "65ba7bf0039f74f679211b09165c29596d2afe8ef41890fcf1a04265d0245813",
+   "groundAnchor": [
+    174,
+    276
+   ]
+  },
+  "cave_mouth_glimmer-right": {
+   "source": "review-09-starfall-props-cave/assets/cave_mouth_glimmer-right@3x.png",
+   "sha256": "2ea0d241700e0e5b4a13fb5df9df5a95335d4b1140923bf7425fd94455f2944f",
+   "groundAnchor": [
+    204,
+    274
+   ]
+  },
+  "cave_mouth_glimmer-right-shadow": {
+   "source": "review-51-cave-caster-masks/cave_mouth_glimmer-right-shadow@3x.png",
+   "sha256": "fa2098c090ae9a86416cc11eeda556ec23df455a266218deb31688bd8c80ef1c",
+   "groundAnchor": [
+    204,
+    274
+   ]
+  },
+  "cave_mouth_hollow-left": {
+   "source": "review-10-emerald-road/assets/cave_mouth_hollow-left@3x.png",
+   "sha256": "8dd83579ef440bfa2b9eabf6b58297aef107b609742bf4369a6c26e5a68d9b25",
+   "groundAnchor": [
+    186,
+    226
+   ]
+  },
+  "cave_mouth_hollow-left-shadow": {
+   "source": "review-51-cave-caster-masks/revision-2-hollow/cave_mouth_hollow-left-shadow@3x.png",
+   "sha256": "5e099ed875d69396c63180c2e9567f6901690be4564b76538467036e16b80a1d",
+   "groundAnchor": [
+    186,
+    226
+   ]
+  },
+  "cave_mouth_hollow-right": {
+   "source": "review-10-emerald-road/assets/cave_mouth_hollow-right@3x.png",
+   "sha256": "d38787dc728656b83e342a268cc53b6066a2eed195cf5d20d93613cba87dbb68",
+   "groundAnchor": [
+    203,
+    226
+   ]
+  },
+  "cave_mouth_hollow-right-shadow": {
+   "source": "review-51-cave-caster-masks/revision-2-hollow/cave_mouth_hollow-right-shadow@3x.png",
+   "sha256": "78d1d451d2f184bd117f01da4a2f1cd3527584586321c13fe77c8310c4a396bb",
+   "groundAnchor": [
+    203,
+    226
+   ]
+  },
+  "cave_mouth_rat-left": {
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/cave_mouth_rat-left@3x.png",
+   "sha256": "0636b97a3e25bff126ffbb20c5d47f0b03b5b203d2003334de61f68443d49646",
+   "groundAnchor": [
+    176,
+    270
+   ]
+  },
+  "cave_mouth_rat-left-shadow": {
+   "source": "review-51-cave-caster-masks/cave_mouth_rat-left-shadow@3x.png",
+   "sha256": "09898feb42e68368c99caae20fc0d331fa981b5d7c80aca63b642fd16dcc7f09",
+   "groundAnchor": [
+    176,
+    270
+   ]
+  },
+  "cave_mouth_rat-right": {
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/cave_mouth_rat-right@3x.png",
+   "sha256": "9796a5ca352dc9ddbbee8855d1d8c758633f77c53154a7c5387056f9a8a89f0d",
+   "groundAnchor": [
+    205,
+    271
+   ]
+  },
+  "cave_mouth_rat-right-shadow": {
+   "source": "review-51-cave-caster-masks/cave_mouth_rat-right-shadow@3x.png",
+   "sha256": "20731ab125db59977cde47a8a8141ae0e6e94d01d0c5b9a9c3dc31a4b16bec75",
+   "groundAnchor": [
+    205,
+    271
+   ]
+  },
+  "cave_mouth_slime-left": {
+   "source": "review-46-windswept-downs/assets/cave_mouth_slime-left@3x.png",
+   "sha256": "9f2c189e31c286fc0126c7c21cf58ba2e3ee8cb3eacb679060a9f5c679fe5586",
+   "groundAnchor": [
+    148,
+    248
+   ]
+  },
+  "cave_mouth_slime-right": {
+   "source": "review-46-windswept-downs/assets/cave_mouth_slime-right@3x.png",
+   "sha256": "c1241a537fbea423a918c0a74f71dbfd4f7c557c1db95c1684329bbb1e9c720a",
+   "groundAnchor": [
+    226,
+    249
+   ]
+  }
+ }
+}

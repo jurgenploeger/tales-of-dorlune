@@ -5203,6 +5203,9 @@ struct WorldStoreTests {
         let def = try #require(content.map("sunny_meadow"))
         let land = try #require(world.land("sunny_meadow"))
         let map = WorldMap(def: def)
+        // As the game does (`ContinentScene.confine`): one land at a time, the store first focused on the land as
+        // it's laid out (`Continent.shape`: Sunny Meadow's whole box, land-rect), else its painted cells differ.
+        world.focus(on: def.id, shape: Continent.shape(of: def))
         world.add(map)
         #expect(world.isLaidOut("sunny_meadow"))
         #expect(!world.isLaidOut("frog_swamp"))
