@@ -314,11 +314,13 @@ final class Crowd {
         let armor = def.wear.flatMap(content.item)
         let held = def.hold.flatMap(content.item)
         let hasKnownGear = (def.wear == nil || armor != nil) && (def.hold == nil || held != nil)
+        let speed = CGFloat.random(in: 44...56, using: &draw)
+        if let own = Content.localCartoonArt[seed], CartoonStatics.sheetURL(own) != nil { return (own, held, speed) }
         let art = GameSession.registerPerson(race: def.race ?? race ?? "human", look: look, armor: armor,
                                              worn: [GameSession.headpiece(of: armor)].compactMap { $0 },
                                              weapon: held, allowsTownArt: hasKnownGear,
                                              allowPaused: Content.dwarfNPCs.contains(seed))
-        return (art, held, .random(in: 44...56, using: &draw))
+        return (art, held, speed)
     }
 
     /// Whether a town's market traders stand under their signs (`placeTraders`). Closed for now (the user,

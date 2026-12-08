@@ -1429,6 +1429,9 @@ final class Content {
     /// their own (`npc_chief_dwarf`, ...: other towns share `npc_smith` and `npc_trader`); a map's local
     /// is keyed by its seed, `<map>/local/<index>` (`Crowd.registerLocal`).
     static let dwarfNPCs: Set<String> = ["goldburg/local/0"]
+    /// A local drawn from cartoon art of their own in the cartoon world (`CartoonStatics`), by seed;
+    /// else from the paper doll their entry describes.
+    static let localCartoonArt: [String: String] = ["goldburg/local/0": "npc_miner_dunmore_dwarf"]
 
     static func appearanceRaceID(_ id: String) -> String {
         pausedAppearanceRaces.contains(id) ? "human" : id

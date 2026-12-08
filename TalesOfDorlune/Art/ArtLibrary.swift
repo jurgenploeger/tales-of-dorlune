@@ -54,6 +54,8 @@ struct WalkCycle {
     var chibi: ChibiMotion? = nil
     /// The companion can use the authored up-left row in portrait battles.
     var northwest: (idle: [SKTexture], attack: [SKTexture])? = nil
+    /// Where its feet are, when its frames say so (a cartoon static's sole, `CartoonStatics.anchor`).
+    var anchor: CGPoint? = nil
 
     func frames(_ direction: Direction) -> [SKTexture] {
         frames[direction] ?? frames[.down] ?? []
@@ -314,6 +316,7 @@ final class ArtLibrary {
     func cartoonURL(_ id: String) -> URL? {
         guard DebugLaunch.cartoonWorld else { return nil }
         return Bundle.main.url(forResource: id, withExtension: "png", subdirectory: "art/cartoon/props")
+            ?? CartoonStatics.iconURL(id)
     }
 
     /// Whether `id` is drawn from its cartoon repaint (`cartoonURL`).
@@ -2059,6 +2062,8 @@ final class ArtLibrary {
 
     /// Named NPCs and their dialogue dolls use the sheet fitted to their placement.
     func npcWalkCycle(_ npc: NPCDef, mapID: String) -> WalkCycle {
+        // Their final cartoon static first (the cartoon world), even for a paused dwarf: it's drawn human.
+        if CartoonStatics.sheetURL(npc.art) != nil { return walkCycle(npc.art) }
         if let replacement = GameSession.temporaryHumanNPCArt(npc.art) { return walkCycle(replacement) }
         let town = ChibiPreview.town.hasNPC(npc.art, mapID: mapID, npcID: npc.id)
         let larger = ChibiPreview.shared.hasNPC(npc.art, mapID: mapID, npcID: npc.id)
@@ -2098,6 +2103,7 @@ final class ArtLibrary {
         let asset = asset(id)
         let kind = kind(of: id)
         let scale = CGFloat(asset?.scale ?? 1)
+        if let cartoon = CartoonStatics.cycle(id, scale: scale) { return cartoon }
         if let drawn = motionCycle(id, scale: scale) { return drawn }
 
         guard kind == "walk_sheet" else {
@@ -2356,7 +2362,14 @@ final class ArtLibrary {
     }
 
     /// Illustrated bust for the speech window. Temporary human replacements keep their current look.
+    /// Whether `id`'s speech-window picture (its bust, else its doll) is cartoon art, drawn smooth.
+    func isCartoonSpeaker(_ id: String) -> Bool {
+        CartoonStatics.portraitURL(id) != nil || CartoonStatics.sheetURL(id) != nil
+    }
+
     func npcConversationPortrait(_ id: String) -> UIImage? {
+        // A final cartoon bust (the cartoon world): drawn smooth, `isCartoonPortrait`.
+        if let url = CartoonStatics.portraitURL(id), let image = UIImage(contentsOfFile: url.path) { return image }
         // A paused dwarf, shown as a human (`GameSession.temporaryHumanNPCArt`): their human portrait
         // (docs/ai-sprite-test/npc-portraits, batch 10), else none and their walking sprite stands in.
         guard GameSession.temporaryHumanNPCArt(id) == nil else { return artImage("portrait_\(id)_human_neutral") }
@@ -2374,7 +2387,7 @@ final class ArtLibrary {
     }
 
     func npcAvatar(_ id: String) -> UIImage {
-        if let replacement = GameSession.temporaryHumanNPCArt(id) { return face(replacement) }
+        if CartoonStatics.sheetURL(id) == nil, let replacement = GameSession.temporaryHumanNPCArt(id) { return face(replacement) }
         let key = id + "#npc-face"
         if let cached = images[key] { return cached }
         for map in Content.shared.maps {

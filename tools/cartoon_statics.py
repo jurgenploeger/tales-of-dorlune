@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""The designers' final cartoon statics, brought into the game (`CartoonStatics.swift`).
+
+    python3 tools/cartoon_statics.py
+
+Reads the handoffs the art designers mark final (Designer PASS) in ~/OpenBot/Shared/Art, checks each
+file's SHA-256 and geometry (one row of 8 square cells, 192 or 120 px; portraits 384 x 480), and copies:
+
+    art/cartoon/statics/<art>.png                    the 8-facing standing row
+    art/cartoon/statics/icons/<art>.png              a creature's single south picture (Monster Book, cards)
+    art/cartoon/portraits/portrait_<art>_neutral.png a person's speech-window bust
+
+and records where each came from in art/cartoon/statics.json. Only what's listed in HANDOFFS and CREATURES
+comes in: a candidate still in review never does.
+The directories are emptied first, so a row dropped from a handoff leaves the game too.
+"""
+
+import hashlib
+import json
+import os
+import shutil
+import sys
+
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHARED = os.path.expanduser("~/OpenBot/Shared/Art")
+NPCS = os.path.join(SHARED, "cartoon-npcs-20261205")
+# NPC handoffs: {"items": [{"id", "sheet", "portrait", "sheetSHA256", "portraitSHA256"}]}.
+HANDOFFS = [
+    "static-completion/existing-compliant-handoff.json",
+    "static-completion/corrected-final-handoff.json",
+    "static-completion/new-final-handoff.json",
+    "static-completion/TOP-FINAL-HANDOFF.json",
+    # Ingothold's service dwarves (Art Designer 1, Designer PASS e1c0a5d7), the same shape.
+    "ingothold-dwarves/art-designer-1-services/HANDOFF.json",
+]
+# Every creature (118 monsters, 16 bosses), Art Designer 1's final index (2026-12-08): it supersedes the
+# batch mappings, and its six shared NPC/monster rows (batch-09, the NPCs' cardinals and portraits kept) win
+# over the NPC handoffs'. {"art_id", "sheet", "sheet_sha256", "icon_S", "icon_sha256"?, "portrait"?, "portrait_sha256"?}.
+CREATURE_INDEX = "cartoon-remaining-20261207/creatures/FINAL-CREATURE-INDEX.json"
+# Single passed sets with no handoff file: (art, sheet, portrait, review receipt).
+SINGLES = [
+    ("npc_chief_dwarf", "ingothold-dwarves/review-02-chief-static/npc_chief_dwarf_stand.png",
+     "ingothold-dwarves/review-02-chief-static/portrait_npc_chief_dwarf_neutral.png", "Designer PASS 3ad66139"),
+    ("npc_smith_dwarf", "ingothold-dwarves/review-06-smith-static/npc_smith_dwarf_stand.png",
+     "ingothold-dwarves/review-06-smith-static/portrait_npc_smith_dwarf_neutral.png", "Designer PASS cf37704a"),
+    ("npc_trader_dwarf", "ingothold-dwarves/review-07-forge-static/npc_trader_dwarf_stand.png",
+     "ingothold-dwarves/review-07-forge-static/portrait_npc_trader_dwarf_neutral.png", "Designer PASS cf37704a"),
+    # A local: no portrait (locals have none).
+    ("npc_miner_dunmore_dwarf", "ingothold-dwarves/review-08-dunmore-static/npc_miner_dunmore_dwarf_stand.png", None, "Designer PASS cf37704a"),
+]
+OUT = os.path.join(ROOT, "art", "cartoon")
+
+
+def sha(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def check_sheet(path):
+    w, h = Image.open(path).size
+    assert h in (120, 192) and w == h * 8, f"{path}: {w}x{h} isn't one row of 8 cells of 120 or 192"
+
+
+def copy(src, digest, dest):
+    assert os.path.exists(src), src
+    if digest:
+        assert sha(src) == digest, f"{src}: SHA-256 differs from its handoff"
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    shutil.copyfile(src, dest)
+    return os.path.relpath(src, SHARED)
+
+
+def main():
+    book = {}
+    for sub in ("statics", "portraits"):
+        shutil.rmtree(os.path.join(OUT, sub), ignore_errors=True)
+    for name in HANDOFFS:
+        handoff = json.load(open(os.path.join(NPCS, name)))
+        for item in handoff["items"]:
+            art = item["id"]
+            check_sheet(item["sheet"])
+            entry = {"sheet": copy(item["sheet"], item.get("sheetSHA256"), f"{OUT}/statics/{art}.png"), "handoff": name}
+            if item.get("portrait"):
+                w, h = Image.open(item["portrait"]).size
+                assert (w, h) == (384, 480), f"{item['portrait']}: {w}x{h}"
+                entry["portrait"] = copy(item["portrait"], item.get("portraitSHA256"),
+                                         f"{OUT}/portraits/portrait_{art}_neutral.png")
+            book[art] = entry
+    for art, sheet, portrait, receipt in SINGLES:
+        sheet = os.path.join(NPCS, sheet)
+        check_sheet(sheet)
+        book[art] = {"sheet": copy(sheet, None, f"{OUT}/statics/{art}.png"), "review": receipt}
+        if portrait:
+            portrait = os.path.join(NPCS, portrait)
+            assert Image.open(portrait).size == (384, 480), portrait
+            book[art]["portrait"] = copy(portrait, None, f"{OUT}/portraits/portrait_{art}_neutral.png")
+    for m in json.load(open(os.path.join(SHARED, CREATURE_INDEX))):
+        art = m["art_id"]
+        check_sheet(m["sheet"])
+        entry = {"sheet": copy(m["sheet"], m.get("sheet_sha256"), f"{OUT}/statics/{art}.png"),
+                 "handoff": CREATURE_INDEX, "kind": m.get("kind")}
+        if m.get("icon_S"):
+            entry["icon"] = copy(m["icon_S"], m.get("icon_sha256"), f"{OUT}/statics/icons/{art}.png")
+        if m.get("portrait"):
+            assert Image.open(m["portrait"]).size == (384, 480), m["portrait"]
+            entry["portrait"] = copy(m["portrait"], m.get("portrait_sha256"), f"{OUT}/portraits/portrait_{art}_neutral.png")
+        elif art in book and book[art].get("portrait"):
+            entry["portrait"] = book[art]["portrait"]
+        book[art] = entry
+    with open(f"{OUT}/statics.json", "w") as f:
+        json.dump({"_about": "Final cartoon statics and where they came from (tools/cartoon_statics.py).",
+                   "statics": dict(sorted(book.items()))}, f, indent=2)
+        f.write("\n")
+    print(f"{len(book)} cartoon statics: " + ", ".join(sorted(book)))
+
+
+if __name__ == "__main__":
+    main()

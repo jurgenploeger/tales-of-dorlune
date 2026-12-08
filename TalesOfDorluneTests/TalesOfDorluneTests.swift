@@ -5924,7 +5924,8 @@ struct StudioPromotionTests {
                 checked += 1
             }
         }
-        #expect(checked == 62)
+        // 62 till Ingothold's healer, barber and banker got art ids of their own (npc_*_dwarf, 2026-12-08).
+        #expect(checked == 59)
     }
 
     @Test func eachSavedBodyRegistersNineDistinctLargerHairstyles() throws {

@@ -1689,7 +1689,7 @@ final class BattleActor: SKNode {
         isBoss = BattleController.isBoss(fighter)
         let size = cycle.size * (isBoss ? 3 : 2)
         sprite = SKSpriteNode(texture: cycle.standing(.down), size: size)
-        sprite.anchorPoint = cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.05) : ChibiMotion.anchor
+        sprite.anchorPoint = cycle.anchor ?? (cycle.chibi == nil ? CGPoint(x: 0.5, y: 0.05) : ChibiMotion.anchor)
         // Everyone with MP shows it in a blue bar under their HP.
         bar = HealthBar(width: 44, level: fighter.level, mana: fighter.stats.mp > 0)
         // Every ground circle is seen from the same angle: its height keeps to its width, so a

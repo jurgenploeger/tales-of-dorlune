@@ -78,7 +78,7 @@ struct NPCDialogView: View {
 
                         // Standing where the window's corner is, past it to the screen's edge.
                         Image(uiImage: bust ?? art.npcDoll(npc, mapID: session.data.mapID))
-                            .interpolation(.none)
+                            .interpolation(art.isCartoonSpeaker(npc.art) ? .high : .none)
                             .resizable()
                             .scaledToFit()
                             .frame(width: bust == nil ? portrait : bustHeight * 0.8,
@@ -172,7 +172,9 @@ struct NPCDialogView: View {
         // nearest whole number of screen pixels to that, at least a point's worth.
         let deviceScale = max(1, displayScale)
         let devicePixels = max(Int(deviceScale.rounded()), Int((proxy.size.height * 0.30 * deviceScale / CGFloat(pixelsHigh)).rounded()))
-        let perPixel = CGFloat(devicePixels) / deviceScale
+        // Cartoon art (`isCartoonSpeaker`) is drawn smooth at that height as it is, not in whole pixels.
+        let cartoon = art.isCartoonSpeaker(npc.art)
+        let perPixel = cartoon ? proxy.size.height * 0.30 / CGFloat(pixelsHigh) : CGFloat(devicePixels) / deviceScale
         let height = CGFloat(pixelsHigh) * perPixel, width = CGFloat(pixelsWide) * perPixel
         return VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
@@ -181,7 +183,7 @@ struct NPCDialogView: View {
             // conversation box"), at its left, in line with what's said in it, and turned to face right, into the
             // box, whichever way it was drawn. The name tab stands over its foot (`bubble`).
             Image(uiImage: picture)
-                .interpolation(.none)
+                .interpolation(cartoon ? .high : .none)
                 .resizable()
                 .frame(width: width, height: height)
                 .scaleEffect(x: -1, y: 1)
