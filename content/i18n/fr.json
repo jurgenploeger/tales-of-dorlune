@@ -978,11 +978,9 @@
     "Footprints in snow and sand": "Traces de pas dans la neige et le sable",
     "Petals, fireflies and cloud shadows": "Pétales, lucioles et ombres des nuages",
     "Sunbeams, light pools and haze": "Rayons de soleil, taches de lumière et brume",
-    "Christmas": "Noël",
-    "New Year": "Nouvel An",
-    "Halloween": "Halloween",
-    "Easter": "Pâques",
-    "Classic": "Classique",
+    "Changes with the seasons": "Change avec les saisons",
+    "Halloween, Christmas, New Year and Easter dress it up for a few days, then it goes back.": "À Halloween, Noël, au Nouvel An et à Pâques, elle se déguise quelques jours, puis revient à la normale.",
+    "Light, dark or tinted: touch and hold the Home Screen, tap Edit, then Customize.": "Clair, sombre ou teinté : maintenez le doigt sur l’écran d’accueil, touchez Modifier, puis Personnaliser.",
     "Time to choose": "Temps pour choisir",
     "Off": "Sans limite",
     "{title} volume": "Volume : {title}",
@@ -4286,6 +4284,11 @@
     "Carry 10,000 gold at once.": "Porte 10 000 po sur toi à la fois.",
     "A Dragon's Hoard": "Le magot du dragon",
     "Carry 100,000 gold at once.": "Porte 100 000 po sur toi à la fois.",
+    "Christmas": "Noël",
+    "Classic": "Classique",
+    "Easter": "Pâques",
+    "Halloween": "Halloween",
+    "New Year": "Nouvel An",
     "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "L'écran d'accueil montre le logo et Commencer ; Commencer ouvre tes aventuriers avec Réglages, Langue, Importer une sauvegarde, Comment jouer et Nouveautés."
   }
 }

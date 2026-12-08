@@ -978,11 +978,9 @@
     "Footprints in snow and sand": "Следы на снегу и песке",
     "Petals, fireflies and cloud shadows": "Лепестки, светлячки и тени облаков",
     "Sunbeams, light pools and haze": "Солнечные лучи, пятна света и дымка",
-    "Christmas": "Рождество",
-    "New Year": "Новый год",
-    "Halloween": "Хэллоуин",
-    "Easter": "Пасха",
-    "Classic": "Классический",
+    "Changes with the seasons": "Меняется по сезонам",
+    "Halloween, Christmas, New Year and Easter dress it up for a few days, then it goes back.": "На Хэллоуин, Рождество, Новый год и Пасху она наряжается на несколько дней, а потом возвращается к обычной.",
+    "Light, dark or tinted: touch and hold the Home Screen, tap Edit, then Customize.": "Светлая, тёмная или тонированная: нажмите и удерживайте экран «Домой», коснитесь «Править», затем «Настроить».",
     "Time to choose": "Время на выбор",
     "Off": "Выкл.",
     "{title} volume": "Громкость: {title}",
@@ -4286,6 +4284,11 @@
     "Carry 10,000 gold at once.": "Имей при себе 10 000 золота разом.",
     "A Dragon's Hoard": "Драконий клад",
     "Carry 100,000 gold at once.": "Имей при себе 100 000 золота разом.",
+    "Christmas": "Рождество",
+    "Classic": "Классический",
+    "Easter": "Пасха",
+    "Halloween": "Хэллоуин",
+    "New Year": "Новый год",
     "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "На главном экране — логотип и «Начать»; «Начать» открывает ваших искателей приключений с настройками, языком, импортом копии, правилами игры и новостями."
   }
 }

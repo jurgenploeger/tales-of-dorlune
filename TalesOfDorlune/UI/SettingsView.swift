@@ -106,7 +106,7 @@ struct SettingsView: View {
 
                 if UIApplication.shared.supportsAlternateIcons {
                     section(L("App icon"), icon: .star) {
-                        AppIconPicker()
+                        AppIconNote()
                     }
                 }
 
@@ -427,54 +427,33 @@ struct SettingsView: View {
     }
 }
 
-/// The app's icon: a tile for each of `SeasonalIcon.choices`, its name under it, the one on the home screen
-/// in a gold ring; a tap puts it there (iOS says so in an alert of its own). The tiles are 44 points, iOS's
-/// rounding drawn over them as the home screen draws it.
-private struct AppIconPicker: View {
-    @State private var current = UIApplication.shared.alternateIconName
-
+/// The app's icon, read-only (Jurgen via the iOS App Designer, 2026-12-08): the one on the home screen now,
+/// that the seasons dress it up by themselves (`SeasonalIcon`), and where its light, dark or tinted look is
+/// set, the Home Screen's Customize, as iOS keeps that choice and an app can't make it. No picker.
+private struct AppIconNote: View {
     var body: some View {
-        SideScroll {
-            HStack(alignment: .top, spacing: 14) {
-                ForEach(SeasonalIcon.choices, id: \.name) { choice in
-                    let chosen = current == choice.icon
-                    Button {
-                        SeasonalIcon.choose(choice.icon)
-                        current = choice.icon
-                    } label: {
-                        VStack(spacing: 5) {
-                            Image("IconTile-\(choice.name)")
-                                .resizable()
-                                .frame(width: 44, height: 44)
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                .padding(3)
-                                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous)
-                                    .strokeBorder(chosen ? HUDStyle.gold : .clear, lineWidth: 2.5))
-                            Text(Self.title(choice.name))
-                                .font(HUDStyle.font(10))
-                                .foregroundStyle(chosen ? HUDStyle.textGold : HUDStyle.text)
-                                .lineLimit(1)
-                                .fixedSize()
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressScaleStyle())
-                    .accessibilityLabel(Self.title(choice.name))
-                    .accessibilityAddTraits(chosen ? .isSelected : [])
-                }
+        HStack(alignment: .top, spacing: 12) {
+            Image(SeasonalIcon.currentTile)
+                .resizable()
+                .frame(width: 44, height: 44)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L("Changes with the seasons"))
+                    .font(HUDStyle.font(13))
+                    .foregroundStyle(HUDStyle.text)
+                Text(L("Halloween, Christmas, New Year and Easter dress it up for a few days, then it goes back."))
+                    .font(HUDStyle.body(12))
+                    .foregroundStyle(HUDStyle.textDim)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(L("Light, dark or tinted: touch and hold the Home Screen, tap Edit, then Customize."))
+                    .font(HUDStyle.body(12))
+                    .foregroundStyle(HUDStyle.textDim)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.vertical, 2)
+            Spacer(minLength: 0)
         }
-    }
-
-    private static func title(_ name: String) -> String {
-        switch name {
-        case "Christmas": L("Christmas")
-        case "NewYear": L("New Year")
-        case "Halloween": L("Halloween")
-        case "Easter": L("Easter")
-        default: L("Classic")
-        }
+        .accessibilityElement(children: .combine)
     }
 }
 

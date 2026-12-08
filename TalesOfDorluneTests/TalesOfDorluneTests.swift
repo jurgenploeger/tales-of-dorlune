@@ -4905,22 +4905,33 @@ struct RewardTests {
         #expect(session.data.giftDays == gifts.count + 1)
     }
 
-    /// The festive app icons (the user, 2026-10-25): Halloween's all October and Christmas's all
-    /// December, from the 1st to the last day, whatever the in-game seasons' dates; Easter's with Easter.
-    @Test func seasonalIconsCoverWholeMonths() {
+    /// The festive app icons switch by themselves, only in their windows (Jurgen, 2026-12-08): Halloween
+    /// 20 Oct to 1 Nov, Christmas 1 to 30 Dec, New Year 31 Dec to 2 Jan, Easter Sunday give or take three days.
+    @Test func seasonalIconsKeepTheirWindows() {
         let calendar = Calendar(identifier: .gregorian)
         func day(_ year: Int, _ month: Int, _ day: Int) -> Date {
             calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) ?? .distantPast
         }
-        #expect(SeasonalIcon.icon(on: day(2026, 9, 30)) == nil)
-        #expect(SeasonalIcon.icon(on: day(2026, 10, 1)) == "AppIcon-Halloween")
-        #expect(SeasonalIcon.icon(on: day(2026, 10, 31)) == "AppIcon-Halloween")
-        #expect(SeasonalIcon.icon(on: day(2026, 11, 1)) == nil)
-        #expect(SeasonalIcon.icon(on: day(2026, 12, 1)) == "AppIcon-Christmas")
-        #expect(SeasonalIcon.icon(on: day(2026, 12, 31)) == "AppIcon-Christmas")
-        #expect(SeasonalIcon.icon(on: day(2027, 1, 1)) == nil)
-        #expect(SeasonalIcon.icon(on: day(2027, 3, 28)) == "AppIcon-Easter")
-        #expect(SeasonalIcon.icon(on: day(2026, 7, 1)) == nil)
+        func icon(_ y: Int, _ m: Int, _ d: Int) -> String? { SeasonalIcon.icon(on: day(y, m, d), calendar: calendar) }
+        #expect(icon(2026, 10, 19) == nil)
+        #expect(icon(2026, 10, 20) == "AppIcon-Halloween")
+        #expect(icon(2026, 11, 1) == "AppIcon-Halloween")
+        #expect(icon(2026, 11, 2) == nil)
+        #expect(icon(2026, 11, 30) == nil)
+        #expect(icon(2026, 12, 1) == "AppIcon-Christmas")
+        #expect(icon(2026, 12, 30) == "AppIcon-Christmas")
+        #expect(icon(2026, 12, 31) == "AppIcon-NewYear")
+        #expect(icon(2027, 1, 2) == "AppIcon-NewYear")
+        #expect(icon(2027, 1, 3) == nil)
+        // Easter Sunday: 28 March 2027, 16 April 2028, 1 April 2029 (computus).
+        #expect(SeasonalIcon.easterSunday(2027) == (3, 28))
+        #expect(SeasonalIcon.easterSunday(2028) == (4, 16))
+        #expect(SeasonalIcon.easterSunday(2029) == (4, 1))
+        #expect(icon(2027, 3, 24) == nil)
+        #expect(icon(2027, 3, 25) == "AppIcon-Easter")
+        #expect(icon(2027, 3, 31) == "AppIcon-Easter")
+        #expect(icon(2027, 4, 1) == nil)
+        #expect(icon(2026, 7, 1) == nil)
     }
 
     /// Festive seasons (playtesting 2026-10-17: "festive items like party, halloween, Christmas and

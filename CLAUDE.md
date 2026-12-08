@@ -218,7 +218,7 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   recoloured class by class, each colour onto the same rank of a hue-shifted seasonal ramp (its clusters kept),
   snow on the leaves' lit clusters, and hats and props drawn with `pixel_kit`, a hat's band on the head's widest row;
   each light, dark (its night, lit by the season's lights, `at_night`) and tinted, as the app icon is.
-  The game switches to Halloween's all October, Christmas's all December and Easter's while its season runs (`SeasonalIcon.icon`; rewards.json `seasons` for Easter; never in tests or debug launches).
+  The game switches them by itself, never the player (Jurgen, 2026-12-08): Halloween 20 Oct to 1 Nov, Christmas 1 to 30 Dec, New Year 31 Dec to 2 Jan, Easter Sunday give or take 3 days, the usual icon otherwise (`SeasonalIcon.icon`; never in tests or debug launches). Settings > General > App icon is read-only (`AppIconNote`): the icon now and how to set light, dark or tinted on the Home Screen (Edit, Customize), which an app can't choose.
 - `tools/logo_art.py`: the logo (`Logo.png`): the user's own drawing (`PICKED`, `art-variants/logo/picked.png`):
   since 0.9.306 (2026-12-05) Cream & Gold's, ChatGPT's: honey DORLUNE in a thick brown outline under "Tales of" on a
   chocolate plate, the holes in the plate's letters filled with its brown (`plate_counters`, the user: not see-through;
