@@ -114,7 +114,10 @@ final class OutfitArt {
     /// The HUD portrait's square in a fitting's own cell (the 64-pixel square scaled to it).
     func portraitRect(for fitting: Fitting?) -> CGRect {
         let k = CGFloat(fitting.map(cell) ?? Self.cell) / CGFloat(Self.cell)
-        let r = portraitRect
+        // The cartoon hero's head and shoulders with a little headroom, so a round frame cuts neither
+        // (Jurgen, 2026-12-08: the pixel square cut him off at the chest, his hair at the ring).
+        let r = fitting.map { manifest?.outfits[$0.outfit]?.smooth == true } == true
+            ? CGRect(x: 44.0 / 3, y: 26.0 / 3, width: 104.0 / 3, height: 104.0 / 3) : portraitRect
         return CGRect(x: r.minX * k, y: r.minY * k, width: r.width * k, height: r.height * k)
     }
 
@@ -155,14 +158,27 @@ final class OutfitArt {
 
     /// The cartoon starter's fitting, with a main dye on its tunic or none; nil where its sheets or the
     /// look's colours aren't there. Shown only with the debug flag `cartoon` for now.
-    func cartoonFitting(race: String, style: String, look: Look, mainDye: String? = nil) -> Fitting? {
-        guard let manifest, manifest.version == 2, let entry = manifest.outfits[Self.cartoonStarter], manifest.races.contains(race),
+    func cartoonFitting(race: String, style: String, look: Look, mainDye: String? = nil, outfit: String = OutfitArt.cartoonStarter) -> Fitting? {
+        guard let manifest, manifest.version == 2, let entry = manifest.outfits[outfit], manifest.races.contains(race),
               skins?[look.skin] != nil, hair(entry)?[look.hair] != nil,
               mainDye.map({ entry.dyes["main"]?.targets[$0] != nil }) ?? true,
-              hasSheets(outfit: Self.cartoonStarter, race: race, length: length(for: style)) else { return nil }
-        return Fitting(outfit: Self.cartoonStarter, prefix: entry.prefix, race: race, length: length(for: style), skin: look.skin,
+              hasSheets(outfit: outfit, race: race, length: length(for: style)) else { return nil }
+        return Fitting(outfit: outfit, prefix: entry.prefix, race: race, length: length(for: style), skin: look.skin,
                        hair: look.hair, mainDye: mainDye, trimDye: nil, weapon: nil)
     }
+
+    /// How bots are drawn in the cartoon style (art/outfits/cartoon-bots.json): the outfits they wear and
+    /// the hair colours handed out in turn, so bots seen together differ. Hair and outfit are separate
+    /// lists, so more of either is a data change.
+    nonisolated struct BotLooks: Decodable, Sendable {
+        let outfits: [String]
+        let hair: [String]
+    }
+
+    private(set) lazy var botLooks: BotLooks? = read("cartoon-bots")
+
+    /// Whether `race` has cartoon sheets (dwarves and other races without them are drawn as humans).
+    func hasCartoonRace(_ race: String) -> Bool { manifest?.races.contains(race) == true }
 
     /// Whether every sheet and mask of an outfit is there for this race and hair length.
     func hasSheets(outfit: String, race: String, length: String) -> Bool {

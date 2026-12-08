@@ -289,3 +289,209 @@ enum BattlePixels {
         }
     }
 }
+
+/// The cartoon skills and battle rings (Shared/Art cartoon-element-effects-20261207 and
+/// cartoon-spells-map-pins-20261207; Jurgen, 2026-12-08: "start implementing the new skills and battle
+/// rings now"). Each skill plays its element family's four tracks of four drawings: a cast at the
+/// caster's hands and chest (80 ms a drawing), a bolt to the target (80 ms, looped), an impact on it
+/// (60 ms; the hit lands on its second drawing, the art's peak) and a ground ring and glow behind its
+/// feet (120 ms, once). Buffs show no impact (the art's routing hold: no slash on a blessing). The
+/// selection rings (party cyan, opponent orange-red) replace the old ones, never stacked.
+///
+/// Not in the repository yet: a debug launch in the cartoon world loads them from the paths in
+/// `TALES_OF_DORLUNE_SPELLFX` (the effects' selected-assets.json) and `TALES_OF_DORLUNE_SPELLART`
+/// (the cast cards' and icons'), as the map art is (`TALES_OF_DORLUNE_MAPART`). Without them nothing
+/// here runs and the pixel effects play as before.
+@MainActor
+enum CartoonFX {
+    struct Family {
+        let cast: [SKTexture]
+        let projectile: [SKTexture]
+        let impact: [SKTexture]
+        let ground: [SKTexture]
+        let glow: [SKTexture]
+    }
+
+    struct Rings {
+        let party: [SKTexture]
+        let partyGlow: [SKTexture]
+        let opponent: [SKTexture]
+        let opponentGlow: [SKTexture]
+    }
+
+    /// The drawing Reduce Motion holds for a track's whole lifetime (the art's `reduce_motion_frame`).
+    static let heldFrame = 1
+
+    private static var files: [String: [String: String]]? = loadEffects()
+    private static var skillArt: [String: [String: String]]? = loadSkillArt()
+    private static var families: [String: Family?] = [:]
+    private static var icons: [String: UIImage?] = [:]
+
+    static var enabled: Bool { DebugLaunch.cartoonWorld && files != nil }
+
+    /// `family/track_0N` → its file, from the effects' selected-assets.json.
+    private static func loadEffects() -> [String: [String: String]]? {
+        #if DEBUG
+        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_SPELLFX"],
+              let data = FileManager.default.contents(atPath: path),
+              let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return nil }
+        var out: [String: [String: String]] = [:]
+        for entry in list {
+            guard let file = entry["file"] as? String, let family = entry["family"] as? String,
+                  let name = file.split(separator: "/").last?.replacingOccurrences(of: ".png", with: "") else { continue }
+            // "review-01-fire" → "fire"; "review-10-selection-rings" → "selection-rings".
+            let key = family.split(separator: "-").dropFirst(2).joined(separator: "-")
+            out[key, default: [:]][name] = file
+        }
+        return out.isEmpty ? nil : out
+        #else
+        return nil
+        #endif
+    }
+
+    private static func loadSkillArt() -> [String: [String: String]]? {
+        #if DEBUG
+        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_SPELLART"],
+              let data = FileManager.default.contents(atPath: path),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let skills = root["skills"] as? [String: [String: String]] else { return nil }
+        return skills
+        #else
+        return nil
+        #endif
+    }
+
+    private static func textures(_ family: String, _ track: String) -> [SKTexture] {
+        guard let names = files?[family] else { return [] }
+        return (1...4).compactMap { index in
+            guard let file = names[String(format: "%@_%02d", track, index)], let image = UIImage(contentsOfFile: file) else { return nil }
+            let texture = SKTexture(image: image)
+            texture.filteringMode = .linear
+            return texture
+        }
+    }
+
+    static func family(_ name: String) -> Family? {
+        if let found = families[name] { return found }
+        let made: Family? = {
+            let cast = textures(name, "cast"), fly = textures(name, "projectile"), impact = textures(name, "impact"),
+                ground = textures(name, "ground"), glow = textures(name, "glow")
+            guard cast.count == 4, impact.count == 4, ground.count == 4 else { return nil }
+            return Family(cast: cast, projectile: fly, impact: impact, ground: ground, glow: glow)
+        }()
+        families[name] = made
+        return made
+    }
+
+    static var rings: Rings? = {
+        guard enabled else { return nil }
+        let party = textures("selection-rings", "party"), opponent = textures("selection-rings", "opponent")
+        guard party.count == 4, opponent.count == 4 else { return nil }
+        return Rings(party: party, partyGlow: textures("selection-rings", "party_glow"),
+                     opponent: opponent, opponentGlow: textures("selection-rings", "opponent_glow"))
+    }()
+
+    /// A skill's round icon (its own disc and cream rim), for the battle buttons.
+    static func icon(_ skillID: String) -> UIImage? {
+        guard DebugLaunch.cartoonWorld else { return nil }
+        if let found = icons[skillID] { return found }
+        let image = skillArt?[skillID]?["icon"].flatMap(UIImage.init(contentsOfFile:))
+        icons[skillID] = image
+        return image
+    }
+
+    /// The buffs the art's routing left open (mapping.json `semantic_hold`), each given a family here
+    /// until Jurgen picks (2026-12-08): a cast, then a ground ring and glow under each one it touches,
+    /// never an impact.
+    static let heldDefaults: [String: String] = [
+        "bless": "light", "holy_glow": "light", "bridge_of_light": "light",
+        "protection": "metal", "guardianship": "metal",
+        "boost": "fire", "super_boost": "fire", "berserk": "fire",
+        "animal_training": "wood", "beast_lore": "neutral",
+    ]
+
+    /// Which family a skill plays: a held buff's default, healing for heals and revives, its element's,
+    /// else neutral (mapping.json's `candidate_family` for every routed skill comes out the same).
+    static func familyName(for skill: SkillDef) -> String {
+        if let held = heldDefaults[skill.id] { return held }
+        if skill.kind == .heal || skill.kind == .revive { return "healing" }
+        if skill.kind == .curse { return "dark" }
+        if let element = skill.element, element != .neutral { return element.rawValue }
+        return "neutral"
+    }
+
+    /// Whether it lands with an impact (attacks, heals, curses), or only rings the ground (buffs, fields).
+    static func impacts(_ skill: SkillDef) -> Bool {
+        heldDefaults[skill.id] == nil && skill.kind != .buff
+    }
+
+    /// Plays one track at `point`, `size` points across (its drawings' own aspect), `perFrame` a drawing;
+    /// Reduce Motion holds `heldFrame` for as long. Smooth art: placed as is, not on the pixel grid.
+    @discardableResult
+    static func play(_ frames: [SKTexture], at point: CGPoint, width: CGFloat, perFrame: TimeInterval,
+                     z: CGFloat = 20_000, additive: CGFloat? = nil, anchor: CGPoint = CGPoint(x: 0.5, y: 0.5),
+                     in parent: SKNode) -> TimeInterval {
+        guard let first = frames.first else { return 0 }
+        let aspect = first.size().height / max(1, first.size().width)
+        let node = SKSpriteNode(texture: first, size: CGSize(width: width, height: width * aspect))
+        node.anchorPoint = anchor
+        node.position = point
+        node.zPosition = z
+        if let additive {
+            node.blendMode = .add
+            node.alpha = additive
+        }
+        parent.addChild(node)
+        let duration = Double(frames.count) * perFrame
+        if BattlePixels.reduceMotion {
+            node.texture = frames[min(heldFrame, frames.count - 1)]
+            node.run(.sequence([.wait(forDuration: duration), .removeFromParent()]))
+        } else {
+            node.run(.sequence([.animate(with: frames, timePerFrame: perFrame), .removeFromParent()]))
+        }
+        return duration
+    }
+
+    /// A selection ring turning through its drawings (0.12 s each) with its light added over it; Reduce
+    /// Motion holds one.
+    static func ring(_ frames: [SKTexture], glow: [SKTexture], size: CGSize) -> SKSpriteNode {
+        let ring = SKSpriteNode(texture: frames[0], size: size)
+        if !glow.isEmpty {
+            let light = SKSpriteNode(texture: glow[0], size: size)
+            light.blendMode = .add
+            light.alpha = 0.6
+            light.zPosition = 0.1
+            ring.addChild(light)
+            if BattlePixels.reduceMotion {
+                light.texture = glow[min(heldFrame, glow.count - 1)]
+            } else {
+                light.run(.repeatForever(.animate(with: glow, timePerFrame: 0.12)))
+            }
+        }
+        if BattlePixels.reduceMotion {
+            ring.texture = frames[min(heldFrame, frames.count - 1)]
+        } else {
+            ring.run(.repeatForever(.animate(with: frames, timePerFrame: 0.12)))
+        }
+        return ring
+    }
+
+    /// The bolt from `start` to `end`, its drawings looping as it flies; it's drawn heading right, so
+    /// it turns to face its way. None under Reduce Motion (the impact says it all).
+    static func fly(_ frames: [SKTexture], from start: CGPoint, to end: CGPoint, width: CGFloat, in stage: SKNode) -> TimeInterval {
+        guard !BattlePixels.reduceMotion, let first = frames.first else { return 0 }
+        let dx = end.x - start.x, dy = end.y - start.y
+        let duration = max(0.25, min(0.5, Double(hypot(dx, dy)) / 700))
+        let aspect = first.size().height / max(1, first.size().width)
+        let node = SKSpriteNode(texture: first, size: CGSize(width: width, height: width * aspect))
+        node.position = start
+        node.zPosition = 20_000
+        // Leftward flights are mirrored, not turned upside down; a steep one leans toward its way.
+        if dx < 0 { node.xScale = -1 }
+        node.zRotation = dx < 0 ? -atan2(dy, -dx) : atan2(dy, dx)
+        stage.addChild(node)
+        node.run(.repeatForever(.animate(with: frames, timePerFrame: 0.08)))
+        node.run(.sequence([.move(to: end, duration: duration), .removeFromParent()]))
+        return duration
+    }
+}

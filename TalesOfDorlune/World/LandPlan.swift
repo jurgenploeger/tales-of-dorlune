@@ -3,7 +3,8 @@ import UIKit
 /// A piece of scenery a land sets down (`LandPlanner`): what, on which cell, nudged off the grid
 /// how far, how big, and how it sways, all settled before anything's drawn.
 struct Placement {
-    let art: String
+    /// Its art id; a land's own cartoon twin's once drawn (`ArtLibrary.cartoonTwin`).
+    var art: String
     let cell: GridPoint
     /// How far it's nudged off the middle of its cell, so groves look planted by nature.
     var nudge: CGVector?

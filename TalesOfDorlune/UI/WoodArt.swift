@@ -218,12 +218,15 @@ struct WoodThreeSlice: View {
 /// Space measured inside the carved rims at the rendered height. A wrapped label has a taller
 /// capsule and wider end caps, so size it again using the wrapped height.
 struct WoodCapsuleContent: Layout {
+    /// How far in from each end the label stands, in the capsule's heights.
+    var inset: CGFloat = 0.55
+
     private func contentWidth(_ width: CGFloat, height: CGFloat) -> CGFloat {
         max(0, width - 2 * min(width * 0.24, inset(height)))
     }
 
     private func inset(_ height: CGFloat) -> CGFloat {
-        (height * 0.55).rounded(.up) + 3
+        (height * inset).rounded(.up) + 3
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

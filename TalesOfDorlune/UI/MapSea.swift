@@ -50,6 +50,26 @@ nonisolated enum MapSea {
         let overview: CGImage
         /// The tile's middle tone, for what's behind everything.
         let color: Color
+        /// How many cells the tile spans, and the cell its first copy starts at.
+        var period = CGFloat(MapSea.period)
+        var origin = CGPoint.zero
+    }
+
+    /// The art's own sea tile (`MapArtTiles.seaTile`; `overview` its picture small), used as delivered: the picture's sea already runs
+    /// to its edges and matches the tile there, so nothing is repainted.
+    static func supplied(_ sea: (image: CGImage, perCell: CGFloat, origin: CGPoint)?, overview: CGImage) -> Built? {
+        guard let sea, sea.perCell > 0, let pixels = pixels(of: sea.image) else { return nil }
+        var sum = SIMD3<Double>(0, 0, 0)
+        let count = sea.image.width * sea.image.height
+        for i in stride(from: 0, to: count, by: 7) {
+            sum += SIMD3(Double(pixels[i * 4]), Double(pixels[i * 4 + 1]), Double(pixels[i * 4 + 2]))
+        }
+        let middle = sum / Double(max(1, (count + 6) / 7)) / 255
+        return Built(tile: sea.image, perCell: sea.perCell, tilePixels: [], tileSide: sea.image.width,
+                     field: Field(columns: 1, rows: 1, distance: [0]), overview: overview,
+                     color: Color(red: middle.x, green: middle.y, blue: middle.z),
+                     period: CGFloat(sea.image.width) / sea.perCell,
+                     origin: CGPoint(x: sea.origin.x / sea.perCell, y: sea.origin.y / sea.perCell))
     }
 
     // MARK: Building
@@ -323,6 +343,7 @@ final class MapSeaArt: ObservableObject {
     func start(art: MapArtTiles, land: [Bool], columns: Int, rows: Int) {
         guard !started else { return }
         started = true
+        if let built = MapSea.supplied(art.seaTile, overview: art.overview) { self.built = built; return }
         let overview = art.overview, opc = art.overviewPerCell, perCell = art.perCell
         DispatchQueue.global(qos: .userInitiated).async {
             let built = MapSea.build(overview: overview, overviewPerCell: opc, perCell: perCell, land: land, columns: columns, rows: rows)
@@ -341,22 +362,22 @@ struct MapSeaLayer: View {
     let turned: CGAffineTransform
     var body: some View {
         Canvas { context, size in
-            let period = CGFloat(MapSea.period)
+            let period = built.period, origin = built.origin
             let back = turned.inverted()
             let corners = [CGPoint.zero, CGPoint(x: size.width, y: 0), CGPoint(x: 0, y: size.height), CGPoint(x: size.width, y: size.height)]
                 .map { $0.applying(back) }
             let xs = corners.map(\.x), ys = corners.map(\.y)
             guard let minX = xs.min(), let maxX = xs.max(), let minY = ys.min(), let maxY = ys.max(),
                   minX.isFinite, maxX.isFinite, minY.isFinite, maxY.isFinite else { return }
-            let first = (x: Int((minX / period).rounded(.down)), y: Int((minY / period).rounded(.down)))
-            let last = (x: Int((maxX / period).rounded(.down)), y: Int((maxY / period).rounded(.down)))
+            let first = (x: Int(((minX - origin.x) / period).rounded(.down)), y: Int(((minY - origin.y) / period).rounded(.down)))
+            let last = (x: Int(((maxX - origin.x) / period).rounded(.down)), y: Int(((maxY - origin.y) / period).rounded(.down)))
             guard (last.x - first.x + 1) * (last.y - first.y + 1) < 2500 else { return }
             context.concatenate(turned)
             let tile = context.resolve(Image(decorative: built.tile, scale: 1).interpolation(.medium))
             for j in first.y...last.y {
                 for i in first.x...last.x {
                     // A hair over its size, so no hairline shows between two.
-                    context.draw(tile, in: CGRect(x: CGFloat(i) * period, y: CGFloat(j) * period,
+                    context.draw(tile, in: CGRect(x: origin.x + CGFloat(i) * period, y: origin.y + CGFloat(j) * period,
                                                   width: period + 0.05, height: period + 0.05))
                 }
             }

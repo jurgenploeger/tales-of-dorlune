@@ -65,6 +65,10 @@ struct SettingsView: View {
     /// Debug builds and TestFlight only (`TestHeroes.isAvailable`).
     @State private var testHeroesShown = false
     @State private var confirmTestHeroes = false
+    /// The same, in a game: Finish all quests and achievements (`TestHeroes.finishQuestsAndAchievements`).
+    @State private var devToolsShown = false
+    @State private var confirmFinishAll = false
+    @State private var finishedAll = false
     @State private var backup: SaveBackup?
     @State private var exporting = false
     @State private var backedUp = false
@@ -255,7 +259,7 @@ struct SettingsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     // The world's cartoon art to try in TestFlight (Jurgen, 2026-12-07), read at launch.
                     Toggle(L("Cartoon world (preview)"), isOn: $cartoonWorld)
-                    Text(L("Cartoon trees, bushes, bridges and Meadowbrook's gate. Changes the next time you open the game."))
+                    Text(L("Cartoon buildings, scenery, trees, bridges and townsfolk. Changes the next time you open the game."))
                         .font(HUDStyle.font(10))
                         .foregroundStyle(HUDStyle.textDim)
                         .fixedSize(horizontal: false, vertical: true)
@@ -300,9 +304,33 @@ struct SettingsView: View {
                             .foregroundStyle(HUDStyle.textDim)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if devToolsShown, let session {
+                        Button {
+                            confirmFinishAll = true
+                        } label: {
+                            Label(finishedAll ? L("All finished") : L("Finish all quests and achievements"), icon: .hammer)
+                        }
+                        .buttonStyle(PixelButtonStyle(compact: true))
+                        .disabled(finishedAll)
+                        .alert(L("Finish everything?"), isPresented: $confirmFinishAll) {
+                            Button(L("Finish all"), role: .destructive) {
+                                TestHeroes.finishQuestsAndAchievements(session)
+                                finishedAll = true
+                            }
+                            Button(L("Cancel"), role: .cancel) {}
+                        } message: {
+                            Text(L("Every quest in {hero}'s game is handed in and every achievement earned. It can't be undone.", ["hero": session.data.hero.name]))
+                        }
+                        Text(L("Hands in every quest (their treasures go to the bank) and earns every achievement in this game, to test with. Level, gold and gear stay as they are. Only in TestFlight and Xcode."))
+                            .font(HUDStyle.font(10))
+                            .foregroundStyle(HUDStyle.textDim)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .task {
-                    testHeroesShown = onSetUpTestHeroes != nil ? await TestHeroes.isAvailable() : false
+                    let available = await TestHeroes.isAvailable()
+                    testHeroesShown = onSetUpTestHeroes != nil && available
+                    devToolsShown = available
                 }
 
                 if let session, let onQuitToTitle {

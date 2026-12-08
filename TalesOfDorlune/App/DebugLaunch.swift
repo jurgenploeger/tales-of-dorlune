@@ -110,12 +110,16 @@ import SpriteKit
 ///                  Companions window) | friend (with friends=: their window) | friend2 (with
 ///                  friends=2: the second, who has no companion)
 ///   bottom         open the menu scrolled to the end
+///   finishall      every quest handed in and every achievement earned first, as Settings → Developer's
+///                  Finish all quests and achievements does (`TestHeroes.finishQuestsAndAchievements`)
 ///   npc=<id>       open an NPC dialog
 ///   bank=<id>      open that banker's bank window
 ///   drop=a+b       once the map's up, drop all of those (put in the bag with bag=) in a pile beside you
 ///   info=<item>    with npc=<a shop>: open that item's info card
 ///   worldmap       open the world map
+///   weatherwindow  open the weather window (the time chip's)
 ///   mapall         with worldmap: open it with the whole continent in view
+///   mapspot=x_y    with worldmap: open it centred that far across and down (fractions of the canvas)
 ///   turn=<deg>     with worldmap: the map opens turned that far clockwise (its compass turned with it)
 ///   mapquest=<q>   with worldmap: the map opens on where that quest is done, as its Show on map does
 ///   visited=a+b    those lands visited (`all`: every one), for the world map
@@ -244,6 +248,12 @@ enum DebugLaunch {
     static var mapTurn: Double? { flags["turn"].flatMap(Double.init) }
     /// The world map opened this close, in points a cell (`mapzoom=4`), or as close as it goes (`mapzoom=max`).
     static var mapZoom: String? { flags["mapzoom"] }
+    /// `mapspot=0.1_0.5`: the world map opens centred that far across and down its canvas (fractions), for
+    /// captures of its edges and coasts.
+    static var mapSpot: CGPoint? {
+        guard let parts = flags["mapspot"]?.split(separator: "_").compactMap({ Double($0) }), parts.count == 2 else { return nil }
+        return CGPoint(x: parts[0], y: parts[1])
+    }
     /// `arrange`: battles open with the buttons already wiggling, ready to rearrange.
     static var arrangesButtons: Bool { flags["arrange"] != nil }
     /// `dragbutton=guard`: with `arrange`, that button picked up and carried a place and a half left.
@@ -266,6 +276,8 @@ enum DebugLaunch {
     static var fairyUI: Bool { flags["fairyui"] != nil }
     /// `oldhud`: the carved HUD and round buttons in the cartoon world, not Art Designer 2's (`FairyHUD`).
     static var oldHUD: Bool { flags["oldhud"] != nil }
+    /// `bluehud`: Art Designer 2's HUD in its blue, as 0.9.325 was reviewed, not the warm brown (`FairyHUD.warm`).
+    static var blueHUD: Bool { flags["bluehud"] != nil }
     /// `cartoonworld`: the cartoon repaints of the starting land's trees and bushes (art/cartoon/props) and
     /// Meadowbrook's cartoon gate (art/cartoon/gate) instead of the pixel art, not yet in play.
     /// Outside a debug launch, Settings > Advanced's Cartoon world (`GameSettings.cartoonWorld`), as it was
@@ -425,6 +437,15 @@ enum DebugLaunch {
                 try? await Task.sleep(for: .seconds(2))
                 for _ in 0..<40 where battle.phase != .command { try? await Task.sleep(for: .milliseconds(250)) }
                 battle.capture()
+            }
+        }
+        // `pickfoe`: once everyone is in, the hero picks Attack, so the monsters' rings light up for
+        // choosing (the hero's own ring lit as it is all through the choice).
+        if flags["pickfoe"] != nil, let battle = coordinator.battle {
+            Task {
+                try? await Task.sleep(for: .seconds(2))
+                for _ in 0..<40 where battle.phase != .command { try? await Task.sleep(for: .milliseconds(250)) }
+                battle.attack()
             }
         }
         // `aim=<stone>`: once everyone is in, the hero aims that Seal Stone, its odds over each monster.
@@ -1464,6 +1485,9 @@ enum DebugLaunch {
         } else if flags["chat"] != nil {
             coordinator.open(.chat)
         }
+        if flags["finishall"] != nil {
+            TestHeroes.finishQuestsAndAchievements(coordinator.session)
+        }
         if let tab = flags["menu"].flatMap({ MenuTab(rawValue: $0.capitalized) }) {
             coordinator.open(.menu(tab))
         }
@@ -1507,6 +1531,19 @@ enum DebugLaunch {
         if let seen = flags["visited"] {
             let ids = seen.split(separator: "+").map(String.init)
             for map in Content.shared.maps where seen == "all" || ids.contains(map.id) { coordinator.session.markVisited(map.id) }
+        }
+        if flags["weatherwindow"] != nil {
+            // Once the map's up, as a player taps the time chip: opened at launch it held the land back,
+            // and the minimap stayed the sea's blue behind it (the iOS App Designer, 2026-12-08).
+            Task {
+                for _ in 0..<240 {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    guard coordinator.isReady, coordinator.session.playerPosition != nil else { continue }
+                    try? await Task.sleep(for: .seconds(2))
+                    coordinator.open(.weather)
+                    return
+                }
+            }
         }
         if flags["worldmap"] != nil {
             #if DEBUG

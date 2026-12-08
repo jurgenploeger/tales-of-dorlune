@@ -51,6 +51,17 @@ extension GameSession {
         }
     }
 
+    /// For testing (`TestHeroes`): every achievement not yet earned is earned now, dated now and left
+    /// unseen, so the Achievements page shows them as new.
+    func earnAllAchievements() {
+        let now = Date()
+        let new = content.achievements.map(\.id).filter { !(data.achievements ?? []).contains($0) }
+        data.achievements = (data.achievements ?? []) + new
+        var dates = data.achievementDates ?? [:]
+        for id in new { dates[id] = now }
+        data.achievementDates = dates
+    }
+
     func hasEarned(_ achievement: AchievementDef) -> Bool { data.achievements?.contains(achievement.id) == true }
 
     /// When it was earned, if that's known.

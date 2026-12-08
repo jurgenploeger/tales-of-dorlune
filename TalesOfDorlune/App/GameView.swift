@@ -68,6 +68,8 @@ struct GameView: View {
                                 }
                             case .treasure(let chest, let art, let item, let gold):
                                 TreasureCard(chest: chest, art: art, item: item, gold: gold, onClose: coordinator.closeOverlay)
+                            case .weather:
+                                WeatherWindow(session: coordinator.session, onClose: coordinator.closeOverlay)
                             case .bank(let id):
                                 if let npc = Content.shared.npc(id) {
                                     BankView(npc: npc, session: coordinator.session, onClose: coordinator.closeOverlay)

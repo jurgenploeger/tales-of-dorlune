@@ -241,6 +241,7 @@ final class GameSession {
 
     init(data: SaveData) {
         self.data = data
+        Self.playerHair = (data.hero.look ?? .standard).hair
         if let position = data.position, position.count == 2 {
             playerPosition = CGPoint(x: position[0], y: position[1])
         }
@@ -508,7 +509,8 @@ final class GameSession {
     /// boots and a necklace (`worn`) show in their colours. A status cape hangs on their back, and a
     /// festive hat (`worn` too) sits on their head, over everything.
     private static func registerArt(_ id: String, race: RaceDef, look: Look, armor: ItemDef?, worn: [ItemDef] = [],
-                                    cape: ItemDef? = nil, weapon: ItemDef? = nil, isHero: Bool = false, allowsTownArt: Bool = true, key: String) {
+                                    cape: ItemDef? = nil, weapon: ItemDef? = nil, isHero: Bool = false, allowsTownArt: Bool = true,
+                                    cartoonOutfit: String? = nil, key: String) {
         // Paused wearables (`ItemType.pausedWearables`) aren't drawn: the starter outfit instead.
         let armor = armor.flatMap { $0.type.isPaused ? nil : $0 }
         let worn = worn.filter { !$0.type.isPaused }
@@ -562,8 +564,9 @@ final class GameSession {
         ArtLibrary.shared.register(id, from: race.sheet(for: look.gender), recolor: rules, key: key,
                                    gear: gear, layers: Self.layers(race: race, look: look, armor: armor, hat: hat),
                                    chibi: larger ?? town, fallbackChibi: larger == nil ? nil : town,
-                                   outfit: outfitFitting(race: race, look: look, armor: armor, weapon: weapon,
-                                                         plain: isHero && worn.isEmpty && cape == nil))
+                                   outfit: cartoonOutfit.flatMap { OutfitArt.shared.cartoonFitting(race: race.id, style: style(for: look, race: race), look: look, outfit: $0) }
+                                       ?? outfitFitting(race: race, look: look, armor: armor, weapon: weapon,
+                                                        plain: isHero && worn.isEmpty && cape == nil))
     }
 
     /// The tunic a new hero starts in (`newGame`): worn with nothing else, they're drawn in the starter outfit.
@@ -1599,6 +1602,8 @@ final class GameSession {
     /// gloves, boots and necklace they have on (`trinkets(for:)`) and in a festive season, the hat
     /// they wear for it (`hat(for:)`).
     static func registerAdventurer(_ adventurer: Adventurer) -> String {
+        // In the cartoon style, every bot as the hero is drawn (Jurgen, 2026-12-08): see `registerCartoonBot`.
+        if drawsCartoonHero, let id = registerCartoonBot(adventurer) { return id }
         // A festive scarf is a necklace: worn in place of theirs.
         let festive = Self.hat(for: adventurer)
         let armor = Self.armor(for: adventurer)
@@ -1607,6 +1612,43 @@ final class GameSession {
         return registerPerson(race: adventurer.raceID, look: adventurer.look, armor: armor,
                               worn: Self.trinkets(for: adventurer).filter { $0.type != festive?.type } + [festive, headpiece].compactMap { $0 },
                               weapon: Self.weapon(for: adventurer))
+    }
+
+    /// A bot in the cartoon hero's artwork (Jurgen, 2026-12-08: "all bot players in the game should now use
+    /// the new hero artwork"): the hero's starter tunic (art/outfits/cartoon-bots.json `outfits`), no
+    /// armour, wearables, cape or weapon while those are paused, never a dwarf (drawn as a human), and
+    /// told apart by hair colour (`cartoonBotHair`) on their own hairstyle's sheet. Nil where the sheets
+    /// aren't there, and they're drawn as before.
+    static func registerCartoonBot(_ adventurer: Adventurer) -> String? {
+        guard let looks = OutfitArt.shared.botLooks, let outfit = looks.outfits.first else { return nil }
+        let appearance = Content.appearanceRaceID(adventurer.raceID)
+        let raceID = OutfitArt.shared.hasCartoonRace(appearance) ? appearance : "human"
+        var look = adventurer.look
+        look.hair = cartoonBotHair(for: adventurer, palette: looks.hair)
+        let race = Content.shared.race(raceID)
+        guard OutfitArt.shared.cartoonFitting(race: raceID, style: style(for: look, race: race), look: look, outfit: outfit) != nil else { return nil }
+        let id = "bot:\(raceID):\(look.key):\(outfit)"
+        registerArt(id, race: race, look: look, armor: nil, cartoonOutfit: outfit, key: id)
+        return id
+    }
+
+    /// Each bot's cartoon hair colour, kept for the run: the palette's least-handed-out colour when they're
+    /// first drawn (ties in the palette's order), so any nine bots met in a row all differ.
+    private static var botHair: [UUID: String] = [:]
+    /// The hero's own hair colour (the game last opened), which no bot gets while there's another: with
+    /// one outfit, hair is all that tells them apart (iOS App Designer, 2026-12-08: bots shared the
+    /// hero's orange).
+    static var playerHair: String?
+    private static func cartoonBotHair(for adventurer: Adventurer, palette full: [String]) -> String {
+        if let hair = botHair[adventurer.id] { return hair }
+        let others = full.filter { $0 != playerHair }
+        let palette = others.isEmpty ? full : others
+        guard !palette.isEmpty else { return adventurer.look.hair }
+        var counts = Dictionary(uniqueKeysWithValues: palette.map { ($0, 0) })
+        for hair in botHair.values where counts[hair] != nil { counts[hair, default: 0] += 1 }
+        let hair = palette.min { counts[$0, default: 0] < counts[$1, default: 0] } ?? palette[0]
+        botHair[adventurer.id] = hair
+        return hair
     }
 
     /// Someone of a race and look (a villager in plain clothes without `armor`), drawn from the same

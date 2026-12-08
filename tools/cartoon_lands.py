@@ -10,6 +10,10 @@ building and prop to art/cartoon/props/<id>.png, where `ArtLibrary.cartoonURL` f
 Ground tiles and fences aren't taken: nothing draws them in the cartoon world yet. The caves' mouths come from
 CAVES (review-51: each mouth's ground anchor, and the shadow mask its raised arch casts, `LandStage.placeMouth`):
 the slime's mouth has no mask yet, so it casts none.
+Meadowbrook's own kit (KIT: the starting land's selected stills, world-review/selected-static-assets.json) comes
+the same way, all but what's on hold (HELD). A land can have its own twin of a shared building or prop (TWINS:
+Ingothold's underground houses, forge and carts for the desert town's, Designer 2's batches 5 and 6), drawn there
+in its place in the cartoon world (`ArtLibrary.cartoonTwin`); the forge's static mouth is laid into its shell here.
 What it copied, and from where, is art/cartoon/lands.json; a rerun first removes what the last one copied.
 """
 
@@ -37,8 +41,47 @@ LANDS = [
     "review-48-snow-white-forest",
     "review-49-moonwhisper",
     "review-50-ingothold-lake",
+    # Jurgen, 2026-12-08: "include all the buildings, NPC and scenery in the newest release": the other lands
+    # whose stills passed (DELIVERY-*.json, FIVE-LAND-RECONCILIATION.json, review-29/32 READMEs).
+    "review-04-shiverdell-ground-trees",
+    "review-05-shiverdell-buildings-props",
+    "review-07-starfall-ground-trees",
+    "review-08-starfall-buildings",
+    "review-09-starfall-props-cave",
+    "review-10-emerald-road",
+    "review-11-hidden-steppe",
+    "review-12-dozywick",
+    "review-13-briarmere",
+    "review-26-designer2-genie-ground-trees",
+    "review-27-designer2-genie-buildings",
+    "review-31-designer2-smiling-buildings",
 ]
+# Revisions that are alternates on trial, not the passed set.
+SKIP_REVISIONS = ("path-alternates",)
 CAVES = os.path.join(LANDS_DIR, "review-51-cave-caster-masks")
+KIT = os.path.expanduser("~/OpenBot/Shared/Art/cartoon-props-20261205/world-review/selected-static-assets.json")
+# Wearable-art pause (WEARABLE-ART-PAUSE.md): the armour and weapon shops wait.
+HELD = {"armour_shop", "weapon_shop"}
+INGOTHOLD = os.path.expanduser("~/OpenBot/Shared/Art/cartoon-ingothold-underground-20261208/designer2")
+# Each land's twins: its art id for the shared one, and the delivery it's drawn from (batch, manifest name).
+TWINS = {
+    "goldburg": {
+        "inn_red": ("ingothold_inn_red", "batch-05-buildings/revision-1", "inn_red"),
+        "inn": ("ingothold_inn_red", "batch-05-buildings/revision-1", "inn_red"),
+        "bank": ("ingothold_bank", "batch-05-buildings/revision-1", "bank"),
+        "assay_office": ("ingothold_assay_office", "batch-05-buildings/revision-1", "assay_office"),
+        "miners_lodge": ("ingothold_miners_lodge", "batch-05-buildings/revision-1", "miners_lodge"),
+        "blacksmith": ("ingothold_forge", "batch-05-buildings/revision-1", "forge_shell"),
+        # The desert and starting-land houses become carved-rock dwellings (ios-layout-note.md), two kinds in turn.
+        **{house: ("ingothold_dwelling_gable", "batch-05-buildings/revision-1", "dwelling_gable")
+           for house in ["stone_hut", "dome_house", "house", "mushroom_house", "stone_townhouse", "timber_house"]},
+        **{house: ("ingothold_dwelling_lean_to", "batch-05-buildings/revision-1", "dwelling_lean_to")
+           for house in ["adobe_house", "sandstone_house", "house_purple", "mushroom_house_gold", "round_cottage",
+                         "tea_house"]},
+        "mine_cart": ("ingothold_cart_loaded", "batch-06-work-props", "cart_loaded"),
+        "barrels": ("ingothold_barrels_pair", "batch-06-work-props", "barrels_pair"),
+    },
+}
 KINDS = {"building", "prop", "tree", "bush", "scenery", "decoration"}
 PROPS = os.path.join(ROOT, "art", "cartoon", "props")
 RECORD = os.path.join(ROOT, "art", "cartoon", "lands.json")
@@ -52,11 +95,13 @@ def entries(batch):
     """A batch's entries by id, each revision's over the one before."""
     folder = os.path.join(LANDS_DIR, batch)
     found = {}
-    revisions = sorted((d for d in os.listdir(folder) if d.startswith("revision-")), key=lambda d: int(d.split("-")[1]))
+    revisions = sorted((d for d in os.listdir(folder) if d.startswith("revision-") and not d.endswith(SKIP_REVISIONS)), key=lambda d: int(d.split("-")[1]))
     for sub in [""] + revisions:
         path = os.path.join(folder, sub, "mapping.json")
         if os.path.exists(path):
-            for entry in json.load(open(path)):
+            data = json.load(open(path))
+            # Most are a list of entries; a few a table by id.
+            for entry in (data if isinstance(data, list) else [{"id": k, **v} for k, v in data.items()]):
                 found[entry["id"]] = entry
     return found
 
@@ -112,17 +157,66 @@ def main():
                 continue
             caves[art + "-shadow"] = {"source": os.path.relpath(mask["path"], LANDS_DIR), "sha256": mask["sha256"],
                                       "groundAnchor": entry["groundAnchor"]}
+    for entry in json.load(open(KIT)):
+        art, path = entry["asset"], entry["path"]
+        kind = kinds.get(art)
+        if art in HELD or kind not in KINDS:
+            skipped.append(f"Meadowbrook kit: {art} ({'held' if art in HELD else kind})")
+            continue
+        if not os.path.exists(path) or sha(path) != entry["sha256"] or list(Image.open(path).size) != entry["size"]:
+            problems.append(f"Meadowbrook kit: {art}: missing or changed since its selection")
+            continue
+        if art in taken:
+            skipped.append(f"Meadowbrook kit: {art} (a land's own drawing already)")
+            continue
+        if art not in old and os.path.exists(os.path.join(PROPS, art + ".png")):
+            problems.append(f"{art}: art/cartoon/props already has it from elsewhere")
+            continue
+        taken[art] = {"land": "meadowbrook-kit", "kind": kind, "source": os.path.relpath(path, LANDS_DIR), "sha256": entry["sha256"]}
+    twins, twin_art = {}, {}
+    for land, table in TWINS.items():
+        for shared, (art, batch, name) in table.items():
+            if kinds.get(shared) not in KINDS or kinds.get(art) not in KINDS:
+                problems.append(f"{land}: {shared} → {art}: both need an art id in art/assets.json")
+                continue
+            twins.setdefault(land, {})[shared] = art
+            if art in twin_art:
+                continue
+            manifest = json.load(open(os.path.join(INGOTHOLD, batch, "manifest.json")))
+            entry = next(a for a in manifest["assets"] if a["name"] == name)
+            path = os.path.join(INGOTHOLD, batch, entry["file"])
+            if sha(path) != entry["sha256"] or list(Image.open(path).size) != entry["pixels"]:
+                problems.append(f"{land}: {art}: changed since its handoff")
+                continue
+            info = {"land": land, "kind": kinds[art], "source": os.path.relpath(path, LANDS_DIR), "sha256": entry["sha256"]}
+            overlay = manifest.get("forge_overlay")
+            if name == "forge_shell" and overlay:
+                mouth = os.path.join(INGOTHOLD, batch, overlay["file"])
+                info["mouth"] = {"source": os.path.relpath(mouth, LANDS_DIR), "sha256": sha(mouth)}
+            twin_art[art] = info
     if problems:
         print("\n".join(problems))
         sys.exit(1)
+    old_twins = record.get("twinArt", {})
+    for art in old_twins:
+        if os.path.exists(os.path.join(PROPS, art + ".png")):
+            os.remove(os.path.join(PROPS, art + ".png"))
     for art, info in {**taken, **caves}.items():
         shutil.copyfile(os.path.join(LANDS_DIR, info["source"]), os.path.join(PROPS, art + ".png"))
+    for art, info in twin_art.items():
+        if "mouth" in info:
+            # The static mouth on its own canvas, the same size as the shell's: laid over it (shell, then mouth).
+            shell = Image.open(os.path.join(LANDS_DIR, info["source"])).convert("RGBA")
+            shell.alpha_composite(Image.open(os.path.join(LANDS_DIR, info["mouth"]["source"])).convert("RGBA"))
+            shell.save(os.path.join(PROPS, art + ".png"), optimize=True)
+        else:
+            shutil.copyfile(os.path.join(LANDS_DIR, info["source"]), os.path.join(PROPS, art + ".png"))
     json.dump({"_about": "The lands' cartoon buildings and props in art/cartoon/props and where they came from "
                          "(tools/cartoon_lands.py).", "props": dict(sorted(taken.items())),
-               "caves": dict(sorted(caves.items()))},
+               "caves": dict(sorted(caves.items())), "twins": twins, "twinArt": dict(sorted(twin_art.items()))},
               open(RECORD, "w"), indent=1)
     print(f"{len(taken)} cartoon buildings and props from {len(LANDS)} lands, {len(caves)} cave mouths and masks; "
-          f"not taken: {len(skipped)}")
+          f"{len(twin_art)} twins for {len(twins)} land; not taken: {len(skipped)}")
     for line in skipped:
         print("  skipped", line)
 

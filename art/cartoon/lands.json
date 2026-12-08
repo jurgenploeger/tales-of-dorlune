@@ -1,6 +1,36 @@
 {
  "_about": "The lands' cartoon buildings and props in art/cartoon/props and where they came from (tools/cartoon_lands.py).",
  "props": {
+  "acorn_cottage": {
+   "land": "review-08-starfall-buildings",
+   "kind": "building",
+   "source": "review-08-starfall-buildings/assets/acorn_cottage@3x.png",
+   "sha256": "248a91efe8d1fb5f891d3b77dd4d1d8ac82097eea501025c14050297a1dd090b",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "adobe_house": {
+   "land": "review-27-designer2-genie-buildings",
+   "kind": "building",
+   "source": "review-27-designer2-genie-buildings/assets/adobe_house@3x.png",
+   "sha256": "88c26f75d45efcd2e8f19f25cd962d3a729a8f1a89618544a3cc5a5a4ad99e07",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "apothecary": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "building",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/apothecary@3x.png",
+   "sha256": "8ad7bcd2e589519ae96504594f1b04a46c4f6030f854123f270e9c770eddd9b7",
+   "points": [
+    130,
+    130
+   ]
+  },
   "apple_basket": {
    "land": "review-48-snow-white-forest",
    "kind": "prop",
@@ -31,6 +61,12 @@
     32
    ]
   },
+  "bakery": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-2/sprites/bakery.png",
+   "sha256": "273dcc9b026123c374aae43fa4eb9f71eb54de69af879a7e61983922e523cf39"
+  },
   "bamboo_clump": {
    "land": "review-44-lotus-land",
    "kind": "prop",
@@ -39,6 +75,86 @@
    "points": [
     32,
     48
+   ]
+  },
+  "bank": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-6/revision-2/sprites/bank.png",
+   "sha256": "12891e80c03cba42d0b62923856e2ae7eefc2b1a5e0b389680295bc91d1519a1"
+  },
+  "barrels": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/revision-3/sprites/barrels.png",
+   "sha256": "31e2498a220162924f188698dfab2b4446ee45545486aa98ee5147fe3ab2adc1"
+  },
+  "beehive_boxes": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/sprites/beehive_boxes.png",
+   "sha256": "26c0ddeb30c92b27f8549fea2416f0c1f1bd857a644f6d61c2e86efaa2f66592"
+  },
+  "beekeeper_cottage": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-7/sprites/beekeeper_cottage.png",
+   "sha256": "85fd3a855c7a3ddcfb227684cfe051d2f477969a6c8304c9738e2d321a1fcbad"
+  },
+  "bell_tower": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "building",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/bell_tower@3x.png",
+   "sha256": "0cb8d834aa20ff0f861ed2031f7f83d4b94bb81a2fba08cdf911a3fb480127b5",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "bench": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-3/sprites/bench.png",
+   "sha256": "f11671b21e08fa109ecd35e1b76bc5e757defdfb7ecf157c831c2ab357c566f2"
+  },
+  "big_dead_tree": {
+   "land": "review-04-shiverdell-ground-trees",
+   "kind": "prop",
+   "source": "review-04-shiverdell-ground-trees/revision-2/assets/big_dead_tree@3x.png",
+   "sha256": "17ba700b16315fa9293dbea69682bb456b8e3be336641acde0e01233e4d73533",
+   "points": [
+    108,
+    108
+   ]
+  },
+  "big_frost_pine": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/big_frost_pine@3x.png",
+   "sha256": "db8bd14c210975ddb9287bb06aa51a167a87e19728e697fe1c02f6244b017f8c",
+   "points": [
+    108,
+    108
+   ]
+  },
+  "big_frost_tree": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/big_frost_tree@3x.png",
+   "sha256": "5d76e26dd842c24cf7496f4ea079329556369cf899cde50e88ddc8b6d0b99aed",
+   "points": [
+    108,
+    108
+   ]
+  },
+  "big_hollow_tree": {
+   "land": "review-08-starfall-buildings",
+   "kind": "prop",
+   "source": "review-08-starfall-buildings/assets/big_hollow_tree@3x.png",
+   "sha256": "f54e043e78bbd7127311992e8b7c8f3cd52324a15fa2a75adf90ab81ca776752",
+   "points": [
+    108,
+    108
    ]
   },
   "big_ice_cluster": {
@@ -51,6 +167,36 @@
     52
    ]
   },
+  "big_lilac_tree": {
+   "land": "review-07-starfall-ground-trees",
+   "kind": "prop",
+   "source": "review-07-starfall-ground-trees/revision-2/assets/big_lilac_tree@3x.png",
+   "sha256": "e0cfa1f857f34023e4b74efe60f1796289ecb975a5e3436fe9eacba9a0f85280",
+   "points": [
+    108,
+    108
+   ]
+  },
+  "big_snow_pine": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/revision-2/assets/big_snow_pine@3x.png",
+   "sha256": "ac9b700a48a7669ff3a6900f3e63c06da1839c9545af1ec9c40e07efc03b3dc3",
+   "points": [
+    108,
+    108
+   ]
+  },
+  "big_snow_tree": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/big_snow_tree@3x.png",
+   "sha256": "f7d7bcb570f8c54a3e718860a33929bab13750d0d2d2f38a3c884b7787c85b4c",
+   "points": [
+    108,
+    108
+   ]
+  },
   "big_swamp_tree": {
    "land": "review-42-frog-swamp",
    "kind": "prop",
@@ -59,6 +205,48 @@
    "points": [
     108,
     108
+   ]
+  },
+  "bird_bath": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-3/revision-2/sprites/bird_bath.png",
+   "sha256": "086f5b16a4e1a3d5c2c45c28b34b3cca1d499ec4ae4cb2f176f8ba7734ca64c0"
+  },
+  "blacksmith": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-6/sprites/blacksmith.png",
+   "sha256": "cbed68738cfc7372f5bf17db5e95665d03cb98d693805c9722a9928567378dc4"
+  },
+  "blue_giant_mushroom": {
+   "land": "review-07-starfall-ground-trees",
+   "kind": "prop",
+   "source": "review-07-starfall-ground-trees/revision-2/assets/blue_giant_mushroom@3x.png",
+   "sha256": "78dd5fc65ca5b2c757ba34cbd57cec8c21308c2be758c3f5d685a0983ad36525",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "blue_mushroom": {
+   "land": "review-07-starfall-ground-trees",
+   "kind": "prop",
+   "source": "review-07-starfall-ground-trees/revision-2/assets/blue_mushroom@3x.png",
+   "sha256": "b5b64c9afa956b2bcf7202a5416947d34fc998b6c89c9661db6e59c0568e2d7a",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "bluebell_house": {
+   "land": "review-08-starfall-buildings",
+   "kind": "building",
+   "source": "review-08-starfall-buildings/assets/bluebell_house@3x.png",
+   "sha256": "3ced751e5a9b922247d42f7836cb118dcfb9df38f97a3ff5a2e66e4d8ca1195b",
+   "points": [
+    130,
+    130
    ]
   },
   "bone_pile": {
@@ -71,11 +259,63 @@
     32
    ]
   },
+  "book_shop": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-7/sprites/book_shop.png",
+   "sha256": "e75cb475fe505b93f1f316947236b59062525cc38323317662fd7104132f9575"
+  },
+  "briar_cottage": {
+   "land": "review-13-briarmere",
+   "kind": "building",
+   "source": "review-13-briarmere/assets/briar_cottage@3x.png",
+   "sha256": "6fd26043a4485a8149f799075cc5100f9a2ed9f4c46fc11bbc8879908c084031",
+   "points": [
+    130,
+    130
+   ]
+  },
   "brick_house": {
    "land": "review-45-wolf-lair",
    "kind": "building",
    "source": "review-45-wolf-lair/assets/brick_house@3x.png",
    "sha256": "f75fae9c5bf7b3a0abaccd77361a5f093fa08512a25cbeb09cf6d100da375d57",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "broken_pillar": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/sprites/broken_pillar.png",
+   "sha256": "5ccc29520dd0a52980d47d87a1da2b8f7115232492457a65234db056de86152c"
+  },
+  "bubbling_cauldron": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "prop",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/bubbling_cauldron@3x.png",
+   "sha256": "b00b90506ebc8ecf399dd1ad0266703f88ff1ebb3157451a22b87cf392a9f8d3",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "cactus": {
+   "land": "review-26-designer2-genie-ground-trees",
+   "kind": "prop",
+   "source": "review-26-designer2-genie-ground-trees/assets/cactus@3x.png",
+   "sha256": "7b15130e66307fa3fc975b3b67b7cfab098200fe2a70551e3818a8ac7f05c8b7",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "carved_chalet": {
+   "land": "review-13-briarmere",
+   "kind": "building",
+   "source": "review-13-briarmere/assets/carved_chalet@3x.png",
+   "sha256": "d5209c70b274b745dcdd4567467e62e2d953c5301c505aebfc5b592cd9482dcb",
    "points": [
     130,
     130
@@ -89,6 +329,46 @@
    "points": [
     64,
     64
+   ]
+  },
+  "chest_frost": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/chest_frost@3x.png",
+   "sha256": "1b144a15e2e203700697ca216ffaf031d20edd22736b316325e81f9d8c6f7dd1",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "chest_frost_open": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/chest_frost_open@3x.png",
+   "sha256": "3456d187dc51b2021e990a9318d7d274d4ac7854aae9fa2c86a471cdab7e0f59",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "chest_shadow": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "prop",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/chest_shadow@3x.png",
+   "sha256": "bb033b8e2464c22b5606be9f12ae79a704e9129faebefce4cd175f0a52c35048",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "chest_shadow_open": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "prop",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/chest_shadow_open@3x.png",
+   "sha256": "7eaabdfddd80491c3f7192a6155123a6d355eb2f341b0f7fed3a3e22360a6b5d",
+   "points": [
+    32,
+    32
    ]
   },
   "chest_swamp": {
@@ -111,6 +391,12 @@
     32
    ]
   },
+  "chest_wood": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/sprites/chest_wood.png",
+   "sha256": "1f6fa4270d3ab74e58a55abc6406ed9f5eaca123861ad97da46ac78a77e06d24"
+  },
   "chime_cottage": {
    "land": "review-46-windswept-downs",
    "kind": "building",
@@ -131,6 +417,166 @@
     32
    ]
   },
+  "clover_patch": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/clover_patch.png",
+   "sha256": "6d24225b0c159d8c02f6993bd1e608214db5d009f7c78fffd15f87661a75ff4e"
+  },
+  "creaky_mill": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "building",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/creaky_mill@3x.png",
+   "sha256": "0b0ebedd64f7bed86710b4f74e809c57a938509a1bc22993ba67b882441c0656",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "crooked_house": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "building",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/crooked_house@3x.png",
+   "sha256": "d3ca77f16a4984faa5eb354379e36d554b6a76b19cf0814fdb816c276a64bfaf",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "crow_post": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "prop",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/crow_post@3x.png",
+   "sha256": "29b81cdd3a0c0c11b587b9946e27ed1e785e931d22856ca57b4775bd1d6431fc",
+   "points": [
+    32,
+    48
+   ]
+  },
+  "crystal_cottage": {
+   "land": "review-08-starfall-buildings",
+   "kind": "building",
+   "source": "review-08-starfall-buildings/assets/crystal_cottage@3x.png",
+   "sha256": "ae8470159dc4c6edbd2a1b5b7b9076ac34191516fdf11fa854e561db8e8a6ec7",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "crystal_shard": {
+   "land": "review-09-starfall-props-cave",
+   "kind": "prop",
+   "source": "review-09-starfall-props-cave/assets/crystal_shard@3x.png",
+   "sha256": "55ea4433b3cbc209493a9bcf880e94c032c5975eb88aa22905e63e428ca19fef",
+   "points": [
+    18,
+    18
+   ]
+  },
+  "crystal_spire": {
+   "land": "review-09-starfall-props-cave",
+   "kind": "prop",
+   "source": "review-09-starfall-props-cave/assets/crystal_spire@3x.png",
+   "sha256": "d52ba2b06f174fec353fc3f7148775612cd66eb29b58ae451368522ca1dc4890",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "dairy_shop": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-7/sprites/dairy_shop.png",
+   "sha256": "8027654fa0e2c779ec22594514ce9753058e50aee43ac76805ec417c45e4f558"
+  },
+  "daisy": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/daisy.png",
+   "sha256": "267fbd82a7158ed78d68580abc158029af2c2989e7434e785b7f70d75b8f4d61"
+  },
+  "daisy_blue": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/daisy_blue.png",
+   "sha256": "261015f2778587416ff0e57e2b0051098ef5f161aa618884caa5acfe36410649"
+  },
+  "daisy_yellow": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/daisy_yellow.png",
+   "sha256": "43b74eddf274b497abc78569c940e404db3f79af38d0658f8893fe7421c53895"
+  },
+  "dark_bush": {
+   "land": "review-04-shiverdell-ground-trees",
+   "kind": "prop",
+   "source": "review-04-shiverdell-ground-trees/revision-2/assets/dark_bush@3x.png",
+   "sha256": "218a212aec4183c8360e6984d3aab9a20380575937245777794387c64350bf2f",
+   "points": [
+    29,
+    29
+   ]
+  },
+  "dark_tree": {
+   "land": "review-04-shiverdell-ground-trees",
+   "kind": "prop",
+   "source": "review-04-shiverdell-ground-trees/revision-2/assets/dark_tree@3x.png",
+   "sha256": "0fe088821aad12bf3a9fa91ed57a095045d31fe390a9bb89f6ea1aac4deeaac0",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "dead_bush": {
+   "land": "review-04-shiverdell-ground-trees",
+   "kind": "prop",
+   "source": "review-04-shiverdell-ground-trees/revision-2/assets/dead_bush@3x.png",
+   "sha256": "12c415d892db1c7e67478d1d5d0fc0a75dc9a754a770f7a0597e6b0d5fd75b24",
+   "points": [
+    27,
+    27
+   ]
+  },
+  "dead_tree": {
+   "land": "review-04-shiverdell-ground-trees",
+   "kind": "prop",
+   "source": "review-04-shiverdell-ground-trees/revision-2/assets/dead_tree@3x.png",
+   "sha256": "0eabf680934cbc4ae215f71ff88b20cad4ebd9c6aebab70c0ad6c270642ab61c",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "dome_house": {
+   "land": "review-27-designer2-genie-buildings",
+   "kind": "building",
+   "source": "review-27-designer2-genie-buildings/assets/dome_house@3x.png",
+   "sha256": "bff3acae286582f956f0403c1b2888087a756bbeb69904e993febdba7ac7751b",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "driftwood": {
+   "land": "review-09-starfall-props-cave",
+   "kind": "prop",
+   "source": "review-09-starfall-props-cave/assets/driftwood@3x.png",
+   "sha256": "0990881f7e099b832cd92ac34def2f2c5a7f0b2144e1f947a7e03d6a1b09a00b",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "dry_bush": {
+   "land": "review-26-designer2-genie-ground-trees",
+   "kind": "prop",
+   "source": "review-26-designer2-genie-ground-trees/assets/dry_bush@3x.png",
+   "sha256": "d2c567ee8b6868994cda5ae87ea30efe7e588338f152930e0fee23855f20078e",
+   "points": [
+    27,
+    27
+   ]
+  },
   "dwarf_boathouse": {
    "land": "review-50-ingothold-lake",
    "kind": "building",
@@ -146,6 +592,106 @@
    "kind": "building",
    "source": "review-48-snow-white-forest/assets/dwarf_cottage@3x.png",
    "sha256": "5beeec191f65ffbe4877d7478a71631960711ffaa0cc7cbda77b62b60639e687",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "emerald_milestone": {
+   "land": "review-10-emerald-road",
+   "kind": "prop",
+   "source": "review-10-emerald-road/assets/emerald_milestone@3x.png",
+   "sha256": "e4c8c4e2176994cabe442285eb257d3755dab477d9fedc688d109e1c87e4213a",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "emerald_shop": {
+   "land": "review-10-emerald-road",
+   "kind": "building",
+   "source": "review-10-emerald-road/assets/emerald_shop@3x.png",
+   "sha256": "e53608ca2f43db50e0401b78245e3f456371b5bcb127f0f4b6513ddbd5f807f6",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "emerald_spire": {
+   "land": "review-10-emerald-road",
+   "kind": "building",
+   "source": "review-10-emerald-road/assets/emerald_spire@3x.png",
+   "sha256": "a9c9cf2733099a99a2545feda8d71c19145cde06dd6cfd415fc76833f8907107",
+   "points": [
+    259,
+    259
+   ]
+  },
+  "fairy_great_tree": {
+   "land": "review-08-starfall-buildings",
+   "kind": "building",
+   "source": "review-08-starfall-buildings/assets/fairy_great_tree@3x.png",
+   "sha256": "4b02016dc8979efbc2aa1b56ab7d9e3ac8ce9159c2164c2ebc48d6bf468aaf7b",
+   "points": [
+    134,
+    134
+   ]
+  },
+  "fairy_ring": {
+   "land": "review-09-starfall-props-cave",
+   "kind": "prop",
+   "source": "review-09-starfall-props-cave/assets/fairy_ring@3x.png",
+   "sha256": "a2fe0a0269a4c2b43fae4b68783d3a8c718f5f5883f51d35d2141181945a6050",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "fairy_tree_house": {
+   "land": "review-08-starfall-buildings",
+   "kind": "building",
+   "source": "review-08-starfall-buildings/assets/fairy_tree_house@3x.png",
+   "sha256": "7b1042d149e89af617af28f4c0e608a1ebb4106d367acb03d4c9ab3e741e2e6f",
+   "points": [
+    102,
+    102
+   ]
+  },
+  "fallen_log": {
+   "land": "review-10-emerald-road",
+   "kind": "prop",
+   "source": "review-10-emerald-road/assets/fallen_log@3x.png",
+   "sha256": "544338e63f14a247a5df66d6784397c9cfa258068918e6adc8d73abc7ba41d89",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "fallen_star": {
+   "land": "review-09-starfall-props-cave",
+   "kind": "prop",
+   "source": "review-09-starfall-props-cave/assets/fallen_star@3x.png",
+   "sha256": "13394cac5049637d9e77dfe973e5231a23a9cffc51e20e18f1903ad5a9572116",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "fern": {
+   "land": "review-07-starfall-ground-trees",
+   "kind": "prop",
+   "source": "review-07-starfall-ground-trees/revision-2/assets/fern@3x.png",
+   "sha256": "17d22b71e45f52f3b8601ae1bc666c1c26b090ae978636e5981951652b9cac5c",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "firefly_house": {
+   "land": "review-08-starfall-buildings",
+   "kind": "building",
+   "source": "review-08-starfall-buildings/assets/firefly_house@3x.png",
+   "sha256": "e3f48fb266d77528f55daa8f7e5a596d0e7fb36a9133836bbd80040025581603",
    "points": [
     130,
     130
@@ -171,6 +717,78 @@
     64
    ]
   },
+  "flag_tower": {
+   "land": "review-11-hidden-steppe",
+   "kind": "building",
+   "source": "review-11-hidden-steppe/assets/flag_tower@3x.png",
+   "sha256": "2dd83cf59ab0d672ead9e74433530941623edd6605ccd2466d2ea9806191eaf3",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "float_blossom": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/float_blossom.png",
+   "sha256": "19ccc26eaa1c9762b5bf3a61be58bb3721db23c4204b087b4157bf069f9ad047"
+  },
+  "float_leaf": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/float_leaf.png",
+   "sha256": "62303f8336bb87acbcef205efd06770027d9fdc04802f9981ecf37dec6390d89"
+  },
+  "flower_cup_house": {
+   "land": "review-08-starfall-buildings",
+   "kind": "building",
+   "source": "review-08-starfall-buildings/assets/flower_cup_house@3x.png",
+   "sha256": "2a7cd121a593c0b46f8bbdf2f6a4fd7d8f43dcc6b55e8ee796df7e23c1c54688",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "flower_patch": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/flower_patch.png",
+   "sha256": "d1d3fdf0e2f9931eb8f8975f20b717b4bbb027ee121e6e6cee98e9f3f8f13f46"
+  },
+  "flower_planter": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-3/sprites/flower_planter.png",
+   "sha256": "68fb3c5155d1c038ab30fc522f879bff51ef032d439f43000fd5917041f9b6ad"
+  },
+  "flower_shop": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-7/revision-6/sprites/flower_shop.png",
+   "sha256": "cfb43fe784c4c0d305f6f30c939c5d5fd66dc6c237ae18566ec6db8a43ba3ed7"
+  },
+  "flower_wheelbarrow": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/sprites/flower_wheelbarrow.png",
+   "sha256": "70ed24b82dc68decc89002cbb6d07b49f60ca954cf0172c46b76900e97a774b2"
+  },
+  "forest_lodge": {
+   "land": "review-10-emerald-road",
+   "kind": "building",
+   "source": "review-10-emerald-road/assets/forest_lodge@3x.png",
+   "sha256": "8bd977f98256dd2ebac934d8b9035873b148976e9f1804c4cf20d8f9c51ec7fd",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "fountain": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-3/sprites/fountain.png",
+   "sha256": "59c5f59b6893802910869e16d62f6e639ce2c85ca9f6228d32a2c63311a24f01"
+  },
   "frog_hut": {
    "land": "review-42-frog-swamp",
    "kind": "building",
@@ -191,6 +809,74 @@
     32
    ]
   },
+  "frost_fern": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/frost_fern@3x.png",
+   "sha256": "0bccf92679c4fa8bc387622708f4c629ad137be98d0fc6b523fa3e1a026d8e71",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "frost_pine": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/frost_pine@3x.png",
+   "sha256": "e1d9c2e7bbd68fde3375f1d5009a744cdc95b9a26d773a725369d8f23bf69c03",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "frost_tree": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/frost_tree@3x.png",
+   "sha256": "a1ec8c4fb61c171ba42d8907cacbf1db4a7c78c9da19a2e4bfd8ff32c2c34dc7",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "frozen_bush": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/frozen_bush@3x.png",
+   "sha256": "d30c765708f312dff0dbb25a76117be28e9b4a74f5216833ba18b8ca94906963",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "frozen_rose_bush": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/frozen_rose_bush@3x.png",
+   "sha256": "c9fc4ac1abfe2face732a37390341fe27405e24807ee2f91441195f7354d55f4",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "garden_cottage": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-7/sprites/garden_cottage.png",
+   "sha256": "18249c3c406b7bfcb26f8c9bc6a6e0b6ef1152b8172abf53e5e9b9c1cb40ae7d"
+  },
+  "garden_gnome": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-3/sprites/garden_gnome.png",
+   "sha256": "cfd3c0eb2e45a8978b2f3841137224374e475db62eec15073be8ffccfa5f2ee6"
+  },
+  "giant_flower": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/giant_flower.png",
+   "sha256": "9d618f451450840d241d2be68ce075efe5184f33e57d02c046fc5f94387155fe"
+  },
   "giant_ladybug": {
    "land": "review-44-lotus-land",
    "kind": "prop",
@@ -199,6 +885,66 @@
    "points": [
     32,
     32
+   ]
+  },
+  "giant_mushroom": {
+   "land": "review-10-emerald-road",
+   "kind": "prop",
+   "source": "review-10-emerald-road/assets/giant_mushroom@3x.png",
+   "sha256": "dcdb3a36f3b21c2caef399582ab00c686b3216ec180a3b8b22f98a20833c3980",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "giant_pillow": {
+   "land": "review-12-dozywick",
+   "kind": "prop",
+   "source": "review-12-dozywick/assets/giant_pillow@3x.png",
+   "sha256": "caa2c8ee52480d41aff79172583933740b245e6b49567cae18c3489b2ccd3241",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "glow_moss_rock": {
+   "land": "review-09-starfall-props-cave",
+   "kind": "prop",
+   "source": "review-09-starfall-props-cave/assets/glow_moss_rock@3x.png",
+   "sha256": "b7ca3f56cbd2498006208e32bfe57775ba5cb5d56f2c89d81cecc75dfb355f5e",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "glow_mushroom": {
+   "land": "review-04-shiverdell-ground-trees",
+   "kind": "prop",
+   "source": "review-04-shiverdell-ground-trees/revision-2/assets/glow_mushroom@3x.png",
+   "sha256": "db54d57e3267adc9af6b4d69118ed58e88c43660cd91ca1273da947d4ebde11e",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "gold_hoard": {
+   "land": "review-10-emerald-road",
+   "kind": "prop",
+   "source": "review-10-emerald-road/assets/gold_hoard@3x.png",
+   "sha256": "4da00ec26d280013080356de060e0af2671dd7d02d383674c7456003c481137b",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "golden_bush": {
+   "land": "review-10-emerald-road",
+   "kind": "prop",
+   "source": "review-10-emerald-road/assets/golden_bush@3x.png",
+   "sha256": "94a70e9d4a6a4e6b6712dc5e981be39feac08c0e02cb8c29c78447deac961079",
+   "points": [
+    29,
+    29
    ]
   },
   "hay_cart": {
@@ -210,6 +956,50 @@
     64,
     64
    ]
+  },
+  "haystack": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/sprites/haystack.png",
+   "sha256": "a31e31a8fa4fa9e388bfd9b320f655369df038872700474dd225193426314bda"
+  },
+  "hollow_tree": {
+   "land": "review-07-starfall-ground-trees",
+   "kind": "prop",
+   "source": "review-07-starfall-ground-trees/revision-2/assets/hollow_tree@3x.png",
+   "sha256": "e2004e23c4c546644664169d4b8b166b4a400427df86aed5808612c673977426",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "horse_stable": {
+   "land": "review-11-hidden-steppe",
+   "kind": "building",
+   "source": "review-11-hidden-steppe/assets/horse_stable@3x.png",
+   "sha256": "0a6f7469530873ba569367a6b2e76f4176e0c0214edc3dd1e9b405c44738b5dc",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "house": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-2/sprites/house.png",
+   "sha256": "324ed1c87324bf17e5b3df10f0a912ab7083b21c924c5431df74fe0f3ddf74f9"
+  },
+  "house_green": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-2/sprites/house_green.png",
+   "sha256": "8b5f12cb61c65fbd0fbb3a478075f3acdd2c8e004bdff4987d301137447268ae"
+  },
+  "house_purple": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-2/sprites/house_purple.png",
+   "sha256": "acd68b9b30edb9c6a0882ef3d84c96181a014bfc2718546e37f36b7aa52271f7"
   },
   "ice_boulder": {
    "land": "review-48-snow-white-forest",
@@ -231,6 +1021,60 @@
     32
    ]
   },
+  "ice_fishing_hut": {
+   "land": "review-13-briarmere",
+   "kind": "building",
+   "source": "review-13-briarmere/assets/ice_fishing_hut@3x.png",
+   "sha256": "44b907fc9ea88f46c230bbd5ff7bfdfec843f7543acb987e981da8e42381dc56",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "ice_rock": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/ice_rock@3x.png",
+   "sha256": "ac80d6438a5508ad2a64f3720d6e092b62b62b74a1fb33974d9ef151ea9faf85",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "igloo": {
+   "land": "review-13-briarmere",
+   "kind": "building",
+   "source": "review-13-briarmere/assets/igloo@3x.png",
+   "sha256": "fa860738d6c5675444a6dce5786f7a5eee9cd2ede02b572588f041db942846f1",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "inn": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-2/revision-3/sprites/inn.png",
+   "sha256": "d5065dcde554f2227840ac95340fe04eef2ec3eeb4b92cc3587e5e72b0db5a01"
+  },
+  "inn_red": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-2/revision-3/sprites/inn_red.png",
+   "sha256": "a46f6f1f7b447dde34f332e51ae1926241a54fbf144af162ebd4cfff3341a348"
+  },
+  "item_shop": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-2/revision-7/sprites/item_shop.png",
+   "sha256": "45e74d04c197d24bfb4dc4160f34d9209d168b4a34c9f30221cdce951c6d8670"
+  },
+  "item_shop_red": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-2/revision-7/sprites/item_shop_red.png",
+   "sha256": "5a5f3dd85f125cd30b860569167036085cb95244649ccca341e43bfc4f5f12c5"
+  },
   "jack_in_the_box": {
    "land": "review-47-marionette-rise",
    "kind": "prop",
@@ -251,6 +1095,26 @@
     130
    ]
   },
+  "lake_shrine": {
+   "land": "review-13-briarmere",
+   "kind": "building",
+   "source": "review-13-briarmere/assets/lake_shrine@3x.png",
+   "sha256": "3a5b4f7d17ec59b61070e1fc4b6562dda0a67d39c252bb7ff3cdacfeab949256",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "lamp_house": {
+   "land": "review-27-designer2-genie-buildings",
+   "kind": "building",
+   "source": "review-27-designer2-genie-buildings/assets/lamp_house@3x.png",
+   "sha256": "2638cb3cde615cfcbe5aee23493e65418cee4038ebf55debc444020f0b469fe2",
+   "points": [
+    130,
+    130
+   ]
+  },
   "lantern_cottage": {
    "land": "review-41-twilight-woods",
    "kind": "building",
@@ -259,6 +1123,16 @@
    "points": [
     130,
     130
+   ]
+  },
+  "lilac_tree": {
+   "land": "review-07-starfall-ground-trees",
+   "kind": "prop",
+   "source": "review-07-starfall-ground-trees/revision-2/assets/lilac_tree@3x.png",
+   "sha256": "305efec7ca6fbe587fbfd5dc32e4a815ba075a86300ccc7145799401277031ad",
+   "points": [
+    64,
+    64
    ]
   },
   "lily_cottage": {
@@ -270,6 +1144,12 @@
     130,
     130
    ]
+  },
+  "lily_pad": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/lily_pad.png",
+   "sha256": "9f8d4b53b7ef529d9577aee8fd8cd4f002e786b51e78bb81bf2e457a2df4ae8f"
   },
   "lobster_pots": {
    "land": "review-50-ingothold-lake",
@@ -301,6 +1181,12 @@
     130
    ]
   },
+  "magic_tower": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-6/sprites/magic_tower.png",
+   "sha256": "8160b4b85861f432071d1eac27e41265bc26c84000500bb7059d56c551a16c63"
+  },
   "marionette": {
    "land": "review-47-marionette-rise",
    "kind": "prop",
@@ -309,6 +1195,32 @@
    "points": [
     32,
     48
+   ]
+  },
+  "market_stall": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-3/revision-5/sprites/market_stall.png",
+   "sha256": "47e2f64a01acd4f3368c366f3dcc7c92ec2104893ed35893c6cfec53d778be85"
+  },
+  "market_tent": {
+   "land": "review-27-designer2-genie-buildings",
+   "kind": "building",
+   "source": "review-27-designer2-genie-buildings/assets/market_tent@3x.png",
+   "sha256": "e262c3300c053a3df848e2a9999e831e3b15f6965ff14983e219de2c01f3487d",
+   "points": [
+    96,
+    96
+   ]
+  },
+  "merchant_cart": {
+   "land": "review-10-emerald-road",
+   "kind": "prop",
+   "source": "review-10-emerald-road/assets/merchant_cart@3x.png",
+   "sha256": "a3e8551a599faac34a00fbc30fcc4a7a05047ae7e8490d92ffe0df971ae1df68",
+   "points": [
+    64,
+    64
    ]
   },
   "mine_cart": {
@@ -341,6 +1253,16 @@
     32
    ]
   },
+  "moon_flower": {
+   "land": "review-07-starfall-ground-trees",
+   "kind": "prop",
+   "source": "review-07-starfall-ground-trees/revision-2/assets/moon_flower@3x.png",
+   "sha256": "54614b5515487594b9570ab292445e4f979fadce5e059dc7e02b73bd005f6dd4",
+   "points": [
+    20,
+    20
+   ]
+  },
   "moon_gate": {
    "land": "review-49-moonwhisper",
    "kind": "prop",
@@ -349,6 +1271,16 @@
    "points": [
     64,
     64
+   ]
+  },
+  "moon_lantern_post": {
+   "land": "review-09-starfall-props-cave",
+   "kind": "prop",
+   "source": "review-09-starfall-props-cave/assets/moon_lantern_post@3x.png",
+   "sha256": "7d33bcff8a169771bc3b08c6a3683eb14c2ab367f0ccac7fb4c37b075d15a1ea",
+   "points": [
+    32,
+    48
    ]
   },
   "moon_pagoda": {
@@ -381,6 +1313,16 @@
     130
    ]
   },
+  "moonwell": {
+   "land": "review-08-starfall-buildings",
+   "kind": "building",
+   "source": "review-08-starfall-buildings/assets/moonwell@3x.png",
+   "sha256": "817765bf27c02dce0071a64abe3e74c8bea1e9f5ec1130b2de7630e76556fbe0",
+   "points": [
+    216,
+    216
+   ]
+  },
   "moss_bush": {
    "land": "review-42-frog-swamp",
    "kind": "prop",
@@ -391,6 +1333,36 @@
     29
    ]
   },
+  "mossy_boulder": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/revision-2/sprites/mossy_boulder.png",
+   "sha256": "ca486e5f7401309236f49ad2c00c9605d99f7abf2798530cb5ba82e8a40e676f"
+  },
+  "mushroom": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/mushroom.png",
+   "sha256": "2b1dfd135ca4408603cc1814e6c4f3a4eef595171f3235a3007a40b347a75aac"
+  },
+  "mushroom_house": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-2/sprites/mushroom_house.png",
+   "sha256": "fed935baee0e54d7ca8d77f40cdc1e6ef4a4adc53ddeb52db09a1054c18546eb"
+  },
+  "mushroom_house_blue": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-2/sprites/mushroom_house_blue.png",
+   "sha256": "b17041d9c1a9e9b12117c38e2f1e0d8665f285286430561ee0f376a85be9b21b"
+  },
+  "mushroom_house_gold": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-2/sprites/mushroom_house_gold.png",
+   "sha256": "0c70a19a8feaf5cf7e72b6f574748fbebcc0cb5f26d2d079d6e5910c91a5aa48"
+  },
   "music_box_house": {
    "land": "review-47-marionette-rise",
    "kind": "building",
@@ -399,6 +1371,26 @@
    "points": [
     130,
     130
+   ]
+  },
+  "nightcap_tower": {
+   "land": "review-12-dozywick",
+   "kind": "building",
+   "source": "review-12-dozywick/assets/nightcap_tower@3x.png",
+   "sha256": "5188a8cdf1b15b89be950211377e5ca8f0ae6336ba7acbd9bb2b723bafe71c8f",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "oasis_palm": {
+   "land": "review-26-designer2-genie-ground-trees",
+   "kind": "prop",
+   "source": "review-26-designer2-genie-ground-trees/assets/oasis_palm@3x.png",
+   "sha256": "235586076d3e613db5724605321d145b147d7850c07c34eee427211731a2b229",
+   "points": [
+    64,
+    64
    ]
   },
   "ore_vein": {
@@ -421,6 +1413,22 @@
     130
    ]
   },
+  "pavilion_tent": {
+   "land": "review-27-designer2-genie-buildings",
+   "kind": "building",
+   "source": "review-27-designer2-genie-buildings/assets/pavilion_tent@3x.png",
+   "sha256": "18fa77248e64737d1097717b75e295b9d56788aa7b265edc025f66d1c16d630b",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "pebbles": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/pebbles.png",
+   "sha256": "f2106a495c9fe9ede867d8ee42a325335abfc10eb755b97f35649cd8d3268e04"
+  },
   "picnic_basket": {
    "land": "review-45-wolf-lair",
    "kind": "prop",
@@ -429,6 +1437,16 @@
    "points": [
     32,
     32
+   ]
+  },
+  "pillow_cottage": {
+   "land": "review-12-dozywick",
+   "kind": "building",
+   "source": "review-12-dozywick/assets/pillow_cottage@3x.png",
+   "sha256": "ebb33b3d8c22b0e567be503e9bff67bfd3ae7232c79ec2b62791c9589122d941",
+   "points": [
+    130,
+    130
    ]
   },
   "pineapple_cart": {
@@ -451,6 +1469,38 @@
     130
    ]
   },
+  "pink_shard": {
+   "land": "review-09-starfall-props-cave",
+   "kind": "prop",
+   "source": "review-09-starfall-props-cave/assets/pink_shard@3x.png",
+   "sha256": "053a833ae836c68cc7949f9455efc5fb104cd064fac4cc304cc8e986c93cc9fd",
+   "points": [
+    18,
+    18
+   ]
+  },
+  "poppy_patch": {
+   "land": "review-10-emerald-road",
+   "kind": "prop",
+   "source": "review-10-emerald-road/assets/poppy_patch@3x.png",
+   "sha256": "78e52764fbc09271576958f606df6055d2626b9be15ca2941c010a165e36a1f8",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "post_office": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-7/sprites/post_office.png",
+   "sha256": "25c81d788354230c394b96c3d67756ac3a400fdf75da2f9d813c328165a07be7"
+  },
+  "pumpkin_patch": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/pumpkin_patch.png",
+   "sha256": "9b3f020a1b033b0071c96dda660c38f6f4c4cc57bd9a8b6a44c6944670053f81"
+  },
   "puppet_theater": {
    "land": "review-47-marionette-rise",
    "kind": "building",
@@ -460,6 +1510,12 @@
     130,
     130
    ]
+  },
+  "purple_mushroom": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/purple_mushroom.png",
+   "sha256": "8abfc1512de5c4ab06fdf3cf4768e779f2d4372e8bd6e2123fb283bceef3511b"
   },
   "raft_teahouse": {
    "land": "review-44-lotus-land",
@@ -471,6 +1527,22 @@
     130
    ]
   },
+  "rain_kettle": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-3/sprites/rain_kettle.png",
+   "sha256": "790362e47d6c19a02711746f2dcd7ce05d3508af3b00f9a216fb613de8783882"
+  },
+  "red_rock": {
+   "land": "review-11-hidden-steppe",
+   "kind": "prop",
+   "source": "review-11-hidden-steppe/assets/red_rock@3x.png",
+   "sha256": "cf4c4a23f1c1e435556126b8b510204024b7ed4b386af7ecddac22e50d58a84d",
+   "points": [
+    26,
+    26
+   ]
+  },
   "reed_boathouse": {
    "land": "review-42-frog-swamp",
    "kind": "building",
@@ -480,6 +1552,30 @@
     130,
     130
    ]
+  },
+  "reeds": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/reeds.png",
+   "sha256": "8c17cd75145ec1b28ca395b2ba6e6abe23262d90d426317c4c8f414bba2f6b3c"
+  },
+  "rock": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/sprites/rock.png",
+   "sha256": "fe26902a042d7778456cf7d69e2d23d7c2ea0aaa30a26930c608529b1fa4170b"
+  },
+  "rock_formation_large": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/revision-4/sprites/rock_formation_large.png",
+   "sha256": "f49d1028e8f47e2f2920d7eac8ab4db8c6074b2ec14426d5e9add5c8caa68b8c"
+  },
+  "rock_formation_small": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/sprites/rock_formation_small.png",
+   "sha256": "611f41313ff641c4ea2114b61278e4921e7309435fd81c16e0ec2367990e24a4"
   },
   "rocking_horse": {
    "land": "review-47-marionette-rise",
@@ -501,6 +1597,32 @@
     64
    ]
   },
+  "scarecrow": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/sprites/scarecrow.png",
+   "sha256": "2b71e8ec14c73725c794d1145d5ac30020e1efec87919f6c947d8b32dca0a06d"
+  },
+  "scarf_cairn": {
+   "land": "review-11-hidden-steppe",
+   "kind": "prop",
+   "source": "review-11-hidden-steppe/assets/scarf_cairn@3x.png",
+   "sha256": "acbb7d2ecfa40773552897e5d4f8c0525b5eacf31373e95380a16eebd0400797",
+   "points": [
+    32,
+    48
+   ]
+  },
+  "seashells": {
+   "land": "review-09-starfall-props-cave",
+   "kind": "prop",
+   "source": "review-09-starfall-props-cave/assets/seashells@3x.png",
+   "sha256": "f7173182d668d2fa0e78de2c2cfa1849292fabb91f9bab62c745c8150c458d8a",
+   "points": [
+    32,
+    32
+   ]
+  },
   "seed_sail": {
    "land": "review-46-windswept-downs",
    "kind": "prop",
@@ -509,6 +1631,120 @@
    "points": [
     96,
     96
+   ]
+  },
+  "sheep_fence": {
+   "land": "review-12-dozywick",
+   "kind": "prop",
+   "source": "review-12-dozywick/assets/sheep_fence@3x.png",
+   "sha256": "7a01789340781d85d887664a1a91922d5fca1b93829bd5fcac4d776918d7b223",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "shore_grass": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/shore_grass.png",
+   "sha256": "f61139493156c6a116016e24019baa11c0eb6e9ac231d54f487702c58f93ab74"
+  },
+  "shore_stones": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/shore_stones.png",
+   "sha256": "36dfc3096ca8a1853029560f11a7a51ad01932bde427c852e739ba4885db5e94"
+  },
+  "signpost": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-3/sprites/signpost.png",
+   "sha256": "f3047b51b9eb36efd05ac34f10fe7bd37616e783c76fd106fccc3acfc9c4f11b"
+  },
+  "sled": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/sled@3x.png",
+   "sha256": "0f9cd7d4a6c5d1a8820959ba40408674067e5504c7ac3e08ddf2aaa4571ab816",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "sleeping_cat": {
+   "land": "review-12-dozywick",
+   "kind": "prop",
+   "source": "review-12-dozywick/assets/sleeping_cat@3x.png",
+   "sha256": "c667afde74619bf780aca3f564d87b8902c9fdf638c3b41e903f18204812c99d",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "sleepy_cottage": {
+   "land": "review-12-dozywick",
+   "kind": "building",
+   "source": "review-12-dozywick/assets/sleepy_cottage@3x.png",
+   "sha256": "547a1c1af3d176d017dbf93cf7a09fe04adce13b17fe097c692b526d1d54e561",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "sleepy_cottage_lilac": {
+   "land": "review-12-dozywick",
+   "kind": "building",
+   "source": "review-12-dozywick/assets/sleepy_cottage_lilac@3x.png",
+   "sha256": "26f02816d2a9227764ed8aa8561e7ee259ce55223ed386d03c7690d8e767aa20",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "small_boulder": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/sprites/small_boulder.png",
+   "sha256": "8bea454806b82768ece66dee8f2d42275f9068dd9766d347506baabc41e3242b"
+  },
+  "small_cactus": {
+   "land": "review-26-designer2-genie-ground-trees",
+   "kind": "prop",
+   "source": "review-26-designer2-genie-ground-trees/assets/small_cactus@3x.png",
+   "sha256": "28ad98cd711f291706578524e0b9e3bf329ef4701a62baed89af68eb1667645d",
+   "points": [
+    19,
+    19
+   ]
+  },
+  "small_crystal_spire": {
+   "land": "review-09-starfall-props-cave",
+   "kind": "prop",
+   "source": "review-09-starfall-props-cave/assets/small_crystal_spire@3x.png",
+   "sha256": "69dbedfbdc51e5bd20a30d7b8221d2dd4b1a16f25a60ed0f2aadf8cdf0e2712b",
+   "points": [
+    18,
+    18
+   ]
+  },
+  "small_skull": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "prop",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/small_skull@3x.png",
+   "sha256": "34ef2a7d2b23b2c70b82b73d75bb89238d61dc0e2d002782b5fb166fd2fd57c6",
+   "points": [
+    19,
+    19
+   ]
+  },
+  "small_stalagmite": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "prop",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/small_stalagmite@3x.png",
+   "sha256": "5fb9cb3cd4bbe0c03d367a30d2c09f12358d451c8e0ca548be294c7923537f3e",
+   "points": [
+    18,
+    18
    ]
   },
   "smokehouse": {
@@ -521,6 +1757,16 @@
     130
    ]
   },
+  "snow_bush": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/snow_bush@3x.png",
+   "sha256": "7ae2a3e15f18bd85a204e3a6265745d9f4a960ca38ce13be8e4a9fd36c056727",
+   "points": [
+    29,
+    29
+   ]
+  },
   "snow_cabin": {
    "land": "review-48-snow-white-forest",
    "kind": "building",
@@ -531,11 +1777,77 @@
     130
    ]
   },
+  "snow_pine": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/revision-2/assets/snow_pine@3x.png",
+   "sha256": "e0471fe59bf4166256b310f4aec891118416eca741f480d3ffa76fcd3adaeec4",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "snow_sapling": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/revision-2/assets/snow_sapling@3x.png",
+   "sha256": "4dcfa73cf73c640930f07c677b29daca92b0245faa3cfccec7db84ffca760262",
+   "points": [
+    29,
+    29
+   ]
+  },
+  "snow_tree": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/snow_tree@3x.png",
+   "sha256": "3775cc8b984d6993ffa5c63d463fd924167ca13ee0b482d2d6e7f8de17d4d7ba",
+   "points": [
+    64,
+    64
+   ]
+  },
+  "snowman_prop": {
+   "land": "review-13-briarmere",
+   "kind": "prop",
+   "source": "review-13-briarmere/assets/snowman_prop@3x.png",
+   "sha256": "95e1c84ba5a5cfd87597077c84ec8063f03880c4d10bb25ea31aa85f45912165",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "spooky_lantern": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "prop",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/spooky_lantern@3x.png",
+   "sha256": "838bfb45538078ec7c44486ea4b8a18ffded310b8e78667baa0a332ad9f62a89",
+   "points": [
+    32,
+    32
+   ]
+  },
   "stalagmite": {
    "land": "review-49-moonwhisper",
    "kind": "prop",
    "source": "review-49-moonwhisper/assets/stalagmite@3x.png",
    "sha256": "38e2fb7064c9768d8e688b7f439a0559a7db510569251913b22164f6eb31239f",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "standing_stone": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/sprites/standing_stone.png",
+   "sha256": "2e967a5f787a17b644d3b3ae4ca103f1314494a21570fb3469b2aba1b4d324b9"
+  },
+  "star_crystal": {
+   "land": "review-09-starfall-props-cave",
+   "kind": "prop",
+   "source": "review-09-starfall-props-cave/assets/star_crystal@3x.png",
+   "sha256": "faf447ee71b78bbef8332911b9a86a99c09e68dafd10d6b29825ebf9294b5213",
    "points": [
     32,
     32
@@ -549,6 +1861,16 @@
    "points": [
     130,
     130
+   ]
+  },
+  "star_observatory": {
+   "land": "review-08-starfall-buildings",
+   "kind": "building",
+   "source": "review-08-starfall-buildings/assets/star_observatory@3x.png",
+   "sha256": "cadf60844e734884b46f02533809f0f7d07702437cdced7edaf8a8478d35c7aa",
+   "points": [
+    216,
+    216
    ]
   },
   "stick_house": {
@@ -600,6 +1922,28 @@
     130,
     130
    ]
+  },
+  "street_lamp": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-3/sprites/street_lamp.png",
+   "sha256": "32ceee78d665de4f8a66cc5f6010a3ccfe600ed76de3782e8eee78d26a59bb9b"
+  },
+  "stump_house": {
+   "land": "review-31-designer2-smiling-buildings",
+   "kind": "building",
+   "source": "review-31-designer2-smiling-buildings/assets/stump_house@3x.png",
+   "sha256": "6c4da412fe2fdb4afa4f67e9fd46ed8910b75c5188312b44affadee8ecf74cda",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "sunflower": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/sunflower.png",
+   "sha256": "796a26955e0e8b2a6767744ba3fb339e523db8c0c8a9bd73dc298b0f55b373fa"
   },
   "sunken_rowboat": {
    "land": "review-42-frog-swamp",
@@ -661,6 +2005,54 @@
     32
    ]
   },
+  "tailor_shop": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-7/revision-9/sprites/tailor_shop.png",
+   "sha256": "578912a2face4a7cd67d11eada4c82de3cd6e1d8125e1d46f3f8068f4680095e"
+  },
+  "tea_house": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-7/revision-11/sprites/tea_house.png",
+   "sha256": "3e59627815178245f7048b97f803564aa5a06a63fee3a19c6e638a3fc33abd99"
+  },
+  "teapot_house": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-7/sprites/teapot_house.png",
+   "sha256": "629aa3df56fef7f4454ee6459464223356acf4f5857f8819e9bb7718d462fdd5"
+  },
+  "teddy_bear": {
+   "land": "review-12-dozywick",
+   "kind": "prop",
+   "source": "review-12-dozywick/assets/teddy_bear@3x.png",
+   "sha256": "568300b20606c65f2636bebddfef5dc63473ad9aedaecf4478c0255a4aaadb52",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "telescope_stand": {
+   "land": "review-09-starfall-props-cave",
+   "kind": "prop",
+   "source": "review-09-starfall-props-cave/assets/telescope_stand@3x.png",
+   "sha256": "f57a50202554ae5d58c55f32b9387503532e662d4426e00c3fd866217d069f8d",
+   "points": [
+    32,
+    48
+   ]
+  },
+  "thorn_bush": {
+   "land": "review-04-shiverdell-ground-trees",
+   "kind": "prop",
+   "source": "review-04-shiverdell-ground-trees/revision-2/assets/thorn_bush@3x.png",
+   "sha256": "0f439282010e8cda9626a69d55c2895b272a3ef5a9e0f4487ffd29b66b3ee8cb",
+   "points": [
+    32,
+    32
+   ]
+  },
   "tiki_torch": {
    "land": "review-40-pineapple-shore",
    "kind": "prop",
@@ -671,6 +2063,12 @@
     48
    ]
   },
+  "timber_house": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-7/revision-10/sprites/timber_house.png",
+   "sha256": "9b5ac027cdf79bc96cf814b35924364f2af944d94b13c8cfe4d15eaba28d6ddd"
+  },
   "tin_soldier": {
    "land": "review-47-marionette-rise",
    "kind": "prop",
@@ -679,6 +2077,52 @@
    "points": [
     32,
     48
+   ]
+  },
+  "toadstool": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/toadstool.png",
+   "sha256": "1bfbf21cc88131a7066810d67a6f52556a4bdea3086452e70172ce73c878d9b3"
+  },
+  "toll_boom_nw": {
+   "land": "review-10-emerald-road",
+   "kind": "prop",
+   "source": "review-10-emerald-road/revision-2/assets/toll_boom_nw@3x.png",
+   "sha256": "e0e4ef29317cafdf3ff34c35b9d885c1098d5c82676f1bb4af7c5a1063861c4d",
+   "points": [
+    162,
+    99
+   ]
+  },
+  "toll_house": {
+   "land": "review-10-emerald-road",
+   "kind": "building",
+   "source": "review-10-emerald-road/assets/toll_house@3x.png",
+   "sha256": "4735bc1484b6aed16052356b132982a5e8086f9fec91edfd3c8b6872f83cb456",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "toll_house_no_boom": {
+   "land": "review-10-emerald-road",
+   "kind": "building",
+   "source": "review-10-emerald-road/assets/toll_house_no_boom@3x.png",
+   "sha256": "f3df25886d2ae8dd3ff94e33da14516bb2450ed1323febabe23085fa9960886a",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "tombstone": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "prop",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/tombstone@3x.png",
+   "sha256": "dffe2b35a93e3e9e162ad1773c0e7f805afc290a435198e2960af68fed600408",
+   "points": [
+    32,
+    32
    ]
   },
   "torn_tent": {
@@ -711,6 +2155,44 @@
     130
    ]
   },
+  "treasure_chest": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/revision-3/sprites/treasure_chest.png",
+   "sha256": "2a19030b62c4180a9358745f773438dbbc5b3dacaa33316092bc65685b25f4df"
+  },
+  "tree_house": {
+   "land": "review-08-starfall-buildings",
+   "kind": "building",
+   "source": "review-08-starfall-buildings/assets/tree_house@3x.png",
+   "sha256": "1632e2359db6cc387e6f78fa2fa2f98bbc64395429748b78c2d919cb866d93c6",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "tree_stump": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/sprites/tree_stump.png",
+   "sha256": "b26b36a500062d00a0e2aab161d3fa085d62b192a3f90b330c1eef351cbbdab6"
+  },
+  "tulip_patch": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-4/sprites/tulip_patch.png",
+   "sha256": "5b16a9fc01987362bc3d730e0da43bd1ca6004b34e2b5a10471f723344f84b2f"
+  },
+  "tumbleweed": {
+   "land": "review-26-designer2-genie-ground-trees",
+   "kind": "prop",
+   "source": "review-26-designer2-genie-ground-trees/assets/tumbleweed@3x.png",
+   "sha256": "d0e7157f0b8ca0594deaa8fb5a46e4f1aa5b6c520487d21625e6a7911a6ee5d4",
+   "points": [
+    32,
+    32
+   ]
+  },
   "twisted_root_arch": {
    "land": "review-41-twilight-woods",
    "kind": "prop",
@@ -719,6 +2201,136 @@
    "points": [
     64,
     64
+   ]
+  },
+  "violet_crystal": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "prop",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/violet_crystal@3x.png",
+   "sha256": "93dbeb062494b58a18e8d67e765e907acc6c81f6c231bc88a2f768e12b7d5a09",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "wagon_wheel": {
+   "land": "review-11-hidden-steppe",
+   "kind": "prop",
+   "source": "review-11-hidden-steppe/assets/wagon_wheel@3x.png",
+   "sha256": "ce84b9bbced381c0046d50aad1fbaaaabd4720c87307a7e04235ea78f54ae2f7",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "wall_pillar": {
+   "land": "review-10-emerald-road",
+   "kind": "prop",
+   "source": "review-10-emerald-road/assets/wall_pillar@3x.png",
+   "sha256": "0af86c559f82f2da1118f94d01556a9a2b26e46098b12adefea03d3b7298365e",
+   "points": [
+    32,
+    64
+   ]
+  },
+  "warrior_guild": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-6/revision-5/sprites/warrior_guild.png",
+   "sha256": "e557b5ffc6e9c772bbdc2e84fca8fed01c8ae9027d745e4e55f195825ce38fec"
+  },
+  "water_well": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-3/sprites/water_well.png",
+   "sha256": "75da07dc96882aba213853d5de4c734a3d06a8b8e020d0af85cbba87dcba4d50"
+  },
+  "waystone": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "prop",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/waystone@3x.png",
+   "sha256": "86f233b63034047acf4396e3d208fd193d0338d2501064decf100b847293d56b",
+   "points": [
+    32,
+    48
+   ]
+  },
+  "well_house": {
+   "land": "review-27-designer2-genie-buildings",
+   "kind": "building",
+   "source": "review-27-designer2-genie-buildings/assets/well_house@3x.png",
+   "sha256": "156a3e338adbef7a59c512501a6e90b29b9353b13e8fc41660ff68b30544a300",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "wildfolk_lodge": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-6/lodge-scale-review/sprites/wildfolk_lodge.png",
+   "sha256": "f90b0811e59791655528d511c80262b1b33ad722a95a937807b92981dcd2dbd7"
+  },
+  "windmill": {
+   "land": "meadowbrook-kit",
+   "kind": "building",
+   "source": "../cartoon-props-20261205/batch-6/sprites/windmill.png",
+   "sha256": "34ed4a7f600b1b1a4e848d778d61165a3065c3fb637909bb6275518c3230add0"
+  },
+  "wisp_lantern": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "prop",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/wisp_lantern@3x.png",
+   "sha256": "46ac17513f1d95726285d630334be339a69658640b092f071ffa8f0872b379a4",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "witch_hut": {
+   "land": "review-05-shiverdell-buildings-props",
+   "kind": "building",
+   "source": "review-05-shiverdell-buildings-props/revision-2/assets/witch_hut@3x.png",
+   "sha256": "279b6569db9d3bbbcc38845dc843abde7d114ce546b8f8f10ba33cbf29d7a574",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "woodcutter_cabin": {
+   "land": "review-31-designer2-smiling-buildings",
+   "kind": "building",
+   "source": "review-31-designer2-smiling-buildings/assets/woodcutter_cabin@3x.png",
+   "sha256": "f9e9f1ec4e71674fee8efd244a262f5c8e7e225a7e852d28d6487b4d56b5e912",
+   "points": [
+    130,
+    130
+   ]
+  },
+  "wooden_crates": {
+   "land": "meadowbrook-kit",
+   "kind": "prop",
+   "source": "../cartoon-props-20261205/batch-5/revision-3/sprites/wooden_crates.png",
+   "sha256": "efed7e7ff9db6d015486c40467bc0f744513967e5c2a1d4b2fcdae295c2ebc7e"
+  },
+  "yellow_cactus": {
+   "land": "review-26-designer2-genie-ground-trees",
+   "kind": "prop",
+   "source": "review-26-designer2-genie-ground-trees/assets/yellow_cactus@3x.png",
+   "sha256": "5bea258a0f350d1d3b87c8ea72cf47be36707b3c40e8bbba04e88ea7bb890ae5",
+   "points": [
+    32,
+    32
+   ]
+  },
+  "yurt": {
+   "land": "review-11-hidden-steppe",
+   "kind": "building",
+   "source": "review-11-hidden-steppe/assets/yurt@3x.png",
+   "sha256": "4d198442bd46629b2a2d4af97f6acc94a240dbc73a9bfa8aca856eae8b6ec0b9",
+   "points": [
+    130,
+    130
    ]
   }
  },
@@ -834,6 +2446,90 @@
     226,
     249
    ]
+  }
+ },
+ "twins": {
+  "goldburg": {
+   "inn_red": "ingothold_inn_red",
+   "inn": "ingothold_inn_red",
+   "bank": "ingothold_bank",
+   "assay_office": "ingothold_assay_office",
+   "miners_lodge": "ingothold_miners_lodge",
+   "blacksmith": "ingothold_forge",
+   "stone_hut": "ingothold_dwelling_gable",
+   "dome_house": "ingothold_dwelling_gable",
+   "house": "ingothold_dwelling_gable",
+   "mushroom_house": "ingothold_dwelling_gable",
+   "stone_townhouse": "ingothold_dwelling_gable",
+   "timber_house": "ingothold_dwelling_gable",
+   "adobe_house": "ingothold_dwelling_lean_to",
+   "sandstone_house": "ingothold_dwelling_lean_to",
+   "house_purple": "ingothold_dwelling_lean_to",
+   "mushroom_house_gold": "ingothold_dwelling_lean_to",
+   "round_cottage": "ingothold_dwelling_lean_to",
+   "tea_house": "ingothold_dwelling_lean_to",
+   "mine_cart": "ingothold_cart_loaded",
+   "barrels": "ingothold_barrels_pair"
+  }
+ },
+ "twinArt": {
+  "ingothold_assay_office": {
+   "land": "goldburg",
+   "kind": "building",
+   "source": "../cartoon-ingothold-underground-20261208/designer2/batch-05-buildings/revision-1/assets/ingothold_assay_office_3x.png",
+   "sha256": "91f4973cd2695765db3757c2506fefc46a42c11ab26ea68084ee23ab2e0061c0"
+  },
+  "ingothold_bank": {
+   "land": "goldburg",
+   "kind": "building",
+   "source": "../cartoon-ingothold-underground-20261208/designer2/batch-05-buildings/revision-1/assets/ingothold_bank_3x.png",
+   "sha256": "ccc419c18c6a8ea706563de2cc8c29773e940971402bdfbf11a0fd10634104d4"
+  },
+  "ingothold_barrels_pair": {
+   "land": "goldburg",
+   "kind": "prop",
+   "source": "../cartoon-ingothold-underground-20261208/designer2/batch-06-work-props/assets/ingothold_barrels_pair_3x.png",
+   "sha256": "a95df3af62fa4d085c549f43548ac8bdb05836ef73d99167826aa3f4bc7c36c6"
+  },
+  "ingothold_cart_loaded": {
+   "land": "goldburg",
+   "kind": "prop",
+   "source": "../cartoon-ingothold-underground-20261208/designer2/batch-06-work-props/assets/ingothold_cart_loaded_3x.png",
+   "sha256": "f41050ea432fe1da540df6935a1b9c6d96e126399edc6f0c4c533a08475de99a"
+  },
+  "ingothold_dwelling_gable": {
+   "land": "goldburg",
+   "kind": "building",
+   "source": "../cartoon-ingothold-underground-20261208/designer2/batch-05-buildings/revision-1/assets/ingothold_dwelling_gable_3x.png",
+   "sha256": "7726f0a3e7d579c98e5901e30d13bf3ea6464304ed94e22393b55ddeae1f09e2"
+  },
+  "ingothold_dwelling_lean_to": {
+   "land": "goldburg",
+   "kind": "building",
+   "source": "../cartoon-ingothold-underground-20261208/designer2/batch-05-buildings/revision-1/assets/ingothold_dwelling_lean_to_3x.png",
+   "sha256": "5a5c7989d3eb755eec51d39b44a76994ad790dfc3a967932de473a836d51df34"
+  },
+  "ingothold_forge": {
+   "land": "goldburg",
+   "kind": "building",
+   "source": "../cartoon-ingothold-underground-20261208/designer2/batch-05-buildings/revision-1/assets/ingothold_forge_shell_3x.png",
+   "sha256": "6e5f22ff30134dbea759432862091cadad2e21266528887f8678b34ee1261739",
+   "mouth": {
+    "source": "../cartoon-ingothold-underground-20261208/designer2/batch-05-buildings/revision-1/assets/ingothold_forge_mouth_fitted_3x.png",
+    "sha256": "b315ea22d1be371e646c7d411009e2e094fb99489e7d4f71555d314641eb86c4"
+   }
+  },
+  "ingothold_inn_red": {
+   "land": "goldburg",
+   "kind": "building",
+   "source": "../cartoon-ingothold-underground-20261208/designer2/batch-05-buildings/revision-1/assets/ingothold_inn_red_3x.png",
+   "sha256": "7570e9c47d8fbb2a4746c42348b7fd99a893566ec3b2f40d3f3f719cd21b0404"
+  },
+  "ingothold_miners_lodge": {
+   "land": "goldburg",
+   "kind": "building",
+   "source": "../cartoon-ingothold-underground-20261208/designer2/batch-05-buildings/revision-1/assets/ingothold_miners_lodge_3x.png",
+   "sha256": "6d1e6b5f9c0c21e65c7ec8688d1b167d4ca594cb529d5f92019ca90e430c077a"
   }
  }
 }

@@ -347,6 +347,23 @@ final class ArtLibrary {
         return caves.compactMapValues { ($0["groundAnchor"] as? [NSNumber])?.map { CGFloat($0.doubleValue) } }
     }()
 
+    /// A land's own cartoon twin of a shared building or prop, drawn there in its place in the cartoon world
+    /// (art/cartoon/lands.json `twins`, tools/cartoon_lands.py: Ingothold's underground houses, forge and carts for
+    /// the desert town's; Jurgen, 2026-12-08: "include all the buildings, NPC and scenery in the newest release").
+    /// The plan, footprint and collision stay the shared one's; nil when the land has none or it isn't drawn.
+    func cartoonTwin(_ id: String, land: String) -> String? {
+        guard let twin = Self.cartoonTwins[land]?[id], cartoonURL(twin) != nil else { return nil }
+        return twin
+    }
+
+    private static let cartoonTwins: [String: [String: String]] = {
+        guard let url = Bundle.main.url(forResource: "lands", withExtension: "json", subdirectory: "art/cartoon"),
+              let data = try? Data(contentsOf: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let twins = json["twins"] as? [String: [String: String]] else { return [:] }
+        return twins
+    }()
+
     /// Cartoon art is drawn at 3 pixels a point.
     static let cartoonScale: CGFloat = 1.0 / 3
 

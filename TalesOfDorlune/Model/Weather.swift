@@ -19,27 +19,12 @@ enum Weather: String, CaseIterable {
     /// The weather on `map` at `date`, or nil on a map with no sky (a cave, or `weather: {}`).
     /// With the weather switched off in Settings (`changing` false), it's always clear.
     static func on(_ map: MapDef, at date: Date = Date(), since start: Date?, changing: Bool = GameSettings.weather) -> Weather? {
-        guard map.ambience?.darkness == nil, map.ambience?.weather?.isEmpty != true else { return nil }
+        guard hasSky(map) else { return nil }
         if let forced { return forced }
         guard changing else { return .clear }
-        let weights = (map.ambience?.weather ?? usual)
-            .compactMap { entry in Weather(rawValue: entry.key).map { ($0, entry.value) } }
-            .filter { $0.1 > 0 }
-            .sorted { $0.0.rawValue < $1.0.rawValue }
-        let total = weights.reduce(0) { $0 + $1.1 }
-        guard total > 0 else { return nil }
         let hours = GameClock.hours(at: date, since: start)
         let slot = Int(hours) / spell
-        var rng = SeededRandom(text: "\(map.id)/weather/\(slot)")
-        var roll = Double.random(in: 0..<total, using: &rng)
-        var weather = weights.last?.0
-        for (kind, weight) in weights {
-            roll -= weight
-            if roll < 0 {
-                weather = kind
-                break
-            }
-        }
+        guard let weather = rolled(map, slot: slot) else { return nil }
         // A shower passes in a real minute: `dayPace` in-game hours by day, `nightPace` at night (a
         // spell starts at 0, 6, 12 or 18hr, so it's all day or all night). Then it stays grey.
         if weather == .rain || weather == .storm {
@@ -48,6 +33,55 @@ enum Weather: String, CaseIterable {
             if hours - begun >= shower { return .cloudy }
         }
         return weather
+    }
+
+    /// Whether `map` has a sky to have weather under (not a cave, nor `weather: {}`).
+    static func hasSky(_ map: MapDef) -> Bool {
+        map.ambience?.darkness == nil && map.ambience?.weather?.isEmpty != true
+    }
+
+    /// The weather `map`'s spell number `slot` starts with: the one seeded roll `on` and the forecast
+    /// both use, so what the forecast says is what comes (the user, 2026-12-08).
+    static func rolled(_ map: MapDef, slot: Int) -> Weather? {
+        let weights = (map.ambience?.weather ?? usual)
+            .compactMap { entry in Weather(rawValue: entry.key).map { ($0, entry.value) } }
+            .filter { $0.1 > 0 }
+            .sorted { $0.0.rawValue < $1.0.rawValue }
+        let total = weights.reduce(0) { $0 + $1.1 }
+        guard total > 0 else { return nil }
+        var rng = SeededRandom(text: "\(map.id)/weather/\(slot)")
+        var roll = Double.random(in: 0..<total, using: &rng)
+        for (kind, weight) in weights {
+            roll -= weight
+            if roll < 0 { return kind }
+        }
+        return weights.last?.0
+    }
+
+    /// The next `count` spells after the one going on at `date`: each one's starting hour on the
+    /// clock (0, 6, 12 or 18) and its weather as it starts, exactly what `on` will say then. Empty on a
+    /// map with no sky.
+    static func forecast(_ map: MapDef, at date: Date = Date(), since start: Date?, count: Int = 4,
+                         changing: Bool = GameSettings.weather) -> [(hour: Int, weather: Weather)] {
+        guard hasSky(map) else { return [] }
+        let slot = Int(GameClock.hours(at: date, since: start)) / spell
+        return (1...max(1, count)).compactMap { step in
+            let next = slot + step
+            let weather: Weather? = forced ?? (changing ? rolled(map, slot: next) : .clear)
+            return weather.map { ((next * spell) % 24, $0) }
+        }
+    }
+
+    /// Its name, as the weather window shows it.
+    var name: String {
+        switch self {
+        case .clear: L("Clear skies")
+        case .cloudy: L("Cloudy")
+        case .rain: L("Rain")
+        case .storm: L("Thunderstorm")
+        case .fog: L("Fog")
+        case .snow: L("Snow")
+        }
     }
 
     /// How much the clouds dim the light (multiplied into the time of day's colour).

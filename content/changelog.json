@@ -2,11 +2,11 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
-      "version": "0.9.325",
+      "version": "0.9.327",
       "date": "2026-12-08",
       "title": "A new home screen",
       "notes": [
-        "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.",
+        "A sunlit new home screen and glossy new buttons; the HUD turns a warm brown, and tapping the time shows the weather to come.",
         "Lakes and rivers in the cartoon world are smooth cartoon water, with new glints and ripples.",
         "Worn gear and hero titles are put away for now; everything you own and have earned stays in your save.",
         "Pinch the map to zoom again, and earn achievements on the Quests window's new Achievements page.",

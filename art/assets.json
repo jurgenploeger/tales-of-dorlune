@@ -3520,6 +3520,87 @@
       }
     },
     {
+      "id": "ingothold_inn_red",
+      "scale": 1,
+      "kind": "building",
+      "derive": {
+        "from": "inn_red",
+        "recolor": []
+      }
+    },
+    {
+      "id": "ingothold_bank",
+      "scale": 1,
+      "kind": "building",
+      "derive": {
+        "from": "bank",
+        "recolor": []
+      }
+    },
+    {
+      "id": "ingothold_assay_office",
+      "scale": 1,
+      "kind": "building",
+      "derive": {
+        "from": "assay_office",
+        "recolor": []
+      }
+    },
+    {
+      "id": "ingothold_miners_lodge",
+      "scale": 1,
+      "kind": "building",
+      "derive": {
+        "from": "miners_lodge",
+        "recolor": []
+      }
+    },
+    {
+      "id": "ingothold_forge",
+      "scale": 1,
+      "kind": "building",
+      "derive": {
+        "from": "blacksmith",
+        "recolor": []
+      }
+    },
+    {
+      "id": "ingothold_dwelling_gable",
+      "scale": 1,
+      "kind": "building",
+      "derive": {
+        "from": "stone_hut",
+        "recolor": []
+      }
+    },
+    {
+      "id": "ingothold_dwelling_lean_to",
+      "scale": 1,
+      "kind": "building",
+      "derive": {
+        "from": "adobe_house",
+        "recolor": []
+      }
+    },
+    {
+      "id": "ingothold_cart_loaded",
+      "scale": 1,
+      "kind": "prop",
+      "derive": {
+        "from": "mine_cart",
+        "recolor": []
+      }
+    },
+    {
+      "id": "ingothold_barrels_pair",
+      "scale": 1,
+      "kind": "prop",
+      "derive": {
+        "from": "barrels",
+        "recolor": []
+      }
+    },
+    {
       "id": "inn_teal",
       "scale": 1,
       "kind": "building",

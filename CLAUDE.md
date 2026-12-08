@@ -617,7 +617,30 @@ people, bosses, quests) in player-facing text: `docs/fairyland-online.md` → Na
   the jetties from the 420 × 264 atlases at 3 px a point, smooth and ungraded, `BridgeArt.isCartoon`; the bow bridges,
   stone and lacquer, stay pixel art), and since 0.9.325 Art Designer 2's HUD (`FairyHUD`, art/cartoon/hud from
   `tools/cartoon_hud.py`): blue round buttons, the hero's plate with its gold face ring, level badge and bars, blue
-  pills and the turn timer's gold arc; debug flag `oldhud` keeps the carved HUD. Water, terrain, buildings and NPCs aren't cartoon yet.
+  pills and the turn timer's gold arc; debug flag `oldhud` keeps the carved HUD. Since 0.9.326 warm brown (Jurgen, 2026-12-08: "more light brown like before"): the plate parchment in a honey rim
+  (`FairyParchment`), the round faces recoloured brown (`cartoon_hud.py`'s `_warm` PNGs), the timer's ring walnut, and the gold
+  and time pills compact see-through dark brown chips with bold white figures, the picture bigger than the chip over its left
+  end (`FairyChip`); debug `bluehud` keeps 0.9.325's blue (Jurgen kept the round and battle buttons brown, 2026-12-08). The hero's plate in the carved HUD's layout, the face 76 points over the plate's end with the level small at its lower left, the cartoon hero's portrait his head and shoulders (`OutfitArt.portraitRect(for:)`), and a drawn brown joystick knob (`FairyKnob`). Water, terrain, buildings and NPCs aren't cartoon yet.
+- Since 0.9.327 in the cartoon world (`tools/cartoon_home.py`, from Art Designer 2's home production 12): the home screen's
+  "Sunlit Adventure Clearing" (`HomeBackdrop`, art/cartoon/home, portrait or landscape by the screen's shape) and the gel
+  buttons (`GelButtonFace`, art/cartoon/buttons: blue, gold, green, danger and grey disabled at 34/44/56 points, stretched
+  across the middle, their ends kept whole). Every `PixelButtonStyle` wears one (`gel:` or by its tint; white text, blue's
+  words further in to clear its sparkles); Continue is gold. The window kit, the cloud transition and the cream modal frame
+  aren't in yet.
+- Settings → Developer → "Finish all quests and achievements" (`TestHeroes.finishQuestsAndAchievements`, non-App-Store
+  builds only; debug flag `finishall`): hands in every quest (treasures to the bank) and earns every achievement in the game
+  being played; level, gold and gear stay (Jurgen, 2026-12-08).
+- Since 0.9.327 (uncommitted art stays out of the public repo; debug launches load it by env var, passed to simctl as
+  `SIMCTL_CHILD_<name>`): `TALES_OF_DORLUNE_MAPART` the world map's streaming manifest (16 tiles and `sea-repeat-1024`),
+  `TALES_OF_DORLUNE_SPELLFX` the cartoon skill effects and selection rings (`CartoonFX`, PixelSpells.swift: per element family a
+  cast, bolt, impact (the hit lands on its 2nd drawing) and ground ring + additive glow; held buffs' families in
+  `CartoonFX.heldDefaults`, Jurgen to confirm), `TALES_OF_DORLUNE_SPELLART` the round skill icons on the battle buttons,
+  `TALES_OF_DORLUNE_WEATHERART` the weather pictures (`FairyHUD.weatherIcon`: the time chip shows the weather now, the weather
+  window the 96-point set). The chips' pictures sit by their ink's middle (`FairyHUD.chipNudge`/`inkNudge`). Tapping the time
+  chip opens `WeatherWindow` (debug `weatherwindow`): the weather now and the next four spells from the same seeded roll
+  (`Weather.rolled`, `forecast`, `hasSky`). With the cartoon hero on, bots wear the cartoon starter tunic and differ by hair
+  colour (art/outfits/cartoon-bots.json; `GameSession.registerCartoonBot`, the least-used colour next). Debug `pickfoe` opens
+  Attack's targeting (both rings lit).
 - Cartoon props in the wind (debug `cartoonworld`, art/cartoon/props): they bend, not swap frames (`WindField.addBender`,
   one shared shader, its bend the attribute `a_bend`: none at the foot, the square of the height above), on the gusts and
   springs the rigged trees use (`WindBook.gustSeconds`, `push`), a tree's top about 4 points, a bush's 2: a rig's 48 frames

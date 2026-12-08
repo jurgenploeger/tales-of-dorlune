@@ -452,7 +452,9 @@ final class LandStage {
     /// A piece of scenery as the plan set it down: its own sprite, or `sprite` (a land next door's,
     /// graded as it is there).
     @discardableResult
-    private func addScenery(_ placement: Placement, sprite: SpriteArt? = nil) -> SKSpriteNode {
+    private func addScenery(_ planned: Placement, sprite: SpriteArt? = nil) -> SKSpriteNode {
+        var placement = planned
+        if sprite == nil, let twin = art.cartoonTwin(planned.art, land: (planned.land ?? def).id) { placement.art = twin }
         var drawn = sprite ?? art.sprite(placement.art)
         // Snow on its top near a snowy land's border, as the ground there is snowed over
         // (`GroundTiles.snowCover`, `ArtLibrary.capped`; the user, 2026-11-25), unless it's a snowy land's

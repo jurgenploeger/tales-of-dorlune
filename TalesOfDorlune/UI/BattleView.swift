@@ -1295,15 +1295,28 @@ struct SkillCommandButton: View {
         // round in this view", the picture a little smaller so it has room round it).
         let picture = GameControlArt.approvedImage(skill.id, inBattle: true)
             ?? skill.art.flatMap(ArtLibrary.shared.trimmedArtImage)
-        return GameRoundTile(tint: Color(uiColor: skill.tileColor), size: size) {
-            if let picture {
-                Image(uiImage: picture)
-                    .interpolation(picture.size.width > 64 ? .high : .none)
+        return ZStack {
+            if let icon = CartoonFX.icon(skill.id) {
+                // The cartoon world's round skill icon has its own disc and rim: shown whole, the
+                // skill's colour glowing behind it, never inside another tile's rim.
+                Image(uiImage: icon)
+                    .interpolation(.high)
                     .resizable()
                     .scaledToFit()
+                    .frame(width: size, height: size)
+                    .background(Circle().fill(Color(uiColor: skill.tileColor)).blur(radius: size * 0.1).opacity(0.7))
             } else {
-                IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: size * RoundTile.inner)
-                    .foregroundStyle(.white)
+                GameRoundTile(tint: Color(uiColor: skill.tileColor), size: size, glow: Color(uiColor: skill.tileColor)) {
+                    if let picture {
+                        Image(uiImage: picture)
+                            .interpolation(picture.size.width > 64 ? .high : .none)
+                            .resizable()
+                            .scaledToFit()
+                    } else {
+                        IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: size * RoundTile.inner)
+                            .foregroundStyle(.white)
+                    }
+                }
             }
         }
             .overlay {

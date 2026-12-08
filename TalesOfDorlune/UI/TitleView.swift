@@ -143,7 +143,7 @@ struct TitleView: View {
         }
         // The sky, its soft light behind the logo wherever the logo is (the story pages have
         // none: there, near the top).
-        .talesOfDorluneSky(fallback: UnitPoint(x: 0.5, y: 0.18))
+        .homeBackground(sky: UnitPoint(x: 0.5, y: 0.18))
         .onAppear {
             MusicPlayer.shared.play("title")
             if saves.isEmpty { seenRelease = newestRelease }
@@ -284,7 +284,7 @@ struct TitleView: View {
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, primary: true))
+                .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, primary: true, gel: .gold))
             }
             Button {
                 // A new game gets its own save, next to the others.
@@ -340,7 +340,7 @@ struct TitleView: View {
         } label: {
             Text(L("Start game"))
                 .lineLimit(1)
-                .padding(.horizontal, 28)
+                .padding(.horizontal, FairyHUD.enabled && GelArt.available ? 8 : 28)
         }
         // The blue glossy primary, as the approved home composites have it (the designer, 2026-12-07).
         .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, primary: true))
@@ -876,5 +876,18 @@ private struct RaceCard: View {
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(selected ? HUDStyle.gold : .clear, lineWidth: 2))
         )
         .contentShape(Rectangle())
+    }
+}
+
+private extension View {
+    /// The home screen's painted clearing in the cartoon world (`HomeBackdrop`), else the brand's sky with its
+    /// light behind the logo.
+    @ViewBuilder
+    func homeBackground(sky fallback: UnitPoint) -> some View {
+        if FairyHUD.enabled, HomeBackdrop.available {
+            frame(maxWidth: .infinity, maxHeight: .infinity).background { HomeBackdrop() }
+        } else {
+            talesOfDorluneSky(fallback: fallback)
+        }
     }
 }
