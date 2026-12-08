@@ -48,6 +48,8 @@ struct WorldAtlas: View {
     /// The map gliding to where a button or the compass sends it.
     @State private var gliding: Task<Void, Never>?
     @State private var picture: CGImage?
+    /// The painted map's sea, once it's been worked out (`seaArt`).
+    @State private var seaBuilt: MapSea.Built?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let overview = WorldOverview.shared
 
@@ -222,6 +224,28 @@ struct WorldAtlas: View {
         let spread = small.clampedToExtent().applyingGaussianBlur(sigma: 2.5).cropped(to: wider)
         return CIContext(options: [.useSoftwareRenderer: false]).createCGImage(spread, from: wider)
     }()
+    /// The painted map's sea carried to the view's edges at any zoom (Jurgen, 2026-12-08: fully zoomed out,
+    /// "the sea should extend to the edges of the modal window, so there is no gaps"): the picture's own
+    /// parchment rim and edge repainted into a seamless sea tile (`MapSea`), laid under the whole view.
+    static let seaArt = MapSeaArt()
+    /// Starts working out the painted map's sea, off the main thread, once.
+    private static func startSea() {
+        guard let art = curatedArt else { return }
+        let (low, columns, rows) = canvas
+        var land = [Bool](repeating: false, count: columns * rows)
+        let content = Content.shared
+        for item in allLands {
+            guard let region = content.regions[item.def.id] else { continue }
+            let m = region.margin
+            for r in -m..<(item.def.height + m) {
+                for c in -m..<(item.def.width + m) where region.owns(GridPoint(col: c, row: r)) {
+                    let x = item.origin.col + c - low.col, y = rows - 1 - (item.origin.row + r - low.row)
+                    if x >= 0, y >= 0, x < columns, y < rows { land[y * columns + x] = true }
+                }
+            }
+        }
+        seaArt.start(art: art, land: land, columns: columns, rows: rows)
+    }
     /// How far in from its edge, in cells, a painted picture fades into its surround.
     private static let feather: CGFloat = 8
     /// How far two fingers must twist before the map turns with them, so a pinch doesn't turn it
@@ -241,7 +265,7 @@ struct WorldAtlas: View {
             map(in: proxy.size, marks: shown)
         }
         .frame(maxHeight: .infinity)
-        .background(Self.curatedEdge ?? Self.sea)
+        .background(seaBuilt?.color ?? Self.curatedEdge ?? Self.sea)
         // Touches go through to the map under them.
         // The time and where you are over the top left, straight on the map: no band or blur under
         // it, nor under the controls at the foot (the user, 2026-11-11: "Remove the top and bottom
@@ -275,11 +299,16 @@ struct WorldAtlas: View {
         }
         .onAppear {
             overview.prepare()
+            Self.startSea()
             withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
         }
         .onDisappear { gliding?.cancel() }
         // Drawn again as each land's picture comes in.
         .task(id: overview.images.count) { picture = compose() }
+        .onReceive(Self.seaArt.$built) { built in
+            seaBuilt = built
+            if let built { picture = built.overview }
+        }
     }
 
     // MARK: The map
@@ -321,7 +350,10 @@ struct WorldAtlas: View {
             Color.clear
                 .frame(width: size.width, height: size.height)
                 .overlay(alignment: .topLeading) {
-                    if let surround = Self.curatedSurround, framing.scale > 0 {
+                    if let seaBuilt, framing.scale > 0 {
+                        MapSeaLayer(built: seaBuilt, turned: turned)
+                            .frame(width: size.width, height: size.height)
+                    } else if let surround = Self.curatedSurround, framing.scale > 0 {
                         Image(decorative: surround, scale: 1)
                             .interpolation(.medium)
                             .resizable()
@@ -344,7 +376,7 @@ struct WorldAtlas: View {
                             .frame(width: CGFloat(columns), height: CGFloat(rows), alignment: .topLeading)
                             .mask {
                                 // A painted picture's edge feathered into its surround, in cells.
-                                if Self.curatedSurround != nil {
+                                if seaBuilt == nil, Self.curatedSurround != nil {
                                     Rectangle().padding(Self.feather).blur(radius: Self.feather / 2)
                                 } else {
                                     Rectangle()
@@ -1142,6 +1174,7 @@ struct WorldAtlas: View {
     /// rough patch of its ground's colour until that's drawn), faded where you haven't been, fogged
     /// where a dark land's still unseen.
     private func compose() -> CGImage? {
+        if let built = seaBuilt { return built.overview }
         if let curated = Self.curated { return curated }
         let (low, columns, rows) = bounds
         // `MapArt.scale` pixels a cell, as the lands' pictures are drawn (`MapArt`).

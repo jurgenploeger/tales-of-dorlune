@@ -30,6 +30,12 @@ final class MapArtTiles: ObservableObject {
     private var loading: Set<Int> = []
     private var wanted: Set<Int> = []
     private let queue = DispatchQueue(label: "map-art-tiles", qos: .userInitiated)
+    /// What each tile goes through once decoded (the sea repainted to the tile, `MapSeaArt`), given its
+    /// picture and its rect on the master. Setting it lets go of the tiles decoded before it.
+    var finish: (@Sendable (CGImage, CGRect) -> CGImage)? {
+        didSet { loaded = [:]; loading = []; generation += 1; want(Array(wanted)) }
+    }
+    private var generation = 0
 
     static let overviewSide = 2048
     /// The tiles kept decoded beyond those in view, so a small pan back doesn't decode them again.
@@ -92,6 +98,13 @@ final class MapArtTiles: ObservableObject {
         context.interpolationQuality = .high
         let flip = { (r: CGRect) in CGRect(x: r.minX * factor, y: (size.height - r.maxY) * factor,
                                            width: r.width * factor, height: r.height * factor) }
+        // A tile's content clipped on whole pixels, the same edge as its neighbour's: clipped at a fraction
+        // of one, the two half-covered rows let the background through, a hairline along every seam.
+        let snapped = { (r: CGRect) -> CGRect in
+            let f = flip(r)
+            let x0 = f.minX.rounded(), y0 = f.minY.rounded(), x1 = f.maxX.rounded(), y1 = f.maxY.rounded()
+            return CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
+        }
         for tile in tiles {
             let side = Int((max(tile.drawn.width, tile.drawn.height) * factor).rounded(.up)) + 2
             guard let source = CGImageSourceCreateWithURL(tile.file as CFURL, nil),
@@ -100,7 +113,7 @@ final class MapArtTiles: ObservableObject {
                       kCGImageSourceThumbnailMaxPixelSize: side,
                   ] as CFDictionary) else { continue }
             context.saveGState()
-            context.clip(to: flip(tile.rect))
+            context.clip(to: snapped(tile.rect))
             context.draw(small, in: flip(tile.drawn))
             context.restoreGState()
         }
@@ -165,13 +178,14 @@ final class MapArtTiles: ObservableObject {
         }
         for index in shown where loaded[index] == nil && !loading.contains(index) {
             loading.insert(index)
-            let file = tiles[index].file
+            let file = tiles[index].file, drawn = tiles[index].drawn, finish = finish, generation = generation
             queue.async { [weak self] in
-                let image = Self.decode(file)
+                var image = Self.decode(file)
+                if let decoded = image, let finish { image = finish(decoded, drawn) }
                 DispatchQueue.main.async {
                     guard let self else { return }
                     self.loading.remove(index)
-                    if let image, self.wanted.contains(index) { self.loaded[index] = image }
+                    if let image, generation == self.generation, self.wanted.contains(index) { self.loaded[index] = image }
                 }
             }
         }
