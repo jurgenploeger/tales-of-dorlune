@@ -4286,6 +4286,21 @@
     "Carry 10,000 gold at once.": "Porte 10 000 po sur toi à la fois.",
     "A Dragon's Hoard": "Le magot du dragon",
     "Carry 100,000 gold at once.": "Porte 100 000 po sur toi à la fois.",
-    "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "L'écran d'accueil montre le logo et Commencer ; Commencer ouvre tes aventuriers avec Réglages, Langue, Importer une sauvegarde, Comment jouer et Nouveautés."
+    "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "L'écran d'accueil montre le logo et Commencer ; Commencer ouvre tes aventuriers avec Réglages, Langue, Importer une sauvegarde, Comment jouer et Nouveautés.",
+    "A red storybook with a golden tree on its cover, resting on a carved wooden stand.": "Un livre de contes rouge orné d'un arbre doré, posé sur un lutrin en bois sculpté.",
+    "An open book with a thatched village rising out of its pages, loose pages floating above.": "Un livre ouvert d'où s'élève un village aux toits de chaume, des pages volantes au-dessus.",
+    "A stone bridge over a lotus pond, with snowy mountains and a sandy road beyond.": "Un pont de pierre sur un étang de lotus, avec des montagnes enneigées et une route de sable au loin.",
+    "A wolf in a cap, a rat with a crown at a cave mouth, and a red dragon holding a cup.": "Un loup en casquette, un rat couronné à l'entrée d'une grotte et un dragon rouge tenant une coupe.",
+    "A page tearing loose from an open book, purple smoke trailing behind it.": "Une page qui s'arrache d'un livre ouvert, laissant une traînée de fumée violette.",
+    "A young adventurer with orange hair standing in a cobbled village square.": "Une jeune aventurière aux cheveux orange sur une place pavée du village.",
+    "Elder Oak shows a sword, a ring and an egg on a little table.": "L'Ancien Chêne montre une épée, un anneau et un œuf sur une petite table.",
+    "The adventurer kneels beside a white bunny hatched from an egg.": "L'aventurière s'agenouille près d'un lapin blanc sorti d'un œuf.",
+    "The adventurer looks at a guild board showing a sword, a staff and a paw.": "L'aventurière regarde un tableau de guilde montrant une épée, un bâton et une patte.",
+    "The adventurer holds up a map of the land, the bunny close by.": "L'aventurière brandit une carte du pays, le lapin tout près.",
+    "Start your adventure": "Commence ton aventure",
+    "Page {n} of {total}": "Page {n} sur {total}",
+    "Next page": "Page suivante",
+    "Previous page": "Page précédente",
+    "Close the book": "Fermer le livre"
   }
 }

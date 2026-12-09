@@ -4286,6 +4286,21 @@
     "Carry 10,000 gold at once.": "同時攜帶10,000金幣。",
     "A Dragon's Hoard": "巨龍的寶藏",
     "Carry 100,000 gold at once.": "同時攜帶100,000金幣。",
-    "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "主畫面顯示標誌和「開始」；點「開始」打開你的冒險者，以及設定、語言、匯入備份、玩法說明和新內容。"
+    "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "主畫面顯示標誌和「開始」；點「開始」打開你的冒險者，以及設定、語言、匯入備份、玩法說明和新內容。",
+    "A red storybook with a golden tree on its cover, resting on a carved wooden stand.": "一本封面印著金色大樹的紅色故事書，放在雕花木架上。",
+    "An open book with a thatched village rising out of its pages, loose pages floating above.": "一本打開的書，書頁裡升起一座茅草屋頂的村莊，上方飄著散頁。",
+    "A stone bridge over a lotus pond, with snowy mountains and a sandy road beyond.": "蓮花池上的一座石橋，遠處是雪山和沙路。",
+    "A wolf in a cap, a rat with a crown at a cave mouth, and a red dragon holding a cup.": "戴帽子的狼、洞口戴王冠的老鼠，還有一條端著杯子的紅龍。",
+    "A page tearing loose from an open book, purple smoke trailing behind it.": "一頁紙從打開的書中撕落，拖著紫色的煙霧。",
+    "A young adventurer with orange hair standing in a cobbled village square.": "一位橘色頭髮的年輕冒險者站在鋪著石子的村子廣場上。",
+    "Elder Oak shows a sword, a ring and an egg on a little table.": "橡樹長老在小桌上展示一把劍、一枚戒指和一顆蛋。",
+    "The adventurer kneels beside a white bunny hatched from an egg.": "冒險者跪在一隻剛從蛋裡孵出的小白兔身邊。",
+    "The adventurer looks at a guild board showing a sword, a staff and a paw.": "冒險者看著公會告示板，上面畫著劍、法杖和爪印。",
+    "The adventurer holds up a map of the land, the bunny close by.": "冒險者舉起這片土地的地圖，小兔就在身旁。",
+    "Start your adventure": "開始你的冒險",
+    "Page {n} of {total}": "第 {n} 頁，共 {total} 頁",
+    "Next page": "下一頁",
+    "Previous page": "上一頁",
+    "Close the book": "闔上書"
   }
 }

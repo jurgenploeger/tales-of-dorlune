@@ -4286,6 +4286,21 @@
     "Carry 10,000 gold at once.": "Имей при себе 10 000 золота разом.",
     "A Dragon's Hoard": "Драконий клад",
     "Carry 100,000 gold at once.": "Имей при себе 100 000 золота разом.",
-    "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "На главном экране — логотип и «Начать»; «Начать» открывает ваших искателей приключений с настройками, языком, импортом копии, правилами игры и новостями."
+    "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "На главном экране — логотип и «Начать»; «Начать» открывает ваших искателей приключений с настройками, языком, импортом копии, правилами игры и новостями.",
+    "A red storybook with a golden tree on its cover, resting on a carved wooden stand.": "Красная книга сказок с золотым деревом на обложке на резной деревянной подставке.",
+    "An open book with a thatched village rising out of its pages, loose pages floating above.": "Открытая книга, из страниц которой вырастает деревня с соломенными крышами, а над ней парят листы.",
+    "A stone bridge over a lotus pond, with snowy mountains and a sandy road beyond.": "Каменный мост над прудом с лотосами, вдали снежные горы и песчаная дорога.",
+    "A wolf in a cap, a rat with a crown at a cave mouth, and a red dragon holding a cup.": "Волк в кепке, крыса в короне у входа в пещеру и красный дракон с чашей.",
+    "A page tearing loose from an open book, purple smoke trailing behind it.": "Страница вырывается из открытой книги, оставляя за собой фиолетовый дым.",
+    "A young adventurer with orange hair standing in a cobbled village square.": "Юная искательница приключений с рыжими волосами на мощёной деревенской площади.",
+    "Elder Oak shows a sword, a ring and an egg on a little table.": "Старейшина Оук показывает меч, кольцо и яйцо на маленьком столике.",
+    "The adventurer kneels beside a white bunny hatched from an egg.": "Искательница приключений стоит на коленях рядом с белым кроликом, вылупившимся из яйца.",
+    "The adventurer looks at a guild board showing a sword, a staff and a paw.": "Искательница приключений смотрит на доску гильдии с мечом, посохом и лапой.",
+    "The adventurer holds up a map of the land, the bunny close by.": "Искательница приключений держит карту земли, кролик рядом.",
+    "Start your adventure": "Начать приключение",
+    "Page {n} of {total}": "Страница {n} из {total}",
+    "Next page": "Следующая страница",
+    "Previous page": "Предыдущая страница",
+    "Close the book": "Закрыть книгу"
   }
 }
