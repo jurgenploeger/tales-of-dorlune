@@ -1,0 +1,13 @@
+{
+  "images": [
+    {
+      "filename": "IconTile-hero-overhead-NewYear.png",
+      "idiom": "universal",
+      "scale": "3x"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
