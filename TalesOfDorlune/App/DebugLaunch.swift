@@ -101,6 +101,8 @@ import SpriteKit
 ///   beaten=a+b     every monster of these lands beaten (`all`: every monster), for the weaver's capes
 ///   meet=n         once the map is on screen, the n nearest adventurers come over as strangers, so the
 ///                  nearest one's card shows Befriend, Trade (and Duel where duels are allowed)
+///   tap=<what>     with meet=: a second later, as if the nearest one's card was tapped: face (their
+///                  window) | befriend | invite | trade
 ///   quiet          footsteps switched off in Settings, and left off (so its screenshot runs last)
 ///   menu=<tab>     open that menu window: character | companions | friends | bag | quests | settings
 ///   sub=<page>     a menu window's tab: skills | titles (menu=character), daily | achievements (menu=quests),
@@ -1213,6 +1215,19 @@ enum DebugLaunch {
                         try? await Task.sleep(for: .seconds(1))
                         if let reply = coordinator.session.askAlong(first.id, roll: 1) {
                             coordinator.mapScene.adventurerSays(reply.line, first.id)
+                        }
+                    }
+                    // `tap=<what>`: as if you tapped the nearest one's card: face (their window),
+                    // befriend, invite or trade.
+                    if let what = flags["tap"], let first = met.first {
+                        try? await Task.sleep(for: .seconds(1))
+                        let who = coordinator.session.nearbyAdventurer ?? first
+                        switch what {
+                        case "face": coordinator.open(.profile(.adventurer(who)))
+                        case "befriend": coordinator.befriend(who)
+                        case "invite": coordinator.invite(who)
+                        case "trade": coordinator.trade(with: who)
+                        default: break
                         }
                     }
                     return
