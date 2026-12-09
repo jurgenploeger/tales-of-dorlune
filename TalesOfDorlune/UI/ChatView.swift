@@ -330,7 +330,7 @@ struct ChatLineView: View {
     private var color: Color {
         switch line.kind {
         case .you: HUDStyle.gold
-        case .adventurer: Color(uiColor: Crowd.adventurerColor)
+        case .adventurer: HUDStyle.adventurer
         case .villager: HUDStyle.cream
         case .npc: HUDStyle.green
         case .system: HUDStyle.dim

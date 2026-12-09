@@ -25,7 +25,7 @@ struct WorldAtlas: View {
     private let focus: String?
     @State private var selected: String?
     /// The filter's dropdown (`filterMenu`) open.
-    @State private var filtering = false
+    @State private var filtering = DebugLaunch.opensMapFilter
     @State private var pulse = false
     /// The ring pulsing out from where you are, out and fading, then again.
     /// Which badges show (playtesting 2026-10-30: "Add filters to the map so you can quickly see
