@@ -81,7 +81,8 @@ enum SeasonalIcon {
     static let seasons = ["Halloween", "Christmas", "NewYear", "Easter"]
 
     /// The default first, then Art Designer 2's heroine (app-icons-female review 01 and 02, approved
-    /// 2026-12-09; her second look dropped the same day, Jurgen: "only the hero and heroine"): light only, each with a look of her own for all four seasons. Their dark and tinted looks
+    /// 2026-12-09; her second look dropped the same day, Jurgen: "only the hero and heroine"; her hair the hero's ginger
+    /// since 0.9.334, review-03-ginger): light only, each with a look of her own for all four seasons. Their dark and tinted looks
     /// aren't drawn, so the Home Screen shows the light one in those too.
     static let characters: [Character] = [
         Character(id: "default", icon: nil,
