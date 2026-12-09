@@ -17,7 +17,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.9.332"
+    MARKETING_VERSION: "0.9.333"
     CURRENT_PROJECT_VERSION: "1"
 
 targets:
@@ -85,7 +85,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # The festive seasons' icons, switched to while each runs (SeasonalIcon, tools/season_icon_art.py),
         # and the two heroines the player can pick in Settings, each with her own festive looks (Art Designer 2).
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIcon-Halloween AppIcon-Christmas AppIcon-Easter AppIcon-NewYear AppIcon-heroine AppIcon-heroine-Christmas AppIcon-heroine-Halloween AppIcon-heroine-NewYear AppIcon-heroine-Easter AppIcon-heroine2 AppIcon-heroine2-Christmas AppIcon-heroine2-Halloween AppIcon-heroine2-NewYear AppIcon-heroine2-Easter
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIcon-Halloween AppIcon-Christmas AppIcon-Easter AppIcon-NewYear AppIcon-heroine AppIcon-heroine-Christmas AppIcon-heroine-Halloween AppIcon-heroine-NewYear AppIcon-heroine-Easter
         SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
         SWIFT_APPROACHABLE_CONCURRENCY: "YES"
 

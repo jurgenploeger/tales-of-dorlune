@@ -1,7 +1,7 @@
 import UIKit
 import SwiftUI
 
-/// The app icon: the character the player picks in Settings (the hero or one of two heroines, `characters`),
+/// The app icon: the character the player picks in Settings (the hero or the heroine, `characters`),
 /// dressed for the festive time of year by the game itself, never picked as such (Jurgen via the iOS App
 /// Designer, 2026-12-08: "The festive icons are never listed. They switch on by themselves only in that time
 /// of year and switch back to the normal icon afterwards"; a switch turns the festive looks off):
@@ -66,7 +66,6 @@ enum SeasonalIcon {
         var title: String {
             switch id {
             case "heroine": L("Heroine")
-            case "heroine2": L("Heroine 2")
             default: L("Hero")
             }
         }
@@ -81,16 +80,14 @@ enum SeasonalIcon {
 
     static let seasons = ["Halloween", "Christmas", "NewYear", "Easter"]
 
-    /// The default first, then Art Designer 2's two heroines (app-icons-female review 01 and 02, approved
-    /// 2026-12-09): light only, each with a look of her own for all four seasons. Their dark and tinted looks
+    /// The default first, then Art Designer 2's heroine (app-icons-female review 01 and 02, approved
+    /// 2026-12-09; her second look dropped the same day, Jurgen: "only the hero and heroine"): light only, each with a look of her own for all four seasons. Their dark and tinted looks
     /// aren't drawn, so the Home Screen shows the light one in those too.
     static let characters: [Character] = [
         Character(id: "default", icon: nil,
                   festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-\($0)") })),
         Character(id: "heroine", icon: "AppIcon-heroine",
                   festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-heroine-\($0)") })),
-        Character(id: "heroine2", icon: "AppIcon-heroine2",
-                  festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-heroine2-\($0)") })),
     ]
 
     /// Debug override only: a review folder of new icon art (`TALES_OF_DORLUNE_ICONART`, then

@@ -53,15 +53,15 @@ struct StorybookPage {
                           alt: L("A red storybook with a golden tree on its cover, resting on a carved wooden stand.")),
             StorybookPage(title: L("Once upon a time"), caption: L("Long ago, the goddess Liora gathered the world's fairy tales into one land: Dorlune. Villages grew up between the stories, and adventurers came from far and wide to explore them."),
                           alt: L("An open book with a thatched village rising out of its pages, loose pages floating above.")),
-            StorybookPage(title: L("Once upon a time"), caption: L("Every tale found a home: Thumbelina's lotus pond, Snow White's forest, the Emerald Road to Oz and the golden sands of the Thousand and One Nights. For a long time, they all lived happily ever after."),
+            StorybookPage(title: L("Every tale found a home"), caption: L("Every tale found a home: Thumbelina's lotus pond, Snow White's forest, the Emerald Road to Oz and the golden sands of the Thousand and One Nights. For a long time, they all lived happily ever after."),
                           alt: L("A stone bridge over a lotus pond, with snowy mountains and a sandy road beyond.")),
             StorybookPage(title: L("The tales go wrong"), caption: L("Lately the tales have been going wrong. A Big Bad Wolf prowls the Snow White Forest. A Rat King has cut off the dwarves of Ingothold. A dragon drinks at the oasis in Genie Desert and scares away the caravans."),
                           alt: L("A wolf in a cap, a rat with a crown at a cave mouth, and a red dragon holding a cup.")),
-            StorybookPage(title: L("The tales go wrong"), caption: L("Nobody knows why. Some say pages are being torn from Liora's great storybook, and every lost page lets a little more darkness in."),
+            StorybookPage(title: L("Torn pages"), caption: L("Nobody knows why. Some say pages are being torn from Liora's great storybook, and every lost page lets a little more darkness in."),
                           alt: L("A page tearing loose from an open book, purple smoke trailing behind it.")),
             StorybookPage(title: L("A new adventurer"), caption: L("You arrive in Meadowbrook as a new adventurer, with the whole of Dorlune ahead of you."),
                           alt: L("A young adventurer with orange hair standing in a cobbled village square.")),
-            StorybookPage(title: L("A new adventurer"), caption: L("Elder Oak is waiting in the village square with three gifts. Find a companion, learn from the guild masters, and set the stories right, one tale at a time."),
+            StorybookPage(title: L("Three gifts"), caption: L("Elder Oak is waiting in the village square with three gifts. Find a companion, learn from the guild masters, and set the stories right, one tale at a time."),
                           alt: L("Elder Oak shows a sword, a ring and an egg on a little table.")),
             StorybookPage(title: L("Companions"), caption: L("Throw a Seal Stone at a monster to befriend it: the weaker it is, the likelier it works. Keep up to five."),
                           alt: L("The adventurer kneels beside a white bunny hatched from an egg.")),
@@ -117,33 +117,59 @@ struct StorybookLayout: Equatable {
         var copyHeight: CGFloat
     }
 
+    /// The same on every page (Jurgen, 2026-12-09: "things keep jumping between pages. Just have the image at
+    /// the top and then the title and text underneath"): one font size for the whole book, the one the longest
+    /// page fits at, and upright the picture pinned at the top at one size, the title under it, the words under
+    /// that, all from the top down; the room for the last page's Start button kept on every page.
     func place(_ page: StorybookPage, last: Bool) -> Placed {
-        let start = last ? Self.startRow : 0
-        // 17 and 19 points; a longer translation that won't fit steps down to 14 rather than run off the paper.
+        let fit = bookFit
+        let titleHeight = Self.lines(page.title, size: fit.titleSize, bold: true, width: textWidth) * Self.titleLine
+        let copyHeight = (Self.lines(page.caption, size: fit.bodySize, bold: false, width: textWidth) - 1) * Self.bodyLine + 18
+        if wide {
+            let y = book.minY + 45
+            return Placed(titleY: y, art: wideArt, captionY: y + titleHeight + 8,
+                          titleSize: fit.titleSize, bodySize: fit.bodySize, copyHeight: copyHeight)
+        }
+        let art = CGRect(x: book.midX - fit.side / 2, y: book.minY + Self.artTop, width: fit.side, height: fit.side)
+        let titleY = art.maxY + 14
+        return Placed(titleY: titleY, art: art, captionY: titleY + titleHeight + 8,
+                      titleSize: fit.titleSize, bodySize: fit.bodySize, copyHeight: copyHeight)
+    }
+
+    /// The picture's top, upright: under the close button's row.
+    static let artTop: CGFloat = 56
+
+    /// The whole book's font sizes and picture size: 17 and 19 points, a step smaller (to 14) where the longest
+    /// page's words wouldn't fit under a picture 150 points or more; worked out once per screen and language.
+    private struct Fit { var titleSize: CGFloat; var bodySize: CGFloat; var side: CGFloat }
+    private static var fits: [String: Fit] = [:]
+
+    private var bookFit: Fit {
+        let key = "\(screen.width)x\(screen.height)-\(insets.top)-\(insets.bottom)-\(wide)-\(Localizer.shared.language)"
+        if let fit = Self.fits[key] { return fit }
+        let pages = StorybookPage.all
+        var chosen = Fit(titleSize: 16, bodySize: 14, side: 120)
         for step in 0...3 {
             let bodySize = 17 - CGFloat(step), titleSize = 19 - CGFloat(step)
-            let titleHeight = Self.lines(page.title, size: titleSize, bold: true, width: textWidth) * Self.titleLine
-            let copyHeight = (Self.lines(page.caption, size: bodySize, bold: false, width: textWidth) - 1) * Self.bodyLine + 18
+            let titleHeight = pages.map { Self.lines($0.title, size: titleSize, bold: true, width: textWidth) }.max()! * Self.titleLine
+            let copyHeight = pages.map { (Self.lines($0.caption, size: bodySize, bold: false, width: textWidth) - 1) * Self.bodyLine + 18 }.max()!
             if wide {
-                let top = book.minY + 51, bottom = book.maxY - 100
-                let block = titleHeight + 8 + copyHeight + start
-                if block <= bottom - top + 44 || step == 3 {
-                    let y = max(book.minY + 45, top + (bottom - top - block) / 2)
-                    return Placed(titleY: y, art: wideArt, captionY: y + titleHeight + 8, titleSize: titleSize, bodySize: bodySize, copyHeight: copyHeight)
+                let room = book.maxY - 100 - (book.minY + 45)
+                if titleHeight + 8 + copyHeight + Self.startRow <= room || step == 3 {
+                    chosen = Fit(titleSize: titleSize, bodySize: bodySize, side: 0)
+                    break
                 }
             } else {
-                let fixed = 55 + titleHeight + 11 + 14 + copyHeight + 100 + start
+                let fixed = Self.artTop + 14 + titleHeight + 8 + copyHeight + Self.startRow + 100
                 let side = min(textWidth, book.height - fixed)
                 if side >= 150 || step == 3 {
-                    let side = max(side, 120)
-                    let block = titleHeight + 11 + side + 14 + copyHeight + start
-                    let y = book.minY + 55 + max(0, (book.height - 155 - block) / 2)
-                    let art = CGRect(x: book.midX - side / 2, y: y + titleHeight + 11, width: side, height: side)
-                    return Placed(titleY: y, art: art, captionY: art.maxY + 14, titleSize: titleSize, bodySize: bodySize, copyHeight: copyHeight)
+                    chosen = Fit(titleSize: titleSize, bodySize: bodySize, side: max(side, 120))
+                    break
                 }
             }
         }
-        fatalError("unreachable")
+        Self.fits[key] = chosen
+        return chosen
     }
 
     /// How many lines `text` wraps to at `width`.
@@ -193,7 +219,7 @@ struct StorybookLeaf: View {
                 picture(placed.art)
             }
             if kind == .words {
-                wideWords(story, last: last)
+                wideWords(story, placed: placed, last: last)
             } else if kind == .single {
                 words(story, placed: placed, last: last)
             }
@@ -268,18 +294,17 @@ struct StorybookLeaf: View {
         .offset(x: layout.textX - origin.x, y: placed.titleY - origin.y)
     }
 
-    /// On its side, the right leaf's words measured as drawn: in the room between the gold top and the footer
-    /// (count and ribbons, 92 points off the bottom), centred, at 17 points, else a step smaller till they fit.
-    private func wideWords(_ story: StorybookPage, last: Bool) -> some View {
+    /// On its side, the right leaf's words from the gold top down, in the book's one size (`place`), a step
+    /// smaller only if a page still won't fit above the footer (count and ribbons, 92 points off the bottom).
+    private func wideWords(_ story: StorybookPage, placed: StorybookLayout.Placed, last: Bool) -> some View {
         let top = layout.book.minY + 45, bottom = layout.book.maxY - 92
+        let size = placed.bodySize
         return ViewThatFits(in: .vertical) {
-            wordBlock(story, body: 17, last: last)
-            wordBlock(story, body: 16, last: last)
-            wordBlock(story, body: 15, last: last)
-            wordBlock(story, body: 14, last: last)
-            wordBlock(story, body: 13, last: last).minimumScaleFactor(0.8)
+            wordBlock(story, body: size, last: last)
+            wordBlock(story, body: size - 1, last: last)
+            wordBlock(story, body: size - 2, last: last).minimumScaleFactor(0.8)
         }
-        .frame(width: layout.textWidth, height: max(0, bottom - top))
+        .frame(width: layout.textWidth, height: max(0, bottom - top), alignment: .top)
         .offset(x: layout.textX - origin.x, y: top - origin.y)
     }
 
