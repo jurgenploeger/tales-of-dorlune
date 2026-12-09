@@ -186,8 +186,9 @@ struct SortMenu<Option: Hashable>: View {
         // As far in all round (`WorldAtlas.filterPanel` too).
         .padding(6)
         .frame(minWidth: 160, alignment: .leading)
+        // The card's own shade only (`panelSurface`): a shadow on the whole panel fell on every label and
+        // under the chosen row's plate too (Jurgen, 2026-12-09).
         .background(HUDStyle.panelSurface(RoundedRectangle(cornerRadius: 14)))
-        .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
         .fixedSize()
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
