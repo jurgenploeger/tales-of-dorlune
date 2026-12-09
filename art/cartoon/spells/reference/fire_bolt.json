@@ -1,0 +1,291 @@
+{
+ "skill": "fire_bolt",
+ "atlas": "fire_bolt.png",
+ "size": [
+  1024,
+  650
+ ],
+ "layers": {
+  "charge": {
+   "cell": 256,
+   "crop": [
+    30,
+    37,
+    213,
+    228
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "fps": 12,
+   "loop": false,
+   "blend": "normal_straight_alpha",
+   "z": 10,
+   "frames": [
+    [
+     0,
+     0,
+     183,
+     191
+    ],
+    [
+     185,
+     0,
+     183,
+     191
+    ],
+    [
+     370,
+     0,
+     183,
+     191
+    ],
+    [
+     555,
+     0,
+     183,
+     191
+    ]
+   ]
+  },
+  "projectile": {
+   "cell": 256,
+   "crop": [
+    44,
+    61,
+    201,
+    191
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "fps": 12,
+   "loop": true,
+   "blend": "normal_straight_alpha",
+   "z": 10,
+   "frames": [
+    [
+     570,
+     193,
+     157,
+     130
+    ],
+    [
+     729,
+     193,
+     157,
+     130
+    ],
+    [
+     0,
+     365,
+     157,
+     130
+    ],
+    [
+     159,
+     365,
+     157,
+     130
+    ]
+   ]
+  },
+  "trail": {
+   "cell": 256,
+   "crop": [
+    38,
+    69,
+    220,
+    164
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "fps": 24,
+   "loop": true,
+   "blend": "normal_straight_alpha",
+   "z": 5,
+   "frames": [
+    [
+     318,
+     365,
+     182,
+     95
+    ],
+    [
+     502,
+     365,
+     182,
+     95
+    ],
+    [
+     686,
+     365,
+     182,
+     95
+    ],
+    [
+     0,
+     497,
+     182,
+     95
+    ]
+   ]
+  },
+  "impact": {
+   "cell": 256,
+   "crop": [
+    28,
+    35,
+    216,
+    205
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "fps": 12,
+   "loop": false,
+   "blend": "normal_straight_alpha",
+   "z": 10,
+   "frames": [
+    [
+     740,
+     0,
+     188,
+     170
+    ],
+    [
+     0,
+     193,
+     188,
+     170
+    ],
+    [
+     190,
+     193,
+     188,
+     170
+    ],
+    [
+     380,
+     193,
+     188,
+     170
+    ]
+   ]
+  },
+  "ground": {
+   "cell": 256,
+   "crop": [
+    50,
+    152,
+    205,
+    234
+   ],
+   "pivot": [
+    0.5,
+    0.75
+   ],
+   "fps": 12,
+   "loop": false,
+   "blend": "normal_straight_alpha",
+   "z": -20,
+   "frames": [
+    [
+     184,
+     497,
+     155,
+     82
+    ],
+    [
+     341,
+     497,
+     155,
+     82
+    ],
+    [
+     498,
+     497,
+     155,
+     82
+    ],
+    [
+     655,
+     497,
+     155,
+     82
+    ]
+   ]
+  },
+  "glow": {
+   "cell": 128,
+   "crop": [
+    37,
+    37,
+    92,
+    93
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "fps": 12,
+   "loop": false,
+   "blend": "screen_alpha_once",
+   "z": -10,
+   "frames": [
+    [
+     812,
+     497,
+     55,
+     56
+    ],
+    [
+     869,
+     497,
+     55,
+     56
+    ],
+    [
+     926,
+     497,
+     55,
+     56
+    ],
+    [
+     0,
+     594,
+     55,
+     56
+    ]
+   ]
+  }
+ },
+ "presentation": {
+  "charge_canvas_pt": 128,
+  "charge_anchor": "hands/chest",
+  "projectile_canvas_pt": 96,
+  "impact_canvas_pt": 112
+ },
+ "reduce_motion": {
+  "impact_cell_1_based": 2,
+  "duration_ms": 150,
+  "travel": false,
+  "shake": false
+ },
+ "source": "../ART-01-fire-bolt/revision-2",
+ "decoded_bytes": 2662400,
+ "tail_socket": [
+  0.25,
+  0.5
+ ],
+ "heading_degrees": 0,
+ "trail_attachment": [
+  0.75,
+  0.5
+ ]
+}
