@@ -4286,6 +4286,21 @@
     "Carry 10,000 gold at once.": "한 번에 10,000골드 지니기.",
     "A Dragon's Hoard": "드래곤의 보물",
     "Carry 100,000 gold at once.": "한 번에 100,000골드 지니기.",
-    "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "홈 화면에는 로고와 시작만 있습니다. 시작을 누르면 모험가와 설정, 언어, 백업 가져오기, 게임 방법, 새로운 소식이 열립니다."
+    "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "홈 화면에는 로고와 시작만 있습니다. 시작을 누르면 모험가와 설정, 언어, 백업 가져오기, 게임 방법, 새로운 소식이 열립니다.",
+    "A red storybook with a golden tree on its cover, resting on a carved wooden stand.": "표지에 황금 나무가 그려진 빨간 동화책이 조각된 나무 받침대 위에 놓여 있어요.",
+    "An open book with a thatched village rising out of its pages, loose pages floating above.": "펼친 책장에서 초가지붕 마을이 솟아오르고, 그 위로 낱장이 떠다녀요.",
+    "A stone bridge over a lotus pond, with snowy mountains and a sandy road beyond.": "연꽃 연못 위의 돌다리, 그 너머로 눈 덮인 산과 모랫길이 보여요.",
+    "A wolf in a cap, a rat with a crown at a cave mouth, and a red dragon holding a cup.": "모자를 쓴 늑대, 동굴 입구에서 왕관을 쓴 쥐, 잔을 든 붉은 드래곤.",
+    "A page tearing loose from an open book, purple smoke trailing behind it.": "펼친 책에서 한 장이 찢겨 나가며 보랏빛 연기를 남겨요.",
+    "A young adventurer with orange hair standing in a cobbled village square.": "자갈 깔린 마을 광장에 선 주황색 머리의 젊은 모험가.",
+    "Elder Oak shows a sword, a ring and an egg on a little table.": "참나무 장로가 작은 탁자 위의 검, 반지, 알을 보여 줘요.",
+    "The adventurer kneels beside a white bunny hatched from an egg.": "알에서 깨어난 하얀 토끼 곁에 무릎 꿇은 모험가.",
+    "The adventurer looks at a guild board showing a sword, a staff and a paw.": "검, 지팡이, 발자국이 그려진 길드 게시판을 보는 모험가.",
+    "The adventurer holds up a map of the land, the bunny close by.": "땅의 지도를 들어 올린 모험가와 곁에 있는 토끼.",
+    "Start your adventure": "모험 시작하기",
+    "Page {n} of {total}": "{total}쪽 중 {n}쪽",
+    "Next page": "다음 쪽",
+    "Previous page": "이전 쪽",
+    "Close the book": "책 덮기"
   }
 }

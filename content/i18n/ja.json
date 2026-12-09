@@ -4286,6 +4286,21 @@
     "Carry 10,000 gold at once.": "一度に10,000ゴールド持つ。",
     "A Dragon's Hoard": "ドラゴンのお宝",
     "Carry 100,000 gold at once.": "一度に100,000ゴールド持つ。",
-    "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "ホーム画面にはロゴと「スタート」だけ。スタートから冒険者、設定、言語、バックアップの読み込み、遊び方、最新情報を開けます。"
+    "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "ホーム画面にはロゴと「スタート」だけ。スタートから冒険者、設定、言語、バックアップの読み込み、遊び方、最新情報を開けます。",
+    "A red storybook with a golden tree on its cover, resting on a carved wooden stand.": "金色の木が描かれた赤い絵本が、彫刻の木の台に置かれている。",
+    "An open book with a thatched village rising out of its pages, loose pages floating above.": "開いた本のページから、わらぶき屋根の村が立ち上がり、上にはページが舞っている。",
+    "A stone bridge over a lotus pond, with snowy mountains and a sandy road beyond.": "ハスの池にかかる石の橋。奥には雪山と砂の道。",
+    "A wolf in a cap, a rat with a crown at a cave mouth, and a red dragon holding a cup.": "帽子をかぶったオオカミ、洞窟の入口で王冠をかぶったネズミ、杯を持つ赤いドラゴン。",
+    "A page tearing loose from an open book, purple smoke trailing behind it.": "開いた本からページがちぎれ、紫の煙を引いて飛んでいく。",
+    "A young adventurer with orange hair standing in a cobbled village square.": "石畳の村の広場に立つ、オレンジ色の髪の若い冒険者。",
+    "Elder Oak shows a sword, a ring and an egg on a little table.": "カシの長老が小さなテーブルの上の剣、指輪、たまごを見せている。",
+    "The adventurer kneels beside a white bunny hatched from an egg.": "たまごからかえった白いウサギのそばにひざまずく冒険者。",
+    "The adventurer looks at a guild board showing a sword, a staff and a paw.": "剣、杖、肉球が描かれたギルドの掲示板を見る冒険者。",
+    "The adventurer holds up a map of the land, the bunny close by.": "国の地図をかかげる冒険者と、そばにいるウサギ。",
+    "Start your adventure": "冒険をはじめる",
+    "Page {n} of {total}": "{total}ページ中{n}ページ",
+    "Next page": "次のページ",
+    "Previous page": "前のページ",
+    "Close the book": "本を閉じる"
   }
 }

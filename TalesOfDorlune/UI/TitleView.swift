@@ -28,6 +28,9 @@ struct TitleView: View {
     /// start, and Settings, Language, Import a backup, How to play and What's new. The home screen itself is
     /// only the logo and Start.
     @State private var adventurersOpen = ["adventurers", "settings", "news", "languages"].contains(DebugLaunch.titlePage ?? "")
+    /// The cartoon home's storybook (its book corner button), and the page it's open at.
+    @State private var storybookOpen = TitleView.cornerHome && DebugLaunch.titlePage == "book"
+    @State private var bookPage = min(DebugLaunch.storybookPage ?? 0, StorybookArt.pageCount - 1)
     /// Its language: switching rebuilds the screen's text in place.
     @State private var localizer = Localizer.shared
     /// Import a backup: the file picker, and what came of it.
@@ -56,9 +59,24 @@ struct TitleView: View {
     /// whole screen).
     private var onMenu: Bool { !creating && !showingLanguages }
 
+    /// The cartoon home (Jurgen approved, 2026-12-08): Settings, How to play (the storybook) and Language as
+    /// round buttons under Start, each opening its own window.
+    static var cornerHome: Bool {
+        FairyHUD.enabled && HomeBackdrop.available && StorybookArt.available && TitleCornerButtonStyle.available
+    }
+
     var body: some View {
         ZStack {
-            if let intro {
+            if storybookOpen {
+                StorybookView(page: $bookPage, onClose: {
+                    withAnimation(.easeInOut(duration: 0.25)) { storybookOpen = false }
+                }, onStart: {
+                    withAnimation(.easeInOut(duration: 0.25)) { storybookOpen = false }
+                    withAnimation(ModalMotion.fade) { adventurersOpen = true }
+                })
+                .id(localizer.language)
+                .transition(.opacity)
+            } else if let intro {
                 IntroView(finishTitle: intro.thenCreate ? L("Create your hero") : L("Done"), skips: intro.thenCreate,
                           howToPlayOnly: intro.howToPlayOnly, startPage: intro.startPage,
                           onClose: { withAnimation(.easeInOut(duration: 0.25)) { self.intro = nil } }) {
@@ -81,17 +99,25 @@ struct TitleView: View {
                 settingsWindow
                     .padding(16)
                     .modalFade()
+            } else if showingLanguages, Self.cornerHome {
+                LanguagePanel { withAnimation(ModalMotion.fade) { showingLanguages = false } }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .modalFade()
             } else if onMenu, adventurersOpen {
                 adventurersWindow
                     .padding(16)
                     .modalFade()
             } else if onMenu {
                 // The home screen: the logo and Start, together in the middle (review 11).
-                VStack(spacing: wide ? 18 : 26) {
+                // In the cartoon world Start sits close under the logo, the round buttons in a row under it
+                // (Jurgen, 2026-12-09, from his phone).
+                VStack(spacing: Self.cornerHome ? (wide ? 8 : 14) : (wide ? 18 : 26)) {
                     logo
                     startGameButton
+                    if Self.cornerHome { cornerButtons }
                 }
-                .padding(20)
+                .padding(Self.cornerHome && wide ? 12 : 20)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .id(localizer.language)
             } else if wide {
@@ -384,6 +410,30 @@ struct TitleView: View {
             startButtons
         }
         .frame(maxWidth: 320)
+    }
+
+    /// The cartoon home's round buttons in a row under Start: Settings, How to play and Language, 52 points
+    /// seen and 8 apart (each drawn on a 60-point square, its rim 4 in).
+    private var cornerButtons: some View {
+        HStack(spacing: 0) {
+            Button {
+                withAnimation(ModalMotion.fade) { showingSettings = true }
+            } label: { Color.clear }
+            .buttonStyle(TitleCornerButtonStyle(art: "corner_settings"))
+            .accessibilityLabel(L("Settings"))
+            Button {
+                bookPage = 0
+                withAnimation(.easeInOut(duration: 0.25)) { storybookOpen = true }
+            } label: { Color.clear }
+            .buttonStyle(TitleCornerButtonStyle(art: "corner_book"))
+            .accessibilityLabel(L("How to play"))
+            Button {
+                withAnimation(ModalMotion.fade) { showingLanguages = true }
+            } label: { Color.clear }
+            .buttonStyle(TitleCornerButtonStyle(art: "corner_language"))
+            .accessibilityLabel(L("Language"))
+            .accessibilityValue(localizer.current.name)
+        }
     }
 
     private var utilityColumn: some View {
@@ -843,6 +893,42 @@ private struct TitleRoundButtonStyle: ButtonStyle {
         .contentShape(Rectangle())
         .onChange(of: configuration.isPressed) { _, pressed in
             if pressed { SoundEffects.shared.play(.tap, volume: 0.7) }
+        }
+    }
+}
+
+/// The cartoon home's round corner buttons (art/cartoon/home: review-03's cog, review-01's book and globe):
+/// the drawn button, its darker pressed twin while held and a touch smaller (not with Reduce Motion).
+private struct TitleCornerButtonStyle: ButtonStyle {
+    let art: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static var cache: [String: UIImage] = [:]
+
+    static func image(_ name: String) -> UIImage? {
+        if let hit = cache[name] { return hit }
+        guard let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "art/cartoon/home"),
+              let data = try? Data(contentsOf: url), let image = UIImage(data: data, scale: 3) else { return nil }
+        cache[name] = image
+        return image
+    }
+
+    static var available: Bool { image("corner_settings") != nil }
+
+    func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        ZStack {
+            if let image = Self.image(pressed ? art + "_pressed" : art) ?? Self.image(art) {
+                Image(uiImage: image).resizable().frame(width: 60, height: 60)
+            }
+            configuration.label
+        }
+        .frame(width: 60, height: 60)
+        .scaleEffect(pressed && !reduceMotion ? 0.94 : 1)
+        .animation(reduceMotion ? nil : .spring(response: 0.18, dampingFraction: 0.6), value: pressed)
+        .contentShape(Circle())
+        .onChange(of: pressed) { _, down in
+            if down { SoundEffects.shared.play(.tap, volume: 0.7) }
         }
     }
 }

@@ -373,6 +373,8 @@ enum DebugLaunch {
     }
     /// `titlepage=settings`: the title screen opens on that page instead of its menu.
     static var titlePage: String? { flags["titlepage"] }
+    /// With `titlepage=book` (the cartoon home's storybook): `bookpage=<n>` opens it at that page (1 = the cover).
+    static var storybookPage: Int? { flags["bookpage"].map { max(0, (Int($0) ?? 1) - 1) } }
     static var opensMenuAtBottom: Bool { flags["bottom"] != nil }
     /// With `titlepage=create`: the new hero starts as `race`, `gender`, `style` and `hair` say.
     static var createRace: String? { flags["race"] }

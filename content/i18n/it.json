@@ -4286,6 +4286,21 @@
     "Carry 10,000 gold at once.": "Porta con te 10.000 oro in una volta.",
     "A Dragon's Hoard": "Il tesoro del drago",
     "Carry 100,000 gold at once.": "Porta con te 100.000 oro in una volta.",
-    "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "La schermata iniziale mostra il logo e Inizia; Inizia apre i tuoi avventurieri con Impostazioni, Lingua, Importa un backup, Come si gioca e Novità."
+    "The home screen shows the logo and Start; Start opens your adventurers with Settings, Language, Import a backup, How to play and What's new.": "La schermata iniziale mostra il logo e Inizia; Inizia apre i tuoi avventurieri con Impostazioni, Lingua, Importa un backup, Come si gioca e Novità.",
+    "A red storybook with a golden tree on its cover, resting on a carved wooden stand.": "Un libro di fiabe rosso con un albero d'oro in copertina, su un leggio di legno intagliato.",
+    "An open book with a thatched village rising out of its pages, loose pages floating above.": "Un libro aperto da cui sorge un villaggio dai tetti di paglia, con pagine sciolte che fluttuano sopra.",
+    "A stone bridge over a lotus pond, with snowy mountains and a sandy road beyond.": "Un ponte di pietra su uno stagno di loti, con montagne innevate e una strada di sabbia sullo sfondo.",
+    "A wolf in a cap, a rat with a crown at a cave mouth, and a red dragon holding a cup.": "Un lupo col berretto, un ratto con la corona all'ingresso di una grotta e un drago rosso con una coppa.",
+    "A page tearing loose from an open book, purple smoke trailing behind it.": "Una pagina che si strappa da un libro aperto, con una scia di fumo viola.",
+    "A young adventurer with orange hair standing in a cobbled village square.": "Una giovane avventuriera dai capelli arancioni in una piazza acciottolata del villaggio.",
+    "Elder Oak shows a sword, a ring and an egg on a little table.": "L'Anziano Oak mostra una spada, un anello e un uovo su un tavolino.",
+    "The adventurer kneels beside a white bunny hatched from an egg.": "L'avventuriera si inginocchia accanto a un coniglietto bianco nato da un uovo.",
+    "The adventurer looks at a guild board showing a sword, a staff and a paw.": "L'avventuriera guarda una bacheca della gilda con una spada, un bastone e una zampa.",
+    "The adventurer holds up a map of the land, the bunny close by.": "L'avventuriera solleva una mappa della terra, con il coniglietto vicino.",
+    "Start your adventure": "Inizia la tua avventura",
+    "Page {n} of {total}": "Pagina {n} di {total}",
+    "Next page": "Pagina successiva",
+    "Previous page": "Pagina precedente",
+    "Close the book": "Chiudi il libro"
   }
 }
