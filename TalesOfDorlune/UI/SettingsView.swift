@@ -496,6 +496,7 @@ private struct AppIconPicker: View {
                     .font(HUDStyle.font(11))
                     .foregroundStyle(picked ? HUDStyle.textGold : HUDStyle.text)
                     .lineLimit(2)
+                    .minimumScaleFactor(0.8) // "Heldin, Schwert hoch" on an SE's four across
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }

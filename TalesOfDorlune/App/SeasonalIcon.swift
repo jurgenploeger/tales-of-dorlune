@@ -66,6 +66,8 @@ enum SeasonalIcon {
         var title: String {
             switch id {
             case "heroine": L("Heroine")
+            case "hero-overhead": L("Hero, sword up")
+            case "heroine-overhead": L("Heroine, sword up")
             default: L("Hero")
             }
         }
@@ -82,13 +84,19 @@ enum SeasonalIcon {
 
     /// The default first, then Art Designer 2's heroine (app-icons-female review 01 and 02, approved
     /// 2026-12-09; her second look dropped the same day, Jurgen: "only the hero and heroine"; her hair the hero's ginger
-    /// since 0.9.334, review-03-ginger): light only, each with a look of her own for all four seasons. Their dark and tinted looks
+    /// since 0.9.334, review-03-ginger; her tunic the hero's green since 0.9.335, review-04-tunic-overhead), and both again
+    /// in the hero's other pose, the sword raised overhead (cartoon-app-icon revision-1 alternative-overhead, drawn
+    /// for every season and for the heroine in review-04; Jurgen, 2026-12-09): light only, each with a look of her own for all four seasons. Their dark and tinted looks
     /// aren't drawn, so the Home Screen shows the light one in those too.
     static let characters: [Character] = [
         Character(id: "default", icon: nil,
                   festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-\($0)") })),
         Character(id: "heroine", icon: "AppIcon-heroine",
                   festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-heroine-\($0)") })),
+        Character(id: "hero-overhead", icon: "AppIcon-hero-overhead",
+                  festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-hero-overhead-\($0)") })),
+        Character(id: "heroine-overhead", icon: "AppIcon-heroine-overhead",
+                  festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-heroine-overhead-\($0)") })),
     ]
 
     /// Debug override only: a review folder of new icon art (`TALES_OF_DORLUNE_ICONART`, then
