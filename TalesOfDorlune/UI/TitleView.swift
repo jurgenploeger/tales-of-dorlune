@@ -284,23 +284,34 @@ struct TitleView: View {
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, primary: true, gel: .gold))
+                // The blue sparkle gel, New game the smaller gold one under it (Jurgen, 2026-12-09:
+                // "swap the style of the continue and new game buttons. The new game button should be smaller").
+                .buttonStyle(PixelButtonStyle(tint: HUDStyle.cream, primary: true))
             }
-            Button {
-                // A new game gets its own save, next to the others.
-                startNewGame()
-            } label: {
-                Text(L("New game"))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(maxWidth: .infinity)
+            if saves.isEmpty {
+                // Before your first game, it's the one thing to do: big, as Continue is.
+                newGameButton
+                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, primary: true))
+            } else {
+                // Beside a game to continue, the second choice: gold and smaller.
+                newGameButton
+                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, gel: .gold))
+                    .frame(maxWidth: 200)
             }
-            // Before your first game, it's the one thing to do.
-            // Before your first game, it's the one thing to do. (Blue beside Continue was tried
-            // and taken back, 2026-11-17: its white lettering didn't stand out.)
-            .buttonStyle(PixelButtonStyle(tint: saves.isEmpty ? HUDStyle.gold : HUDStyle.cream, primary: true))
         }
         .frame(maxWidth: 320)
+    }
+
+    private var newGameButton: some View {
+        Button {
+            // A new game gets its own save, next to the others.
+            startNewGame()
+        } label: {
+            Text(L("New game"))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity)
+        }
     }
 
     /// The rest waits in small round buttons, only what fits the moment. A backup is for bringing
@@ -696,14 +707,17 @@ private struct SaveCarousel: View {
         if saves.count == 1, let save = saves.first {
             SavedHeroCard(save: save)
         } else {
-            TabView(selection: Binding(get: { selection ?? saves.first?.slot }, set: { selection = $0 })) {
+            let current = selection ?? saves.first?.slot
+            VStack(spacing: 8) {
+            TabView(selection: Binding(get: { current }, set: { selection = $0 })) {
                 ForEach(saves, id: \.slot) { save in
                     SavedHeroCard(save: save)
                         .tag(save.slot)
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
-            .frame(height: 262)
+            // The system's dots are white: on the cream window they vanished (Jurgen, 2026-12-09).
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(height: 240)
             // The games either side fade out toward the edges as they slide by, instead of
             // being cut off sharp.
             .mask(
@@ -714,6 +728,17 @@ private struct SaveCarousel: View {
                     .init(color: .clear, location: 1),
                 ], startPoint: .leading, endPoint: .trailing)
             )
+            // Our own dots, in the window's dark ink: the one on show filled, the others faint.
+            HStack(spacing: 8) {
+                ForEach(saves, id: \.slot) { save in
+                    Circle()
+                        .fill(HUDStyle.ink.opacity(save.slot == current ? 0.85 : 0.25))
+                        .frame(width: 8, height: 8)
+                }
+            }
+            .frame(height: 14)
+            .accessibilityHidden(true)
+            }
         }
     }
 }
