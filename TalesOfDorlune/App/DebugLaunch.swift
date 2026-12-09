@@ -332,6 +332,8 @@ enum DebugLaunch {
     static var hidesHUD: Bool { flags["nohud"] != nil }
     /// `hudmenu`: the HUD's menu opened into its pages (`WorldHUD`'s `GameMenu`).
     static var opensHUDMenu: Bool { flags["hudmenu"] != nil }
+    /// `mapfilter`: with worldmap, its filter's dropdown open.
+    static var opensMapFilter: Bool { flags["mapfilter"] != nil }
     static var opensMonsterBook: Bool { flags["book"] != nil }
     /// `page=<monster>`: with book, the Monster Book opens at that monster's page.
     static var bookPage: String? { flags["page"] }
@@ -1168,6 +1170,18 @@ enum DebugLaunch {
                         coordinator.session.nearbyAdventurer = nil
                         try? await Task.sleep(for: .seconds(1))
                     }
+                    return
+                }
+            }
+        }
+        // `meet`: the nearest adventurer comes over and stays, so their card (`AdventurerCard`) shows.
+        if flags["meet"] != nil {
+            Task {
+                for _ in 0..<240 {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    guard coordinator.isReady, coordinator.mapScene.view != nil else { continue }
+                    try? await Task.sleep(for: .seconds(1))
+                    _ = coordinator.mapScene.summonAdventurersForDebug(1)
                     return
                 }
             }

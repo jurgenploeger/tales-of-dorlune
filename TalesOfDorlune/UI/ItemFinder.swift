@@ -208,8 +208,8 @@ struct SortMenu<Option: Hashable>: View {
     }
 }
 
-/// A row of a dropdown panel in the HUD menu's look (`SortMenu`, the world map's filter): its name in
-/// white, after `leading` if it has one; the one in use on a dark plate, its tick at the right end
+/// A row of a dropdown panel in the HUD menu's look (`SortMenu`, the world map's filter): its name in dark ink
+/// (no longer white with a shadow, on cream), after `leading` if it has one; the one in use on a dark plate, its tick at the right end
 /// (the user, 2026-11-16: "The checkmark icon should always be on the right. Also the selected item
 /// should have a dark bg with white label + icon, instead of this yellow, because this is hard to
 /// read"; then "Same style should apply here", on the map's filter).
@@ -229,12 +229,13 @@ struct DropdownRow<Leading: View>: View {
             leading
             Text(title)
                 .font(HUDStyle.font(13))
-                .foregroundStyle(.white)
-                .shadow(color: selected ? .clear : HUDStyle.frameDark, radius: 0, x: 1, y: 1)
+                // Dark brown ink, no shadow, on the cream panel (Jurgen, 2026-12-09: white with a
+                // shadow on cream was hard to read).
+                .foregroundStyle(HUDStyle.outline)
                 .lineLimit(1)
             Spacer(minLength: 12)
             IconImage(.check, size: 14)
-                .foregroundStyle(.white)
+                .foregroundStyle(HUDStyle.outline)
                 .opacity(selected ? 1 : 0)
         }
         .padding(.horizontal, 10)

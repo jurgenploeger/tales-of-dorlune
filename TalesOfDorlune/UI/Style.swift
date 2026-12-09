@@ -45,6 +45,8 @@ extension PaperInk {
         case HUDStyle.gold: HUDStyle.textGold
         case HUDStyle.green: HUDStyle.textGreen
         case HUDStyle.orange: HUDStyle.textOrange
+        case HUDStyle.adventurer: HUDStyle.textAdventurer
+        case HUDStyle.hostile: HUDStyle.textHostile
         default: fixed(color)
         }
     }
@@ -125,6 +127,13 @@ enum HUDStyle {
     static let textGold = PaperInk(glass: gold, paper: Color(hex: 0x8A5A10))
     static let textGreen = PaperInk(glass: green, paper: Color(hex: 0x1F6B2A))
     static let textOrange = PaperInk(glass: orange, paper: Color(hex: 0xA8430A))
+    /// Other adventurers' names (bots included) and red-named ones': the pale cyan and coral of their
+    /// name tags off the paper, a deep blue and a brick red on it (Jurgen, 2026-12-09: pale cyan names on
+    /// cream were unreadable; measured 8.2 : 1 and 6.7 : 1 on white, 7.4 and 6.0 on the cream foot).
+    static let adventurer = Color(uiColor: Crowd.adventurerColor)
+    static let hostile = Color(uiColor: Crowd.hostileColor)
+    static let textAdventurer = PaperInk(glass: adventurer, paper: Color(hex: 0x1A4F8F))
+    static let textHostile = PaperInk(glass: hostile, paper: Color(hex: 0xB0261F))
     static let plate = Color(red: 0.97, green: 0.88, blue: 0.64)
     static let plateDark = Color(red: 0.55, green: 0.41, blue: 0.18)
     /// A plate's lit top edge and its shaded foot.
@@ -233,7 +242,12 @@ enum HUDStyle {
     /// How far in from a window's sides its content stands: as far as its title (`WindowTitle`), so
     /// everything lines up under it (the user, 2026-11-16: "Make sure that the paddings inside every
     /// modal window in the game is the same. It should align with the title in the header").
-    static let windowInset: CGFloat = 16
+    static let windowInset: CGFloat = 22
+    /// A card's or small panel's own room inside its edge (the player card, Jurgen, 2026-12-09).
+    static let cardInset: CGFloat = 16
+    /// Room above and below a title on a window's bar (`WindowTitle`), more above where the frame covers it.
+    static let barTitleTop: CGFloat = 16
+    static let barTitleBottom: CGFloat = 11
     static let windowRadius: CGFloat = 22
     /// A window's shape.
     static var windowShape: RoundedRectangle { RoundedRectangle(cornerRadius: windowRadius, style: .continuous) }
@@ -508,8 +522,10 @@ struct WindowTitle: View {
             // The close button sits over the window's corner (playtesting 2026-10-25: "Put all the
             // close buttons overlayed top right of the modals"): its room kept clear here.
             .padding(.trailing, OrangeCloseButton.room + 8 + trailingRoom)
-            .padding(.top, bar ? 10 : 14)
-            .padding(.bottom, bar ? 10 : 0)
+            // A taller bar, the title in its middle as it looks (Jurgen, 2026-12-09: the bar a bit taller,
+            // the title sat high): the frame's honey edge covers the bar's top few points, so more above.
+            .padding(.top, bar ? HUDStyle.barTitleTop : 14)
+            .padding(.bottom, bar ? HUDStyle.barTitleBottom : 0)
             .background { if bar { WindowBar(sageInlay: sageInlay) } }
             .accessibilityAddTraits(.isHeader)
             .preference(key: WindowCloseKey.self, value: onClose.map { WindowCloseKey.Action(run: $0) })
@@ -1148,9 +1164,16 @@ struct WalkingSprite: View {
         let interval = cycle.chibi?.walkStep ?? Self.frameTime
         TimelineView(.periodic(from: .now, by: interval)) { context in
             let tick = Int(context.date.timeIntervalSinceReferenceDate / interval)
-            if let chibi = cycle.chibi {
-                let row = (tick / 8 + ChibiHeading.south.rawValue) % ChibiHeading.allCases.count
-                picture(chibi.walk[row][tick % 8])
+            // However many headings and frames it has: the cartoon hero standing on one frame a heading (no walk
+            // atlas yet) crashed here at `[tick % 8]` (2026-12-09, chat with cartoon bots).
+            if let chibi = cycle.chibi, !chibi.walk.isEmpty {
+                let row = (tick / 8 + ChibiHeading.south.rawValue) % chibi.walk.count
+                let frames = chibi.walk[row]
+                if frames.isEmpty {
+                    SpriteImage(art: art, size: size)
+                } else {
+                    picture(frames[tick % frames.count])
+                }
             } else {
                 let facing = Self.order[(tick / 4) % Self.order.count]
                 let frames = cycle.frames(facing)

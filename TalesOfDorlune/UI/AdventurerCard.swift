@@ -34,7 +34,7 @@ struct AdventurerCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(adventurer.name)
-                            .foregroundStyle(Color(uiColor: adventurer.hostile ? Crowd.hostileColor : Crowd.adventurerColor))
+                            .foregroundStyle(adventurer.hostile ? HUDStyle.textHostile : HUDStyle.textAdventurer)
                         // Computer-run for now, and says so.
                         NameBadge(badge: .bot)
                         Text(L("Lv {level}", ["level": adventurer.level])).foregroundStyle(HUDStyle.textGold)
@@ -57,9 +57,10 @@ struct AdventurerCard: View {
             // What you can do, on one row, each as wide as its word (the user, 2026-11-16: "The buttons
             // should be on one row. Trade should be the last one", then "Make the buttons auto width
             // instead of the same width, so then this card can be a bit less wide").
-            HStack(spacing: 6) {
+            // Close together (Jurgen, 2026-12-09: the gaps between them were too wide).
+            HStack(spacing: 2) {
                 if adventurer.hostile {
-                    Text(L("Looking for trouble!")).font(HUDStyle.font(10)).foregroundStyle(Color(uiColor: Crowd.hostileColor))
+                    Text(L("Looking for trouble!")).font(HUDStyle.font(10)).foregroundStyle(HUDStyle.textHostile)
                 } else if !session.isFriend(adventurer) {
                     Button { coordinator.befriend(adventurer) } label: { word(L("Befriend")) }
                         .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
@@ -94,7 +95,9 @@ struct AdventurerCard: View {
                     .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
             }
         }
-        .padding(10)
+        // Room inside the frame at the sides (Jurgen, 2026-12-09: the buttons touched the frame).
+        .padding(.horizontal, HUDStyle.cardInset)
+        .padding(.vertical, 12)
         .frame(minWidth: width, alignment: .leading)
         .fixedSize()
         .paperPanel()

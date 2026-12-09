@@ -177,6 +177,10 @@ struct NPCDialogView: View {
     /// Every parchment conversation's box this tall (the user, 2026-12-02: "The conversation boxes should always have
     /// the same height"): room for three lines and a row of buttons; only more than that (a quest's offer) grows it.
     private static let parchmentHeight: CGFloat = 150
+    /// The speaker's share of the screen's height (30% before Jurgen's 2026-12-09 "a bit bigger"), and how much of
+    /// them sinks behind the box's top edge, hiding the waist cut.
+    private static let bustShare: CGFloat = 0.34
+    private static let bustSink: CGFloat = 0.12
 
     private func parchmentStack(proxy: GeometryProxy, screen: GeometryProxy, bust: UIImage?, bottom: CGFloat) -> some View {
         let art = ArtLibrary.shared
@@ -188,10 +192,10 @@ struct NPCDialogView: View {
         // 2026-12-03, between 0.9.281's fifth, "still way too big" before it, and the other session's 38%), the
         // nearest whole number of screen pixels to that, at least a point's worth.
         let deviceScale = max(1, displayScale)
-        let devicePixels = max(Int(deviceScale.rounded()), Int((proxy.size.height * 0.30 * deviceScale / CGFloat(pixelsHigh)).rounded()))
+        let devicePixels = max(Int(deviceScale.rounded()), Int((proxy.size.height * Self.bustShare * deviceScale / CGFloat(pixelsHigh)).rounded()))
         // Cartoon art (`isCartoonSpeaker`) is drawn smooth at that height as it is, not in whole pixels.
         let cartoon = art.isCartoonSpeaker(npc.art)
-        let perPixel = cartoon ? proxy.size.height * 0.30 / CGFloat(pixelsHigh) : CGFloat(devicePixels) / deviceScale
+        let perPixel = cartoon ? proxy.size.height * Self.bustShare / CGFloat(pixelsHigh) : CGFloat(devicePixels) / deviceScale
         let height = CGFloat(pixelsHigh) * perPixel, width = CGFloat(pixelsWide) * perPixel
         return VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
@@ -205,6 +209,9 @@ struct NPCDialogView: View {
                 .frame(width: width, height: height)
                 .scaleEffect(x: -1, y: 1)
                 .padding(.leading, screen.safeAreaInsets.leading + HUDMargins.side + HUDStyle.windowInset)
+                // Sunk into the box by its lowest part, so the box (drawn over it) hides where the art is cut off at
+                // the waist (Jurgen, 2026-12-09, the banker: "a bit bigger and lower").
+                .padding(.bottom, -height * Self.bustSink)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             bubble(maxHeight: proxy.size.height * 0.5, speakerRoom: 0, speakerRise: 0)
@@ -357,7 +364,7 @@ struct NPCDialogView: View {
                     } label: {
                         Text(waresTitle)
                     }
-                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
+                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
                 }
                 // The weaver and every barber dye armour too (Dyes.swift), a piece at a time.
                 if dyes {
@@ -366,7 +373,7 @@ struct NPCDialogView: View {
                     } label: {
                         Text(L("Dye gear"))
                     }
-                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
+                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
                 }
                 if npc.role == .bank {
                     // The bank itself opens in a window of its own (`BankView`), with room to see it all.
@@ -375,7 +382,7 @@ struct NPCDialogView: View {
                     } label: {
                         Text(L("Open the bank"))
                     }
-                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
+                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, compact: true))
                 }
                 if npc.role == .boss {
                     BossPanel.fight(session: session, boss: npc, onFight: onFight)
