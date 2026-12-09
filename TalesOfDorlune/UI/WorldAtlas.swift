@@ -800,8 +800,8 @@ struct WorldAtlas: View {
             .frame(width: max(1, min(196, viewSize.width - 28)))
             .frame(maxHeight: max(1, viewSize.height - 72))
             .fixedSize()
+            // The card's own shade only, as the Sort panel's (`SortMenu`): no shadow on the rows.
             .background(HUDStyle.panelSurface(RoundedRectangle(cornerRadius: 14)))
-            .shadow(color: .black.opacity(0.35), radius: 3, x: 0, y: 2)
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
             .accessibilityAction(.escape) { closeFilter() }

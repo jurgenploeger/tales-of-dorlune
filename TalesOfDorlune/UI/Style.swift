@@ -516,9 +516,9 @@ struct WindowTitle: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-            // On the bar, clear of the frame's carved leaf in the window's top-left corner: at the
-            // content's 16 the Inventory's "I" touched it (the designer, 2026-12-03).
-            .padding(.leading, leadingInset + (bar ? Self.cornerLeaf : 0))
+            // In line with the content under it (Jurgen, 2026-12-09: the Inventory's title started 8 points
+            // in from its search field); the carved leaf it once kept clear of is gone with the honey frame.
+            .padding(.leading, leadingInset)
             // The close button sits over the window's corner (playtesting 2026-10-25: "Put all the
             // close buttons overlayed top right of the modals"): its room kept clear here.
             .padding(.trailing, OrangeCloseButton.room + 8 + trailingRoom)
@@ -818,9 +818,9 @@ struct OrangeCloseButton: View {
         .accessibilityLabel(L("Close"))
     }
 
-    /// How far out past a window's top-right corner the button sits, both ways: its round hangs 4
-    /// points over the frame.
-    static let overhang: CGFloat = 9
+    /// How far out past a window's top-right corner the button sits, both ways. 4 since 0.9.336 (Jurgen,
+    /// 2026-12-09): at 9 a menu window's button came within a point or two of the screen's edge, 8 points out.
+    static let overhang: CGFloat = 4
     /// The room it covers inside the window along the top edge, to keep a title or tabs clear of; the
     /// kit's (`FairyFrame`) 44-point hit box 6 in from the side, less the 8 every title adds.
     static var room: CGFloat { FairyFrame.enabled ? FairyFrame.closeHit + FairyFrame.closeSide - 8 : 26 }
