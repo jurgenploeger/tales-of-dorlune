@@ -1,19 +1,20 @@
 import UIKit
 import SwiftUI
 
-/// The app icon for the festive time of year, switched by the game itself and never picked by the player
-/// (Jurgen via the iOS App Designer, 2026-12-08: "The festive icons are never listed. They switch on by
-/// themselves only in that time of year and switch back to the normal icon afterwards"):
+/// The app icon: the character the player picks in Settings (the hero or one of two heroines, `characters`),
+/// dressed for the festive time of year by the game itself, never picked as such (Jurgen via the iOS App
+/// Designer, 2026-12-08: "The festive icons are never listed. They switch on by themselves only in that time
+/// of year and switch back to the normal icon afterwards"; a switch turns the festive looks off):
 ///
 ///     Halloween   20 October to 1 November
 ///     Christmas   1 to 30 December
 ///     New Year    31 December to 2 January
 ///     Easter      Easter Sunday and three days either side (it moves every year)
 ///
-/// the usual icon the rest of the year. Each is an alternate icon in the asset catalog (AppIcon-<Season>,
-/// with its own dark and tinted looks; listed in project.yml's ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES).
-/// Light, dark or tinted is the player's, set for every app on the Home Screen (Edit, Customize): an app
-/// can't choose it, so Settings only says how (`AppIconNote`). iOS tells the player whenever the icon
+/// the character's usual icon the rest of the year. Each is an alternate icon in the asset catalog
+/// (AppIcon-<Season> with its own dark and tinted looks, AppIcon-<heroine>[-<Season>] light only; listed in
+/// project.yml's ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES). Light, dark or tinted is the player's, set for
+/// every app on the Home Screen (Edit, Customize): an app can't choose it, so Settings only says how. iOS tells the player whenever the icon
 /// changes, so it's only asked when the icon is wrong, and never in tests or debug launches, where that
 /// notice would sit over the screenshots.
 enum SeasonalIcon {
@@ -46,21 +47,10 @@ enum SeasonalIcon {
         return ((h + l - 7 * m + 114) / 31, (h + l - 7 * m + 114) % 31 + 1)
     }
 
-    /// The tile Settings shows for the icon on the home screen now (IconTile-<name> in the asset catalog).
-    static var currentTile: String {
-        switch UIApplication.shared.alternateIconName {
-        case "AppIcon-Christmas": "IconTile-Christmas"
-        case "AppIcon-NewYear": "IconTile-NewYear"
-        case "AppIcon-Halloween": "IconTile-Halloween"
-        case "AppIcon-Easter": "IconTile-Easter"
-        default: "IconTile-Classic"
-        }
-    }
-
     /// 0.9.325's picker kept a player's pick and stopped the seasons switching it; it's gone, so is that.
     private static let chosenKey = "appIconChosen"
 
-    // MARK: Characters (debug flag `iconpicker`, the iOS App Designer for Jurgen, 2026-12-08)
+    // MARK: Characters (Settings > General > App icon; Jurgen, via the iOS App Designer, 2026-12-09)
 
     /// A face the player can pick for the icon. The seasons still dress it: with `festiveKey` on, during a
     /// season the icon is the character's own festive one (`festive`), and its normal one when it has none.
@@ -68,47 +58,45 @@ enum SeasonalIcon {
     /// (nil to iOS) and keeps the existing AppIcon-<Season> sets.
     struct Character: Identifiable {
         let id: String
-        /// IconTile-<tile> in the asset catalog, 60 points at 3x.
-        let tile: String
         /// The alternate icon's name; nil for the primary icon.
         let icon: String?
         /// The season's name ("Christmas") to its alternate icon.
         let festive: [String: String]
-        /// False while its art isn't in: shown only in a debug launch, greyed and not pickable.
-        let ready: Bool
 
         var title: String {
             switch id {
-            case "default": L("Hero")
             case "heroine": L("Heroine")
             case "heroine2": L("Heroine 2")
-            default: L("Hero 2")
+            default: L("Hero")
             }
+        }
+
+        /// IconTile-<name> in the asset catalog (60 points at 3x) for its icon, or its festive one in `season`.
+        func tile(in season: String? = nil) -> String {
+            let base = id == "default" ? "" : id
+            guard let season, festive[season] != nil else { return id == "default" ? "IconTile-Classic" : "IconTile-\(id)" }
+            return base.isEmpty ? "IconTile-\(season)" : "IconTile-\(base)-\(season)"
         }
     }
 
     static let seasons = ["Halloween", "Christmas", "NewYear", "Easter"]
 
-    /// The default first, then the characters. Placeholders stand in for Art Designer 2's two heroines and
-    /// the third character until their icons are drawn; they never ship (`ready` false, debug only).
+    /// The default first, then Art Designer 2's two heroines (app-icons-female review 01 and 02, approved
+    /// 2026-12-09): light only, each with a look of her own for all four seasons. Their dark and tinted looks
+    /// aren't drawn, so the Home Screen shows the light one in those too.
     static let characters: [Character] = [
-        Character(id: "default", tile: "Classic", icon: nil,
-                  festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-\($0)") }), ready: true),
-        Character(id: "heroine", tile: "Classic", icon: "AppIcon-heroine",
-                  festive: previewFestive("heroine"),
-                  ready: previewTile("heroine") != nil),
-        Character(id: "heroine2", tile: "Classic", icon: "AppIcon-heroine2",
-                  festive: previewFestive("heroine2"),
-                  ready: previewTile("heroine2") != nil),
-        Character(id: "hero2", tile: "Classic", icon: "AppIcon-hero2", festive: [:], ready: false),
+        Character(id: "default", icon: nil,
+                  festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-\($0)") })),
+        Character(id: "heroine", icon: "AppIcon-heroine",
+                  festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-heroine-\($0)") })),
+        Character(id: "heroine2", icon: "AppIcon-heroine2",
+                  festive: Dictionary(uniqueKeysWithValues: seasons.map { ($0, "AppIcon-heroine2-\($0)") })),
     ]
 
-    /// Art Designer 2's heroine icons (app-icons-female review 01, 2026-12-09), private development only: their
-    /// 180-pixel previews read from the review folder at `TALES_OF_DORLUNE_ICONART` in a Debug launch, never
-    /// bundled, so the picker shows them while iOS has no such icon to switch to (`isBundled`). Light only; the
-    /// dark and tinted looks and the other seasons aren't drawn, so those fall back to the character's light icon.
-    /// Their Halloween, New Year and Easter looks (review 02, 2026-12-09) come from a second review folder,
-    /// `TALES_OF_DORLUNE_ICONART_SEASONS`, searched after the first; the same rules.
+    /// Debug override only: a review folder of new icon art (`TALES_OF_DORLUNE_ICONART`, then
+    /// `TALES_OF_DORLUNE_ICONART_SEASONS`), whose 180-pixel `previews/AppIcon-<name>-180px.png` the picker
+    /// shows in place of the bundled tiles in a Debug launch, so new drawings can be seen before they're
+    /// bundled. iOS still switches only to the icons in the app (`isBundled`).
     private static let previewFolders: [String] = {
         guard DebugLaunch.isActive else { return [] }
         let environment = ProcessInfo.processInfo.environment
@@ -118,7 +106,7 @@ enum SeasonalIcon {
         }
     }()
 
-    /// A preview tile for AppIcon-<name>, 60 points at 3x, or nil.
+    /// A preview tile for AppIcon-<name> from the debug override, 60 points at 3x, or nil.
     static func previewTile(_ name: String) -> UIImage? {
         for root in previewFolders {
             if let picture = UIImage(contentsOfFile: "\(root)/previews/AppIcon-\(name)-180px.png")?.cgImage,
@@ -129,26 +117,16 @@ enum SeasonalIcon {
         return nil
     }
 
-    /// A previewed character's festive icons: each season whose preview is there.
-    private static func previewFestive(_ id: String) -> [String: String] {
-        Dictionary(uniqueKeysWithValues: seasons.compactMap { season in
-            previewTile("\(id)-\(season)") == nil ? nil : (season, "AppIcon-\(id)-\(season)")
-        })
-    }
-
     /// The tile the picker shows: with the seasons on, on a festive day (debug `date=`), the character's
-    /// festive look (a preview, or the default's IconTile-<Season>); else its own preview, else IconTile-<tile>.
-    /// A season it has no look for shows its own light tile, as the home screen would.
+    /// festive look; else its own. A debug override's preview wins over the bundled tile.
     static func tileImage(_ character: Character, festive: Bool = Self.festive) -> Image {
-        if festive, let season = season(on: GameSession.today), character.festive[season] != nil {
-            if let preview = previewTile("\(character.id)-\(season)") { return Image(uiImage: preview) }
-            if character.id == "default" { return Image("IconTile-\(season)") }
-        }
-        if let preview = previewTile(character.id) { return Image(uiImage: preview) }
-        return Image("IconTile-\(character.tile)")
+        let season = festive ? season(on: GameSession.today).flatMap { character.festive[$0] == nil ? nil : $0 } : nil
+        let name = character.id == "default" ? season : (season.map { "\(character.id)-\($0)" } ?? character.id)
+        if let name, let preview = previewTile(name) { return Image(uiImage: preview) }
+        return Image(character.tile(in: season))
     }
 
-    /// Whether iOS has this icon to switch to (nil, the primary, always): the previews aren't in the app.
+    /// Whether iOS has this icon to switch to (nil, the primary, always).
     static func isBundled(_ icon: String?) -> Bool {
         guard let icon else { return true }
         let icons = Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any]
@@ -161,7 +139,7 @@ enum SeasonalIcon {
 
     static var character: Character {
         let id = UserDefaults.standard.string(forKey: characterKey)
-        return characters.first { $0.id == id && $0.ready } ?? characters[0]
+        return characters.first { $0.id == id } ?? characters[0]
     }
 
     static var festive: Bool { UserDefaults.standard.object(forKey: festiveKey) as? Bool ?? true }
@@ -181,16 +159,23 @@ enum SeasonalIcon {
 
     /// Keeps the player's pick and puts the icon on the home screen now (iOS says so in its own alert).
     static func choose(_ character: Character? = nil, festive: Bool? = nil) {
-        if let character, character.ready { UserDefaults.standard.set(character.id, forKey: characterKey) }
+        if let character { UserDefaults.standard.set(character.id, forKey: characterKey) }
         if let festive { UserDefaults.standard.set(festive, forKey: festiveKey) }
         let app = UIApplication.shared
         let icon = wanted(on: GameSession.today, character: Self.character, festive: Self.festive)
         guard app.supportsAlternateIcons, isBundled(icon), app.alternateIconName != icon else { return }
-        app.setAlternateIconName(icon) { _ in }
+        app.setAlternateIconName(icon) { error in
+            NSLog("SeasonalIcon: set %@ %@", icon ?? "primary", error.map { "failed: \($0.localizedDescription)" } ?? "ok")
+        }
     }
 
     static func update(on date: Date = GameSession.today) {
         UserDefaults.standard.removeObject(forKey: chosenKey)
+        if DebugLaunch.isActive, let id = DebugLaunch.setIcon, let picked = characters.first(where: { $0.id == id }),
+           UIApplication.shared.applicationState == .active {
+            choose(picked)
+            return
+        }
         let environment = ProcessInfo.processInfo.environment
         guard environment["XCTestConfigurationFilePath"] == nil, (environment["TALES_OF_DORLUNE_DEBUG"] ?? "").isEmpty else { return }
         let app = UIApplication.shared

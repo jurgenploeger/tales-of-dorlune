@@ -106,7 +106,7 @@ struct SettingsView: View {
 
                 if UIApplication.shared.supportsAlternateIcons {
                     section(L("App icon"), icon: .star) {
-                        if DebugLaunch.iconPicker { AppIconPicker() } else { AppIconNote() }
+                        AppIconPicker()
                     }
                 }
 
@@ -427,11 +427,10 @@ struct SettingsView: View {
     }
 }
 
-/// The app's icon, picked (debug flag `iconpicker` for now; the iOS App Designer for Jurgen, 2026-12-08): a
+/// The app's icon, picked (the iOS App Designer for Jurgen, 2026-12-08; for everyone since 2026-12-09): a
 /// grid of the characters (`SeasonalIcon.characters`), each a rounded-square tile with its name under it, the
-/// one on the home screen in a gold ring with a check; then a switch for the festive looks, which the seasons
-/// put on and take off by themselves (`SeasonalIcon.wanted`). A character whose art isn't in yet is greyed,
-/// marked Soon and can't be picked. Light, dark or tinted stays the Home Screen's own choice.
+/// one picked in a gold ring with a check; then a switch for the festive looks, which the seasons put on and
+/// take off by themselves (`SeasonalIcon.wanted`). Light, dark or tinted stays the Home Screen's own choice.
 private struct AppIconPicker: View {
     @State private var chosen = SeasonalIcon.character.id
     @State private var festive = SeasonalIcon.festive
@@ -478,8 +477,6 @@ private struct AppIconPicker: View {
                 SeasonalIcon.tileImage(character, festive: festive)
                     .resizable()
                     .frame(width: Self.tile, height: Self.tile)
-                    .saturation(character.ready ? 1 : 0)
-                    .opacity(character.ready ? 1 : 0.45)
                     .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
                     .padding(4)
                     .overlay(RoundedRectangle(cornerRadius: radius + 4, style: .continuous)
@@ -495,20 +492,9 @@ private struct AppIconPicker: View {
                                 .offset(x: 4, y: -4)
                         }
                     }
-                    .overlay(alignment: .bottom) {
-                        if !character.ready {
-                            Text(L("Soon"))
-                                .font(HUDStyle.font(10))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(Capsule().fill(Color.black.opacity(0.55)))
-                                .padding(.bottom, 8)
-                        }
-                    }
                 Text(character.title)
                     .font(HUDStyle.font(11))
-                    .foregroundStyle(picked ? HUDStyle.textGold : (character.ready ? HUDStyle.text : HUDStyle.textDim))
+                    .foregroundStyle(picked ? HUDStyle.textGold : HUDStyle.text)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -517,39 +503,8 @@ private struct AppIconPicker: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleStyle())
-        .disabled(!character.ready)
-        .accessibilityLabel(character.ready ? character.title : L("{name}, coming soon", ["name": character.title]))
+        .accessibilityLabel(character.title)
         .accessibilityAddTraits(picked ? .isSelected : [])
-    }
-}
-
-/// The app's icon, read-only (Jurgen via the iOS App Designer, 2026-12-08): the one on the home screen now,
-/// that the seasons dress it up by themselves (`SeasonalIcon`), and where its light, dark or tinted look is
-/// set, the Home Screen's Customize, as iOS keeps that choice and an app can't make it. No picker.
-private struct AppIconNote: View {
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(SeasonalIcon.currentTile)
-                .resizable()
-                .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(L("Changes with the seasons"))
-                    .font(HUDStyle.font(13))
-                    .foregroundStyle(HUDStyle.text)
-                Text(L("Halloween, Christmas, New Year and Easter dress it up for a few days, then it goes back."))
-                    .font(HUDStyle.body(12))
-                    .foregroundStyle(HUDStyle.textDim)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(L("Light, dark or tinted: touch and hold the Home Screen, tap Edit, then Customize."))
-                    .font(HUDStyle.body(12))
-                    .foregroundStyle(HUDStyle.textDim)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
