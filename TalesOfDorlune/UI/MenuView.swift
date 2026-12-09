@@ -515,7 +515,8 @@ extension PageTabs {
 /// and at its foot its corners rounded the other way, curving out into the bar it stands on. `open`:
 /// its edge only, for the stroke, with no line along its foot.
 private nonisolated struct FlaredTab: Shape {
-    static let flare: CGFloat = 6
+    /// 12 (Jurgen, 2026-12-09: the inverse curved corners where the tab meets the page should show; at 6 they were lost).
+    static let flare: CGFloat = 12
     var open = false
     /// Whether it flares at its left: not the first tab, which stands at the window's side and runs
     /// straight down into the page's (then drawn no wider than the tab on that side).

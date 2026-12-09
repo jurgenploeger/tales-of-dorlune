@@ -14,6 +14,11 @@ struct MapOverlay: View {
     /// How many rows the land you're in has, to number your cell from its north edge
     /// (`GameCoordinator.mapRows`).
     var rows = 0
+    /// What it shows out on the continent (Jurgen's design, 2026-12-08): every land with its pins (a quest's
+    /// Show on map, the carved HUD's minimap), only the land you're in with its pins (the cartoon HUD's
+    /// minimap) in a square window, or the whole world with no pins (the cartoon HUD's world map button).
+    enum Mode { case pinned, land, world }
+    var mode: Mode = .pinned
     let onClose: () -> Void
     /// The level shown when it isn't the one you're on, and its map once it's drawn.
     @State private var level: MapDef?
@@ -24,7 +29,8 @@ struct MapOverlay: View {
 
     init(session: GameSession, cave: CaveMap.Picture? = nil, levels: [MapDef] = [],
          loadLevel: @escaping @MainActor (MapDef) async -> CaveMap.Picture? = { _ in nil },
-         rows: Int = 0, onClose: @escaping () -> Void) {
+         rows: Int = 0, mode: Mode = .pinned, onClose: @escaping () -> Void) {
+        self.mode = mode
         self.session = session
         self.cave = cave
         self.levels = levels
@@ -45,7 +51,7 @@ struct MapOverlay: View {
             // where you are under it, its map below. The world's: the atlas under the bar out to the
             // frame, the time and where you are over its top (playtesting 2026-10-26).
             VStack(spacing: 0) {
-                if let cave, focus == nil {
+                if let cave, focus == nil, mode != .world {
                     // The pills over the map's top left, the compass at its top right, as on the world
                     // map, and the levels' chips along its foot where the world map's controls are; no
                     // way to the world map (the user, 2026-11-16: "The two pills should be in exactly
@@ -56,6 +62,19 @@ struct MapOverlay: View {
                         if level == nil { pills }
                     } foot: {
                         if levels.count > 1 { levelChips }
+                    }
+                    .padding([.horizontal, .bottom], 8)
+                } else if mode == .land, Content.shared.world[session.data.mapID] != nil {
+                    let land = session.data.mapID
+                    WindowTitle(Content.shared.map(land)?.name ?? session.mapName, sageInlay: true, onClose: onClose)
+                    WorldAtlas(session: session, only: land) {
+                        pills
+                    }
+                    .padding([.horizontal, .bottom], 8)
+                } else if mode == .world {
+                    WindowTitle(L("World map"), sageInlay: true, onClose: onClose)
+                    WorldAtlas(session: session, pins: false) {
+                        pills
                     }
                     .padding([.horizontal, .bottom], 8)
                 } else {
@@ -72,7 +91,8 @@ struct MapOverlay: View {
             // Taken once: the next time the map opens, it opens on where you are.
             .onAppear { session.mapFocus = nil }
             // As big as a menu window, the map filling what's left under the title.
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // One land: a square window, as big as fits (Jurgen's design).
+            .modifier(SquareWhen(on: mode == .land && (cave == nil || focus != nil)))
             .gameWindow()
             .popIn()
             .menuWindowMargins()
@@ -408,5 +428,18 @@ extension View {
             .background(Capsule().fill(HUDStyle.ink.opacity(0.88)))
             .offPaper()
             .overlay(Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 1))
+    }
+}
+
+
+/// A window square, as big as fits, or as big as a menu window.
+private struct SquareWhen: ViewModifier {
+    let on: Bool
+    func body(content: _ViewModifier_Content<Self>) -> some View {
+        if on {
+            content.aspectRatio(1, contentMode: .fit)
+        } else {
+            content.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
     }
 }

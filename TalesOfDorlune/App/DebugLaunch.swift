@@ -101,6 +101,8 @@ import SpriteKit
 ///   beaten=a+b     every monster of these lands beaten (`all`: every monster), for the weaver's capes
 ///   meet=n         once the map is on screen, the n nearest adventurers come over as strangers, so the
 ///                  nearest one's card shows Befriend, Trade (and Duel where duels are allowed)
+///   tap=<what>     with meet=: a second later, as if the nearest one's card was tapped: face (their
+///                  window) | befriend | invite | trade
 ///   quiet          footsteps switched off in Settings, and left off (so its screenshot runs last)
 ///   menu=<tab>     open that menu window: character | companions | friends | bag | quests | settings
 ///   sub=<page>     a menu window's tab: skills | titles (menu=character), daily | achievements (menu=quests),
@@ -283,6 +285,9 @@ enum DebugLaunch {
     /// Outside a debug launch, Settings > Advanced's Cartoon world (`GameSettings.cartoonWorld`), as it was
     /// when the game opened: the art already made stays as it is till the next launch.
     static let cartoonWorld: Bool = isActive ? flags["cartoonworld"] != nil : GameSettings.cartoonWorld
+    /// `seticon=<character id>`: picks that character's app icon once the game opens (`SeasonalIcon.choose`,
+    /// as Settings does; logs "SeasonalIcon: set …"), to prove the switch in the Simulator. iOS shows its notice.
+    static var setIcon: String? { flags["seticon"] }
     /// `offlinechat`: no online chat (`OnlineChat`), only the game's own adventurers and villagers.
     static var offlineChat: Bool { flags["offlinechat"] != nil }
     /// `mapall`: with worldmap, the map opens with the whole continent in view, for captures.
@@ -329,6 +334,8 @@ enum DebugLaunch {
     static var hidesHUD: Bool { flags["nohud"] != nil }
     /// `hudmenu`: the HUD's menu opened into its pages (`WorldHUD`'s `GameMenu`).
     static var opensHUDMenu: Bool { flags["hudmenu"] != nil }
+    /// `mapfilter`: with worldmap, its filter's dropdown open.
+    static var opensMapFilter: Bool { flags["mapfilter"] != nil }
     static var opensMonsterBook: Bool { flags["book"] != nil }
     /// `page=<monster>`: with book, the Monster Book opens at that monster's page.
     static var bookPage: String? { flags["page"] }
@@ -373,6 +380,8 @@ enum DebugLaunch {
     }
     /// `titlepage=settings`: the title screen opens on that page instead of its menu.
     static var titlePage: String? { flags["titlepage"] }
+    /// With `titlepage=book` (the cartoon home's storybook): `bookpage=<n>` opens it at that page (1 = the cover).
+    static var storybookPage: Int? { flags["bookpage"].map { max(0, (Int($0) ?? 1) - 1) } }
     static var opensMenuAtBottom: Bool { flags["bottom"] != nil }
     /// With `titlepage=create`: the new hero starts as `race`, `gender`, `style` and `hair` say.
     static var createRace: String? { flags["race"] }
@@ -1167,6 +1176,18 @@ enum DebugLaunch {
                 }
             }
         }
+        // `meet`: the nearest adventurer comes over and stays, so their card (`AdventurerCard`) shows.
+        if flags["meet"] != nil {
+            Task {
+                for _ in 0..<240 {
+                    try? await Task.sleep(for: .milliseconds(500))
+                    guard coordinator.isReady, coordinator.mapScene.view != nil else { continue }
+                    try? await Task.sleep(for: .seconds(1))
+                    _ = coordinator.mapScene.summonAdventurersForDebug(1)
+                    return
+                }
+            }
+        }
         // `group`: the nearest adventurers travelling together come over, in line.
         if flags["group"] != nil {
             Task {
@@ -1199,6 +1220,19 @@ enum DebugLaunch {
                         try? await Task.sleep(for: .seconds(1))
                         if let reply = coordinator.session.askAlong(first.id, roll: 1) {
                             coordinator.mapScene.adventurerSays(reply.line, first.id)
+                        }
+                    }
+                    // `tap=<what>`: as if you tapped the nearest one's card: face (their window),
+                    // befriend, invite or trade.
+                    if let what = flags["tap"], let first = met.first {
+                        try? await Task.sleep(for: .seconds(1))
+                        let who = coordinator.session.nearbyAdventurer ?? first
+                        switch what {
+                        case "face": coordinator.open(.profile(.adventurer(who)))
+                        case "befriend": coordinator.befriend(who)
+                        case "invite": coordinator.invite(who)
+                        case "trade": coordinator.trade(with: who)
+                        default: break
                         }
                     }
                     return
@@ -1592,6 +1626,9 @@ enum DebugLaunch {
                     return
                 }
             }
+        }
+        if flags["landmap"] != nil || flags["fullmap"] != nil {
+            coordinator.open(flags["landmap"] != nil ? .landMap : .fullMap)
         }
         if flags["worldmap"] != nil {
             #if DEBUG

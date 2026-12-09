@@ -1,0 +1,56 @@
+{
+  "tile": "sea-repeat-1024.png",
+  "source": "originals/sea-original.png",
+  "native_size": [
+    1254,
+    1254
+  ],
+  "fitted_size": [
+    1024,
+    1024
+  ],
+  "preparation": "downsample then symmetric64pixel edge crossfade; no colour grading",
+  "origin": [
+    0,
+    0
+  ],
+  "scale_px_per_cell": 8,
+  "opposite_edges_equal": true,
+  "master_outer_edges_exact_match": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "master_sha256": "122ae52bb4e2e5506d2a76a50ede9a3c40160610a7c780d6be9795de50b62dfe",
+  "tile_sha256": "317ae6b23b766c9636c10ce4b5d5dbbef8ebccf99dcbc37a2205c8af3e6db69b",
+  "colour_comparison": {
+    "approved05": {
+      "mean_rgb": [
+        130.51243421052632,
+        210.48009868421053,
+        231.15271381578947
+      ],
+      "mean_colour_hue_deg": 192.32465681494259,
+      "mean_colour_saturation": 0.43538437400940716
+    },
+    "previous": {
+      "mean_rgb": [
+        28.916916,
+        220.206936,
+        240.50108
+      ],
+      "mean_colour_hue_deg": 185.754913869641,
+      "mean_colour_saturation": 0.8797638829729996
+    },
+    "revision2": {
+      "mean_rgb": [
+        138.19348,
+        221.398096,
+        249.95714
+      ],
+      "mean_colour_hue_deg": 195.3318407790153,
+      "mean_colour_saturation": 0.4471312961894188
+    }
+  }
+}

@@ -298,10 +298,11 @@ enum BattlePixels {
 /// feet (120 ms, once). Buffs show no impact (the art's routing hold: no slash on a blessing). The
 /// selection rings (party cyan, opponent orange-red) replace the old ones, never stacked.
 ///
-/// Not in the repository yet: a debug launch in the cartoon world loads them from the paths in
-/// `TALES_OF_DORLUNE_SPELLFX` (the effects' selected-assets.json) and `TALES_OF_DORLUNE_SPELLART`
-/// (the cast cards' and icons'), as the map art is (`TALES_OF_DORLUNE_MAPART`). Without them nothing
-/// here runs and the pixel effects play as before.
+/// In the bundle since the art's release (Jurgen, 2026-12-08): `art/cartoon/spells/fx/<family>/<track>_0N.png`
+/// and the round icons in `art/cartoon/spells/icons/<skill>.png`, played in the cartoon world only
+/// (`DebugLaunch.cartoonWorld`). Earth's family and the earth skills' icons are still held, so they play the
+/// pixel effects. A debug launch can point `TALES_OF_DORLUNE_SPELLFX` (the effects' selected-assets.json) and
+/// `TALES_OF_DORLUNE_SPELLART` (the cast cards' and icons') at other art instead.
 @MainActor
 enum CartoonFX {
     struct Family {
@@ -329,36 +330,54 @@ enum CartoonFX {
 
     static var enabled: Bool { DebugLaunch.cartoonWorld && files != nil }
 
-    /// `family/track_0N` → its file, from the effects' selected-assets.json.
+    /// `family/track_0N` → its file: a debug launch's selected-assets.json, else the bundled set.
     private static func loadEffects() -> [String: [String: String]]? {
+        guard DebugLaunch.cartoonWorld else { return nil }
         #if DEBUG
-        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_SPELLFX"],
-              let data = FileManager.default.contents(atPath: path),
-              let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return nil }
+        if DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_SPELLFX"], !path.isEmpty {
+            guard let data = FileManager.default.contents(atPath: path),
+                  let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return nil }
+            var out: [String: [String: String]] = [:]
+            for entry in list {
+                guard let file = entry["file"] as? String, let family = entry["family"] as? String,
+                      let name = file.split(separator: "/").last?.replacingOccurrences(of: ".png", with: "") else { continue }
+                // "review-01-fire" → "fire"; "review-10-selection-rings" → "selection-rings".
+                let key = family.split(separator: "-").dropFirst(2).joined(separator: "-")
+                out[key, default: [:]][name] = file
+            }
+            return out.isEmpty ? nil : out
+        }
+        #endif
+        guard let root = Bundle.main.resourceURL?.appendingPathComponent("art/cartoon/spells/fx"),
+              let families = try? FileManager.default.contentsOfDirectory(atPath: root.path) else { return nil }
         var out: [String: [String: String]] = [:]
-        for entry in list {
-            guard let file = entry["file"] as? String, let family = entry["family"] as? String,
-                  let name = file.split(separator: "/").last?.replacingOccurrences(of: ".png", with: "") else { continue }
-            // "review-01-fire" → "fire"; "review-10-selection-rings" → "selection-rings".
-            let key = family.split(separator: "-").dropFirst(2).joined(separator: "-")
-            out[key, default: [:]][name] = file
+        for family in families {
+            let folder = root.appendingPathComponent(family)
+            for file in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where file.hasSuffix(".png") {
+                out[family, default: [:]][String(file.dropLast(4))] = folder.appendingPathComponent(file).path
+            }
         }
         return out.isEmpty ? nil : out
-        #else
-        return nil
-        #endif
     }
 
+    /// Skill → its `icon` file: a debug launch's selected-assets.json, else the bundled icons.
     private static func loadSkillArt() -> [String: [String: String]]? {
+        guard DebugLaunch.cartoonWorld else { return nil }
         #if DEBUG
-        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_SPELLART"],
-              let data = FileManager.default.contents(atPath: path),
-              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let skills = root["skills"] as? [String: [String: String]] else { return nil }
-        return skills
-        #else
-        return nil
+        if DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_SPELLART"], !path.isEmpty {
+            guard let data = FileManager.default.contents(atPath: path),
+                  let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let skills = root["skills"] as? [String: [String: String]] else { return nil }
+            return skills
+        }
         #endif
+        guard let folder = Bundle.main.resourceURL?.appendingPathComponent("art/cartoon/spells/icons"),
+              let files = try? FileManager.default.contentsOfDirectory(atPath: folder.path) else { return nil }
+        var out: [String: [String: String]] = [:]
+        for file in files where file.hasSuffix(".png") {
+            out[String(file.dropLast(4))] = ["icon": folder.appendingPathComponent(file).path]
+        }
+        return out.isEmpty ? nil : out
     }
 
     private static func textures(_ family: String, _ track: String) -> [SKTexture] {

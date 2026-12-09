@@ -96,6 +96,11 @@ final class BattleScene: SKScene {
         return ring
     }()
 
+    override func willMove(from view: SKView) {
+        super.willMove(from: view)
+        ReferenceSpells.release()
+    }
+
     override func update(_ currentTime: TimeInterval) {
         let dt = lastUpdate == 0 ? 0 : min(0.1, currentTime - lastUpdate)
         lastUpdate = currentTime
@@ -1241,6 +1246,8 @@ final class BattleScene: SKScene {
             ?? PixelSpell(cast: BattlePixels.spark, fly: nil, flyUp: nil, impact: BattlePixels.spark)
         if skill.kind == .revive {
             await castRevive(pixel, level: level, from: actorID, targets: targets, hits: hits, color: color)
+        } else if let reference = ReferenceSpells.spell(skill.id) {
+            await castReference(reference, from: actorID, targets: targets, hits: hits, heal: heal)
         } else if CartoonFX.enabled, let family = CartoonFX.family(CartoonFX.familyName(for: skill)) {
             await castCartoon(family, skill: skill, style: style, from: actorID, targets: targets, hits: hits, heal: heal,
                               lands: skill.kind.isAttack || heal)
@@ -1394,6 +1401,260 @@ final class BattleScene: SKScene {
         await pause(impacts ? peak : 0.3)
         if lands { impactAll(hits, heal: heal) }
         await pause(impacts ? 0.12 : 0.18)
+    }
+
+    /// Fire Bolt, First Aid, Power Strike and Water03 (the water spells) as the art team drew them (`ReferenceSpells`), on the
+    /// motion designer's cue sheet: frames at 60 a second from the cast banner (F0). Every wait is the
+    /// scene's own (`pause`), so a slowed scene (`fxstop`) slows it all. The HP bars stand over the
+    /// effects and the target runes are hidden while it plays; the result lands once, at its cue.
+    /// With Reduce Motion: the impact's second drawing held 150 ms at the target, no charge, flight,
+    /// ground, dash or shake.
+    private func castReference(_ spell: ReferenceSpells.Spell, from actorID: Int, targets: [BattleActor],
+                               hits: [Hit], heal: Bool) async {
+        guard let caster = actors[actorID], let impactLayer = spell.layer("impact") else {
+            impactAll(hits, heal: heal)
+            return
+        }
+        #if DEBUG
+        if let stop = referenceStopForDebug {
+            referenceStopForDebug = nil
+            run(.sequence([.wait(forDuration: stop), .run { [weak self] in self?.isPaused = true }]), withKey: "fxstop")
+        }
+        #endif
+        let still = BattlePixels.reduceMotion
+        var clock = 0
+        func at(_ frame: Int) async {
+            guard frame > clock else { return }
+            await pause(Double(frame - clock) / 60)
+            clock = frame
+        }
+        func seconds(_ frames: Int) -> TimeInterval { Double(frames) / 60 }
+        // The art's canvases are points at fieldScale 1 (actor scale 2).
+        func canvas(_ points: CGFloat, _ actor: BattleActor) -> CGFloat { points * spellScale(actor) / 2 }
+        let fx: CGFloat = 20_000
+        let everyone = [caster] + targets.filter { $0 !== caster }
+        everyone.forEach { $0.liftBar(true); $0.hideRune(true) }
+        // The turn's cyan ring too (a debug cast comes while it still shows), so no ring is stacked.
+        choosingRing.isHidden = true
+        defer {
+            everyone.forEach { $0.liftBar(false); $0.hideRune(false) }
+            choosingRing.isHidden = false
+        }
+
+        func ground(_ actor: BattleActor, frames: Int) {
+            guard let layer = spell.layer("ground") else { return }
+            // Behind the feet: over the contact shadow (-3), under the fighter.
+            // Water03's splash takes the hidden selection ring's place (`hideRune`), not stacked on it.
+            ReferenceSpells.play(layer, canvas: canvas(spell.groundCanvas ?? spell.impactCanvas, actor), at: actor.home,
+                                 duration: seconds(frames),
+                                 z: actor.zPosition - 2.5, fadeLast: seconds(8), in: stage)
+        }
+        func burst(_ actor: BattleActor, frames: Int, points: CGFloat) {
+            let size = canvas(points, actor)
+            let node = ReferenceSpells.play(impactLayer, canvas: size, at: actor.center, duration: seconds(frames), z: fx,
+                                            fadeLast: seconds(8), in: stage)
+            ReferenceSpells.glow(spell, over: node, canvas: spell.glowCanvas.map { canvas($0, actor) } ?? size,
+                                 duration: seconds(frames))
+        }
+        func charge(_ from: Int, _ to: Int) {
+            guard let layer = spell.layer("charge") else { return }
+            let size = canvas(spell.chargeCanvas, caster)
+            let node = ReferenceSpells.play(layer, canvas: size, at: caster.center, duration: seconds(to - from), z: fx, in: stage)
+            ReferenceSpells.glow(spell, over: node, canvas: spell.glowCanvas.map { canvas($0, caster) } ?? size,
+                                 duration: seconds(to - from))
+        }
+        /// Turns a sideways drawing (drawn heading right) toward `offset`, mirrored when it heads left.
+        func aim(_ node: SKNode, along offset: CGVector, extra: CGFloat = 0) {
+            let angle = atan2(offset.dy, offset.dx)
+            if offset.dx < 0 {
+                node.xScale = -1
+                node.zRotation = angle - .pi + extra
+            } else {
+                node.zRotation = angle - extra
+            }
+        }
+        /// The trail hung off the drawing's tail (`tail_socket`, in the bolt's cell), by its own attachment
+        /// point (in the trail's cell, `trailSize` across: the bolt's unless the art gives its own).
+        func addTrail(to node: SKSpriteNode, layer: ReferenceSpells.Layer, size: CGFloat, attach: CGPoint,
+                      trailSize: CGFloat? = nil) {
+            guard let trail = spell.layer("trail") else { return }
+            let socket = spell.tailSocket ?? CGPoint(x: 0.5, y: 0.5)
+            let pivot = CGPoint(x: 0.5, y: 0.5)
+            let across = trailSize ?? size
+            let child = ReferenceSpells.play(trail, canvas: across, at: .zero, duration: nil, z: -5, in: node)
+            child.position = CGPoint(x: (socket.x - pivot.x) * size - (attach.x - pivot.x) * across,
+                                     y: -((socket.y - pivot.y) * size - (attach.y - pivot.y) * across))
+        }
+        /// Reduce Motion: the impact's second drawing, held 150 ms with a flash, at each target.
+        func stillImpact() {
+            for target in targets {
+                let size = canvas(spell.impactCanvas, target)
+                let node = ReferenceSpells.play(impactLayer, canvas: size, at: target.center, duration: seconds(9), z: fx,
+                                                fadeLast: seconds(4), held: 1, in: stage)
+                ReferenceSpells.glow(spell, over: node, canvas: spell.glowCanvas.map { canvas($0, target) } ?? size,
+                                     duration: seconds(9))
+            }
+        }
+
+        switch spell.id {
+        case "fire_bolt":
+            if still {
+                await at(42)
+                stillImpact()
+                impactAll(hits, heal: heal)
+                await at(108)
+                return
+            }
+            await at(13)
+            charge(13, 42)
+            await at(42)
+            if let layer = spell.layer("projectile") {
+                let size = canvas(spell.projectileCanvas, caster)
+                for target in targets where target !== caster {
+                    let start = caster.center, end = target.center
+                    let bolt = ReferenceSpells.play(layer, canvas: size, at: start, duration: nil, z: fx, in: stage)
+                    aim(bolt, along: end - start)
+                    addTrail(to: bolt, layer: layer, size: size, attach: CGPoint(x: 0.75, y: 0.5))
+                    ReferenceSpells.glow(spell, over: bolt, canvas: size, duration: seconds(18))
+                    // 0.45u + 0.55u^1.4 over 300 ms: quick off the palm, quicker into the target.
+                    let flight = SKAction.customAction(withDuration: seconds(18)) { node, elapsed in
+                        let u = min(1, elapsed / CGFloat(seconds(18)))
+                        let p = 0.45 * u + 0.55 * pow(u, 1.4)
+                        node.position = CGPoint(x: start.x + (end.x - start.x) * p, y: start.y + (end.y - start.y) * p)
+                    }
+                    bolt.run(.sequence([flight, .removeFromParent()]), withKey: "flight")
+                }
+            }
+            await at(60)
+            for target in targets {
+                burst(target, frames: 24, points: spell.impactCanvas)
+                ground(target, frames: 24)
+            }
+            impactAll(hits, heal: heal)
+            if !UIAccessibility.isReduceMotionEnabled { shake(strength: 5) }
+            await at(108)
+        case "first_aid":
+            if still {
+                await at(36)
+                stillImpact()
+                impactAll(hits, heal: heal)
+                await at(91)
+                return
+            }
+            await at(15)
+            if let layer = spell.layer("projectile") {
+                for target in targets {
+                    let size = canvas(spell.projectileCanvas, target)
+                    let rise = ReferenceSpells.play(layer, canvas: size, at: target.home, duration: nil, z: fx, in: stage)
+                    addTrail(to: rise, layer: layer, size: size, attach: CGPoint(x: 0.5, y: 0.72))
+                    let up = SKAction.move(to: target.center, duration: seconds(21))
+                    up.timingMode = .easeOut
+                    rise.run(.sequence([up, .removeFromParent()]), withKey: "flight")
+                }
+            }
+            await at(18)
+            if !targets.contains(where: { $0 === caster }) { charge(18, 36) }
+            await at(36)
+            for target in targets {
+                burst(target, frames: 24, points: spell.impactCanvas)
+                ground(target, frames: 24)
+            }
+            impactAll(hits, heal: heal)
+            await at(91)
+        case "water":
+            // Water03 (no cue sheet of its own): charge F6 to 30, a bowed flight to F54 (placement.json's
+            // cubic arcs), the splash and the ground ring behind the feet at F54, no shake.
+            if still {
+                await at(54)
+                stillImpact()
+                impactAll(hits, heal: heal)
+                await at(102)
+                return
+            }
+            await at(6)
+            charge(6, 30)
+            await at(30)
+            if let layer = spell.layer("projectile") {
+                let size = canvas(spell.projectileCanvas, caster)
+                let trailSize = canvas(spell.trailCanvas ?? spell.projectileCanvas, caster)
+                for target in targets where target !== caster {
+                    let start = caster.center, end = target.center
+                    let line = end - start
+                    // Bowed up the screen (or right, on a steep path), a half the way's length out.
+                    var bow = CGVector(dx: -line.dy, dy: line.dx).normalized
+                    if bow.dy < 0 || (abs(bow.dy) < 0.3 && bow.dx < 0) { bow = bow * -1 }
+                    let reach = line.length * 0.5
+                    let c1 = start + line * 0.33 + bow * reach, c2 = start + line * 0.67 + bow * reach
+                    let bolt = ReferenceSpells.play(layer, canvas: size, at: start, duration: nil, z: fx, in: stage)
+                    addTrail(to: bolt, layer: layer, size: size, attach: spell.trailAttachment ?? CGPoint(x: 0.5, y: 0.5),
+                             trailSize: trailSize)
+                    ReferenceSpells.glow(spell, over: bolt, canvas: canvas(spell.travelGlowCanvas ?? spell.projectileCanvas, caster),
+                                         duration: seconds(24))
+                    let flight = SKAction.customAction(withDuration: seconds(24)) { node, elapsed in
+                        let u = min(1, elapsed / CGFloat(seconds(24)))
+                        let p = u * u * (3 - 2 * u) * 0.35 + u * 0.65
+                        let q = 1 - p
+                        let a = q * q * q, b = 3 * q * q * p, c = 3 * q * p * p, d = p * p * p
+                        node.position = CGPoint(x: a * start.x + b * c1.x + c * c2.x + d * end.x,
+                                                y: a * start.y + b * c1.y + c * c2.y + d * end.y)
+                        let tangent = CGVector(dx: 3 * q * q * (c1.x - start.x) + 6 * q * p * (c2.x - c1.x) + 3 * p * p * (end.x - c2.x),
+                                               dy: 3 * q * q * (c1.y - start.y) + 6 * q * p * (c2.y - c1.y) + 3 * p * p * (end.y - c2.y))
+                        node.xScale = 1
+                        node.zRotation = atan2(tangent.dy, tangent.dx)
+                    }
+                    bolt.run(.sequence([flight, .removeFromParent()]), withKey: "flight")
+                }
+            }
+            await at(54)
+            for target in targets {
+                burst(target, frames: 24, points: spell.impactCanvas)
+                ground(target, frames: 30)
+            }
+            impactAll(hits, heal: heal)
+            await at(102)
+        default: // power_strike
+            if still {
+                await at(24)
+                stillImpact()
+                impactAll(hits, heal: heal)
+                await at(98)
+                return
+            }
+            await at(6)
+            charge(6, 24)
+            await at(24)
+            let target = targets.first { $0 !== caster }
+            var offset = CGVector.zero
+            if let target {
+                offset = target.home - caster.home
+                let step = offset.normalized * min(offset.length * 0.6, 150)
+                caster.swing(windUp: seconds(5), strike: seconds(5))
+                caster.attackFrames(windUp: seconds(5), strike: seconds(5), toward: offset)
+                let dash = SKAction.move(to: caster.home + step, duration: seconds(10))
+                dash.timingMode = .easeIn
+                let back = SKAction.move(to: caster.home, duration: seconds(13))
+                back.timingMode = .easeOut
+                caster.run(.sequence([dash, .wait(forDuration: seconds(2)), back]), withKey: "dash")
+            }
+            await at(34)
+            if let layer = spell.layer("projectile") {
+                for hit in targets {
+                    let size = canvas(spell.projectileCanvas, hit)
+                    let slash = ReferenceSpells.play(layer, canvas: size, at: hit.center, duration: seconds(20), z: fx,
+                                                     fadeLast: seconds(8), in: stage)
+                    aim(slash, along: offset == .zero ? CGVector(dx: 1, dy: 0) : offset, extra: spell.slashRotation)
+                    ReferenceSpells.glow(spell, over: slash, canvas: size, duration: seconds(20))
+                }
+            }
+            impactAll(hits, heal: heal)
+            if !UIAccessibility.isReduceMotionEnabled { shake(strength: 6) }
+            await at(54)
+            for hit in targets {
+                burst(hit, frames: 24, points: spell.impactCanvas)
+                ground(hit, frames: 24)
+            }
+            await at(98)
+        }
     }
 
     // MARK: - Moves
@@ -1692,6 +1953,9 @@ final class BattleScene: SKScene {
     }
 
     #if DEBUG
+    /// `fxstop` for a reference spell: seconds from its first frame, set by `castForDebug`.
+    private var referenceStopForDebug: TimeInterval?
+
     private static func captureRect(_ rect: CGRect) -> [CGFloat] {
         [rect.minX, rect.minY, rect.width, rect.height]
     }
@@ -1714,8 +1978,14 @@ final class BattleScene: SKScene {
             : skill.target == .allEnemies ? foes : one
         let hits = controller.expectedHitsForDebug(skill, level: level, on: targets)
         if let stopAt {
-            speed = 0.03
-            run(.sequence([.wait(forDuration: stopAt), .run { [weak self] in self?.isPaused = true }]))
+            if ReferenceSpells.spell(skillID) != nil {
+                // Counted from the reference cast's own first frame (`castReference`), at full speed:
+                // its many awaits each hop a frame in real time, which at 3% came to seconds of drift.
+                referenceStopForDebug = stopAt
+            } else {
+                speed = 0.03
+                run(.sequence([.wait(forDuration: stopAt), .run { [weak self] in self?.isPaused = true }]))
+            }
         }
         Task { await castSkill(skill, level: level, from: hero.id, hits: hits) }
     }
@@ -2286,6 +2556,14 @@ final class BattleActor: SKNode {
 
     /// Eligible opponents show the warm rune; the rest of the time it's hidden (the user, 2026-12-02: "When it's not my
     /// turn to pick, the orange circles around the opponents can be hidden"), their contact shadow still under them.
+    /// While a reference spell plays: the HP bar over its effects (they stand at 20 000), the target
+    /// rune and ring hidden so the spell's ground replaces them rather than stacking on them.
+    func liftBar(_ on: Bool) { bar.zPosition = on ? 29_000 : 0 }
+    func hideRune(_ hidden: Bool) {
+        opposingTargetRune?.isHidden = hidden
+        ring?.isHidden = hidden
+    }
+
     func setHighlighted(_ highlighted: Bool) {
         if let opposingTargetRune {
             opposingTargetRune.colorBlendFactor = 0

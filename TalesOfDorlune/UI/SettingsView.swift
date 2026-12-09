@@ -427,54 +427,84 @@ struct SettingsView: View {
     }
 }
 
-/// The app's icon: a tile for each of `SeasonalIcon.choices`, its name under it, the one on the home screen
-/// in a gold ring; a tap puts it there (iOS says so in an alert of its own). The tiles are 44 points, iOS's
-/// rounding drawn over them as the home screen draws it.
+/// The app's icon, picked (the iOS App Designer for Jurgen, 2026-12-08; for everyone since 2026-12-09): a
+/// grid of the characters (`SeasonalIcon.characters`), each a rounded-square tile with its name under it, the
+/// one picked in a gold ring with a check; then a switch for the festive looks, which the seasons put on and
+/// take off by themselves (`SeasonalIcon.wanted`). Light, dark or tinted stays the Home Screen's own choice.
 private struct AppIconPicker: View {
-    @State private var current = UIApplication.shared.alternateIconName
+    @State private var chosen = SeasonalIcon.character.id
+    @State private var festive = SeasonalIcon.festive
+
+    static let tile: CGFloat = 60
 
     var body: some View {
-        SideScroll {
-            HStack(alignment: .top, spacing: 14) {
-                ForEach(SeasonalIcon.choices, id: \.name) { choice in
-                    let chosen = current == choice.icon
-                    Button {
-                        SeasonalIcon.choose(choice.icon)
-                        current = choice.icon
-                    } label: {
-                        VStack(spacing: 5) {
-                            Image("IconTile-\(choice.name)")
-                                .resizable()
-                                .frame(width: 44, height: 44)
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                .padding(3)
-                                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous)
-                                    .strokeBorder(chosen ? HUDStyle.gold : .clear, lineWidth: 2.5))
-                            Text(Self.title(choice.name))
-                                .font(HUDStyle.font(10))
-                                .foregroundStyle(chosen ? HUDStyle.textGold : HUDStyle.text)
-                                .lineLimit(1)
-                                .fixedSize()
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressScaleStyle())
-                    .accessibilityLabel(Self.title(choice.name))
-                    .accessibilityAddTraits(chosen ? .isSelected : [])
+        VStack(alignment: .leading, spacing: 12) {
+            // Four across on every phone, SE included (adaptive wrapped the fourth onto a row of its own there).
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: Self.tile + 8), spacing: 4, alignment: .top), count: 4),
+                      alignment: .leading, spacing: 12) {
+                ForEach(SeasonalIcon.characters) { character in
+                    tile(character)
                 }
             }
-            .padding(.vertical, 2)
+            Hairline()
+            Toggle(isOn: Binding(get: { festive }, set: { on in
+                festive = on
+                SeasonalIcon.choose(festive: on)
+            })) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(L("Festive icons"))
+                    Text(L("Halloween, Christmas, New Year and Easter dress your icon up for a few days, then it goes back."))
+                        .font(HUDStyle.font(10))
+                        .foregroundStyle(HUDStyle.textDim)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Text(L("Light, dark or tinted: touch and hold the Home Screen, tap Edit, then Customize."))
+                .font(HUDStyle.font(10))
+                .foregroundStyle(HUDStyle.textDim)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private static func title(_ name: String) -> String {
-        switch name {
-        case "Christmas": L("Christmas")
-        case "NewYear": L("New Year")
-        case "Halloween": L("Halloween")
-        case "Easter": L("Easter")
-        default: L("Classic")
+    private func tile(_ character: SeasonalIcon.Character) -> some View {
+        let picked = chosen == character.id
+        let radius = Self.tile * 0.225
+        return Button {
+            chosen = character.id
+            SeasonalIcon.choose(character)
+        } label: {
+            VStack(spacing: 6) {
+                SeasonalIcon.tileImage(character, festive: festive)
+                    .resizable()
+                    .frame(width: Self.tile, height: Self.tile)
+                    .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+                    .padding(4)
+                    .overlay(RoundedRectangle(cornerRadius: radius + 4, style: .continuous)
+                        .strokeBorder(picked ? HUDStyle.gold : .clear, lineWidth: 3))
+                    .overlay(alignment: .topTrailing) {
+                        if picked {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 11, weight: .black))
+                                .foregroundStyle(.white)
+                                .frame(width: 22, height: 22)
+                                .background(Circle().fill(HUDStyle.gold))
+                                .overlay(Circle().strokeBorder(.white, lineWidth: 2))
+                                .offset(x: 4, y: -4)
+                        }
+                    }
+                Text(character.title)
+                    .font(HUDStyle.font(11))
+                    .foregroundStyle(picked ? HUDStyle.textGold : HUDStyle.text)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(PressScaleStyle())
+        .accessibilityLabel(character.title)
+        .accessibilityAddTraits(picked ? .isSelected : [])
     }
 }
 

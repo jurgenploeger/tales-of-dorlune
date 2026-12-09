@@ -40,6 +40,8 @@ enum FairyHUD {
     static let ring = picture(warm ? "ring_warm" : "ring")
     static let level = picture(warm ? "level_warm" : "level")
     static let pane = picture("pane")
+    /// The world map button's picture (designer 2's world_map, 28 points on its 44-point ring).
+    static let worldMap = picture("world_map")
     static let capsule = picture("capsule")
     /// The share of a ring's side its blue middle takes.
     static let middle: CGFloat = 0.66

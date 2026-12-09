@@ -42,6 +42,10 @@ struct GameView: View {
                             switch overlay {
                             case .menu(let tab):
                                 MenuView(session: coordinator.session, window: tab, onClose: coordinator.closeOverlay, onQuitToTitle: coordinator.onQuitToTitle)
+                            case .landMap, .fullMap:
+                                MapOverlay(session: coordinator.session, cave: coordinator.caveMap, levels: coordinator.caveLevels,
+                                           loadLevel: coordinator.caveMap(of:), rows: coordinator.mapRows,
+                                           mode: overlay == .landMap ? .land : .world, onClose: coordinator.closeOverlay)
                             case .worldMap:
                                 MapOverlay(session: coordinator.session, cave: coordinator.caveMap, levels: coordinator.caveLevels,
                                            loadLevel: coordinator.caveMap(of:), rows: coordinator.mapRows, onClose: coordinator.closeOverlay)

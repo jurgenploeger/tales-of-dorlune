@@ -1,0 +1,189 @@
+{
+  "master": "master-revision3-6480x7664.png",
+  "master_sha256": "b7b8117cbbd98acfe3980d2e2eabdbb68a064cb34a37a6e6e6a2b1c68aff7ca0",
+  "size": [
+    6480,
+    7664
+  ],
+  "tile_size": 2048,
+  "gutter_method": "edge-clamped4pixels",
+  "reconstruction_pixel_identical": true,
+  "tiles": [
+    {
+      "file": "streaming-2048/x0000-y0000.png",
+      "content_box": [
+        0,
+        0,
+        2048,
+        2048
+      ],
+      "gutter": 4,
+      "sha256": "f37f7fc31836e81796bdfa7bc14cbffdbebc794d0e95d7c642f3511e4ab8ad40"
+    },
+    {
+      "file": "streaming-2048/x2048-y0000.png",
+      "content_box": [
+        2048,
+        0,
+        2048,
+        2048
+      ],
+      "gutter": 4,
+      "sha256": "71492912fe2569dae8fb529c9bb5234de1caee7d09cbd743d0db0381819bc26d"
+    },
+    {
+      "file": "streaming-2048/x4096-y0000.png",
+      "content_box": [
+        4096,
+        0,
+        2048,
+        2048
+      ],
+      "gutter": 4,
+      "sha256": "800c7ab5aee07f18dde8e881fb25a8f771a8b86b9c9e18b38b0acfe6df7cd1a3"
+    },
+    {
+      "file": "streaming-2048/x6144-y0000.png",
+      "content_box": [
+        6144,
+        0,
+        336,
+        2048
+      ],
+      "gutter": 4,
+      "sha256": "c1a5887428418e2c6ab84a2ae265625ee4ca521cb563a64c6c6495317f1b2b6e"
+    },
+    {
+      "file": "streaming-2048/x0000-y2048.png",
+      "content_box": [
+        0,
+        2048,
+        2048,
+        2048
+      ],
+      "gutter": 4,
+      "sha256": "bda06e2d6e9245e64881bc873e48af37ad796d8cbf9681c1c42ab1bb2e7d9e1b"
+    },
+    {
+      "file": "streaming-2048/x2048-y2048.png",
+      "content_box": [
+        2048,
+        2048,
+        2048,
+        2048
+      ],
+      "gutter": 4,
+      "sha256": "b11ebef3b38e66201331a8101e0929091791e1b35ee01e2a06a3bd562567d1e8"
+    },
+    {
+      "file": "streaming-2048/x4096-y2048.png",
+      "content_box": [
+        4096,
+        2048,
+        2048,
+        2048
+      ],
+      "gutter": 4,
+      "sha256": "506b4378c9ff84eb3b60196d4f0c061be4a1c9db4200d987bea7a88a83b141a7"
+    },
+    {
+      "file": "streaming-2048/x6144-y2048.png",
+      "content_box": [
+        6144,
+        2048,
+        336,
+        2048
+      ],
+      "gutter": 4,
+      "sha256": "e4dbeb7add932d2af458e87f3a105032321d8f2a7332e26a62c1862b2b914513"
+    },
+    {
+      "file": "streaming-2048/x0000-y4096.png",
+      "content_box": [
+        0,
+        4096,
+        2048,
+        2048
+      ],
+      "gutter": 4,
+      "sha256": "9f70ddc7e6b689bc25f23ef89e18858dcf09b07fe56aa81955d6c3a4075d58fe"
+    },
+    {
+      "file": "streaming-2048/x2048-y4096.png",
+      "content_box": [
+        2048,
+        4096,
+        2048,
+        2048
+      ],
+      "gutter": 4,
+      "sha256": "6c86c05f7f556a34ef8c0d12d3a1363a106ec90adf65e08629e994d32208ca6e"
+    },
+    {
+      "file": "streaming-2048/x4096-y4096.png",
+      "content_box": [
+        4096,
+        4096,
+        2048,
+        2048
+      ],
+      "gutter": 4,
+      "sha256": "05c85f5a16340e985bb064bca21588cb6d99c54e9d0146d3d2ff9da37a2c2249"
+    },
+    {
+      "file": "streaming-2048/x6144-y4096.png",
+      "content_box": [
+        6144,
+        4096,
+        336,
+        2048
+      ],
+      "gutter": 4,
+      "sha256": "e4dbeb7add932d2af458e87f3a105032321d8f2a7332e26a62c1862b2b914513"
+    },
+    {
+      "file": "streaming-2048/x0000-y6144.png",
+      "content_box": [
+        0,
+        6144,
+        2048,
+        1520
+      ],
+      "gutter": 4,
+      "sha256": "41a500dc152430bfb0ff7927d2fda443f86dda5e0f02fac57760ed378e9ab1f3"
+    },
+    {
+      "file": "streaming-2048/x2048-y6144.png",
+      "content_box": [
+        2048,
+        6144,
+        2048,
+        1520
+      ],
+      "gutter": 4,
+      "sha256": "d9c0b4522ef5c552ea5e011512837a28aab0b81f3ff8ac7aa4464cbbbc5c1796"
+    },
+    {
+      "file": "streaming-2048/x4096-y6144.png",
+      "content_box": [
+        4096,
+        6144,
+        2048,
+        1520
+      ],
+      "gutter": 4,
+      "sha256": "23065397ca670362349cdcc020a16155e10e5e480fd1e98683a4f3080f71c254"
+    },
+    {
+      "file": "streaming-2048/x6144-y6144.png",
+      "content_box": [
+        6144,
+        6144,
+        336,
+        1520
+      ],
+      "gutter": 4,
+      "sha256": "4b5c593a2e3145b0b24b6d72af5ce2d6d07aada539532a5d55882ee4a8134e59"
+    }
+  ]
+}

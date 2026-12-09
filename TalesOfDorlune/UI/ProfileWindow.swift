@@ -190,7 +190,7 @@ struct ProfileWindow: View {
         }
         if session.isInParty(person) { return (L("Travelling with you"), HUDStyle.green) }
         if session.isFriend(person) { return (L("Your friend"), HUDStyle.green) }
-        if person.hostile { return (L("Looking for trouble!"), Color(uiColor: Crowd.hostileColor)) }
+        if person.hostile { return (L("Looking for trouble!"), HUDStyle.hostile) }
         return nil
     }
 
