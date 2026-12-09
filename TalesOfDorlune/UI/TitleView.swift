@@ -113,7 +113,8 @@ struct TitleView: View {
                 // In the cartoon world Start sits close under the logo, the round buttons in a row under it
                 // (Jurgen, 2026-12-09, from his phone).
                 VStack(spacing: Self.cornerHome ? (wide ? 8 : 14) : (wide ? 18 : 26)) {
-                    logo
+                    // The logo's box hugs the picture here, so no empty band sits between it and Start.
+                    if Self.cornerHome { logo.fixedSize(horizontal: false, vertical: true) } else { logo }
                     startGameButton
                     if Self.cornerHome { cornerButtons }
                 }
