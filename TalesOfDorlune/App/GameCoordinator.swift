@@ -55,6 +55,10 @@ final class GameCoordinator {
         /// A banker's bank, in its own window after a word with them (`BankView`).
         case bank(String)
         case worldMap
+        /// The minimap's tap in the cartoon HUD: only the land you're in, with its pins, in a square window.
+        case landMap
+        /// The HUD's world map button: the whole world, no pins.
+        case fullMap
         case chat
         /// Swapping goods with an adventurer you're standing next to.
         case trade(Adventurer)

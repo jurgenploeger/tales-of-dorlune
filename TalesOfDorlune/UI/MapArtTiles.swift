@@ -98,7 +98,8 @@ final class MapArtTiles: ObservableObject {
         struct Entry: Codable {
             let file: String
             let content_box: [Double]
-            let stored_size: [Double]
+            /// Revision 3's manifest leaves it out: then the content and a gutter on every side.
+            let stored_size: [Double]?
             let gutter: Double
         }
         let size: [Double]
@@ -117,8 +118,10 @@ final class MapArtTiles: ObservableObject {
         let folder = url.deletingLastPathComponent()
         let size = CGSize(width: manifest.size[0], height: manifest.size[1])
         let tiles: [Tile] = manifest.tiles.compactMap { entry in
-            let m = entry.content_box, e = entry.stored_size, g = entry.gutter
-            guard m.count == 4, e.count == 2 else { return nil }
+            let m = entry.content_box, g = entry.gutter
+            guard m.count == 4 else { return nil }
+            let e = entry.stored_size ?? [m[2] + 2 * g, m[3] + 2 * g]
+            guard e.count == 2 else { return nil }
             // A gutter on every side, its edge pixels repeated where the master ends.
             let rect = CGRect(x: m[0], y: m[1], width: m[2], height: m[3])
             let drawn = CGRect(x: m[0] - g, y: m[1] - g, width: e[0], height: e[1])

@@ -1593,6 +1593,9 @@ enum DebugLaunch {
                 }
             }
         }
+        if flags["landmap"] != nil || flags["fullmap"] != nil {
+            coordinator.open(flags["landmap"] != nil ? .landMap : .fullMap)
+        }
         if flags["worldmap"] != nil {
             #if DEBUG
             // `mapquest=<quest>`: on where that quest is done, as its Show on map opens it.

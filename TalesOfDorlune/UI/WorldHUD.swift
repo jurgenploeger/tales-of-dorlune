@@ -20,7 +20,7 @@ private struct HUDMinimap: View {
             dots: session.minimapDots,
             marks: session.minimapMarks,
             tint: session.skyTint,
-            onOpen: { coordinator.open(.worldMap) }
+            onOpen: { coordinator.open(FairyHUD.enabled ? .landMap : .worldMap) }
         )
     }
 }
@@ -123,6 +123,24 @@ struct WorldHUD: View {
             VStack(alignment: .trailing, spacing: 6) {
                 HUDMinimap(coordinator: coordinator)
                     .coachTarget(.minimap)
+                // The whole world, no pins (Jurgen's design, 2026-12-08); the minimap opens the land you're in.
+                if FairyHUD.enabled {
+                    Button {
+                        SoundEffects.shared.play(.tap, volume: 0.7)
+                        menuOpen = false
+                        coordinator.open(.fullMap)
+                    } label: {
+                        FairyRoundFace(face: nil, size: 44) {
+                            if let glyph = FairyHUD.worldMap {
+                                Image(uiImage: glyph).resizable().interpolation(.high).scaledToFit()
+                                    .frame(width: 28 / 0.8, height: 28 / 0.8)
+                            }
+                        }
+                    }
+                    .buttonStyle(RoundTilePressStyle())
+                    .accessibilityLabel(L("World map"))
+                    .stepsAside(controlsHidden)
+                }
                 // The quest you follow (Track, in its window), under the minimap; a tap opens it.
                 if let quest = session.trackedQuest {
                     TrackedQuestPlate(session: session, quest: quest) {

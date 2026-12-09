@@ -23,6 +23,16 @@ struct WorldAtlas: View {
     /// A land (or a cave) to open on in place of where you are, its name picked out: a quest's Show
     /// on map (`GameSession.questPlace`).
     private let focus: String?
+    /// Only this land (the minimap's tap in the cartoon HUD, Jurgen's design, 2026-12-08): the other lands
+    /// cut out of the picture so the sea shows where they lie, only its own pins, the zoom no further out
+    /// than fits it and the middle kept over it.
+    private let only: String?
+    /// Badges, caves and locks on it; without them (the HUD's world map button) only the lands' names and you.
+    private let pins: Bool
+    /// What's kept of the picture for `only`: opaque on its cells and the sea, clear over the other lands.
+    @State private var onlyMask: CGImage?
+    /// The zoom that fits `only`, the furthest out it goes.
+    @State private var onlyFloor: CGFloat?
     @State private var selected: String?
     /// The filter's dropdown (`filterMenu`) open.
     @State private var filtering = false
@@ -148,9 +158,12 @@ struct WorldAtlas: View {
         return (low, high.col - low.col, high.row - low.row)
     }
 
-    init(session: GameSession, focus: String? = nil, @ViewBuilder topLeading: () -> some View) {
+    init(session: GameSession, focus: String? = nil, only: String? = nil, pins: Bool = true,
+         @ViewBuilder topLeading: () -> some View) {
         self.session = session
         self.focus = focus
+        self.only = only
+        self.pins = pins
         self.topLeading = AnyView(topLeading())
     }
 
@@ -167,19 +180,22 @@ struct WorldAtlas: View {
         guard let art = Self.curatedArt else { return Self.mostScale }
         return max(Self.minScale, min(Self.mostScale, 2 * art.perCell / UIScreen.main.scale))
     }
-    /// A painted world map under trial (debug launches only): the picture at the path in the environment's
-    /// `TALES_OF_DORLUNE_MAPART`, covering the same canvas of cells as the drawn one (`bounds`), shown in its
-    /// place. Pins, names and you are laid over it by cell as before; the minimap keeps the real map.
-    /// The path is a tile manifest or one picture (`MapArtTiles`): never decoded whole while shown, only its
-    /// small overview (`curated`) and the full-size tiles in view.
+    /// The painted world map (Art Designer 2's master, revision 3, 2026-12-08; Jurgen approved its release):
+    /// in the cartoon world (`DebugLaunch.cartoonWorld`) the bundled tiles in `art/cartoon/worldmap`, covering
+    /// the same canvas of cells as the drawn one (`bounds`), shown in its place. Pins, names and you are laid
+    /// over it by cell as before; the minimap keeps the real map. A debug launch can try other art by the
+    /// path in `TALES_OF_DORLUNE_MAPART` (a tile manifest or one picture, `MapArtTiles`), which wins. Never
+    /// decoded whole while shown, only its small overview (`curated`) and the full-size tiles in view.
     static let curatedArt: MapArtTiles? = {
         #if DEBUG
-        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_MAPART"]
-        else { return nil }
-        return MapArtTiles.load(path: path, columns: WorldAtlas.canvasColumns)
-        #else
-        return nil
+        if DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_MAPART"] {
+            return MapArtTiles.load(path: path, columns: WorldAtlas.canvasColumns)
+        }
         #endif
+        guard DebugLaunch.cartoonWorld,
+              let url = Bundle.main.url(forResource: "streaming-manifest", withExtension: "json",
+                                        subdirectory: "art/cartoon/worldmap") else { return nil }
+        return MapArtTiles.load(path: url.path, columns: WorldAtlas.canvasColumns)
     }()
     /// The painted map's overview, the whole of it small.
     static var curated: CGImage? { curatedArt?.overview }
@@ -287,7 +303,7 @@ struct WorldAtlas: View {
         .overlay(alignment: .bottom) {
             // Centred on one line: bottom-aligned, the round buttons sat a few points over the filter.
             HStack(alignment: .center, spacing: 8) {
-                filterMenu
+                if pins { filterMenu }
                 Spacer(minLength: 8)
                 controls.fixedSize(horizontal: true, vertical: false)
             }
@@ -300,6 +316,7 @@ struct WorldAtlas: View {
         .onAppear {
             overview.prepare()
             Self.startSea()
+            if let only { onlyMask = Self.landMask(for: only) }
             withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true }
         }
         .onDisappear { gliding?.cancel() }
@@ -375,8 +392,13 @@ struct WorldAtlas: View {
                         }
                             .frame(width: CGFloat(columns), height: CGFloat(rows), alignment: .topLeading)
                             .mask {
-                                // A painted picture's edge feathered into its surround, in cells.
-                                if seaBuilt == nil, Self.curatedSurround != nil {
+                                // One land only: the others cut out, the sea under them showing.
+                                if let onlyMask {
+                                    Image(decorative: onlyMask, scale: 1)
+                                        .interpolation(.medium)
+                                        .resizable()
+                                } else if seaBuilt == nil, Self.curatedSurround != nil {
+                                    // A painted picture's edge feathered into its surround, in cells.
                                     Rectangle().padding(Self.feather).blur(radius: Self.feather / 2)
                                 } else {
                                     Rectangle()
@@ -413,7 +435,7 @@ struct WorldAtlas: View {
         let (_, columns, rows) = bounds
         var opening = Framing()
         opening.rotation = DebugLaunch.mapTurn.map { CGFloat($0 * Double.pi / 180) } ?? (asSeen ? Self.seenTurn : 0)
-        let requestedCell = focus.flatMap { focusCell(of: $0) }
+        let requestedCell = only == nil ? focus.flatMap { focusCell(of: $0) } : nil
         let centreCell = requestedCell ?? hereCell
         let mapID = requestedCell == nil ? session.data.mapID : focus
         if let land = lands.first(where: { $0.def.id == mapID })
@@ -429,7 +451,14 @@ struct WorldAtlas: View {
             opening.scale = clamped(min(size.width * 0.8 / 150, size.height * 0.7 / 120), in: size)
         }
         if requestedCell != nil { selected = focus }
-        if DebugLaunch.mapFitAll {
+        if let box = onlyBox {
+            let fit = min(size.width * 0.9 / box.width, size.height * 0.8 / box.height)
+            onlyFloor = min(maxScale, fit)
+            opening.focus = CGPoint(x: box.midX, y: box.midY)
+            opening.rotation = 0
+            opening.scale = clamped(fit, in: size)
+        }
+        if DebugLaunch.mapFitAll || (!pins && only == nil) {
             opening.focus = CGPoint(x: CGFloat(columns) / 2, y: CGFloat(rows) / 2)
             opening.scale = clamped(min(size.width / CGFloat(columns), size.height / CGFloat(rows)), in: size)
         }
@@ -441,6 +470,53 @@ struct WorldAtlas: View {
         }
         framing = clampedFocus(opening)
         openingFrame = framing
+    }
+
+    /// `only`'s box on the picture, in cells (x east from the west edge, y south from the north edge).
+    private var onlyBox: CGRect? {
+        guard let only, let land = lands.first(where: { $0.def.id == only }) else { return nil }
+        let corner = spot(of: land.origin)
+        let width = CGFloat(max(1, land.def.width)), height = CGFloat(max(1, land.def.height))
+        return CGRect(x: corner.x - 0.5, y: corner.y + 0.5 - height, width: width, height: height)
+    }
+
+    /// Masks worked out, by land.
+    @MainActor private static var landMasks: [String: CGImage] = [:]
+    /// A pixel a cell over the canvas (`canvas`): clear where another land owns the cell, opaque on `id`'s
+    /// own and on the open sea, softened a little at the edge.
+    @MainActor private static func landMask(for id: String) -> CGImage? {
+        if let done = landMasks[id] { return done }
+        let (low, columns, rows) = canvas
+        guard columns > 0, rows > 0 else { return nil }
+        var alpha = [UInt8](repeating: 255, count: columns * rows)
+        let content = Content.shared
+        func mark(_ item: Land, _ value: UInt8) {
+            guard let region = content.regions[item.def.id] else { return }
+            let m = region.margin
+            for r in -m..<(item.def.height + m) {
+                for c in -m..<(item.def.width + m) where region.owns(GridPoint(col: c, row: r)) {
+                    let x = item.origin.col + c - low.col, y = rows - 1 - (item.origin.row + r - low.row)
+                    if x >= 0, y >= 0, x < columns, y < rows { alpha[y * columns + x] = value }
+                }
+            }
+        }
+        for item in allLands where item.def.id != id { mark(item, 0) }
+        for item in allLands where item.def.id == id { mark(item, 255) }
+        var rgba = [UInt8](repeating: 0, count: columns * rows * 4)
+        for i in 0..<(columns * rows) {
+            let a = alpha[i]
+            rgba[i * 4] = a; rgba[i * 4 + 1] = a; rgba[i * 4 + 2] = a; rgba[i * 4 + 3] = a
+        }
+        guard let provider = CGDataProvider(data: Data(rgba) as CFData),
+              let sharp = CGImage(width: columns, height: rows, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: columns * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                                  provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+        else { return nil }
+        let soft = CIImage(cgImage: sharp).clampedToExtent().applyingGaussianBlur(sigma: 0.8).cropped(to: CGRect(x: 0, y: 0, width: columns, height: rows))
+        let image = CIContext(options: [.useSoftwareRenderer: false]).createCGImage(soft, from: soft.extent) ?? sharp
+        landMasks[id] = image
+        return image
     }
 
     /// A cell's middle on the picture: cells east from its west edge, south from its north edge.
@@ -472,7 +548,7 @@ struct WorldAtlas: View {
         let (_, columns, rows) = bounds
         // At the least, the whole continent in view.
         let whole = min(size.width / CGFloat(max(1, columns)), size.height / CGFloat(max(1, rows)))
-        return min(maxScale, max(min(whole, Self.minScale), value))
+        return min(maxScale, max(onlyFloor ?? min(whole, Self.minScale), value))
     }
 
     /// Keeps the middle of the view over the continent. A framing with a number that isn't one (a
@@ -485,7 +561,8 @@ struct WorldAtlas: View {
               value.focus.x.isFinite, value.focus.y.isFinite else { return framing }
         let (_, columns, rows) = bounds
         var kept = value
-        kept.focus = CGPoint(x: min(CGFloat(columns), max(0, value.focus.x)), y: min(CGFloat(rows), max(0, value.focus.y)))
+        let box = onlyBox ?? CGRect(x: 0, y: 0, width: CGFloat(columns), height: CGFloat(rows))
+        kept.focus = CGPoint(x: min(box.maxX, max(box.minX, value.focus.x)), y: min(box.maxY, max(box.minY, value.focus.y)))
         return kept
     }
 
@@ -843,7 +920,7 @@ struct WorldAtlas: View {
         let order: [GameSession.MinimapMark.Kind] = [.lost, .questReady, .questNew, .healer, .bank, .shop, .smith, .weaver,
                                                      .barber, .guild, .waystone, .quest, .chest]
         var found: [Mark] = []
-        for land in lands where session.hasVisited(land.def.id) {
+        for land in lands where session.hasVisited(land.def.id) && (only == nil || only == land.def.id) {
             guard let spots = overview.spots[land.def.id] else { continue }
             for npc in land.def.npcs ?? [] {
                 guard let kind = session.minimapKind(for: npc), order.contains(kind), filter.shows(kind),
@@ -854,7 +931,8 @@ struct WorldAtlas: View {
         }
         // What you lost when you fell, where it lies (`LostPile`), in whichever land.
         for pile in session.lostPiles where filter.shows(.lost) {
-            guard let land = lands.first(where: { $0.def.id == pile.mapID }), let position = pile.position, position.count == 2 else { continue }
+            guard only == nil || only == pile.mapID,
+                  let land = lands.first(where: { $0.def.id == pile.mapID }), let position = pile.position, position.count == 2 else { continue }
             let grid = WorldMap.unproject(CGPoint(x: position[0], y: position[1]))
             // `Int` of a number that isn't one traps.
             guard grid.x.isFinite, grid.y.isFinite else { continue }
@@ -909,13 +987,18 @@ struct WorldAtlas: View {
 
     private var marks: [Mark] {
         // The badges first, under the names, caves and you.
-        var marks: [Mark] = badges
+        var marks: [Mark] = pins ? badges : []
         let content = Content.shared
         for land in lands {
             let def = land.def
+            if let only, only != def.id { continue }
             let middle = content.regions[def.id]?.middle ?? GridPoint(col: def.width / 2, row: def.height / 2)
-            marks.append(Mark(id: "land " + def.id, kind: .land, place: def.id,
-                              cell: GridPoint(col: land.origin.col + middle.col, row: land.origin.row + middle.row)))
+            // One land only: its name is the window's title.
+            if only == nil {
+                marks.append(Mark(id: "land " + def.id, kind: .land, place: def.id,
+                                  cell: GridPoint(col: land.origin.col + middle.col, row: land.origin.row + middle.row)))
+            }
+            guard pins else { continue }
             for exit in def.exits {
                 let crossing = Self.crossing(of: exit, in: land)
                 if content.world[exit.to] == nil, content.map(exit.to) != nil {
@@ -925,7 +1008,9 @@ struct WorldAtlas: View {
                 }
             }
         }
-        if let here = hereCell { marks.append(Mark(id: "here", kind: .here, place: session.data.mapID, cell: here)) }
+        if let here = hereCell, only == nil || Continent.owner(atWorld: here)?.id == only {
+            marks.append(Mark(id: "here", kind: .here, place: session.data.mapID, cell: here))
+        }
         // Each mark once (two roads from a land into the same cave would make two of one id, and
         // SwiftUI's ForEach can fall over on a repeated id as the marks change with the zoom).
         var seen = Set<String>()
