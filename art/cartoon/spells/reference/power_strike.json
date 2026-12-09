@@ -1,0 +1,292 @@
+{
+ "skill": "power_strike",
+ "atlas": "power_strike.png",
+ "size": [
+  1024,
+  477
+ ],
+ "layers": {
+  "charge": {
+   "cell": 256,
+   "crop": [
+    53,
+    62,
+    209,
+    214
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "fps": 12,
+   "loop": false,
+   "blend": "normal_straight_alpha",
+   "z": 10,
+   "frames": [
+    [
+     696,
+     0,
+     156,
+     152
+    ],
+    [
+     854,
+     0,
+     156,
+     152
+    ],
+    [
+     0,
+     166,
+     156,
+     152
+    ],
+    [
+     158,
+     166,
+     156,
+     152
+    ]
+   ]
+  },
+  "projectile": {
+   "cell": 256,
+   "crop": [
+    53,
+    76,
+    202,
+    190
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "fps": 12,
+   "loop": false,
+   "blend": "normal_straight_alpha",
+   "z": 10,
+   "frames": [
+    [
+     316,
+     166,
+     149,
+     114
+    ],
+    [
+     467,
+     166,
+     149,
+     114
+    ],
+    [
+     618,
+     166,
+     149,
+     114
+    ],
+    [
+     769,
+     166,
+     149,
+     114
+    ]
+   ]
+  },
+  "trail": {
+   "cell": 256,
+   "crop": [
+    53,
+    105,
+    198,
+    178
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "fps": 24,
+   "loop": false,
+   "blend": "normal_straight_alpha",
+   "z": 5,
+   "frames": [
+    [
+     608,
+     320,
+     145,
+     73
+    ],
+    [
+     755,
+     320,
+     145,
+     73
+    ],
+    [
+     0,
+     404,
+     145,
+     73
+    ],
+    [
+     147,
+     404,
+     145,
+     73
+    ]
+   ]
+  },
+  "impact": {
+   "cell": 256,
+   "crop": [
+    38,
+    45,
+    210,
+    209
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "fps": 12,
+   "loop": false,
+   "blend": "normal_straight_alpha",
+   "z": 10,
+   "frames": [
+    [
+     0,
+     0,
+     172,
+     164
+    ],
+    [
+     174,
+     0,
+     172,
+     164
+    ],
+    [
+     348,
+     0,
+     172,
+     164
+    ],
+    [
+     522,
+     0,
+     172,
+     164
+    ]
+   ]
+  },
+  "ground": {
+   "cell": 256,
+   "crop": [
+    53,
+    151,
+    203,
+    233
+   ],
+   "pivot": [
+    0.5,
+    0.75
+   ],
+   "fps": 12,
+   "loop": false,
+   "blend": "normal_straight_alpha",
+   "z": -20,
+   "frames": [
+    [
+     0,
+     320,
+     150,
+     82
+    ],
+    [
+     152,
+     320,
+     150,
+     82
+    ],
+    [
+     304,
+     320,
+     150,
+     82
+    ],
+    [
+     456,
+     320,
+     150,
+     82
+    ]
+   ]
+  },
+  "glow": {
+   "cell": 128,
+   "crop": [
+    41,
+    40,
+    89,
+    88
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "fps": 12,
+   "loop": false,
+   "blend": "screen_alpha_once",
+   "z": -10,
+   "frames": [
+    [
+     294,
+     404,
+     48,
+     48
+    ],
+    [
+     344,
+     404,
+     48,
+     48
+    ],
+    [
+     394,
+     404,
+     48,
+     48
+    ],
+    [
+     444,
+     404,
+     48,
+     48
+    ]
+   ]
+  }
+ },
+ "presentation": {
+  "charge_canvas_pt": 128,
+  "charge_anchor": "hands/chest",
+  "projectile_canvas_pt": 128,
+  "impact_canvas_pt": 146,
+  "slash_rotation_clockwise_degrees": -45
+ },
+ "reduce_motion": {
+  "impact_cell_1_based": 2,
+  "duration_ms": 150,
+  "travel": false,
+  "shake": false
+ },
+ "source": "../ART-03-power-strike/revision-3",
+ "decoded_bytes": 1953792,
+ "tail_socket": [
+  0.25,
+  0.5
+ ],
+ "heading_degrees": 0,
+ "trail_attachment": [
+  0.75,
+  0.5
+ ]
+}

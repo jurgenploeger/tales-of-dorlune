@@ -1,0 +1,294 @@
+{
+  "skill": "water",
+  "atlas": "water.png",
+  "size": [
+    1024,
+    753
+  ],
+  "layers": {
+    "charge": {
+      "cell": 256,
+      "crop": [
+        27,
+        26,
+        225,
+        229
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "fps": 12,
+      "loop": false,
+      "blend": "normal_straight_alpha",
+      "z": 10,
+      "frames": [
+        [
+          2,
+          2,
+          198,
+          203
+        ],
+        [
+          204,
+          2,
+          198,
+          203
+        ],
+        [
+          406,
+          2,
+          198,
+          203
+        ],
+        [
+          608,
+          2,
+          198,
+          203
+        ]
+      ]
+    },
+    "projectile": {
+      "cell": 256,
+      "crop": [
+        27,
+        61,
+        223,
+        192
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "fps": 12,
+      "loop": true,
+      "blend": "normal_straight_alpha",
+      "z": 10,
+      "frames": [
+        [
+          596,
+          209,
+          196,
+          131
+        ],
+        [
+          796,
+          209,
+          196,
+          131
+        ],
+        [
+          2,
+          416,
+          196,
+          131
+        ],
+        [
+          202,
+          416,
+          196,
+          131
+        ]
+      ]
+    },
+    "trail": {
+      "cell": 256,
+      "crop": [
+        29,
+        76,
+        228,
+        180
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "fps": 24,
+      "loop": true,
+      "blend": "normal_straight_alpha",
+      "z": 5,
+      "frames": [
+        [
+          202,
+          551,
+          199,
+          104
+        ],
+        [
+          405,
+          551,
+          199,
+          104
+        ],
+        [
+          608,
+          551,
+          199,
+          104
+        ],
+        [
+          811,
+          551,
+          199,
+          104
+        ]
+      ]
+    },
+    "impact": {
+      "cell": 256,
+      "crop": [
+        28,
+        27,
+        222,
+        230
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "fps": 12,
+      "loop": false,
+      "blend": "normal_straight_alpha",
+      "z": 10,
+      "frames": [
+        [
+          810,
+          2,
+          194,
+          203
+        ],
+        [
+          2,
+          209,
+          194,
+          203
+        ],
+        [
+          200,
+          209,
+          194,
+          203
+        ],
+        [
+          398,
+          209,
+          194,
+          203
+        ]
+      ]
+    },
+    "ground": {
+      "cell": 256,
+      "crop": [
+        18,
+        98,
+        214,
+        224
+      ],
+      "pivot": [
+        0.5,
+        0.75
+      ],
+      "fps": 12,
+      "loop": false,
+      "blend": "normal_straight_alpha",
+      "z": -20,
+      "frames": [
+        [
+          402,
+          416,
+          196,
+          126
+        ],
+        [
+          602,
+          416,
+          196,
+          126
+        ],
+        [
+          802,
+          416,
+          196,
+          126
+        ],
+        [
+          2,
+          551,
+          196,
+          126
+        ]
+      ]
+    },
+    "glow": {
+      "cell": 128,
+      "crop": [
+        12,
+        29,
+        116,
+        99
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "fps": 12,
+      "loop": false,
+      "blend": "screen_alpha_once",
+      "z": -10,
+      "frames": [
+        [
+          2,
+          681,
+          104,
+          70
+        ],
+        [
+          110,
+          681,
+          104,
+          70
+        ],
+        [
+          218,
+          681,
+          104,
+          70
+        ],
+        [
+          326,
+          681,
+          104,
+          70
+        ]
+      ]
+    }
+  },
+  "presentation": {
+    "charge_canvas_pt": 96,
+    "projectile_canvas_pt": 88,
+    "trail_canvas_pt": 80,
+    "impact_canvas_pt": 88,
+    "ground_canvas_pt": 80,
+    "glow_canvas_pt": 104,
+    "travel_glow_canvas_pt": 56
+  },
+  "reduce_motion": {
+    "impact_cell_1_based": 2,
+    "duration_ms": 150,
+    "travel": false,
+    "shake": false
+  },
+  "source": "..",
+  "decoded_bytes": 3084288,
+  "tail_socket": [
+    0.25,
+    0.5
+  ],
+  "heading_degrees": 0,
+  "trail_attachment": [
+    0.86,
+    0.5
+  ]
+}
