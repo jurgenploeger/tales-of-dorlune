@@ -297,21 +297,15 @@ struct WorldAtlas: View {
         }
         // As far in from the corner as everything else over the map (16).
         .overlay(alignment: .topTrailing) { compass.padding(.top, 10).padding(.trailing, 16) }
-        // The controls along the bottom: what's shown at the left, the buttons in a row at the right
-        // ("The filter dropdown should be bottom left. The three controls on the bottom right should
-        // be horizontal with the user first, then minus, then plus").
-        .overlay(alignment: .bottom) {
-            // Centred on one line: bottom-aligned, the round buttons sat a few points over the filter.
-            HStack(alignment: .center, spacing: 8) {
-                if pins { filterMenu }
-                Spacer(minLength: 8)
-                controls.fixedSize(horizontal: true, vertical: false)
-            }
-            // 14 round the row and each button's 2-point tap margin: every edge you see 16 from the
-            // window's, foot and sides alike (the user, 2026-11-11: "The margins around the dropdown
-            // and bottom controls is not the same from the modal edges"; the safe area's inset and
-            // a second padding round the buttons had put the row 33 from the foot).
-            .padding(14)
+        // What's shown at the bottom left; the buttons in a column at the bottom right, where you are
+        // over zoom in over zoom out (Jurgen, 2026-12-10: the row of three moved into a column, clear of
+        // the filter). 14 round each and each button's 2-point tap margin: every edge you see 16 from the
+        // window's, foot and sides alike (the user, 2026-11-11).
+        .overlay(alignment: .bottomLeading) {
+            if pins { filterMenu.padding(14).padding(.trailing, 58) }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            controls.fixedSize().padding(14)
         }
         .onAppear {
             overview.prepare()
@@ -701,15 +695,15 @@ struct WorldAtlas: View {
         .accessibilityLabel(isNorthUp ? L("Turn the map as you see the land") : L("Turn the map north up"))
     }
 
-    /// The map's buttons in a row at the bottom right, in reach of a thumb: where you are, zoom out,
-    /// zoom in.
+    /// The map's buttons in a column at the bottom right, in reach of a thumb: where you are, zoom in,
+    /// zoom out.
     private var controls: some View {
         // Close together (the user, 2026-11-16: "The gaps between these buttons should be way smaller"):
         // 8 points between their faces, each 2 in from its 44-point frame's edge.
-        HStack(spacing: 4) {
+        VStack(spacing: 4) {
             mapButton(IconImage(.user, size: 16), label: L("Where you are")) { centreOnHere() }
-            mapButton(Text("−").font(HUDStyle.title(18)), label: L("Zoom out")) { zoom(by: 1 / 1.6) }
             mapButton(Text("+").font(HUDStyle.title(18)), label: L("Zoom in")) { zoom(by: 1.6) }
+            mapButton(Text("−").font(HUDStyle.title(18)), label: L("Zoom out")) { zoom(by: 1 / 1.6) }
         }
     }
 
@@ -760,11 +754,12 @@ struct WorldAtlas: View {
                         .rotationEffect(.degrees(filtering ? 180 : 0))
                 }
                 .font(HUDStyle.font(12))
-                .foregroundStyle(HUDStyle.ink)
+                .foregroundStyle(PaperInk.fixed(HUDStyle.cream))
                 .frame(minHeight: 40)
             }
-            .background(GlossyCapsule(tint: HUDStyle.gold, pressed: filtering))
-            .shadow(color: .black.opacity(0.3), radius: 2, x: 0, y: 1)
+            // Style A in the HUD's brown, as the round buttons beside it (Jurgen, 2026-12-10: the yellow
+            // pill with its white keyline was the old look).
+            .background(BrownCapsule(pressed: filtering))
             // 44 to tap, its face 2 in all round as the round buttons' is, so the row's edges line up.
             .padding(2)
             .contentShape(Capsule())
@@ -1433,5 +1428,34 @@ struct HereMarker: View {
             guard !reduceMotion else { return }
             withAnimation(.easeOut(duration: 1.6).repeatForever(autoreverses: false)) { ping = true }
         }
+    }
+}
+
+/// Style A's capsule in the cartoon HUD's brown (`ring_warm`'s own shades): a dark edge, a thin honey line
+/// inside it as the round buttons' band, a shine across its top and a soft warm glow round it. For a
+/// light label: the map's filter.
+struct BrownCapsule: View {
+    var pressed = false
+
+    var body: some View {
+        GeometryReader { proxy in
+            let height = proxy.size.height, width = proxy.size.width
+            Capsule()
+                .fill(LinearGradient(colors: [Color(red: 0.45, green: 0.27, blue: 0.13),
+                                              Color(red: 0.34, green: 0.19, blue: 0.09)],
+                                     startPoint: .top, endPoint: .bottom))
+                .overlay(Capsule().strokeBorder(Color(red: 0.29, green: 0.16, blue: 0.02), lineWidth: 2))
+                .overlay(Capsule().inset(by: 2).strokeBorder(Color(red: 0.8, green: 0.62, blue: 0.39).opacity(0.85), lineWidth: 1.5))
+                .overlay(alignment: .top) {
+                    Capsule().fill(.white.opacity(0.16))
+                        .frame(width: max(0, width - height * 0.9), height: height * 0.2)
+                        .padding(.top, height * 0.12)
+                }
+                .brightness(pressed ? RoundTile.pressedDarken : 0)
+                .shadow(color: Color(red: 0.96, green: 0.8, blue: 0.5).opacity(0.35), radius: 4)
+                .shadow(color: .black.opacity(0.35), radius: 2, x: 0, y: 2)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

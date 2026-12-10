@@ -471,28 +471,36 @@ enum CartoonFX {
         return duration
     }
 
-    /// A selection ring turning through its drawings (0.12 s each) with its light added over it; Reduce
-    /// Motion holds one.
+    /// A selection ring, one drawing held (its size never changes), its light over it brightening and
+    /// dimming on a calm 2.2 s sine (1.1 s up, 1.1 s down), every ring on the battle's one clock
+    /// (`ringPulse(at:)`), so the party's cyan and the opponents' orange peak together; Reduce Motion
+    /// holds the light at its midpoint. (Till 0.9.336 ring and light turned through their four drawings
+    /// at 0.12 s each, a 0.48 s loop each started on its own: Jurgen, 2026-12-10, IMG_8340, "too fast".)
     static func ring(_ frames: [SKTexture], glow: [SKTexture], size: CGSize) -> SKSpriteNode {
-        let ring = SKSpriteNode(texture: frames[0], size: size)
+        let ring = SKSpriteNode(texture: frames[min(heldFrame, frames.count - 1)], size: size)
         if !glow.isEmpty {
-            let light = SKSpriteNode(texture: glow[0], size: size)
+            let light = SKSpriteNode(texture: glow[min(heldFrame, glow.count - 1)], size: size)
             light.blendMode = .add
-            light.alpha = 0.6
+            light.alpha = ringPulse.mid
             light.zPosition = 0.1
             ring.addChild(light)
-            if BattlePixels.reduceMotion {
-                light.texture = glow[min(heldFrame, glow.count - 1)]
-            } else {
-                light.run(.repeatForever(.animate(with: glow, timePerFrame: 0.12)))
+            if !BattlePixels.reduceMotion {
+                light.alpha = ringPulse(at: CACurrentMediaTime())
+                light.run(.repeatForever(.customAction(withDuration: 1) { node, _ in
+                    node.alpha = ringPulse(at: CACurrentMediaTime())
+                }), withKey: "pulse")
             }
         }
-        if BattlePixels.reduceMotion {
-            ring.texture = frames[min(heldFrame, frames.count - 1)]
-        } else {
-            ring.run(.repeatForever(.animate(with: frames, timePerFrame: 0.12)))
-        }
         return ring
+    }
+
+    /// The rings' light: its period, and the alpha it swings round and by.
+    static let ringPulse = (period: 2.2, mid: CGFloat(0.6), swing: CGFloat(0.2))
+
+    /// The rings' light at `time` on the one shared clock (the media clock), a full sine eased in and out.
+    static func ringPulse(at time: CFTimeInterval) -> CGFloat {
+        let phase = time.truncatingRemainder(dividingBy: ringPulse.period) / ringPulse.period
+        return ringPulse.mid - ringPulse.swing * CGFloat(cos(2 * .pi * phase))
     }
 
     /// The bolt from `start` to `end`, its drawings looping as it flies; it's drawn heading right, so

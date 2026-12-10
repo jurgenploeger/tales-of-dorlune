@@ -90,9 +90,10 @@ struct MapOverlay: View {
             }
             // Taken once: the next time the map opens, it opens on where you are.
             .onAppear { session.mapFocus = nil }
-            // As big as a menu window, the map filling what's left under the title.
-            // One land: a square window, as big as fits (Jurgen's design).
-            .modifier(SquareWhen(on: mode == .land && (cave == nil || focus != nil)))
+            // As big as a menu window, the map filling what's left under the title: every map, a land's
+            // too, the same tall window as a cave's (Jurgen, 2026-12-10, IMG_8335 beside IMG_8343; a land's
+            // was a square till 0.9.336).
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .gameWindow()
             .popIn()
             .menuWindowMargins()
@@ -428,18 +429,5 @@ extension View {
             .background(Capsule().fill(HUDStyle.ink.opacity(0.88)))
             .offPaper()
             .overlay(Capsule().strokeBorder(.white.opacity(0.18), lineWidth: 1))
-    }
-}
-
-
-/// A window square, as big as fits, or as big as a menu window.
-private struct SquareWhen: ViewModifier {
-    let on: Bool
-    func body(content: _ViewModifier_Content<Self>) -> some View {
-        if on {
-            content.aspectRatio(1, contentMode: .fit)
-        } else {
-            content.frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
     }
 }

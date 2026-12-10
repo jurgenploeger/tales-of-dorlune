@@ -56,6 +56,25 @@ final class SeeThrough {
         return found
     }
 
+    /// The tall scenery sorted in front of `depth` whose picture reaches into `rect` at all (past its
+    /// empty sides): what must stay in front of a walker lifted over the land's edge fog
+    /// (`ContinentScene.liftOutOfTheDark`).
+    func standing(over rect: CGRect, nearerThan depth: CGFloat) -> [SKSpriteNode] {
+        guard Self.isSane(rect) else { return [] }
+        var found: [SKSpriteNode] = []
+        var seen = Set<ObjectIdentifier>()
+        let low = Self.key(rect.minX, rect.minY), high = Self.key(rect.maxX, rect.maxY)
+        for col in low.col...high.col {
+            for row in low.row...high.row {
+                for node in talls[GridPoint(col: col, row: row)] ?? [] where node.zPosition > depth && !node.isHidden && node.parent != nil {
+                    guard seen.insert(ObjectIdentifier(node)).inserted else { continue }
+                    if node.frame.insetBy(dx: node.frame.width * 0.12, dy: 0).intersects(rect) { found.append(node) }
+                }
+            }
+        }
+        return found
+    }
+
     /// Whether someone standing on `cell` of `map` would be hidden by something in front of them.
     func hides(_ cell: GridPoint, on map: WorldMap) -> Bool {
         let feet = map.center(of: cell)

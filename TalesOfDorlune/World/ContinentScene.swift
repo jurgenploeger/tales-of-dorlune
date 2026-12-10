@@ -1998,17 +1998,32 @@ final class ContinentScene: SKScene {
         nodes += land.stage.crowd?.walkers ?? []
         nodes += land.stage.closedWalls
         var seen = Set<ObjectIdentifier>()
+        // A land's own nodes (its people, walls, scenery) sort in its points: their depth less its shift
+        // (`LandStage.world`'s zPosition), so they're lifted by the continent's depth, as you are.
+        let below = land.shift.dy
         for node in nodes where node.parent != nil {
             let key = ObjectIdentifier(node)
             seen.insert(key)
-            let world = node === player || node === follower || allies.contains(where: { $0.node === node || $0.pet === node })
-                ? node.position : node.position + land.shift
+            let ours = node === player || node === follower || allies.contains(where: { $0.node === node || $0.pet === node })
+            let offset = ours ? 0 : below
+            let world = ours ? node.position : node.position + land.shift
             let cell = Self.cell(at: world)
             let distance = edgeDistance(of: cell)
-            let own = liftedNodes[key].map { node.zPosition >= LandEdge.darknessZ ? $0.z : node.zPosition } ?? node.zPosition
+            let own = liftedNodes[key].map { node.zPosition - offset >= LandEdge.darknessZ ? $0.z : node.zPosition } ?? node.zPosition
             if distance < LandEdge.fade {
                 liftedNodes[key] = (node, own)
-                node.zPosition = LandEdge.lifted(own)
+                node.zPosition = LandEdge.lifted(own - offset) + offset
+                // What stands in front of them (a signpost, a tree, a house) is lifted too, in the same
+                // order, so they stay behind it (IMG_8339: lifted alone, the hero drew over the post he
+                // stood behind, near the land's edge).
+                let feet = ours ? land.stage.local(node.position) : node.position
+                for prop in land.stage.scenery(inFrontOf: feet, depth: own - offset + below) {
+                    let propKey = ObjectIdentifier(prop)
+                    guard seen.insert(propKey).inserted else { continue }
+                    let propOwn = liftedNodes[propKey]?.z ?? prop.zPosition
+                    liftedNodes[propKey] = (prop, propOwn)
+                    prop.zPosition = LandEdge.lifted(propOwn - below) + below
+                }
             } else if liftedNodes.removeValue(forKey: key) != nil {
                 node.zPosition = own
             }
