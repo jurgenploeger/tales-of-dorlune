@@ -690,7 +690,8 @@ enum HillArt {
             SKUniform(name: "u_flatMean", vectorFloat4: flatTile?.mean ?? SIMD4(1, 1, 1, 1)),
             // The cartoon cliffs (`DebugLaunch.cliffStyle` "toon"): its terraces' step in points, 1 if drawn so.
             SKUniform(name: "u_toon", vectorFloat4: SIMD4(Float(hill.terrace ?? 44),
-                                                          DebugLaunch.cartoonWorld && DebugLaunch.cliffStyle == "toon" && rockTile != nil ? 1 : 0, 0, 0)),
+                                                          DebugLaunch.cartoonWorld && DebugLaunch.cliffStyle == "toon" && rockTile != nil ? 1 : 0,
+                                                          Self.isGreen(flatTile?.mean) ? 1 : 0, 0)),
         ]
         shader.attributes = [
             SKAttribute(name: "a_box", type: .vectorFloat4),
@@ -830,6 +831,12 @@ enum HillArt {
     static let rampGround: Double = 8
 
     /// A tile's average colour, 0...1 (premultiplied pixels' sum over their alpha's), nil if it's clear.
+    /// Whether a ground's average colour is green (the grass lands), for the cartoon cliffs' warmer rock.
+    private static func isGreen(_ mean: SIMD4<Float>?) -> Bool {
+        guard let mean else { return false }
+        return mean.y > mean.x * 1.05 && mean.y > mean.z * 1.15
+    }
+
     private static func meanColour(_ image: CGImage) -> SIMD4<Float>? {
         let width = image.width, height = image.height
         guard width > 0, height > 0, let pixels = PixelImage.pixels(of: image, width: width, height: height) else { return nil }
@@ -882,33 +889,46 @@ enum HillArt {
             bool smooth = false;
             float rise01 = fract(lift / u_toon.x);
             float edge = u_cliff.x * 0.66;
+            // The cartoon cliffs' rock: the land's own hue (leaning toward its ground's colour, in shade); on a green
+            // land a warm olive-brown (`u_toon.z`; grey-mauve read washed out on the grass, the designer, 2026-12-10).
+            vec3 toonRock = mix(texture2D(u_rock, fract(onScreen)).rgb, u_flatMean.rgb * 0.72, 0.4 * u_cliff.w);
+            toonRock = mix(toonRock, vec3(0.47, 0.38, 0.21), 0.7 * u_toon.z);
             if (u_cliff.y > 0.5 && steep > u_cliff.x + 6.0) {
                 vec3 rock = texture2D(u_rock, fract(onScreen)).rgb;
                 if (u_toon.y > 0.5) {
-                    // The land's own hue: the rock leans toward its ground's colour, in shade.
-                    rock = mix(rock, u_flatMean.rgb * 0.72, 0.4 * u_cliff.w);
-                    // Cartoon: the face graded from shade at its foot to a lighter lip under the level above,
-                    // with a few soft upright cracks.
+                    rock = toonRock;
+                    // Graded from shade at its foot to a lighter lip under the level above.
                     float face = clamp((rise01 - 0.1) / 0.9, 0.0, 1.0);
-                    float grade = mix(0.8, 1.08, smoothstep(0.0, 0.9, face));
-                    float crack = fract(onScreen.x * 2.3 + 0.37 * sin(onScreen.x * 7.1));
-                    grade *= mix(0.88, 1.0, smoothstep(0.0, 0.06, crack) * smoothstep(1.0, 0.9, crack));
+                    float grade = mix(0.8 - 0.14 * u_toon.z, 1.08, smoothstep(0.0, 0.9, face));
+                    // Cracks out of rhythm: each slot's own place, width, depth and length, some slots none, a
+                    // little lean (regular ones read as curtain pleats, the designer, 2026-12-10).
+                    float x = onScreen.x * 1.7 + 0.22 * sin(onScreen.x * 2.3 + face * 2.0);
+                    float slot = floor(x);
+                    float r = fract(sin(slot * 12.9898 + 4.1) * 43758.5453);
+                    float lean = (fract(r * 11.3) - 0.5) * 0.3 * (face - 0.5);
+                    float width = 0.025 + 0.05 * fract(r * 7.13);
+                    float from = fract(r * 9.1) * 0.45;
+                    float crack = (1.0 - smoothstep(width * 0.5, width, abs(fract(x) - 0.2 - 0.6 * fract(r * 3.3) - lean)))
+                        * step(0.3, fract(r * 5.3)) * smoothstep(from, from + 0.08, face)
+                        * (1.0 - smoothstep(from + 0.35 + 0.4 * fract(r * 2.9), from + 0.45 + 0.4 * fract(r * 2.9), face));
+                    grade *= 1.0 - (0.1 + 0.12 * fract(r * 3.7)) * crack;
+                    // A few chips aslant.
+                    float d = (onScreen.x + onScreen.y * 0.8) * 2.1;
+                    float chipSlot = floor(d);
+                    float q = fract(sin(chipSlot * 78.233 + floor(onScreen.x * 1.1) * 3.7) * 24634.6345);
+                    float along = fract((onScreen.x - onScreen.y * 0.8) * 1.3 + q);
+                    float chip = (1.0 - smoothstep(0.012, 0.03, abs(fract(d) - 0.5)))
+                        * step(0.72, q) * step(along, 0.18) * step(0.15, face) * step(face, 0.85);
+                    grade *= 1.0 - 0.16 * chip;
                     rock *= grade;
                 }
                 paint = vec4(rock * paint.a, paint.a);
                 smooth = u_lean.w > 0.5;
             } else if (u_toon.y > 0.5 && u_cliff.y > 0.5 && steep > edge && paint.a > 0.5) {
-                // Where a face eases into the level above, a lit lip and a dark ink line along the grass; where it
-                // eases into the ground at its foot, soft shade.
-                vec3 rock = mix(texture2D(u_rock, fract(onScreen)).rgb, u_flatMean.rgb * 0.72, 0.4 * u_cliff.w);
+                // Where a face eases into the ground at its foot, soft shade.
                 float s = clamp((steep - edge) / (u_cliff.x + 6.0 - edge), 0.0, 1.0);
-                if (rise01 > 0.86 || rise01 < 0.015) {
-                    vec3 ink = rock * 0.38;
-                    vec3 lip = min(vec3(1.0), rock * 1.25 + 0.05);
-                    paint.rgb = (s < 0.3 ? ink : lip) * paint.a;
-                    smooth = true;
-                } else if (rise01 > 0.1 && rise01 < 0.3) {
-                    paint.rgb = mix(paint.rgb, rock * 0.62 * paint.a, 0.3 + 0.4 * s);
+                if (rise01 > 0.1 && rise01 < 0.3) {
+                    paint.rgb = mix(paint.rgb, toonRock * 0.62 * paint.a, 0.3 + 0.4 * s);
                     smooth = true;
                 }
             } else if (u_cliff.w > 0.5 && steep > u_cliff.z && paint.a > 0.99) {
@@ -926,6 +946,17 @@ enum HillArt {
                     grain = u_flatMean.rgb + (grain - u_flatMean.rgb) * 0.45;
                     paint.rgb = min(vec3(1.0), grain * colour / max(u_flatMean.rgb, vec3(0.02)));
                 }
+            }
+            if (u_toon.y > 0.5 && u_cliff.y > 0.5 && paint.a > 0.5) {
+                // The face's top edge inked as the props are: an even dark-brown line, by height alone and faded in
+                // by steepness, so it runs smooth (thresholded per pixel it read as torn paper, the designer,
+                // 2026-12-10), with a lit lip just under it.
+                float onFace = smoothstep(edge * 0.6, edge, steep);
+                float ink = (smoothstep(0.925, 0.94, rise01) + 1.0 - smoothstep(0.008, 0.02, rise01)) * onFace;
+                float lip = smoothstep(0.85, 0.87, rise01) * (1.0 - smoothstep(0.905, 0.92, rise01)) * onFace;
+                paint.rgb = mix(paint.rgb, min(vec3(1.0), toonRock * 1.25 + 0.05) * paint.a, 0.7 * lip);
+                paint.rgb = mix(paint.rgb, vec3(0.22, 0.14, 0.08) * paint.a, clamp(ink, 0.0, 1.0));
+                if (ink + lip > 0.01) { smooth = true; }
             }
             float facing = (u_sun.z - hx * u_sun.x - hy * u_sun.y) / sqrt(hx * hx + hy * hy + 1.0);
             float lit = u_look.x + (1.0 - u_look.x) * max(0.0, facing) / u_sun.z;
