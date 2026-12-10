@@ -193,7 +193,7 @@ struct WorldHUD: View {
                             Text(L("Talk to {name}", ["name": npc.name]))
                         }
                     }
-                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
+                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, gel: .brown))
                     .transition(.scale(scale: 0.7, anchor: .bottomTrailing).combined(with: .opacity))
                     .stepsAside(controlsHidden || following)
                 } else if session.nearbyPile != nil {
@@ -203,7 +203,7 @@ struct WorldHUD: View {
                     } label: {
                         Text(L("Pick up your things"))
                     }
-                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
+                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, gel: .brown))
                     .transition(.scale(scale: 0.7, anchor: .bottomTrailing).combined(with: .opacity))
                     .stepsAside(controlsHidden || following)
                 } else if let bid = session.pendingBid, !session.bidOpen {
@@ -214,7 +214,7 @@ struct WorldHUD: View {
                     } label: {
                         Text(L("Trade with {name}", ["name": bid.buyer.name]))
                     }
-                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold))
+                    .buttonStyle(PixelButtonStyle(tint: HUDStyle.gold, gel: .brown))
                     .transition(.scale(scale: 0.7, anchor: .bottomTrailing).combined(with: .opacity))
                     .stepsAside(controlsHidden || following)
                 } else if let adventurer = session.nearbyAdventurer {

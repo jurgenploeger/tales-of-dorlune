@@ -436,9 +436,11 @@ struct FairyKnob: View {
 // MARK: - Gel buttons and the home screen
 
 /// A gel capsule's colour (Art Designer 2's production 04, approved look): blue for every button, gold for
-/// the title's Continue, green to confirm, danger for a risk or a loss; grey when it can't be used.
+/// the title's Continue, green to confirm, danger for a risk or a loss; grey when it can't be used. Brown for
+/// the HUD's own action buttons (Talk to, Open, Pick up, Trade), the round HUD buttons' warm brown (the iOS App
+/// Designer, 2026-12-10: "do not leave that button blue, and do not make it gold either").
 enum GelColour: String {
-    case blue, gold, green, danger
+    case blue, gold, green, danger, brown
 
     /// The button's tint as a gel: green and the warning tints as theirs, everything else blue.
     static func `for`(_ tint: Color) -> GelColour {
@@ -456,6 +458,7 @@ enum GelColour: String {
         case .gold: Color(red: 0.420, green: 0.235, blue: 0.020)
         case .green: Color(red: 0.039, green: 0.235, blue: 0.067)
         case .danger: Color(red: 0.333, green: 0.035, blue: 0.020)
+        case .brown: Color(red: 0.149, green: 0.078, blue: 0.031)
         }
     }
 }

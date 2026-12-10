@@ -18,6 +18,11 @@ look approved in production 04), each file checked against its manifest's SHA-25
         Blue without its two painted sparkles, for the small buttons that aren't a screen's main choice
         (Jurgen, 2026-12-08: the stars only on the important buttons): each sparkle's pixels, and a little
         round them, filled across each row from the gel either side (`unsparkle`).
+    art/cartoon/buttons/gel-brown-<state>-h<34|44|56>.png
+        The plain blue recoloured to the HUD's warm brown, as the round HUD faces are (`cartoon_hud.warm`),
+        for the HUD's action buttons (Talk to, Open, Pick up, Trade): the iOS App Designer, 2026-12-10,
+        "round brown HUD buttons ... do not leave that button blue, and do not make it gold either".
+        `--brown` makes only these, from the plain blue already in art/cartoon/buttons.
     art/cartoon/hud/chip_<coin|sun|moon|location_pin>.png
         The brown HUD chips' pictures (chip-icons review 01, Art Designer 2), 34 points tall at 3 pixels a
         point (`FairyHUD.chipIcon`): the gold coin with its star wherever gold is shown (Jurgen, 2026-12-08:
@@ -80,6 +85,17 @@ def unsparkle(image):
     return Image.fromarray(out.round().clip(0, 255).astype("uint8"), "RGBA")
 
 
+def brown(caps):
+    """gel-brown-* from gel-blue-*-plain (already written), recoloured by `cartoon_hud.warm`."""
+    from cartoon_hud import warm
+    for name in sorted(caps):
+        if name.startswith("gel-blue-") and name.endswith("-plain"):
+            out = name.replace("gel-blue-", "gel-brown-").removesuffix("-plain")
+            warm(Image.open(os.path.join(BUTTON_OUT, name + ".png")).convert("RGBA")) \
+                .save(os.path.join(BUTTON_OUT, out + ".png"), optimize=True)
+            caps[out] = caps[name]
+
+
 def main():
     os.makedirs(HOME_OUT, exist_ok=True)
     os.makedirs(BUTTON_OUT, exist_ok=True)
@@ -102,6 +118,7 @@ def main():
         if name.startswith("gel-blue-") and "disabled" not in name:
             unsparkle(Image.open(source)).save(os.path.join(BUTTON_OUT, name + "-plain.png"), optimize=True)
             caps[name + "-plain"] = caps[name]
+    brown(caps)
     with open(os.path.join(BUTTON_OUT, "buttons.json"), "w") as out:
         json.dump(caps, out, indent=1, sort_keys=True)
         out.write("\n")
@@ -114,4 +131,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--brown" in sys.argv:
+        path = os.path.join(BUTTON_OUT, "buttons.json")
+        caps = json.load(open(path))
+        brown(caps)
+        with open(path, "w") as out:
+            json.dump(caps, out, indent=1, sort_keys=True)
+            out.write("\n")
+        print("buttons: brown gels from the plain blue")
+    else:
+        main()
