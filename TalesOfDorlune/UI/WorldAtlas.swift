@@ -29,6 +29,8 @@ struct WorldAtlas: View {
     private let only: String?
     /// Badges, caves and locks on it; without them (the HUD's world map button) only the lands' names and you.
     private let pins: Bool
+    /// The land's map's way out to the world map: a round button over the zoom (the iOS App Designer, 2026-12-10).
+    private let onExpand: (() -> Void)?
     /// What's kept of the picture for `only`: opaque on its cells and the sea, clear over the other lands.
     @State private var onlyMask: CGImage?
     /// The zoom that fits `only`, the furthest out it goes.
@@ -159,8 +161,9 @@ struct WorldAtlas: View {
     }
 
     init(session: GameSession, focus: String? = nil, only: String? = nil, pins: Bool = true,
-         @ViewBuilder topLeading: () -> some View) {
+         onExpand: (() -> Void)? = nil, @ViewBuilder topLeading: () -> some View) {
         self.session = session
+        self.onExpand = onExpand
         self.focus = focus
         self.only = only
         self.pins = pins
@@ -702,6 +705,13 @@ struct WorldAtlas: View {
         // 8 points between their faces, each 2 in from its 44-point frame's edge.
         VStack(spacing: 4) {
             mapButton(IconImage(.user, size: 16), label: L("Where you are")) { centreOnHere() }
+            // Where you are, the world map, then zoom (the iOS App Designer, 2026-12-10).
+            if let onExpand {
+                mapButton(IconImage(.map, size: 16), label: L("World map")) {
+                    SoundEffects.shared.play(.tap, volume: 0.7)
+                    onExpand()
+                }
+            }
             mapButton(Text("+").font(HUDStyle.title(18)), label: L("Zoom in")) { zoom(by: 1.6) }
             mapButton(Text("−").font(HUDStyle.title(18)), label: L("Zoom out")) { zoom(by: 1 / 1.6) }
         }
@@ -1444,8 +1454,13 @@ struct BrownCapsule: View {
                 .fill(LinearGradient(colors: [Color(red: 0.45, green: 0.27, blue: 0.13),
                                               Color(red: 0.34, green: 0.19, blue: 0.09)],
                                      startPoint: .top, endPoint: .bottom))
-                .overlay(Capsule().strokeBorder(Color(red: 0.29, green: 0.16, blue: 0.02), lineWidth: 2))
-                .overlay(Capsule().inset(by: 2).strokeBorder(Color(red: 0.8, green: 0.62, blue: 0.39).opacity(0.85), lineWidth: 1.5))
+                // The round buttons' ring (`ring_warm`): a dark edge, a gold band lit along its top, a dark line inside.
+                .overlay(Capsule().strokeBorder(Color(red: 0.29, green: 0.16, blue: 0.02), lineWidth: 1.5))
+                .overlay(Capsule().inset(by: 1.5).strokeBorder(
+                    LinearGradient(colors: [Color(red: 0.98, green: 0.86, blue: 0.6), Color(red: 0.8, green: 0.58, blue: 0.3),
+                                            Color(red: 0.62, green: 0.4, blue: 0.18)], startPoint: .top, endPoint: .bottom),
+                    lineWidth: 3.5))
+                .overlay(Capsule().inset(by: 5).strokeBorder(Color(red: 0.25, green: 0.13, blue: 0.03).opacity(0.8), lineWidth: 1))
                 .overlay(alignment: .top) {
                     Capsule().fill(.white.opacity(0.16))
                         .frame(width: max(0, width - height * 0.9), height: height * 0.2)

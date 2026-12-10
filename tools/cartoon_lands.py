@@ -62,6 +62,9 @@ CAVES = os.path.join(LANDS_DIR, "review-51-cave-caster-masks")
 KIT = os.path.expanduser("~/OpenBot/Shared/Art/cartoon-props-20261205/world-review/selected-static-assets.json")
 # Wearable-art pause (WEARABLE-ART-PAUSE.md): the armour and weapon shops wait.
 HELD = {"armour_shop", "weapon_shop"}
+# Buildings whose camera-angle revisions in the kit came out narrower (Jurgen, 2026-12-10: a regression): their
+# first exports, as drawn before the camera fixes, win over the kit's pick.
+FIRST_RENDERS = os.path.expanduser("~/OpenBot/Shared/Art/building-narrow-redraws-20261210/designer2/review-01/RESTORE-FIRST-RENDERS.json")
 INGOTHOLD = os.path.expanduser("~/OpenBot/Shared/Art/cartoon-ingothold-underground-20261208/designer2")
 # Each land's twins: its art id for the shared one, and the delivery it's drawn from (batch, manifest name).
 TWINS = {
@@ -157,7 +160,12 @@ def main():
                 continue
             caves[art + "-shadow"] = {"source": os.path.relpath(mask["path"], LANDS_DIR), "sha256": mask["sha256"],
                                       "groundAnchor": entry["groundAnchor"]}
+    first = {e["id"]: e for e in json.load(open(FIRST_RENDERS))}
     for entry in json.load(open(KIT)):
+        if entry["asset"] in first:
+            e = first[entry["asset"]]
+            entry = dict(entry, path=e["first_export"], sha256=e["first_export_sha256"],
+                         size=list(Image.open(e["first_export"]).size))
         art, path = entry["asset"], entry["path"]
         kind = kinds.get(art)
         if art in HELD or kind not in KINDS:

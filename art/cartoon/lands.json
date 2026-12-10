@@ -80,8 +80,8 @@
   "bank": {
    "land": "meadowbrook-kit",
    "kind": "building",
-   "source": "../cartoon-props-20261205/batch-6/revision-2/sprites/bank.png",
-   "sha256": "12891e80c03cba42d0b62923856e2ae7eefc2b1a5e0b389680295bc91d1519a1"
+   "source": "../cartoon-props-20261205/batch-6/sprites/bank.png",
+   "sha256": "bb2e865fcf50c387dd0d04ef7b6e2b84831b67221d96f958e582ac3b97aafd5a"
   },
   "barrels": {
    "land": "meadowbrook-kit",
@@ -1054,26 +1054,26 @@
   "inn": {
    "land": "meadowbrook-kit",
    "kind": "building",
-   "source": "../cartoon-props-20261205/batch-2/revision-3/sprites/inn.png",
-   "sha256": "d5065dcde554f2227840ac95340fe04eef2ec3eeb4b92cc3587e5e72b0db5a01"
+   "source": "../cartoon-props-20261205/batch-2/sprites/inn.png",
+   "sha256": "a4fa53b7832eb0e6dde6376afc17621e92cbfac4a0fbd533a69cdc5ff73067c7"
   },
   "inn_red": {
    "land": "meadowbrook-kit",
    "kind": "building",
-   "source": "../cartoon-props-20261205/batch-2/revision-3/sprites/inn_red.png",
-   "sha256": "a46f6f1f7b447dde34f332e51ae1926241a54fbf144af162ebd4cfff3341a348"
+   "source": "../cartoon-props-20261205/batch-2/sprites/inn_red.png",
+   "sha256": "81c55c24c6685d62b03493825ba9e074de9533dd19343e32ed9535338c4eef7c"
   },
   "item_shop": {
    "land": "meadowbrook-kit",
    "kind": "building",
-   "source": "../cartoon-props-20261205/batch-2/revision-7/sprites/item_shop.png",
-   "sha256": "45e74d04c197d24bfb4dc4160f34d9209d168b4a34c9f30221cdce951c6d8670"
+   "source": "../cartoon-props-20261205/batch-2/sprites/item_shop.png",
+   "sha256": "8aab996ce6baf91d85cf8f600de60441ddd013748ae120f473eb321d8ed9f523"
   },
   "item_shop_red": {
    "land": "meadowbrook-kit",
    "kind": "building",
-   "source": "../cartoon-props-20261205/batch-2/revision-7/sprites/item_shop_red.png",
-   "sha256": "5a5f3dd85f125cd30b860569167036085cb95244649ccca341e43bfc4f5f12c5"
+   "source": "../cartoon-props-20261205/batch-2/sprites/item_shop_red.png",
+   "sha256": "ff8f2d517332d4580448a7933b03db3e02921e54adbf81fdc4eed85f77d70c80"
   },
   "jack_in_the_box": {
    "land": "review-47-marionette-rise",
