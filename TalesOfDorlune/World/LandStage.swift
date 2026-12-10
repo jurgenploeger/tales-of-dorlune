@@ -2024,7 +2024,10 @@ final class LandStage {
         for crag in map.crags {
             let hill = map.hills[crag.hill]
             strewStones(on: hill, inland: crag.inland)
-            if let mouth = hill.mouth, mouth.pictured { placeMouth(mouth, on: hill, cave: crag.to) }
+            if let mouth = hill.mouth, mouth.pictured {
+                placeMouth(mouth, on: hill, cave: crag.to)
+                placeCliffKit(mouth, on: hill)
+            }
             // A hill inland stands in the land's own ground: no range past the edge to fade out.
             guard !crag.inland else { continue }
             let length = crag.edge == .north || crag.edge == .south ? map.columns : map.rows
@@ -2076,6 +2079,120 @@ final class LandStage {
             raised.zPosition = shift.dy + Self.above + 15_000
             world.addChild(raised)
         }
+    }
+
+    /// The cliff kit's stone wall laid over the crag's face either side of a cave's mouth, in the cartoon world
+    /// (art/cartoon/cliffs/<land>, `tools/cartoon_cliffs.py`; the Designer, 2026-12-10: the old terraced cobble
+    /// wall replaced at every cave entrance). The kit's runs step two cells along the foot a piece at scale 1 and
+    /// rise as the face does, so they're scaled to the face's height and laid end to end along its foot line from
+    /// where the face stands full height on one side of the mouth to the other, a ground taper at the low end. Each
+    /// piece is sorted at its own foot, and whoever stands in front of it is drawn over it (`EntranceLayer`).
+    private func placeCliffKit(_ mouth: WorldMap.Hill.Mouth, on hill: WorldMap.Hill) {
+        guard DebugLaunch.cartoonWorld, !Self.isOffForDebug("cliffkit") else { return }
+        let tile = WorldMap.tileSize
+        let toward = WorldMap.project(CGPoint(x: mouth.along.x, y: mouth.along.y))
+        // Grid direction that runs to the right on screen.
+        let flip: Double = toward.x >= 0 ? 1 : -1
+        let e = (x: mouth.along.x * flip, y: mouth.along.y * flip)
+        let rising = WorldMap.project(CGPoint(x: e.x, y: e.y)).y > 0
+        let land = def.id
+        func texture(_ piece: String) -> SKTexture? { Self.cliffTexture(land: land, piece: piece) }
+        guard let run = texture(rising ? "run_rising" : "run_falling") else { return }
+        func ground(_ t: Double) -> CGFloat {
+            hill.height(atCells: mouth.x + e.x * t - mouth.into.x * 0.25, mouth.y + e.y * t - mouth.into.y * 0.25)
+        }
+        func top(_ t: Double) -> CGFloat {
+            hill.height(atCells: mouth.x + e.x * t + mouth.into.x * 1.2, mouth.y + e.y * t + mouth.into.y * 1.2)
+        }
+        let face = top(0) - ground(0)
+        guard face > 24 else { return }
+        // Out from the mouth while the face stands near full height over low ground in front of it.
+        func reach(_ sign: Double) -> Double {
+            var t = 0.0
+            while abs(t) < 24 {
+                let next = t + 0.25 * sign
+                guard top(next) - ground(next) >= face * 0.8 else { break }
+                t = next
+            }
+            return t
+        }
+        let low = reach(-1), high = reach(1)
+        // The rock in a run stands 176 pixels (rising) or 150 (falling) at 3 a point.
+        let k = face / (rising ? 176.0 / 3 : 150.0 / 3)
+        let footY: CGFloat = rising ? 277 : 156
+        let cellsPerRun = 2 * Double(k)
+        let count = max(1, Int(((high - low) / cellsPerRun).rounded(.up)))
+        // Centre the runs on the face's stretch.
+        let start = (low + high) / 2 - Double(count) * cellsPerRun / 2
+        let mouthFoot = WorldMap.project(CGPoint(x: mouth.x * tile, y: mouth.y * tile))
+        let mouthZ = -mouthFoot.y - 1
+        let mouthReach = (mouthFoot.x - Self.mouthWidth * 0.75)...(mouthFoot.x + Self.mouthWidth * 0.75)
+        let scale = k / 3
+        func screen(_ t: Double) -> CGPoint {
+            let p = WorldMap.project(CGPoint(x: (mouth.x + e.x * t) * tile, y: (mouth.y + e.y * t) * tile))
+            return CGPoint(x: p.x, y: p.y + ground(t))
+        }
+        @discardableResult
+        func lay(_ texture: SKTexture, topLeft: CGPoint, size factor: CGFloat = 1, from t0: Double, to t1: Double,
+                 under: CGFloat = 0, z fixed: CGFloat? = nil) -> SKSpriteNode {
+            let source = texture.size()
+            let node = SKSpriteNode(texture: texture, size: CGSize(width: source.width * scale * factor,
+                                                                    height: source.height * scale * factor))
+            node.anchorPoint = CGPoint(x: 0, y: 1)
+            node.position = CGPoint(x: topLeft.x.rounded(), y: topLeft.y.rounded())
+            let a = screen(t0), b = screen(t1)
+            let midFoot = (a.y + b.y) / 2 - (ground(t0) + ground(t1)) / 2
+            var z = -midFoot - 1.5 - under
+            let span = node.frame.minX...node.frame.maxX
+            if span.overlaps(mouthReach) { z = min(z, mouthZ - 0.05 - under) }
+            if let fixed { z = fixed }
+            node.zPosition = z
+            let mid = (t0 + t1) / 2
+            entranceLayers.append(EntranceLayer(horizontalReach: (node.frame.minX - 8)...(node.frame.maxX + 8),
+                                                gridFoot: CGPoint(x: (mouth.x + e.x * mid) * tile, y: (mouth.y + e.y * mid) * tile),
+                                                inward: CGVector(dx: mouth.into.x, dy: mouth.into.y),
+                                                characterDepth: z + 0.125 + max(0, under)))
+            chunk(at: node.position).addChild(node)
+            return node
+        }
+        for i in 0..<count {
+            let t0 = start + Double(i) * cellsPerRun, t1 = t0 + cellsPerRun
+            let foot = screen(t0)
+            let topLeft = CGPoint(x: foot.x, y: foot.y + footY * scale)
+            if rising, i == 0, let join = texture("ground_taper_join") {
+                // review-04: cut from the board 120 pixels left of and 20 above the first run, in its place.
+                lay(join, topLeft: topLeft + CGVector(dx: -120 * scale, dy: 20 * scale), from: t0 - 0.6, to: t1)
+                continue
+            }
+            let laid = lay(run, topLeft: topLeft, from: t0, to: t1)
+            if rising, i == count - 1, let shoulder = texture("shoulder_right") {
+                // The wall's high end stepping down into the hill: 0.7 the run's size, so its tall left column
+                // (x 10, top 24 to foot 275) stands as high as the run's end (x 184, top 14 to foot 184), over it.
+                lay(shoulder, topLeft: topLeft + CGVector(dx: 177 * scale, dy: 8.8 * scale), size: 0.7,
+                    from: t1 - 0.5, to: t1 + 1.2, z: laid.zPosition + 0.01)
+            }
+            if !rising, i == 0, let taper = texture("taper_left") {
+                // Its tall end (x 253, foot 207) against the run's tenth column, under it.
+                lay(taper, topLeft: topLeft + CGVector(dx: -243 * scale, dy: 46.3 * scale), from: t0 - 1.5, to: t0, under: 0.01)
+            }
+            if !rising, i == count - 1, let shoulder = texture("shoulder_right") {
+                // As review-03's board joins it: 0.6 the run's size, 110 pixels right of and below its last run.
+                lay(shoulder, topLeft: topLeft + CGVector(dx: 110 * scale, dy: -110 * scale), size: 0.6,
+                    from: t1 - 0.5, to: t1 + 1.2, z: laid.zPosition + 0.01)
+            }
+        }
+    }
+
+    private static var cliffTextures: [String: SKTexture] = [:]
+    private static func cliffTexture(land: String, piece: String) -> SKTexture? {
+        let key = land + "/" + piece
+        if let known = cliffTextures[key] { return known }
+        guard let url = Bundle.main.url(forResource: piece, withExtension: "png", subdirectory: "art/cartoon/cliffs/" + land),
+              let image = UIImage(contentsOfFile: url.path) else { return nil }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        cliffTextures[key] = texture
+        return texture
     }
 
     /// Use the drawing for this face, registered at the cliff foot on the projected road axis.

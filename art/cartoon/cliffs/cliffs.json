@@ -1,0 +1,112 @@
+{
+ "source": "meadowbrook-cliff-kit-20261210",
+ "pixelsPerPoint": 3,
+ "pieces": {
+  "run_rising": {
+   "file": "review-03/exports/run_rising@3x.png",
+   "sha256": "02b01e3f24ab40138713f0a39f5d821a9b90f1268773102d79ce6d5e3320a8df",
+   "size": [
+    192,
+    282
+   ]
+  },
+  "run_falling": {
+   "file": "review-03/exports/run_falling@3x.png",
+   "sha256": "ba9019875f2a6a21bf0738ef6e9b4f5cc6cd6f6eccf28ebbb6861bc32e56ea21",
+   "size": [
+    191,
+    251
+   ]
+  },
+  "taper_left": {
+   "file": "review-03/exports/taper_left@3x.png",
+   "sha256": "8d6eeade4f7178c27344a2cc302b94b9ec37fcd0cb97bba14c01a8b745a30d99",
+   "size": [
+    276,
+    222
+   ]
+  },
+  "taper_right": {
+   "file": "review-03/exports/taper_right@3x.png",
+   "sha256": "fa839d026a4b271a848a44aa6662fc0734182d16fa7233ca00b99cadb7ca82a1",
+   "size": [
+    276,
+    222
+   ]
+  },
+  "shoulder_left": {
+   "file": "review-03/exports/shoulder_left@3x.png",
+   "sha256": "8b613fe689f4c362fe634511d46cee8765ab1fd03fddc301eaf2b0aac28886fd",
+   "size": [
+    336,
+    288
+   ]
+  },
+  "shoulder_right": {
+   "file": "review-03/exports/shoulder_right@3x.png",
+   "sha256": "2c4f3d549300a93fb5c004b64739c8a0bbe529a819f6f05d110d9c4f66d9d2b3",
+   "size": [
+    336,
+    288
+   ]
+  },
+  "corner_inner": {
+   "file": "review-03/exports/corner_inner@3x.png",
+   "sha256": "ad77ba6cdecd1b1c15d8339149326c70ce7043558a9967549b7b14d75cfee4e5",
+   "size": [
+    408,
+    300
+   ]
+  },
+  "corner_outer": {
+   "file": "review-03/exports/corner_outer@3x.png",
+   "sha256": "df2267bb17f12a836d7fdb0d9a6baf65bb58feff9f60df163efb8a4d02dcbe36",
+   "size": [
+    408,
+    300
+   ]
+  },
+  "ground_taper_join": {
+   "file": "review-04/exports/ground_taper_join@3x.png",
+   "sha256": "6c93529d3395a7cc2a6f467e431a8a823c0692105d660e6e5b07c4883f1ff280",
+   "size": [
+    312,
+    320
+   ]
+  },
+  "raised_corner_join": {
+   "file": "review-04/exports/raised_corner_join@3x.png",
+   "sha256": "41599a496d26557344f77af56660502e02fc99940b164b945000a2c7572961ae",
+   "size": [
+    360,
+    360
+   ]
+  }
+ },
+ "lands": {
+  "northern_grassland": {
+   "stoneHue": null,
+   "stoneSaturation": 1.0
+  },
+  "emerald_road": {
+   "stoneHue": 48,
+   "stoneSaturation": 0.85
+  },
+  "lotus_land": {
+   "stoneHue": 70,
+   "stoneSaturation": 0.6
+  },
+  "moonglow": {
+   "stoneHue": 228,
+   "stoneSaturation": 0.85
+  },
+  "valley_of_fear": {
+   "stoneHue": 268,
+   "stoneSaturation": 0.9
+  },
+  "starfall_isle": {
+   "stoneHue": 192,
+   "stoneSaturation": 0.9
+  }
+ }
+}
