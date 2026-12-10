@@ -285,6 +285,10 @@ enum DebugLaunch {
     /// Outside a debug launch, Settings > Advanced's Cartoon world (`GameSettings.cartoonWorld`), as it was
     /// when the game opened: the art already made stays as it is till the next launch.
     static let cartoonWorld: Bool = isActive ? flags["cartoonworld"] != nil : GameSettings.cartoonWorld
+    /// `cliffs=flat|toon|kit`: how a terraced range's faces look in the cartoon world (`HillArt`, the cartoon cliffs
+    /// trial, 2026-12-10): one flat fill (0.9.339), graded with a lip, an ink line and shade at the foot (the default),
+    /// or the cliff kit's drawn rock tiled over them.
+    static let cliffStyle: String = flags["cliffs"] ?? "toon"
     /// `seticon=<character id>`: picks that character's app icon once the game opens (`SeasonalIcon.choose`,
     /// as Settings does; logs "SeasonalIcon: set …"), to prove the switch in the Simulator. iOS shows its notice.
     static var setIcon: String? { flags["seticon"] }
