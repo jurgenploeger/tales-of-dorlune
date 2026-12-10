@@ -4414,8 +4414,8 @@
       "town": {
         "gate": "gate_prismhaven",
         "size": [
-          86,
-          66
+          102,
+          80
         ],
         "walls": "stone",
         "streets": [
@@ -7730,8 +7730,8 @@
       "town": {
         "gate": "gate_ingothold",
         "size": [
-          80,
-          62
+          94,
+          72
         ],
         "walls": "stone",
         "streets": [
@@ -12896,8 +12896,8 @@
       "town": {
         "gate": "gate_larkspur",
         "size": [
-          70,
-          54
+          84,
+          64
         ],
         "streets": [
           [
