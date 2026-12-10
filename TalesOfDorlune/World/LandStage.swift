@@ -153,6 +153,14 @@ final class LandStage {
     /// A point of the continent's in its own points.
     func local(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x - shift.dx, y: point.y - shift.dy) }
 
+    /// Its tall scenery (signposts, trees, houses) standing in front of a walker whose feet are at
+    /// `feet` (its own points) sorted at `depth` (its own depth): over a walker's frame, so a walker
+    /// lifted over the edge fog lifts these with it and stays behind them (IMG_8339: the hero drew over
+    /// a signpost he stood behind, near the land's edge).
+    func scenery(inFrontOf feet: CGPoint, depth: CGFloat) -> [SKSpriteNode] {
+        see.standing(over: CGRect(x: feet.x - 22, y: feet.y, width: 44, height: 60), nearerThan: depth)
+    }
+
     /// Sets it all down, a piece at a time (`pause` between them: grading with its own palette).
     /// `step`: says which step it's at (Settings → Developer's frame timing, `ContinentScene.breathe`). The
     /// frame's given back after every step (`pause`): between a dozen of them at once, one frame took 720 ms
@@ -478,6 +486,11 @@ final class LandStage {
             addWindows(to: node, art: placement.art, colour: placement.prop?.glow.flatMap { UIColor(hex: $0) })
         }
         if placement.art == "lighthouse" { addBeam(to: node) }
+        // A cartoon lamp's glow on its lantern (`lampHeads`), every lamp kind's.
+        if cartoon, let head = Self.lampHeads[placement.art] {
+            let colour = placement.prop?.glow.flatMap { UIColor(hex: $0) } ?? UIColor(red: 1, green: 0.85, blue: 0.5, alpha: 1)
+            addLampGlow(to: node, head: head, colour: colour)
+        }
         if placement.art == "brazier" {
             addSmoke(to: node)
         } else if !cartoon, let hole = Self.smokeHoles[placement.art] {
@@ -490,6 +503,36 @@ final class LandStage {
                                    from: lamps)
         }
         return node
+    }
+
+    /// Where each cartoon lamp's light is (its lantern, flame or jar), as a fraction of its picture from
+    /// the top left, measured on art/cartoon/props: the glow goes there, whatever size the picture is
+    /// drawn at (Jurgen, 2026-12-10, IMG_8346: a fixed 34 points over the cell's middle put it on the
+    /// cartoon street lamp's pole, the old pixel lamp's lantern height).
+    static let lampHeads: [String: CGPoint] = [
+        "street_lamp": CGPoint(x: 0.47, y: 0.21), "stone_lantern": CGPoint(x: 0.47, y: 0.51),
+        "moon_lantern_post": CGPoint(x: 0.6, y: 0.4), "mine_lantern_post": CGPoint(x: 0.71, y: 0.5),
+        "firefly_jar_post": CGPoint(x: 0.66, y: 0.59), "spooky_lantern": CGPoint(x: 0.42, y: 0.68),
+        "wisp_lantern": CGPoint(x: 0.43, y: 0.54), "tiki_torch": CGPoint(x: 0.47, y: 0.14),
+    ]
+    /// The pixel street lamp's lantern (art/sprites/street_lamp.png, rows 9 to 16 of 48).
+    static let pixelLampHead = CGPoint(x: 0.5, y: 0.26)
+
+    /// A warm glow on `lamp`'s light at `head` (a fraction of its picture from the top left), from the
+    /// node as drawn (its size, anchor and scale), just behind it: whoever stands in front hides it,
+    /// whoever is behind is lit.
+    private func addLampGlow(to lamp: SKSpriteNode, head: CGPoint, colour: UIColor) {
+        let frame = lamp.frame
+        let x = lamp.xScale < 0 ? 1 - head.x : head.x
+        let glow = SKSpriteNode(texture: SoftTextures.glow, size: CGSize(width: 70, height: 50))
+        glow.color = colour
+        glow.colorBlendFactor = 1
+        glow.blendMode = .add
+        glow.alpha = 0.35
+        glow.position = CGPoint(x: frame.minX + x * frame.width, y: frame.maxY - head.y * frame.height)
+        glow.zPosition = lamp.zPosition - 0.5
+        glow.run(.repeatForever(.sequence([.fadeAlpha(to: 0.5, duration: 1.4), .fadeAlpha(to: 0.3, duration: 1.4)])))
+        (lamp.parent ?? chunk(at: glow.position)).addChild(glow)
     }
 
     /// Where smoke rises from a building whose picture has a smoke hole or chimney, as a fraction of
@@ -1644,17 +1687,9 @@ final class LandStage {
         for lot in plan.lots { addScenery(lot) }
         for decor in plan.streetDecor {
             let lamp = addScenery(decor)
-            guard decor.art == "street_lamp" else { continue }
-            let glow = SKSpriteNode(texture: SoftTextures.glow, size: CGSize(width: 70, height: 50))
-            glow.color = UIColor(red: 1, green: 0.85, blue: 0.5, alpha: 1)
-            glow.colorBlendFactor = 1
-            glow.blendMode = .add
-            glow.alpha = 0.35
-            glow.position = map.center(of: decor.cell) + CGVector(dx: 0, dy: 34)
-            // Just behind the lamp: whoever stands in front hides the glow, whoever is behind is lit.
-            glow.zPosition = lamp.zPosition - 0.5
-            glow.run(.repeatForever(.sequence([.fadeAlpha(to: 0.5, duration: 1.4), .fadeAlpha(to: 0.3, duration: 1.4)])))
-            chunk(at: glow.position).addChild(glow)
+            // The pixel street lamp's glow (a cartoon one has its own, from `addScenery`).
+            guard decor.art == "street_lamp", !art.isCartoon(decor.art) else { continue }
+            addLampGlow(to: lamp, head: Self.pixelLampHead, colour: UIColor(red: 1, green: 0.85, blue: 0.5, alpha: 1))
         }
         placeTerraces()
         for building in plan.buildings { addScenery(building) }
