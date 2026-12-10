@@ -1,24 +1,32 @@
 import Foundation
 
-/// Trial (2026-12-10): cartoon buildings drawn bigger, one uniform factor each, so a door reads about
-/// 1.3x the hero, in the lands art/cartoon/lands.json `buildingScale.lands` lists and only in the
-/// cartoon world. The footprint grows with it (`WorldMap.placeOwnBuildings`), the picture in
-/// `LandPlan.planBuildings`. Elsewhere every factor is 1, so nothing moves.
+/// Cartoon buildings at the hero's size (Jurgen, 2026-12-10): drawn bigger, one factor each, so a door reads
+/// about 1.1x the hero, in the lands art/cartoon/building-scale.json `lands` lists and only in the cartoon
+/// world. The footprint grows with it (`WorldMap.placeOwnBuildings`), the picture in `LandPlan.planBuildings`,
+/// drawn sharp from its re-cut (tools/cartoon_building_scale.py: `density`, read by `ArtLibrary.sprite`
+/// everywhere). Elsewhere every factor is 1, so nothing moves.
 nonisolated enum BuildingScale {
     private struct Table {
         var lands: Set<String> = []
         var scale: [String: Double] = [:]
+        var density: [String: Double] = [:]
+        var rows: [String: Int] = [:]
     }
 
-    private static let table: Table = {
-        guard cartoonWorld,
-              let url = Bundle.main.url(forResource: "lands", withExtension: "json", subdirectory: "art/cartoon"),
+    private nonisolated(unsafe) static let file: [String: Any] = {
+        guard let url = Bundle.main.url(forResource: "building-scale", withExtension: "json", subdirectory: "art/cartoon"),
               let data = try? Data(contentsOf: url),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let trial = json["buildingScale"] as? [String: Any] else { return Table() }
-        let lands = Set(trial["lands"] as? [String] ?? [])
-        let scale = (trial["scale"] as? [String: NSNumber] ?? [:]).mapValues(\.doubleValue)
-        return Table(lands: lands, scale: scale)
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
+        return json
+    }()
+
+    private static let table: Table = {
+        let density = (file["density"] as? [String: NSNumber] ?? [:]).mapValues(\.doubleValue)
+        let rows = (file["rows"] as? [String: NSNumber] ?? [:]).mapValues(\.intValue)
+        guard cartoonWorld else { return Table(density: density, rows: rows) }
+        let lands = Set(file["lands"] as? [String] ?? [])
+        let scale = (file["scale"] as? [String: NSNumber] ?? [:]).mapValues(\.doubleValue)
+        return Table(lands: lands, scale: scale, density: density, rows: rows)
     }()
 
     /// `DebugLaunch.cartoonWorld`, read here as it does (that one is the main actor's, and lands are laid
@@ -36,6 +44,15 @@ nonisolated enum BuildingScale {
     static func factor(_ art: String, in land: String) -> Double {
         guard table.lands.contains(land) else { return 1 }
         return table.scale[art] ?? 1
+    }
+
+    /// Pixels a point in `art`'s cartoon picture (art/cartoon/props): 3, or its re-cut's finer grain.
+    static func density(_ art: String) -> Double { table.density[art] ?? 3 }
+
+    /// How many cells `art`'s picture stands at `factor` (from its foot), or nil if not measured.
+    static func pictureRows(_ art: String, by factor: Double) -> Int? {
+        guard let rows = table.rows[art], let scale = table.scale[art], scale > 0 else { return nil }
+        return Int((Double(rows) * factor / scale).rounded(.up))
     }
 
     /// `footprint` grown by `factor`: as many more cells across and back, centred as before.

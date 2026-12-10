@@ -2086,7 +2086,7 @@ final class ArtLibrary {
             let frame = cycle.chibi == nil ? cycle.frames(.down).first : cycle.standing(.down)
             return SpriteArt(texture: frame ?? SKTexture(), size: cycle.size)
         }
-        let scale = isCartoon(id) ? Self.cartoonScale : CGFloat(asset(id)?.scale ?? 1)
+        let scale = isCartoon(id) ? CGFloat(1 / BuildingScale.density(id)) : CGFloat(asset(id)?.scale ?? 1)
         if let texture = generatedTexture(id) {
             return SpriteArt(texture: texture, size: texture.size() * scale)
         }

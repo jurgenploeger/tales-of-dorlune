@@ -1,0 +1,65 @@
+{
+ "_about": "Cartoon buildings at the hero's size (Jurgen, 2026-12-10): each drawn `scale` times its 3 px/pt sprite so its door is about 1.1x the hero (48 pt of ink; each door's opening measured in points on its sprite, scale = 1.1 x 48 / door, rounded to 0.05; a stall's opening under its valance), houses of a type one size, none over `maxWidth` points wide (70% of an iPhone SE's 375), in `lands` only and the cartoon world only (BuildingScale.swift). tools/cartoon_building_scale.py re-cuts each from `originals` (under ~/OpenBot/Shared/Art) and writes `density` (pixels a point), `rows` (cells the picture stands) and `upscaled`.",
+ "lands": [
+  "genie_desert",
+  "sunny_meadow"
+ ],
+ "maxWidth": 262,
+ "scale": {
+  "adobe_house": 1.55,
+  "dome_house": 1.6,
+  "lamp_house": 2.0,
+  "well_house": 1.25,
+  "market_tent": 1.45,
+  "pavilion_tent": 1.0,
+  "house_green": 1.25,
+  "house": 1.25,
+  "beekeeper_cottage": 1.25,
+  "bakery": 1.3,
+  "windmill": 2.0,
+  "garden_cottage": 1.15
+ },
+ "originals": {
+  "adobe_house": "cartoon-lands-20261207/review-27-designer2-genie-buildings/originals/call_61bb1ad917d347dc901e1d0efe4981b1.png",
+  "bakery": "cartoon-props-20261205/batch-2/originals/bakery.png",
+  "beekeeper_cottage": "cartoon-props-20261205/batch-7/originals/beekeeper_cottage.png",
+  "dome_house": "cartoon-lands-20261207/review-27-designer2-genie-buildings/originals/call_9d7735352a0d4157941beedc77e12195.png",
+  "garden_cottage": "cartoon-props-20261205/batch-7/originals/garden_cottage.png",
+  "house": "cartoon-props-20261205/batch-2/originals/house.png",
+  "house_green": "cartoon-props-20261205/batch-2/originals/house_green.png",
+  "lamp_house": "cartoon-lands-20261207/review-27-designer2-genie-buildings/originals/call_e7ccf89c806d43e196a35176e66e6b05.png",
+  "market_tent": "cartoon-lands-20261207/review-27-designer2-genie-buildings/originals/call_5ff8bd086f4e46ca87d39d325cfec07a.png",
+  "pavilion_tent": "cartoon-lands-20261207/review-27-designer2-genie-buildings/originals/call_5f8c419719d94d288978c35cee734315.png",
+  "well_house": "cartoon-lands-20261207/review-27-designer2-genie-buildings/originals/call_b69ebca4e0034ae8b5b2425d72d14d7f.png",
+  "windmill": "cartoon-props-20261205/batch-6/originals/windmill.png"
+ },
+ "density": {
+  "adobe_house": 4.6462,
+  "bakery": 3.8967,
+  "beekeeper_cottage": 3.7531,
+  "dome_house": 4.8,
+  "garden_cottage": 3.4497,
+  "house": 3.7483,
+  "house_green": 3.75,
+  "lamp_house": 6.0,
+  "market_tent": 4.3542,
+  "pavilion_tent": 3.0,
+  "well_house": 3.7538,
+  "windmill": 6.0
+ },
+ "rows": {
+  "adobe_house": 5,
+  "bakery": 4,
+  "beekeeper_cottage": 5,
+  "dome_house": 5,
+  "garden_cottage": 4,
+  "house": 5,
+  "house_green": 5,
+  "lamp_house": 6,
+  "market_tent": 4,
+  "pavilion_tent": 3,
+  "well_house": 4,
+  "windmill": 7
+ },
+ "upscaled": []
+}

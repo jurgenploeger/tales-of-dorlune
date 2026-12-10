@@ -2531,26 +2531,5 @@
    "source": "../cartoon-ingothold-underground-20261208/designer2/batch-05-buildings/revision-1/assets/ingothold_miners_lodge_3x.png",
    "sha256": "6d1e6b5f9c0c21e65c7ec8688d1b167d4ca594cb529d5f92019ca90e430c077a"
   }
- },
- "buildingScale": {
-  "_about": "Trial (iOS App Engineer, 2026-12-10): each cartoon building drawn bigger by one uniform factor so its door reads about 1.3x the hero (48 pt), in the lands listed only; its footprint grows with it (WorldMap.placeOwnBuildings). Doors measured by eye on the 3 px/pt sprites.",
-  "lands": [
-   "genie_desert",
-   "sunny_meadow"
-  ],
-  "scale": {
-   "adobe_house": 2.85,
-   "dome_house": 2.6,
-   "lamp_house": 2.85,
-   "well_house": 2.4,
-   "market_tent": 1.55,
-   "pavilion_tent": 1.55,
-   "house_green": 1.85,
-   "house": 1.85,
-   "beekeeper_cottage": 2.1,
-   "bakery": 2.4,
-   "windmill": 3.1,
-   "garden_cottage": 1.75
-  }
  }
 }

@@ -67,6 +67,9 @@ nonisolated final class WorldMap: @unchecked Sendable {
     private(set) var streetDecor: [(art: String, cell: GridPoint)] = []
     /// The cells the town's buildings and shops stand on, its own and its lots (`nearBuilding`).
     private(set) var buildingCells: Set<GridPoint> = []
+    /// Townsfolk moved with a building drawn at the hero's size (`BuildingScale`): from the cell maps.json
+    /// gives them to where they stand now, the same steps off their building, out in front of it.
+    private var npcMoves: [GridPoint: GridPoint] = [:]
     /// The places to find out in the land (`layPlaces`): what kind, its middle, and which of its
     /// theme's places it is.
     nonisolated struct Site {
@@ -608,7 +611,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
     /// Where an NPC or a decoration stands: up on a summit (`summit`, the tallest first; `x` and
     /// `y` step from its top) if the map has that many, else `x` and `y` out from the middle.
     func spot(x: Int, y: Int, summit: Int?) -> GridPoint {
-        guard let summit, summits.indices.contains(summit) else { return offset(x, y) }
+        guard let summit, summits.indices.contains(summit) else { return npcMoves[offset(x, y)] ?? offset(x, y) }
         let top = summits[summit]
         let cell = GridPoint(col: Int(top.x.rounded(.down)) + x, row: Int(top.y.rounded(.down)) + y)
         return isWalkable(cell) ? cell : nearestOnTop(to: cell, top: top) ?? cell
@@ -2305,7 +2308,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
     /// Keeps the ground round an NPC (`keepInView(_:wide:)`), or all round a boss with a lair, for it
     /// (`reserveLair`).
     private func keepInView(_ npc: NPCDef) {
-        let cell = npc.summit == nil && npc.at == nil ? offset(npc.x, npc.y) : spot(of: npc)
+        let cell = spot(of: npc)
         if npc.role == .boss, npc.lair != nil {
             reserveLair(around: cell, reach: Self.lairReach(of: npc))
         } else {
@@ -2337,9 +2340,20 @@ nonisolated final class WorldMap: @unchecked Sendable {
     }
 
     private func placeOwnBuildings() {
-        let npcs = Set((def.npcs ?? []).filter { $0.summit == nil }.map { offset($0.x, $0.y) })
+        var npcs = Set((def.npcs ?? []).filter { $0.summit == nil && $0.at == nil }.map { offset($0.x, $0.y) })
         let fence = Set(fenceCells)
-        func fits(_ anchor: GridPoint, _ footprint: (columns: ClosedRange<Int>, rows: ClosedRange<Int>), clear: Bool) -> Bool {
+        func fits(_ anchor: GridPoint, _ footprint: (columns: ClosedRange<Int>, rows: ClosedRange<Int>), clear: Bool,
+                  standing: Int? = nil) -> Bool {
+            // A building drawn at the hero's size (`BuildingScale`): its door's cell in front kept free, and nobody
+            // left standing behind its picture, hidden (Jurgen, 2026-12-10: "no NPC inside a house").
+            if let standing {
+                let door = GridPoint(col: anchor.col, row: anchor.row - 1)
+                guard contains(door), !occupied.contains(door), !fence.contains(door), !npcs.contains(door) else { return false }
+                for dc in footprint.columns {
+                    for dr in (footprint.rows.upperBound + 1)..<max(footprint.rows.upperBound + 1, standing)
+                    where npcs.contains(GridPoint(col: anchor.col + dc, row: anchor.row + dr)) { return false }
+                }
+            }
             for dc in footprint.columns {
                 for dr in footprint.rows {
                     let cell = GridPoint(col: anchor.col + dc, row: anchor.row + dr)
@@ -2366,13 +2380,17 @@ nonisolated final class WorldMap: @unchecked Sendable {
             let wanted = offset(building.x, building.y)
             let factor = BuildingScale.factor(building.art, in: def.id)
             let footprint = BuildingScale.grown(building.footprint, by: factor)
+            let standing = factor > 1 ? BuildingScale.pictureRows(building.art, by: factor) ?? footprint.rows.count : nil
+            // Its own people (within 3 cells of it) and its door go with it (Jurgen, 2026-12-10): not in its way.
+            let own = factor > 1 ? npcs.filter { max(abs($0.col - wanted.col), abs($0.row - wanted.row)) <= 3 } : []
+            npcs.subtract(own)
             var plot: GridPoint?
             search: for clear in [true, false] {
                 for radius in 0...12 {
                     for dr in -radius...radius {
                         for dc in -radius...radius where max(abs(dc), abs(dr)) == radius {
                             let candidate = GridPoint(col: wanted.col + dc, row: wanted.row + dr)
-                            if fits(candidate, footprint, clear: clear) {
+                            if fits(candidate, footprint, clear: clear, standing: standing) {
                                 plot = candidate
                                 break search
                             }
@@ -2381,8 +2399,36 @@ nonisolated final class WorldMap: @unchecked Sendable {
                 }
             }
             guard let plot else {
+                npcs.formUnion(own)
                 if factor > 1 { print("BuildingScale: \(def.id) \(building.art) x\(factor) dropped, no room within 12 cells") }
                 continue
+            }
+            if !own.isEmpty {
+                let picture = Set(footprint.columns.flatMap { dc in
+                    (footprint.rows.lowerBound..<max(footprint.rows.upperBound + 1, standing ?? 0)).map {
+                        GridPoint(col: plot.col + dc, row: plot.row + $0)
+                    }
+                })
+                let door = GridPoint(col: plot.col, row: plot.row - 1)
+                for cell in own.sorted(by: { ($0.row, $0.col) < ($1.row, $1.col) }) {
+                    let shifted = GridPoint(col: cell.col + plot.col - wanted.col, row: cell.row + plot.row - wanted.row)
+                    var target = shifted
+                    rings: for radius in 0...6 {
+                        for dr in -radius...radius {
+                            for dc in -radius...radius where max(abs(dc), abs(dr)) == radius {
+                                let next = GridPoint(col: shifted.col + dc, row: shifted.row + dr)
+                                if contains(next), next != door, !picture.contains(next), !occupied.contains(next),
+                                   !fence.contains(next), !npcs.contains(next) {
+                                    target = next
+                                    break rings
+                                }
+                            }
+                        }
+                    }
+                    npcs.insert(target)
+                    if target != cell { npcMoves[cell] = target }
+                    print("BuildingScale: \(def.id) \(building.art) took its NPC from \(cell.col - center.col),\(cell.row - center.row) to \(target.col - center.col),\(target.row - center.row)")
+                }
             }
             if factor > 1 {
                 let moved = max(abs(plot.col - wanted.col), abs(plot.row - wanted.row))
