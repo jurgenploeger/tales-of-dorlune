@@ -635,9 +635,18 @@ enum HillArt {
         // simulator's screenshots, 2026-11-17).
         var rockTile: SKTexture?
         if look.cliff != nil, let bank = look.bank, let tile = bank(first) {
-            let texture = SKTexture(cgImage: tile)
-            texture.filteringMode = .nearest
-            rockTile = texture
+            // The cartoon world (0.9.339, the designer's review of the cliff kit, 2026-12-10): beside the kit's
+            // smooth walls the tile's cobble read as a leftover, so its faces are one smooth fill of the tile's own
+            // (graded) average colour, lit without dithering (`u_lean.w`).
+            if DebugLaunch.cartoonWorld, let mean = Self.meanColour(tile),
+               let flat = Self.image([UInt8(min(255, mean.x * 255)), UInt8(min(255, mean.y * 255)),
+                                      UInt8(min(255, mean.z * 255)), 255], width: 1, height: 1) {
+                rockTile = SKTexture(cgImage: flat)
+            } else {
+                let texture = SKTexture(cgImage: tile)
+                texture.filteringMode = .nearest
+                rockTile = texture
+            }
         }
         // A terraced range's own ground, for its slopes drawn on the screen's pixels (`lifting`), and its
         // average colour, which the picture's colour there is set against.
@@ -667,7 +676,8 @@ enum HillArt {
             // and the picture's pixels a cell; how the shade leans toward the shadow colour.
             SKUniform(name: "u_sun", vectorFloat4: SIMD4(Float(sun.x), Float(sun.y), Float(sun.z), Float(sun.strength))),
             SKUniform(name: "u_look", vectorFloat4: SIMD4(Float(Sun.shaded(ambient: ambient)), Float(look.brightest), Float(base), Float(px))),
-            SKUniform(name: "u_lean", vectorFloat4: SIMD4(Float(1 - tint.0), Float(1 - tint.1), Float(1 - tint.2), 0)),
+            SKUniform(name: "u_lean", vectorFloat4: SIMD4(Float(1 - tint.0), Float(1 - tint.1), Float(1 - tint.2),
+                                                         DebugLaunch.cartoonWorld ? 1 : 0)),
             // A terraced range's faces (`Look.cliff`): the rock's own tile, and how steep a face is
             // (points a cell), 1 if it has faces at all. Any texture where it has none: every
             // strip's shader is the one source.
@@ -866,8 +876,10 @@ enum HillArt {
             float hy = ((north.r - south.r) * 255.0 + (north.g - south.g)) * rise;
             float steep = sqrt(hx * hx + hy * hy) * 38.105;
             vec2 onScreen = vec2((uv.x - uv.y) * a_area.z * 0.75, (uv.x + uv.y) * a_area.z * 0.375 + lift / 44.0);
+            bool smooth = false;
             if (u_cliff.y > 0.5 && steep > u_cliff.x + 6.0) {
                 paint = vec4(texture2D(u_rock, fract(onScreen)).rgb * paint.a, paint.a);
+                smooth = u_lean.w > 0.5;
             } else if (u_cliff.w > 0.5 && steep > u_cliff.z && paint.a > 0.99) {
                 vec2 grid = mod(floor(onScreen * 44.0), 4.0);
                 vec2 fineBits = mod(grid, 2.0);
@@ -893,7 +905,7 @@ enum HillArt {
                 vec2 coarse = mod(floor(row * 0.5), 2.0);
                 float order = 4.0 * mod(2.0 * fine.x + 3.0 * fine.y, 4.0) + mod(2.0 * coarse.x + 3.0 * coarse.y, 4.0);
                 float steps = floor((lit - 1.0) / 0.06 + (order + 0.5) / 16.0);
-                float tone = min(u_look.y, 1.0 + steps * 0.06);
+                float tone = smooth ? min(u_look.y, lit) : min(u_look.y, 1.0 + steps * 0.06);
                 if (tone < 1.0) {
                     paint.rgb = paint.rgb * tone * (vec3(1.0) - (1.0 - tone) * 0.4 * u_lean.rgb);
                 } else {

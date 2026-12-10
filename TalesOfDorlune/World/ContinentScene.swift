@@ -2374,7 +2374,7 @@ final class ContinentScene: SKScene {
         progress[id] = nil
         // Its adventurers spoiling for a fight dare you only in the land you're in.
         stage.crowd?.onChallenge = { [weak self, weak stage] rival in
-            guard let self, stage?.isHere == true, !self.isInputLocked else { return }
+            guard let self, stage?.isHere == true, !self.isInputLocked, !self.holdsEncounters else { return }
             self.startDuel(with: rival)
         }
         // What you've put up for trade: now and then someone in the land you're in walks over with

@@ -40,11 +40,20 @@ enum Emote: String, CaseIterable, Identifiable {
 
     /// Art Designer 2's cartoon emotes (chat-emotes review 01, 2026-12-08), private development only: read
     /// from the review folder at `TALES_OF_DORLUNE_CHATEMOTES` in a Debug launch, never bundled; nil without it.
+    /// Art Designer 2's cartoon emotes (review-01), bundled in `art/cartoon/emotes/{bubble,picker}` since 0.9.339
+    /// (Jurgen, 2026-12-10: art cleared), shown in the cartoon world only; the pixel set stays the fallback.
+    /// A debug launch can point `TALES_OF_DORLUNE_CHATEMOTES` at a review folder (`exports/3x`, `picker-3x`) instead.
     private static let cartoonFolder: String? = {
-        guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_CHATEMOTES"],
-              FileManager.default.fileExists(atPath: path + "/manifest.json") else { return nil }
-        return path
+        if DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_CHATEMOTES"],
+           FileManager.default.fileExists(atPath: path + "/manifest.json") { return path }
+        guard DebugLaunch.cartoonWorld,
+              let root = Bundle.main.resourceURL?.appendingPathComponent("art/cartoon/emotes").path,
+              FileManager.default.fileExists(atPath: root + "/bubble") else { return nil }
+        return root
     }()
+
+    /// Bundled folders have their own names; a review folder keeps the designer's.
+    private static var bundled: Bool { cartoonFolder?.hasSuffix("art/cartoon/emotes") ?? false }
 
     private static var cartoons: [String: UIImage] = [:]
 
@@ -61,10 +70,10 @@ enum Emote: String, CaseIterable, Identifiable {
     }
 
     /// The cartoon glyph for a speech bubble: a 28-point transparent canvas, in its own colours.
-    var cartoonGlyph: UIImage? { cartoon("exports/3x", side: 84) }
+    var cartoonGlyph: UIImage? { cartoon(Self.bundled ? "bubble" : "exports/3x", side: 84) }
 
     /// The cartoon glyph for the picker: 32 points, in a 48 × 40 cell.
-    var pickerGlyph: UIImage? { cartoon("picker-3x", side: 96) }
+    var pickerGlyph: UIImage? { cartoon(Self.bundled ? "picker" : "picker-3x", side: 96) }
 
     /// It in the bubble it pops up in (`Nodes.emoteBubbleImage`), for the chat's button and picker.
     var bubble: UIImage? {
