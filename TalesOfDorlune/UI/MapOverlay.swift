@@ -26,6 +26,8 @@ struct MapOverlay: View {
     /// The land (or cave) to open the world map on in place of where you are (a quest's Show on map,
     /// `GameSession.mapFocus`): the world map then shows even in a cave.
     @State private var focus: String?
+    /// The land's map grown to the world's by its expand button (the iOS App Designer, 2026-12-10).
+    @State private var expanded = false
 
     init(session: GameSession, cave: CaveMap.Picture? = nil, levels: [MapDef] = [],
          loadLevel: @escaping @MainActor (MapDef) async -> CaveMap.Picture? = { _ in nil },
@@ -51,6 +53,7 @@ struct MapOverlay: View {
             // where you are under it, its map below. The world's: the atlas under the bar out to the
             // frame, the time and where you are over its top (playtesting 2026-10-26).
             VStack(spacing: 0) {
+                let mode = expanded ? Mode.world : self.mode
                 if let cave, focus == nil, mode != .world {
                     // The pills over the map's top left, the compass at its top right, as on the world
                     // map, and the levels' chips along its foot where the world map's controls are; no
@@ -67,7 +70,7 @@ struct MapOverlay: View {
                 } else if mode == .land, Content.shared.world[session.data.mapID] != nil {
                     let land = session.data.mapID
                     WindowTitle(Content.shared.map(land)?.name ?? session.mapName, sageInlay: true, onClose: onClose)
-                    WorldAtlas(session: session, only: land) {
+                    WorldAtlas(session: session, only: land, onExpand: { expanded = true }) {
                         pills
                     }
                     .padding([.horizontal, .bottom], 8)
