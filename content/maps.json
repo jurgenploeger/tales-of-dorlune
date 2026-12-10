@@ -11329,8 +11329,8 @@
           "name": "Farmer Odette",
           "at": "farm",
           "which": 0,
-          "x": 0,
-          "y": -1,
+          "x": -3,
+          "y": -3,
           "roam": 2,
           "lines": [
             "Mind the lollipops! They crack if you look at them wrong.",
@@ -11606,7 +11606,7 @@
             "cluster": 3
           },
           {
-            "art": "giant_cupcake",
+            "art": "cupcake",
             "count": 45,
             "blocking": true,
             "cluster": 2,
@@ -11679,11 +11679,12 @@
         "places": [
           {
             "kind": "farm",
+            "spacing": 2,
             "count": 1,
             "art": {
               "crop": "lollipop_pink",
               "scarecrow": "jack_in_the_box",
-              "stack": "giant_cupcake"
+              "stack": "cupcake"
             }
           },
           {

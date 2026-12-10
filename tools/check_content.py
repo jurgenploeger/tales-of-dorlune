@@ -643,7 +643,9 @@ for map_def in maps.values():
         slots = {"farm": {"crop", "scarecrow", "stack"}, "ruin": {"ring", "centre"}, "camp": {"tent", "fire", "stores", "seat"},
                  "graveyard": {"stone", "light", "tree"}, "rest": {"centre", "bench", "lamp", "stores"}}
         for place in theme["places"] if isinstance(theme["places"], list) else []:
-            check(isinstance(place, dict) and set(place) <= {"kind", "count", "art"}, f"{where} → each must be {{kind, count, art}}")
+            check(isinstance(place, dict) and set(place) <= {"kind", "count", "art", "spacing"}, f"{where} → each must be {{kind, count, art, spacing}}")
+            check(place.get("spacing", 1) in (1, 2) and (place.get("spacing", 1) == 1 or place.get("kind") == "farm"),
+                  f"{where} → spacing (a farm's crop in every column, 1, or every other, 2) must be 1 or 2")
             kind = place.get("kind")
             check(kind in slots, f"{where} → kind must be farm, ruin, camp, graveyard or rest, not {kind}")
             check(isinstance(place.get("count"), int) and 1 <= place["count"] <= 4, f"{where} → count must be 1 to 4")

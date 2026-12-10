@@ -371,7 +371,7 @@ final class LandPlanner {
     /// Houses take a 3×2 footprint above their anchor tile; the map's own buildings are already set
     /// down clear of the roads (`WorldMap.placeOwnBuildings`).
     private func planBuildings() {
-        plan.lots = map.lots.map { scenery($0.art, at: $0.anchor) }
+        plan.lots = map.lots.map { scenery($0.art, at: $0.anchor, scale: CGFloat(BuildingScale.factor($0.art, in: def.id))) }
         plan.streetDecor = map.streetDecor.map { scenery($0.art, at: $0.cell) }
         plan.buildings = map.buildings.map { scenery($0.art, at: $0.anchor, scale: CGFloat(BuildingScale.factor($0.art, in: def.id))) }
     }
@@ -949,16 +949,20 @@ final class LandPlanner {
     private func planPlaces() {
         guard !map.places.isEmpty else { return }
         var draw = SeededRandom(text: def.id + "/place pieces")
+        // Two cells clear round everyone who stands here, so no piece crowds them or their speech
+        // bubble (Design, 2026-12-10: Gumdrop's farmer stood among the lollipops). A piece left out
+        // still draws its nudge, so the others keep theirs.
+        let people = plan.npcs.map(\.cell) + plan.locals.flatMap { [$0.home] + ($0.walk.map { [$0] } ?? []) }
+        func crowds(_ cell: GridPoint) -> Bool {
+            people.contains { max(abs($0.col - cell.col), abs($0.row - cell.row)) <= 2 }
+        }
         func put(_ art: String, _ cell: GridPoint, blocking: Bool, scale: CGFloat = 1, nudged: Bool = true) {
-            guard map.owns(cell) else { return }
-            if blocking {
-                guard map.ground[cell.row][cell.col] != .path else { return }
-                map.occupy(cell, blocking: true)
-            }
+            guard map.owns(cell), !blocking || map.ground[cell.row][cell.col] != .path else { return }
+            let nudge = nudged ? CGVector(dx: CGFloat.random(in: -4...4, using: &draw), dy: CGFloat.random(in: -3...3, using: &draw)) : nil
+            guard !crowds(cell) else { return }
+            if blocking { map.occupy(cell, blocking: true) }
             var placement = Placement(art: art, cell: cell, scale: scale)
-            if nudged {
-                placement.nudge = CGVector(dx: CGFloat.random(in: -4...4, using: &draw), dy: CGFloat.random(in: -3...3, using: &draw))
-            }
+            if let nudge { placement.nudge = nudge }
             plan.outcrops.append(placement)
         }
         for place in map.places {
@@ -970,7 +974,8 @@ final class LandPlanner {
                 // Its crop in rows over the field (its back corners left to the grass), the scarecrow
                 // behind it, haystacks round the yard's rim.
                 let crop = own["crop"] ?? "pumpkin_patch"
-                for dc in -2...2 {
+                let spacing = place.def.spacing ?? 1
+                for dc in stride(from: -2, through: 2, by: spacing) {
                     for dr in 0...2 where !(abs(dc) == 2 && dr == 2) { put(crop, at(dc, dr), blocking: false, scale: 0.9, nudged: false) }
                 }
                 put(own["scarecrow"] ?? "scarecrow", at(0, 3), blocking: true)

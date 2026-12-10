@@ -11303,6 +11303,14 @@
       }
     },
     {
+      "id": "cupcake",
+      "kind": "prop",
+      "derive": {
+        "from": "giant_cupcake",
+        "recolor": []
+      }
+    },
+    {
       "id": "gingerbread_house",
       "kind": "prop",
       "request": {
