@@ -180,7 +180,29 @@ struct NPCDialogView: View {
     /// The speaker's share of the screen's height (30% before Jurgen's 2026-12-09 "a bit bigger"), and how much of
     /// them sinks behind the box's top edge, hiding the waist cut.
     private static let bustShare: CGFloat = 0.34
-    private static let bustSink: CGFloat = 0.12
+    /// How far the speaker's lowest opaque row sinks behind the box's top edge (the iOS App Designer, 2026-12-10,
+    /// IMG_8348: 8 to 16 points). Measured from the picture's opaque box, not its canvas: a bust whose canvas ran on
+    /// clear below its cut (Puss in Boots) stood off the box with a gap when 12% of the canvas sank.
+    private static let bustOverlap: CGFloat = 12
+
+    /// The clear rows under a picture's lowest opaque pixel, as a share of its height (cached by `key`: the bust is
+    /// read from disk afresh each time, so the image itself is no key).
+    @MainActor private static var clearFoot: [String: CGFloat] = [:]
+    @MainActor static func clearFootShare(of picture: UIImage, key: String) -> CGFloat {
+        if let known = clearFoot[key] { return known }
+        var share: CGFloat = 0
+        if let image = picture.cgImage, image.width > 0, image.height > 0,
+           let pixels = PixelImage.pixels(of: image, width: image.width, height: image.height) {
+            let w = image.width, h = image.height
+            var lowest = -1
+            rows: for y in stride(from: h - 1, through: 0, by: -1) {
+                for x in 0..<w where pixels[(y * w + x) * 4 + 3] > 24 { lowest = y; break rows }
+            }
+            if lowest >= 0 { share = CGFloat(h - 1 - lowest) / CGFloat(h) }
+        }
+        clearFoot[key] = share
+        return share
+    }
 
     private func parchmentStack(proxy: GeometryProxy, screen: GeometryProxy, bust: UIImage?, bottom: CGFloat) -> some View {
         let art = ArtLibrary.shared
@@ -211,7 +233,7 @@ struct NPCDialogView: View {
                 .padding(.leading, screen.safeAreaInsets.leading + HUDMargins.side + HUDStyle.windowInset)
                 // Sunk into the box by its lowest part, so the box (drawn over it) hides where the art is cut off at
                 // the waist (Jurgen, 2026-12-09, the banker: "a bit bigger and lower").
-                .padding(.bottom, -height * Self.bustSink)
+                .padding(.bottom, -(height * Self.clearFootShare(of: picture, key: "\(npc.id)|\(bust != nil)|\(picture.size.width)x\(picture.size.height)") + Self.bustOverlap))
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             bubble(maxHeight: proxy.size.height * 0.5, speakerRoom: 0, speakerRise: 0)
