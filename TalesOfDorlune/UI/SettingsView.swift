@@ -37,6 +37,11 @@ struct SettingsView: View {
     var onImportBackup: (() -> Void)?
     /// The title screen's Set up test heroes (`TestHeroes`): it lists the games again after.
     var onSetUpTestHeroes: (() -> Void)?
+    /// The title screen's What's new (its panel lives there), under About; gone from the adventurers
+    /// window since 0.9.342 (the designer, 2026-12-10).
+    var onWhatsNew: (() -> Void)?
+    /// Release notes newer than the last ones read: What's new wears the gold dot.
+    var whatsNewUnread = false
     /// The page shown: the window's tab you're on.
     var page: SettingsPage = .general
 
@@ -112,6 +117,16 @@ struct SettingsView: View {
 
                 section(L("About"), icon: .star) {
                     Text(L("Tales of Dorlune {version}", ["version": Self.version]))
+                    if let onWhatsNew {
+                        Button(action: onWhatsNew) {
+                            Label(L("What's new"), icon: .star)
+                        }
+                        .buttonStyle(PixelButtonStyle(compact: true))
+                        .overlay(alignment: .topTrailing) {
+                            if whatsNewUnread { NoticeDot(size: 14).offset(x: 4, y: -4) }
+                        }
+                        .accessibilityValue(whatsNewUnread ? L("Unread") : "")
+                    }
                     Text(L("Art made with Retro Diffusion, icons by Iconaut (MIT). Music and sound effects are synthesized in the game."))
                         .font(HUDStyle.font(10))
                         .foregroundStyle(HUDStyle.textDim)

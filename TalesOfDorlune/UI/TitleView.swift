@@ -235,7 +235,12 @@ struct TitleView: View {
                     saves = SaveStore.all()
                     selectedSlot = shown
                     closeSettings()
-                }, page: settingsPage)
+                }, onWhatsNew: {
+                    showingSettings = false
+                    seenRelease = newestRelease
+                    changelogPage = 0
+                    withAnimation(ModalMotion.fade) { showingChangelog = true }
+                }, whatsNewUnread: hasUnreadNotes, page: settingsPage)
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 // Sliding in from its tab's side (`pageSlide`).
@@ -385,23 +390,21 @@ struct TitleView: View {
         .fixedSize()
     }
 
-    /// Your adventurers and how to start, beside (on a phone on its side) or over the rest: Settings and
-    /// Language, then Import a backup, How to play and What's new, all one width.
+    /// Your adventurers and how to start, nothing else (the designer, 2026-12-10): Settings, Language and
+    /// How to play are the home's corner buttons, Import a backup and What's new in Settings.
     private var adventurersWindow: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(spacing: 0) {
             WindowTitle(L("Your adventurers"), onClose: { withAnimation(ModalMotion.fade) { adventurersOpen = false } })
             ScrollView {
                 Group {
                     if wide {
-                        HStack(alignment: .top, spacing: 24) {
-                            adventurerColumn
-                            utilityColumn
+                        // On a phone on its side, the game beside its buttons, so all of it fits the height.
+                        HStack(spacing: 20) {
+                            games.frame(maxWidth: 300)
+                            startButtons
                         }
                     } else {
-                        VStack(spacing: 18) {
-                            adventurerColumn
-                            utilityColumn
-                        }
+                        adventurerColumn
                     }
                 }
                 .padding(HUDStyle.windowInset)
@@ -409,7 +412,7 @@ struct TitleView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .frame(maxWidth: 720)
+        .frame(maxWidth: wide ? 680 : 400)
         .fixedSize(horizontal: false, vertical: true)
         .gameWindow()
         .popIn()
@@ -432,7 +435,12 @@ struct TitleView: View {
                 withAnimation(ModalMotion.fade) { showingSettings = true }
             } label: { Color.clear }
             .buttonStyle(TitleCornerButtonStyle(art: "corner_settings"))
+            // Unread release notes: What's new lives in Settings > General > About (since 0.9.342).
+            .overlay(alignment: .topTrailing) {
+                if hasUnreadNotes { NoticeDot(size: 14).offset(x: -6, y: 6) }
+            }
             .accessibilityLabel(L("Settings"))
+            .accessibilityValue(hasUnreadNotes ? L("What's new") + ", " + L("Unread") : "")
             Button {
                 bookPage = 0
                 withAnimation(.easeInOut(duration: 0.25)) { storybookOpen = true }
@@ -446,51 +454,6 @@ struct TitleView: View {
             .accessibilityLabel(L("Language"))
             .accessibilityValue(localizer.current.name)
         }
-    }
-
-    private var utilityColumn: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionTitle(text: L("Preferences"))
-            utility(L("Settings")) { withAnimation(ModalMotion.fade) { showingSettings = true } }
-            // Says what it is till it moves to its corner button (the designer, 2026-12-07).
-            utility(L("Language: {language}", ["language": localizer.current.name])) {
-                showingLanguages = true
-            }
-            SectionTitle(text: L("Help & data"))
-            utility(L("Import a backup")) { importing = true }
-            utility(L("How to play")) {
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    intro = IntroRequest(startPage: 0, thenCreate: false, howToPlayOnly: true)
-                }
-            }
-            utility(L("What's new"), marked: hasUnreadNotes) {
-                seenRelease = newestRelease
-                changelogPage = 0
-                withAnimation(ModalMotion.fade) { showingChangelog = true }
-            }
-        }
-        .frame(maxWidth: 280)
-    }
-
-    /// The width of the adventurers window's Preferences and Help buttons' lettering.
-    private static let utilityWidth: CGFloat = 190
-
-    private func utility(_ title: String, label: String? = nil, marked: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            // All one width, so the column lines up (the designer, 2026-12-07: ragged widths).
-            Text(title)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(width: Self.utilityWidth)
-        }
-        .buttonStyle(PixelButtonStyle())
-        .overlay(alignment: .topTrailing) {
-            if marked {
-                Circle().fill(HUDStyle.gold).frame(width: 10, height: 10).offset(x: 2, y: -2)
-            }
-        }
-        .accessibilityLabel(label ?? title)
-        .accessibilityValue(marked ? L("Unread") : "")
     }
 
     /// A new game opens with the story pages, then hero creation.
