@@ -59,6 +59,36 @@
   "height": 56,
   "textCenterY": 28.44
  },
+ "gel-brown-normal-h34": {
+  "cap": 30.666666666666668,
+  "height": 34,
+  "textCenterY": 16.66
+ },
+ "gel-brown-normal-h44": {
+  "cap": 39.666666666666664,
+  "height": 44,
+  "textCenterY": 21.56
+ },
+ "gel-brown-normal-h56": {
+  "cap": 50.333333333333336,
+  "height": 56,
+  "textCenterY": 27.44
+ },
+ "gel-brown-pressed-h34": {
+  "cap": 30.666666666666668,
+  "height": 34,
+  "textCenterY": 17.66
+ },
+ "gel-brown-pressed-h44": {
+  "cap": 39.666666666666664,
+  "height": 44,
+  "textCenterY": 22.56
+ },
+ "gel-brown-pressed-h56": {
+  "cap": 50.333333333333336,
+  "height": 56,
+  "textCenterY": 28.44
+ },
  "gel-danger-normal-h34": {
   "cap": 30.666666666666668,
   "height": 34,

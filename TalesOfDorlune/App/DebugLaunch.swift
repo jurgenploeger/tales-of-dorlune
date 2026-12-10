@@ -960,6 +960,16 @@ enum DebugLaunch {
                     let spot = road.at.stepped(edge.opposite, by: 7)
                     session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot, within: 8) ?? spot)
                 }
+            } else if at.hasPrefix("lamp") {
+                // `at=lamp` (or `lamp<n>`): just in front of the town's first (nth) street lamp, for its glow.
+                let grid = WorldMap(def: def)
+                let lamps = grid.streetDecor.filter { $0.art == "street_lamp" }
+                let pick = Int(at.dropFirst(4)) ?? 0
+                if lamps.indices.contains(pick) {
+                    let lamp = lamps[pick].cell
+                    let spot = GridPoint(col: lamp.col + 1, row: lamp.row + 2)
+                    session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot, within: 4) ?? spot)
+                }
             } else if parts.count == 2 {
                 let grid = WorldMap(def: def)
                 session.playerPosition = grid.center(of: grid.offset(parts[0], parts[1]))
