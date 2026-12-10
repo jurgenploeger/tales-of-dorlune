@@ -960,6 +960,16 @@ enum DebugLaunch {
                     let spot = road.at.stepped(edge.opposite, by: 7)
                     session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot, within: 8) ?? spot)
                 }
+            } else if at.hasPrefix("building") {
+                // `at=building` (or `building<n>`): just in front of the land's first (nth) own building
+                // (`WorldMap.buildings`), for its size beside the hero.
+                let grid = WorldMap(def: def)
+                let pick = Int(at.dropFirst(8)) ?? 0
+                if grid.buildings.indices.contains(pick) {
+                    let anchor = grid.buildings[pick].anchor
+                    let spot = GridPoint(col: anchor.col + 1, row: anchor.row - 2)
+                    session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot, within: 6) ?? spot)
+                }
             } else if at.hasPrefix("lamp") {
                 // `at=lamp` (or `lamp<n>`): just in front of the town's first (nth) street lamp, for its glow.
                 let grid = WorldMap(def: def)

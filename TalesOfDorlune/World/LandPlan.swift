@@ -373,7 +373,7 @@ final class LandPlanner {
     private func planBuildings() {
         plan.lots = map.lots.map { scenery($0.art, at: $0.anchor) }
         plan.streetDecor = map.streetDecor.map { scenery($0.art, at: $0.cell) }
-        plan.buildings = map.buildings.map { scenery($0.art, at: $0.anchor) }
+        plan.buildings = map.buildings.map { scenery($0.art, at: $0.anchor, scale: CGFloat(BuildingScale.factor($0.art, in: def.id))) }
     }
 
     /// Hand-placed decorations (fountains, blossom trees) from the map's `decor` list.
