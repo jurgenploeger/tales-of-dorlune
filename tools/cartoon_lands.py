@@ -223,6 +223,9 @@ def main():
                          "(tools/cartoon_lands.py).", "props": dict(sorted(taken.items())),
                "caves": dict(sorted(caves.items())), "twins": twins, "twinArt": dict(sorted(twin_art.items()))},
               open(RECORD, "w"), indent=1)
+    # The buildings drawn at the hero's size, re-cut finer over what was just copied (art/cartoon/building-scale.json).
+    import cartoon_building_scale
+    cartoon_building_scale.main()
     print(f"{len(taken)} cartoon buildings and props from {len(LANDS)} lands, {len(caves)} cave mouths and masks; "
           f"{len(twin_art)} twins for {len(twins)} land; not taken: {len(skipped)}")
     for line in skipped:
