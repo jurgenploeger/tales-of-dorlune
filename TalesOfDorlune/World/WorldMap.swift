@@ -2364,7 +2364,8 @@ nonisolated final class WorldMap: @unchecked Sendable {
         }
         for building in def.buildings ?? [] {
             let wanted = offset(building.x, building.y)
-            let footprint = building.footprint
+            let factor = BuildingScale.factor(building.art, in: def.id)
+            let footprint = BuildingScale.grown(building.footprint, by: factor)
             var plot: GridPoint?
             search: for clear in [true, false] {
                 for radius in 0...12 {
@@ -2379,7 +2380,14 @@ nonisolated final class WorldMap: @unchecked Sendable {
                     }
                 }
             }
-            guard let plot else { continue }
+            guard let plot else {
+                if factor > 1 { print("BuildingScale: \(def.id) \(building.art) x\(factor) dropped, no room within 12 cells") }
+                continue
+            }
+            if factor > 1 {
+                let moved = max(abs(plot.col - wanted.col), abs(plot.row - wanted.row))
+                print("BuildingScale: \(def.id) \(building.art) x\(factor) \(footprint.columns.count)x\(footprint.rows.count) cells, moved \(moved)")
+            }
             for dc in footprint.columns {
                 for dr in footprint.rows {
                     occupy(GridPoint(col: plot.col + dc, row: plot.row + dr), blocking: true)
