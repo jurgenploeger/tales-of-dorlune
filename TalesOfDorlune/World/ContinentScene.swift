@@ -1205,7 +1205,7 @@ final class ContinentScene: SKScene {
     /// You picked an emote: over your head, and maybe one back from someone about you.
     func heroEmote(_ emote: Emote) {
         player.emote(emote)
-        if let here, let stage = lands[here.id]?.stage { stage.crowd?.answer(emote, near: stage.local(player.position)) }
+        if let here, let stage = lands[here.id]?.stage { stage.crowd?.answer(emote, near: stage.local(player.position), seen: { ClearView.shows($0, in: self) }) }
     }
 
     /// An adventurer's answer (befriended, invited), in a bubble over them, wherever they are.
@@ -2374,7 +2374,7 @@ final class ContinentScene: SKScene {
         progress[id] = nil
         // Its adventurers spoiling for a fight dare you only in the land you're in.
         stage.crowd?.onChallenge = { [weak self, weak stage] rival in
-            guard let self, stage?.isHere == true, !self.isInputLocked else { return }
+            guard let self, stage?.isHere == true, !self.isInputLocked, !self.holdsEncounters else { return }
             self.startDuel(with: rival)
         }
         // What you've put up for trade: now and then someone in the land you're in walks over with

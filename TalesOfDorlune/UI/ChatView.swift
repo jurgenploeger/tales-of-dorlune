@@ -246,7 +246,16 @@ struct ChatView: View {
                     onClose()
                     onEmote(emote)
                 } label: {
-                    if let picture = emote.bubble ?? emote.image {
+                    if let glyph = emote.pickerGlyph {
+                        // The cartoon glyph alone, 32 points in its 48 × 40 cell, as drawn.
+                        Image(uiImage: glyph)
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                            .frame(width: 32, height: 32)
+                            .frame(width: 48, height: 40)
+                            .contentShape(Rectangle())
+                    } else if let picture = emote.bubble ?? emote.image {
                         Image(uiImage: picture)
                             .frame(width: 48, height: 40)
                     }

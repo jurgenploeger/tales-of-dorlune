@@ -331,7 +331,7 @@ final class WorldScene: SKScene {
         }
         crowd?.dares = { [weak session] rival in session?.dares(rival) ?? false }
         crowd?.onChallenge = { [weak self] rival in
-            guard let self, !self.isInputLocked else { return }
+            guard let self, !self.isInputLocked, !self.holdsEncounters else { return }
             self.startDuel(with: rival)
         }
         // What you've put up for trade: now and then someone walks over with an offer.
@@ -2348,7 +2348,7 @@ final class WorldScene: SKScene {
 
     func heroEmote(_ emote: Emote) {
         player.emote(emote)
-        crowd?.answer(emote, near: player.position)
+        crowd?.answer(emote, near: player.position, seen: { ClearView.shows($0, in: self) })
     }
 
     /// You said something in the Chat window: a bubble over your head, and maybe an answer.

@@ -911,6 +911,26 @@ enum DebugLaunch {
                     let foot = at.hasSuffix("side") ? GridPoint(col: stair.col - 1, row: stair.row) : GridPoint(col: stair.col, row: stair.row - 1)
                     session.playerPosition = grid.center(of: foot)
                 }
+            } else if at.hasPrefix("mouthtop") {
+                // `at=mouthtop` (or `mouthtop<cells>`): just past the far side of the crag over the land's cave
+                // mouth, looking back over its top and upper faces (behind-the-wall captures of the cliff kit).
+                // The crag is solid, nowhere on it walkable, so this walks straight in from the mouth to the first
+                // walkable ground past it, that many cells (2) further on, or the nearest walkable cell to that.
+                let grid = WorldMap(def: def)
+                let beyond = Double(Int(at.dropFirst(8)) ?? 2)
+                if let mouth = grid.hills.first(where: { $0.mouth != nil })?.mouth {
+                    func cell(_ d: Double) -> GridPoint {
+                        GridPoint(col: Int((mouth.x + mouth.into.x * d).rounded(.down)), row: Int((mouth.y + mouth.into.y * d).rounded(.down)))
+                    }
+                    var d = 2.0, inside = false
+                    while d < 48 {
+                        if !grid.isWalkable(cell(d)) { inside = true } else if inside { break }
+                        d += 0.5
+                    }
+                    if inside, d < 48, let spot = grid.nearestWalkable(to: cell(d + beyond), within: 6) {
+                        session.playerPosition = grid.center(of: spot)
+                    }
+                }
             } else if at.hasPrefix("corner"), at.count == 8 {
                 // `at=cornerne` (ne, nw, se, sw): 6 cells in from that corner of the land's box (one land
                 // at a time's edge captures), on the nearest cell you can walk.
