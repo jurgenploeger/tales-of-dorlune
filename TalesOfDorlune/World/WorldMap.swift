@@ -2286,7 +2286,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
         for row in rowRange {
             for col in colRange {
                 let cell = GridPoint(col: col, row: row)
-                guard contains(cell), ground[row][col] == .ground else { continue }
+                guard contains(cell), [.ground, .accent].contains(ground[row][col]) else { continue }
                 let distance = Double(abs(col - center.col) + abs(row - center.row))
                 ranked.append((cell, distance + Double.random(in: 0..<4, using: &rng)))
             }
@@ -2299,7 +2299,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
             let standing = factor > 1 ? BuildingScale.pictureRows(art, by: factor) ?? footprint.rows.count : footprint.rows.count
             let fitting = { (cell: GridPoint) -> Bool in self.plotFits(cell, footprint, standing: standing, townsfolk: townsfolk, used: used) }
             guard let anchor = lotFrontage(frontage).first(where: fitting)
-                ?? (factor > 1 ? inside.first(where: { fitting($0) && !occupied.contains(GridPoint(col: $0.col, row: $0.row - 1)) }) : nil) else {
+                ?? inside.first(where: { fitting($0) && !occupied.contains(GridPoint(col: $0.col, row: $0.row - 1)) }) else {
                 dropped.append(art)
                 continue
             }
@@ -2523,7 +2523,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
         for dc in footprint.columns {
             for dr in footprint.rows {
                 let cell = GridPoint(col: anchor.col + dc, row: anchor.row + dr)
-                guard contains(cell), ground[cell.row][cell.col] == .ground, !occupied.contains(cell), !used.contains(cell) else { return false }
+                guard contains(cell), [.ground, .accent].contains(ground[cell.row][cell.col]), !occupied.contains(cell), !used.contains(cell) else { return false }
             }
             // Nobody left standing behind its picture, hidden (Jurgen, 2026-12-10: "no NPC inside a house").
             for dr in (footprint.rows.upperBound + 1)..<max(footprint.rows.upperBound + 1, standing)
