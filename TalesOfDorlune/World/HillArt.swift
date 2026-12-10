@@ -688,6 +688,9 @@ enum HillArt {
                                                            Float(Self.rampGround), flatTile == nil ? 0 : 1)),
             SKUniform(name: "u_flat", texture: flatTile?.texture ?? heights),
             SKUniform(name: "u_flatMean", vectorFloat4: flatTile?.mean ?? SIMD4(1, 1, 1, 1)),
+            // The cartoon cliffs (`DebugLaunch.cliffStyle` "toon"): its terraces' step in points, 1 if drawn so.
+            SKUniform(name: "u_toon", vectorFloat4: SIMD4(Float(hill.terrace ?? 44),
+                                                          DebugLaunch.cartoonWorld && DebugLaunch.cliffStyle == "toon" && rockTile != nil ? 1 : 0, 0, 0)),
         ]
         shader.attributes = [
             SKAttribute(name: "a_box", type: .vectorFloat4),
@@ -877,9 +880,37 @@ enum HillArt {
             float steep = sqrt(hx * hx + hy * hy) * 38.105;
             vec2 onScreen = vec2((uv.x - uv.y) * a_area.z * 0.75, (uv.x + uv.y) * a_area.z * 0.375 + lift / 44.0);
             bool smooth = false;
+            float rise01 = fract(lift / u_toon.x);
+            float edge = u_cliff.x * 0.66;
             if (u_cliff.y > 0.5 && steep > u_cliff.x + 6.0) {
-                paint = vec4(texture2D(u_rock, fract(onScreen)).rgb * paint.a, paint.a);
+                vec3 rock = texture2D(u_rock, fract(onScreen)).rgb;
+                if (u_toon.y > 0.5) {
+                    // The land's own hue: the rock leans toward its ground's colour, in shade.
+                    rock = mix(rock, u_flatMean.rgb * 0.72, 0.4 * u_cliff.w);
+                    // Cartoon: the face graded from shade at its foot to a lighter lip under the level above,
+                    // with a few soft upright cracks.
+                    float face = clamp((rise01 - 0.1) / 0.9, 0.0, 1.0);
+                    float grade = mix(0.8, 1.08, smoothstep(0.0, 0.9, face));
+                    float crack = fract(onScreen.x * 2.3 + 0.37 * sin(onScreen.x * 7.1));
+                    grade *= mix(0.88, 1.0, smoothstep(0.0, 0.06, crack) * smoothstep(1.0, 0.9, crack));
+                    rock *= grade;
+                }
+                paint = vec4(rock * paint.a, paint.a);
                 smooth = u_lean.w > 0.5;
+            } else if (u_toon.y > 0.5 && u_cliff.y > 0.5 && steep > edge && paint.a > 0.5) {
+                // Where a face eases into the level above, a lit lip and a dark ink line along the grass; where it
+                // eases into the ground at its foot, soft shade.
+                vec3 rock = mix(texture2D(u_rock, fract(onScreen)).rgb, u_flatMean.rgb * 0.72, 0.4 * u_cliff.w);
+                float s = clamp((steep - edge) / (u_cliff.x + 6.0 - edge), 0.0, 1.0);
+                if (rise01 > 0.86 || rise01 < 0.015) {
+                    vec3 ink = rock * 0.38;
+                    vec3 lip = min(vec3(1.0), rock * 1.25 + 0.05);
+                    paint.rgb = (s < 0.3 ? ink : lip) * paint.a;
+                    smooth = true;
+                } else if (rise01 > 0.1 && rise01 < 0.3) {
+                    paint.rgb = mix(paint.rgb, rock * 0.62 * paint.a, 0.3 + 0.4 * s);
+                    smooth = true;
+                }
             } else if (u_cliff.w > 0.5 && steep > u_cliff.z && paint.a > 0.99) {
                 vec2 grid = mod(floor(onScreen * 44.0), 4.0);
                 vec2 fineBits = mod(grid, 2.0);
