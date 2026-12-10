@@ -311,6 +311,17 @@
     32
    ]
   },
+  "candy_cane": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/candy_cane.png",
+   "sha256": "3a2b3c1922dc81b8767742eb509ed21a2352830a3533900f202107e0ebe20be6",
+   "points": [
+    49,
+    80
+   ],
+   "heroes": 1.5
+  },
   "carved_chalet": {
    "land": "review-13-briarmere",
    "kind": "building",
@@ -330,6 +341,28 @@
     64,
     64
    ]
+  },
+  "chest_candy": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-02-chest/chest_candy_closed@3x.png",
+   "sha256": "e491f75519b13f81507905649e98da255754454b7af66c58fe5886576853502e",
+   "points": [
+    48,
+    58
+   ],
+   "heroes": 0.7
+  },
+  "chest_candy_open": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-02-chest/chest_candy_open@3x.png",
+   "sha256": "a5e55271ab445c08781ae2658d9510e279461769a9c9aaf9c6e06de82f95caaf",
+   "points": [
+    48,
+    58
+   ],
+   "heroes": 0.7
   },
   "chest_frost": {
    "land": "review-13-briarmere",
@@ -483,6 +516,17 @@
     32
    ]
   },
+  "cupcake": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/giant_cupcake.png",
+   "sha256": "81ecf83a5ccf0bf2ba30037f7ea83c9c8911eaf9bb12690f6485865b1593e240",
+   "points": [
+    49,
+    56
+   ],
+   "heroes": 1.0
+  },
   "dairy_shop": {
    "land": "meadowbrook-kit",
    "kind": "building",
@@ -556,6 +600,17 @@
     130,
     130
    ]
+  },
+  "donut_rock": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/donut_rock.png",
+   "sha256": "2e6705d5365f11b9179116835f5ee78201779aba31bec72aeac94c3d2718c42d",
+   "points": [
+    44,
+    40
+   ],
+   "heroes": 0.65
   },
   "driftwood": {
    "land": "review-09-starfall-props-cave",
@@ -871,6 +926,17 @@
    "source": "../cartoon-props-20261205/batch-3/sprites/garden_gnome.png",
    "sha256": "cfd3c0eb2e45a8978b2f3841137224374e475db62eec15073be8ffccfa5f2ee6"
   },
+  "giant_cupcake": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/giant_cupcake.png",
+   "sha256": "81ecf83a5ccf0bf2ba30037f7ea83c9c8911eaf9bb12690f6485865b1593e240",
+   "points": [
+    59,
+    68
+   ],
+   "heroes": 1.25
+  },
   "giant_flower": {
    "land": "meadowbrook-kit",
    "kind": "prop",
@@ -906,6 +972,50 @@
     32,
     32
    ]
+  },
+  "gift_box": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/gift_box.png",
+   "sha256": "c8d8a56d85211b7031467a0f6d0c770ad066153821cea985eab2b44b0cb32a09",
+   "points": [
+    41,
+    42
+   ],
+   "heroes": 0.7
+  },
+  "gift_box_blue": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/gift_box_blue.png",
+   "sha256": "5292956cae7e65715e41366d31fd1e4db7a94231bb425c08ee4d49c043838262",
+   "points": [
+    40,
+    42
+   ],
+   "heroes": 0.7
+  },
+  "gift_box_gold": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/gift_box_gold.png",
+   "sha256": "d60961cac633fbeeed603b424fcd5f0de164eb61e2ffec14e3ee4f8eeadd6c6a",
+   "points": [
+    41,
+    42
+   ],
+   "heroes": 0.7
+  },
+  "gift_box_purple": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/gift_box_purple.png",
+   "sha256": "68762fdcd6d6414fc3171be33b9b09df0d39ee19d90794b064a2872a6bc0fede",
+   "points": [
+    41,
+    42
+   ],
+   "heroes": 0.7
   },
   "glow_moss_rock": {
    "land": "review-09-starfall-props-cave",
@@ -946,6 +1056,17 @@
     29,
     29
    ]
+  },
+  "gumdrops": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/gumdrops.png",
+   "sha256": "28dbdb2143bb7ba98d2a0412f191338801ee9f22d70d343cf96952af21fa9d70",
+   "points": [
+    32,
+    32
+   ],
+   "heroes": 0.5
   },
   "hay_cart": {
    "land": "review-46-windswept-downs",
@@ -1161,6 +1282,61 @@
     32
    ]
   },
+  "lollipop": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/lollipop.png",
+   "sha256": "813a6d36c9e28411c85be71ff76371a8ab1f6a5f4628c7dc33898b739e2a3639",
+   "points": [
+    51,
+    66
+   ],
+   "heroes": 1.2
+  },
+  "lollipop_berry": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/lollipop_berry.png",
+   "sha256": "1aad5b10f9691ce9c1b13ec6e6879f9377ec49db772be20f947f1d41c7bc21ad",
+   "points": [
+    52,
+    66
+   ],
+   "heroes": 1.2
+  },
+  "lollipop_lemon": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/lollipop_lemon.png",
+   "sha256": "83f27becc9c56fbe3721565fe400423786effefb275883257aece341eba71d62",
+   "points": [
+    52,
+    66
+   ],
+   "heroes": 1.2
+  },
+  "lollipop_pink": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/lollipop_pink.png",
+   "sha256": "5b0fd721e886a76bd38b803601524453426364c778a662c85b91106e1c92bd9c",
+   "points": [
+    52,
+    66
+   ],
+   "heroes": 1.2
+  },
+  "lollipop_sky": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/lollipop_sky.png",
+   "sha256": "c2b9a621d6176c5f2def78019f2813557b1126a42f788cee2f336e70689700e6",
+   "points": [
+    52,
+    66
+   ],
+   "heroes": 1.2
+  },
   "lotus": {
    "land": "review-42-frog-swamp",
    "kind": "prop",
@@ -1212,6 +1388,17 @@
     96,
     96
    ]
+  },
+  "marshmallow_stack": {
+   "land": "gumdrop",
+   "kind": "prop",
+   "source": "gumdrop-review-01/masters/marshmallow_stack.png",
+   "sha256": "53901d9e8aecfd44136f13fa75eb583503cdd803cf682e094fd6f2e44dfe597e",
+   "points": [
+    59,
+    61
+   ],
+   "heroes": 1.1
   },
   "merchant_cart": {
    "land": "review-10-emerald-road",

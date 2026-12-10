@@ -226,6 +226,9 @@ def main():
     # The buildings drawn at the hero's size, re-cut finer over what was just copied (art/cartoon/building-scale.json).
     import cartoon_building_scale
     cartoon_building_scale.main()
+    # Gumdrop Peaks' props, each sized to the hero from its master (tools/cartoon_gumdrop.py).
+    import cartoon_gumdrop
+    cartoon_gumdrop.main()
     print(f"{len(taken)} cartoon buildings and props from {len(LANDS)} lands, {len(caves)} cave mouths and masks; "
           f"{len(twin_art)} twins for {len(twins)} land; not taken: {len(skipped)}")
     for line in skipped:

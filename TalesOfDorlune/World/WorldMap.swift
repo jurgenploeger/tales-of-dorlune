@@ -2266,19 +2266,55 @@ nonisolated final class WorldMap: @unchecked Sendable {
                 for dr in -5...1 { used.insert(GridPoint(col: cell.col + dc, row: cell.row + dr)) }
             }
         }
-        for art in town.lots ?? [] {
-            guard let anchor = lotFrontage(frontage).first(where: { plotFits($0, used: used) }) else { continue }
-            for dc in -2...2 {
-                for dr in -1...2 { used.insert(GridPoint(col: anchor.col + dc, row: anchor.row + dr)) }
+        // Townsfolk moved with their building (`npcMoves`) get the clearing they had where maps.json put them.
+        for target in npcMoves.values {
+            for dc in -2...1 {
+                for dr in -2...1 {
+                    let cell = GridPoint(col: target.col + dc, row: target.row + dr)
+                    if !occupied.contains(cell) { occupy(cell, blocking: false) }
+                }
             }
-            for dc in -1...1 {
-                for dr in 0...1 {
+        }
+        let townsfolk = Set((def.npcs ?? []).filter { $0.summit == nil && $0.at == nil }.map { spot(of: $0) })
+        var dropped: [String] = []
+        // Where a shop finds no plot along a street (bigger at the hero's size, they don't all fit there): any plain
+        // ground inside the town's fence, nearest the plaza first, its door still facing a way you can walk.
+        let square = townSquare
+        var ranked: [(cell: GridPoint, rank: Double)] = []
+        let rowRange = (square.origin.row + Self.townBorder + 2)..<(square.origin.row + square.height - Self.townBorder - 2)
+        let colRange = (square.origin.col + Self.townBorder + 2)..<(square.origin.col + square.width - Self.townBorder - 2)
+        for row in rowRange {
+            for col in colRange {
+                let cell = GridPoint(col: col, row: row)
+                guard contains(cell), ground[row][col] == .ground else { continue }
+                let distance = Double(abs(col - center.col) + abs(row - center.row))
+                ranked.append((cell, distance + Double.random(in: 0..<4, using: &rng)))
+            }
+        }
+        let inside: [GridPoint] = ranked.sorted { $0.rank < $1.rank }.map(\.cell)
+        for art in town.lots ?? [] {
+            // A shop drawn at the hero's size (`BuildingScale`) takes a plot as much bigger as it's drawn.
+            let factor = BuildingScale.factor(art, in: def.id)
+            let footprint = BuildingScale.grown((columns: -1...1, rows: 0...1), by: factor)
+            let standing = factor > 1 ? BuildingScale.pictureRows(art, by: factor) ?? footprint.rows.count : footprint.rows.count
+            let fitting = { (cell: GridPoint) -> Bool in self.plotFits(cell, footprint, standing: standing, townsfolk: townsfolk, used: used) }
+            guard let anchor = lotFrontage(frontage).first(where: fitting)
+                ?? (factor > 1 ? inside.first(where: { fitting($0) && !occupied.contains(GridPoint(col: $0.col, row: $0.row - 1)) }) : nil) else {
+                dropped.append(art)
+                continue
+            }
+            for dc in (footprint.columns.lowerBound - 1)...(footprint.columns.upperBound + 1) {
+                for dr in -1...(footprint.rows.upperBound + 1) { used.insert(GridPoint(col: anchor.col + dc, row: anchor.row + dr)) }
+            }
+            for dc in footprint.columns {
+                for dr in footprint.rows {
                     occupy(GridPoint(col: anchor.col + dc, row: anchor.row + dr), blocking: true)
                     buildingCells.insert(GridPoint(col: anchor.col + dc, row: anchor.row + dr))
                 }
             }
             lots.append((art, anchor))
         }
+        if !dropped.isEmpty { print("BuildingScale: \(def.id) lots placed \(lots.count), no room for \(dropped.joined(separator: " "))") }
         // Street furniture on single cells beside the streets.
         var spots = frontage.filter { isFreeForTownDecor($0) }
         for (art, count) in (town.streetDecor ?? [:]).sorted(by: { $0.key < $1.key }) {
@@ -2342,8 +2378,12 @@ nonisolated final class WorldMap: @unchecked Sendable {
     private func placeOwnBuildings() {
         var npcs = Set((def.npcs ?? []).filter { $0.summit == nil && $0.at == nil }.map { offset($0.x, $0.y) })
         let fence = Set(fenceCells)
+        // Every building's door (the cell in front of its anchor) stays open: none stands on another's, and none
+        // has its own under one set down before it (2026-12-10: three in Rainbow City and one in Bluebird were).
+        var doors: Set<GridPoint> = []
         func fits(_ anchor: GridPoint, _ footprint: (columns: ClosedRange<Int>, rows: ClosedRange<Int>), clear: Bool,
                   standing: Int? = nil) -> Bool {
+            guard !buildingCells.contains(GridPoint(col: anchor.col, row: anchor.row - 1)) else { return false }
             // A building drawn at the hero's size (`BuildingScale`): its door's cell in front kept free, and nobody
             // left standing behind its picture, hidden (Jurgen, 2026-12-10: "no NPC inside a house").
             if let standing {
@@ -2359,7 +2399,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
                     let cell = GridPoint(col: anchor.col + dc, row: anchor.row + dr)
                     // Never on a terrace: drawn on the ground, it stood through it.
                     guard contains(cell), [.ground, .accent].contains(ground[cell.row][cell.col]), plateauOf[cell] == nil,
-                          !occupied.contains(cell), !fence.contains(cell), !npcs.contains(cell) else { return false }
+                          !occupied.contains(cell), !fence.contains(cell), !npcs.contains(cell), !doors.contains(cell) else { return false }
                 }
             }
             // Its picture reaches out a little past its plot, in front and at either side: no street
@@ -2386,7 +2426,8 @@ nonisolated final class WorldMap: @unchecked Sendable {
             npcs.subtract(own)
             var plot: GridPoint?
             search: for clear in [true, false] {
-                for radius in 0...12 {
+                // One drawn bigger looks a little farther (a town's grown plots crowd it: Meadowbrook's red inn found none in 12).
+                for radius in 0...(factor > 1 ? 18 : 12) {
                     for dr in -radius...radius {
                         for dc in -radius...radius where max(abs(dc), abs(dr)) == radius {
                             let candidate = GridPoint(col: wanted.col + dc, row: wanted.row + dr)
@@ -2400,7 +2441,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
             }
             guard let plot else {
                 npcs.formUnion(own)
-                if factor > 1 { print("BuildingScale: \(def.id) \(building.art) x\(factor) dropped, no room within 12 cells") }
+                if factor > 1 { print("BuildingScale: \(def.id) \(building.art) x\(factor) dropped, no room within 18 cells") }
                 continue
             }
             if !own.isEmpty {
@@ -2440,6 +2481,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
                     buildingCells.insert(GridPoint(col: plot.col + dc, row: plot.row + dr))
                 }
             }
+            doors.insert(GridPoint(col: plot.col, row: plot.row - 1))
             buildings.append((building.art, plot))
         }
     }
@@ -2476,16 +2518,23 @@ nonisolated final class WorldMap: @unchecked Sendable {
         return found
     }
 
-    private func plotFits(_ anchor: GridPoint, used: Set<GridPoint>) -> Bool {
-        for dc in -1...1 {
-            for dr in 0...1 {
+    private func plotFits(_ anchor: GridPoint, _ footprint: (columns: ClosedRange<Int>, rows: ClosedRange<Int>), standing: Int,
+                          townsfolk: Set<GridPoint>, used: Set<GridPoint>) -> Bool {
+        for dc in footprint.columns {
+            for dr in footprint.rows {
                 let cell = GridPoint(col: anchor.col + dc, row: anchor.row + dr)
                 guard contains(cell), ground[cell.row][cell.col] == .ground, !occupied.contains(cell), !used.contains(cell) else { return false }
             }
+            // Nobody left standing behind its picture, hidden (Jurgen, 2026-12-10: "no NPC inside a house").
+            for dr in (footprint.rows.upperBound + 1)..<max(footprint.rows.upperBound + 1, standing)
+            where townsfolk.contains(GridPoint(col: anchor.col + dc, row: anchor.row + dr)) { return false }
         }
+        // Its door stays open: not on a building's cells.
+        guard !buildingCells.contains(GridPoint(col: anchor.col, row: anchor.row - 1)) else { return false }
         // Its picture reaches out a little past its plot, in front and at either side: no street there.
-        for dc in -2...2 {
-            for dr in -1...2 where dr == -1 || abs(dc) == 2 {
+        let columns = (footprint.columns.lowerBound - 1)...(footprint.columns.upperBound + 1)
+        for dc in columns {
+            for dr in -1...(footprint.rows.upperBound + 1) where dr == -1 || dc == columns.lowerBound || dc == columns.upperBound {
                 let cell = GridPoint(col: anchor.col + dc, row: anchor.row + dr)
                 if contains(cell), ground[cell.row][cell.col] == .path { return false }
             }

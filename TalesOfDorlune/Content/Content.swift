@@ -659,6 +659,9 @@ nonisolated struct MapDef: Decodable, Identifiable, Sendable {
         /// `centre` (a ruin); `tent`, `fire`, `stores`, `seat` (a camp); `stone`, `light`, `tree` (a
         /// graveyard); `centre`, `bench`, `lamp`, `stores` (a rest).
         let art: [String: String]?
+        /// A farm's crop in every column (1, as before) or every other (2: a tall crop, Gumdrop's
+        /// lollipops, crowded its field; Design, 2026-12-10).
+        let spacing: Int?
     }
 
     /// What lines a stretch of a land's road (`LandPlanner.planRoadsides`), on the cells beside it.

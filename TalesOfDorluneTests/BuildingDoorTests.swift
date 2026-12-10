@@ -16,7 +16,7 @@ struct BuildingDoorTests {
             }
         }
         print("Doors built over: \(blocked.count)\n" + blocked.joined(separator: "\n"))
-        #expect(!blocked.contains { $0.hasPrefix("goldburg ") })
+        #expect(blocked.isEmpty)
     }
 
     /// Where Ingothold's desert tent and assay office stand, from the town's middle (x east, y north).
@@ -31,7 +31,7 @@ struct BuildingDoorTests {
     /// Stage one's lands: where each building and its people stand (the log, `BuildingScale:` lines), and
     /// nobody left on a building's door or under its picture.
     @Test func stageOneNPCsStandClear() throws {
-        for id in ["genie_desert", "sunny_meadow"] {
+        for id in ["genie_desert", "sunny_meadow", "meadowbrook", "rainbow_city", "goldburg", "bluebird"] {
             let def = try #require(Content.shared.map(id))
             let map = WorldMap(def: def)
             for npc in def.npcs ?? [] where npc.summit == nil && npc.at == nil {
@@ -39,6 +39,18 @@ struct BuildingDoorTests {
                 print("\(id) \(npc.name) at \(cell.col - map.offset(0, 0).col),\(cell.row - map.offset(0, 0).row)")
                 #expect(!map.buildingCells.contains(cell))
                 #expect(!map.buildings.contains { $0.anchor.col == cell.col && $0.anchor.row - 1 == cell.row })
+            }
+        }
+    }
+
+    /// The towns' shops at the hero's size: how many of each town's lots still find a plot, and none on a door.
+    @Test func townLotsFitAndKeepDoorsOpen() throws {
+        for id in ["meadowbrook", "rainbow_city", "goldburg", "bluebird"] {
+            let def = try #require(Content.shared.map(id))
+            let map = WorldMap(def: def)
+            print("\(id) lots \(map.lots.count) of \(def.town?.lots?.count ?? 0)")
+            for lot in map.lots {
+                #expect(!map.buildingCells.contains(GridPoint(col: lot.anchor.col, row: lot.anchor.row - 1)), "\(id) \(lot.art)")
             }
         }
     }

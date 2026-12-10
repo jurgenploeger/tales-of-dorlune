@@ -115,6 +115,7 @@ import SpriteKit
 ///   finishall      every quest handed in and every achievement earned first, as Settings → Developer's
 ///                  Finish all quests and achievements does (`TestHeroes.finishQuestsAndAchievements`)
 ///   npc=<id>       open an NPC dialog
+///   opened=<ids>   those chests (npc ids, `+` between) opened just now, so they stand in their open look
 ///   bank=<id>      open that banker's bank window
 ///   drop=a+b       once the map's up, drop all of those (put in the bag with bag=) in a pile beside you
 ///   info=<item>    with npc=<a shop>: open that item's info card
@@ -859,6 +860,12 @@ enum DebugLaunch {
             if let cell = grid.stairsArrival(from: from) { session.playerPosition = grid.center(of: cell) }
         }
         if flags["group"] != nil { Crowd.groupChanceOverride = 1 }
+        if let chests = flags["opened"]?.split(separator: "+").map(String.init) {
+            session.data.openedChests = (session.data.openedChests ?? []) + chests
+            var at = session.data.chestsOpenedAt ?? [:]
+            for chest in chests { at[chest] = Date() }
+            session.data.chestsOpenedAt = at
+        }
         if let seconds = flags["stay"].flatMap({ Double($0) }) {
             GameSession.stayOverride = seconds
             Crowd.mingleOverride = seconds...seconds
