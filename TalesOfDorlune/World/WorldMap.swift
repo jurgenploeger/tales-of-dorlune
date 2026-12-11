@@ -1160,6 +1160,27 @@ nonisolated final class WorldMap: @unchecked Sendable {
         return (GridPoint(col: center.col - size[0] / 2, row: center.row - size[1] / 2), size[0], size[1])
     }
 
+    /// Whether a cell is on a town's wall or gate ring, or outside it (`townBorder` or less in from the square's
+    /// edge). No building, its door or the cell in front of its door may be there, and none comes within a cell
+    /// of it (IMG_8379, Jurgen, 2026-12-10: Rainbow City's round cottage stood on the wall, its door behind it).
+    func onTownWall(_ cell: GridPoint) -> Bool {
+        guard def.town?.size != nil else { return false }
+        let square = townSquare
+        let across = cell.col - square.origin.col, up = cell.row - square.origin.row
+        return min(across, up, square.width - 1 - across, square.height - 1 - up) <= Self.townBorder
+    }
+
+    /// Whether a building on this plot keeps clear of the town's wall (`onTownWall`): its cells and a cell
+    /// all round them, its door and the cell in front of that.
+    func clearOfTownWall(_ anchor: GridPoint, _ footprint: (columns: ClosedRange<Int>, rows: ClosedRange<Int>)) -> Bool {
+        let m = 1  // one clear cell all round: flush against the wall read as sitting on it
+        for dc in (footprint.columns.lowerBound - m)...(footprint.columns.upperBound + m) {
+            for dr in (min(footprint.rows.lowerBound, 0) - 2)...(footprint.rows.upperBound + m)
+            where onTownWall(GridPoint(col: anchor.col + dc, row: anchor.row + dr)) { return false }
+        }
+        return true
+    }
+
     /// A town's fence (or wall) round its square, `townBorder` in from its edge; the grass ring
     /// outside it and the countryside all round, `.border`.
     private func layOutTownBorder() {
@@ -2298,8 +2319,12 @@ nonisolated final class WorldMap: @unchecked Sendable {
             let footprint = BuildingScale.grown((columns: -1...1, rows: 0...1), by: factor)
             let standing = factor > 1 ? BuildingScale.pictureRows(art, by: factor) ?? footprint.rows.count : footprint.rows.count
             let fitting = { (cell: GridPoint) -> Bool in self.plotFits(cell, footprint, standing: standing, townsfolk: townsfolk, used: used) }
+            // Inside the fence a plot may run up to a street at its sides: in a walled town at the hero's size, kept
+            // a cell off every street and off the wall, Meadowbrook found room for 20 of its 54 (Designer, 2026-12-10).
+            let tightFit = { (cell: GridPoint) -> Bool in self.plotFits(cell, footprint, standing: standing, townsfolk: townsfolk, used: used, tight: true) }
             guard let anchor = lotFrontage(frontage).first(where: fitting)
-                ?? inside.first(where: { fitting($0) && !occupied.contains(GridPoint(col: $0.col, row: $0.row - 1)) }) else {
+                ?? inside.first(where: { fitting($0) && !occupied.contains(GridPoint(col: $0.col, row: $0.row - 1)) })
+                ?? inside.first(where: { tightFit($0) && !occupied.contains(GridPoint(col: $0.col, row: $0.row - 1)) }) else {
                 dropped.append(art)
                 continue
             }
@@ -2383,7 +2408,8 @@ nonisolated final class WorldMap: @unchecked Sendable {
         var doors: Set<GridPoint> = []
         func fits(_ anchor: GridPoint, _ footprint: (columns: ClosedRange<Int>, rows: ClosedRange<Int>), clear: Bool,
                   standing: Int? = nil) -> Bool {
-            guard !buildingCells.contains(GridPoint(col: anchor.col, row: anchor.row - 1)) else { return false }
+            guard !buildingCells.contains(GridPoint(col: anchor.col, row: anchor.row - 1)),
+                  clearOfTownWall(anchor, footprint) else { return false }
             // A building drawn at the hero's size (`BuildingScale`): its door's cell in front kept free, and nobody
             // left standing behind its picture, hidden (Jurgen, 2026-12-10: "no NPC inside a house").
             if let standing {
@@ -2519,7 +2545,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
     }
 
     private func plotFits(_ anchor: GridPoint, _ footprint: (columns: ClosedRange<Int>, rows: ClosedRange<Int>), standing: Int,
-                          townsfolk: Set<GridPoint>, used: Set<GridPoint>) -> Bool {
+                          townsfolk: Set<GridPoint>, used: Set<GridPoint>, tight: Bool = false) -> Bool {
         for dc in footprint.columns {
             for dr in footprint.rows {
                 let cell = GridPoint(col: anchor.col + dc, row: anchor.row + dr)
@@ -2529,12 +2555,13 @@ nonisolated final class WorldMap: @unchecked Sendable {
             for dr in (footprint.rows.upperBound + 1)..<max(footprint.rows.upperBound + 1, standing)
             where townsfolk.contains(GridPoint(col: anchor.col + dc, row: anchor.row + dr)) { return false }
         }
+        guard clearOfTownWall(anchor, footprint) else { return false }
         // Its door stays open: not on a building's cells.
         guard !buildingCells.contains(GridPoint(col: anchor.col, row: anchor.row - 1)) else { return false }
         // Its picture reaches out a little past its plot, in front and at either side: no street there.
         let columns = (footprint.columns.lowerBound - 1)...(footprint.columns.upperBound + 1)
         for dc in columns {
-            for dr in -1...(footprint.rows.upperBound + 1) where dr == -1 || dc == columns.lowerBound || dc == columns.upperBound {
+            for dr in -1...(footprint.rows.upperBound + 1) where dr == -1 || (!tight && (dc == columns.lowerBound || dc == columns.upperBound)) {
                 let cell = GridPoint(col: anchor.col + dc, row: anchor.row + dr)
                 if contains(cell), ground[cell.row][cell.col] == .path { return false }
             }

@@ -265,7 +265,7 @@ for item in items.values():
         check(isinstance(item.get("stats"), dict) and any(v > 0 for v in item["stats"].values()),
               f"toy {item['id']} → needs the stats it raises")
     if item["type"] == "material":
-        check(item.get("material") in ("wood", "metal", "gem", "hide", "quest", "dye"), f"material {item['id']} → unknown kind {item.get('material')}")
+        check(item.get("material") in ("wood", "metal", "gem", "hide", "quest", "dye", "fish", "tool"), f"material {item['id']} → unknown kind {item.get('material')}")
         check(isinstance(item.get("level"), int), f"material {item['id']} needs a level (when monsters start dropping it)")
     for material, count in (item.get("recipe") or {}).items():
         check(material in materials, f"recipe for {item['id']} → {material} isn't a material")

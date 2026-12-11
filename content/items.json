@@ -13330,6 +13330,83 @@
         "tamer"
       ],
       "tier": "topaz"
+    },
+    {
+      "id": "fishing_rod",
+      "icon": "wand",
+      "art": "item_fishing_rod",
+      "name": "Fishing Rod",
+      "type": "material",
+      "material": "tool",
+      "price": 60,
+      "level": 1,
+      "description": "A springy willow rod with a red-and-white float. Stand by deep water and cast."
+    },
+    {
+      "id": "silver_minnow",
+      "icon": "droplet",
+      "art": "item_silver_minnow",
+      "name": "Silver Minnow",
+      "type": "material",
+      "material": "fish",
+      "price": 6,
+      "level": 1,
+      "description": "Small, quick and shiny. Every lake has more of them than anyone could count."
+    },
+    {
+      "id": "tiny_blue",
+      "icon": "droplet",
+      "art": "item_tiny_blue",
+      "name": "Tiny Blue",
+      "type": "material",
+      "material": "fish",
+      "price": 8,
+      "level": 1,
+      "description": "A little blue fish no longer than your thumb. It looks surprised to be here."
+    },
+    {
+      "id": "spotted_trout",
+      "icon": "droplet",
+      "art": "item_spotted_trout",
+      "name": "Spotted Trout",
+      "type": "material",
+      "material": "fish",
+      "price": 18,
+      "level": 1,
+      "description": "A lively trout with speckled sides. It put up a good fight."
+    },
+    {
+      "id": "pale_catfish",
+      "icon": "droplet",
+      "art": "item_pale_catfish",
+      "name": "Pale Catfish",
+      "type": "material",
+      "material": "fish",
+      "price": 22,
+      "level": 1,
+      "description": "A whiskered catfish from the cool deep water. It frowns at everyone."
+    },
+    {
+      "id": "gold_carp",
+      "icon": "droplet",
+      "art": "item_gold_carp",
+      "name": "Gold Carp",
+      "type": "material",
+      "material": "fish",
+      "price": 40,
+      "level": 1,
+      "description": "A plump golden carp. Shopkeepers pay well for one this shiny."
+    },
+    {
+      "id": "rare_koi",
+      "icon": "droplet",
+      "art": "item_rare_koi",
+      "name": "Rare Koi",
+      "type": "material",
+      "material": "fish",
+      "price": 120,
+      "level": 1,
+      "description": "A white koi with bright red spots. Few anglers ever see one."
     }
   ]
 }

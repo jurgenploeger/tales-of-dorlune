@@ -264,7 +264,7 @@ extension GameSession {
     /// "3 Seal Stones and Hi-Potion": items to read out, nil for none.
     func itemList(_ ids: [String]) -> String? {
         var unique: [String] = []
-        for id in ids where !unique.contains(id) { unique.append(id) }
+        for id in ids where !unique.contains(id) && content.item(id)?.type.isPaused != true { unique.append(id) }
         let names = unique.map { id -> String in
             let name = content.item(id)?.name ?? id
             let count = ids.filter { $0 == id }.count

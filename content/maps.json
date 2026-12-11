@@ -27,7 +27,7 @@
           "pet": "bunny",
           "lines": [
             "I'm going to be an adventurer when I grow up!",
-            "Elder Oak says I need a sword. I've got a stick. Same thing.",
+            "Elder Oak gave me an egg. I hope it's not breakfast.",
             "Tess's brother went off adventuring. He isn't back yet.",
             "When I'm big I'll go and find him. Unless you find him first!"
           ]
@@ -817,6 +817,7 @@
             "potion",
             "seal_stone",
             "homeward_feather",
+            "fishing_rod",
             "ether",
             "wooden_sword",
             "oak_staff",
@@ -958,7 +959,7 @@
         ],
         "streets": [
           [
-            -35,
+            -29,
             0,
             0,
             0
@@ -1012,28 +1013,16 @@
             -1
           ],
           [
-            -40,
+            -29,
             26,
-            40,
+            29,
             26
           ],
           [
-            -40,
+            -29,
             -26,
-            40,
+            29,
             -26
-          ],
-          [
-            -40,
-            -26,
-            -40,
-            26
-          ],
-          [
-            40,
-            -26,
-            40,
-            26
           ],
           [
             0,
@@ -1051,12 +1040,6 @@
             29,
             0,
             40,
-            0
-          ],
-          [
-            -40,
-            0,
-            -35,
             0
           ]
         ],

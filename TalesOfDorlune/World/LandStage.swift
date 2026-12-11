@@ -204,6 +204,8 @@ final class LandStage {
         placeCliffFalls(plan.cliffFalls)
         await next("pond motion")
         placePondMotion()
+        await next("ground decals")
+        placeGroundDecals()
         await next("fence")
         placeFence()
         await next("buildings")
@@ -234,6 +236,7 @@ final class LandStage {
         placeSignposts(plan.signposts)
         await next("crags")
         placeCrags()
+        placeTerraceKit()
         await next("plateaus")
         placePlateaus()
         await next("borders")
@@ -1170,6 +1173,129 @@ final class LandStage {
         }
     }
 
+    /// The cartoon ground's variety (the designers' Gumdrop review 10 and 12, 2026-12-10; AD1's Meadow spec): soft
+    /// cool and warm zones over the grass from one slow world field (`CartoonGround.zone`, up to `zoneStrength`),
+    /// and loose top-down decals on plain grass (moss, lush tufts and leaves mostly in the cool zones; flowers, dirt
+    /// and pebbles sparse in the warm), at most one in a 2 × 2 cell block, kept a cell clear of roads, water and
+    /// buildings. Only where the land's decals are drawn; flat ground only (not hills or the sunk shore).
+    /// How strongly the ground's cool and warm zones tint it at their hearts (the Designer, 2026-12-10: 0.30/0.25 barely
+    /// showed on Gumdrop's purple, "push the cool/warm field to about 0.4").
+    private static let zoneStrength = 0.40
+    /// A decal's final opacity and the share of its picks kept. Review 13's outlined moss and leaves (AD2, 2026-12-10):
+    /// about 85% and sparse, so they read as ground detail rather than placed objects.
+    private static let decalLook: [String: (alpha: CGFloat, keep: Double)] = [
+        "decal_moss": (0.85, 0.5),
+        "decal_leaves": (0.85, 0.5),
+    ]
+
+    private func placeGroundDecals() {
+        let land = def.id
+        let cool = ["decal_moss", "decal_lush", "decal_leaves"].compactMap { name in CartoonGround.decal(name, land: land).map { (name, $0) } }
+        let warm = ["decal_flowers", "decal_dirt", "decal_pebbles"].compactMap { name in CartoonGround.decal(name, land: land).map { (name, $0) } }
+        guard !cool.isEmpty || !warm.isEmpty else { return }
+        let origin = Continent.origin(of: def) ?? GridPoint(col: 0, row: 0)
+        let square = def.town != nil ? map.townSquare : nil
+        func inSquare(_ cell: GridPoint) -> Bool {
+            guard let square else { return false }
+            return cell.col >= square.origin.col - 1 && cell.col < square.origin.col + square.width + 1
+                && cell.row >= square.origin.row - 1 && cell.row < square.origin.row + square.height + 1
+        }
+        func grass(_ cell: GridPoint) -> Bool {
+            guard map.owns(cell) else { return false }
+            let kind = map.ground[cell.row][cell.col]
+            return (kind == .ground || kind == .accent) && !inSquare(cell) && map.hillIndex(at: cell) == nil && !map.isSunken(cell)
+        }
+        func clear(_ cell: GridPoint) -> Bool {
+            guard grass(cell), !map.nearBuilding(cell, reach: 0) else { return false }
+            for dr in -1...1 { for dc in -1...1 where !grass(GridPoint(col: cell.col + dc, row: cell.row + dr)) { return false } }
+            return true
+        }
+        // Laid flat in the ground's own plane, as its tiles are (`WorldMap.project`: turned an eighth and squashed to
+        // half its height), one plane in each chunk's layer.
+        var planes: [GridPoint: SKNode] = [:]
+        func lay(_ node: SKNode, grid: CGPoint) {
+            let spot = WorldMap.project(grid)
+            let key = Self.key(spot.x, spot.y)
+            let plane: SKNode
+            if let known = planes[key] { plane = known } else {
+                let squash = SKNode()
+                squash.yScale = 0.5
+                squash.zPosition = -99_950
+                let turn = SKNode()
+                turn.zRotation = .pi / 4
+                squash.addChild(turn)
+                layer(at: spot).addChild(squash)
+                planes[key] = turn
+                plane = turn
+            }
+            node.position = grid
+            plane.addChild(node)
+        }
+        // The zones' tint: a sprite a block of 8 × 8 cells, 4 pixels a cell, smoothed, clear off the grass.
+        let block = 8, per = 4, side = block * per
+        let tile = WorldMap.tileSize
+        for by in stride(from: 0, to: map.rows, by: block) {
+            for bx in stride(from: 0, to: map.columns, by: block) {
+                var pixels = [UInt8](repeating: 0, count: side * side * 4)
+                var any = false
+                for py in 0..<side {
+                    for px in 0..<side {
+                        let fx = Double(bx) + (Double(px) + 0.5) / Double(per) - 0.5
+                        let fy = Double(by) + (Double(side - 1 - py) + 0.5) / Double(per) - 0.5
+                        let cell = GridPoint(col: Int((fx + 0.5).rounded(.down)), row: Int((fy + 0.5).rounded(.down)))
+                        guard grass(cell) else { continue }
+                        let z = CartoonGround.zone(x: fx + Double(origin.col), y: fy + Double(origin.row))
+                        func ease(_ v: Double) -> Double { let t = max(0, min(1, (v - 0.05) / 0.6)); return t * t * (3 - 2 * t) }
+                        let (rgb, alpha): ((Double, Double, Double), Double) = z < 0
+                            ? ((0.16, 0.40, 0.44), ease(-z) * Self.zoneStrength)
+                            : ((1.0, 0.86, 0.46), ease(z) * Self.zoneStrength)
+                        guard alpha > 0.004 else { continue }
+                        any = true
+                        let k = (py * side + px) * 4
+                        pixels[k] = UInt8((rgb.0 * alpha * 255).rounded())
+                        pixels[k + 1] = UInt8((rgb.1 * alpha * 255).rounded())
+                        pixels[k + 2] = UInt8((rgb.2 * alpha * 255).rounded())
+                        pixels[k + 3] = UInt8((alpha * 255).rounded())
+                    }
+                }
+                guard any, let provider = CGDataProvider(data: Data(pixels) as CFData),
+                      let image = CGImage(width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: side * 4,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                                          provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { continue }
+                let texture = SKTexture(cgImage: image)
+                texture.filteringMode = .linear
+                let node = SKSpriteNode(texture: texture, size: CGSize(width: CGFloat(block) * tile, height: CGFloat(block) * tile))
+                node.anchorPoint = .zero
+                node.zPosition = 0.5
+                lay(node, grid: CGPoint(x: CGFloat(bx) * tile, y: CGFloat(by) * tile))
+            }
+        }
+        // The decals: one block of 2 × 2 cells at a time, its chance by the zone.
+        for row in stride(from: 0, to: map.rows, by: 2) {
+            for col in stride(from: 0, to: map.columns, by: 2) {
+                let wc = col + origin.col, wr = row + origin.row
+                let z = CartoonGround.zone(col: wc, row: wr)
+                let chance = z < 0 ? 0.16 + 0.30 * (-z) : max(0.05, 0.16 - 0.14 * z)
+                guard Double(CartoonGround.pick(1_000, col: wc &* 3, row: wr &* 5)) / 1_000 < chance else { continue }
+                let cell = GridPoint(col: col + CartoonGround.pick(2, col: wc, row: wr &+ 11), row: row + CartoonGround.pick(2, col: wc &+ 13, row: wr))
+                guard clear(cell) else { continue }
+                let coolPick = Double(CartoonGround.pick(1_000, col: wc &+ 7, row: wr &+ 3)) / 1_000 < (z < 0 ? 0.85 : 0.25)
+                let set = (coolPick && !cool.isEmpty) || warm.isEmpty ? cool : warm
+                let (name, texture) = set[CartoonGround.pick(set.count, col: wc &+ 17, row: wr &+ 19)]
+                let look = Self.decalLook[name] ?? (alpha: 1, keep: 1)
+                guard look.keep >= 1 || Double(CartoonGround.pick(1_000, col: wc &+ 37, row: wr &+ 41)) / 1_000 < look.keep else { continue }
+                let node = SKSpriteNode(texture: texture, size: CGSize(width: texture.size().width / 3, height: texture.size().height / 3))
+                node.alpha = look.alpha
+                let jitter = CGVector(dx: CGFloat(CartoonGround.pick(17, col: wc, row: wr &+ 23)) - 8,
+                                      dy: CGFloat(CartoonGround.pick(17, col: wc &+ 29, row: wr)) - 8)
+                if CartoonGround.pick(2, col: wc &+ 31, row: wr) == 1 { node.xScale = -1 }
+                node.zPosition = 0
+                lay(node, grid: CGPoint(x: (CGFloat(cell.col) + 0.5) * tile + jitter.dx, y: (CGFloat(cell.row) + 0.5) * tile + jitter.dy))
+            }
+        }
+    }
+
     private func placeLilyPads(_ pads: [(cell: GridPoint, drift: CGVector)]) {
         guard !pads.isEmpty else { return }
         let sprite = art.sprite("lily_pad")
@@ -1212,7 +1338,8 @@ final class LandStage {
     /// time, glints flickering (one every half second or so) and a drop rippling out every few seconds.
     /// Unseeded: the land's layout stays what it was.
     private func placePondMotion() {
-        guard !Self.isOffForDebug("water") else { return }
+        // The cartoon water moves by itself (`CartoonWater`); the pixel dashes and glints read as specks on it.
+        guard !Self.isOffForDebug("water"), CartoonGround.waterField(land: def.id) == nil else { return }
         let water = def.theme.water ?? "tile_water"
         // Nothing laps, glints or rings on ice.
         guard ArtLibrary.isPondWater(water), def.theme.frozen != true else { return }
@@ -1358,7 +1485,8 @@ final class LandStage {
     /// bit of the water color"). Painted into four pictures here: a shader did it, and on a phone it
     /// didn't take and the reflections lay over the land. Not what stands in the water.
     private func reflect(_ node: SKSpriteNode, picture texture: SKTexture, art id: String, cell: GridPoint) {
-        guard !Self.isOffForDebug("water"), reflections < Self.reflectionsAtMost, !id.hasPrefix("waterfall"), id != "water_rock", id != "lily_pad",
+        // Not on the cartoon water: painted in the pond's pixel tones they lay on it as brown blots.
+        guard !Self.isOffForDebug("water"), CartoonGround.waterField(land: def.id) == nil, reflections < Self.reflectionsAtMost, !id.hasPrefix("waterfall"), id != "water_rock", id != "lily_pad",
               map.contains(cell), map.ground[cell.row][cell.col] != .water else { return }
         // Water down the screen from it (south and west) within reach of its reflection.
         var nearWater = false
@@ -2183,6 +2311,268 @@ final class LandStage {
         }
     }
 
+    /// The kit's pieces for `land`, cut to their ownership clips: in a debug launch from the folder at
+    /// `TALES_OF_DORLUNE_GROUNDART` (`<land>/cliffkit/<piece>.png`; art in review stays out of the repo).
+    private static var kitTextures: [String: SKTexture] = [:]
+    private static func kitTexture(land: String, _ piece: TerraceKit.Piece) -> SKTexture? {
+        let key = land + "/" + piece.name
+        if let known = kitTextures[key] { return known }
+        guard let folder = TerraceKit.folder(land: land),
+              let image = UIImage(contentsOfFile: folder + "/" + piece.name + ".png") else { return nil }
+        let whole = SKTexture(image: image)
+        whole.filteringMode = .linear
+        let w = piece.canvas.width
+        let texture = SKTexture(rect: CGRect(x: piece.clip.lowerBound / w, y: 0,
+                                             width: (piece.clip.upperBound - piece.clip.lowerBound) / w, height: 1), in: whole)
+        texture.filteringMode = .linear
+        kitTextures[key] = texture
+        return texture
+    }
+    /// A contact shadow's soft band, dark at its top (the kit's foot) and gone 6 points under it.
+    private static let kitShadow: SKTexture = {
+        let rows = 12
+        var bytes = [UInt8](repeating: 0, count: rows * 4)
+        for r in 0..<rows {
+            let t = Double(r) / Double(rows - 1)
+            let a = UInt8((1 - t) * (1 - t) * 255)
+            bytes[r * 4] = a; bytes[r * 4 + 1] = a; bytes[r * 4 + 2] = a; bytes[r * 4 + 3] = a
+        }
+        let provider = CGDataProvider(data: Data(bytes) as CFData)!
+        let image = CGImage(width: 1, height: rows, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: 4,
+                            space: CGColorSpaceCreateDeviceRGB(),
+                            bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                            provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)!
+        let texture = SKTexture(cgImage: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    /// The review17 modular cliff kit laid along every terraced face that faces you, in the cartoon world (the
+    /// designer, decision 5ac718f6, 2026-12-11), as `TerraceKit.plan` lays it out. The shader leaves those faces
+    /// to it (`TerraceKit.mask`), so each piece casts its own contact shadow from its foot.
+    private func placeTerraceKit() {
+        guard DebugLaunch.cartoonWorld, !Self.isOffForDebug("cliffkit") else { return }
+        let land = def.id
+        guard TerraceKit.isDrawn(land: land) else { return }
+        let ink = CartoonGround.cliffColours(land: land)?.ink ?? SIMD3(0.3, 0.16, 0.2)
+        let shade = UIColor(red: CGFloat(ink.x), green: CGFloat(ink.y), blue: CGFloat(ink.z), alpha: 1)
+        var report: [String] = []
+        for hill in map.hills where hill.mouth == nil {
+            let plan = TerraceKit.plan(for: hill, land: land)
+            report += plan.report
+            for face in plan.faces {
+                for laid in face.laid {
+                    guard let texture = Self.kitTexture(land: land, laid.piece) else { continue }
+                    let piece = laid.piece
+                    let width = (piece.clip.upperBound - piece.clip.lowerBound) / 3
+                    let node = SKSpriteNode(texture: texture, size: CGSize(width: width, height: piece.canvas.height / 3))
+                    node.anchorPoint = CGPoint(x: 0, y: 1)
+                    node.position = CGPoint(x: laid.leftFoot.x, y: laid.leftFoot.y + piece.left / 3)
+                    node.zPosition = -laid.flat - 1.5
+                    chunk(at: node.position).addChild(node)
+                    // Its contact shadow along its foot, from join to join (a bend's bows 4 points between).
+                    let shadow = SKSpriteNode(texture: Self.kitShadow)
+                    shadow.color = shade
+                    shadow.colorBlendFactor = 1
+                    shadow.alpha = 0.4
+                    shadow.anchorPoint = CGPoint(x: 0, y: 1)
+                    shadow.size = CGSize(width: (width * width + piece.rise * piece.rise).squareRoot(), height: 6)
+                    shadow.zRotation = atan2(piece.rise, width)
+                    shadow.position = CGPoint(x: laid.leftFoot.x, y: laid.leftFoot.y + 1)
+                    shadow.zPosition = node.zPosition - 0.01
+                    chunk(at: shadow.position).addChild(shadow)
+                }
+            }
+        }
+        if let level = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_KITCONTOUR"].flatMap({ Int($0) }) {
+            for hill in map.hills where hill.mouth == nil { drawContours(of: hill, level: level) }
+        }
+        if let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_KITREPORT"] {
+            try? (["land \(land) centre \(map.center.col)_\(map.center.row)"] + report).joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
+        }
+    }
+
+    /// Debug (`TALES_OF_DORLUNE_KITCONTOUR=<level>`): the faces climbing from `level` as two ordered contours over the
+    /// ground, the lip (yellow, just under the level above) and the foot (cyan, just over this one), each thick where it
+    /// runs along a face and thin where the plateau's edge is a gentle slope, numbered every 88 points from its start
+    /// (S); and each traced face's ends: a green ring where it dwindles to the ground, a red cross where it runs on
+    /// round the plateau steeper than 45° (a scan break).
+    private func drawContours(of hill: WorldMap.Hill, level: Int) {
+        guard let stepSize = hill.terrace, stepSize > 0 else { return }
+        let step = CGFloat(stepSize), tile = WorldMap.tileSize, c = CGFloat(0.5).squareRoot()
+        let n = 8
+        let ox = Double(hill.origin.col), oy = Double(hill.origin.row)
+        let w = hill.size.columns * n, d = hill.size.rows * n
+        func h(_ a: Double, _ b: Double) -> CGFloat { hill.height(atCells: a, b) }
+        func screen(_ a: Double, _ b: Double, _ z: CGFloat) -> CGPoint {
+            CGPoint(x: CGFloat(a - b) * c * tile, y: CGFloat(a + b + 1) * tile * c * 0.5 + z)
+        }
+        func contour(_ iso: CGFloat) -> [[(a: Double, b: Double)]] {
+            // Marching squares on an eighth-cell grid; segments joined into polylines.
+            var segments: [((Double, Double), (Double, Double))] = []
+            var values = [CGFloat](repeating: 0, count: (w + 1) * (d + 1))
+            for j in 0...d { for i in 0...w { values[j * (w + 1) + i] = h(ox + Double(i) / Double(n), oy + Double(j) / Double(n)) } }
+            for j in 0..<d {
+                for i in 0..<w {
+                    let v = [values[j * (w + 1) + i], values[j * (w + 1) + i + 1], values[(j + 1) * (w + 1) + i + 1], values[(j + 1) * (w + 1) + i]]
+                    let corners = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                    var cuts: [(Double, Double)] = []
+                    for e in 0..<4 {
+                        let p = v[e], q = v[(e + 1) % 4]
+                        guard (p < iso) != (q < iso) else { continue }
+                        let t = Double((iso - p) / (q - p))
+                        let (pi, pj) = corners[e], (qi, qj) = corners[(e + 1) % 4]
+                        cuts.append((ox + (Double(pi) + (Double(qi - pi)) * t) / Double(n), oy + (Double(pj) + Double(qj - pj) * t) / Double(n)))
+                    }
+                    if cuts.count == 2 { segments.append((cuts[0], cuts[1])) }
+                    else if cuts.count == 4 { segments.append((cuts[0], cuts[1])); segments.append((cuts[2], cuts[3])) }
+                }
+            }
+            func key(_ p: (Double, Double)) -> String { String(format: "%.4f_%.4f", p.0, p.1) }
+            var byEnd: [String: [Int]] = [:]
+            for (k, seg) in segments.enumerated() { byEnd[key(seg.0), default: []].append(k); byEnd[key(seg.1), default: []].append(k) }
+            var used = [Bool](repeating: false, count: segments.count)
+            var lines: [[(a: Double, b: Double)]] = []
+            for k in segments.indices where !used[k] {
+                used[k] = true
+                var line = [segments[k].0, segments[k].1]
+                for forward in [true, false] {
+                    while true {
+                        let tip = forward ? line[line.count - 1] : line[0]
+                        guard let next = byEnd[key(tip)]?.first(where: { !used[$0] }) else { break }
+                        used[next] = true
+                        let seg = segments[next]
+                        let other = key(seg.0) == key(tip) ? seg.1 : seg.0
+                        if forward { line.append(other) } else { line.insert(other, at: 0) }
+                    }
+                }
+                if line.count > 4 { lines.append(line.map { (a: $0.0, b: $0.1) }) }
+            }
+            // Ordered left to right on screen by where each starts.
+            return lines.map { l in
+                let p0 = screen(l[0].a, l[0].b, iso), p1 = screen(l[l.count - 1].a, l[l.count - 1].b, iso)
+                return p0.x <= p1.x ? l : l.reversed()
+            }
+        }
+        let lipIso = CGFloat(level + 1) * step - 3, footIso = CGFloat(level) * step + 3
+        var traced: [(kind: String, line: Int, label: Int, p: CGPoint, face: Bool)] = []
+        for (iso, colour) in [(lipIso, UIColor.yellow), (footIso, UIColor.cyan)] {
+            for (number, line) in contour(iso).enumerated() {
+                var walked: CGFloat = 0, nextLabel: CGFloat = 88
+                for k in 1..<line.count {
+                    let p = line[k - 1], q = line[k]
+                    let a = screen(p.a, p.b, iso), b = screen(q.a, q.b, iso)
+                    // A face here: the ground climbs a level within half a cell of the contour.
+                    let ma = (p.a + q.a) / 2, mb = (p.b + q.b) / 2
+                    let gx = h(ma + 0.25, mb) - h(ma - 0.25, mb), gy = h(ma, mb + 0.25) - h(ma, mb - 0.25)
+                    let steep = (gx * gx + gy * gy).squareRoot() * 2 > step * 0.9
+                    let path = CGMutablePath(); path.move(to: a); path.addLine(to: b)
+                    let seg = SKShapeNode(path: path)
+                    seg.strokeColor = colour; seg.lineWidth = steep ? 3 : 1; seg.alpha = steep ? 1 : 0.6
+                    seg.zPosition = 100_000
+                    chunk(at: a).addChild(seg)
+                    walked += hypot(b.x - a.x, b.y - a.y)
+                    traced.append((iso == lipIso ? "lip" : "foot", number, Int(walked / 88), b, steep))
+                    if k == 1 || walked >= nextLabel {
+                        let label = SKLabelNode(text: k == 1 ? "S\(number)" : "\(Int(nextLabel / 88))")
+                        if k > 1 { nextLabel += 88 }
+                        label.fontName = "Menlo-Bold"; label.fontSize = 7; label.fontColor = colour
+                        label.position = CGPoint(x: b.x, y: b.y + (iso == lipIso ? 3 : -9))
+                        label.zPosition = 100_001
+                        chunk(at: b).addChild(label)
+                    }
+                }
+            }
+        }
+        for end in TerraceKit.plan(for: hill, land: def.id).ends where end.level == level {
+            let mark: SKShapeNode
+            if end.continues {
+                let path = CGMutablePath()
+                path.move(to: CGPoint(x: -5, y: -5)); path.addLine(to: CGPoint(x: 5, y: 5))
+                path.move(to: CGPoint(x: -5, y: 5)); path.addLine(to: CGPoint(x: 5, y: -5))
+                mark = SKShapeNode(path: path); mark.strokeColor = .red
+            } else {
+                mark = SKShapeNode(circleOfRadius: 5); mark.strokeColor = .green
+            }
+            mark.lineWidth = end.kitted ? 3 : 1.5
+            mark.position = CGPoint(x: end.x, y: end.y + 22)
+            mark.zPosition = 100_002
+            chunk(at: mark.position).addChild(mark)
+        }
+        // Each tracer column's actual lip (magenta) and foot (orange) at this level: the face's true top on screen,
+        // which on a face climbing two levels stands above the yellow iso.
+        for col in TerraceKit.plan(for: hill, land: def.id).columns {
+            for k in col.crossings where k.level == level {
+                let lip = CGPoint(x: col.x, y: CGFloat(k.sTop) * tile * c * 0.5 + k.topZ), foot = CGPoint(x: col.x, y: k.flat + k.footZ)
+                for (p, colour) in [(lip, UIColor.magenta), (foot, UIColor.orange)] {
+                    let dot = SKShapeNode(rectOf: CGSize(width: 3, height: 3))
+                    dot.fillColor = colour; dot.strokeColor = .black; dot.lineWidth = 0.5
+                    dot.position = p; dot.zPosition = 100_003
+                    chunk(at: p).addChild(dot)
+                }
+            }
+        }
+        if let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_KITCONTOURDUMP"] {
+            Self.contourDump += connectorDump(plan: TerraceKit.plan(for: hill, land: def.id), level: level, step: step, traced: traced)
+            if let data = try? JSONSerialization.data(withJSONObject: Self.contourDump, options: [.prettyPrinted, .sortedKeys]) {
+                try? data.write(to: URL(fileURLWithPath: path))
+            }
+        }
+    }
+
+    private static var contourDump: [[String: Any]] = []
+
+    /// Debug (`TALES_OF_DORLUNE_KITCONTOURDUMP=<file>`): for each face at `level` long enough for the kit that runs on
+    /// past its right end, what a connector there has to fit: the traced lip and foot contours past that end, each
+    /// tracer column's actual foot and lip, and the two columns it joins, in 3 px a point from the face's last foot
+    /// (x right, y down, as a drawing's pixels).
+    private func connectorDump(plan: TerraceKit.Plan, level: Int, step: CGFloat, traced: [(kind: String, line: Int, label: Int, p: CGPoint, face: Bool)]) -> [[String: Any]] {
+        let tile = WorldMap.tileSize, c = CGFloat(0.5).squareRoot()
+        func footY(_ k: TerraceKit.Crossing) -> CGFloat { k.flat + k.footZ }
+        func lipY(_ k: TerraceKit.Crossing) -> CGFloat { CGFloat(k.sTop) * tile * c * 0.5 + k.topZ }
+        func kind(_ rise: CGFloat) -> String { rise >= step * 0.6 ? "face" : rise >= step * 0.2 ? "low face" : "ramp" }
+        var out: [[String: Any]] = []
+        let level0 = plan.chains.filter { $0.level == level }
+        for chain in level0 where chain.continuesAfter && chain.points.count > 1
+            && chain.points[chain.points.count - 1].x - chain.points[0].x >= TerraceKit.capLeft.width + TerraceKit.capRight.width {
+            let last = chain.points[chain.points.count - 1]
+            let ox = last.x, oy = footY(last.c)
+            func local(_ x: CGFloat, _ y: CGFloat) -> [Double] { [Double(((x - ox) * 3).rounded()), Double(((oy - y) * 3).rounded())] }
+            let next = level0.filter { $0.points[0].x > ox }.min(by: { $0.points[0].x < $1.points[0].x })
+            let reach = (next.map { $0.points[$0.points.count - 1].x } ?? ox + 264) + 22
+            let window = (ox - 66)...max(ox + 660, reach)
+            func column(_ x: CGFloat, _ k: TerraceKit.Crossing) -> [String: Any] {
+                ["x_pt": Double(x), "foot": local(x, footY(k)), "lip": local(x, lipY(k)), "kit_foot_line": local(x, k.y),
+                 "rise_pt": Double(k.rise.rounded()), "class": kind(k.rise)]
+            }
+            var columns: [[String: Any]] = []
+            for col in plan.columns where window.contains(col.x) {
+                for k in col.crossings where k.level == level {
+                    var entry = column(col.x, k)
+                    let owner = level0.firstIndex { ch in ch.points.contains { $0.x == col.x && $0.c.sFoot == k.sFoot } }
+                    entry["chain"] = owner.map { level0[$0].points[0].x == chain.points[0].x ? "this face" : String(format: "face from x %.0f", Double(level0[$0].points[0].x)) } ?? "none (too faint to chain)"
+                    columns.append(entry)
+                }
+            }
+            func contour(_ name: String) -> [[String: Any]] {
+                traced.filter { $0.kind == name && window.contains($0.p.x) && abs($0.p.y - oy) < 160 }
+                    .map { ["line": "S\($0.line)", "label": $0.label, "at": local($0.p.x, $0.p.y), "class": $0.face ? "face" : "ramp"] }
+            }
+            var connection: [[String: Any]] = [column(last.x, last.c).merging(["role": "this face's last column (the cap's place now)"]) { a, _ in a }]
+            if let next { connection.append(column(next.points[0].x, next.points[0].c).merging(["role": String(format: "next face's first column (%@)", next.laid ? "kit" : "fallback")]) { a, _ in a }) }
+            out.append([
+                "level": level, "face_x_pt": [Double(chain.points[0].x), Double(ox)],
+                "origin_pt": ["x": Double(ox), "y": Double(oy), "note": "this face's actual foot at its last column; local = (x - ox, oy - y) * 3, so x right, y down in drawing pixels"],
+                "connection_columns": connection,
+                "tracer_columns": columns,
+                "lip_contour": contour("lip"),
+                "foot_contour": contour("foot"),
+                "notes": "lip contour is the iso just under the level above (\(Int(step)) pt step, -3 pt); foot contour just over this level (+3 pt); class face where the ground climbs a level within half a cell of it, else ramp. Tracer columns every 22 pt: foot and lip are the face's actual foot and top on screen; kit_foot_line is where the kit's piece foot sits."
+            ])
+        }
+        return out
+    }
+
     private static var cliffTextures: [String: SKTexture] = [:]
     private static func cliffTexture(land: String, piece: String) -> SKTexture? {
         let key = land + "/" + piece
@@ -2632,5 +3022,406 @@ struct TerraceSurfaces {
         }
         node.warpGeometry = SKWarpGeometryGrid(columns: 1, rows: 1).replacingByDestinationPositions(positions: vertices)
         return node
+    }
+}
+
+/// The review17 modular cliff kit (the designer's, decision 5ac718f6, 2026-12-11) planned along a terraced range's
+/// faces, for `LandStage.placeTerraceKit` to lay and `HillArt` to leave to it (`mask`). Each face's foot is traced
+/// on screen every half column (down each column the ground's height, a face where it climbs steeply) and linked
+/// column to column on its level. A face gets the kit only whole: a cap's rounded end at each of its traced ends
+/// (within 11 points, never past them), the caps' 88 points each budgeted first, runs between them a column
+/// apart, each the slope that keeps the chain's foot nearest the traced one, a bend where the foot turns at a
+/// flat piece. A face too short for both caps keeps the shader's drawing, whole.
+enum TerraceKit {
+    /// A piece at 3 pixels a point: the face 132 pixels (one 44-point terrace) from lip to foot; `left` and `right`
+    /// the foot's row at its two join columns (x 6 and 138, or 270 for a cap), only the columns between them
+    /// drawn (its ownership clip), so pieces meet edge to edge with no doubled overlap.
+    struct Piece {
+        let name: String
+        let canvas: CGSize
+        let clip: ClosedRange<CGFloat>
+        let left: CGFloat, right: CGFloat
+        /// How far the foot rises on screen across it, in points.
+        var rise: CGFloat { (left - right) / 3 }
+        var width: CGFloat { (clip.upperBound - clip.lowerBound) / 3 }
+    }
+    static let runs: [Piece] = [
+        Piece(name: "run_m45", canvas: CGSize(width: 145, height: 277), clip: 6...138, left: 270, right: 138),
+        Piece(name: "run_m30", canvas: CGSize(width: 145, height: 215), clip: 6...138, left: 211, right: 135),
+        Piece(name: "run_m15", canvas: CGSize(width: 145, height: 172), clip: 6...138, left: 169, right: 134),
+        Piece(name: "run_p00", canvas: CGSize(width: 145, height: 133), clip: 6...138, left: 132, right: 132),
+        Piece(name: "run_p15", canvas: CGSize(width: 145, height: 172), clip: 6...138, left: 134, right: 169),
+        Piece(name: "run_p30", canvas: CGSize(width: 145, height: 215), clip: 6...138, left: 135, right: 211),
+        Piece(name: "run_p45", canvas: CGSize(width: 145, height: 277), clip: 6...138, left: 138, right: 270),
+    ]
+    static let concave = Piece(name: "bend_concave", canvas: CGSize(width: 145, height: 145), clip: 6...138, left: 132, right: 132)
+    static let convex = Piece(name: "bend_convex", canvas: CGSize(width: 145, height: 145), clip: 6...138, left: 144, right: 144)
+    static let capLeft = Piece(name: "cap_left", canvas: CGSize(width: 277, height: 133), clip: 6...270, left: 132, right: 132)
+    static let capRight = Piece(name: "cap_right", canvas: CGSize(width: 277, height: 133), clip: 6...270, left: 132, right: 132)
+
+    struct Laid { let piece: Piece; let leftFoot: CGPoint; let flat: CGFloat }
+    /// Where a face crosses a screen column: its foot on screen, the foot before it's lifted (for depth), how high
+    /// it climbs there, which level it climbs from, and where it runs up the column (`s`, cells) from foot to lip.
+    struct Crossing { var y: CGFloat; var flat: CGFloat; var rise: CGFloat; var level: Int; var sFoot: Double; var sTop: Double
+        var footZ: CGFloat = 0; var topZ: CGFloat = 0 }
+    struct Face {
+        var laid: [Laid]
+        /// The half columns it covers, from one cap's end to the other's: where the shader leaves the face to it.
+        var covered: [(x: CGFloat, sFoot: Double, sTop: Double)]
+    }
+    /// A traced face's end: where its foot is, and whether the same face runs on round the plateau past it
+    /// (steeper than 45° on screen, a scan break) rather than dwindling to the ground.
+    struct End { var x: CGFloat; var y: CGFloat; var level: Int; var continues: Bool; var kitted: Bool }
+    /// A traced face whole, for the debug dump: its columns in order and whether it runs on past either end.
+    struct Chain { var level: Int; var points: [(x: CGFloat, c: Crossing)]; var continuesBefore: Bool; var continuesAfter: Bool; var laid: Bool }
+    struct Plan { var faces: [Face] = []; var report: [String] = []; var ends: [End] = []; var chains: [Chain] = []
+        var columns: [(x: CGFloat, crossings: [Crossing])] = [] }
+
+    /// The kit's folder for `land`, in a debug launch (`TALES_OF_DORLUNE_GROUNDART`; art in review stays out of the repo).
+    static func folder(land: String) -> String? {
+        ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_GROUNDART"].map { $0 + "/" + land + "/cliffkit" }
+    }
+    static func isDrawn(land: String) -> Bool {
+        DebugLaunch.cartoonWorld && !LandStage.isOffForDebug("cliffkit")
+            && folder(land: land).map { FileManager.default.fileExists(atPath: $0 + "/run_p00.png") } == true
+    }
+
+    static let column: CGFloat = 44
+    private static let c = CGFloat(0.5).squareRoot()
+
+    static func plan(for hill: WorldMap.Hill, land: String) -> Plan {
+        var plan = Plan()
+        guard let stepSize = hill.terrace, stepSize > 0, hill.size.columns > 0 else { return plan }
+        let tile = WorldMap.tileSize
+        let step = CGFloat(stepSize)
+        let ox = Double(hill.origin.col), oy = Double(hill.origin.row)
+        let cols = Double(hill.size.columns), rows = Double(hill.size.rows)
+        // u = gx - gy (cells) along a screen column; s = gx + gy runs up it.
+        let uLow = ox - (oy + rows), uHigh = ox + cols - oy
+        let half = column / 2
+        let xLow = (CGFloat(uLow) * c * tile / half).rounded(.up), xHigh = (CGFloat(uHigh) * c * tile / half).rounded(.down)
+        guard xLow < xHigh else { return plan }
+        var columns: [(x: CGFloat, crossings: [Crossing])] = []
+        for k in Int(xLow)...Int(xHigh) {
+            let x = CGFloat(k) * half
+            let u = Double(x / (c * tile))
+            let sLow = max(2 * ox - u, 2 * oy + u), sHigh = min(2 * (ox + cols) - u, 2 * (oy + rows) + u)
+            var found: [Crossing] = []
+            guard sLow < sHigh else { columns.append((x, found)); continue }
+            let ds = 0.05
+            func h(_ s: Double) -> CGFloat { hill.height(atCells: (s + u) / 2 - 0.5, (s - u) / 2 - 0.5) }
+            var s = sLow
+            var start: Double?
+            var last = h(s)
+            var calm = 0
+            while s < sHigh {
+                let next = h(s + ds)
+                if (next - last) / CGFloat(ds) > 30 {
+                    if start == nil { start = s }
+                    calm = 0
+                } else if let a = start {
+                    calm += 1
+                    if calm > 2 {
+                        let b = s - Double(calm - 1) * ds
+                        let foot = h(a), top = max(h(b), h(min(sHigh, b + 0.25)))
+                        // Centred on the face's middle, where it's half way up: the kit's 22 points either side.
+                        var mid = a
+                        while mid < b, h(mid) < foot + (top - foot) / 2 { mid += ds / 4 }
+                        let middle = CGFloat(mid) * tile * c * 0.5 + h(mid)
+                        found.append(Crossing(y: middle - 22, flat: CGFloat(a) * tile * c * 0.5, rise: top - foot,
+                                              level: Int((foot / step).rounded()), sFoot: a, sTop: b,
+                                              footZ: foot, topZ: top))
+                        start = nil
+                    }
+                }
+                last = next
+                s += ds
+            }
+            columns.append((x, found))
+        }
+        // Link crossings column to column into faces: the same level, the foot within a 45° slope's reach, down
+        // to where the face has all but dwindled (a fifth of a level), so a cap's end is where the face ends.
+        let faint = step * 0.2, full = step * 0.6
+        var used = Set<[Int]>()
+        for (i, col) in columns.enumerated() {
+            for (j, first) in col.crossings.enumerated() where !used.contains([i, j]) && first.rise >= faint {
+                var chain: [(x: CGFloat, c: Crossing)] = [(col.x, first)]
+                used.insert([i, j])
+                var at = i, current = first
+                var steepEnd: CGFloat?
+                while at + 1 < columns.count {
+                    let level = columns[at + 1].crossings.enumerated().filter {
+                        !used.contains([at + 1, $0.offset]) && $0.element.level == current.level && $0.element.rise >= faint
+                    }
+                    let candidates = level.filter { abs($0.element.y - current.y) <= half * 1.1 }
+                    guard let best = candidates.min(by: { abs($0.element.y - current.y) < abs($1.element.y - current.y) }) else {
+                        // Its foot climbs on past 45°: the kit has no piece for that yet.
+                        steepEnd = level.map { $0.element.y - current.y }.min(by: { abs($0) < abs($1) })
+                        break
+                    }
+                    used.insert([at + 1, best.offset])
+                    at += 1
+                    current = best.element
+                    chain.append((columns[at].x, current))
+                }
+                guard chain.contains(where: { $0.c.rise >= full }) else { continue }
+                // A steep start, the same way, for the report.
+                var steepStart: CGFloat?
+                if i > 0 {
+                    steepStart = columns[i - 1].crossings.filter { $0.level == first.level && $0.rise >= faint }
+                        .map { first.y - $0.y }.min(by: { abs($0) < abs($1) })
+                }
+                let x0 = chain[0].x, x1 = chain[chain.count - 1].x
+                func tangent(_ a: Int, _ b: Int) -> String {
+                    guard chain.count > 1 else { return "-" }
+                    let p = chain[max(0, min(chain.count - 1, a))], q = chain[max(0, min(chain.count - 1, b))]
+                    return String(format: "%.0f°", atan2(Double(q.c.y - p.c.y), Double(q.x - p.x)) * 180 / .pi)
+                }
+                var line = String(format: "face level %d x %.0f..%.0f (%.0f pt) foot y %.0f..%.0f rise %.0f..%.0f pt, tangent start %@ end %@",
+                                  first.level, x0, x1, x1 - x0, chain[0].c.y, chain[chain.count - 1].c.y,
+                                  chain.map(\.c.rise).min() ?? 0, chain.map(\.c.rise).max() ?? 0,
+                                  tangent(0, 2), tangent(chain.count - 3, chain.count - 1))
+                do {
+                    let mx = (x0 + x1) / 2, my = (chain[0].c.y + chain[chain.count - 1].c.y) / 2
+                    let gx = (mx / c + 2 * my / c) / 2 / tile, gy = (2 * my / c - mx / c) / 2 / tile
+                    line += String(format: " [cell %.0f_%.0f]", gx, gy)
+                    // On screen the face shows its true rise plus how far its slope runs back up the screen.
+                    let depth = chain.map { CGFloat($0.c.sTop - $0.c.sFoot) * tile * c * 0.5 }
+                    line += String(format: ", run-back %.0f..%.0f pt, screen height %.0f..%.0f pt",
+                                   depth.min() ?? 0, depth.max() ?? 0,
+                                   zip(chain, depth).map { $0.0.c.rise + $0.1 }.min() ?? 0,
+                                   zip(chain, depth).map { $0.0.c.rise + $0.1 }.max() ?? 0)
+                }
+                if let steepStart { line += String(format: ", continues before its start %+.0f pt over 22 (steeper than 45°)", steepStart) }
+                if let steepEnd { line += String(format: ", continues past its end %+.0f pt over 22 (steeper than 45°)", steepEnd) }
+                // A whole contour or none of it (the designer, via AD2, 2026-12-11): a face that runs on round the plateau
+                // past either end keeps the shader's fallback whole until a connector is drawn; caps only at true ends.
+                let runsOn = steepStart != nil || steepEnd != nil
+                let face = runsOn ? nil : lay(chain)
+                plan.ends.append(End(x: x0, y: chain[0].c.y, level: first.level, continues: steepStart != nil, kitted: face != nil))
+                plan.ends.append(End(x: x1, y: chain[chain.count - 1].c.y, level: first.level, continues: steepEnd != nil, kitted: face != nil))
+                plan.chains.append(Chain(level: first.level, points: chain, continuesBefore: steepStart != nil,
+                                         continuesAfter: steepEnd != nil, laid: face != nil))
+                if let face {
+                    plan.faces.append(face)
+                    plan.report.append("kit  " + line + ", \(face.laid.count) pieces")
+                } else if runsOn, chain.count > 1, x1 - x0 >= capLeft.width + capRight.width {
+                    plan.report.append("KEPT " + line + ": runs on past a scan break, whole fallback until its connector is drawn")
+                } else {
+                    plan.report.append("KEPT " + line + ": shorter than two caps (176 pt), the shader draws it")
+                }
+            }
+        }
+        joinTallContours(&plan, land: land)
+        plan.columns = columns
+        return plan
+    }
+
+    /// The designer's drawn join (review21, AD2, 2026-12-11), in review: a stepped connector (66 pt, its foot
+    /// rising 51 pt) and the tall face's double-height run ending in its own cap (88 pt). Both come only from the
+    /// debug kit folder; without them nothing here changes.
+    static let connector = Piece(name: "connector_l0_462_528", canvas: CGSize(width: 211, height: 299), clip: 6...204, left: 292, right: 138)
+    static let tallEnd = Piece(name: "tall_transition_and_end", canvas: CGSize(width: 277, height: 300), clip: 6...271, left: 271, right: 242)
+
+    /// A whole contour of three traced faces the drawn join covers end to end: one from a true start running on
+    /// past a scan break (A), a scrap between breaks (B, inside the connector), and a short tall face ending true
+    /// 66 pt past A's end (C). A gets a left cap and runs ending exactly at its last column, then the connector,
+    /// then the tall piece, each snapped onto the one before's foot. Anything else stays the shader's, whole.
+    private static func joinTallContours(_ plan: inout Plan, land: String) {
+        guard let folder = folder(land: land),
+              [connector, tallEnd].allSatisfy({ FileManager.default.fileExists(atPath: folder + "/" + $0.name + ".png") })
+        else { return }
+        for ia in plan.chains.indices {
+            let a = plan.chains[ia]
+            guard !a.laid, !a.continuesBefore, a.continuesAfter, let aEnd = a.points.last?.x else { continue }
+            guard let ib = plan.chains.firstIndex(where: { $0.level == a.level && !$0.laid && $0.points.first?.x == aEnd + 22
+                                                             && $0.points.last?.x == aEnd + 44 && $0.continuesBefore }),
+                  let ic = plan.chains.firstIndex(where: { $0.level == a.level && !$0.laid && $0.points.first?.x == aEnd + 66
+                                                             && $0.points.last?.x == aEnd + 154 && $0.continuesBefore && !$0.continuesAfter })
+            else { continue }
+            let length = aEnd - a.points[0].x
+            guard length >= capLeft.width else { continue }
+            let count = Int(((length - capLeft.width) / column).rounded(.down))
+            let start = aEnd - CGFloat(count) * column - capLeft.width
+            let all = a.points + plan.chains[ib].points + plan.chains[ic].points
+            func along(_ x: CGFloat) -> (y: CGFloat, flat: CGFloat) {
+                guard let k = all.lastIndex(where: { $0.x <= x }) else { return (all[0].c.y, all[0].c.flat) }
+                guard k + 1 < all.count else { return (all[k].c.y, all[k].c.flat) }
+                let p = all[k], q = all[k + 1]
+                let t = (x - p.x) / (q.x - p.x)
+                return (p.c.y + (q.c.y - p.c.y) * t, p.c.flat + (q.c.flat - p.c.flat) * t)
+            }
+            var laid: [Laid] = []
+            var x = start + capLeft.width
+            var foot = along(x).y
+            laid.append(Laid(piece: capLeft, leftFoot: CGPoint(x: start, y: foot), flat: along(start + capLeft.width / 2).flat))
+            for _ in 0..<count {
+                let target = along(x + column).y
+                var piece = runs.min { abs(foot + $0.rise - target) < abs(foot + $1.rise - target) }!
+                if piece.name == "run_p00" {
+                    let mid = along(x + column / 2).y - (along(x).y + target) / 2
+                    if mid < -2 { piece = concave } else if mid > 2 { piece = convex }
+                }
+                laid.append(Laid(piece: piece, leftFoot: CGPoint(x: x, y: foot), flat: along(x + column / 2).flat))
+                foot += piece.rise
+                x += column
+            }
+            let portMiss = foot - along(x).y
+            laid.append(Laid(piece: connector, leftFoot: CGPoint(x: x, y: foot), flat: along(x + connector.width / 2).flat))
+            foot += connector.rise
+            x += connector.width
+            let tallMiss = foot - along(x).y
+            laid.append(Laid(piece: tallEnd, leftFoot: CGPoint(x: x, y: foot), flat: along(x + tallEnd.width / 2).flat))
+            let end = x + tallEnd.width
+            let covered = all.filter { $0.x >= start - 0.5 && $0.x <= end + 0.5 }.map { ($0.x, $0.c.sFoot, $0.c.sTop) }
+            plan.faces.append(Face(laid: laid, covered: covered))
+            for i in [ia, ib, ic] { plan.chains[i].laid = true }
+            // A scrap of the level above standing on the connector or tall piece (shorter than two caps, within
+            // them): the shader's rock showed there as a dark wedge over the connector's moss. Masked, no art.
+            for i in plan.chains.indices where plan.chains[i].level == a.level + 1 && !plan.chains[i].laid {
+                let pts = plan.chains[i].points
+                guard let f = pts.first?.x, let l = pts.last?.x, f >= aEnd - 0.5, l <= end + 0.5,
+                      l - f < capLeft.width + capRight.width else { continue }
+                plan.faces.append(Face(laid: [], covered: pts.map { ($0.x, $0.c.sFoot, $0.c.sTop) }))
+                plan.chains[i].laid = true
+                plan.report.append(String(format: "MASK level %d x %.0f..%.0f: scrap over the join, left to the drawn pieces", a.level + 1, f, l))
+            }
+            for i in plan.ends.indices where plan.ends[i].level == a.level && plan.ends[i].x >= start - 0.5 && plan.ends[i].x <= end + 0.5 {
+                plan.ends[i].kitted = true
+            }
+            plan.report.append(String(format: "JOIN level %d x %.0f..%.0f: cap_left + %d runs + connector at %.0f + tall end at %.0f..%.0f; %d pieces; foot vs traced at connector %+.1f pt, at tall %+.1f pt, end foot %.1f vs traced %.1f",
+                                      a.level, start, end, count, aEnd, x, end, laid.count, portMiss, tallMiss,
+                                      foot + tallEnd.rise, along(end).y))
+        }
+    }
+
+    /// The kit along one traced face, or nil if both caps don't fit.
+    private static func lay(_ chain: [(x: CGFloat, c: Crossing)]) -> Face? {
+        let x0 = chain[0].x, x1 = chain[chain.count - 1].x
+        let caps = capLeft.width + capRight.width
+        let length = x1 - x0
+        guard length >= caps else { return nil }
+        let count = Int(((length - caps) / column).rounded(.down))
+        let start = x0 + (length - caps - CGFloat(count) * column) / 2
+        func along(_ x: CGFloat) -> (y: CGFloat, flat: CGFloat) {
+            guard let k = chain.lastIndex(where: { $0.x <= x }) else { return (chain[0].c.y, chain[0].c.flat) }
+            guard k + 1 < chain.count else { return (chain[k].c.y, chain[k].c.flat) }
+            let a = chain[k], b = chain[k + 1]
+            let t = (x - a.x) / (b.x - a.x)
+            return (a.c.y + (b.c.y - a.c.y) * t, a.c.flat + (b.c.flat - a.c.flat) * t)
+        }
+        var laid: [Laid] = []
+        var x = start + capLeft.width
+        var foot = along(x).y
+        laid.append(Laid(piece: capLeft, leftFoot: CGPoint(x: start, y: foot), flat: along(start + capLeft.width / 2).flat))
+        for _ in 0..<count {
+            let target = along(x + column).y
+            var piece = runs.min { abs(foot + $0.rise - target) < abs(foot + $1.rise - target) }!
+            if piece.name == "run_p00" {
+                // Half way across: the foot bowing down (toward you) or up.
+                let mid = along(x + column / 2).y - (along(x).y + target) / 2
+                if mid < -2 { piece = concave } else if mid > 2 { piece = convex }
+            }
+            laid.append(Laid(piece: piece, leftFoot: CGPoint(x: x, y: foot), flat: along(x + column / 2).flat))
+            foot += piece.rise
+            x += column
+        }
+        laid.append(Laid(piece: capRight, leftFoot: CGPoint(x: x, y: foot), flat: along(x + capRight.width / 2).flat))
+        // The whole face is the kit's, the columns past its caps too: they dwindle to its true ends, and the shader
+        // drawing them left a block cut square beside a cap (the L1 seam, 2026-12-11).
+        let covered = chain.map { ($0.x, $0.c.sFoot, $0.c.sTop) }
+        return Face(laid: laid, covered: covered)
+    }
+
+    /// Where the shader leaves a range's faces to the kit, on its heights' lattice (`Hill.heights`, bottom row
+    /// first): 255 on each covered face from a little under its foot (its shadow) to over its lip (its ink), the
+    /// half columns between joined. Nil where the kit draws none of it.
+    static var maskNotes: [String] = []
+    static func mask(for hill: WorldMap.Hill, land: String) -> [UInt8]? {
+        guard isDrawn(land: land) else { return nil }
+        let planned = plan(for: hill, land: land)
+        let faces = planned.faces
+        guard !faces.isEmpty else { return nil }
+        let samples = WorldMap.Hill.samples
+        let width = hill.size.columns * samples + 1, depth = hill.size.rows * samples + 1
+        // 2: on a covered face itself; 1: only its margins (its shadow under the foot, its ink over the lip, half a
+        // column past either end), which give way to any face the shader still draws (`kept`).
+        var mask = [UInt8](repeating: 0, count: width * depth)
+        var kept = [Bool](repeating: false, count: width * depth)
+        let tile = WorldMap.tileSize
+        let half = column / 2
+        func band(_ spans: [(x: CGFloat, sFoot: Double, sTop: Double)], margins: Bool, mark: (Int, Bool) -> Void) {
+            guard let first = spans.first, let last = spans.last else { return }
+            for j in 0..<depth {
+                for i in 0..<width {
+                    // Where this sample shows, in the tracing's terms (its heights half a cell off, as traced).
+                    let px = Double(hill.origin.col) + Double(i) / Double(samples)
+                    let py = Double(hill.origin.row) + Double(j) / Double(samples)
+                    let u = px - py, s = px + py + 1
+                    let x = CGFloat(u) * c * tile
+                    // Half a column past either end: the face's last column draws that far.
+                    guard x >= first.x - half, x <= last.x + half else { continue }
+                    // The face's run up this column, between the half columns either side.
+                    let k = spans.lastIndex(where: { $0.x <= x + 0.01 }) ?? 0
+                    let a = spans[k], b = spans[min(spans.count - 1, k + 1)]
+                    let t = b.x > a.x ? min(1, max(0, Double((x - a.x) / (b.x - a.x)))) : 0
+                    let foot = a.sFoot + (b.sFoot - a.sFoot) * t, top = a.sTop + (b.sTop - a.sTop) * t
+                    if abs(b.x - a.x) > half * 1.5 { continue }
+                    let inside = x >= first.x && x <= last.x && s >= foot && s <= top
+                    if inside || (margins && s >= foot - 1.0 && s <= top + 0.45) { mark(j * width + i, inside) }
+                }
+            }
+        }
+        for face in faces {
+            band(face.covered, margins: true) { index, inside in mask[index] = max(mask[index], inside ? 2 : 1) }
+        }
+        // What the shader still draws keeps its rock: its band, its half columns past either end and its margins
+        // (the 660.. chain's start past the tall end was cut square 20 pt late by the join's margins).
+        for chain in planned.chains where !chain.laid {
+            band(chain.points.map { ($0.x, $0.c.sFoot, $0.c.sTop) }, margins: true) { index, _ in kept[index] = true }
+        }
+        // A shader chain whose end stops over the drawn pieces of the level below, at their lip (the 572.. face of
+        // level 2 over the tall piece): the stub of rock the shader leaves past its traced end stood alone on the
+        // art as a dark dot. That stub is the kit's, whatever the chain keeps.
+        func topOf(_ spans: [(x: CGFloat, sFoot: Double, sTop: Double)], _ x: CGFloat) -> Double {
+            let k = spans.lastIndex(where: { $0.x <= x + 0.01 }) ?? 0
+            let a = spans[k], b = spans[min(spans.count - 1, k + 1)]
+            let t = b.x > a.x ? min(1, max(0, Double((x - a.x) / (b.x - a.x)))) : 0
+            return a.sTop + (b.sTop - a.sTop) * t
+        }
+        var hard = [Bool](repeating: false, count: width * depth)
+        for chain in planned.chains where !chain.laid && chain.points.count > 0 {
+            guard let first = chain.points.first, let final = chain.points.last else { continue }
+            for (x, c, stub) in [(first.x, first.c, (first.x - column - half, first.x - half)),
+                                 (final.x, final.c, (final.x + half, final.x + column + half))] {
+                for face in faces where !face.laid.isEmpty {
+                    guard let a = face.covered.first?.x, let b = face.covered.last?.x,
+                          a <= stub.0 - half + 0.5, stub.1 + half <= b + 0.5 else { continue }
+                    let gap = c.sFoot - topOf(face.covered, x)
+                    if ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_KITMASKDUMP"] != nil {
+                        maskNotes.append(String(format: "stub level %d at %.0f over %.0f..%.0f gap %.2f", chain.level, x, a, b, gap))
+                    }
+                    guard gap > -0.5, gap < 1.5 else { continue }
+                    // Only the wedge above the face's own band (the face itself, butting on the lip, stays).
+                    let lip = 0.2
+                    let xs = Array(stride(from: stub.0, through: stub.1, by: half))
+                    var own = Set<Int>()
+                    // The face's own first half column (between its traced end and the stub) stays its own.
+                    let ownXs = stub.1 < x ? Array(stride(from: stub.1 - half, through: x, by: half)) : Array(stride(from: x, through: stub.0 + half, by: half))
+                    band(ownXs.map { (x: $0, sFoot: c.sFoot - 1.0, sTop: c.sTop + lip) }, margins: false) { index, _ in own.insert(index) }
+                    band(xs.map { (x: $0, sFoot: c.sFoot, sTop: c.sTop + 1.5) }, margins: true) { index, _ in
+                        if !own.contains(index) { hard[index] = true }
+                    }
+                }
+            }
+        }
+        if let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_KITMASKDUMP"] {
+            try? maskNotes.joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
+        }
+        for index in mask.indices {
+            // 255: the kit's; 128: a stub, drawn as the ground there (no rock, no ink), lit as before.
+            mask[index] = mask[index] == 2 || (mask[index] == 1 && !kept[index]) ? 255 : hard[index] ? 128 : 0
+        }
+        return mask
     }
 }

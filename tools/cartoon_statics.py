@@ -52,6 +52,42 @@ SINGLES = [
     # Meadowbrook's Little Lou, his wooden sword drawn in (NPC-PROGRESS.md NPC-2: eight standing directions PASS).
     ("npc_little_lou", "little-lou-standing-r1/sheets/npc_little_lou.png", None, "Designer PASS, NPC-PROGRESS.md NPC-2"),
 ]
+# Passed 2026-12-10 under Shared/Art (not cartoon-npcs-20261205): (art, sheet, portrait, review receipt).
+# Art Designer 1's eight generic villagers, the locals' stand-ins (tools/cartoon_locals.py), and Art Designer 2's
+# Lotus Land, all eight rows (review-02-complete; Thumbelina and Pipkin as review-01, Sorrel redrawn in teal),
+# and Marionette Rise's eight (review-01).
+VILLAGERS = "cartoon-npcs-20261210/designer1"
+LOTUS = "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports"
+MARIONETTE = "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports"
+LAKE = "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports"
+DOZYWICK = "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports"
+PASSED = [
+    *[(f"npc_villager_{n}", f"{VILLAGERS}/review-01-generic-villagers/sheets/npc_villager_{n}.png", None,
+       "Designer PASS, generic villagers review 01")
+      for n in ("01_farmhand", "02_apron", "03_elder_man", "04_elder_woman", "05_elf_ponytail", "06_child_ponytail")],
+    *[(f"npc_villager_{n}", f"{VILLAGERS}/review-02-generic-villagers-07-08/sheets/npc_villager_{n}.png", None,
+       "Designer PASS, generic villagers review 02")
+      for n in ("07_hatted_man", "08_broad_adult")],
+    *[(f"npc_{n}", f"{LOTUS}/npc_{n}.png", f"{LOTUS}/portrait_npc_{n}_neutral.png", "Designer PASS, Lotus Land review 02")
+      for n in ("thumbelina", "mayor_pipkin", "dewdrop_sorrel")],
+    *[(f"npc_{n}", f"{LOTUS}/npc_{n}.png", None, "Designer PASS, Lotus Land review 02")
+      for n in ("kip", "mister_mole", "ferryman_oswin", "snail_keeper_mopsy", "wanderer_pell_lotus_land")],
+    # Marionette Rise, all eight rows (Designer PASS, review 01; Wren is still the farmhand, a hat or cloak to come).
+    *[(f"npc_{n}", f"{MARIONETTE}/npc_{n}.png", f"{MARIONETTE}/portrait_npc_{n}_neutral.png", "Designer PASS, Marionette Rise review 01")
+      for n in ("hermit_will", "puppeteer_gianna", "toymender_otto")],
+    *[(f"npc_{n}", f"{MARIONETTE}/npc_{n}.png", None, "Designer PASS, Marionette Rise review 01")
+      for n in ("old_carver_beppo", "fiddler_rook", "little_mirabel", "woodcarver_fenna", "traveller_wren_puppet_hill")],
+    # Ingothold Lake, all eight rows (Designer PASS, review 01, 2026-12-10).
+    *[(f"npc_{n}", f"{LAKE}/npc_{n}.png", f"{LAKE}/portrait_npc_{n}_neutral.png", "Designer PASS, Ingothold Lake review 01")
+      for n in ("hamini", "smelter_bruna", "harbourmaster_fitch")],
+    *[(f"npc_{n}", f"{LAKE}/npc_{n}.png", None, "Designer PASS, Ingothold Lake review 01")
+      for n in ("hilde_the_fisher", "scholar_wendel", "raftsman_edric", "little_smudge", "wanderer_isa_goldburg_lake")],
+    # Dozywick, all eight rows (Designer PASS, review 01, 2026-12-11; Jory keeps his id npc_thomas).
+    *[(f"npc_{n}", f"{DOZYWICK}/npc_{n}.png", f"{DOZYWICK}/portrait_npc_{n}_neutral.png", "Designer PASS, Dozywick review 01")
+      for n in ("thomas", "nightowl_nettie", "roaster_bastian")],
+    *[(f"npc_{n}", f"{DOZYWICK}/npc_{n}.png", None, "Designer PASS, Dozywick review 01")
+      for n in ("sleepwalker_mabel", "watchman_ollie", "sleepless_sid", "knitting_gran_wink", "farmer_odette_sleepy_town")],
+]
 # Eight bosses' new faces (Jurgen, 2026-12-09: "The new ones look good"): their portraits and their E, SE, S, SW and W
 # cells (N, NE and NW as before) and south icons, over the creature index's. Fallen Star and the other seven keep theirs.
 BOSS_FACES = "boss-face-review-20261209/combined-review-01/manifest.json"
@@ -98,6 +134,14 @@ def main():
         book[art] = {"sheet": copy(sheet, None, f"{OUT}/statics/{art}.png"), "review": receipt}
         if portrait:
             portrait = os.path.join(NPCS, portrait)
+            assert Image.open(portrait).size == (384, 480), portrait
+            book[art]["portrait"] = copy(portrait, None, f"{OUT}/portraits/portrait_{art}_neutral.png")
+    for art, sheet, portrait, receipt in PASSED:
+        sheet = os.path.join(SHARED, sheet)
+        check_sheet(sheet)
+        book[art] = {"sheet": copy(sheet, None, f"{OUT}/statics/{art}.png"), "review": receipt}
+        if portrait:
+            portrait = os.path.join(SHARED, portrait)
             assert Image.open(portrait).size == (384, 480), portrait
             book[art]["portrait"] = copy(portrait, None, f"{OUT}/portraits/portrait_{art}_neutral.png")
     for m in json.load(open(os.path.join(SHARED, CREATURE_INDEX))):

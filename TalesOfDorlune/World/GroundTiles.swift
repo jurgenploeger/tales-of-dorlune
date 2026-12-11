@@ -108,6 +108,125 @@ final class GroundTiles {
         return texture
     }
 
+    /// A plain ground cell in the cartoon world's painted ground, one of its versions by where it lies in the world;
+    /// nil where this land's `base` isn't drawn yet.
+    private func cartoonPlain(_ cell: GridPoint, base: String) -> SKTileGroup? {
+        let versions = CartoonGround.versions(base, land: map.def.id)
+        guard !versions.isEmpty else { return nil }
+        let index = CartoonGround.pick(versions.count, col: cell.col + origin.col, row: cell.row + origin.row)
+        return rawGroup("cartoon ground|\(base)#\(index)") { versions[index] }
+    }
+
+    /// Whether a cell counts as grass for the cartoon corner sets: anything but a road or water.
+    private func cartoonGrass(_ cell: GridPoint) -> Bool {
+        guard map.contains(cell) else { return true }
+        let kind = map.ground[cell.row][cell.col]
+        return kind != .path && kind != .water
+    }
+
+    /// The cartoon world's corner-Wang ground (the designers' `edge_grass_path` and `edge_grass_water` sets, bits
+    /// 1 TL, 2 TR, 4 BR, 8 BL set where grass): a corner is grass when all four cells round it are, so a road or
+    /// pond keeps its cells and the grass round it carries the edge. Under an edge, the road's `path_a`…`_d` (hashed)
+    /// or the water's `water_patch_<y mod 4>_<x mod 4>` (by world position). Nil where this land hasn't the sets, in
+    /// a town's square, or on what isn't grass, road or water.
+    private func cartoonWang(_ cell: GridPoint) -> SKTileGroup? {
+        let land = map.def.id
+        let kind = map.ground[cell.row][cell.col]
+        guard [.ground, .accent, .border, .path, .water].contains(kind), !inTown(cell), !map.gateRock.contains(cell) else { return nil }
+        let paths = cartoonEdges("path"), waters = cartoonEdges("water")
+        guard paths || waters else { return nil }
+        let (c, r) = (cell.col, cell.row)
+        // Row numbers grow northward: the cell's top-left corner is shared with the cells west, north and north-west.
+        func corner(_ dc: Int, _ dr: Int) -> Bool {
+            [GridPoint(col: c + dc, row: r), GridPoint(col: c, row: r + dr), GridPoint(col: c + dc, row: r + dr), cell].allSatisfy(cartoonGrass)
+        }
+        let bits = (corner(-1, 1) ? 1 : 0) | (corner(1, 1) ? 2 : 0) | (corner(1, -1) ? 4 : 0) | (corner(-1, -1) ? 8 : 0)
+        let (wc, wr) = (c + origin.col, r + origin.row)
+        if bits == 15 {
+            let versions = CartoonGround.versions(theme.ground, land: land)
+            guard !versions.isEmpty else { return nil }
+            let index = CartoonGround.pick(versions.count, col: wc, row: wr)
+            return rawGroup("cartoon ground|\(theme.ground)#\(index)") { versions[index] }
+        }
+        // What lies under the edge: the cell's own road or water, else its neighbours' (water first).
+        var under = kind == .water ? "water" : kind == .path ? "path" : ""
+        if under.isEmpty {
+            var water = 0, path = 0
+            for dr in -1...1 { for dc in -1...1 {
+                let next = GridPoint(col: c + dc, row: r + dr)
+                guard map.contains(next) else { continue }
+                if map.ground[next.row][next.col] == .water { water += 1 } else if map.ground[next.row][next.col] == .path { path += 1 }
+            } }
+            under = water >= path && water > 0 ? "water" : "path"
+        }
+        guard under == "water" ? waters : paths else { return nil }
+        // Moving water (`CartoonWater`, Jurgen, 2026-12-10: "The water should be moving"): the cell's tile is only its
+        // bank, clear over the water, and the field drifts in a layer of its own under the land's ground.
+        if under == "water", movingWater {
+            // On the land's own ground (the version a plain cell here would show), so the bank's grass matches it.
+            let grounds = CartoonGround.versions(theme.ground, land: land).count
+            let index = grounds == 0 ? 0 : CartoonGround.pick(grounds, col: wc, row: wr)
+            let key = "cartoon wang edge|water\(bits)#\(index)"
+            let made = rawGroup(key) {
+                if bits != 0, let edge = CartoonGround.image(String(format: "edge_grass_water_%02d", bits), land: land) {
+                    if grounds > 0, let ground = CartoonGround.image(String(format: "%@_%02d", theme.ground, index), land: land),
+                       let drawn = CartoonGround.bank(edge, on: ground) { return drawn }
+                    if let drawn = CartoonGround.layered(edge, nil) { return drawn }
+                }
+                return CartoonGround.clear
+            }
+            waterGroups.insert(ObjectIdentifier(made))
+            return made
+        }
+        let base: String
+        if under == "water" {
+            let y = ((-wr) % 4 + 4) % 4, x = (wc % 4 + 4) % 4
+            base = "water_patch_\(y)_\(x)"
+        } else {
+            base = "path_" + ["a", "b", "c", "d"][CartoonGround.pick(4, col: wc, row: wr)]
+        }
+        guard let bottom = CartoonGround.image(base, land: land) else { return nil }
+        let edge = bits == 0 ? nil : CartoonGround.image(String(format: "edge_grass_%@_%02d", under, bits), land: land)
+        // A road's fringe on the land's own ground too, as the water's bank is (runtime-03, the designer, 2026-12-11: the
+        // edge set's darker grass read as an old, flat band along the road): its stones and tufts kept near the road only.
+        let grounds = under == "path" ? CartoonGround.versions(theme.ground, land: land).count : 0
+        if let edge, grounds > 0 {
+            let index = CartoonGround.pick(grounds, col: wc, row: wr)
+            if let ground = CartoonGround.image(String(format: "%@_%02d", theme.ground, index), land: land) {
+                return rawGroup("cartoon wang|\(base)|\(under)\(bits)#\(index)") {
+                    guard let fringe = CartoonGround.bankImage(edge, on: ground, keep: 16, fade: 12),
+                          let context = CGContext(data: nil, width: CartoonGround.side, height: CartoonGround.side, bitsPerComponent: 8,
+                                                  bytesPerRow: CartoonGround.side * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+                        return CartoonGround.layered(bottom, edge) ?? SKTexture()
+                    }
+                    let box = CGRect(x: 0, y: 0, width: CartoonGround.side, height: CartoonGround.side)
+                    context.draw(bottom, in: box)
+                    context.draw(fringe, in: box)
+                    guard let image = context.makeImage() else { return SKTexture() }
+                    let texture = SKTexture(cgImage: image)
+                    texture.filteringMode = .linear
+                    return texture
+                }
+            }
+        }
+        return rawGroup("cartoon wang|\(base)|\(under)\(bits)") { CartoonGround.layered(bottom, edge) ?? SKTexture() }
+    }
+
+    /// The tiles over cartoon water drawn as their bank only (`cartoonWang`): the cells under them get the moving field
+    /// (`CartoonWater`, laid by `ContinentScene.show`).
+    private(set) var waterGroups: Set<ObjectIdentifier> = []
+    /// Whether this land's cartoon water is drawn moving, in its own layer: wherever its whole field is drawn.
+    private(set) lazy var movingWater: Bool = CartoonGround.waterField(land: map.def.id) != nil
+
+    private var edgeSets: [String: Bool] = [:]
+    private func cartoonEdges(_ under: String) -> Bool {
+        if let known = edgeSets[under] { return known }
+        let has = CartoonGround.hasEdges(under, land: map.def.id)
+        edgeSets[under] = has
+        return has
+    }
+
     private func plain(_ id: String, _ variant: Int) -> SKTileGroup {
         group("\(id)#\(variant)") { art.tileVariant(id, variant) }
     }
@@ -613,6 +732,10 @@ final class GroundTiles {
         let full = Self.full
         // On a cave's rock, no road: the edge of the one at its mouth showed up on the wall above it.
         let road = map.gateRock.contains(cell) ? 0 : mask(cell, .path), pond = mask(cell, .water)
+        // A pond's own water within two cells of the sea stays cartoon too where its water moves: drawn the old
+        // way it was a square of pixel chocolate in the middle of the moving water.
+        if sea.isEmpty || seaPool(cell) == 0 || (kind == .water && movingWater && !map.river.contains(cell)),
+           let drawn = cartoonWang(cell) { return (drawn, false) }
         // A cell with no road in its 3×3 that a carved road's drawn edge still reaches (a road wider than
         // its painted cells, round a cell left ground): drawn with that edge too. Without, it was the one
         // tile there with no road layer, a square of plain ground (or of the land next door's, blended in)
@@ -650,6 +773,9 @@ final class GroundTiles {
         let near = sea.isEmpty ? 0 : seaPool(cell)
         let coast = near == 0 ? 0 : shore(cell)
         if coast != 0 { layers.append(.init(tile: base, mask: near, style: .cut)) }
+        // The cartoon world's painted ground (`CartoonGround`), where this land's is drawn: plain ground only for
+        // now, its edges to roads, water and the land next door still the old tiles till their overlays come.
+        if layers.isEmpty, let painted = cartoonPlain(cell, base: base) { return (painted, near != 0) }
         let chosen: SKTileGroup
         // A land's own water deepens out from its shores (`ArtLibrary.organicTile`): two cells out it's
         // the deep tile, nearer it's drawn as a shore is, shaded by how far in it lies.

@@ -280,7 +280,10 @@ nonisolated enum ItemType: String, Decodable, Sendable {
     /// (`GameSession.equipIssue`), and the paper doll, Bag, shops, trades, smith and dyeing leave them out. Saves,
     /// items and dyes don't change: what's owned stays in the bag, and what's worn stays on (its stats still
     /// count). Set to `[]` to bring them all back, as `Content.pausedAppearanceRaces` does for dwarves.
-    static let pausedWearables: Set<ItemType> = [.armor, .legs, .head, .gloves, .boots, .necklace, .accessory, .cape]
+    /// Weapons too since 0.9.347 (Jurgen, 2026-12-10: "remove all armor and weapons from the game for now", while
+    /// every item's icon is redrawn): none drop, none are given as rewards (`GameSession.addItem` turns them away
+    /// unless `force`d), no list shows them and no one is drawn holding one. A weapon worn stays on, its stats count.
+    static let pausedWearables: Set<ItemType> = [.weapon, .armor, .legs, .head, .gloves, .boots, .necklace, .accessory, .cape]
     var isPaused: Bool { Self.pausedWearables.contains(self) }
 
     /// The small pieces worn next to a weapon and armour: few next to dozens of weapons and
@@ -1460,10 +1463,22 @@ final class Content {
     /// their own (`npc_chief_dwarf`, ...: other towns share `npc_smith` and `npc_trader`); a map's local
     /// is keyed by its seed, `<map>/local/<index>` (`Crowd.registerLocal`).
     static let dwarfNPCs: Set<String> = ["goldburg/local/0"]
-    /// A local drawn from cartoon art of their own in the cartoon world (`CartoonStatics`), by seed;
-    /// else from the paper doll their entry describes.
-    static let localCartoonArt: [String: String] = ["goldburg/local/0": "npc_miner_dunmore_dwarf",
-                                                    "meadowbrook/local/0": "npc_little_lou"]
+    /// A local's cartoon art in the cartoon world (`CartoonStatics`), by seed: their own, else one of the
+    /// eight generic villagers that fits them (`art/cartoon/locals.json`, `tools/cartoon_locals.py`);
+    /// a local with neither (its `gaps`) is drawn from the paper doll their entry describes.
+    static let localCartoonArt: [String: String] = {
+        var art = ["goldburg/local/0": "npc_miner_dunmore_dwarf", "meadowbrook/local/0": "npc_little_lou"]
+        struct Book: Decodable { let locals: [String: String] }
+        if let url = Bundle.main.url(forResource: "locals", withExtension: "json", subdirectory: "art/cartoon"),
+           let data = try? Data(contentsOf: url), let book = try? JSONDecoder().decode(Book.self, from: data) {
+            art.merge(book.locals) { _, listed in listed }
+        }
+        return art
+    }()
+    /// The generic villagers a town's passers-by wear in the cartoon world (`Crowd`), adults only.
+    static let cartoonVillagers = ["npc_villager_01_farmhand", "npc_villager_02_apron", "npc_villager_03_elder_man",
+                                   "npc_villager_04_elder_woman", "npc_villager_05_elf_ponytail",
+                                   "npc_villager_07_hatted_man", "npc_villager_08_broad_adult"]
 
     static func appearanceRaceID(_ id: String) -> String {
         pausedAppearanceRaces.contains(id) ? "human" : id

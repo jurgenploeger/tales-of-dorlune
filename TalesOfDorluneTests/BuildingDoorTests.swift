@@ -54,4 +54,26 @@ struct BuildingDoorTests {
             }
         }
     }
+
+    /// No building on a town's wall, gate or towers (IMG_8379, Jurgen, 2026-12-10: Rainbow City's round cottage
+    /// stood on the wall, which hid its door): every building cell a cell clear of the wall ring, and every
+    /// door and the cell in front of it too, in every map.
+    @Test func noBuildingTouchesATownWall() throws {
+        var offenders: [String] = []
+        for def in Content.shared.maps {
+            let map = WorldMap(def: def)
+            for cell in map.buildingCells {
+                let near = (-1...1).contains { dc in (-1...1).contains { dr in map.onTownWall(GridPoint(col: cell.col + dc, row: cell.row + dr)) } }
+                if near { offenders.append("\(def.id) building cell \(cell.col - map.offset(0, 0).col),\(cell.row - map.offset(0, 0).row)") }
+            }
+            for building in map.buildings.map({ ($0.art, $0.anchor) }) + map.lots.map({ ($0.art, $0.anchor) }) {
+                for step in 1...2 where map.onTownWall(GridPoint(col: building.1.col, row: building.1.row - step)) {
+                    offenders.append("\(def.id) \(building.0) door\(step == 2 ? " apron" : "") on the wall")
+                }
+            }
+            if let wanted = def.town?.lots?.count { print("\(def.id) lots \(map.lots.count) of \(wanted)") }
+        }
+        print("On a town wall: \(offenders.count)\n" + offenders.joined(separator: "\n"))
+        #expect(offenders.isEmpty)
+    }
 }

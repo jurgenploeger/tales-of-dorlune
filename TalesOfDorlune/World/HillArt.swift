@@ -65,6 +65,8 @@ enum HillArt {
         /// Pictures lying on the ground, north up, and where (in cells): a bridge's deck over a lake
         /// that's sunk with the shore (`WorldMap.shore`).
         var overlays: [(image: CGImage, frame: CGRect)] = []
+        /// The land's id, for its drawn cliff rock's colours in the cartoon world (`CartoonGround.cliffColours`).
+        var land: String? = nil
     }
 
     /// How lit a hill's slopes facing away from the midday sun still are, on a map as rocky as
@@ -668,6 +670,24 @@ enum HillArt {
                 flatTile = (texture, mean)
             }
         }
+        let drawnCliff = DebugLaunch.cartoonWorld && rockTile != nil ? look.land.flatMap { CartoonGround.cliffColours(land: $0) } : nil
+        // Where the drawn cliff kit covers a face whole (`TerraceKit.mask`), the shader leaves it to the kit: on the heights' lattice, rows flipped as theirs.
+        var kitMask: SKTexture?
+        if drawnCliff != nil, let land = look.land, let marks = TerraceKit.mask(for: hill, land: land) {
+            var bytes = [UInt8](repeating: 0, count: lattice.columns * lattice.rows * 4)
+            for j in 0..<lattice.rows {
+                for i in 0..<lattice.columns where marks[j * lattice.columns + i] > 0 {
+                    let index = ((lattice.rows - 1 - j) * lattice.columns + i) * 4
+                    // Red: the kit covers it; green: a stub of a shader face over the kit's art, drawn as ground.
+                    if marks[j * lattice.columns + i] == 255 { bytes[index] = 255 } else { bytes[index + 1] = 255 }
+                    bytes[index + 3] = 255
+                }
+            }
+            if let picture = image(bytes, width: lattice.columns, height: lattice.rows) {
+                kitMask = SKTexture(cgImage: picture)
+                kitMask?.filteringMode = .linear
+            }
+        }
         shader.uniforms = [
             SKUniform(name: "u_heights", texture: heights),
             SKUniform(name: "u_samples", vectorFloat4: SIMD4(Float(low.col), Float(low.row), Float(samples), Float(peak))),
@@ -691,7 +711,14 @@ enum HillArt {
             // The cartoon cliffs (`DebugLaunch.cliffStyle` "toon"): its terraces' step in points, 1 if drawn so.
             SKUniform(name: "u_toon", vectorFloat4: SIMD4(Float(hill.terrace ?? 44),
                                                           DebugLaunch.cartoonWorld && DebugLaunch.cliffStyle == "toon" && rockTile != nil ? 1 : 0,
-                                                          Self.isGreen(flatTile?.mean) ? 1 : 0, 0)),
+                                                          Self.isGreen(flatTile?.mean) ? 1 : 0, kitMask == nil ? 0 : ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_KITMASKSHOW"] == nil ? 1
+                                                            : ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_KITMASKSHOW"] == "steep" ? 3 : 2)),
+            SKUniform(name: "u_kitMask", texture: kitMask ?? heights),
+            // A land whose cliff kit is drawn (Gumdrop's review 06, 2026-12-11): its stone's colour and ink, in slabs.
+            SKUniform(name: "u_toonRock", vectorFloat4: drawnCliff.map { SIMD4($0.rock, 1) } ?? SIMD4(0, 0, 0, 0)),
+            SKUniform(name: "u_toonLow", vectorFloat4: drawnCliff.map { SIMD4($0.low, 1) } ?? SIMD4(0, 0, 0, 0)),
+            SKUniform(name: "u_toonHigh", vectorFloat4: drawnCliff.map { SIMD4($0.high, 1) } ?? SIMD4(0, 0, 0, 0)),
+            SKUniform(name: "u_toonInk", vectorFloat4: drawnCliff.map { SIMD4($0.ink, 1) } ?? SIMD4(0.22, 0.14, 0.08, 0)),
         ]
         shader.attributes = [
             SKAttribute(name: "a_box", type: .vectorFloat4),
@@ -887,13 +914,29 @@ enum HillArt {
             float steep = sqrt(hx * hx + hy * hy) * 38.105;
             vec2 onScreen = vec2((uv.x - uv.y) * a_area.z * 0.75, (uv.x + uv.y) * a_area.z * 0.375 + lift / 44.0);
             bool smooth = false;
+            bool flatFace = false;
             float rise01 = fract(lift / u_toon.x);
+            // A face the drawn kit covers whole: its ground as painted, unshaded, no fill, shade or ink of the shader's.
+            vec4 kitMark = u_toon.w > 0.5 ? texture2D(u_kitMask, a_box.xy + cell * a_light.zw) : vec4(0.0);
+            bool kitted = kitMark.r > 0.5;
+            bool stubbed = !kitted && kitMark.g > 0.5;
             float edge = u_cliff.x * 0.66;
             // The cartoon cliffs' rock: the land's own hue (leaning toward its ground's colour, in shade); on a green
             // land a warm olive-brown (`u_toon.z`; grey-mauve read washed out on the grass, the designer, 2026-12-10).
             vec3 toonRock = mix(texture2D(u_rock, fract(onScreen)).rgb, u_flatMean.rgb * 0.72, 0.4 * u_cliff.w);
             toonRock = mix(toonRock, vec3(0.47, 0.38, 0.21), 0.7 * u_toon.z);
-            if (u_cliff.y > 0.5 && steep > u_cliff.x + 6.0) {
+            if (u_toonRock.w > 0.5) { toonRock = u_toonRock.rgb; }
+            // Debug (`TALES_OF_DORLUNE_KITMASKSHOW`): what the kit's mask covers drawn as before, tinted green at the end.
+            bool maskShow = kitted && u_toon.w > 1.5;
+            if (maskShow) { kitted = false; }
+            if (kitted) {
+                // Its steep part left clear, so the ground below shows round the kit's foot (the picture there holds the
+                // bank's paint; the flat mosaic is the land's ungraded tile, green on Candy Mountain).
+                if (steep > u_cliff.z) { paint = vec4(0.0); }
+                flatFace = true;
+            } else if (stubbed) {
+                // A stub of a shader face past its traced end, over the kit's art: the ground as painted, lit.
+            } else if (u_cliff.y > 0.5 && steep > u_cliff.x + 6.0) {
                 vec3 rock = texture2D(u_rock, fract(onScreen)).rgb;
                 if (u_toon.y > 0.5) {
                     rock = toonRock;
@@ -921,6 +964,18 @@ enum HillArt {
                         * step(0.72, q) * step(along, 0.18) * step(0.15, face) * step(face, 0.85);
                     grade *= 1.0 - 0.16 * chip;
                     rock *= grade;
+                    if (u_toonRock.w > 0.5) {
+                        // A land whose kit is drawn (runtime-04, the designer, 2026-12-11: soft, smeared, ragged): three
+                        // flat slabs a level in clean fills, darkest at the foot, a plum seam between them, no cracks.
+                        float band = clamp(face, 0.0, 0.999) * 3.0 + 0.05 * sin(onScreen.x * 2.6 + floor(face * 3.0) * 1.9);
+                        float slab = floor(band), f = fract(band);
+                        rock = slab < 0.5 ? u_toonLow.rgb : slab < 1.5 ? toonRock : u_toonHigh.rgb;
+                        if (f > 0.78) { rock = min(vec3(1.0), rock * 1.1 + 0.02); }
+                        if (slab > 0.5 && f < 0.07) { rock = u_toonInk.rgb; }
+                        // Its sides inked where the face turns into the slope beside it.
+                        if (steep < u_cliff.x + 6.0 + 9.0) { rock = u_toonInk.rgb; }
+                        flatFace = true;
+                    }
                 }
                 paint = vec4(rock * paint.a, paint.a);
                 smooth = u_lean.w > 0.5;
@@ -929,6 +984,11 @@ enum HillArt {
                 float s = clamp((steep - edge) / (u_cliff.x + 6.0 - edge), 0.0, 1.0);
                 if (rise01 > 0.1 && rise01 < 0.3) {
                     paint.rgb = mix(paint.rgb, toonRock * 0.62 * paint.a, 0.3 + 0.4 * s);
+                    smooth = true;
+                }
+                if (u_toonRock.w > 0.5 && (rise01 < 0.1 || rise01 > 0.9)) {
+                    // Where the face meets the level below: a soft plum contact shadow, so it stands on the ground.
+                    paint.rgb = mix(paint.rgb, u_toonInk.rgb * paint.a, 0.35 * s);
                     smooth = true;
                 }
             } else if (u_cliff.w > 0.5 && steep > u_cliff.z && paint.a > 0.99) {
@@ -947,20 +1007,36 @@ enum HillArt {
                     paint.rgb = min(vec3(1.0), grain * colour / max(u_flatMean.rgb, vec3(0.02)));
                 }
             }
-            if (u_toon.y > 0.5 && u_cliff.y > 0.5 && paint.a > 0.5) {
+            if (u_toonRock.w > 0.5 && steep <= edge && paint.a > 0.0) {
+                // A drawn kit's land: the ground on a plateau a touch lighter and warmer the higher it stands, so each
+                // level reads above the lip (AD2 and the designer, 2026-12-11); a ramp grades between.
+                float up = clamp(lift / u_toon.x, 0.0, 3.0);
+                vec3 warm = vec3(1.0 + 0.035 * up, 1.0 + 0.02 * up, 1.0 - 0.012 * up);
+                paint.rgb = min(paint.rgb * warm, vec3(paint.a));
+            }
+            if (!kitted && !stubbed && u_toon.y > 0.5 && u_cliff.y > 0.5 && paint.a > 0.5) {
                 // The face's top edge inked as the props are: an even dark-brown line, by height alone and faded in
                 // by steepness, so it runs smooth (thresholded per pixel it read as torn paper, the designer,
                 // 2026-12-10), with a lit lip just under it.
                 float onFace = smoothstep(edge * 0.6, edge, steep);
                 float ink = (smoothstep(0.925, 0.94, rise01) + 1.0 - smoothstep(0.008, 0.02, rise01)) * onFace;
+                if (u_toonRock.w > 0.5) {
+                    // Drawn kits' outline: thick and hard-edged.
+                    ink = (step(0.915, rise01) + 1.0 - step(0.035, rise01)) * step(edge * 0.8, steep);
+                }
                 float lip = smoothstep(0.85, 0.87, rise01) * (1.0 - smoothstep(0.905, 0.92, rise01)) * onFace;
                 paint.rgb = mix(paint.rgb, min(vec3(1.0), toonRock * 1.25 + 0.05) * paint.a, 0.7 * lip);
-                paint.rgb = mix(paint.rgb, vec3(0.22, 0.14, 0.08) * paint.a, clamp(ink, 0.0, 1.0));
+                paint.rgb = mix(paint.rgb, u_toonInk.rgb * paint.a, clamp(ink, 0.0, 1.0));
                 if (ink + lip > 0.01) { smooth = true; }
             }
+            if (maskShow) { paint.rgb = mix(paint.rgb, vec3(0.1, 0.9, 0.2) * paint.a, 0.45); }
+            if (stubbed && u_toon.w > 1.5) { paint.rgb = mix(paint.rgb, vec3(0.95, 0.2, 0.8) * paint.a, 0.45); }
+            // `KITMASKSHOW=steep`: every pixel the shader treats as a face's edge or more, cyan, to place a stray mark.
+            if (u_toon.w > 2.5 && steep > edge * 0.6 && paint.a > 0.0) { paint.rgb = mix(paint.rgb, vec3(0.0, 0.9, 0.95) * paint.a, 0.6); }
             float facing = (u_sun.z - hx * u_sun.x - hy * u_sun.y) / sqrt(hx * hx + hy * hy + 1.0);
             float lit = u_look.x + (1.0 - u_look.x) * max(0.0, facing) / u_sun.z;
             lit = 1.0 + (lit - 1.0) * u_sun.w;
+            if (flatFace) { lit = 1.0; }
             if (abs(lit - 1.0) > 0.004) {
                 vec2 row = vec2(pixel.x, 3.0 - mod(pixel.y, 4.0));
                 vec2 fine = mod(row, 2.0);

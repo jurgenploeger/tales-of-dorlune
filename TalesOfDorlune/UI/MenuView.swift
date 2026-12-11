@@ -2928,7 +2928,7 @@ struct QuestRewardsView: View {
     private var items: [RewardItem] {
         var result: [RewardItem] = []
         for id in quest.reward.items ?? [] {
-            guard let item = session.content.item(id) else { continue }
+            guard let item = session.content.item(id), !item.type.isPaused else { continue }
             if let index = result.firstIndex(where: { $0.id == id }) {
                 result[index].count += 1
             } else {

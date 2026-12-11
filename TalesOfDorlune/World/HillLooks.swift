@@ -90,6 +90,7 @@ struct HillLooks {
         // Its faces turned from the sun stay rock you can read, not a dark band.
         terraced.ambient = 0.62
         terraced.brightest = 1.1
+        terraced.land = map.def.id
         self.terraced = terraced
     }
 

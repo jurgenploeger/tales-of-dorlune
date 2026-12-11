@@ -5,7 +5,7 @@
       "id": "hope_of_meadowbrook",
       "title": "Hope of Meadowbrook",
       "giver": "elder",
-      "description": "Elder Oak gives every new adventurer three gifts: a wooden sword, a novice ring and a pet egg. Hatch your egg from the Bag, then come back to me.",
+      "description": "Elder Oak gives every new adventurer a pet egg. Hatch it from the Bag, then come back to me.",
       "question": {
         "text": "Before you go, tell me: what do you treasure most?",
         "answers": [

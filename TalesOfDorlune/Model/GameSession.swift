@@ -515,6 +515,7 @@ final class GameSession {
         let armor = armor.flatMap { $0.type.isPaused ? nil : $0 }
         let worn = worn.filter { !$0.type.isPaused }
         let cape = cape.flatMap { $0.type.isPaused ? nil : $0 }
+        let weapon = weapon.flatMap { $0.type.isPaused ? nil : $0 }
         let necklace = worn.first { $0.type == .necklace }
         // A festive scarf is worn as a necklace, drawn round the neck instead of a pendant.
         let scarf = necklace?.wear == "scarf" ? necklace : nil
@@ -2057,6 +2058,10 @@ final class GameSession {
         } else {
             data.openedChests = (data.openedChests ?? []) + [chest.id]
         }
+        // A chest's paused gear (`ItemType.pausedWearables`) gives way to what a refilled chest holds.
+        if found.type.isPaused, let other = content.rewards.chests?.items.compactMap(content.item).filter({ !$0.type.isPaused }).randomElement() {
+            found = other
+        }
         guard hasRoom(for: [found.id]) else {
             post(L("Your bag is full. Make room, then open the chest."), .system)
             return nil
@@ -2106,6 +2111,9 @@ final class GameSession {
     @discardableResult
     func addItem(_ id: String, _ amount: Int = 1, force: Bool = false) -> Bool {
         guard amount > 0 else { return true }
+        // Paused gear (`ItemType.pausedWearables`) isn't found, won or given for now: only an older save's
+        // dues and what comes off the hero (`force`) still go in, hidden, taking no room.
+        if !force, content.item(id)?.type.isPaused == true { return false }
         guard force || amount <= bagSlotsFree else {
             post(L("Your bag is full: {item} left behind.", ["item": content.item(id)?.name ?? id]), .reward)
             return false
@@ -2498,7 +2506,7 @@ final class GameSession {
         let gear = content.items.filter { ItemType.equipmentSlots.contains($0.type) && $0.type != .legs && !kept.contains($0.id) }
         let top = min(level, gear.compactMap(\.level).max() ?? level)
         let accessories = content.items.filter {
-            $0.type.isTrinket && !kept.contains($0.id) && ($0.level ?? 1) <= top && !content.isFestive($0.id)
+            $0.type.isTrinket && !$0.type.isPaused && !kept.contains($0.id) && ($0.level ?? 1) <= top && !content.isFestive($0.id)
         }
         if !accessories.isEmpty, Double.random(in: 0..<1) < Self.accessoryShare {
             let weights = accessories.map { Double($0.level ?? 1) + 5 }
@@ -2511,9 +2519,10 @@ final class GameSession {
         }
         // Outfits are a shop's (their tailor's), not spoils: the gear monsters drop stays as it was.
         let pool = content.items.filter {
-            ($0.type == .weapon || ($0.type == .armor && $0.outfit == nil) || ($0.type == .head && $0.headgear != nil)) && !kept.contains($0.id)
+            ($0.type == .weapon || ($0.type == .armor && $0.outfit == nil) || ($0.type == .head && $0.headgear != nil)) && !$0.type.isPaused && !kept.contains($0.id)
                 && ($0.level ?? 1) <= top && ($0.level ?? 1) > top - span
         }
+        guard !pool.isEmpty else { return nil }
         let yours = pool.filter { $0.classes?.contains(data.hero.classID) ?? true }
         let choices = !yours.isEmpty && Double.random(in: 0..<1) < 0.75 ? yours : pool
         // An item at the top of the range is `span` times as likely as one at the bottom.

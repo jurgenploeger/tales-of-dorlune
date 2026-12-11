@@ -34,6 +34,9 @@ HEIGHTS = {
 # The cupcakes scattered over the land and stacked by the farm, the hero's height; the rest's one giant
 # cupcake keeps 1.25 as its landmark (Design, 2026-12-10: at 1.5 heroes every cupcake covered the bubbles).
 MASTER = {"cupcake": "giant_cupcake"}
+# Review-03's alpha-clean masters (AD2, 2026-12-10: the old ones' see-through pixels held alpha 1-23 haze, and 26
+# stray specks round the gumdrops), used where there is one; the opaque drawing is the same.
+CLEAN = "gumdrop-review-03-alpha-clean"
 CHEST = {"chest_candy": "chest_candy_closed@3x.png", "chest_candy_open": "chest_candy_open@3x.png"}
 CHEST_HEIGHT = 0.7
 MARGIN = 4 * 3
@@ -54,7 +57,10 @@ def ink(image):
 def main():
     made = {}
     for art, heroes in HEIGHTS.items():
-        path = os.path.join(BATCH, "gumdrop-review-01", "masters", MASTER.get(art, art) + ".png")
+        name = MASTER.get(art, art) + ".png"
+        path = os.path.join(BATCH, CLEAN, "masters", name)
+        if not os.path.exists(path):
+            path = os.path.join(BATCH, "gumdrop-review-01", "masters", name)
         master = Image.open(path).convert("RGBA")
         master = master.crop(ink(master))
         height = round(HERO * heroes * 3)

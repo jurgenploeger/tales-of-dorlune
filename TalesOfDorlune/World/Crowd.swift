@@ -224,11 +224,20 @@ final class Crowd {
         let villagerLines = (options.villagerLines + (def.crowd?.villagerLines ?? []))
             .filter { healer != nil || !$0.contains("{healer}") }
             .map { $0.replacingOccurrences(of: "{town}", with: def.name).replacingOccurrences(of: "{healer}", with: healer ?? "") }
+        var villagersWorn: [String: Int] = [:]
         for _ in 0..<(def.crowd?.villagers ?? 0) {
             guard let home = spot(near: map.center, radius: spread) else { continue }
             let name = villagerNames.popLast() ?? L("Villager")
-            let race = Content.shared.playableRaces.randomElement()?.id ?? "human"
-            let art = GameSession.registerPerson(race: race, look: Self.randomLook(race: race))
+            let art: String
+            // In the cartoon world a generic villager (`Content.cartoonVillagers`), the least used so far.
+            if let villager = Content.cartoonVillagers.filter({ CartoonStatics.sheetURL($0) != nil })
+                .min(by: { (villagersWorn[$0] ?? 0, $0.hashValue) < (villagersWorn[$1] ?? 0, $1.hashValue) }) {
+                villagersWorn[villager, default: 0] += 1
+                art = villager
+            } else {
+                let race = Content.shared.playableRaces.randomElement()?.id ?? "human"
+                art = GameSession.registerPerson(race: race, look: Self.randomLook(race: race))
+            }
             let walker = Self.person(name, art: art, color: .white)
             walker.walkSpeed = .random(in: 50...66)
             let member = Member(name: name, kind: .villager, walker: walker, pet: nil, home: home, roam: 5, lines: villagerLines)

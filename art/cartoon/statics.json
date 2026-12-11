@@ -855,6 +855,11 @@
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-31-clementine/exports/portrait_npc_confectioner_clementine_neutral.png"
     },
+    "npc_dewdrop_sorrel": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_dewdrop_sorrel.png",
+      "review": "Designer PASS, Lotus Land review 02",
+      "portrait": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/portrait_npc_dewdrop_sorrel_neutral.png"
+    },
     "npc_diviner": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-02-diviner/exports/npc_diviner.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
@@ -870,10 +875,22 @@
       "handoff": "static-completion/existing-compliant-handoff.json",
       "portrait": "cartoon-npcs-20261205/portraits/portrait_npc_elder_neutral.png"
     },
+    "npc_farmer_odette_sleepy_town": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_farmer_odette_sleepy_town.png",
+      "review": "Designer PASS, Dozywick review 01"
+    },
+    "npc_ferryman_oswin": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_ferryman_oswin.png",
+      "review": "Designer PASS, Lotus Land review 02"
+    },
     "npc_festival_selene": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-28-selene/exports/npc_festival_selene.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-28-selene/exports/portrait_npc_festival_selene_neutral.png"
+    },
+    "npc_fiddler_rook": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports/npc_fiddler_rook.png",
+      "review": "Designer PASS, Marionette Rise review 01"
     },
     "npc_fishwife_marla": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-06-marla/exports/npc_fishwife_marla.png",
@@ -890,6 +907,16 @@
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-26-iolanthe/exports/portrait_npc_gemcutter_iolanthe_neutral.png"
     },
+    "npc_hamini": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/npc_hamini.png",
+      "review": "Designer PASS, Ingothold Lake review 01",
+      "portrait": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/portrait_npc_hamini_neutral.png"
+    },
+    "npc_harbourmaster_fitch": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/npc_harbourmaster_fitch.png",
+      "review": "Designer PASS, Ingothold Lake review 01",
+      "portrait": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/portrait_npc_harbourmaster_fitch_neutral.png"
+    },
     "npc_healer": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-03-healer/exports/npc_healer.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
@@ -905,6 +932,15 @@
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-18-mungo/exports/portrait_npc_herbalist_mungo_neutral.png"
     },
+    "npc_hermit_will": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports/npc_hermit_will.png",
+      "review": "Designer PASS, Marionette Rise review 01",
+      "portrait": "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports/portrait_npc_hermit_will_neutral.png"
+    },
+    "npc_hilde_the_fisher": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/npc_hilde_the_fisher.png",
+      "review": "Designer PASS, Ingothold Lake review 01"
+    },
     "npc_housekeeper_blanche": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-14-blanche/exports/npc_housekeeper_blanche.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
@@ -914,6 +950,14 @@
       "sheet": "cartoon-npcs-20261205/batch-2-standing-r1/sheets/npc_journeyman.png",
       "handoff": "static-completion/existing-compliant-handoff.json",
       "portrait": "cartoon-npcs-20261205/batch-2-portraits-r1/portrait_npc_journeyman_neutral.png"
+    },
+    "npc_kip": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_kip.png",
+      "review": "Designer PASS, Lotus Land review 02"
+    },
+    "npc_knitting_gran_wink": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_knitting_gran_wink.png",
+      "review": "Designer PASS, Dozywick review 01"
     },
     "npc_lampseller_kasim": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-23-kasim/exports/npc_lampseller_kasim.png",
@@ -929,6 +973,10 @@
       "sheet": "cartoon-npcs-20261205/little-lou-standing-r1/sheets/npc_little_lou.png",
       "review": "Designer PASS, NPC-PROGRESS.md NPC-2"
     },
+    "npc_little_mirabel": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports/npc_little_mirabel.png",
+      "review": "Designer PASS, Marionette Rise review 01"
+    },
     "npc_little_pig": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-09-little-pig/exports/npc_little_pig.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
@@ -939,10 +987,19 @@
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-32-little-red/exports/portrait_npc_little_red_neutral.png"
     },
+    "npc_little_smudge": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/npc_little_smudge.png",
+      "review": "Designer PASS, Ingothold Lake review 01"
+    },
     "npc_mayor": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-11-mayor/exports/npc_mayor.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-11-mayor/exports/portrait_npc_mayor_neutral.png"
+    },
+    "npc_mayor_pipkin": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_mayor_pipkin.png",
+      "review": "Designer PASS, Lotus Land review 02",
+      "portrait": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/portrait_npc_mayor_pipkin_neutral.png"
     },
     "npc_miller_rosie": {
       "sheet": "cartoon-npcs-20261205/batch-3-standing-r1/sheets/npc_miller_rosie.png",
@@ -953,20 +1010,64 @@
       "sheet": "cartoon-npcs-20261205/ingothold-dwarves/review-08-dunmore-static/npc_miner_dunmore_dwarf_stand.png",
       "review": "Designer PASS cf37704a"
     },
+    "npc_mister_mole": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_mister_mole.png",
+      "review": "Designer PASS, Lotus Land review 02"
+    },
+    "npc_nightowl_nettie": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_nightowl_nettie.png",
+      "review": "Designer PASS, Dozywick review 01",
+      "portrait": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/portrait_npc_nightowl_nettie_neutral.png"
+    },
+    "npc_old_carver_beppo": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports/npc_old_carver_beppo.png",
+      "review": "Designer PASS, Marionette Rise review 01"
+    },
     "npc_orchard_moss": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-10-orchard-moss/exports/npc_orchard_moss.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-10-orchard-moss/exports/portrait_npc_orchard_moss_neutral.png"
+    },
+    "npc_puppeteer_gianna": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports/npc_puppeteer_gianna.png",
+      "review": "Designer PASS, Marionette Rise review 01",
+      "portrait": "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports/portrait_npc_puppeteer_gianna_neutral.png"
     },
     "npc_puss_in_boots": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-22-puss/exports/npc_puss_in_boots.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-22-puss/exports/portrait_npc_puss_in_boots_neutral.png"
     },
+    "npc_raftsman_edric": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/npc_raftsman_edric.png",
+      "review": "Designer PASS, Ingothold Lake review 01"
+    },
     "npc_ratcatcher_bodkin": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-21-bodkin/exports/npc_ratcatcher_bodkin.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-21-bodkin/exports/portrait_npc_ratcatcher_bodkin_neutral.png"
+    },
+    "npc_roaster_bastian": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_roaster_bastian.png",
+      "review": "Designer PASS, Dozywick review 01",
+      "portrait": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/portrait_npc_roaster_bastian_neutral.png"
+    },
+    "npc_scholar_wendel": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/npc_scholar_wendel.png",
+      "review": "Designer PASS, Ingothold Lake review 01"
+    },
+    "npc_sleepless_sid": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_sleepless_sid.png",
+      "review": "Designer PASS, Dozywick review 01"
+    },
+    "npc_sleepwalker_mabel": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_sleepwalker_mabel.png",
+      "review": "Designer PASS, Dozywick review 01"
+    },
+    "npc_smelter_bruna": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/npc_smelter_bruna.png",
+      "review": "Designer PASS, Ingothold Lake review 01",
+      "portrait": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/portrait_npc_smelter_bruna_neutral.png"
     },
     "npc_smith": {
       "sheet": "cartoon-npcs-20261205/batch-1-standing/npc_smith.png",
@@ -978,15 +1079,34 @@
       "review": "Designer PASS cf37704a",
       "portrait": "cartoon-npcs-20261205/ingothold-dwarves/review-06-smith-static/portrait_npc_smith_dwarf_neutral.png"
     },
+    "npc_snail_keeper_mopsy": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_snail_keeper_mopsy.png",
+      "review": "Designer PASS, Lotus Land review 02"
+    },
     "npc_stargazer_bellamy": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-29-bellamy/exports/npc_stargazer_bellamy.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-29-bellamy/exports/portrait_npc_stargazer_bellamy_neutral.png"
     },
+    "npc_thomas": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_thomas.png",
+      "review": "Designer PASS, Dozywick review 01",
+      "portrait": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/portrait_npc_thomas_neutral.png"
+    },
+    "npc_thumbelina": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_thumbelina.png",
+      "review": "Designer PASS, Lotus Land review 02",
+      "portrait": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/portrait_npc_thumbelina_neutral.png"
+    },
     "npc_toymaker": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-12-toymaker/exports/npc_toymaker.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-12-toymaker/exports/portrait_npc_toymaker_neutral.png"
+    },
+    "npc_toymender_otto": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports/npc_toymender_otto.png",
+      "review": "Designer PASS, Marionette Rise review 01",
+      "portrait": "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports/portrait_npc_toymender_otto_neutral.png"
     },
     "npc_trader": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-04-trader/exports/npc_trader.png",
@@ -998,10 +1118,54 @@
       "review": "Designer PASS cf37704a",
       "portrait": "cartoon-npcs-20261205/ingothold-dwarves/review-07-forge-static/portrait_npc_trader_dwarf_neutral.png"
     },
+    "npc_traveller_wren_puppet_hill": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports/npc_traveller_wren_puppet_hill.png",
+      "review": "Designer PASS, Marionette Rise review 01"
+    },
     "npc_ugly_duckling": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-16-duckling/exports/npc_ugly_duckling.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-16-duckling/exports/portrait_npc_ugly_duckling_neutral.png"
+    },
+    "npc_villager_01_farmhand": {
+      "sheet": "cartoon-npcs-20261210/designer1/review-01-generic-villagers/sheets/npc_villager_01_farmhand.png",
+      "review": "Designer PASS, generic villagers review 01"
+    },
+    "npc_villager_02_apron": {
+      "sheet": "cartoon-npcs-20261210/designer1/review-01-generic-villagers/sheets/npc_villager_02_apron.png",
+      "review": "Designer PASS, generic villagers review 01"
+    },
+    "npc_villager_03_elder_man": {
+      "sheet": "cartoon-npcs-20261210/designer1/review-01-generic-villagers/sheets/npc_villager_03_elder_man.png",
+      "review": "Designer PASS, generic villagers review 01"
+    },
+    "npc_villager_04_elder_woman": {
+      "sheet": "cartoon-npcs-20261210/designer1/review-01-generic-villagers/sheets/npc_villager_04_elder_woman.png",
+      "review": "Designer PASS, generic villagers review 01"
+    },
+    "npc_villager_05_elf_ponytail": {
+      "sheet": "cartoon-npcs-20261210/designer1/review-01-generic-villagers/sheets/npc_villager_05_elf_ponytail.png",
+      "review": "Designer PASS, generic villagers review 01"
+    },
+    "npc_villager_06_child_ponytail": {
+      "sheet": "cartoon-npcs-20261210/designer1/review-01-generic-villagers/sheets/npc_villager_06_child_ponytail.png",
+      "review": "Designer PASS, generic villagers review 01"
+    },
+    "npc_villager_07_hatted_man": {
+      "sheet": "cartoon-npcs-20261210/designer1/review-02-generic-villagers-07-08/sheets/npc_villager_07_hatted_man.png",
+      "review": "Designer PASS, generic villagers review 02"
+    },
+    "npc_villager_08_broad_adult": {
+      "sheet": "cartoon-npcs-20261210/designer1/review-02-generic-villagers-07-08/sheets/npc_villager_08_broad_adult.png",
+      "review": "Designer PASS, generic villagers review 02"
+    },
+    "npc_wanderer_isa_goldburg_lake": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/npc_wanderer_isa_goldburg_lake.png",
+      "review": "Designer PASS, Ingothold Lake review 01"
+    },
+    "npc_wanderer_pell_lotus_land": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_wanderer_pell_lotus_land.png",
+      "review": "Designer PASS, Lotus Land review 02"
     },
     "npc_warrior": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-01-warrior/exports/npc_warrior.png",
@@ -1013,6 +1177,10 @@
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-30-wenna/exports/portrait_npc_washerwoman_wenna_neutral.png"
     },
+    "npc_watchman_ollie": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_watchman_ollie.png",
+      "review": "Designer PASS, Dozywick review 01"
+    },
     "npc_weaver": {
       "sheet": "cartoon-npcs-20261205/batch-1-standing/npc_weaver.png",
       "handoff": "static-completion/existing-compliant-handoff.json",
@@ -1022,6 +1190,10 @@
       "sheet": "cartoon-npcs-20261205/static-completion/batch-24-samira/exports/npc_wellkeeper_samira.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-24-samira/exports/portrait_npc_wellkeeper_samira_neutral.png"
+    },
+    "npc_woodcarver_fenna": {
+      "sheet": "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports/npc_woodcarver_fenna.png",
+      "review": "Designer PASS, Marionette Rise review 01"
     },
     "pet_walk": {
       "sheet": "cartoon-remaining-20261207/creatures/batch-02-bunnies/registered/exports/pet_walk.png",
