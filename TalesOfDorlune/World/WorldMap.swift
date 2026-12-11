@@ -327,7 +327,9 @@ nonisolated final class WorldMap: @unchecked Sendable {
                     buildingCells.insert(cell)
                 }
             }
-            if lots.indices.contains(m.index), lots[m.index].anchor == m.from { lots[m.index].anchor = m.to }
+            // Found by its art and plot: a later lot inserted before it shifts its index (0.9.349 drew the
+            // red house on its old plot, across Prismhaven's main gate, while its cells had moved).
+            if let i = lots.firstIndex(where: { $0.art == m.art && $0.anchor == m.from }) { lots[i].anchor = m.to }
             movedLots.append((m.art, m.from, m.to))
         }
         pendingMoves = []
