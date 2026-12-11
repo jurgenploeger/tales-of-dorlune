@@ -5383,6 +5383,88 @@ struct LandPlanTests {
         }
     }
 
+    /// The gate rules' whole footprint (Art Designer 1, 2026-12-11): every town planned with the gate rules off
+    /// (`lotsClearOfGates`, `sceneryClearOfGates`) and on, every placement compared: what changed outside the bare
+    /// ground round the gates (`keptBareByGate`) is a reshuffle the rules caused. Also every NPC's talking cells
+    /// (the four beside them, within `talkRange`) walked to from each gate, and whether the cherry by Prismhaven's
+    /// main gate fits a cell east.
+    @Test func gateSceneryAudit() async throws {
+        defer { WorldMap.lotsClearOfGates = true; WorldMap.sceneryClearOfGates = true }
+        func items(_ plan: LandPlan) -> [String: Int] {
+            var out: [String: Int] = [:]
+            let groups: [(String, [Placement])] = [("props", plan.props), ("decor", plan.decor), ("street", plan.streetDecor), ("seam", plan.seamProps), ("outcrop", plan.outcrops), ("local", plan.localProps)]
+            for (kind, list) in groups { for item in list { out["\(kind) \(item.art)@\(item.cell.col),\(item.cell.row)", default: 0] += 1 } }
+            return out
+        }
+        func cell(_ key: String) -> GridPoint {
+            let xy = key.split(separator: "@").last!.split(separator: ",").map { Int($0)! }
+            return GridPoint(col: xy[0], row: xy[1])
+        }
+        for def in content.maps where def.town != nil {
+            WorldMap.lotsClearOfGates = false; WorldMap.sceneryClearOfGates = false
+            let (beforeMap, beforePlan) = await planned(def)
+            let (_, controlPlan) = await planned(def)
+            let control = items(controlPlan), first = items(beforePlan)
+            print("DORLUNE gateaudit \(def.id) control (off twice): differing \(Set(control.keys).symmetricDifference(first.keys).count)")
+            WorldMap.lotsClearOfGates = false; WorldMap.sceneryClearOfGates = true
+            let (_, onlySceneryPlan) = await planned(def)
+            print("DORLUNE gateaudit \(def.id) scenery rule only: differing \(Set(items(onlySceneryPlan).keys).symmetricDifference(first.keys).count)")
+            WorldMap.lotsClearOfGates = true; WorldMap.sceneryClearOfGates = false
+            let (_, onlyLotPlan) = await planned(def)
+            print("DORLUNE gateaudit \(def.id) lot rule only: differing \(Set(items(onlyLotPlan).keys).symmetricDifference(first.keys).count)")
+            WorldMap.lotsClearOfGates = true; WorldMap.sceneryClearOfGates = true
+            let (map, plan) = await planned(def)
+            let gaps = TownFence.gaps(map.fenceCells)
+            let mids = gaps.map { (from, to) in GridPoint(col: (from.col + to.col) / 2, row: (from.row + to.row) / 2) }
+            func nearestGate(_ c: GridPoint) -> Int { mids.map { max(abs($0.col - c.col), abs($0.row - c.row)) }.min() ?? 999 }
+            let movedNear: (GridPoint) -> Bool = { c in map.movedLots.contains { max(abs($0.from.col - c.col), abs($0.from.row - c.row)) <= 3 || max(abs($0.to.col - c.col), abs($0.to.row - c.row)) <= 3 } }
+            let old = items(beforePlan), now = items(plan)
+            var removed: [String] = [], added: [String] = []
+            for (k, n) in old where (now[k] ?? 0) < n { removed.append(k) }
+            for (k, n) in now where (old[k] ?? 0) < n { added.append(k) }
+            let outRemoved = removed.filter { !map.keptBareByGate(cell($0)) && !movedNear(cell($0)) }.sorted()
+            let outAdded = added.filter { !movedNear(cell($0)) }.sorted()
+            print("DORLUNE gateaudit \(def.id): gates \(gaps.count), items \(old.values.reduce(0, +)) -> \(now.values.reduce(0, +)), removed \(removed.count) (outside the bare ground \(outRemoved.count)), added \(added.count) (away from a moved lot \(outAdded.count)), lots moved \(map.movedLots.count)")
+            for k in removed.sorted() { print("DORLUNE gateaudit \(def.id) removed \(k) bare \(map.keptBareByGate(cell(k))) gate \(nearestGate(cell(k)))") }
+            for k in added.sorted() { print("DORLUNE gateaudit \(def.id) added \(k) gate \(nearestGate(cell(k)))") }
+            let oldNPC = beforePlan.npcs.map { "\($0.npc.id)@\($0.cell.col),\($0.cell.row)" }.sorted()
+            let nowNPC = plan.npcs.map { "\($0.npc.id)@\($0.cell.col),\($0.cell.row)" }.sorted()
+            print("DORLUNE gateaudit \(def.id) npcs \(nowNPC.count), moved \(Set(nowNPC).subtracting(oldNPC).sorted())")
+            // Walk from every gate; an NPC is reached when a cell beside them (talking range) is.
+            for (from, to) in gaps {
+                let steps = max(abs(to.col - from.col), abs(to.row - from.row))
+                let gap = (0...steps).map { GridPoint(col: from.col + (to.col - from.col) * $0 / max(steps, 1), row: from.row + (to.row - from.row) * $0 / max(steps, 1)) }
+                let near = gap + gap.flatMap { c in (-2...2).flatMap { dc in (-2...2).map { GridPoint(col: c.col + dc, row: c.row + $0) } } }
+                guard let start = near.first(where: { map.contains($0) && map.isWalkable($0) }) else { print("DORLUNE gateaudit \(def.id) gap \(from): no walkable start"); continue }
+                var seen: Set<GridPoint> = [start], queue = [start]
+                while let c = queue.popLast() {
+                    for dc in -1...1 { for dr in -1...1 where dc != 0 || dr != 0 {
+                        let next = GridPoint(col: c.col + dc, row: c.row + dr)
+                        if map.contains(next), map.isWalkable(next), seen.insert(next).inserted { queue.append(next) }
+                    } }
+                }
+                let shut = plan.npcs.filter { npc in
+                    ![(0, -1), (0, 1), (-1, 0), (1, 0)].contains { seen.contains(GridPoint(col: npc.cell.col + $0.0, row: npc.cell.row + $0.1)) }
+                }.map { "\($0.npc.id)@\($0.cell.col),\($0.cell.row)" }
+                print("DORLUNE gateaudit \(def.id) gap \(from.col),\(from.row): npcs talkable \(plan.npcs.count - shut.count)/\(plan.npcs.count), not \(shut)")
+            }
+            if def.id == "rainbow_city", let mid = mids.first {
+                print("DORLUNE gateaudit gaps \(gaps.map { "\($0.0.col),\($0.0.row)-\($0.1.col),\($0.1.row)" })")
+                let a = map.center(of: mid)
+                for k in old.keys.sorted() where k.contains("cherry") || k.contains("blossom") {
+                    let c = cell(k), p = beforeMap.center(of: c)
+                    guard abs(p.x - a.x) < 400, abs(p.y - a.y) < 500 else { continue }
+                    for step in 2...3 {
+                        let far = GridPoint(col: c.col + step, row: c.row)
+                        print("DORLUNE gateaudit cherry \(k) +\(step) \(far.col),\(far.row) bare \(map.keptBareByGate(far)) opening \(map.inGateOpening(far)) free \(map.isFreeForScenery(far, insideFence: true)) walkable \(map.isWalkable(far))")
+                    }
+                    let east = GridPoint(col: c.col + 1, row: c.row), e = map.center(of: east)
+                    print("DORLUNE gateaudit cherry \(k) kept \((now[k] ?? 0) > 0) dx \(Int(p.x - a.x)) dy \(Int(p.y - a.y)); east \(east.col),\(east.row) dx \(Int(e.x - a.x)) bare \(map.keptBareByGate(east)) opening \(map.inGateOpening(east)) free \(map.isFreeForScenery(east, insideFence: true)) walkable \(map.isWalkable(east))")
+                }
+            }
+        }
+    }
+
     /// Every local who walks somewhere (maps.json `walk`) can get there from home on the land as
     /// planned, scenery and all: else `Crowd.decide` finds no path and they stand at home for good,
     /// retrying every 30 s (Sleepwalker Mabel, Dozywick, 2026-12-11). And a roamer has strolls in reach.

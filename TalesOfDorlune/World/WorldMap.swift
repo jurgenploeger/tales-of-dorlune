@@ -293,6 +293,50 @@ nonisolated final class WorldMap: @unchecked Sendable {
     private static let gatesClearOfLots: Set<String> = ["gate_larkspur", "gate_prismhaven"]
     /// Whether a lot that falls in `lotYard` is moved off it (tests compare with it off, the layout before).
     nonisolated(unsafe) static var lotsClearOfGates = true
+    /// Whether scenery and street decor keep off `gateYard` and the face-on openings (`inGateOpening`); tests compare with it off.
+    nonisolated(unsafe) static var sceneryClearOfGates = true
+    /// Whether `cell` is kept bare round a gate (`gateYard` or a face-on opening), while `sceneryClearOfGates` is on.
+    func keptBareByGate(_ cell: GridPoint) -> Bool {
+        Self.sceneryClearOfGates && (gateYard.contains(cell) || inGateOpening(cell))
+    }
+    /// While the land is planned, the gates' bare ground is not refused (`isFreeForScenery`): a refused cell changed
+    /// every random pick after it, and the whole town's scenery moved (Art Designer 1's audit, 2026-12-11). The plan
+    /// is laid as before, then what fell on the bare ground is taken away (`LandPlanner.clearGateGround`, `release`).
+    var gateRuleDeferred = true
+    /// A lot moved off a gate's view (`movedLots`) stands on its old plot while the land is planned, so the scenery's
+    /// random picks fall as they did; `commitLotMoves` then moves it, once what the plan set on its new plot and door
+    /// is taken away (`LandPlanner.clearGateGround`).
+    private var pendingMoves: [(index: Int, art: String, from: GridPoint, to: GridPoint, footprint: (columns: ClosedRange<Int>, rows: ClosedRange<Int>))] = []
+    /// The cells the moved lots will stand on, and their doors.
+    var movedTo: Set<GridPoint> {
+        Set(pendingMoves.flatMap { m in m.footprint.columns.flatMap { dc in m.footprint.rows.map { GridPoint(col: m.to.col + dc, row: m.to.row + $0) } } })
+    }
+    var movedDoors: Set<GridPoint> { Set(pendingMoves.map { GridPoint(col: $0.to.col, row: $0.to.row - 1) }) }
+    func commitLotMoves() {
+        for m in pendingMoves {
+            for dc in m.footprint.columns {
+                for dr in m.footprint.rows {
+                    let old = GridPoint(col: m.from.col + dc, row: m.from.row + dr)
+                    occupied.remove(old); blocked.remove(old); buildingCells.remove(old)
+                }
+            }
+            for dc in m.footprint.columns {
+                for dr in m.footprint.rows {
+                    let cell = GridPoint(col: m.to.col + dc, row: m.to.row + dr)
+                    occupy(cell, blocking: true)
+                    buildingCells.insert(cell)
+                }
+            }
+            if lots.indices.contains(m.index), lots[m.index].anchor == m.from { lots[m.index].anchor = m.to }
+            movedLots.append((m.art, m.from, m.to))
+        }
+        pendingMoves = []
+    }
+    /// Gives back a cell something planned stood on (`LandPlanner.clearGateGround`).
+    func release(_ cell: GridPoint) {
+        occupied.remove(cell)
+        blocked.remove(cell)
+    }
     /// Tests: say why the plots nearest a moved lot don't take it (`movesExplained`).
     nonisolated(unsafe) static var explainMoves = false
     private(set) var movesExplained: [String] = []
@@ -901,7 +945,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
     /// never on a passage's middle, and only where it leaves the way round it open (`leavesWayRound`).
     func isFreeForScenery(_ cell: GridPoint, insideFence: Bool = false, blocking: Bool = true) -> Bool {
         guard cell.col >= 1, cell.row >= 1, cell.col < columns - 1, cell.row < rows - 1 else { return false }
-        guard !occupied.contains(cell), !gateYard.contains(cell), !inGateOpening(cell) else { return false }
+        guard !occupied.contains(cell), gateRuleDeferred || !keptBareByGate(cell) else { return false }
         // Kept a cell off every passage's middle, nothing in the way stood anywhere once the caves
         // were mazes, their passages all through them (LandPlanTests, 2026-11-21: bare floors).
         if blocking, !passages.isEmpty, passages.contains(cell) || !leavesWayRound(cell) {
@@ -2409,18 +2453,19 @@ nonisolated final class WorldMap: @unchecked Sendable {
             }
             for dc in (lot.footprint.columns.lowerBound - 1)...(lot.footprint.columns.upperBound + 1) {
                 for dr in -1...(lot.footprint.rows.upperBound + 1) {
-                    used.insert(GridPoint(col: anchor.col + dc, row: anchor.row + dr))
                     settled.insert(GridPoint(col: anchor.col + dc, row: anchor.row + dr))
                 }
             }
+            // It stands where it was, as with the rule off, till the land is planned (`commitLotMoves`).
             for dc in lot.footprint.columns {
                 for dr in lot.footprint.rows {
-                    occupy(GridPoint(col: anchor.col + dc, row: anchor.row + dr), blocking: true)
-                    buildingCells.insert(GridPoint(col: anchor.col + dc, row: anchor.row + dr))
+                    occupy(GridPoint(col: lot.anchor.col + dc, row: lot.anchor.row + dr), blocking: true)
+                    buildingCells.insert(GridPoint(col: lot.anchor.col + dc, row: lot.anchor.row + dr))
                 }
             }
-            lots.insert((lot.art, anchor), at: min(lot.at + index, lots.count))
-            movedLots.append((lot.art, lot.anchor, anchor))
+            let at = min(lot.at + index, lots.count)
+            lots.insert((lot.art, lot.anchor), at: at)
+            pendingMoves.append((at, lot.art, lot.anchor, anchor, lot.footprint))
         }
         if !dropped.isEmpty { print("BuildingScale: \(def.id) lots placed \(lots.count), no room for \(dropped.joined(separator: " "))") }
         // Street furniture on single cells beside the streets.
@@ -2697,7 +2742,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
     private static let gateViewDepth: CGFloat = 240
 
     private func isFreeForTownDecor(_ cell: GridPoint) -> Bool {
-        !gateYard.contains(cell) && !inGateOpening(cell) && contains(cell) && ground[cell.row][cell.col] == .ground && !occupied.contains(cell)
+        (gateRuleDeferred || !keptBareByGate(cell)) && contains(cell) && ground[cell.row][cell.col] == .ground && !occupied.contains(cell)
             && !(-1...1).contains { dc in (-1...1).contains { dr in occupied.contains(GridPoint(col: cell.col + dc, row: cell.row + dr)) } }
     }
 

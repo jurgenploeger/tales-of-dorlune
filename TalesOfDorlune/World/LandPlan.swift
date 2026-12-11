@@ -118,6 +118,30 @@ final class LandPlanner {
         await planProps(pause: pause)
         await planSeamProps(pause: pause)
         planSignposts()
+        clearGateGround()
+    }
+
+    /// Takes away what the plan set down on the bare ground round the town's gates (`WorldMap.keptBareByGate`),
+    /// after the rest is planned, so nothing else moves (`WorldMap.gateRuleDeferred`).
+    private func clearGateGround() {
+        defer { map.gateRuleDeferred = false; map.commitLotMoves() }
+        let movedTo = map.movedTo, movedDoors = map.movedDoors
+        func keep(_ list: inout [Placement]) {
+            list.removeAll { item in
+                // On a moved lot's new plot the building keeps the cell.
+                guard map.keptBareByGate(item.cell) || movedTo.contains(item.cell) || movedDoors.contains(item.cell) else { return false }
+                map.release(item.cell)
+                return true
+            }
+        }
+        keep(&plan.reeds); keep(&plan.streetDecor); keep(&plan.decor); keep(&plan.localProps)
+        keep(&plan.outcrops); keep(&plan.props); keep(&plan.seamProps)
+        plan.roadsides = plan.roadsides.compactMap { line in
+            let gone = { (cell: GridPoint) in self.map.keptBareByGate(cell) || movedTo.contains(cell) || movedDoors.contains(cell) }
+            let cells = line.cells.filter { !gone($0) }
+            for cell in line.cells where gone(cell) { map.release(cell) }
+            return cells.isEmpty ? nil : RoadsideLine(kind: line.kind, cells: cells)
+        }
     }
 
     /// A piece of scenery on `cell`, nudged and swaying as asked: the draws from the stream, in the
