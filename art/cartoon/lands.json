@@ -89,6 +89,17 @@
    "source": "../cartoon-props-20261205/batch-5/revision-3/sprites/barrels.png",
    "sha256": "31e2498a220162924f188698dfab2b4446ee45545486aa98ee5147fe3ab2adc1"
   },
+  "beach_umbrella": {
+   "land": "review-40-pineapple-shore",
+   "kind": "prop",
+   "source": "review-40-pineapple-shore/reuse/beach_umbrella@3x.png",
+   "sha256": "3e966ddad48af71c9d1120c0edfa98a0333dbc6448c714efae428aa3bc4bf9b0",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
+  },
   "beehive_boxes": {
    "land": "meadowbrook-kit",
    "kind": "prop",
@@ -116,6 +127,17 @@
    "kind": "prop",
    "source": "../cartoon-props-20261205/batch-3/sprites/bench.png",
    "sha256": "f11671b21e08fa109ecd35e1b76bc5e757defdfb7ecf157c831c2ab357c566f2"
+  },
+  "big_dark_tree": {
+   "land": "review-41-twilight-woods",
+   "kind": "prop",
+   "source": "review-41-twilight-woods/reuse/big_dark_tree@3x.png",
+   "sha256": "fcaeb4d44d9e01598b740b41854ec40af419ff677b31716fdb15d9261a023fc6",
+   "points": [
+    108,
+    108
+   ],
+   "reused": true
   },
   "big_dead_tree": {
    "land": "review-04-shiverdell-ground-trees",
@@ -147,6 +169,17 @@
     108
    ]
   },
+  "big_golden_tree": {
+   "land": "review-10-emerald-road",
+   "kind": "prop",
+   "source": "review-10-emerald-road/reuse/big_golden_tree@3x.png",
+   "sha256": "6e0f24e627345f7da53b44065dc8b338b517cf1e89d115ad571a9a6b418f6125",
+   "points": [
+    108,
+    108
+   ],
+   "reused": true
+  },
   "big_hollow_tree": {
    "land": "review-08-starfall-buildings",
    "kind": "prop",
@@ -176,6 +209,17 @@
     108,
     108
    ]
+  },
+  "big_red_maple": {
+   "land": "review-10-emerald-road",
+   "kind": "prop",
+   "source": "review-10-emerald-road/reuse/big_red_maple@3x.png",
+   "sha256": "d82beaec1a4d3a41dd509e17417c6ba884e33a9562025d0ef6e752fb19f10caf",
+   "points": [
+    108,
+    108
+   ],
+   "reused": true
   },
   "big_snow_pine": {
    "land": "review-13-briarmere",
@@ -265,6 +309,28 @@
    "source": "../cartoon-props-20261205/batch-7/sprites/book_shop.png",
    "sha256": "e75cb475fe505b93f1f316947236b59062525cc38323317662fd7104132f9575"
   },
+  "boulder": {
+   "land": "review-45-wolf-lair",
+   "kind": "prop",
+   "source": "review-45-wolf-lair/reuse/boulder@3x.png",
+   "sha256": "23d7c0bc57d0917dffd609beeedd4fe25afadf94d4f43b34203de432eeafe119",
+   "points": [
+    64,
+    64
+   ],
+   "reused": true
+  },
+  "brazier": {
+   "land": "review-40-pineapple-shore",
+   "kind": "prop",
+   "source": "review-40-pineapple-shore/reuse/brazier.png",
+   "sha256": "b237e329e1bacf484954b2e3e1b9dca929a00402f7460e3bb05af13b1807b73e",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
+  },
   "briar_cottage": {
    "land": "review-13-briarmere",
    "kind": "building",
@@ -311,6 +377,17 @@
     32
    ]
   },
+  "camp_tent": {
+   "land": "review-41-twilight-woods",
+   "kind": "prop",
+   "source": "review-41-twilight-woods/reuse/camp_tent.png",
+   "sha256": "6ff3cf1bd8732bf56b8eec76daa6a1ae658b98914cc9bcce5c7936347b9884af",
+   "points": [
+    48,
+    48
+   ],
+   "reused": true
+  },
   "candy_cane": {
    "land": "gumdrop",
    "kind": "prop",
@@ -342,6 +419,28 @@
     64
    ]
   },
+  "chest_beach": {
+   "land": "review-40-pineapple-shore",
+   "kind": "prop",
+   "source": "review-40-pineapple-shore/reuse/chest_beach@3x.png",
+   "sha256": "0f5fd122eeeedeedd59583351a4d25eab4b843a4e8379b415189bfc63e1d11d3",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
+  },
+  "chest_beach_open": {
+   "land": "review-40-pineapple-shore",
+   "kind": "prop",
+   "source": "review-40-pineapple-shore/reuse/chest_beach_open@3x.png",
+   "sha256": "88ee9e3dc886ecbcfd022894422c36c5d449e2ac885a6d3fd9f9a139d3da7e3d",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
+  },
   "chest_candy": {
    "land": "gumdrop",
    "kind": "prop",
@@ -363,6 +462,28 @@
     58
    ],
    "heroes": 0.7
+  },
+  "chest_desert": {
+   "land": "review-11-hidden-steppe",
+   "kind": "prop",
+   "source": "review-11-hidden-steppe/reuse/chest_desert.png",
+   "sha256": "924e5fd4024cb7ce8ecfea75735baa033448d3a606c17099024cba7cf16b44f2",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
+  },
+  "chest_desert_open": {
+   "land": "review-11-hidden-steppe",
+   "kind": "prop",
+   "source": "review-11-hidden-steppe/reuse/chest_desert_open.png",
+   "sha256": "b3dd51eb9bd8e147ac7552bf60b4373264f8ae228db4fcb654536b8e913887b4",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
   },
   "chest_frost": {
    "land": "review-13-briarmere",
@@ -430,6 +551,17 @@
    "source": "../cartoon-props-20261205/batch-5/sprites/chest_wood.png",
    "sha256": "1f6fa4270d3ab74e58a55abc6406ed9f5eaca123861ad97da46ac78a77e06d24"
   },
+  "chest_wood_open": {
+   "land": "review-43-swan-lake",
+   "kind": "prop",
+   "source": "review-43-swan-lake/reuse/chest_wood_open.png",
+   "sha256": "2a19030b62c4180a9358745f773438dbbc5b3dacaa33316092bc65685b25f4df",
+   "points": [
+    29,
+    33
+   ],
+   "reused": true
+  },
   "chime_cottage": {
    "land": "review-46-windswept-downs",
    "kind": "building",
@@ -455,6 +587,17 @@
    "kind": "prop",
    "source": "../cartoon-props-20261205/batch-4/sprites/clover_patch.png",
    "sha256": "6d24225b0c159d8c02f6993bd1e608214db5d009f7c78fffd15f87661a75ff4e"
+  },
+  "coral": {
+   "land": "review-40-pineapple-shore",
+   "kind": "prop",
+   "source": "review-40-pineapple-shore/reuse/coral@3x.png",
+   "sha256": "3367e23ab427957e508dca05181bdfd8aef53665d37dc56c0dc254b69a86f044",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
   },
   "creaky_mill": {
    "land": "review-05-shiverdell-buildings-props",
@@ -485,6 +628,17 @@
     32,
     48
    ]
+  },
+  "crystal": {
+   "land": "review-41-twilight-woods",
+   "kind": "prop",
+   "source": "review-41-twilight-woods/reuse/crystal.png",
+   "sha256": "8c217492703a5037ba247353bed8f76313a8f9972b09bfe546db6ba4a263c3d5",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
   },
   "crystal_cottage": {
    "land": "review-08-starfall-buildings",
@@ -591,6 +745,28 @@
     64
    ]
   },
+  "desert_pot": {
+   "land": "review-11-hidden-steppe",
+   "kind": "prop",
+   "source": "review-11-hidden-steppe/reuse/desert_pot.png",
+   "sha256": "88191b2ff917c53cfcb14094ec46a3dd3023cf45c53b07fedcc99309cdb6d751",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
+  },
+  "desert_tent": {
+   "land": "review-11-hidden-steppe",
+   "kind": "building",
+   "source": "review-11-hidden-steppe/reuse/desert_tent.png",
+   "sha256": "51643dc2bfaf43dd43619764349803012b486b3841a372ca9b4e1c482a55413d",
+   "points": [
+    130,
+    130
+   ],
+   "reused": true
+  },
   "dome_house": {
    "land": "review-27-designer2-genie-buildings",
    "kind": "building",
@@ -604,8 +780,8 @@
   "donut_rock": {
    "land": "gumdrop",
    "kind": "prop",
-   "source": "gumdrop-review-01/masters/donut_rock.png",
-   "sha256": "2e6705d5365f11b9179116835f5ee78201779aba31bec72aeac94c3d2718c42d",
+   "source": "gumdrop-review-03-alpha-clean/masters/donut_rock.png",
+   "sha256": "f3483152a4c5072ea9bceb69a270ab0277fe776eae9202322a52ff4f50a0c91c",
    "points": [
     44,
     40
@@ -772,6 +948,17 @@
     64
    ]
   },
+  "fisher_shack": {
+   "land": "review-40-pineapple-shore",
+   "kind": "building",
+   "source": "review-40-pineapple-shore/reuse/fisher_shack@3x.png",
+   "sha256": "0a0c41a2e5a1f88a5bcdabbcb399617a5ca8ca0acbc8c30edc7c474e15bc51bf",
+   "points": [
+    130,
+    130
+   ],
+   "reused": true
+  },
   "flag_tower": {
    "land": "review-11-hidden-steppe",
    "kind": "building",
@@ -827,6 +1014,17 @@
    "kind": "prop",
    "source": "../cartoon-props-20261205/batch-5/sprites/flower_wheelbarrow.png",
    "sha256": "70ed24b82dc68decc89002cbb6d07b49f60ca954cf0172c46b76900e97a774b2"
+  },
+  "flying_carpet": {
+   "land": "review-11-hidden-steppe",
+   "kind": "prop",
+   "source": "review-11-hidden-steppe/reuse/flying_carpet.png",
+   "sha256": "67fa10ec29f3478d83af034c988a292b2313efdc7d6d5d26def27a3bd6bfeba7",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
   },
   "forest_lodge": {
    "land": "review-10-emerald-road",
@@ -1060,10 +1258,10 @@
   "gumdrops": {
    "land": "gumdrop",
    "kind": "prop",
-   "source": "gumdrop-review-01/masters/gumdrops.png",
-   "sha256": "28dbdb2143bb7ba98d2a0412f191338801ee9f22d70d343cf96952af21fa9d70",
+   "source": "gumdrop-review-03-alpha-clean/masters/gumdrops.png",
+   "sha256": "38a1227d5aa424305a1c2dea1946a0cfac7e3a4610d7783627a5037b6bdfb255",
    "points": [
-    32,
+    38,
     32
    ],
    "heroes": 0.5
@@ -1184,6 +1382,17 @@
    "source": "../cartoon-props-20261205/batch-2/sprites/inn_red.png",
    "sha256": "81c55c24c6685d62b03493825ba9e074de9533dd19343e32ed9535338c4eef7c"
   },
+  "inn_teal": {
+   "land": "review-40-pineapple-shore",
+   "kind": "building",
+   "source": "review-40-pineapple-shore/reuse/inn_teal@3x.png",
+   "sha256": "b82a58bcb6fcad71d5eb51d6ceb04caa95fba558d04186a6e32f17a15b843f7b",
+   "points": [
+    130,
+    130
+   ],
+   "reused": true
+  },
   "item_shop": {
    "land": "meadowbrook-kit",
    "kind": "building",
@@ -1205,6 +1414,17 @@
     32,
     32
    ]
+  },
+  "juice_shack": {
+   "land": "review-40-pineapple-shore",
+   "kind": "building",
+   "source": "review-40-pineapple-shore/reuse/juice_shack@3x.png",
+   "sha256": "ceec0748cf6aa32667f36163fcfbdb5fe9f2a31f89f7325d4e37f4ba8da552a7",
+   "points": [
+    130,
+    130
+   ],
+   "reused": true
   },
   "lake_pavilion": {
    "land": "review-43-swan-lake",
@@ -1357,6 +1577,17 @@
     130
    ]
   },
+  "magic_lamp": {
+   "land": "review-11-hidden-steppe",
+   "kind": "prop",
+   "source": "review-11-hidden-steppe/reuse/magic_lamp.png",
+   "sha256": "928c0062e3b81b7cd9eb69b36a698021c7d117ac2059f0daef03bd444aa799ee",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
+  },
   "magic_tower": {
    "land": "meadowbrook-kit",
    "kind": "building",
@@ -1392,8 +1623,8 @@
   "marshmallow_stack": {
    "land": "gumdrop",
    "kind": "prop",
-   "source": "gumdrop-review-01/masters/marshmallow_stack.png",
-   "sha256": "53901d9e8aecfd44136f13fa75eb583503cdd803cf682e094fd6f2e44dfe597e",
+   "source": "gumdrop-review-03-alpha-clean/masters/marshmallow_stack.png",
+   "sha256": "9110ed7b0a6cbc19ae955c9a2d0e1256c8f22d9b3bbcb53eab6b96cf17be2e67",
    "points": [
     59,
     61
@@ -1409,6 +1640,17 @@
     64,
     64
    ]
+  },
+  "message_bottle": {
+   "land": "review-40-pineapple-shore",
+   "kind": "prop",
+   "source": "review-40-pineapple-shore/reuse/message_bottle@3x.png",
+   "sha256": "aa627700cc69d29a826fc582b71c56bf83456531badf276b209eec68f76b8432",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
   },
   "mine_cart": {
    "land": "review-48-snow-white-forest",
@@ -1600,6 +1842,28 @@
     130
    ]
   },
+  "palm_sapling": {
+   "land": "review-40-pineapple-shore",
+   "kind": "prop",
+   "source": "review-40-pineapple-shore/reuse/palm_sapling@3x.png",
+   "sha256": "15cb93bd4eaeb845b957f2bb8e5776333511fd9ff919e5f4cf15a00914a42f8d",
+   "points": [
+    29,
+    29
+   ],
+   "reused": true
+  },
+  "palm_tree": {
+   "land": "review-40-pineapple-shore",
+   "kind": "prop",
+   "source": "review-40-pineapple-shore/reuse/palm_tree@3x.png",
+   "sha256": "edfedc2328f4a11c312761951273415b96d0c2eafce727c23f5a2d23352bd807",
+   "points": [
+    64,
+    64
+   ],
+   "reused": true
+  },
   "pavilion_tent": {
    "land": "review-27-designer2-genie-buildings",
    "kind": "building",
@@ -1784,6 +2048,39 @@
     64
    ]
   },
+  "sand_ruin": {
+   "land": "review-11-hidden-steppe",
+   "kind": "prop",
+   "source": "review-11-hidden-steppe/reuse/sand_ruin.png",
+   "sha256": "fe82b62bdf2b335114420d6021c4f2a052592f29a1f528f82a6a4faa3f2b1731",
+   "points": [
+    64,
+    64
+   ],
+   "reused": true
+  },
+  "sandcastle": {
+   "land": "review-40-pineapple-shore",
+   "kind": "prop",
+   "source": "review-40-pineapple-shore/reuse/sandcastle@3x.png",
+   "sha256": "f0a6579befbcea59e6e8180176e84765fb3c951d4bf4471f5fba6123a9baeee9",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
+  },
+  "sandstone_boulder": {
+   "land": "review-11-hidden-steppe",
+   "kind": "prop",
+   "source": "review-11-hidden-steppe/reuse/sandstone_boulder.png",
+   "sha256": "4ff6292a440eac56b60d7f23c94c431397f4f4e290103ae1efcbe7f7af589f0b",
+   "points": [
+    64,
+    64
+   ],
+   "reused": true
+  },
   "scarecrow": {
    "land": "meadowbrook-kit",
    "kind": "prop",
@@ -1847,6 +2144,17 @@
    "kind": "prop",
    "source": "../cartoon-props-20261205/batch-3/sprites/signpost.png",
    "sha256": "f3047b51b9eb36efd05ac34f10fe7bd37616e783c76fd106fccc3acfc9c4f11b"
+  },
+  "skull_bones": {
+   "land": "review-45-wolf-lair",
+   "kind": "prop",
+   "source": "review-45-wolf-lair/reuse/skull_bones@3x.png",
+   "sha256": "4ce2e8326debee5281fe08af685d3ac9405a16ce08c939365a7ad93cc6fb9dd7",
+   "points": [
+    32,
+    32
+   ],
+   "reused": true
   },
   "sled": {
    "land": "review-13-briarmere",
@@ -2060,6 +2368,17 @@
     216
    ]
   },
+  "statue": {
+   "land": "review-41-twilight-woods",
+   "kind": "prop",
+   "source": "review-41-twilight-woods/reuse/statue.png",
+   "sha256": "4a5b36c239f3221a4306af4d9e113c5b86ff43dcedd8cd1d8596c87dcedeb4ed",
+   "points": [
+    64,
+    64
+   ],
+   "reused": true
+  },
   "stick_house": {
    "land": "review-45-wolf-lair",
    "kind": "building",
@@ -2229,6 +2548,17 @@
     32,
     48
    ]
+  },
+  "thatched_cottage": {
+   "land": "review-46-windswept-downs",
+   "kind": "building",
+   "source": "review-46-windswept-downs/reuse/thatched_cottage@3x.png",
+   "sha256": "aa4f32f8ca1517bf6ecca90dc47f36551202969079310ef6a84067c11605a36d",
+   "points": [
+    130,
+    130
+   ],
+   "reused": true
   },
   "thorn_bush": {
    "land": "review-04-shiverdell-ground-trees",
@@ -2419,6 +2749,17 @@
     32,
     64
    ]
+  },
+  "warning_post": {
+   "land": "review-45-wolf-lair",
+   "kind": "prop",
+   "source": "review-45-wolf-lair/reuse/warning_post.png",
+   "sha256": "9b82eda1f35046823bfce31547bcaa28458c6dc76254cd086b844fbd41447189",
+   "points": [
+    32,
+    48
+   ],
+   "reused": true
   },
   "warrior_guild": {
    "land": "meadowbrook-kit",

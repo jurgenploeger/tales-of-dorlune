@@ -109,6 +109,16 @@ def entries(batch):
     return found
 
 
+def reuses(batch):
+    """What a land reuses from another batch (the shared kit's boulder, brazier, statue..., Sneezle's shacks and palms
+    for Pineapple Shore), copied into its batch and passed with it (reuse-mapping.json)."""
+    path = os.path.join(LANDS_DIR, batch, "reuse-mapping.json")
+    if not os.path.exists(path):
+        return []
+    return [dict(e, points=[p // 3 for p in e["pixels"]]) for e in json.load(open(path))
+            if isinstance(e, dict) and e.get("id") and e.get("pixels") and e.get("path")]
+
+
 def main():
     assets = json.load(open(os.path.join(ROOT, "art", "assets.json")))["assets"]
     kinds = {a["id"]: a.get("kind") for a in assets} if isinstance(assets, list) else {k: v.get("kind") for k, v in assets.items()}
@@ -181,6 +191,22 @@ def main():
             problems.append(f"{art}: art/cartoon/props already has it from elsewhere")
             continue
         taken[art] = {"land": "meadowbrook-kit", "kind": kind, "source": os.path.relpath(path, LANDS_DIR), "sha256": entry["sha256"]}
+    # Reused art comes last: a land's own drawing and the kit's win; one that doesn't fit is left out, not a problem.
+    for batch in LANDS:
+        for entry in reuses(batch):
+            art, path = entry["id"], entry["path"]
+            # Terrain adapters (terraces, waterfalls, fences) and the quests' town gate wait for their own wiring.
+            if kinds.get(art) not in KINDS or art.startswith(("tile_", "cave_mouth", "cliff_fall", "terrace_")) \
+                    or art in ("fence", "town_gate") or art in taken or art in HELD:
+                continue
+            if art not in old and os.path.exists(os.path.join(PROPS, art + ".png")):
+                continue
+            if not os.path.exists(path) or sha(path) != entry["sha256"] or any(p % 3 for p in entry["pixels"]) \
+                    or list(Image.open(path).size) != entry["pixels"]:
+                skipped.append(f"{batch}: reused {art} (missing, changed or not 3 a point)")
+                continue
+            taken[art] = {"land": batch, "kind": kinds[art], "source": os.path.relpath(path, LANDS_DIR),
+                          "sha256": entry["sha256"], "points": entry["points"], "reused": True}
     twins, twin_art = {}, {}
     for land, table in TWINS.items():
         for shared, (art, batch, name) in table.items():

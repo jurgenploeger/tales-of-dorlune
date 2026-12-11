@@ -1313,6 +1313,11 @@ final class LandPlanner {
         for (number, cell) in map.foreign.keys.sorted(by: { ($0.row, $0.col) < ($1.row, $1.col) }).enumerated() {
             if number % 8 == 7 { await pause() }
             guard let seam = map.foreign[cell], let land = lands[seam] else { continue }
+            // In the cartoon world a land with drawn ground takes no pixel scenery over from a land next door
+            // still in pixels (runtime-04, the designer, 2026-12-11: green bushes and autumn trees on the candy
+            // ground), till that land's own is drawn.
+            if DebugLaunch.cartoonWorld, !CartoonGround.versions(def.theme.ground, land: def.id).isEmpty,
+               CartoonGround.versions(land.theme.ground, land: land.id).isEmpty { continue }
             let area = Double(land.width * land.height)
             for placement in land.theme.props where placement.within == nil {
                 guard Double.random(in: 0..<1, using: &random) < Double(placement.count) / area else { continue }

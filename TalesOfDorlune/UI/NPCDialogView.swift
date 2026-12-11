@@ -1363,7 +1363,7 @@ private struct QuestCompleteCard: View {
     /// Items in reward order, repeats counted.
     private var loot: [(id: String, count: Int)] {
         var result: [(id: String, count: Int)] = []
-        for id in quest.reward.items ?? [] {
+        for id in quest.reward.items ?? [] where session.content.item(id)?.type.isPaused != true {
             if let index = result.firstIndex(where: { $0.id == id }) {
                 result[index].count += 1
             } else {

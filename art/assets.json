@@ -19980,6 +19980,34 @@
     {
       "id": "item_topaz_hide_leggings",
       "kind": "item"
+    },
+    {
+      "id": "item_fishing_rod",
+      "kind": "item"
+    },
+    {
+      "id": "item_gold_carp",
+      "kind": "item"
+    },
+    {
+      "id": "item_pale_catfish",
+      "kind": "item"
+    },
+    {
+      "id": "item_rare_koi",
+      "kind": "item"
+    },
+    {
+      "id": "item_silver_minnow",
+      "kind": "item"
+    },
+    {
+      "id": "item_spotted_trout",
+      "kind": "item"
+    },
+    {
+      "id": "item_tiny_blue",
+      "kind": "item"
     }
   ]
 }

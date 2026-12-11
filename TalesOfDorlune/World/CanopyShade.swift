@@ -171,6 +171,10 @@ final class CanopyShade {
         }
     }
 
+    /// In the cartoon world the shade is soft, not in the pixel art's hard steps: blurred, its depth
+    /// kept as worked out and filtered smoothly (the designer, 2026-12-10: stepped blotches on the cartoon water).
+    static let smooth = DebugLaunch.cartoonWorld
+
     /// Switched off in Settings → Developer: what's drawn hides, and nothing new is drawn (`LandStage.update`).
     private(set) var isOff = false
 
@@ -216,7 +220,7 @@ final class CanopyShade {
             drawing.insert(spot)
             let job = CanopyPainter.Job(left: CGFloat(spot.col) * size, bottom: CGFloat(spot.row) * size, side: Int(size),
                                         fall: fall, strength: strength, casters: reaching(spot),
-                                        walls: walls, map: walls.isEmpty ? nil : map)
+                                        walls: walls, map: walls.isEmpty ? nil : map, smooth: Self.smooth)
             let drawnFor = generation
             Task.detached(priority: .utility) { [weak self] in
                 let pixels = CanopyPainter.render(job)
@@ -265,7 +269,7 @@ final class CanopyShade {
                                   bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
                                   provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return }
         let texture = SKTexture(cgImage: image)
-        texture.filteringMode = .nearest
+        texture.filteringMode = Self.smooth ? .linear : .nearest
         let node: SKSpriteNode
         if let known = nodes[spot] {
             node = known
@@ -319,7 +323,7 @@ nonisolated enum CanopyPainter {
     static let lean = (r: 0.42, g: 0.5, b: 0.72)
     /// A border round each chunk's picture worked out but not shown, so its rim and flecks meet the
     /// next chunk's.
-    static let margin = 5
+    static let margin = 8
 
     /// A run of one row of an outline: how far right of the foot its middle is, how high above the
     /// foot, and half its width: in points, or in the texture's widths and heights in an outline.
@@ -372,6 +376,8 @@ nonisolated enum CanopyPainter {
         let casters: [Caster]
         let walls: Set<GridPoint>
         let map: WorldMap?
+        /// Soft (the cartoon world): blurred and unstepped, no flecks.
+        var smooth = false
     }
 
     /// The chunk's picture, RGBA a pixel a point from its top left, or nil where no shade falls on it.
@@ -405,9 +411,13 @@ nonisolated enum CanopyPainter {
             }
         }
         guard any else { return nil }
+        if job.smooth {
+            blur(&mask, side: full, radius: 3)
+            blur(&mask, side: full, radius: 3)
+        }
         // Flecks of light where the leaves part: only well inside the shade, so a fleck never
         // opens onto its edge.
-        for y in 3..<(full - 3) {
+        for y in 3..<(full - 3) where !job.smooth {
             for x in 4..<(full - 4) where mask[y * full + x] > 0 {
                 guard mask[y * full + x - 4] > 0, mask[y * full + x + 4] > 0, mask[(y - 3) * full + x] > 0, mask[(y + 3) * full + x] > 0
                 else { continue }
@@ -418,7 +428,8 @@ nonisolated enum CanopyPainter {
         let power = job.strength
         for y in 0..<side {
             for x in 0..<side {
-                let depth = PixelShadow.depth(mask[(y + m) * full + x + m])
+                let raw = mask[(y + m) * full + x + m]
+                let depth = job.smooth ? (raw < 0.01 ? 0 : raw * 0.88) : PixelShadow.depth(raw)
                 guard depth > 0 else { continue }
                 let a = Double(depth) * core * power, o = (y * side + x) * 4
                 pixels[o] = UInt8((255 * (1 - a * (1 - lean.r))).rounded())
@@ -466,6 +477,30 @@ nonisolated enum CanopyPainter {
             touched = true
         }
         return touched
+    }
+
+    /// A box blur of `radius` pixels across and then down, in place (twice is near a Gaussian). The
+    /// margin round the chunk (`margin`, 5) keeps its edge meeting the next chunk's.
+    private static func blur(_ mask: inout [Float], side: Int, radius: Int) {
+        var line = [Float](repeating: 0, count: side)
+        let width = Float(2 * radius + 1)
+        for pass in 0..<2 {
+            for a in 0..<side {
+                var sum: Float = 0
+                func at(_ b: Int) -> Float {
+                    let c = min(side - 1, max(0, b))
+                    return pass == 0 ? mask[a * side + c] : mask[c * side + a]
+                }
+                for b in -radius...radius { sum += at(b) }
+                for b in 0..<side {
+                    line[b] = sum / width
+                    sum += at(b + radius + 1) - at(b - radius)
+                }
+                for b in 0..<side {
+                    if pass == 0 { mask[a * side + b] = line[b] } else { mask[b * side + a] = line[b] }
+                }
+            }
+        }
     }
 
     /// Smooth value noise over the land's points, about `fleckCell` across, 0...1, the same on

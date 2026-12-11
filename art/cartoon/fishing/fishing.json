@@ -1,0 +1,53 @@
+{
+ "_about": "tools/cartoon_fishing.py: Art Designer 2's fishing package review-01, 3 pixels a point",
+ "swim": {
+  "cell": [
+   132,
+   96
+  ],
+  "frames": 4,
+  "frameMs": 180,
+  "anchor": [
+   66,
+   48
+  ],
+  "sizes": {
+   "silver_minnow": {
+    "inkWidthPt": 23.0,
+    "inkHeightPt": 11.3
+   },
+   "gold_carp": {
+    "inkWidthPt": 32.0,
+    "inkHeightPt": 19.7
+   },
+   "spotted_trout": {
+    "inkWidthPt": 32.0,
+    "inkHeightPt": 17.7
+   },
+   "pale_catfish": {
+    "inkWidthPt": 32.0,
+    "inkHeightPt": 18.7
+   },
+   "tiny_blue": {
+    "inkWidthPt": 22.0,
+    "inkHeightPt": 10.7
+   },
+   "rare_koi": {
+    "inkWidthPt": 34.0,
+    "inkHeightPt": 24.0
+   }
+  }
+ },
+ "bobberAnchor": [
+  36,
+  68
+ ],
+ "splashAnchor": [
+  72,
+  104
+ ],
+ "leapAnchor": [
+  72,
+  129
+ ]
+}

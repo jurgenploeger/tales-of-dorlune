@@ -1097,6 +1097,35 @@ enum DebugLaunch {
                 }
             }
         }
+        // `pond=N`: beside the land's Nth pond (lakes and ponds alike), on the nearest walkable cell to its middle.
+        if let pick = flags["pond"].flatMap({ Int($0) }), let def = Content.shared.map(session.data.mapID) {
+            let grid = WorldMap(def: def)
+            if grid.ponds.indices.contains(pick), !grid.ponds[pick].isEmpty {
+                let water = grid.ponds[pick]
+                let count = Double(water.count)
+                let mid = GridPoint(col: Int((water.reduce(0.0) { $0 + Double($1.col) } / count).rounded()),
+                                    row: Int((water.reduce(0.0) { $0 + Double($1.row) } / count).rounded()))
+                // On its bank: the nearest dry cell beside its water.
+                let inside = Set(water)
+                let bank = water.flatMap { cell in
+                    [(1, 0), (-1, 0), (0, 1), (0, -1)].map { GridPoint(col: cell.col + $0.0, row: cell.row + $0.1) }
+                }.filter { !inside.contains($0) && grid.isWalkable($0) }
+                // On a straight stretch of shore (at most three water cells round it), so the cartoon world's bank,
+                // which draws the water half a cell into the grass, leaves its middle on dry ground.
+                func wet(_ cell: GridPoint) -> Int {
+                    (-1...1).flatMap { dr in (-1...1).map { GridPoint(col: cell.col + $0, row: cell.row + dr) } }.filter(inside.contains).count
+                }
+                let straight = bank.filter { wet($0) <= 3 }
+                let spot = (straight.isEmpty ? bank : straight).min { hypot(Double($0.col - mid.col), Double($0.row - mid.row)) < hypot(Double($1.col - mid.col), Double($1.row - mid.row)) }
+                session.playerPosition = grid.center(of: spot ?? mid)
+                // `enter` (with `pond=`): walk straight toward the pond's middle, into its shore.
+                if let spot {
+                    let ahead = WorldMap.project(CGPoint(x: Double(mid.col - spot.col), y: Double(mid.row - spot.row)))
+                    let length = max(0.001, (ahead.x * ahead.x + ahead.y * ahead.y).squareRoot())
+                    enterStick = CGVector(dx: ahead.x / length, dy: ahead.y / length)
+                }
+            }
+        }
         let mouthFlag = flags["mouth"]?.split(separator: ":").map(String.init) ?? []
         if let pick = mouthFlag.first.flatMap({ Int($0) }), let def = Content.shared.map(session.data.mapID) {
             let grid = WorldMap(def: def)

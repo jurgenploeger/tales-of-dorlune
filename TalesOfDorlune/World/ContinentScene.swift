@@ -849,6 +849,7 @@ final class ContinentScene: SKScene {
     private func canStand(at point: CGPoint) -> Bool {
         let cell = Self.cell(at: point)
         guard store.isWalkable(cell) else { return false }
+        guard !onDrawnWater(point, cell: cell) else { return false }
         guard !inTheMist(cell) else { return false }
         guard canCross(from: Self.cell(at: player.position), to: cell) else {
             if Self.singleLand, let crossing = crossings[cell] { sayClosed(crossing) }
@@ -856,6 +857,31 @@ final class ContinentScene: SKScene {
         }
         return true
     }
+
+    /// Whether a point on a walkable cell lies on water as the cartoon world draws it (the designer, 2026-12-10: the
+    /// hero stood in the pond). Its corner-Wang banks (`GroundTiles.cartoonWang`) draw a corner as water when any of
+    /// the four cells round it is, so the water reaches half a cell into the grass beside it: the quarter of the cell
+    /// toward such a corner is water, but for a small square in the cell's middle, where the shore runs. Only in a
+    /// land with moving cartoon water (`CartoonGround.waterField`); ice is walked on as before.
+    private func onDrawnWater(_ point: CGPoint, cell: GridPoint) -> Bool {
+        guard DebugLaunch.cartoonWorld, let land = store.land(at: cell) else { return false }
+        let moving: Bool
+        if let known = movingWaterLands[land.id] { moving = known } else {
+            moving = CartoonGround.waterField(land: land.id) != nil
+            movingWaterLands[land.id] = moving
+        }
+        guard moving, !store.isIce(cell) else { return false }
+        let grid = WorldMap.unproject(point)
+        let fx = grid.x / WorldMap.tileSize - CGFloat(cell.col), fy = grid.y / WorldMap.tileSize - CGFloat(cell.row)
+        guard max(abs(fx - 0.5), abs(fy - 0.5)) > Self.shoreMiddle else { return false }
+        let dc = fx < 0.5 ? -1 : 1, dr = fy < 0.5 ? -1 : 1
+        return [GridPoint(col: cell.col + dc, row: cell.row), GridPoint(col: cell.col, row: cell.row + dr),
+                GridPoint(col: cell.col + dc, row: cell.row + dr)].contains { store.ground(at: $0) == .water && !store.isWalkable($0) }
+    }
+    /// Which lands draw moving cartoon water (`onDrawnWater`), by id, found once each.
+    private var movingWaterLands: [String: Bool] = [:]
+    /// How far from a cell's middle, in cells, the drawn shore leaves you room (`onDrawnWater`).
+    private static let shoreMiddle: CGFloat = 0.12
 
     /// Whether a cell lies in the darkest of a boxed land's edge (`mistKeepOut` cells from it), away
     /// from a road's crossing: you're kept out of it, so you never walk in a mostly dark view (the
@@ -2962,13 +2988,17 @@ final class ContinentScene: SKScene {
         art.use(palette: land.def.theme.palette, for: land.def.id)
         var picks: [(col: Int, row: Int, group: SKTileGroup)] = []
         var groups: [ObjectIdentifier: SKTileGroup] = [:]
+        var water: [GridPoint] = []
         for cell in World.cells(in: chunk) where store.land(at: cell)?.id == land.def.id {
             let local = store.local(cell, in: land.place)
             guard !land.sunk.contains(local), let group = land.tiles.pick(local).group else { continue }
             picks.append((cell.col - origin.col, cell.row - origin.row, group))
             groups[ObjectIdentifier(group)] = group
+            if land.tiles.waterGroups.contains(ObjectIdentifier(group)) { water.append(cell) }
         }
         guard !picks.isEmpty else { return }
+        // The cartoon water moving under its banks' tiles (`CartoonWater`).
+        if let moving = CartoonWater.node(land: land.def.id, cells: water) { drawn.ground.addChild(moving) }
         let ground = SKTileMapNode(tileSet: SKTileSet(tileGroups: Array(groups.values)), columns: size, rows: size,
                                    tileSize: CGSize(width: tile, height: tile))
         ground.anchorPoint = .zero
