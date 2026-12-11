@@ -258,7 +258,7 @@ enum RewardList {
     static func group(_ ids: [String], in session: GameSession) -> [Entry] {
         var entries: [Entry] = []
         for id in ids {
-            guard let item = session.content.item(id), !item.type.isPaused else { continue }
+            guard let item = session.content.item(id), !item.isPaused else { continue }
             if let index = entries.firstIndex(where: { $0.item.id == id }) {
                 entries[index].count += 1
             } else {

@@ -1254,14 +1254,105 @@ struct SkillCommandButton: View {
     /// Its card (VoiceOver's Skill details); holding it calls `onHold`. Nil: `onHold`.
     var onDetails: (() -> Void)? = nil
 
+    var body: some View {
+        // No name under it (the user, 2026-12-05): VoiceOver reads it; holding it wiggles the strip.
+        BattleRoundButton(size: size, enabled: usable, selected: picked, label: skill.name,
+                          value: L("{cost} MP", ["cost": cost]), holdName: L("Skill details"),
+                          action: action, onHold: onHold, onHoldAction: onDetails ?? onHold) {
+            face
+        }
+        .overlay(alignment: .topTrailing) {
+            if showsCost, cost > 0 {
+                Text(verbatim: String(cost))
+                    .font(HUDStyle.mono(max(8, size * 0.17)))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 3)
+                    .frame(minWidth: size * 0.32, minHeight: size * 0.28)
+                    .background(Capsule().fill(HUDStyle.mp).overlay(Capsule().strokeBorder(.white.opacity(0.85), lineWidth: 1)))
+                    .offset(x: 3, y: -3)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+
+    @ViewBuilder private var face: some View {
+        // The Skills screen's framed tile (the user, 2026-11-30: "glossy boxed skill tiles are the
+        // desired treatment"), with the battle skill's own picture inside; round since 2026-12-01.
+        // The cartoon world's round skill icon has its own disc and rim: shown whole, the skill's colour
+        // glowing behind it. It's the reference every battle button now follows (Design, 2026-12-11).
+        let picture = GameControlArt.approvedImage(skill.id, inBattle: true)
+            ?? skill.art.flatMap(ArtLibrary.shared.trimmedArtImage)
+        if let icon = CartoonFX.icon(skill.id) {
+            Image(uiImage: icon)
+                .interpolation(.high)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .background(Circle().fill(Color(uiColor: skill.tileColor)).blur(radius: size * 0.1).opacity(0.7))
+        } else if BattleSpellFrameArt.available {
+            BattleSpellFrame(size: size, disc: Color(uiColor: skill.tileColor)) {
+                if let picture {
+                    Image(uiImage: picture)
+                        .interpolation(picture.size.width > 64 ? .high : .none)
+                        .resizable()
+                        .scaledToFit()
+                } else {
+                    IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: size * BattleSpellFrameArt.picture)
+                        .foregroundStyle(.white)
+                }
+            }
+        } else {
+            GameRoundTile(tint: Color(uiColor: skill.tileColor), size: size, glow: Color(uiColor: skill.tileColor)) {
+                if let picture {
+                    Image(uiImage: picture)
+                        .interpolation(picture.size.width > 64 ? .high : .none)
+                        .resizable()
+                        .scaledToFit()
+                } else {
+                    IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: size * RoundTile.inner)
+                        .foregroundStyle(.white)
+                }
+            }
+        }
+    }
+}
+
+/// Every battle button, the spell button's way (Design, 2026-12-11: "all battle buttons share the spell
+/// button's style"): one round face at `size`, at least 44 points to tap; pressed it darkens and drops a
+/// point; held it calls `onHold` (0.45 s); where it can't be used now grey and faded; chosen or switched on a
+/// gold rim; `pulse` a soft breathing glow (Items when you're hurt). Only the face inside differs.
+struct BattleRoundButton<Face: View>: View {
+    let size: CGFloat
+    var enabled = true
+    var selected = false
+    var pulse: Color? = nil
+    let label: String
+    var value: String = ""
+    /// VoiceOver's name for what holding it does.
+    var holdName: String = L("Arrange buttons")
+    let action: () -> Void
+    var onHold: (() -> Void)? = nil
+    /// VoiceOver's hold action, where it isn't `onHold` (a skill's card).
+    var onHoldAction: (() -> Void)? = nil
+    @ViewBuilder let face: () -> Face
+
     @State private var pressed = false
     /// Set by a hold, so letting go afterwards doesn't also count as a tap.
     @State private var held = false
+    @State private var breathing = false
 
     var body: some View {
-        face
-            .saturation(usable ? 1 : 0)
-            .opacity(usable ? 1 : 0.45)
+        face()
+            .frame(width: size, height: size)
+            .overlay {
+                if selected {
+                    Circle().strokeBorder(HUDStyle.gold, lineWidth: max(2, (size * 0.055).rounded()))
+                }
+            }
+            .shadow(color: pulse?.opacity(breathing ? 0.9 : 0.4) ?? .clear, radius: breathing ? 8 : 3)
+            .saturation(enabled ? 1 : 0)
+            .opacity(enabled ? 1 : 0.45)
+            .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
             .brightness(pressed ? RoundTile.pressedDarken : 0)
             .offset(y: pressed ? 1 : 0)
@@ -1269,7 +1360,7 @@ struct SkillCommandButton: View {
             .onTapGesture {
                 if held { held = false } else { action() }
             }
-            .onLongPressGesture(minimumDuration: 0.4) {
+            .onLongPressGesture(minimumDuration: 0.45) {
                 guard let onHold else { return }
                 held = true
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -1278,65 +1369,77 @@ struct SkillCommandButton: View {
                 pressed = pressing
                 if pressing { held = false }
             }
-            // No name under it (the user, 2026-12-05): VoiceOver reads it; holding it wiggles the strip.
+            .onAppear { breathe() }
+            .onChange(of: pulse != nil) { breathe() }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(skill.name)
-            .accessibilityValue(L("{cost} MP", ["cost": cost]))
+            .accessibilityLabel(label)
+            .accessibilityValue(value)
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { action() }
-            .accessibilityAction(named: L("Skill details")) { (onDetails ?? onHold)?() }
+            .accessibilityAction(named: holdName) { (onHoldAction ?? onHold)?() }
     }
 
-    private var face: some View {
-        // The Skills screen's framed tile (the user, 2026-11-30: "glossy boxed skill tiles are the
-        // desired treatment"), with the battle skill's own picture inside. Chosen is a gold rim, not
-        // a glow, and nothing glows when a skill is ready.
-        // Round since 2026-12-01, the same tile as every other battle button (the user: "all buttons
-        // round in this view", the picture a little smaller so it has room round it).
-        let picture = GameControlArt.approvedImage(skill.id, inBattle: true)
-            ?? skill.art.flatMap(ArtLibrary.shared.trimmedArtImage)
-        return ZStack {
-            if let icon = CartoonFX.icon(skill.id) {
-                // The cartoon world's round skill icon has its own disc and rim: shown whole, the
-                // skill's colour glowing behind it, never inside another tile's rim.
-                Image(uiImage: icon)
-                    .interpolation(.high)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size, height: size)
-                    .background(Circle().fill(Color(uiColor: skill.tileColor)).blur(radius: size * 0.1).opacity(0.7))
-            } else {
-                GameRoundTile(tint: Color(uiColor: skill.tileColor), size: size, glow: Color(uiColor: skill.tileColor)) {
-                    if let picture {
-                        Image(uiImage: picture)
-                            .interpolation(picture.size.width > 64 ? .high : .none)
-                            .resizable()
-                            .scaledToFit()
-                    } else {
-                        IconImage(skill.icon.flatMap(GameIcon.init) ?? .sparkles, size: size * RoundTile.inner)
-                            .foregroundStyle(.white)
-                    }
-                }
+    private func breathe() {
+        guard pulse != nil else { breathing = false; return }
+        withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { breathing = true }
+    }
+}
+
+/// The cartoon skill icons' own frame (their dark edge, cream rim and the dark line inside it), cut from a
+/// skill icon's art (`art/cartoon/spells/icons/bash.png`, its picture's disc taken out), round a coloured
+/// disc with `picture` on it: how a battle button without a round icon of its own looks like one that has.
+struct BattleSpellFrame<Picture: View>: View {
+    let size: CGFloat
+    var disc: Color = BattleSpellFrameArt.disc
+    @ViewBuilder let picture: () -> Picture
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(disc)
+                .overlay(Circle().fill(RadialGradient(stops: [.init(color: .white.opacity(0.22), location: 0),
+                                                              .init(color: .clear, location: 0.5),
+                                                              .init(color: .black.opacity(0.28), location: 1)],
+                                                      center: UnitPoint(x: 0.5, y: 0.38), startRadius: 0,
+                                                      endRadius: size * BattleSpellFrameArt.discShare * 0.55)))
+                .frame(width: size * BattleSpellFrameArt.discShare, height: size * BattleSpellFrameArt.discShare)
+            picture()
+                .frame(width: size * BattleSpellFrameArt.picture, height: size * BattleSpellFrameArt.picture)
+            if let frame = BattleSpellFrameArt.frame {
+                Image(uiImage: frame).resizable().interpolation(.high)
             }
         }
-            .overlay {
-                if picked {
-                    Circle()
-                        .strokeBorder(HUDStyle.gold, lineWidth: max(2, (size * 0.055).rounded()))
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                if showsCost, cost > 0 {
-                    Text(verbatim: String(cost))
-                        .font(HUDStyle.mono(max(8, size * 0.17)))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 3)
-                        .frame(minWidth: size * 0.32, minHeight: size * 0.28)
-                        .background(Capsule().fill(HUDStyle.mp).overlay(Capsule().strokeBorder(.white.opacity(0.85), lineWidth: 1)))
-                        .offset(x: 3, y: -3)
-                }
-            }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
+}
+
+enum BattleSpellFrameArt {
+    /// The share of the button its picture takes (a skill icon's picture fills about this much).
+    static let picture: CGFloat = 0.56
+    static var available: Bool { frame != nil }
+    /// The skill icons' disc inside their rim: 132 of their 168 pixels.
+    static let discShare: CGFloat = 132.0 / 168
+    /// A skill icon's muted plum disc (bash's), for buttons with no colour of their own.
+    static let disc = Color(red: 130 / 255, green: 98 / 255, blue: 100 / 255)
+
+    /// bash.png with everything inside its rim's inner line cleared.
+    static let frame: UIImage? = {
+        guard DebugLaunch.cartoonWorld,
+              let url = Bundle.main.url(forResource: "bash", withExtension: "png", subdirectory: "art/cartoon/spells/icons"),
+              let data = try? Data(contentsOf: url), let source = UIImage(data: data), let cg = source.cgImage else { return nil }
+        let side = CGFloat(cg.width)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let cut = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { context in
+            UIImage(cgImage: cg).draw(in: CGRect(x: 0, y: 0, width: side, height: side))
+            let inner = side * discShare
+            context.cgContext.setBlendMode(.clear)
+            context.cgContext.fillEllipse(in: CGRect(x: (side - inner) / 2, y: (side - inner) / 2, width: inner, height: inner))
+        }
+        guard let out = cut.cgImage else { return nil }
+        return UIImage(cgImage: out, scale: 3, orientation: .up)
+    }()
 }
 
 /// A held skill's card, over the row: its name, element and level, its MP (red when there isn't
@@ -1457,43 +1560,38 @@ struct RoundCommandButton: View {
     let tint: Tint
     var onHold: (() -> Void)? = nil
     /// Faded and grey where it can't be used now (Capture with nothing to seal, Run on your companion's
-    /// turn); its name under it stays readable.
+    /// turn).
     var dimmed = false
     /// A word in the middle instead of the icon ("AUTO", "2×").
     var text: String? = nil
     let action: () -> Void
 
-    @State private var pulse = false
-
     var body: some View {
-        PressButton(action: action, onHold: onHold) {
-            GameRoundTile(tint: RoundTile.commandTint, size: size,
-                          face: text == nil ? FairyHUD.face(icon, inBattle: true) : nil) {
-                if let text {
-                    Text(text)
-                        .font(HUDStyle.font(size * 0.27))
-                        .foregroundStyle(FairyHUD.enabled ? AnyShapeStyle(tint == .lit ? FairyHUD.gold : FairyHUD.cream)
-                                                          : AnyShapeStyle(tint == .lit ? HUDStyle.textGold : HUDStyle.text))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                } else {
-                    // More too, on the same tile and at the same size as the rest (the user, 2026-12-01).
-                    GameControlArt(icon: icon, size: size * RoundTile.inner, inBattle: true)
-                }
+        // The spell button's look and states (Design, 2026-12-11): only the picture differs.
+        BattleRoundButton(size: size, enabled: !dimmed, selected: tint == .lit,
+                          pulse: tint == .heal ? HUDStyle.green : nil, label: title,
+                          action: action, onHold: onHold) {
+            if BattleSpellFrameArt.available {
+                BattleSpellFrame(size: size) { inside }
+            } else {
+                GameRoundTile(tint: RoundTile.commandTint, size: size,
+                              face: text == nil ? FairyHUD.face(icon, inBattle: true) : nil) { inside }
             }
-            .shadow(color: tint == .heal ? HUDStyle.green.opacity(pulse ? 0.9 : 0.4) : .clear,
-                    radius: pulse ? 8 : 3)
-            .saturation(dimmed ? 0 : 1)
-            .opacity(dimmed ? 0.5 : 1)
         }
-        .onAppear { updatePulse() }
-        .onChange(of: tint == .heal) { updatePulse() }
-        .accessibilityLabel(title)
     }
 
-    private func updatePulse() {
-        guard tint == .heal else { pulse = false; return }
-        withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { pulse = true }
+    @ViewBuilder private var inside: some View {
+        if let text {
+            Text(text)
+                .font(HUDStyle.font(size * 0.27))
+                .foregroundStyle(tint == .lit ? AnyShapeStyle(FairyHUD.gold) : AnyShapeStyle(FairyHUD.cream))
+                .shadow(color: .black.opacity(0.6), radius: 0, x: 0, y: 1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        } else {
+            // More too, on the same tile and at the same size as the rest (the user, 2026-12-01).
+            GameControlArt(icon: icon, size: size * (BattleSpellFrameArt.available ? BattleSpellFrameArt.picture : RoundTile.inner), inBattle: true)
+        }
     }
 }
 

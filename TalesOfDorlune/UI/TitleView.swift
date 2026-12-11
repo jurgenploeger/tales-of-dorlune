@@ -224,6 +224,7 @@ struct TitleView: View {
     /// over the corner; as big as What's new.
     private var settingsWindow: some View {
         VStack(alignment: .leading, spacing: 0) {
+            WindowTitle(L("Settings"))
             PageTabs(page: $settingsPage, title: { $0.title })
             // Closed by its close button alone, as the story pages and What's new are.
             ScrollView {
@@ -904,11 +905,50 @@ private struct TitleCornerButtonStyle: ButtonStyle {
 
     static var available: Bool { image("corner_settings") != nil }
 
+    private static var shifts: [String: CGSize] = [:]
+
+    /// How far (in the picture's points) to move it so the middle of its drawn button (alpha over half)
+    /// lands on the middle of its canvas.
+    static func centring(_ image: UIImage, key: String) -> CGSize {
+        if let known = shifts[key] { return known }
+        var shift = CGSize.zero
+        if let cg = image.cgImage {
+            let width = cg.width, height = cg.height
+            var alpha = [UInt8](repeating: 0, count: width * height)
+            let drawn: Bool = alpha.withUnsafeMutableBytes { raw in
+                guard let context = CGContext(data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                              bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+                                              bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return false }
+                context.draw(cg, in: CGRect(x: 0, y: 0, width: width, height: height))
+                return true
+            }
+            var minX = width, maxX = -1, minY = height, maxY = -1
+            if drawn {
+                for y in 0..<height {
+                    for x in 0..<width where alpha[y * width + x] > 128 {
+                        minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+                    }
+                }
+            }
+            if maxX >= minX {
+                let scale = image.scale
+                shift = CGSize(width: (CGFloat(width - 1) / 2 - CGFloat(minX + maxX) / 2) / scale,
+                               height: (CGFloat(height - 1) / 2 - CGFloat(minY + maxY) / 2) / scale)
+            }
+        }
+        shifts[key] = shift
+        return shift
+    }
+
     func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
         ZStack {
             if let image = Self.image(pressed ? art + "_pressed" : art) ?? Self.image(art) {
+                // Each picture's ring sits a point or so off its canvas's middle (the globe's a point left and
+                // low, Design 2026-12-11): moved so the ring you see is centred in the button.
+                let shift = Self.centring(image, key: pressed ? art + "_pressed" : art)
                 Image(uiImage: image).resizable().frame(width: 60, height: 60)
+                    .offset(x: shift.width * 60 / image.size.width, y: shift.height * 60 / image.size.height)
             }
             configuration.label
         }

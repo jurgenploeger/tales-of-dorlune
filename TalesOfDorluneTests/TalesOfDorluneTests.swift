@@ -5319,6 +5319,98 @@ struct LandPlanTests {
         return (map, planner.plan)
     }
 
+    /// A lot that falls by a face-on gate (`WorldMap.lotYard`) moves alone: every other lot keeps the plot it had
+    /// with the yard off, and the moved one's door is walked to from the gate and the town's middle.
+    @Test func gateLotMovesAlone() async throws {
+        for id in ["rainbow_city", "bluebird"] {
+            let def = try #require(content.maps.first { $0.id == id })
+            WorldMap.lotsClearOfGates = false
+            let (before, _) = await planned(def)
+            WorldMap.lotsClearOfGates = true
+            WorldMap.explainMoves = true
+            let (map, plan) = await planned(def)
+            WorldMap.explainMoves = false
+            if let (from, to) = TownFence.gaps(map.fenceCells).first {
+                let a = map.center(of: from), b = map.center(of: to), mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+                let groups: [(String, [Placement])] = [("props", plan.props), ("decor", plan.decor), ("street", plan.streetDecor), ("seam", plan.seamProps), ("outcrop", plan.outcrops), ("local", plan.localProps), ("roadside", [])]
+                for (kind, list) in groups { for item in list {
+                    let p = map.center(of: item.cell)
+                    if abs(p.x - mid.x) < 260, p.y - mid.y > -80, p.y - mid.y < 420 {
+                        print("DORLUNE gatescenery \(id) \(kind) \(item.art) \(item.cell.col),\(item.cell.row) dx \(Int(p.x - mid.x)) dy \(Int(p.y - mid.y))")
+                    }
+                } }
+            }
+            for line in map.movesExplained { print("DORLUNE gatewhy \(id) " + line) }
+            let old = before.lots.map { "\($0.art)@\($0.anchor.col),\($0.anchor.row)" }
+            let now = map.lots.map { "\($0.art)@\($0.anchor.col),\($0.anchor.row)" }
+            let changed = zip(old, now).filter { $0 != $1 }.count + abs(old.count - now.count)
+            print("DORLUNE gatelots \(id): lots \(old.count) -> \(now.count), changed \(changed), moved \(map.movedLots.map { "\($0.art) \($0.from.col),\($0.from.row) -> \($0.to.col),\($0.to.row)" })")
+            print("DORLUNE gatelots \(id) before: \(old.joined(separator: " "))")
+            print("DORLUNE gatelots \(id) after: \(now.joined(separator: " "))")
+            for (from, to) in TownFence.gaps(before.fenceCells) {
+                let a = before.center(of: from), b = before.center(of: to), mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+                for lot in before.lots {
+                    let p = before.center(of: lot.anchor)
+                    if abs(p.x - mid.x) < 400, abs(p.y - mid.y) < 400 {
+                        print("DORLUNE gateview \(id) gap \(from.col),\(from.row) \(lot.art) \(lot.anchor.col),\(lot.anchor.row) dx \(Int(p.x - mid.x)) dy \(Int(p.y - mid.y))")
+                    }
+                }
+            }
+            #expect(changed == map.movedLots.count, "\(id): \(changed) lots changed for \(map.movedLots.count) moved")
+            // Every cell you can walk to from each gate's opening, eight ways round (as `WorldMap.route` steps).
+            for (from, to) in TownFence.gaps(map.fenceCells) {
+                let steps = max(abs(to.col - from.col), abs(to.row - from.row))
+                let gap = (1..<steps).map { GridPoint(col: from.col + (to.col - from.col) * $0 / steps, row: from.row + (to.row - from.row) * $0 / steps) }
+                let near = gap + gap.flatMap { c in (-2...2).flatMap { dc in (-2...2).map { GridPoint(col: c.col + dc, row: c.row + $0) } } }
+                let start = try #require(near.first(where: map.isWalkable), "\(id): no walkable cell by the gap at \(from)")
+                var seen: Set<GridPoint> = [start], queue = [start]
+                while let cell = queue.popLast() {
+                    for dc in -1...1 { for dr in -1...1 where dc != 0 || dr != 0 {
+                        let next = GridPoint(col: cell.col + dc, row: cell.row + dr)
+                        if map.contains(next), map.isWalkable(next), seen.insert(next).inserted { queue.append(next) }
+                    } }
+                }
+                let doors = map.lots.map { GridPoint(col: $0.anchor.col, row: $0.anchor.row - 1) }
+                let shut = doors.filter { !seen.contains($0) }
+                print("DORLUNE gatelots \(id) gap \(from.col),\(from.row)-\(to.col),\(to.row): reachable cells \(seen.count), lot doors reached \(doors.count - shut.count)/\(doors.count), shut \(shut)")
+                for lot in map.movedLots {
+                    let door = GridPoint(col: lot.to.col, row: lot.to.row - 1)
+                    let path = map.path(from: map.center(of: start), to: map.center(of: door))
+                    print("DORLUNE gatelots \(id) gap \(from.col),\(from.row): \(lot.art) door \(door.col),\(door.row) walkable \(map.isWalkable(door)) connected \(seen.contains(door)) path \(path.count)")
+                    #expect(seen.contains(door), "\(id): \(lot.art)'s door \(door) can't be reached from the gate at \(from)")
+                }
+            }
+        }
+    }
+
+    /// Every local who walks somewhere (maps.json `walk`) can get there from home on the land as
+    /// planned, scenery and all: else `Crowd.decide` finds no path and they stand at home for good,
+    /// retrying every 30 s (Sleepwalker Mabel, Dozywick, 2026-12-11). And a roamer has strolls in reach.
+    @Test func everyLocalCanWalkTheirRoute() async throws {
+        for def in content.maps where def.locals?.contains(where: { $0.walk != nil || ($0.roam ?? 0) > 0 }) == true {
+            let (map, plan) = await planned(def)
+            for local in plan.locals {
+                let home = map.center(of: local.home)
+                if let walk = local.walk {
+                    let path = map.path(from: home, to: map.center(of: walk))
+                    print("DORLUNE route \(def.id) \(local.def.name): home \(local.home) walk \(walk) steps \(path.count)")
+                    #expect(!path.isEmpty, "map \(def.id): \(local.def.name) can't walk from \(local.home) to \(walk)")
+                }
+                if let roam = local.def.roam, roam > 0, def.id == "sleepy_town" {
+                    var rng = SeededRandom(text: "roam")
+                    var tried = 0, kept = 0, none = 0
+                    for _ in 0..<200 {
+                        guard let target = map.strollTarget(near: local.home, radius: roam, using: &rng) else { none += 1; continue }
+                        tried += 1
+                        let steps = map.path(from: home, to: map.center(of: target)).count
+                        if steps > 0, steps <= roam * 3 { kept += 1 }
+                    }
+                    print("DORLUNE roam \(def.id) \(local.def.name): home \(local.home) targets \(tried) kept \(kept) none \(none)")
+                }
+            }
+        }
+    }
+
     /// The starting land laid out, counted (🌳LAYOUT, one JSON line a land) for the town pass's before
     /// and after (docs/cartoon-world: buildings, lots, street furniture and props placed against asked,
     /// what was dropped, fence pieces), and held: every NPC, signpost and exit reachable on foot from

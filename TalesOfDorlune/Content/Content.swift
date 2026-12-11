@@ -376,10 +376,18 @@ nonisolated struct ItemDef: Decodable, Identifiable, Sendable {
     /// hand; nothing else worn is drawn (`hides`), though every piece's stats still count. Nil for every
     /// other item, so old armour and saves are drawn and read as before.
     let outfit: String?
+    /// The cartoon hero's tunic in its own colours: worn, the cartoon starter is drawn with this main colour
+    /// (art/outfits/outfits.json `cartoon_starter`'s `tunics`: its main shades and hem stripe), every
+    /// heading and pose. Such a piece is worn while wearables are paused (`isPaused`). Nil for every other item.
+    let cartoonDye: String?
     /// Whether an outfit takes a dye: its main cloth and its trim (the sheets' dye masks).
     let dyeable: Bool?
     /// The slots whose looks an outfit hides while it's worn.
     let hides: [ItemType]?
+
+    /// Left out while its kind is paused (`ItemType.pausedWearables`), but for the cartoon hero's own
+    /// tunics (`cartoonDye`), drawn on the cartoon starter's sheets (Jurgen, 2026-12-11: the Ocean Blue Tunic).
+    var isPaused: Bool { type.isPaused && cartoonDye == nil }
 
     /// Native four-direction shells. Cloth cowls that share a mail sheet retain their cloth cut.
     var helmetForm: String? {
@@ -1534,6 +1542,8 @@ final class Content {
     var skills: [SkillDef] { loaded.skills }
     var monsters: [MonsterDef] { loaded.monsters }
     var items: [ItemDef] { loaded.items }
+    /// The paused slots a cartoon tunic (`ItemDef.cartoonDye`) still goes on, so the paper doll and Bag show them.
+    var wornWhilePaused: Set<ItemType> { Set(items.filter { $0.cartoonDye != nil }.map(\.type)) }
     var quests: [QuestDef] { loaded.quests }
     var maps: [MapDef] { loaded.maps }
     var startMap: String { loaded.startMap }

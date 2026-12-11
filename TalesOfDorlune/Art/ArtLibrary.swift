@@ -386,12 +386,26 @@ final class ArtLibrary {
         return texture
     }
 
+    /// Art under review that isn't in the repo yet: in a debug launch only, `<id>.png` from the folder at
+    /// `TALES_OF_DORLUNE_ITEMART` (passed to simctl as `SIMCTL_CHILD_…`, as the HUD and weather art are).
+    static func reviewArt(_ id: String) -> CGImage? {
+        #if DEBUG
+        guard DebugLaunch.isActive, let folder = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_ITEMART"] else { return nil }
+        let url = URL(fileURLWithPath: folder).appendingPathComponent("\(id).png")
+        return UIImage(contentsOfFile: url.path)?.cgImage
+        #else
+        return nil
+        #endif
+    }
+
     /// The sprite's own PNG, or — for derived sprites — its base's PNG with the palette swap applied.
     /// `shut`: its eyes shut for a blink (art/eyes.json), on its own PNG or on its paper-doll layers
     /// before they're recoloured and dressed, so whatever is drawn over the face still is.
     private func sourceImage(_ id: String, depth: Int = 0, shut: Bool = false) -> CGImage? {
         // "raw:<id>": the art as it's drawn, graded for no map (the sea, the same blue round every land).
         if id.hasPrefix("raw:") { return sourceImage(String(id.dropFirst(4)), depth: depth, shut: shut) }
+        // A debug launch's item art under review, uncommitted (`TALES_OF_DORLUNE_ITEMART`: a folder of `<id>.png`).
+        if depth == 0, !shut, let image = Self.reviewArt(id) { return image }
         // Its own cartoon repaint (not one derived from another's: those keep their pixel art).
         if depth == 0, !shut, let url = cartoonURL(id), let image = UIImage(contentsOfFile: url.path)?.cgImage { return image }
         if let url = pngURL(id), let image = UIImage(contentsOfFile: url.path)?.cgImage {

@@ -31,7 +31,10 @@ enum TownFence {
         // A wall's stretches along the grid's x axis show their south face, turned from the light (from
         // the upper left, as everything is): a step darker, as a terrace's south wall is.
         let top = stone ? art.gradedTile("city_wall_top", palette: palette) : nil
-        for piece in pieces(cells: cells, picture: source, height: height, shaded: stone ? 0.8 : 1, top: top) {
+        // A face-on gate's far fence end standing inside its opening on screen is left out (`openedEnds`), so the
+        // wall starts behind its pillar.
+        let opened = openedEnds(map: map, drawn: true)
+        for piece in pieces(cells: cells.filter { !opened.contains($0) }, picture: source, height: height, shaded: stone ? 0.8 : 1, top: top) {
             let node = SKSpriteNode(texture: piece.texture, size: piece.size)
             node.anchorPoint = piece.anchor
             node.position = map.center(of: piece.cell)
@@ -83,23 +86,16 @@ enum TownFence {
         // Gates: the two ends of each gap where a road runs through, joined by its arch (the town's own).
         let gateArt = map.def.town?.gate ?? "town_gate"
         guard let arch = cropped(art.sprite(gateArt).texture.cgImage()) else { return placed }
-        var done: Set<GridPoint> = []
-        for cell in cells where !done.contains(cell) {
-            let links = [(1, 0), (0, 1), (-1, 0), (0, -1)].filter { has($0.0, $0.1, cell) }
-            guard links.count == 1 else { continue }
-            // Look the other way along the fence for the end across the road.
-            let step = (-links[0].0, -links[0].1)
-            var other: GridPoint?
-            for distance in 2...6 {
-                let candidate = GridPoint(col: cell.col + step.0 * distance, row: cell.row + step.1 * distance)
-                if fence.contains(candidate) { other = candidate; break }
-            }
-            guard let other else { continue }
-            done.insert(cell)
-            done.insert(other)
-            // Draw from the west/north end to the east/south end.
-            let (from, to) = step.0 + step.1 * -1 > 0 ? (cell, other) : (other, cell)
+        for (from, to) in gaps(cells) {
             let a = map.center(of: from), b = map.center(of: to)
+            if let frontal = FrontalGate.parts(gateArt, nearLeft: (a.y <= b.y) == (a.x <= b.x)) {
+                let scale = FrontalGate.fit(gateArt, from: from, to: to, a: a, b: b)
+                let (back, front) = frontalGate(frontal, from: a, to: b, scale: scale)
+                world.addChild(back)
+                world.addChild(front)
+                placed.gates.append(back)
+                continue
+            }
             let node = CartoonGate.parts(gateArt, rising: b.y >= a.y).map { cartoonGate($0, from: a, to: b) }
                 ?? gate(arch, from: a, to: b, top: depthPiece(gateArt + "_top", art: art), side: depthPiece(gateArt + "_side", art: art))
             world.addChild(node)
@@ -536,6 +532,166 @@ enum TownFence {
         node.zPosition = -(a.y + b.y) / 2
         node.userData = ["gateSpan": NSValue(cgVector: span), "gateBack": NSValue(cgVector: back)]
         return node
+    }
+
+    /// Each gap in the fence `cells` where a road runs through it: its west or north end and its east or south end.
+    nonisolated static func gaps(_ cells: [GridPoint]) -> [(from: GridPoint, to: GridPoint)] {
+        let fence = Set(cells)
+        var done: Set<GridPoint> = [], found: [(from: GridPoint, to: GridPoint)] = []
+        for cell in cells where !done.contains(cell) {
+            let links = [(1, 0), (0, 1), (-1, 0), (0, -1)].filter { fence.contains(GridPoint(col: cell.col + $0.0, row: cell.row + $0.1)) }
+            guard links.count == 1 else { continue }
+            // Look the other way along the fence for the end across the road.
+            let step = (-links[0].0, -links[0].1)
+            var other: GridPoint?
+            for distance in 2...6 {
+                let candidate = GridPoint(col: cell.col + step.0 * distance, row: cell.row + step.1 * distance)
+                if fence.contains(candidate) { other = candidate; break }
+            }
+            guard let other else { continue }
+            done.insert(cell)
+            done.insert(other)
+            found.append(step.0 + step.1 * -1 > 0 ? (cell, other) : (other, cell))
+        }
+        return found
+    }
+
+    /// The fence cells a face-on gate's opening stands in front of: its far end (higher on the screen) and any
+    /// past it along the fence that lie within the opening's width of the gap's middle. Square to the screen, a
+    /// wide opening reaches past a diagonal gap's ends; that wall would stand inside it (Prismhaven's 154-point
+    /// opening over a 3-cell gap, 2026-12-11). They aren't walled off, so the whole opening is walkable; `drawn`
+    /// also takes the next whose wall would reach into the opening (a piece runs a cell's step along the fence),
+    /// which isn't drawn, so the wall starts behind the pillar.
+    /// The cells under each face-on gate's pillars' feet, walled off so no one walks through a pillar: a gate
+    /// square to the screen over a diagonal fence stands its pillars at the gap's middle's height, between the
+    /// fence's ends, which are blocked already (AD2, 2026-12-11: the hero walked through Larkspur's right pillar).
+    static func pillarCells(map: WorldMap) -> Set<GridPoint> {
+        guard let id = map.def.town?.gate, let pillar = FrontalGate.pillars[id], FrontalGate.isOn(id) else { return [] }
+        var cells: Set<GridPoint> = []
+        for (from, to) in gaps(map.fenceCells) {
+            let a = map.center(of: from), b = map.center(of: to)
+            let middle = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+            let scale = FrontalGate.fit(id, from: from, to: to, a: a, b: b)
+            for side: CGFloat in [-1, 1] {
+                let centre = middle.x + side * pillar.x * scale, half = pillar.half * scale
+                for x in stride(from: centre - half, through: centre + half, by: 4) {
+                    for dy: CGFloat in [-4, 0, 4] { cells.insert(map.cell(at: CGPoint(x: x, y: middle.y + dy))) }
+                }
+            }
+        }
+        return cells
+    }
+
+    static func openedEnds(map: WorldMap, drawn: Bool = false) -> Set<GridPoint> {
+        guard let id = map.def.town?.gate, let opening = FrontalGate.openings[id], FrontalGate.isOn(id) else { return [] }
+        let cells = map.fenceCells, fence = Set(cells)
+        var opened: Set<GridPoint> = []
+        for (from, to) in gaps(cells) {
+            let a = map.center(of: from), b = map.center(of: to)
+            let middle = (a.x + b.x) / 2
+            let opening = opening * FrontalGate.fit(id, from: from, to: to, a: a, b: b)
+            let (far, near) = a.y >= b.y ? (from, to) : (to, from)
+            let away = GridPoint(col: (far.col - near.col).signum(), row: (far.row - near.row).signum())
+            var cell = far
+            let reach = drawn ? WorldMap.tileSize * CGFloat(0.5).squareRoot() : 0
+            while fence.contains(cell), abs(map.center(of: cell).x - middle) - reach < opening / 2 {
+                opened.insert(cell)
+                cell = GridPoint(col: cell.col + away.col, row: cell.row + away.row)
+            }
+        }
+        return opened
+    }
+
+    /// A town gate drawn face on (art/cartoon/gate/<id>_complete.png and its near pillar's layers, debug
+    /// `cartoonworld`): the original picture as drawn, never sheared onto the fence's diagonal (Design's option B,
+    /// 2026-12-11), standing square to the screen across the road, its foot on the middle of the gap, the fence's
+    /// ends tucked behind its pillars. 3 pixels a point; the canvas's foot anchor (`footRow`) on the road.
+    struct FrontalGate {
+        let complete: CGImage
+        /// The pillar nearer the screen (the fence end lower on it), sorted at its own end's depth.
+        let front: CGImage
+        /// The rest: the arch and the far pillar, sorted at the gap's middle.
+        let back: CGImage
+        /// The canvas's foot row from its top (each designer's registration.json `foot_anchor`).
+        let footRow: CGFloat
+        static let footRows: [String: CGFloat] = ["gate_larkspur": 371, "gate_prismhaven": 514]
+        /// Each gate's clear opening between its pillars, in points.
+        nonisolated static let openings: [String: CGFloat] = ["gate_larkspur": 64, "gate_prismhaven": 154]
+        /// Where no one's name may stand over each gate, in points from its foot's middle: its hanging pendant and
+        /// the lintel over it (AD1, 2026-12-11: names under the arch ran over Prismhaven's pendant). A name that
+        /// would is lifted clear over the top (`Walker.declutterTags`).
+        static let keepOuts: [String: CGRect] = ["gate_prismhaven": CGRect(x: -34, y: 100, width: 68, height: 76)]
+        let keepOut: CGRect?
+
+        /// How much bigger than drawn (uniformly, never stretched one way) `id` stands across the gap from `from` to
+        /// `to` so its opening clears every walkable lane in the gap: a walker on the outer cells, `walkerWidth` wide,
+        /// stays clear of both pillars (AD2, 2026-12-11: Larkspur's 64-point opening was narrower than its gaps'
+        /// three and four cells). Never smaller than drawn.
+        nonisolated static func fit(_ id: String, from: GridPoint, to: GridPoint, a: CGPoint, b: CGPoint) -> CGFloat {
+            guard let opening = openings[id] else { return 1 }
+            let steps = max(abs(to.col - from.col), abs(to.row - from.row))
+            guard steps >= 2 else { return 1 }
+            let lane = abs(a.x - b.x) / CGFloat(steps)
+            let needed = CGFloat(steps - 2) * lane + walkerWidth
+            return max(1, needed / opening)
+        }
+        /// Each gate's pillars' feet, in points as drawn: their middles' distance from the foot's middle and half
+        /// their width (measured on each `_complete.png`'s bottom rows).
+        nonisolated static let pillars: [String: (x: CGFloat, half: CGFloat)] = [
+            "gate_larkspur": (x: 50.5, half: 17.5), "gate_prismhaven": (x: 101, half: 23),
+        ]
+        /// A walker's width at their feet, in points, with a little room either side.
+        nonisolated static let walkerWidth: CGFloat = 24
+
+        /// Whether `id` is drawn face on in this launch.
+        static func isOn(_ id: String) -> Bool {
+            DebugLaunch.cartoonWorld && footRows[id] != nil
+                && Bundle.main.url(forResource: id + "_complete", withExtension: "png", subdirectory: "art/cartoon/gate") != nil
+        }
+
+        static func parts(_ id: String, nearLeft: Bool) -> FrontalGate? {
+            guard DebugLaunch.cartoonWorld else { return nil }
+            func load(_ part: String) -> CGImage? {
+                Bundle.main.url(forResource: id + "_" + part, withExtension: "png", subdirectory: "art/cartoon/gate")
+                    .flatMap { UIImage(contentsOfFile: $0.path)?.cgImage }
+            }
+            let side = nearLeft ? "near_left" : "near_right"
+            guard let footRow = footRows[id], let complete = load("complete"), let front = load(side + "_front"),
+                  let back = load(side + "_back") else { return nil }
+            return FrontalGate(complete: complete, front: front, back: back, footRow: footRow, keepOut: keepOuts[id])
+        }
+    }
+
+    /// How far behind the gate line (points up the screen) someone in the opening is still drawn over it.
+    static let frontalOpening: CGFloat = 8
+
+    /// A face-on gate across the gap from `a` to `b` (`FrontalGate`): the back layer at the gap's middle's depth,
+    /// so whoever's past the gate line is behind its arch, and the near pillar at its fence end's depth, over
+    /// that end. Uniform size only (3 pixels a point).
+    static func frontalGate(_ parts: FrontalGate, from a: CGPoint, to b: CGPoint, scale: CGFloat = 1) -> (back: SKSpriteNode, front: SKSpriteNode) {
+        let middle = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+        let near = a.y <= b.y ? a : b
+        func sprite(_ picture: CGImage) -> SKSpriteNode {
+            let texture = SKTexture(cgImage: picture)
+            texture.filteringMode = .linear
+            let node = SKSpriteNode(texture: texture, size: CGSize(width: CGFloat(picture.width) / 3 * scale, height: CGFloat(picture.height) / 3 * scale))
+            node.anchorPoint = CGPoint(x: 0.5, y: 1 - parts.footRow / CGFloat(picture.height))
+            node.position = middle
+            return node
+        }
+        let back = sprite(parts.back)
+        // A little behind the gap's middle, so whoever stands in the opening is drawn whole over the lintel's
+        // back and the far pillar (Design, 2026-12-11); only past that are they behind the arch.
+        back.zPosition = -middle.y - Self.frontalOpening
+        back.userData = ["frontalGate": parts.complete]
+        if let keepOut = parts.keepOut {
+            let scaled = CGRect(x: keepOut.minX * scale, y: keepOut.minY * scale, width: keepOut.width * scale, height: keepOut.height * scale)
+            back.userData?["tagKeepOut"] = NSValue(cgRect: scaled)
+            Walker.tagKeepOuts.add(back)
+        }
+        let front = sprite(parts.front)
+        front.zPosition = -near.y + 1
+        return (back, front)
     }
 
     /// `tile` repeated side by side to `width` pixels.

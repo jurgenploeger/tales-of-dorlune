@@ -365,7 +365,9 @@ final class LandPlanner {
     }
 
     private func occupyFence() {
-        for cell in map.fenceCells { map.occupy(cell, blocking: true) }
+        let opened = TownFence.openedEnds(map: map)
+        for cell in map.fenceCells where !opened.contains(cell) { map.occupy(cell, blocking: true) }
+        for cell in TownFence.pillarCells(map: map) where map.contains(cell) { map.occupy(cell, blocking: true) }
     }
 
     /// Houses take a 3×2 footprint above their anchor tile; the map's own buildings are already set

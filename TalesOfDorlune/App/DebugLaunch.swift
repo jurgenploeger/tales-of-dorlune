@@ -886,7 +886,10 @@ enum DebugLaunch {
                 // `at=gate` (or `gate1`, `gate2`…): just in front of the town's first (or nth) gate, the
                 // middle of a gap in its fence or wall where a road runs through (as `TownFence.place` finds it).
                 let grid = WorldMap(def: def)
-                let index = Int(at.dropFirst(4)) ?? 0
+                // `gate1:0:0`: that far (columns, rows) from the gap's middle instead (the gate's own cell is 0:0).
+                let fields = at.dropFirst(4).split(separator: ":", omittingEmptySubsequences: false)
+                let index = fields.first.flatMap { Int($0) } ?? 0
+                let offset = fields.count == 3 ? (Int(fields[1]) ?? -2, Int(fields[2]) ?? -2) : (-2, -2)
                 let fence = Set(grid.fenceCells)
                 var gaps: [GridPoint] = []
                 for cell in grid.fenceCells.sorted(by: WorldMap.inOrder) {
@@ -898,7 +901,7 @@ enum DebugLaunch {
                     if !gaps.contains(where: { abs($0.col - middle.col) + abs($0.row - middle.row) < 3 }) { gaps.append(middle) }
                 }
                 if gaps.indices.contains(index) {
-                    let spot = GridPoint(col: gaps[index].col - 2, row: gaps[index].row - 2)
+                    let spot = GridPoint(col: gaps[index].col + offset.0, row: gaps[index].row + offset.1)
                     session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot) ?? spot)
                 }
             } else if at.hasPrefix("grass") {
@@ -1173,6 +1176,23 @@ enum DebugLaunch {
             for friend in session.partyMembers.prefix(count) {
                 guard let index = session.data.friends?.firstIndex(where: { $0.id == friend.id }) else { continue }
                 session.data.friends?[index].waitingAt = Spot(mapID: def.id, position: [Double(start.x) + 160, Double(start.y) + 20])
+            }
+        }
+        // `buyequip=<item>`: bought from the bag's gold (`buy`, its level and price checks), worn (`equip`), saved to
+        // the debug save file and read back from it, so what's shown is the reloaded game. Logs each step's result.
+        if let id = flags["buyequip"], Content.shared.item(id) != nil {
+            let bought = session.buy(id)
+            session.equip(id)
+            session.save()
+            let reloaded = SaveStore.load().map(GameSession.init(data:))
+            let line = "buyequip \(id): level \(session.data.hero.level), bought \(bought), worn \(session.equipped(.armor)?.id ?? "-"), gold \(session.data.gold), in bag \(session.count(of: id)), reloaded worn \(reloaded?.equipped(.armor)?.id ?? "-"), reloaded gold \(reloaded?.data.gold ?? -1)"
+            print("🧪 " + line)
+            if let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
+                try? line.write(to: docs.appendingPathComponent("buyequip.txt"), atomically: true, encoding: .utf8)
+            }
+            if let reloaded {
+                reloaded.restoreHero()
+                return reloaded
             }
         }
         return session

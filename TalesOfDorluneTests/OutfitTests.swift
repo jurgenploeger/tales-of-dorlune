@@ -274,4 +274,43 @@ struct OutfitTests {
         }
         return count
     }
+
+    /// The Ocean Blue Tunic (items.json `cartoonDye`): sold by Meadowbrook's outfitter, worn at level 2
+    /// though body wear is paused, drawn as the cartoon starter in its blue, kept through a reload.
+    @Test func oceanBlueTunicIsBoughtWornAndKept() throws {
+        let id = "outfit_ocean_blue_tunic"
+        let content = Content.shared
+        let tunic = try #require(content.item(id))
+        #expect(tunic.type == .armor && tunic.level == 2 && !tunic.isPaused)
+        let shop = try #require(content.maps.first { $0.id == "meadowbrook" }?.npcs?.first { $0.id == "shop" })
+        #expect(shop.stock?.contains(id) == true && shop.stock?.contains("outfit_traveller") == true)
+
+        let novice = GameSession.newGame(name: "Test", raceID: "human")
+        #expect(novice.equipIssue(tunic) != nil, "level 1 can't wear it")
+        var save = novice.data
+        save.hero.level = 2
+        save.gold = 100
+        let hero = GameSession(data: save)
+        #expect(hero.buy(id))
+        #expect(hero.data.gold == 100 - tunic.price)
+        #expect(hero.count(of: id) == 1)
+        hero.equip(id)
+        #expect(hero.equipped(.armor)?.id == id)
+        #expect(hero.count(of: id) == 0)
+
+        let recovered = GameSession(data: try JSONDecoder().decode(SaveData.self, from: JSONEncoder().encode(hero.data)))
+        #expect(recovered.equipped(.armor)?.id == id)
+        recovered.unequip(.armor)
+        #expect(recovered.equipped(.armor) == nil)
+        #expect(recovered.count(of: id) == 1)
+        recovered.equip(id)
+        let again = GameSession(data: try JSONDecoder().decode(SaveData.self, from: JSONEncoder().encode(recovered.data)))
+        #expect(again.equipped(.armor)?.id == id)
+
+        let look = try #require(again.data.hero.look)
+        let race = content.race("human")
+        let style = GameSession.style(for: look, race: race)
+        #expect(OutfitArt.shared.cartoonFitting(race: "human", style: style, look: look, mainDye: tunic.cartoonDye) != nil)
+    }
 }
+
