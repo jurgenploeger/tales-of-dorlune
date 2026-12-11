@@ -44,6 +44,18 @@ final class OutfitArt {
             /// among the colour tables' own source shades and coloured between their targets. None: by
             /// exact colour lookups.
             var tone: Bool?
+            /// Tunics of its own (items.json `cartoonDye`, the Ocean Blue Tunic): the main cloth's four
+            /// shades in place of a dye's, and a woven stripe above the hem, drawn on the recoloured cloth in
+            /// every heading and pose, as no sheet has a hem mask of its own.
+            var tunics: [String: Tunic]?
+        }
+        /// A cartoon tunic: its `main` shades (for the `dyes.main` source shades), its `hem` stripe's colour
+        /// (hex) and the `rows` the stripe runs over, counted up from each column's lowest main-cloth pixel
+        /// ([6, 6]: six above, half on five and seven, in a 192-pixel cell).
+        nonisolated struct Tunic: Decodable, Sendable {
+            let main: [String]
+            let hem: String
+            let rows: [Int]
         }
         nonisolated struct Cadence: Decodable, Sendable {
             /// Each pose's sheet width in cells (`idle`, `walk`, `battle`), where it isn't `poses`'.
@@ -161,7 +173,7 @@ final class OutfitArt {
     func cartoonFitting(race: String, style: String, look: Look, mainDye: String? = nil, outfit: String = OutfitArt.cartoonStarter) -> Fitting? {
         guard let manifest, manifest.version == 2, let entry = manifest.outfits[outfit], manifest.races.contains(race),
               skins?[look.skin] != nil, hair(entry)?[look.hair] != nil,
-              mainDye.map({ entry.dyes["main"]?.targets[$0] != nil }) ?? true,
+              mainDye.map({ Self.mainChannel(entry, $0)?.targets[$0] != nil }) ?? true,
               hasSheets(outfit: outfit, race: race, length: length(for: style)) else { return nil }
         return Fitting(outfit: outfit, prefix: entry.prefix, race: race, length: length(for: style), skin: look.skin,
                        hair: look.hair, mainDye: mainDye, trimDye: nil, weapon: nil)
@@ -251,7 +263,7 @@ final class OutfitArt {
               let skin = PixelImage.pixels(of: skinMask, width: width, height: height),
               let hair = PixelImage.pixels(of: hairMask, width: width, height: height),
               let dye = PixelImage.pixels(of: dyeMask, width: width, height: height) else { return nil }
-        toneRecolour(&pixels, skin: skin, hair: hair, dye: dye, entry: entry, fitting: fitting)
+        toneRecolour(&pixels, skin: skin, hair: hair, dye: dye, entry: entry, fitting: fitting, width: width)
         guard let frames = textures(Sheet(pixels: pixels, width: width, cell: cell), columns: columns) else { return nil }
         let quicker = book.speed > 0 ? (book.drawnFor ?? book.speed) / book.speed : 1
         return (frames, book.times.map { $0.map { $0 / 1000 * quicker } }, CGFloat(book.speed))
@@ -293,7 +305,7 @@ final class OutfitArt {
               let hair = PixelImage.pixels(of: hairMask, width: width, height: height),
               let dye = PixelImage.pixels(of: dyeMask, width: width, height: height) else { return nil }
         if entry.tone == true {
-            toneRecolour(&pixels, skin: skin, hair: hair, dye: dye, entry: entry, fitting: fitting)
+            toneRecolour(&pixels, skin: skin, hair: hair, dye: dye, entry: entry, fitting: fitting, width: width)
             return Sheet(pixels: pixels, width: width, cell: cell)
         }
         let skinMap = Self.lookup(skins?[fitting.skin])
@@ -334,9 +346,9 @@ final class OutfitArt {
     /// pixel any mask touches is recoloured whole). The dark outline lies outside the masks and stays. A
     /// colour as drawn (an identity table, no dye) is left alone.
     private func toneRecolour(_ pixels: inout [UInt8], skin: [UInt8], hair: [UInt8], dye: [UInt8],
-                              entry: Manifest.Outfit, fitting: Fitting) {
+                              entry: Manifest.Outfit, fitting: Fitting, width: Int) {
         let maps = [ToneMap(table: skins?[fitting.skin]), ToneMap(table: self.hair(entry)?[fitting.hair]),
-                    ToneMap(channel: entry.dyes["main"], dye: fitting.mainDye),
+                    ToneMap(channel: Self.mainChannel(entry, fitting.mainDye), dye: fitting.mainDye),
                     ToneMap(channel: entry.dyes["trim"], dye: fitting.trimDye)]
         var cache: [[UInt32: UInt32]] = Array(repeating: [:], count: maps.count)
         for i in stride(from: 0, to: pixels.count, by: 4) where pixels[i + 3] != 0 {
@@ -362,6 +374,59 @@ final class OutfitArt {
             pixels[i] = UInt8(new >> 16)
             pixels[i + 1] = UInt8(truncatingIfNeeded: new >> 8)
             pixels[i + 2] = UInt8(truncatingIfNeeded: new)
+        }
+        if let dyeID = fitting.mainDye, let tunic = entry.tunics?[dyeID] {
+            paintHem(&pixels, dye: dye, width: width, cell: cell(fitting), hem: tunic)
+        }
+    }
+
+    /// The main cloth's colour table: the outfit's dyes, a tunic of its own (`tunics`) among them.
+    static func mainChannel(_ entry: Manifest.Outfit, _ dye: String?) -> Manifest.Channel? {
+        guard let main = entry.dyes["main"] else { return nil }
+        guard let dye, let tunic = entry.tunics?[dye], tunic.main.count == main.source.count else { return main }
+        return Manifest.Channel(source: main.source, targets: [dye: tunic.main])
+    }
+
+    /// Weaves a hem stripe (`Manifest.Hem`) into the main cloth of every cell: the skirt's foot is the
+    /// lowest row with a broad run of cloth (stray cloth pixels lower down, a hand or a fold, don't count);
+    /// each column reaching within a few pixels of it takes the stripe `rows` above its own lowest cloth
+    /// pixel, full in the middle row and half on the rows either side, lit as the cloth under it is.
+    private func paintHem(_ pixels: inout [UInt8], dye: [UInt8], width: Int, cell: Int, hem: Manifest.Tunic) {
+        guard hem.rows.count == 2, let colour = UInt32(hem.hem, radix: 16), cell > 0 else { return }
+        let low = min(hem.rows[0], hem.rows[1]), high = max(hem.rows[0], hem.rows[1])
+        let height = pixels.count / 4 / max(1, width)
+        let hr = Double(colour >> 16 & 255), hg = Double(colour >> 8 & 255), hb = Double(colour & 255)
+        let hemLight = 0.299 * hr + 0.587 * hg + 0.114 * hb
+        let broad = max(4, cell / 24), reach = max(2, cell / 48)
+        func isCloth(_ i: Int) -> Bool { dye[i + 3] != 0 && dye[i] >= dye[i + 1] && pixels[i + 3] != 0 }
+        for top in stride(from: 0, to: height - cell + 1, by: cell) {
+            for left in stride(from: 0, to: width - cell + 1, by: cell) {
+                var foot = -1
+                for y in stride(from: top + cell - 1, through: top, by: -1) {
+                    var run = 0
+                    for x in left..<(left + cell) where isCloth((y * width + x) * 4) { run += 1 }
+                    if run >= broad { foot = y; break }
+                }
+                guard foot >= 0 else { continue }
+                for x in left..<(left + cell) {
+                    var bottom = -1
+                    for y in stride(from: min(foot + reach, top + cell - 1), through: top, by: -1)
+                    where isCloth((y * width + x) * 4) { bottom = y; break }
+                    guard bottom >= foot - reach else { continue }
+                    for step in (low - 1)...(high + 1) {
+                        let y = bottom - step
+                        guard y >= top else { continue }
+                        let i = (y * width + x) * 4
+                        guard isCloth(i) else { continue }
+                        let weight = step < low || step > high ? 0.45 : 1.0
+                        let r = Double(pixels[i]), g = Double(pixels[i + 1]), b = Double(pixels[i + 2])
+                        let shade = min(1.12, max(0.55, (0.299 * r + 0.587 * g + 0.114 * b) / max(1, hemLight * 0.5)))
+                        pixels[i] = UInt8(min(255, (r + (hr * shade - r) * weight).rounded()))
+                        pixels[i + 1] = UInt8(min(255, (g + (hg * shade - g) * weight).rounded()))
+                        pixels[i + 2] = UInt8(min(255, (b + (hb * shade - b) * weight).rounded()))
+                    }
+                }
+            }
         }
     }
 

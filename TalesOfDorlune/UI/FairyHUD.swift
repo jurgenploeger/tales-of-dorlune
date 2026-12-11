@@ -62,11 +62,78 @@ enum FairyHUD {
         }
         guard enabled, let plain = named else { return nil }
         let name = warm ? plain + "_warm" : plain
+        // Chat, Bag and More on the HUD: Art Designer 1's pictures on the blank ring (Design's HUD icons
+        // review-02, 2026-12-11), where a debug launch has them.
+        if !inBattle, ["chat", "bag", "more"].contains(plain), let composed = hudIconFace(plain) { return composed }
         if let face = faces[name] { return face }
         let face = picture(name)
         faces[name] = face
         return face
     }
+
+    /// The middle of the ring's disc in its 168-pixel picture (`ring_warm`, measured), where every HUD
+    /// picture's ink is centred, so the three sit alike.
+    private static let discMiddle = CGPoint(x: 84, y: 83)
+
+    /// `name`'s picture (90 pixels, 30 points at 3 a point, drawn at that size) on the blank ring, its ink's box
+    /// centred on the ring's disc: one rule for all three, no face of its own per button.
+    private static func hudIconFace(_ name: String) -> UIImage? {
+        let key = "hudicon_" + name
+        if let cached = faces[key] { return cached }
+        guard let ring = ring?.cgImage, let icon = hudIcons[name]?.cgImage else { return nil }
+        let box = inkBox(icon)
+        let side = CGFloat(ring.width)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
+            UIImage(cgImage: ring).draw(in: CGRect(x: 0, y: 0, width: side, height: side))
+            let origin = CGPoint(x: (discMiddle.x - box.midX).rounded(), y: (discMiddle.y - box.midY).rounded())
+            UIImage(cgImage: icon).draw(in: CGRect(origin: origin, size: CGSize(width: icon.width, height: icon.height)))
+        }
+        guard let cg = image.cgImage else { return nil }
+        let face = UIImage(cgImage: cg, scale: 3, orientation: .up)
+        faces[key] = face
+        return face
+    }
+
+    /// The box round a picture's ink (alpha over 20), in its pixels, top down.
+    private static func inkBox(_ image: CGImage) -> CGRect {
+        let width = image.width, height = image.height
+        var alpha = [UInt8](repeating: 0, count: width * height)
+        let drawn: Bool = alpha.withUnsafeMutableBytes { raw in
+            guard let context = CGContext(data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                          bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+                                          bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return CGRect(x: 0, y: 0, width: width, height: height) }
+        var minX = width, maxX = -1, minY = height, maxY = -1
+        for y in 0..<height {
+            for x in 0..<width where alpha[y * width + x] > 20 {
+                minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+            }
+        }
+        guard maxX >= minX else { return CGRect(x: 0, y: 0, width: width, height: height) }
+        // The context's memory holds the picture's rows top down, as drawn.
+        return CGRect(x: CGFloat(minX), y: CGFloat(minY), width: CGFloat(maxX - minX + 1), height: CGFloat(maxY - minY + 1))
+    }
+
+    /// Art Designer 1's HUD pictures (`chat`, `bag`, `more`, review-02). Not in the repository yet: a debug
+    /// launch loads them from the folder at `TALES_OF_DORLUNE_HUDICONS`, as the weather art is; without it, none.
+    private static let hudIcons: [String: UIImage] = {
+        #if DEBUG
+        guard DebugLaunch.isActive, let folder = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_HUDICONS"] else { return [:] }
+        var out: [String: UIImage] = [:]
+        for name in ["chat", "bag", "more"] {
+            if let data = FileManager.default.contents(atPath: (folder as NSString).appendingPathComponent(name + ".png")),
+               let image = UIImage(data: data, scale: 3) { out[name] = image }
+        }
+        return out
+        #else
+        return [:]
+        #endif
+    }()
 
     /// Art Designer 2's chip pictures (2026-12-08, review-01, 34 points at 3 pixels a point, a point clear
     /// round them): `coin`, `sun`, `moon`, `location_pin`. Nil outside the cartoon HUD.

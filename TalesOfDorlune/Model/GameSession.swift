@@ -512,7 +512,7 @@ final class GameSession {
                                     cape: ItemDef? = nil, weapon: ItemDef? = nil, isHero: Bool = false, allowsTownArt: Bool = true,
                                     cartoonOutfit: String? = nil, key: String) {
         // Paused wearables (`ItemType.pausedWearables`) aren't drawn: the starter outfit instead.
-        let armor = armor.flatMap { $0.type.isPaused ? nil : $0 }
+        let armor = armor.flatMap { $0.isPaused ? nil : $0 }
         let worn = worn.filter { !$0.type.isPaused }
         let cape = cape.flatMap { $0.type.isPaused ? nil : $0 }
         let weapon = weapon.flatMap { $0.type.isPaused ? nil : $0 }
@@ -583,8 +583,10 @@ final class GameSession {
         let style = style(for: look, race: race)
         // Settings > Advanced's Cartoon hero (preview), or debug `cartoon` (`cartoondye=<dye>` on its
         // tunic): the cartoon hero's starter (docs/ai-sprite-test/cartoon-hero).
+        // A cartoon tunic worn (items.json `cartoonDye`: the Ocean Blue Tunic) is the starter in its colours.
         if drawsCartoonHero, plain,
-           let fitting = OutfitArt.shared.cartoonFitting(race: race.id, style: style, look: look, mainDye: DebugLaunch.cartoonDye) {
+           let fitting = OutfitArt.shared.cartoonFitting(race: race.id, style: style, look: look,
+                                                         mainDye: armor?.cartoonDye ?? DebugLaunch.cartoonDye) {
             return fitting
         }
         if let fitting = OutfitArt.shared.fitting(race: race.id, style: style, look: look, outfit: armor, weapon: nil) { return fitting }
@@ -2113,7 +2115,7 @@ final class GameSession {
         guard amount > 0 else { return true }
         // Paused gear (`ItemType.pausedWearables`) isn't found, won or given for now: only an older save's
         // dues and what comes off the hero (`force`) still go in, hidden, taking no room.
-        if !force, content.item(id)?.type.isPaused == true { return false }
+        if !force, content.item(id)?.isPaused == true { return false }
         guard force || amount <= bagSlotsFree else {
             post(L("Your bag is full: {item} left behind.", ["item": content.item(id)?.name ?? id]), .reward)
             return false
@@ -2162,7 +2164,7 @@ final class GameSession {
 
     /// Why the hero can't equip `item`, or nil if they can.
     func equipIssue(_ item: ItemDef) -> String? {
-        if item.type.isPaused { return L("Not worn for now") }
+        if item.isPaused { return L("Not worn for now") }
         if let classes = item.classes, !classes.contains(data.hero.classID) {
             let names = classes.map { content.classDef($0).name }.joined(separator: ", ")
             return L("Only for {classes}", ["classes": names])

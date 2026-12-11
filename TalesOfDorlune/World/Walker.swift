@@ -173,6 +173,10 @@ final class Walker: SKNode {
     private var tagLiftWanted: CGFloat = 0
     /// The most a tag is raised: past it, two names may still touch rather than float off their owner.
     private static let maxTagLift: CGFloat = 48
+    /// Nodes whose `userData["tagKeepOut"]` (a rect from their position, in points) no name may cover: a face-on
+    /// gate's pendant and lintel (`TownFence.FrontalGate.keepOuts`). A name is lifted clear over one, as far as it takes.
+    static let tagKeepOuts = NSHashTable<SKNode>.weakObjects()
+    private static let maxKeepOutLift: CGFloat = 140
 
     /// Keeps the names in `scene` from running into each other (the iOS App Designer's review of 0.9.323:
     /// Willow, Thistle and Mangonutmeg overlapping in landscape, Little Lou's name on the hero's head, the hero's
@@ -189,6 +193,13 @@ final class Walker: SKNode {
             .filter { seen.insetBy(dx: -60, dy: -80).contains($0.foot) }
             .sorted { $0.foot.y < $1.foot.y }
         var taken: [CGRect] = []
+        let keepOuts: [CGRect] = tagKeepOuts.allObjects.compactMap { node in
+            guard node.scene === scene, let parent = node.parent,
+                  let rect = (node.userData?["tagKeepOut"] as? NSValue)?.cgRectValue else { return nil }
+            let origin = parent.convert(CGPoint(x: node.position.x + rect.minX, y: node.position.y + rect.minY), to: scene)
+            let box = CGRect(origin: origin, size: rect.size)
+            return box.intersects(seen.insetBy(dx: -60, dy: -80)) ? box : nil
+        }
         for (walker, foot) in walkers {
             guard let tag = walker.tag, !tag.isHidden, tag.alpha > 0.05 else {
                 walker.addObstacles(to: &taken, in: scene, foot: foot)
@@ -199,12 +210,22 @@ final class Walker: SKNode {
             var box = CGRect(x: foot.x - size.width / 2, y: foot.y + base, width: size.width, height: size.height)
                 .insetBy(dx: 2, dy: 1)
             var lift: CGFloat = 0
+            var overGate = false
             for _ in 0..<6 {
+                if let gate = keepOuts.first(where: { $0.intersects(box) }) {
+                    let raise = gate.maxY - box.minY + 1
+                    lift += raise
+                    box.origin.y += raise
+                    overGate = true
+                    if lift >= maxKeepOutLift { lift = maxKeepOutLift; break }
+                    continue
+                }
                 guard let hit = taken.first(where: { $0.intersects(box) }) else { break }
                 let raise = hit.maxY - box.minY + 1
                 lift += raise
                 box.origin.y += raise
-                if lift >= maxTagLift { lift = maxTagLift; break }
+                // Past a gate's pendant it may go higher than other names push it.
+                if !overGate, lift >= maxTagLift { lift = maxTagLift; break }
             }
             walker.tagLiftWanted = lift
             let ease = CGFloat(min(1, dt * 10))

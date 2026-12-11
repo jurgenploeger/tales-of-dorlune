@@ -30,7 +30,7 @@ extension GameSession {
     /// the count matches what the Bag shows (the designer, 2026-12-07: 7/50 with one item showing).
     var bagSlotsUsed: Int {
         data.inventory.reduce(0) { sum, entry in
-            content.item(entry.key)?.type.isPaused == true ? sum : sum + max(0, entry.value)
+            content.item(entry.key)?.isPaused == true ? sum : sum + max(0, entry.value)
         }
     }
     var bagSlotsFree: Int { max(0, bagSize - bagSlotsUsed) }

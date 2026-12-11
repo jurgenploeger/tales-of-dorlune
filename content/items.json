@@ -321,6 +321,33 @@
       "accent": "#D9B060"
     },
     {
+      "id": "outfit_ocean_blue_tunic",
+      "icon": "shield",
+      "art": "item_outfit_ocean_blue_tunic",
+      "name": "Ocean Blue Tunic",
+      "type": "armor",
+      "level": 2,
+      "price": 80,
+      "stats": {
+        "defense": 4,
+        "hp": 6
+      },
+      "description": "A rich ocean-blue tunic with a pale blue stripe woven above its hem.",
+      "cartoonDye": "ocean_tunic",
+      "recolor": [
+        {
+          "hue": [
+            60,
+            170
+          ],
+          "minSaturation": 0.25,
+          "to": 212,
+          "saturation": 1.0,
+          "value": 0.8
+        }
+      ]
+    },
+    {
       "id": "outfit_traveller",
       "icon": "shield-check",
       "art": "item_outfit_traveller",

@@ -1770,9 +1770,10 @@ final class LandStage {
         // next one's, its height up; its towers by their outline; every gate (a village's too) by its
         // arch's, laid as bands as a building's are.
         if stone {
-            let fence = Set(map.fenceCells)
+            let opened = TownFence.openedEnds(map: map)
+            let walled = map.fenceCells.filter { !opened.contains($0) }, fence = Set(walled)
             var feet: [CGPoint] = []
-            for cell in map.fenceCells {
+            for cell in walled {
                 let middle = map.center(of: cell)
                 feet.append(middle)
                 for next in [GridPoint(col: cell.col + 1, row: cell.row), GridPoint(col: cell.col, row: cell.row + 1)] where fence.contains(next) {
@@ -1794,6 +1795,11 @@ final class LandStage {
 
     /// A gate's shade, cast from each of its columns' own feet along its line (`CanopyShade.addGate`).
     private func addGateShade(_ gate: SKNode) {
+        if let gate = gate as? SKSpriteNode, let whole = gate.userData?["frontalGate"] {
+            // A face-on gate (`TownFence.frontalGate`) casts its whole picture's outline, as a tower does.
+            canopy.add(gate, picture: whole as! CGImage, throughWalls: true)
+            return
+        }
         guard let gate = gate as? SKSpriteNode, let texture = gate.texture,
               let span = (gate.userData?["gateSpan"] as? NSValue)?.cgVectorValue,
               let back = (gate.userData?["gateBack"] as? NSValue)?.cgVectorValue else { return }

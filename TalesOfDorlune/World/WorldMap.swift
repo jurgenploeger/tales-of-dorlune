@@ -279,6 +279,32 @@ nonisolated final class WorldMap: @unchecked Sendable {
     /// The middles of a cave's galleries and tunnels, kept clear of scenery so they stay open.
     private var passages: Set<GridPoint> = []
     private var occupied: Set<GridPoint> = []
+    /// The ground round each town gate's opening, kept bare (`gateYard`): no street decor or scenery in its
+    /// opening or just either side, and no house's lot near enough to show through or over the arch (the
+    /// designers, 2026-12-11: Prismhaven's red mushroom house stood right behind its gate, a planter and
+    /// sunflowers in the opening). Shops' lots keep further off (`lotYard`).
+    private(set) var gateYard: Set<GridPoint> = []
+    /// The wider ground round the gates of `gatesClearOfLots` that no shop's plot takes (AD2, 2026-12-11: Larkspur's
+    /// mushroom house stood in front of its second gate; Design, the same day, for Prismhaven's: its lot shifts, the gate stays).
+    private var lotYard: Set<GridPoint> = []
+    /// Each of those gates' opening on screen: its gap's middle and half the opening's width, in points. Only a lot
+    /// seen through or over the opening moves off the yard (`inGateView`).
+    private var gateViews: [(middle: CGPoint, half: CGFloat)] = []
+    private static let gatesClearOfLots: Set<String> = ["gate_larkspur", "gate_prismhaven"]
+    /// Whether a lot that falls in `lotYard` is moved off it (tests compare with it off, the layout before).
+    nonisolated(unsafe) static var lotsClearOfGates = true
+    /// Tests: say why the plots nearest a moved lot don't take it (`movesExplained`).
+    nonisolated(unsafe) static var explainMoves = false
+    private(set) var movesExplained: [String] = []
+    /// The only lots Design has approved moving off a gate's yard ("<map> <art>@<col>,<row>", where it stood): the rest
+    /// stay where they were till their stills are reviewed (AD1, 2026-12-11: Prismhaven's west-gate lantern shop and
+    /// Larkspur's three lots not approved yet). Tests may widen it.
+    nonisolated(unsafe) static var approvedLotMoves: Set<String> = ["rainbow_city mushroom_house@80,15"]
+    /// How far round a gate's gap its `lotYard` reaches, in cells.
+    nonisolated(unsafe) static var lotYardReach = 6
+    /// The lots moved off a gate's `lotYard`, each from where it would have stood to where it stands; every other
+    /// lot keeps the plot it had (AD1, 2026-12-11: holding the whole yard back reshuffled 28 of Prismhaven's 64).
+    private(set) var movedLots: [(art: String, from: GridPoint, to: GridPoint)] = []
     /// The ground round each boss with a lair, kept before the hills, lakes and scenery are set down
     /// (`reserveLair`), for its lair alone (`isFreeForLair`): a cell leaves it once anything takes it.
     private var lairGround: Set<GridPoint> = []
@@ -875,7 +901,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
     /// never on a passage's middle, and only where it leaves the way round it open (`leavesWayRound`).
     func isFreeForScenery(_ cell: GridPoint, insideFence: Bool = false, blocking: Bool = true) -> Bool {
         guard cell.col >= 1, cell.row >= 1, cell.col < columns - 1, cell.row < rows - 1 else { return false }
-        guard !occupied.contains(cell) else { return false }
+        guard !occupied.contains(cell), !gateYard.contains(cell), !inGateOpening(cell) else { return false }
         // Kept a cell off every passage's middle, nothing in the way stood anywhere once the caves
         // were mazes, their passages all through them (LandPlanTests, 2026-11-21: bare floors).
         if blocking, !passages.isEmpty, passages.contains(cell) || !leavesWayRound(cell) {
@@ -2276,6 +2302,7 @@ nonisolated final class WorldMap: @unchecked Sendable {
         // The town's own buildings first, so the shops below keep clear of them.
         placeOwnBuildings()
 
+        keepGateYards()
         // Shops along the streets: a 3×2 plot a cell back from a street, clear of everything else.
         let frontage = streetFrontage(&rng)
         var used: Set<GridPoint> = []
@@ -2313,6 +2340,10 @@ nonisolated final class WorldMap: @unchecked Sendable {
             }
         }
         let inside: [GridPoint] = ranked.sorted { $0.rank < $1.rank }.map(\.cell)
+        // Lots that fall in a gate's `lotYard`: their plot is held, as before, so every other lot stands where it did,
+        // and they move afterwards, each to the nearest plot clear of the yard.
+        var settled: Set<GridPoint> = []   // the plots of the lots that stay, and of those moved
+        var deferred: [(art: String, anchor: GridPoint, at: Int, footprint: (columns: ClosedRange<Int>, rows: ClosedRange<Int>), standing: Int)] = []
         for art in town.lots ?? [] {
             // A shop drawn at the hero's size (`BuildingScale`) takes a plot as much bigger as it's drawn.
             let factor = BuildingScale.factor(art, in: def.id)
@@ -2328,9 +2359,16 @@ nonisolated final class WorldMap: @unchecked Sendable {
                 dropped.append(art)
                 continue
             }
-            for dc in (footprint.columns.lowerBound - 1)...(footprint.columns.upperBound + 1) {
-                for dr in -1...(footprint.rows.upperBound + 1) { used.insert(GridPoint(col: anchor.col + dc, row: anchor.row + dr)) }
+            let plot = ((footprint.columns.lowerBound - 1)...(footprint.columns.upperBound + 1)).flatMap { dc in
+                (-1...(footprint.rows.upperBound + 1)).map { GridPoint(col: anchor.col + dc, row: anchor.row + $0) }
             }
+            used.formUnion(plot)
+            if Self.lotsClearOfGates, plot.contains(where: lotYard.contains), inGateView(anchor),
+               Self.approvedLotMoves.contains("\(def.id) \(art)@\(anchor.col),\(anchor.row)") {
+                deferred.append((art, anchor, lots.count, footprint, standing))
+                continue
+            }
+            settled.formUnion(plot)
             for dc in footprint.columns {
                 for dr in footprint.rows {
                     occupy(GridPoint(col: anchor.col + dc, row: anchor.row + dr), blocking: true)
@@ -2338,6 +2376,51 @@ nonisolated final class WorldMap: @unchecked Sendable {
                 }
             }
             lots.append((art, anchor))
+        }
+        let candidates = lotFrontage(frontage) + inside
+        for (index, lot) in deferred.enumerated() {
+            // Clear of the gate's opening and the ground just round it (`gateYard`), and out of its view.
+            // Its own old plot is free again; every other lot's plot is held as it stands.
+            let held = settled.union(gateYard)
+            let near = candidates.sorted {
+                hypot(Double($0.col - lot.anchor.col), Double($0.row - lot.anchor.row)) < hypot(Double($1.col - lot.anchor.col), Double($1.row - lot.anchor.row))
+            }
+            let open = { (cell: GridPoint) in !self.occupied.contains(GridPoint(col: cell.col, row: cell.row - 1)) && !self.inGateView(cell, deep: true) }
+            if Self.explainMoves {
+                let lotAt = Dictionary(lots.flatMap { other in (-3...3).flatMap { dc in (-1...3).map { (GridPoint(col: other.anchor.col + dc, row: other.anchor.row + $0), other.art) } } }, uniquingKeysWith: { a, _ in a })
+                for cell in near.prefix(14) {
+                    var why: [String] = []
+                    if inGateView(cell, deep: true) { why.append("in the gate's view") }
+                    if occupied.contains(GridPoint(col: cell.col, row: cell.row - 1)) { why.append("door blocked") }
+                    for dc in lot.footprint.columns { for dr in lot.footprint.rows {
+                        let c = GridPoint(col: cell.col + dc, row: cell.row + dr)
+                        if !contains(c) || ![.ground, .accent].contains(ground[c.row][c.col]) { why.append("\(c.col),\(c.row) not plain ground"); continue }
+                        if gateYard.contains(c) { why.append("\(c.col),\(c.row) gate yard") }
+                        else if held.contains(c) || occupied.contains(c) { why.append("\(c.col),\(c.row) taken" + (lotAt[c].map { " near lot \($0)" } ?? "")) }
+                    } }
+                    if !clearOfTownWall(cell, lot.footprint) { why.append("too near the wall") }
+                    movesExplained.append("\(lot.art) candidate \(cell.col),\(cell.row): " + (why.isEmpty ? "street/edge rule" : Array(Set(why)).sorted().prefix(4).joined(separator: "; ")))
+                }
+            }
+            guard let anchor = near.first(where: { open($0) && self.plotFits($0, lot.footprint, standing: lot.standing, townsfolk: townsfolk, used: held) })
+                ?? near.first(where: { open($0) && self.plotFits($0, lot.footprint, standing: lot.standing, townsfolk: townsfolk, used: held, tight: true) }) else {
+                dropped.append(lot.art)
+                continue
+            }
+            for dc in (lot.footprint.columns.lowerBound - 1)...(lot.footprint.columns.upperBound + 1) {
+                for dr in -1...(lot.footprint.rows.upperBound + 1) {
+                    used.insert(GridPoint(col: anchor.col + dc, row: anchor.row + dr))
+                    settled.insert(GridPoint(col: anchor.col + dc, row: anchor.row + dr))
+                }
+            }
+            for dc in lot.footprint.columns {
+                for dr in lot.footprint.rows {
+                    occupy(GridPoint(col: anchor.col + dc, row: anchor.row + dr), blocking: true)
+                    buildingCells.insert(GridPoint(col: anchor.col + dc, row: anchor.row + dr))
+                }
+            }
+            lots.insert((lot.art, anchor), at: min(lot.at + index, lots.count))
+            movedLots.append((lot.art, lot.anchor, anchor))
         }
         if !dropped.isEmpty { print("BuildingScale: \(def.id) lots placed \(lots.count), no room for \(dropped.joined(separator: " "))") }
         // Street furniture on single cells beside the streets.
@@ -2569,8 +2652,52 @@ nonisolated final class WorldMap: @unchecked Sendable {
         return max(abs(anchor.col - center.col), abs(anchor.row - center.row)) > 3
     }
 
+    /// Marks the ground round each gap in the town's fence (its gate's opening, `TownFence.gaps`) as `gateYard`: 3 cells
+    /// round the gap's middle, as a face-on opening 154 points across reaches about 2.5 cells along a fence.
+    private func keepGateYards() {
+        for (from, to) in TownFence.gaps(fenceCells) {
+            let middle = GridPoint(col: (from.col + to.col) / 2, row: (from.row + to.row) / 2)
+            for dc in -3...3 {
+                for dr in -3...3 { gateYard.insert(GridPoint(col: middle.col + dc, row: middle.row + dr)) }
+            }
+            guard let gate = def.town?.gate, Self.gatesClearOfLots.contains(gate) else { continue }
+            let a = center(of: from), b = center(of: to)
+            let opening = (TownFence.FrontalGate.openings[gate] ?? 0) * TownFence.FrontalGate.fit(gate, from: from, to: to, a: a, b: b)
+            gateViews.append((CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2), opening / 2))
+            let reach = Self.lotYardReach
+            for dc in -reach...reach {
+                for dr in -reach...reach { lotYard.insert(GridPoint(col: middle.col + dc, row: middle.row + dr)) }
+            }
+        }
+    }
+
+    /// Whether a lot anchored at `anchor` stands in a gate's view: its middle within `gateViewSide` of the gap's
+    /// middle across the screen, and within `gateViewDepth` up or down it, so its picture shows
+    /// through the opening or in front of it. A lot beside the gate stays where it is.
+    /// `deep`: anywhere in the opening's column, however far back (where a moved lot may not go: sideways, not deeper).
+    /// A moved lot clears the whole opening: its middle at least the opening's half and a house's half (`houseHalf`) aside.
+    private func inGateView(_ anchor: GridPoint, deep: Bool = false) -> Bool {
+        let spot = center(of: anchor)
+        if deep { return gateViews.contains { abs(spot.x - $0.middle.x) < $0.half + Self.houseHalf && spot.y - $0.middle.y > -Self.gateViewSide } }
+        return gateViews.contains { abs(spot.x - $0.middle.x) < Self.gateViewSide && abs(spot.y - $0.middle.y) < Self.gateViewDepth }
+    }
+    private static let houseHalf: CGFloat = 80
+    /// Nothing that stands up (a tree, a bush, a planter) right behind a face-on gate's opening or its pillars
+    /// (`pillarSide` past the opening's half), so the opening reads clear (Design, 2026-12-11: a bush and flowers
+    /// in the opening, a bush over the left pillar, a cherry behind the lintel).
+    func inGateOpening(_ cell: GridPoint) -> Bool {
+        let spot = center(of: cell)
+        return gateViews.contains { abs(spot.x - $0.middle.x) < $0.half + Self.pillarSide && spot.y - $0.middle.y > -Self.gateViewSide && spot.y - $0.middle.y < Self.openingDepth }
+    }
+    private static let pillarSide: CGFloat = 96   // the pillar and a crown's half
+    private static let openingDepth: CGFloat = 260
+    /// Half the column a lot's middle must stand in to fill a gate's view: about the pendant's width either side of
+    /// the opening's middle (a lot centred there fills the opening; one 90 points or more aside shows beside it).
+    private static let gateViewSide: CGFloat = 60
+    private static let gateViewDepth: CGFloat = 240
+
     private func isFreeForTownDecor(_ cell: GridPoint) -> Bool {
-        contains(cell) && ground[cell.row][cell.col] == .ground && !occupied.contains(cell)
+        !gateYard.contains(cell) && !inGateOpening(cell) && contains(cell) && ground[cell.row][cell.col] == .ground && !occupied.contains(cell)
             && !(-1...1).contains { dc in (-1...1).contains { dr in occupied.contains(GridPoint(col: cell.col + dc, row: cell.row + dr)) } }
     }
 

@@ -248,6 +248,10 @@ enum HUDStyle {
     /// Room above and below a title on a window's bar (`WindowTitle`), more above where the frame covers it.
     static let barTitleTop: CGFloat = 16
     static let barTitleBottom: CGFloat = 11
+    /// Every window's title bar is this tall, with or without tabs (they stand in a row of their own under
+    /// it, `PageTabs`), in either orientation, so the title, the close button and the page under it never
+    /// move from one window to the next (Jurgen, 2026-12-11).
+    static let headerHeight: CGFloat = 48
     static let windowRadius: CGFloat = 22
     /// A window's shape.
     static var windowShape: RoundedRectangle { RoundedRectangle(cornerRadius: windowRadius, style: .continuous) }
@@ -498,9 +502,10 @@ struct WindowTitle: View {
                 .font(HUDStyle.title(bar ? 17 : 18))
                 .foregroundStyle(bar ? PaperInk(glass: HUDStyle.barText, paper: HUDStyle.barText) : HUDStyle.textGold)
                 .shadow(color: bar ? HUDStyle.barTextShadow : .clear, radius: 0, x: 0, y: 1.5)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                .fixedSize(horizontal: false, vertical: true)
+                // On the bar one line, shrinking rather than wrapping, so the bar is always `headerHeight`.
+                .lineLimit(bar ? 1 : 2)
+                .minimumScaleFactor(bar ? 0.7 : 0.8)
+                .fixedSize(horizontal: false, vertical: !bar)
             if let badge {
                 // White on the bar's own deep blue, as an app's badge is.
                 Text(badge)
@@ -524,8 +529,9 @@ struct WindowTitle: View {
             .padding(.trailing, OrangeCloseButton.room + 8 + trailingRoom)
             // A taller bar, the title in its middle as it looks (Jurgen, 2026-12-09: the bar a bit taller,
             // the title sat high): the frame's honey edge covers the bar's top few points, so more above.
-            .padding(.top, bar ? HUDStyle.barTitleTop : 14)
-            .padding(.bottom, bar ? HUDStyle.barTitleBottom : 0)
+            // One height for every bar (`HUDStyle.headerHeight`), the title a little below its middle.
+            .frame(height: bar ? HUDStyle.headerHeight - (HUDStyle.barTitleTop - HUDStyle.barTitleBottom) : nil)
+            .padding(.top, bar ? HUDStyle.barTitleTop - HUDStyle.barTitleBottom : 14)
             .background { if bar { WindowBar(sageInlay: sageInlay) } }
             .accessibilityAddTraits(.isHeader)
             .preference(key: WindowCloseKey.self, value: onClose.map { WindowCloseKey.Action(run: $0) })

@@ -81,6 +81,7 @@ struct ProfileWindow: View {
     private var window: some View {
         let species = companion
         return VStack(spacing: 0) {
+            WindowTitle(person.name)
             // Hero and Skills, and Companion when they bring one along.
             PageTabs(page: $page, title: { $0.title },
                      shown: species != nil ? ProfilePage.allCases : [.hero, .skills])

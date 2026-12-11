@@ -10618,6 +10618,25 @@
       }
     },
     {
+      "id": "item_outfit_ocean_blue_tunic",
+      "kind": "item",
+      "derive": {
+        "from": "item_cloth_tunic",
+        "recolor": [
+          {
+            "hue": [
+              0,
+              60
+            ],
+            "minSaturation": 0.05,
+            "to": 212,
+            "saturation": 2.2,
+            "value": 0.75
+          }
+        ]
+      }
+    },
+    {
       "id": "item_outfit_traveller",
       "kind": "item",
       "derive": {

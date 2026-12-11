@@ -442,10 +442,9 @@ struct NPCDialogView: View {
                 // closing a modal like this, it should also close the conversation box with the character").
                 .onTapGesture(perform: onClose)
             VStack(spacing: 0) {
+                WindowTitle(npc.name)
                 if shop {
                     PageTabs(page: $shopPage, title: { $0.title })
-                } else {
-                    WindowTitle(npc.name)
                 }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
@@ -687,7 +686,7 @@ private struct ShopPanel: View {
     /// The wares by kind, as the Bag's shelves are (items, gear, materials), each a group of its own
     /// (the user, 2026-11-11: "I like this grouping of content to make everything more scannable").
     private var buyList: some View {
-        ForEach(WareShelf.of(stock.compactMap { session.content.item($0) }.filter { !$0.type.isPaused })) { shelf in
+        ForEach(WareShelf.of(stock.compactMap { session.content.item($0) }.filter { !$0.isPaused })) { shelf in
             SectionTitle(text: shelf.shelf.title, detail: "\(shelf.items.count)")
             GroupedRows(shelf.items) { buyRow($0) }
         }
@@ -758,7 +757,7 @@ private struct ShopPanel: View {
     /// Everything in your bag the shop will take, at half price. What you're wearing stays on.
     @ViewBuilder
     private var sellList: some View {
-        let items = session.sellableItems.filter { !$0.type.isPaused }
+        let items = session.sellableItems.filter { !$0.isPaused }
         if items.isEmpty {
             Text(L("Nothing to sell. Monsters drop materials, and gear you've outgrown can come here."))
                 .font(HUDStyle.font(11))
@@ -1363,7 +1362,7 @@ private struct QuestCompleteCard: View {
     /// Items in reward order, repeats counted.
     private var loot: [(id: String, count: Int)] {
         var result: [(id: String, count: Int)] = []
-        for id in quest.reward.items ?? [] where session.content.item(id)?.type.isPaused != true {
+        for id in quest.reward.items ?? [] where session.content.item(id)?.isPaused != true {
             if let index = result.firstIndex(where: { $0.id == id }) {
                 result[index].count += 1
             } else {
@@ -1506,7 +1505,7 @@ private struct SpeakerPlaque: View {
 
 
 /// The speaker's name tab over the parchment box (`NPCDialogView.bubble`): rounded top corners and feet that flare
-/// out along the box's top edge with reverse curves, as `FlaredTab` does for a window's tabs. Its frame's foot is
+/// out along the box's top edge with reverse curves, as a window's folder tabs once did. Its frame's foot is
 /// the box's top edge; the fill runs a little below it so the box's line doesn't show under the tab, and the
 /// line is the box's own width and colour, centred on the box's.
 private struct NameTab: View {

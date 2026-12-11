@@ -928,7 +928,8 @@ for item in items.values():
           and all(isinstance(c, str) and HEX.fullmatch(c) for c in palette),
           f"{where} requires six RGB palette colours")
     check(art.get(item.get("art"), {}).get("kind") == "item", f"{where} needs an inventory icon")
-check(set(leg_sources) == {i["id"] for i in items.values() if i["type"] == "armor" and "outfit" not in i},
+check(set(leg_sources) == {i["id"] for i in items.values()
+                           if i["type"] == "armor" and "outfit" not in i and "cartoonDye" not in i},
       "each body armour must have one matching leg item")
 
 # Outfits (items.json `outfit`, OutfitArt, tools/outfit_art.py): body wear in the armour slot drawn as one
@@ -999,6 +1000,17 @@ for item in items.values():
                         if pose == "idle" and heading in ("E", "SE", "S", "SW", "W") and key not in OUTFIT_BLINK_OWED:
                             check(bool(boxes), f"{where} {key} shows a face but has no eyes to blink")
 hair_ids = set(json.loads((OUTFITS / "hair-dyes.json").read_text())) if outfit_manifest else set()
+# A cartoon tunic (items.json `cartoonDye`) is the cartoon starter in colours of its own (outfits.json `tunics`).
+cartoon_tunics = outfit_manifest.get("outfits", {}).get("cartoon_starter", {}).get("tunics", {})
+for item in items.values():
+    tunic = item.get("cartoonDye")
+    if tunic is None:
+        continue
+    entry = cartoon_tunics.get(tunic, {})
+    check(item["type"] == "armor" and len(entry.get("main", [])) == 4
+          and all(re.fullmatch(r"[0-9a-fA-F]{6}", c) for c in entry.get("main", []) + [entry.get("hem", "000000")])
+          and len(entry.get("rows", [0, 0])) == 2,
+          f"item {item['id']} → cartoonDye {tunic} needs armour and outfits.json cartoon_starter tunics.{tunic}: four main shades, hem and rows")
 for name, entry in outfit_manifest.get("outfits", {}).items():
     hair_file = OUTFITS / f"{entry.get('hair', 'hair-dyes')}.json"
     check(hair_file.is_file() and set(json.loads(hair_file.read_text())) == hair_ids,

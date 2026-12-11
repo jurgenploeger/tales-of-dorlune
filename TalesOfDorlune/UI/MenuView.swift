@@ -205,11 +205,13 @@ extension MenuView {
         withAnimation(ModalMotion.fade) { explaining = text }
     }
 
-    /// The window's tabs: its pages, or its own name alone when it has just the one.
+    /// The window's title bar, the same height in every window (`HUDStyle.headerHeight`), and under it
+    /// its pages' tabs in a row of their own where it has pages (Jurgen, 2026-12-11).
     @ViewBuilder
     private var tabs: some View {
         switch window {
         case .character:
+            WindowTitle(window.title)
             // A path to choose (at a guild master) or better gear, or a skill point to spend.
             // No Titles page while titles are paused (`GameSession.titlesPaused`).
             PageTabs(page: $characterPage, title: { $0.title },
@@ -221,8 +223,10 @@ extension MenuView {
                 }
             }
         case .companions:
+            WindowTitle(window.title)
             PageTabs(page: $companionsPage, title: { $0.title })
         case .quests:
+            WindowTitle(window.title)
             // A quest to report back on, or a bounty or the bonus to claim.
             PageTabs(page: $questsPage, title: { $0.title }) { page in
                 switch page {
@@ -235,11 +239,11 @@ extension MenuView {
                 }
             }
         case .settings:
+            WindowTitle(window.title)
             PageTabs(page: $settingsPage, title: { $0.title })
         case .friends:
             // How many friends you have, a badge after the name.
             WindowTitle(window.menuTitle, badge: session.friends.isEmpty ? nil : "\(session.friends.count)")
-                .padding(.bottom, 2)
         case .bag:
             // How full the bag is after its name (playtesting 2026-10-26: "add the x/50 behind the big
             // 'Inventory' title"): 50 slots, one for every item (`GameSession+Bank`); coins take none.
@@ -247,7 +251,6 @@ extension MenuView {
             WindowTitle(window.menuTitle, badge: "\(session.bagSlotsUsed)/\(session.bagSize)",
                         badgeFill: session.bagSlotsFree == 0 ? HUDStyle.orange : nil)
                 .accessibilityValue(L("{used} of {slots} slots", ["used": session.bagSlotsUsed, "slots": session.bagSize]))
-                .padding(.bottom, 2)
         }
     }
 
@@ -321,14 +324,16 @@ extension MenuView {
 
 // MARK: - Tabs
 
-/// A window's tabs along its top, its pages' names and nothing else (playtesting 2026-10-26: "The tabs
-/// don't need icons and shouldn't get truncated. If it doesn't fit, there should just be a horizontal
-/// scroll"): folder tabs on the window's title bar (`WindowBar`; the user, 2026-11-10: "We can have the
-/// title bars with the tabs"), the one you're on the window's own glass with its name in gold, joined
-/// to the page under it, the others sunk into the bar; each name in full, the row scrolling sideways
-/// when they don't all fit (the one you're on kept in view), clear of the close button over the
-/// window's corner. One you're not on wears the HUD's gold dot when something there waits for you
-/// (`waiting`). The pages are a nonisolated enum (its raw value is the debug name, `sub=skills`).
+/// A window's tabs, its pages' names and nothing else (playtesting 2026-10-26: "The tabs don't need
+/// icons and shouldn't get truncated. If it doesn't fit, there should just be a horizontal scroll"), in
+/// a row of their own under the window's title bar, never on it (Jurgen, 2026-12-11: every window's
+/// header the same height with or without tabs, `HUDStyle.headerHeight`). The row is a chocolate strip
+/// with rounded ends (`PageTabs.radius`), inset as the window's content is; the tab you're on a cream
+/// pill inside it, rounded concentrically, its name in gold, sliding from tab to tab as you switch. Each
+/// name in full, the row scrolling sideways when they don't all fit (the one you're on kept in view),
+/// a chevron at a side with tabs hidden past it. One you're not on wears the HUD's gold dot when
+/// something there waits for you (`waiting`). The pages are a nonisolated enum (its raw value is the
+/// debug name, `sub=skills`).
 struct PageTabs<Page: Hashable & CaseIterable>: View {
     @Binding var page: Page
     let title: (Page) -> String
@@ -338,27 +343,32 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
     var waiting: (Page) -> Bool = { _ in false }
     /// Where each tab is in the strip as it shows now, for the chevrons to find the first hidden.
     @State private var frames: [Page: CGRect] = [:]
-    /// Where each tab is in the row of tabs itself (scrolling with it), for the one you're on's glass
-    /// (`highlight`).
+    /// Where each tab is in the row of tabs itself (scrolling with it), for the one you're on's pill.
     @State private var places: [Page: CGRect] = [:]
     @State private var shownWidth: CGFloat = 0
     @Environment(\.pageMotion) private var motion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// The strip's height, its ends' round, how far the pill stands in from its edge, and the gap above
+    /// it under the title bar: the same in every window, so a tabbed window's page always starts as low.
+    static var height: CGFloat { 40 }
+    static var radius: CGFloat { 14 }
+    static var pillInset: CGFloat { 4 }
+    static var gap: CGFloat { 10 }
+    /// How much a tab row takes under the header, gap included.
+    static var rowHeight: CGFloat { gap + height }
+
     /// The pages in order.
     private var pages: [Page] { shown ?? Array(Page.allCases) }
 
     var body: some View {
+        let track = RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
         ScrollViewReader { reader in
-            // Faded at an edge with more tabs past it, a chevron there (`SideScroll`): tapped, the
-            // nearest tab hidden that way scrolls into the middle.
             SideScroll(step: { edge in
                 guard let next = hidden(toward: edge) else { return }
                 withAnimation(.easeOut(duration: 0.25)) { reader.scrollTo(next, anchor: .center) }
-            }, chevronTop: TabEdge.inset / 2) {
-                // Standing on the bar's foot, the one you're on a little taller, the others only their
-                // names on the bar, a faint upright line between two of them.
-                HStack(alignment: .bottom, spacing: 0) {
+            }) {
+                HStack(spacing: 0) {
                     ForEach(Array(pages.enumerated()), id: \.element) { index, item in
                         tab(item)
                             .id(item)
@@ -366,26 +376,19 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
                             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.row)) } action: { places[item] = $0 }
                             .overlay(alignment: .trailing) {
                                 if index + 1 < pages.count, item != page, pages[index + 1] != page {
-                                    // A faint line between two closed tabs.
-                                    Rectangle().fill(HUDStyle.barText.opacity(0.25)).frame(width: 1, height: 18)
-                                        .padding(.bottom, 4)
-                                        .offset(x: 1.5)
+                                    // A faint line between two tabs you're not on.
+                                    Rectangle().fill(HUDStyle.barText.opacity(0.25)).frame(width: 1, height: 16)
+                                        .offset(x: 0.5)
                                 }
                             }
                     }
                 }
-                // In from the window's side past the page's rounded corner (`PageCorner`), so the first
-                // tab, when it's the one you're on, flares out of the corner's round straight into its
-                // own (the user, 2026-11-16: "the first tab should be more inserted so it also shows the
-                // rounded corner in the bottom left"); the last clear of the close button's room.
                 .coordinateSpace(name: Self.row)
-                // The one you're on's glass, one piece that slides from tab to tab as you switch (the
-                // user, 2026-11-16: "The tabs should slide between each other when you click on one
-                // another"), under their names.
+                // The one you're on's pill, one piece that slides from tab to tab as you switch (the user,
+                // 2026-11-16: "The tabs should slide between each other when you click on one another").
                 .background(alignment: .topLeading) { highlight }
-                .padding(.leading, PageFillet.side + FlaredTab.flare)
-                .padding(.trailing, OrangeCloseButton.room + 8)
-                .padding(.top, TabEdge.top)
+                .padding(.horizontal, Self.pillInset)
+                .frame(height: Self.height)
             }
             .coordinateSpace(name: Self.strip)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { shownWidth = $0 }
@@ -394,30 +397,15 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
                 withAnimation(.easeOut(duration: 0.2)) { reader.scrollTo(page, anchor: .center) }
             }
         }
-        // The bar, transparent under the tabs; and the page's light edge along its foot, from the
-        // page's top corners (`PageCorner`) to the feet of the tab you're on's flares, and on from
-        // them: not under them, where it doubled their line (playtesting 2026-11-16).
-        .background {
-            WindowBar(foot: false)
-                .overlay {
-                    // Its gap follows the tab you're on as it slides (`BarLine`).
-                    BarLine(gap: frames[page].map { $0.minX - FlaredTab.flare } ?? 0,
-                            gapEnd: frames[page].map { $0.maxX + FlaredTab.flare } ?? 0)
-                        .stroke(HUDStyle.frameLight.opacity(0.8), lineWidth: 1.5)
-                    .allowsHitTesting(false)
-                }
+        .frame(height: Self.height)
+        .background { track.fill(HUDStyle.barGradient) }
+        .clipShape(track)
+        .overlay {
+            track.strokeBorder(HUDStyle.frameMid, lineWidth: 1.5)
+                .allowsHitTesting(false)
         }
-        // The page's top corners, rounded where its edge meets the bar's foot (the user, 2026-11-16:
-        // "If another tab than the first is selected, there should be a corner radius like this"),
-        // hanging under the bar, their line level with the bar's (`PageFillet.lift`).
-        .overlay(alignment: .bottomLeading) {
-            PageCorner(edge: .leading).offset(y: PageFillet.radius - PageFillet.lift)
-        }
-        .overlay(alignment: .bottomTrailing) {
-            PageCorner(edge: .trailing).offset(y: PageFillet.radius - PageFillet.lift)
-        }
-        // Over the page under it, where its corners hang.
-        .zIndex(1)
+        .padding(.horizontal, HUDStyle.windowInset)
+        .padding(.top, Self.gap)
     }
 
     /// The strip as it shows, for the tabs' frames (`frames`).
@@ -425,18 +413,18 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
     /// The row of tabs, for where each stands in it (`places`).
     private static var row: String { "PageTabs.row" }
 
-    /// The glass of the tab you're on, where it stands in the row: flaring at its foot into the bar,
-    /// edged light up its sides and over its top.
+    /// The pill of the tab you're on, where it stands in the row: the page's own cream, edged in honey,
+    /// its ends rounded concentrically with the strip's.
     @ViewBuilder
     private var highlight: some View {
         if let place = places[page] {
-            // The page's own paper, flaring into the bar, edged in honey (direction B, the user, 2026-12-05).
+            let pill = RoundedRectangle(cornerRadius: Self.radius - Self.pillInset, style: .continuous)
             ZStack {
-                FlaredTab().fill(HUDStyle.glassTop)
-                FlaredTab(open: true).stroke(HUDStyle.frameMid, lineWidth: 1.5)
+                pill.fill(HUDStyle.glassTop)
+                pill.strokeBorder(HUDStyle.frameMid, lineWidth: 1.5)
             }
-                .frame(width: place.width + 2 * FlaredTab.flare, height: place.height)
-            .offset(x: place.minX - FlaredTab.flare, y: place.minY)
+            .frame(width: place.width, height: Self.height - 2 * Self.pillInset)
+            .offset(x: place.minX, y: Self.pillInset)
             .allowsHitTesting(false)
         }
     }
@@ -466,33 +454,18 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
                 .font(HUDStyle.title(13))
                 .lineLimit(1)
                 .fixedSize()
-                // The one you're on in gold on the glass; the others in the title bar's lettering
-                // (`HUDStyle.barText`), readable on its light blue.
+                // The one you're on in gold on its cream pill; the others in the title bar's lettering
+                // on the strip's chocolate.
                 .foregroundStyle(selected ? HUDStyle.textGold : PaperInk(glass: HUDStyle.barText, paper: HUDStyle.barText))
                 .shadow(color: selected ? .clear : HUDStyle.barTextShadow, radius: 0, x: 0, y: 1.5)
-                .padding(.horizontal, 13)
-                // Every tab as tall, so a name stays where it is as the glass slides under it (the user,
+                .padding(.horizontal, 14)
+                // Every tab as tall, so a name stays where it is as the pill slides under it (the user,
                 // 2026-11-16: "The labels shouldn't move in y position from inactive and active").
-                .padding(.vertical, 10)
-                .background {
-                    // The one you're on flares out at its foot, its bottom corners rounded the other way
-                    // into the bar (the user, 2026-11-11: "The bottom of the tabs should have rounded
-                    // corners that are inverted to the other side"), so it runs into the page as a
-                    // folder's tab does.
-                    // None of its own: the one you're on's glass slides under it (`highlight`); the others
-                    // have none, their names on the bar (the user, 2026-11-16: "the inactive tabs
-                    // shouldn't have a tab fill, just transparent").
-                    EmptyView()
-                }
-                .overlay {
-                    // A light edge up its sides, over its top and out along its flares; none along its
-                    // foot, where it's the page's. One you're not on edged faintly in the bar's dark.
-                    EmptyView()
-                }
+                .frame(height: Self.height)
                 .overlay(alignment: .topTrailing) {
                     if marked {
-                        NoticeDot(size: 12)
-                            .offset(x: 2, y: -2)
+                        NoticeDot(size: 10)
+                            .offset(x: -2, y: 4)
                     }
                 }
                 .contentShape(Rectangle())
@@ -500,48 +473,6 @@ struct PageTabs<Page: Hashable & CaseIterable>: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityValue(marked ? L("Something to do") : "")
-    }
-}
-
-extension PageTabs {
-    /// A folder tab: round at the top, square where it stands on the bar's foot.
-    fileprivate static var tabShape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: TabEdge.radius, bottomLeadingRadius: 0, bottomTrailingRadius: 0,
-                               topTrailingRadius: TabEdge.radius, style: .circular)
-    }
-}
-
-/// The tab you're on (`PageTabs`), drawn `flare` wider on each side than the tab: round at the top,
-/// and at its foot its corners rounded the other way, curving out into the bar it stands on. `open`:
-/// its edge only, for the stroke, with no line along its foot.
-private nonisolated struct FlaredTab: Shape {
-    /// 12 (Jurgen, 2026-12-09: the inverse curved corners where the tab meets the page should show; at 6 they were lost).
-    static let flare: CGFloat = 12
-    var open = false
-    /// Whether it flares at its left: not the first tab, which stands at the window's side and runs
-    /// straight down into the page's (then drawn no wider than the tab on that side).
-    var leading = true
-
-    func path(in rect: CGRect) -> Path {
-        let flare = Self.flare, radius = TabEdge.radius
-        // Inside by half the stroke's width at the top and sides, so a stroke stays on it.
-        let left = rect.minX + (leading ? flare : 0) + 0.75, right = rect.maxX - flare - 0.75, top = rect.minY + 0.75
-        // Its line ends on the middle of the page's line along the bar's foot (1.5 wide), not under it.
-        let bottom = open ? rect.maxY - 0.75 : rect.maxY
-        var path = Path()
-        // Round arcs, as the window's corners are, the flares as the top's turned the other way.
-        if leading {
-            path.move(to: CGPoint(x: rect.minX, y: bottom))
-            path.addArc(tangent1End: CGPoint(x: left, y: bottom), tangent2End: CGPoint(x: left, y: top), radius: flare)
-        } else {
-            path.move(to: CGPoint(x: left, y: bottom))
-        }
-        path.addArc(tangent1End: CGPoint(x: left, y: top), tangent2End: CGPoint(x: right, y: top), radius: radius)
-        path.addArc(tangent1End: CGPoint(x: right, y: top), tangent2End: CGPoint(x: right, y: bottom), radius: radius)
-        path.addArc(tangent1End: CGPoint(x: right, y: bottom), tangent2End: CGPoint(x: rect.maxX, y: bottom), radius: flare)
-        path.addLine(to: CGPoint(x: rect.maxX, y: bottom))
-        if !open { path.closeSubpath() }
-        return path
     }
 }
 
@@ -612,114 +543,6 @@ extension View {
 
     func pageSlide(_ page: some Hashable) -> some View {
         modifier(SlidingPage(page: page))
-    }
-}
-
-/// The page's light edge along the bar's foot under a window's tabs (`PageTabs`): from the page's top
-/// corners (`PageFillet.side` in from each side), with a gap from `gap` to `gapEnd` where the tab
-/// you're on stands, which slides as it does (`animatableData`). No gap where both are 0.
-private nonisolated struct BarLine: Shape {
-    var gap: CGFloat
-    var gapEnd: CGFloat
-
-    var animatableData: AnimatablePair<CGFloat, CGFloat> {
-        get { AnimatablePair(gap, gapEnd) }
-        set {
-            gap = newValue.first
-            gapEnd = newValue.second
-        }
-    }
-
-    func path(in rect: CGRect) -> Path {
-        let y = rect.maxY - 0.75
-        let from = PageFillet.side, to = rect.width - PageFillet.side
-        let runs = gapEnd > gap ? [(from, min(to, gap)), (max(from, gapEnd), to)] : [(from, to)]
-        var path = Path()
-        for (start, end) in runs where end > start {
-            path.move(to: CGPoint(x: start, y: y))
-            path.addLine(to: CGPoint(x: end, y: y))
-        }
-        return path
-    }
-}
-
-/// A page's top corner under its window's tabs (`PageTabs`): the bar's light blue round the outside
-/// of a quarter round `PageFillet.radius` across, and the page's light edge along it, from the bar's
-/// foot down to the window's side (inside its frame), where the frame's own edge runs on.
-private struct PageCorner: View {
-    let edge: HorizontalEdge
-
-    var body: some View {
-        ZStack {
-            PageFillet(edge: edge, open: false).fill(HUDStyle.chocolate[1])
-            PageFillet(edge: edge, open: true).stroke(HUDStyle.frameLight.opacity(0.8), lineWidth: 1.5)
-        }
-        .frame(width: PageFillet.side, height: PageFillet.radius)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
-/// `PageCorner`'s shape, top down: the bar's colour outside the round, or with `open` the round
-/// alone, for the line. Drawn for the left, mirrored for the right.
-private nonisolated struct PageFillet: Shape {
-    /// The corner's round (the user's, 2026-11-16: 16), and how far in from the window's edge its line
-    /// comes down: onto the frame's light bevel (`HUDStyle.frame`, 3 wide), so it runs on into the
-    /// window's light border (the user, 2026-11-16: "the line all the way on the left should go into
-    /// the light border line of the modal"; ending inside the frame, the frame's dark inner line cut it off).
-    static let radius: CGFloat = 16
-    static let frameWidth: CGFloat = 1.5
-    /// How far in from the window's side the page's edge along the bar's foot begins.
-    static var side: CGFloat { frameWidth + radius }
-    /// How far up into the bar it reaches: its line's width, so its line lies on the bar's own along
-    /// its foot (hung just under it, it showed a step below the line, playtesting 2026-11-16).
-    static let lift: CGFloat = 1.5
-
-    let edge: HorizontalEdge
-    let open: Bool
-
-    func path(in rect: CGRect) -> Path {
-        let r = Self.radius, inner = Self.frameWidth
-        let line: CGFloat = open ? 0.75 : 0
-        var path = Path()
-        path.move(to: CGPoint(x: inner + line, y: rect.maxY))
-        path.addArc(tangent1End: CGPoint(x: inner + line, y: line), tangent2End: CGPoint(x: inner + r, y: line), radius: r - line)
-        path.addLine(to: CGPoint(x: inner + r, y: line))
-        if !open {
-            path.addLine(to: CGPoint(x: inner + r, y: 0))
-            path.addLine(to: CGPoint(x: 0, y: 0))
-            path.addLine(to: CGPoint(x: 0, y: rect.maxY))
-            path.closeSubpath()
-        }
-        guard edge == .trailing else { return path }
-        return path.applying(CGAffineTransform(translationX: rect.width, y: 0).scaledBy(x: -1, y: 1))
-    }
-}
-
-/// A folder tab's edge (`PageTabs`): up its left side, over its top and down its right, open along
-/// its foot.
-private nonisolated struct TabEdge: Shape {
-    /// How far the tabs stand in from the window's top and side.
-    static let inset: CGFloat = 10
-    /// How far the tabs stand down from the window's top: a little more than from its side, so the bar is
-    /// taller and the close button over its corner clears the tabs (Jurgen, 2026-12-08: "The tab bar should
-    /// be slightly larger so it won't clash with the close button").
-    static let top: CGFloat = 14
-    /// A tab's top corners: the window's own (`HUDStyle.windowRadius`, 22) less how far in the tabs
-    /// stand (`inset`), so the first tab's corner runs alongside the window's, the same distance off
-    /// all the way round (the user, 2026-11-11: "Have the tabs rounded corners the right corner based
-    /// on the inset in the modal").
-    static let radius: CGFloat = 22 - TabEdge.inset
-
-    func path(in rect: CGRect) -> Path {
-        // Inside the tab by half the line's width, so the stroke stays on it.
-        let left = rect.minX + 0.75, right = rect.maxX - 0.75, top = rect.minY + 0.75, radius = Self.radius
-        var path = Path()
-        path.move(to: CGPoint(x: left, y: rect.maxY))
-        path.addArc(tangent1End: CGPoint(x: left, y: top), tangent2End: CGPoint(x: right, y: top), radius: radius)
-        path.addArc(tangent1End: CGPoint(x: right, y: top), tangent2End: CGPoint(x: right, y: rect.maxY), radius: radius)
-        path.addLine(to: CGPoint(x: right, y: rect.maxY))
-        return path
     }
 }
 
@@ -1094,7 +917,7 @@ private struct PaperDoll: View {
     static let low = radius * CGFloat(ring.map { sin($0.angle * Double.pi / 180) }.max() ?? 1)
 
     /// The slots shown: none of the paused wearables' (`ItemType.pausedWearables`).
-    static var shownRing: [(slot: ItemType, angle: Double)] { ring.filter { !$0.slot.isPaused } }
+    static var shownRing: [(slot: ItemType, angle: Double)] { ring.filter { !$0.slot.isPaused || Content.shared.wornWhilePaused.contains($0.slot) } }
     /// How far the shown slots and the hero (128 high) reach above and below the ring's middle: with
     /// wearables paused only the weapon's is left, and the frame shrinks to it (on a phone held on its
     /// side the fixed frame pushed the name and race off the page, the designer, 2026-12-07).
@@ -1199,7 +1022,7 @@ struct WornDoll: View {
                 .frame(width: radius * 2, height: radius * 2)
             WalkingSprite(art: art, size: 128, weapon: weapon)
                 .background(Circle().fill(HUDStyle.well))
-            ForEach(PaperDoll.ring.filter { !$0.slot.isPaused }, id: \.slot) { place in
+            ForEach(PaperDoll.shownRing, id: \.slot) { place in
                 let angle = place.angle * Double.pi / 180
                 piece(place.slot)
                     .frame(width: slot.width, height: slot.height)
@@ -2183,7 +2006,7 @@ private struct BagTab: View {
             // Equipment and Materials sections should not exist, it's all the same"); the chips narrow it.
             let searching = !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || wearableOnly
             let kinds = session.bagItems.filter { item in
-                !item.type.isPaused && shelf.holds(item) && (!wearableOnly || (ItemType.equipmentSlots.contains(item.type) && session.equipIssue(item) == nil))
+                !item.isPaused && shelf.holds(item) && (!wearableOnly || (ItemType.equipmentSlots.contains(item.type) && session.equipIssue(item) == nil))
             }
             let shown = ItemFinder.arrange(kinds, search: search, sort: sort, session: session)
             // Unfiltered, the room left after them too, a faint empty slot for each free one (the user's UI
@@ -2928,7 +2751,7 @@ struct QuestRewardsView: View {
     private var items: [RewardItem] {
         var result: [RewardItem] = []
         for id in quest.reward.items ?? [] {
-            guard let item = session.content.item(id), !item.type.isPaused else { continue }
+            guard let item = session.content.item(id), !item.isPaused else { continue }
             if let index = result.firstIndex(where: { $0.id == id }) {
                 result[index].count += 1
             } else {
