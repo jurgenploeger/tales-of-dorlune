@@ -5357,6 +5357,9 @@ struct LandPlanTests {
                 }
             }
             #expect(changed == map.movedLots.count, "\(id): \(changed) lots changed for \(map.movedLots.count) moved")
+            // What's drawn stands where the map has it (0.9.349 drew a moved lot on its old plot).
+            let drawn = plan.lots.map { "\($0.art)@\($0.cell.col),\($0.cell.row)" }
+            #expect(drawn == now, "\(id): lots drawn \(drawn.filter { !now.contains($0) }) but standing \(now.filter { !drawn.contains($0) })")
             // Every cell you can walk to from each gate's opening, eight ways round (as `WorldMap.route` steps).
             for (from, to) in TownFence.gaps(map.fenceCells) {
                 let steps = max(abs(to.col - from.col), abs(to.row - from.row))

@@ -124,7 +124,16 @@ final class LandPlanner {
     /// Takes away what the plan set down on the bare ground round the town's gates (`WorldMap.keptBareByGate`),
     /// after the rest is planned, so nothing else moves (`WorldMap.gateRuleDeferred`).
     private func clearGateGround() {
-        defer { map.gateRuleDeferred = false; map.commitLotMoves() }
+        defer {
+            map.gateRuleDeferred = false
+            let moving = !map.movedTo.isEmpty
+            map.commitLotMoves()
+            // `planBuildings` drew the lots before they moved: draw them where they stand now (0.9.349 drew
+            // Prismhaven's red house on its old plot, across the main gate, its cells already moved).
+            if moving {
+                plan.lots = map.lots.map { scenery($0.art, at: $0.anchor, scale: CGFloat(BuildingScale.factor($0.art, in: def.id))) }
+            }
+        }
         let movedTo = map.movedTo, movedDoors = map.movedDoors
         func keep(_ list: inout [Placement]) {
             list.removeAll { item in
