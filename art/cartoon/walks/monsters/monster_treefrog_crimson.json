@@ -1,0 +1,48 @@
+{
+  "id": "crimson_treefrog",
+  "rows": [
+    "N",
+    "E",
+    "S",
+    "W"
+  ],
+  "anchor": [
+    60,
+    111
+  ],
+  "cell": 120,
+  "trialDistancesPx": {
+    "N": [
+      0,
+      19,
+      39,
+      58
+    ],
+    "E": [
+      0,
+      23,
+      39,
+      63
+    ],
+    "S": [
+      0,
+      19,
+      39,
+      58
+    ],
+    "W": [
+      0,
+      23,
+      39,
+      63
+    ]
+  },
+  "loopPx": {
+    "N": 78,
+    "E": 78,
+    "S": 78,
+    "W": 78
+  },
+  "sourceReview": 43,
+  "keysAlreadyReorderedAndOffset": true
+}
