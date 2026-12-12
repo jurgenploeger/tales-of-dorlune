@@ -40,3 +40,9 @@ Read the loop per row from registration.json: N/S 48 px, E/W 80 px. The sakura b
 Time-driven flight: rows N E S W, four 100 ms keys (400 ms period), 120 px cells, foot (60,111) with the lift baked in:
 no extra offset or bob. NW/W party, S/E enemy; shadow, then body, then effect. Wingbeat 150/275/350/430 ms,
 Flash release 300/450/575/700 ms, exactly as in registration.json. Use reducedIndices under Reduce Motion.
+
+## battle/star_moth, crimson_yellow_butterfly, red_butterfly, dawn_starmoth (Art Designer 3, reviews 24b, 25, 26b, 27; design PASS + Motion GO 2026-12-12, motion/ad3-24-27/QA.md)
+Same layout and playback as yellow_butterfly (review-23): time-driven, N E S W, 4 x 100 ms, 120 px, foot (60,111),
+lift baked in; NW/W party, S/E enemy; shadow, body, FX; Wingbeat 150/275/350/430, cast 300/450/575/700,
+reducedIndices and each species' castSupport as in its registration.json. Star Moth and Red Butterfly are the
+speck clean-ups 24b and 26b (only those pixels changed); reviews 24 and 26 are not staged.
