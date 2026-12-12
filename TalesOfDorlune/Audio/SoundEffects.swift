@@ -18,19 +18,18 @@ nonisolated enum GameSettings {
     static let weatherKey = "weather"
     /// The night drawn by a curve on every pixel instead of a dark overlay (`ContinentScene.curveNight`), to try.
     static let curveNightKey = "curveNight"
-    /// The hero drawn in the cartoon style (Settings > Advanced; the user, 2026-12-05): a preview, kept with
-    /// the settings, not the save. On by default since 0.9.321 (Jurgen, 2026-12-07, with the cartoon walk),
-    /// but for debug launches and tests, whose captures and checks stay the pixel hero unless they ask.
+    /// The hero drawn in the cartoon style: always, for players (Jurgen, 2026-12-12: the pixel game is deprecated,
+    /// Settings' Cartoon hero switch gone, a saved `false` ignored). Debug launches and tests keep the pixel hero
+    /// unless they ask (debug `cartoon`, or `cartoonon`, which sets this key).
     static let cartoonHeroKey = "cartoonHero"
-    static var cartoonHero: Bool { UserDefaults.standard.object(forKey: cartoonHeroKey) as? Bool ?? cartoonHeroByDefault }
+    static var cartoonHero: Bool { cartoonHeroByDefault || UserDefaults.standard.bool(forKey: cartoonHeroKey) }
     static var cartoonHeroByDefault: Bool {
         let environment = ProcessInfo.processInfo.environment
         return environment["XCTestConfigurationFilePath"] == nil && (environment["TALES_OF_DORLUNE_DEBUG"] ?? "").isEmpty
     }
-    /// The world's cartoon art (Settings > Advanced, on by default for TestFlight 0.9.318; Jurgen, 2026-12-07):
-    /// the cartoon trees and bushes, bridges and Meadowbrook's gate. Read once at launch (`DebugLaunch.cartoonWorld`).
-    static let cartoonWorldKey = "cartoonWorld"
-    static var cartoonWorld: Bool { UserDefaults.standard.object(forKey: cartoonWorldKey) as? Bool ?? true }
+    /// The world's cartoon art: always, for players (Jurgen, 2026-12-12: Settings' Cartoon world switch gone, the
+    /// old `cartoonWorld` key ignored). A debug launch still asks for it with `cartoonworld` (`DebugLaunch.cartoonWorld`).
+    static let cartoonWorld = true
     /// The top-left HUD folds a party of three or more into one row (WorldHUD); the player can unfold it.
     static let partyFoldedKey = "partyFolded"
     /// Battles ask what your companion should do after the hero's choice; off, it fights on its own.

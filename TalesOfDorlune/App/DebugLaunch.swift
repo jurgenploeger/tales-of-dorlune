@@ -285,8 +285,7 @@ enum DebugLaunch {
     static var blueHUD: Bool { flags["bluehud"] != nil }
     /// `cartoonworld`: the cartoon repaints of the starting land's trees and bushes (art/cartoon/props) and
     /// Meadowbrook's cartoon gate (art/cartoon/gate) instead of the pixel art, not yet in play.
-    /// Outside a debug launch, Settings > Advanced's Cartoon world (`GameSettings.cartoonWorld`), as it was
-    /// when the game opened: the art already made stays as it is till the next launch.
+    /// Outside a debug launch always on (`GameSettings.cartoonWorld`, since 0.9.355).
     static let cartoonWorld: Bool = isActive ? flags["cartoonworld"] != nil : GameSettings.cartoonWorld
     /// `cliffs=flat|toon|kit`: how a terraced range's faces look in the cartoon world (`HillArt`, the cartoon cliffs
     /// trial, 2026-12-10): one flat fill (0.9.339), graded with a lip, an ink line and shade at the foot (the default),
