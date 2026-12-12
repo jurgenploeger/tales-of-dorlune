@@ -35,3 +35,8 @@ S/E enemy; shadow, then body, then FX. Lunge 110/240/390 ms, cast release at 300
 Plain bunny walk only (pet_walk_walk.png). Rows N E S W, 4 frames at 90 ms, 120 px cells, foot (60,111).
 Read the loop per row from registration.json: N/S 48 px, E/W 80 px. The sakura bunny is still on HOLD
 (W foot slide, E/W head sway) and keeps its bob; it is not staged.
+
+## battle/yellow_butterfly (Art Designer 3, review-23, design PASS + Motion GO 2026-12-12; replaces the review-22 wing pilot, which is not staged)
+Time-driven flight: rows N E S W, four 100 ms keys (400 ms period), 120 px cells, foot (60,111) with the lift baked in:
+no extra offset or bob. NW/W party, S/E enemy; shadow, then body, then effect. Wingbeat 150/275/350/430 ms,
+Flash release 300/450/575/700 ms, exactly as in registration.json. Use reducedIndices under Reduce Motion.
