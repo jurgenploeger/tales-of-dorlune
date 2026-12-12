@@ -11,6 +11,6 @@ Walk art staged for the distance-driven walk hook (not read by code yet).
 - bun: review-04 (row 15). A bound walk, loopPx 72; battle Bounce lands at 380 ms, no cast.
 - Walks wait for the ground-walk hook (0.9.355); battle keys wait for step two.
 
-## Pineapple fast map walk (AD3 review-05, held)
+## Pineapple fast map walk (AD3 review-05, cleared)
 `battle/pineapple/fast/` is the 110 pt/s map walk only (keyIndices: N/S keys 0,1,3,4 over 44 px, E/W all six over 80 px).
-review-03 (`battle/pineapple/`) stays for 48 pt/s and all battle. Keep the fast atlas off until the designer confirms the Motion retest passed.
+review-03 (`battle/pineapple/`) stays for 48 pt/s and all battle. Motion retest passed (3,600 updates at 110 pt/s, no skips or stance drift): use it for the fast map walk once the ground-walk hook lands.
