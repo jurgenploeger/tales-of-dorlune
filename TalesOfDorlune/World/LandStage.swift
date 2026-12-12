@@ -3083,9 +3083,12 @@ enum TerraceKit {
     struct Plan { var faces: [Face] = []; var report: [String] = []; var ends: [End] = []; var chains: [Chain] = []
         var columns: [(x: CGFloat, crossings: [Crossing])] = [] }
 
-    /// The kit's folder for `land`, in a debug launch (`TALES_OF_DORLUNE_GROUNDART`; art in review stays out of the repo).
+    /// The kit's folder for `land`: in a debug launch the one at `TALES_OF_DORLUNE_GROUNDART` when it holds the kit
+    /// (art in review), else the bundled `art/cartoon/ground/<land>/cliffkit`.
     static func folder(land: String) -> String? {
-        ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_GROUNDART"].map { $0 + "/" + land + "/cliffkit" }
+        if let review = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_GROUNDART"].map({ $0 + "/" + land + "/cliffkit" }),
+           FileManager.default.fileExists(atPath: review + "/run_p00.png") { return review }
+        return Bundle.main.resourcePath.map { $0 + "/art/cartoon/ground/" + land + "/cliffkit" }
     }
     static func isDrawn(land: String) -> Bool {
         DebugLaunch.cartoonWorld && !LandStage.isOffForDebug("cliffkit")
