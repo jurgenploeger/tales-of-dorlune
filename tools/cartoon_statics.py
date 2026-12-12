@@ -87,6 +87,14 @@ PASSED = [
       for n in ("thomas", "nightowl_nettie", "roaster_bastian")],
     *[(f"npc_{n}", f"{DOZYWICK}/npc_{n}.png", None, "Designer PASS, Dozywick review 01")
       for n in ("sleepwalker_mabel", "watchman_ollie", "sleepless_sid", "knitting_gran_wink", "farmer_odette_sleepy_town")],
+    # Art Designer 1's named NPCs (Design wiring PASS a497f83a, 2026-12-12): Pineapple Shore's Oskar (review 03),
+    # Starfall Isle's four (review 01; Pip a 120-pixel wisp in a 192 cell) and Sunny Meadow's Mother Sheep (review 01).
+    *[(f"npc_{n}", f"{VILLAGERS}/{review}/sheets/npc_{n}.png", f"{VILLAGERS}/{review}/portraits/portrait_npc_{n}_neutral.png",
+       f"Design wiring PASS a497f83a, {review}")
+      for review, names in (("review-03-pineapple-shore", ("netmender_oskar",)),
+                            ("starfall-isle/review-01", ("mother_lumen", "dewdrop", "thistle", "pip")),
+                            ("sunny-meadow/review-01", ("mother_sheep",)))
+      for n in names],
 ]
 # Eight bosses' new faces (Jurgen, 2026-12-09: "The new ones look good"): their portraits and their E, SE, S, SW and W
 # cells (N, NE and NW as before) and south icons, over the creature index's. Fallen Star and the other seven keep theirs.

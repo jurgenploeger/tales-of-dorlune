@@ -2,13 +2,13 @@
   "_note": "Newest first, one entry per big update with at most five lines that sum it up. The top version must match MARKETING_VERSION in project.yml (tools/check_content.py checks): a small change moves the top entry's version and date along and adds a line only if it's big enough to tell players. 1.0.0 is the App Store release.",
   "releases": [
     {
-      "version": "0.9.350",
-      "date": "2026-12-11",
+      "version": "0.9.351",
+      "date": "2026-12-12",
       "title": "Maps and a storybook",
       "notes": [
         "New painted world map: tap the minimap to see your land, or the new map button for the whole world.",
         "A storybook on the home screen tells Dorlune's tale page by page, its picture and words steady on every page, with round buttons for Settings, How to play and Language; Continue now leads, with a smaller New game.",
-        "Fire Bolt, First Aid, Power Strike and the water spells cast with new hand-drawn effects in the cartoon world, where chat emotes are freshly drawn too.",
+        "Fire Bolt, First Aid, Power Strike, the water and earth spells cast with new hand-drawn effects in the cartoon world, where chat emotes are freshly drawn too, and monsters and townsfolk walk without hopping.",
         "Pick your app icon in Settings: the hero or the heroine, lunging or with the sword raised, dressed up on Christmas, Halloween, New Year and Easter.",
         "Clearer menus: dark lettering on the cream cards, roomier windows, and no more crash when you tap another player."
       ]
