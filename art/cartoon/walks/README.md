@@ -10,3 +10,7 @@ Walk art staged for the distance-driven walk hook (not read by code yet).
   trialDistancesPx/loopPx; battle keys Lunge strike 110 ms, Pine Needles release 300 ms.
 - bun: review-04 (row 15). A bound walk, loopPx 72; battle Bounce lands at 380 ms, no cast.
 - Walks wait for the ground-walk hook (0.9.355); battle keys wait for step two.
+
+## Pineapple fast map walk (AD3 review-05, held)
+`battle/pineapple/fast/` is the 110 pt/s map walk only (keyIndices: N/S keys 0,1,3,4 over 44 px, E/W all six over 80 px).
+review-03 (`battle/pineapple/`) stays for 48 pt/s and all battle. Keep the fast atlas off until the designer confirms the Motion retest passed.
