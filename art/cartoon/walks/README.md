@@ -14,3 +14,11 @@ Walk art staged for the distance-driven walk hook (not read by code yet).
 ## Pineapple fast map walk (AD3 review-05, cleared)
 `battle/pineapple/fast/` is the 110 pt/s map walk only (keyIndices: N/S keys 0,1,3,4 over 44 px, E/W all six over 80 px).
 review-03 (`battle/pineapple/`) stays for 48 pt/s and all battle. Motion retest passed (3,600 updates at 110 pt/s, no skips or stance drift): use it for the fast map walk once the ground-walk hook lands.
+
+## 11 more AD3 sets (reviews 06-16, PASS on stills 2026-12-12)
+One folder each under `battle/`, the same layout as jelly and bun: `<monster>_walk.png`, `strips/` (NW, W, S, E: idle,
+attack, hurt, defeat, plus cast where drawn) and `registration.json` (cell 120, foot (60,111), 3 px/pt).
+- Jellies, time-driven hover (1200 ms, liftPx per key, loopPx 396): frost_puff (06), ember_puff (07), shade_puff (08),
+  mud_slime (10), golden_slime (11), candy_puff (12), nebula_puff (13), temple_jelly (14). 960x480 walk sheets.
+- Buns, distance-driven bound (loopPx 72, leap contact 380 ms): cotton_bun (09), night_bun (15), ember_bun (16, has a cast). 720x480.
+- Motion timing GO pending (the buns' 380 ms contact, Ember Bun's cast). Staged for the walk and battle hook after 0.9.355; not read by code yet.
