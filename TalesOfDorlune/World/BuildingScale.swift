@@ -40,6 +40,24 @@ nonisolated enum BuildingScale {
         return true
     }
 
+    /// Open arches drawn face on that the hero walks through (Art Designer 1's review-03 `town_gate`, Emerald
+    /// Road, 2026-12-12): its cartoon picture stands square to the screen, its pillars about 62 points either side
+    /// of its foot, one cell each along the screen's row (`(+1, -1)` and `(-1, +1)` from its anchor), and its
+    /// 80-point opening over the anchor cell. Only the pillars block; the anchor cell stays walkable, so whoever
+    /// stands in it is drawn behind the arch's foot but clear of both pillars, and the lintel is over their head.
+    /// In the cartoon world only (debug `off=openarch` keeps the old 3 × 2 block).
+    static func isOpenArch(_ art: String) -> Bool {
+        guard cartoonWorld, openArches.contains(art) else { return false }
+        let raw = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_DEBUG"] ?? ""
+        if raw.split(separator: ",").contains(where: { $0.hasPrefix("off=") && $0.dropFirst(4).split(separator: "+").contains("openarch") }) {
+            return false
+        }
+        return Bundle.main.url(forResource: art, withExtension: "png", subdirectory: "art/cartoon/props") != nil
+    }
+    private static let openArches: Set<String> = ["town_gate"]
+    /// The cells an open arch's pillars stand on, from its anchor.
+    static let archPillars: [(dc: Int, dr: Int)] = [(1, -1), (-1, 1)]
+
     /// How much bigger `art` is drawn in `land`: 1 unless the trial covers both.
     static func factor(_ art: String, in land: String) -> Double {
         guard table.lands.contains(land) else { return 1 }
