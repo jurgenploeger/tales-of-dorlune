@@ -227,6 +227,69 @@ final class GroundTiles {
         return has
     }
 
+    /// Whether this land has Art Designer 1's land set (2026-12-12): `path_tile_00`…, `accent_tile_00`… and the 16
+    /// `edge_ground_NN` overlays of its ground (bits NW 1, NE 2, SE 4, SW 8 set where ground lies over the path or accent).
+    private lazy var landSet: Bool = {
+        let land = map.def.id
+        return !CartoonGround.versions("path_tile", land: land).isEmpty && !CartoonGround.versions("accent_tile", land: land).isEmpty
+            && (0..<16).allSatisfy { CartoonGround.image(String(format: "edge_ground_%02d", $0), land: land) != nil }
+    }()
+
+    /// A cell's material in the land set: 0 the land's ground (over), 1 its path, 2 its accent; nil for anything the
+    /// set doesn't draw (water, the sea, a land next door's, a border's own tile, square town paving).
+    private func landMaterial(_ cell: GridPoint) -> Int? {
+        guard map.contains(cell) else { return nil }
+        switch map.ground[cell.row][cell.col] {
+        case .ground: return 0
+        case .border: return theme.border == nil || theme.border == theme.ground ? 0 : nil
+        case .path: return inTown(cell) || map.gateRock.contains(cell) ? nil : 1
+        case .accent: return patchAccent ? 2 : nil
+        default: return nil
+        }
+    }
+
+    /// The cartoon world's ground, paths and accent patches for a land with its land set (`landSet`): a corner is
+    /// ground when all four cells round it are, so the path or accent keeps its cells and the ground round it
+    /// carries the edge overlay, its soft drawn border (stepped squares otherwise, the iOS App Designer, 2026-12-12).
+    /// Each material's version hashed from where the cell lies, never turned. Nil (the old drawing) wherever the 3×3
+    /// holds what the set doesn't draw, in a town's square, or across the band to a land next door.
+    private func cartoonLandSet(_ cell: GridPoint) -> SKTileGroup? {
+        guard landSet, !inTown(cell), let own = landMaterial(cell) else { return nil }
+        var around: [Int] = []
+        for dr in -1...1 { for dc in -1...1 {
+            guard let m = landMaterial(GridPoint(col: cell.col + dc, row: cell.row + dr)) else { return nil }
+            around.append(m)
+        } }
+        // `around` runs row -1 first (south), west to east: index (dr + 1) * 3 + (dc + 1).
+        func at(_ dc: Int, _ dr: Int) -> Int { around[(dr + 1) * 3 + dc + 1] }
+        if !map.seams.isEmpty, grounds(cell, base: theme.ground) != nil { return nil }
+        let land = map.def.id
+        let (wc, wr) = (cell.col + origin.col, cell.row + origin.row)
+        // Row numbers grow northward: the north-west corner is shared with the cells west, north and north-west.
+        func corner(_ dc: Int, _ dr: Int) -> Bool { at(dc, 0) == 0 && at(0, dr) == 0 && at(dc, dr) == 0 && own == 0 }
+        let bits = (corner(-1, 1) ? 1 : 0) | (corner(1, 1) ? 2 : 0) | (corner(1, -1) ? 4 : 0) | (corner(-1, -1) ? 8 : 0)
+        let grounds = CartoonGround.versions(theme.ground, land: land)
+        guard !grounds.isEmpty else { return nil }
+        if bits == 15 {
+            let index = CartoonGround.pick(grounds.count, col: wc, row: wr)
+            return rawGroup("cartoon ground|\(theme.ground)#\(index)") { grounds[index] }
+        }
+        // What lies under the edge: the cell's own path or accent, else its neighbours' (the path first).
+        var lower = own
+        if lower == 0 {
+            let paths = around.filter { $0 == 1 }.count, accents = around.filter { $0 == 2 }.count
+            lower = paths >= accents ? 1 : 2
+        }
+        let name = lower == 1 ? "path_tile" : "accent_tile"
+        let versions = CartoonGround.versions(name, land: land)
+        guard !versions.isEmpty else { return nil }
+        let index = CartoonGround.pick(versions.count, col: wc &+ 7_919, row: wr &- 7_919)
+        if bits == 0 { return rawGroup("cartoon land|\(name)#\(index)") { versions[index] } }
+        guard let bottom = CartoonGround.image(String(format: "%@_%02d", name, index), land: land),
+              let edge = CartoonGround.image(String(format: "edge_ground_%02d", bits), land: land) else { return nil }
+        return rawGroup("cartoon land|\(name)#\(index)|\(bits)") { CartoonGround.layered(bottom, edge) ?? SKTexture() }
+    }
+
     private func plain(_ id: String, _ variant: Int) -> SKTileGroup {
         group("\(id)#\(variant)") { art.tileVariant(id, variant) }
     }
@@ -736,6 +799,7 @@ final class GroundTiles {
         // way it was a square of pixel chocolate in the middle of the moving water.
         if sea.isEmpty || seaPool(cell) == 0 || (kind == .water && movingWater && !map.river.contains(cell)),
            let drawn = cartoonWang(cell) { return (drawn, false) }
+        if sea.isEmpty || seaPool(cell) == 0, let drawn = cartoonLandSet(cell) { return (drawn, false) }
         // A cell with no road in its 3×3 that a carved road's drawn edge still reaches (a road wider than
         // its painted cells, round a cell left ground): drawn with that edge too. Without, it was the one
         // tile there with no road layer, a square of plain ground (or of the land next door's, blended in)
