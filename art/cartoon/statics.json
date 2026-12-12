@@ -845,6 +845,19 @@
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-20-prue/exports/portrait_npc_bellringer_prue_neutral.png"
     },
+    "npc_captain": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-01/exports/npc_captain.png",
+      "review": "Designer PASS 3073096a, review 01",
+      "portrait": "cartoon-npcs-remaining-20261212/designer2/review-01/exports/portrait_npc_captain_neutral.png"
+    },
+    "npc_chandler_mabbott": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_chandler_mabbott.png",
+      "review": "Designer PASS 3073096a, review 02"
+    },
+    "npc_charcoal_hettie": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_charcoal_hettie.png",
+      "review": "Designer PASS 3073096a, review 02"
+    },
     "npc_chief_dwarf": {
       "sheet": "cartoon-npcs-20261205/ingothold-dwarves/review-02-chief-static/npc_chief_dwarf_stand.png",
       "review": "Designer PASS 3ad66139",
@@ -854,6 +867,10 @@
       "sheet": "cartoon-npcs-20261205/static-completion/batch-31-clementine/exports/npc_confectioner_clementine.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-31-clementine/exports/portrait_npc_confectioner_clementine_neutral.png"
+    },
+    "npc_cooper_beatrix": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_cooper_beatrix.png",
+      "review": "Designer PASS 3073096a, review 02"
     },
     "npc_dewdrop": {
       "sheet": "cartoon-npcs-20261210/designer1/starfall-isle/review-01/sheets/npc_dewdrop.png",
@@ -870,6 +887,10 @@
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-02-diviner/exports/portrait_npc_diviner_neutral.png"
     },
+    "npc_drummaker_saba": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_drummaker_saba.png",
+      "review": "Designer PASS 3073096a, review 02"
+    },
     "npc_eelcatcher_ida": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-17-ida/exports/npc_eelcatcher_ida.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
@@ -880,6 +901,10 @@
       "handoff": "static-completion/existing-compliant-handoff.json",
       "portrait": "cartoon-npcs-20261205/portraits/portrait_npc_elder_neutral.png"
     },
+    "npc_emerald_guard": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_emerald_guard.png",
+      "review": "Designer PASS 3073096a, review 02"
+    },
     "npc_farmer_odette_sleepy_town": {
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_farmer_odette_sleepy_town.png",
       "review": "Designer PASS, Dozywick review 01"
@@ -887,6 +912,10 @@
     "npc_ferryman_oswin": {
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_ferryman_oswin.png",
       "review": "Designer PASS, Lotus Land review 02"
+    },
+    "npc_ferrywoman_brigid": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_ferrywoman_brigid.png",
+      "review": "Designer PASS 3073096a, review 02"
     },
     "npc_festival_selene": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-28-selene/exports/npc_festival_selene.png",
@@ -902,6 +931,14 @@
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-06-marla/exports/portrait_npc_fishwife_marla_neutral.png"
     },
+    "npc_foreman_barrowby": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_foreman_barrowby.png",
+      "review": "Designer PASS 3073096a, review 02"
+    },
+    "npc_foreman_dobbs": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_foreman_dobbs.png",
+      "review": "Designer PASS 3073096a, review 02"
+    },
     "npc_frog_prince": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-15-frog-prince/exports/npc_frog_prince.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
@@ -911,6 +948,10 @@
       "sheet": "cartoon-npcs-20261205/static-completion/batch-26-iolanthe/exports/npc_gemcutter_iolanthe.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-26-iolanthe/exports/portrait_npc_gemcutter_iolanthe_neutral.png"
+    },
+    "npc_grandmother_hazel": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_grandmother_hazel.png",
+      "review": "Designer PASS 3073096a, review 02"
     },
     "npc_hamini": {
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/npc_hamini.png",
@@ -951,6 +992,14 @@
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-14-blanche/exports/portrait_npc_housekeeper_blanche_neutral.png"
     },
+    "npc_icecarver_sigrun": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_icecarver_sigrun.png",
+      "review": "Designer PASS 3073096a, review 02"
+    },
+    "npc_innkeeper_bartholomew": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_innkeeper_bartholomew.png",
+      "review": "Designer PASS 3073096a, review 02"
+    },
     "npc_journeyman": {
       "sheet": "cartoon-npcs-20261205/batch-2-standing-r1/sheets/npc_journeyman.png",
       "handoff": "static-completion/existing-compliant-handoff.json",
@@ -959,6 +1008,10 @@
     "npc_kip": {
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_kip.png",
       "review": "Designer PASS, Lotus Land review 02"
+    },
+    "npc_kitewright_bryn": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_kitewright_bryn.png",
+      "review": "Designer PASS 3073096a, review 02"
     },
     "npc_knitting_gran_wink": {
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_knitting_gran_wink.png",
@@ -1188,6 +1241,10 @@
     "npc_villager_08_broad_adult": {
       "sheet": "cartoon-npcs-20261210/designer1/review-02-generic-villagers-07-08/sheets/npc_villager_08_broad_adult.png",
       "review": "Designer PASS, generic villagers review 02"
+    },
+    "npc_villager_09_child_boy": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer2/review-02/exports/npc_villager_09_child_boy.png",
+      "review": "Designer PASS 3073096a, review 02"
     },
     "npc_wanderer_isa_goldburg_lake": {
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports/npc_wanderer_isa_goldburg_lake.png",

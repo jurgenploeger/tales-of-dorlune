@@ -283,7 +283,14 @@ nonisolated enum ItemType: String, Decodable, Sendable {
     /// Weapons too since 0.9.347 (Jurgen, 2026-12-10: "remove all armor and weapons from the game for now", while
     /// every item's icon is redrawn): none drop, none are given as rewards (`GameSession.addItem` turns them away
     /// unless `force`d), no list shows them and no one is drawn holding one. A weapon worn stays on, its stats count.
-    static let pausedWearables: Set<ItemType> = [.weapon, .armor, .legs, .head, .gloves, .boots, .necklace, .accessory, .cape]
+    /// Debug flag `wearables` brings them back in a debug launch, to capture their icons in the Bag.
+    static let pausedWearables: Set<ItemType> = {
+        #if DEBUG
+        let raw = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_DEBUG"] ?? ""
+        if raw.split(separator: ",").contains("wearables") { return [] }
+        #endif
+        return [.weapon, .armor, .legs, .head, .gloves, .boots, .necklace, .accessory, .cape]
+    }()
     var isPaused: Bool { Self.pausedWearables.contains(self) }
 
     /// The small pieces worn next to a weapon and armour: few next to dozens of weapons and

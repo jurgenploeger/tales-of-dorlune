@@ -22,7 +22,7 @@ OWN = {"goldburg/local/0": "npc_miner_dunmore_dwarf", "meadowbrook/local/0": "np
 # (art/cartoon/statics) wins over a generic villager.
 TODO = os.path.expanduser("~/OpenBot/Shared/Design/cartoon-npcs-todo/cartoon-npcs-todo.csv")
 V = {n: f"npc_villager_{n}" for n in ("01_farmhand", "02_apron", "03_elder_man", "04_elder_woman",
-                                     "05_elf_ponytail", "06_child_ponytail", "07_hatted_man", "08_broad_adult")}
+                                     "05_elf_ponytail", "06_child_ponytail", "07_hatted_man", "08_broad_adult", "09_child_boy")}
 MALE = [V["01_farmhand"], V["07_hatted_man"]]
 FEMALE = [V["02_apron"], V["08_broad_adult"]]
 CHILD_WORDS = ("little", "boy", "girl")
@@ -34,7 +34,7 @@ def candidates(local):
     gender = local.get("gender")
     if any(w in name.split() or name.startswith(w) for w in CHILD_WORDS) or " boy" in name or "-girl" in name:
         if gender == "male" or "boy" in name:
-            return None, "child boy: no generic boy yet (only the ponytail girl, 06)"
+            return [V["09_child_boy"]], None
         return [V["06_child_ponytail"]], None
     if local.get("race") == "elf":
         return [V["05_elf_ponytail"]], None

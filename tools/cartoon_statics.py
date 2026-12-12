@@ -61,6 +61,7 @@ LOTUS = "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete
 MARIONETTE = "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports"
 LAKE = "cartoon-npcs-all-lands-20261210/designer2/ingothold-lake/review-01/exports"
 DOZYWICK = "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports"
+REMAINING = "cartoon-npcs-remaining-20261212/designer2"
 PASSED = [
     *[(f"npc_villager_{n}", f"{VILLAGERS}/review-01-generic-villagers/sheets/npc_villager_{n}.png", None,
        "Designer PASS, generic villagers review 01")
@@ -95,6 +96,14 @@ PASSED = [
                             ("starfall-isle/review-01", ("mother_lumen", "dewdrop", "thistle", "pip")),
                             ("sunny-meadow/review-01", ("mother_sheep",)))
       for n in names],
+    # Art Designer 2's remaining named NPCs and the generic boy (Designer PASS 3073096a, 2026-12-12): Captain Brine
+    # (review 01, with his portrait) and thirteen more (review 02; villager_09_child_boy the locals' boys).
+    (f"npc_captain", f"{REMAINING}/review-01/exports/npc_captain.png",
+     f"{REMAINING}/review-01/exports/portrait_npc_captain_neutral.png", "Designer PASS 3073096a, review 01"),
+    *[(f"npc_{n}", f"{REMAINING}/review-02/exports/npc_{n}.png", None, "Designer PASS 3073096a, review 02")
+      for n in ("chandler_mabbott", "charcoal_hettie", "cooper_beatrix", "drummaker_saba", "emerald_guard",
+                "ferrywoman_brigid", "foreman_barrowby", "foreman_dobbs", "grandmother_hazel", "icecarver_sigrun",
+                "innkeeper_bartholomew", "kitewright_bryn", "villager_09_child_boy")],
 ]
 # Eight bosses' new faces (Jurgen, 2026-12-09: "The new ones look good"): their portraits and their E, SE, S, SW and W
 # cells (N, NE and NW as before) and south icons, over the creature index's. Fallen Star and the other seven keep theirs.

@@ -47,12 +47,14 @@
     "meadowbrook/local/0": "npc_little_lou",
     "moonglow/local/0": "npc_villager_08_broad_adult",
     "moonglow/local/1": "npc_villager_05_elf_ponytail",
+    "moonglow/local/2": "npc_villager_09_child_boy",
     "moonglow/local/3": "npc_villager_05_elf_ponytail",
     "moonglow/local/4": "npc_villager_07_hatted_man",
     "mysterious_cave/local/0": "npc_villager_05_elf_ponytail",
     "mysterious_cave/local/1": "npc_villager_05_elf_ponytail",
     "northern_grassland/local/0": "npc_villager_08_broad_adult",
     "northern_grassland/local/1": "npc_villager_05_elf_ponytail",
+    "northern_grassland/local/2": "npc_villager_09_child_boy",
     "northern_grassland/local/3": "npc_villager_03_elder_man",
     "northern_grassland/local/4": "npc_villager_01_farmhand",
     "pineapple_shore/local/0": "npc_villager_02_apron",
@@ -76,6 +78,7 @@
     "rosen_lake/local/5": "npc_villager_08_broad_adult",
     "secret_plain/local/0": "npc_villager_08_broad_adult",
     "secret_plain/local/1": "npc_villager_07_hatted_man",
+    "secret_plain/local/2": "npc_villager_09_child_boy",
     "secret_plain/local/3": "npc_villager_04_elder_woman",
     "secret_plain/local/4": "npc_villager_02_apron",
     "sleepy_town/local/0": "npc_sleepwalker_mabel",
@@ -130,12 +133,8 @@
     "wolf_lair/local/0": "npc_villager_02_apron",
     "wolf_lair/local/1": "npc_villager_01_farmhand",
     "wolf_lair/local/2": "npc_villager_07_hatted_man",
+    "wolf_lair/local/3": "npc_villager_09_child_boy",
     "wolf_lair/local/4": "npc_villager_08_broad_adult"
   },
-  "gaps": {
-    "moonglow/local/2": "Lantern Boy Teo: child boy: no generic boy yet (only the ponytail girl, 06)",
-    "northern_grassland/local/2": "Little Fen: child boy: no generic boy yet (only the ponytail girl, 06)",
-    "secret_plain/local/2": "Little Drummer Tobi: child boy: no generic boy yet (only the ponytail girl, 06)",
-    "wolf_lair/local/3": "Shepherd Boy Tom: child boy: no generic boy yet (only the ponytail girl, 06)"
-  }
+  "gaps": {}
 }

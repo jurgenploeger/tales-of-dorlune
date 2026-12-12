@@ -17,7 +17,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.9.353"
+    MARKETING_VERSION: "0.9.354"
     CURRENT_PROJECT_VERSION: "1"
 
 targets:

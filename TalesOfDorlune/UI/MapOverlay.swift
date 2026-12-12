@@ -255,7 +255,7 @@ struct GameTimePill: View {
             let weather = Content.shared.map(session.data.mapID).flatMap {
                 Weather.on($0, at: context.date, since: session.data.startedAt)
             }
-            if let weather, let icon = FairyHUD.weatherIcon(weather, night: !daytime, large: false) {
+            if FairyHUD.enabled, let weather, let icon = FairyHUD.weatherIcon(weather, night: !daytime, large: false) {
                 // The weather now, by day or night (Designer, 2026-12-08), over the chip's end as the moon is.
                 WoodPillBody(text: Self.text(hour: hour), size: size) {
                     ChipPicture(image: icon, nudge: FairyHUD.inkNudge(icon, key: "weather_\(weather.rawValue)_\(daytime)"))
@@ -387,8 +387,8 @@ struct WeatherWindow: View {
     private func night(_ hour: Int) -> Bool { dayAndNight && !(6..<18).contains(hour) }
 }
 
-/// A weather's picture: Art Designer 2's drawing (`FairyHUD.weatherIcon`, its 96-point set) where it's
-/// loaded, else the HUD's own sun and moon for clear skies and stand-in symbols for the rest.
+/// A weather's picture: Art Designer 2's drawing (`FairyHUD.weatherIcon`), the file nearest its size
+/// (`weatherPixels`: 288 for the window's big one, 102 or 72 for a forecast cell), the night's by night.
 struct WeatherPicture: View {
     let weather: Weather
     let night: Bool
@@ -396,31 +396,14 @@ struct WeatherPicture: View {
 
     var body: some View {
         Group {
-            if let drawn = FairyHUD.weatherIcon(weather, night: night, large: true) {
+            if let drawn = FairyHUD.weatherIcon(weather, night: night, pixels: FairyHUD.weatherPixels(for: size)) {
                 Image(uiImage: drawn).resizable().interpolation(.high).scaledToFit()
-            } else if weather == .clear, let chip = FairyHUD.chipIcon(night ? "moon" : "sun") {
-                Image(uiImage: chip).resizable().interpolation(.high).scaledToFit()
             } else {
-                Image(systemName: symbol)
-                    .resizable().scaledToFit()
-                    .symbolRenderingMode(.multicolor)
-                    .foregroundStyle(HUDStyle.cream)
-                    .padding(size * 0.06)
+                Color.clear
             }
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
-    }
-
-    private var symbol: String {
-        switch weather {
-        case .clear: night ? "moon.stars.fill" : "sun.max.fill"
-        case .cloudy: night ? "cloud.moon.fill" : "cloud.sun.fill"
-        case .rain: "cloud.rain.fill"
-        case .storm: "cloud.bolt.rain.fill"
-        case .fog: "cloud.fog.fill"
-        case .snow: "cloud.snow.fill"
-        }
     }
 }
 
