@@ -1006,6 +1006,11 @@ final class BattleScene: SKScene {
         let fallen = ids.compactMap { actors[$0] }
         for actor in fallen {
             BattlePixels.puff(at: actor.center, in: stage)
+            if actor.hasClip(.defeat) {
+                // Its keyed defeat has laid it down: the shadow and bars fade with it, no rise.
+                actor.run(.fadeOut(withDuration: 0.4), withKey: "defeat")
+                continue
+            }
             actor.run(.group([.fadeOut(withDuration: 0.4), .moveBy(x: 0, y: 14, duration: 0.4),
                               BattleActor.groundContact(from: 0, to: -14, duration: 0.4)]), withKey: "defeat")
         }
@@ -1203,6 +1208,8 @@ final class BattleScene: SKScene {
         if let caster = actors[actorID], fighter?.classID != nil || fighter?.raceID != nil {
             BattlePixels.flourish(on: caster, classID: fighter?.classID, raceID: fighter?.raceID, color: color, in: stage)
         }
+        // A monster's keyed cast (Art Designer 3's clips), from the cast's start.
+        actors[actorID]?.castFrames()
         // A mastered skill gets a gold banner, a dimmed field and a pixel rune and pillar
         // at the caster. The finale plays after the skill lands.
         // Your hero's and bosses' only: monsters, companions and friends master their skills by
@@ -1666,7 +1673,9 @@ final class BattleScene: SKScene {
             return
         }
         if BattlePixels.reduceMotion {
-            await pause(0.16 * speed)
+            // A keyed clip holds its frames in place at the same cues (no travel).
+            let lead = actor.hasClip(.attack) ? actor.attackFrames(windUp: 0.09 * speed, strike: 0.07 * speed) : 0
+            await pause(0.16 * speed + lead)
             atContact()
             await pause(0.22 * speed)
             return
@@ -1675,7 +1684,9 @@ final class BattleScene: SKScene {
         let step = offset.normalized * min(offset.length * 0.6, 150)
         // The weapon drawn back as they set off, brought down as they arrive.
         actor.swing(windUp: 0.09 * speed, strike: 0.07 * speed)
-        actor.attackFrames(windUp: 0.09 * speed, strike: 0.07 * speed, toward: offset)
+        let lead = actor.attackFrames(windUp: 0.09 * speed, strike: 0.07 * speed, toward: offset)
+        // A keyed clip's blow lands at its own `hitMs`: set off later so it lands on arrival.
+        if lead > 0 { await pause(lead) }
         let out = SKAction.move(to: actor.home + step, duration: 0.16 * speed)
         out.timingMode = .easeIn
         await actor.run(out)
@@ -1738,6 +1749,8 @@ final class BattleScene: SKScene {
         }
         // The blow has been applied (`controller.apply`) before it's shown, so a target out of HP fell to it.
         let kill = controller.combatants.first(where: { $0.id == hit.target })?.isAlive == false
+        // A keyed clip's reaction from the blow (its first key held through the hit stop).
+        target.playClip(kill ? .defeat : .hurt)
         hitStop([hit.target] + (attacker.map { [$0] } ?? []), frames: kill ? 9 : 5)
         if !BattlePixels.reduceMotion { flashWhite(target) }
         if kill {
@@ -2272,12 +2285,71 @@ final class BattleActor: SKNode {
     private var standingIdle: [SKTexture]? { (facesNorthwest ? cycle.northwest?.idle : nil) ?? cycle.idle?[facing] }
 
     private var standingTexture: SKTexture? {
-        cycle.chibi?.idle[chibiHeading.rawValue].first ?? standingIdle?.first ?? cycle.standing(facing)
+        clipSide?.clips[.idle]?.frames.first
+            ?? cycle.chibi?.idle[chibiHeading.rawValue].first ?? standingIdle?.first ?? cycle.standing(facing)
     }
 
     private func restoreFacing() {
+        if cycle.battle != nil { setClipPose(nil) }
         sprite.texture = standingTexture
         startIdle()
+    }
+
+    // MARK: Keyed battle clips (Art Designer 3, `BattleClips`)
+
+    /// Its side's clips: `NW` the party in portrait, `W` in landscape; `S` an enemy in portrait, `E` in landscape.
+    private var clipSide: BattleClips.Side? {
+        guard let battle = cycle.battle else { return nil }
+        let name = facesNorthwest ? "NW" : [Direction.left: "W", .right: "E", .down: "S", .up: "NW"][facing] ?? "S"
+        return battle.sides[name]
+    }
+
+    func hasClip(_ action: BattleClips.Action) -> Bool { clipSide?.clips[action] != nil }
+
+    /// The clip's pose on the sprite (scaled about its foot, the anchor; source pixels right and down), or at rest.
+    private func setClipPose(_ pose: (texture: SKTexture, dx: CGFloat, dy: CGFloat, sx: CGFloat, sy: CGFloat, alpha: CGFloat)?) {
+        guard let pose else {
+            sprite.position = .zero
+            sprite.xScale = 1
+            sprite.yScale = 1
+            sprite.alpha = 1
+            return
+        }
+        let points = sprite.size.width / CGFloat(max(1, cycle.battle?.cell ?? 120))
+        if sprite.texture !== pose.texture { sprite.texture = pose.texture }
+        sprite.position = CGPoint(x: pose.dx * points, y: -pose.dy * points)
+        sprite.xScale = pose.sx
+        sprite.yScale = pose.sy
+        sprite.alpha = pose.alpha
+    }
+
+    /// The clip played once, its first key shown at once (so a hit stop holds it), then `after`.
+    private func clipAction(_ clip: BattleClips.Clip) -> SKAction {
+        let still = BattlePixels.reduceMotion
+        setClipPose(clip.pose(at: 0, still: still))
+        return .customAction(withDuration: clip.duration) { [weak self] _, elapsed in
+            self?.setClipPose(clip.pose(at: TimeInterval(elapsed), still: still))
+        }
+    }
+
+    /// Plays its `action` clip from now (`key` "attack", so a turn or another blow cancels it and it
+    /// stands ready again); false without one. A defeat stays where it ends (faded out).
+    @discardableResult
+    func playClip(_ action: BattleClips.Action) -> Bool {
+        guard let clip = clipSide?.clips[action], clip.duration > 0 else { return false }
+        sprite.removeAction(forKey: "idle")
+        sprite.removeAction(forKey: "attack")
+        let play = clipAction(clip)
+        let end: [SKAction] = action == .defeat ? [] : [.run { [weak self] in self?.restoreFacing() }]
+        sprite.run(.sequence([play] + end), withKey: "attack")
+        return true
+    }
+
+    /// A cast's clip: when the spell leaves from its start, or nil without one.
+    @discardableResult
+    func castFrames() -> TimeInterval? {
+        guard playClip(.cast) else { return nil }
+        return clipSide?.release ?? 0
     }
     private var chibiIdleFrame = 0
     private var chibiEyesShut = false
@@ -2295,7 +2367,11 @@ final class BattleActor: SKNode {
     /// Stands idle facing the way it was placed: a monster's drawn idle (`WalkCycle.idle`), else its `motion`.
     private func startIdle() {
         sprite.removeAction(forKey: "idle")
-        if cycle.chibi != nil {
+        if let clip = clipSide?.clips[.idle], clip.duration > 0 {
+            // The keyed idle (its squash and breath in the keys), looping.
+            let loop = clipAction(clip)
+            sprite.run(.sequence([.wait(forDuration: idleDelay), .repeatForever(loop)]), withKey: "idle")
+        } else if cycle.chibi != nil {
             chibiIdleFrame = 0
             showChibiIdle()
             let step = SKAction.sequence([.wait(forDuration: cycle.chibi?.idleStep ?? ChibiMotion.idleTime), .run { [weak self] in
@@ -2313,7 +2389,15 @@ final class BattleActor: SKNode {
 
     /// A monster's drawn attack (wind-up, strike, recover: `WalkCycle.attack`) over `windUp` and
     /// `strike`, the blow landing as the strike frame shows; then its idle again. Nothing without one.
-    func attackFrames(windUp: TimeInterval, strike: TimeInterval, toward: CGVector? = nil) {
+    /// A keyed clip (`BattleClips`) plays at its own times: what it returns is how much longer than
+    /// `windUp + strike` its blow takes to land (`hitMs`), for the move to wait first.
+    @discardableResult
+    func attackFrames(windUp: TimeInterval, strike: TimeInterval, toward: CGVector? = nil) -> TimeInterval {
+        if hasClip(.attack) {
+            let hit = clipSide?.hit ?? (windUp + strike)
+            playClip(.attack)
+            return max(0, hit - (windUp + strike))
+        }
         if let art = cycle.chibi?.attack {
             let atRest = chibiHeading
             let heading = toward.map { ChibiHeading($0, keeping: atRest) } ?? atRest
@@ -2328,10 +2412,10 @@ final class BattleActor: SKNode {
             sprite.run(.sequence(poses + [
                 .run { [weak self] in self?.restoreFacing() },
             ]), withKey: "attack")
-            return
+            return 0
         }
         guard let frames = (facesNorthwest ? cycle.northwest?.attack : nil) ?? cycle.attack?[facing],
-              frames.count == 3 else { return }
+              frames.count == 3 else { return 0 }
         sprite.removeAction(forKey: "idle")
         sprite.run(.sequence([
             .setTexture(frames[0]), .wait(forDuration: windUp),
@@ -2339,6 +2423,7 @@ final class BattleActor: SKNode {
             .setTexture(frames[2]), .wait(forDuration: 0.14),
             .run { [weak self] in self?.restoreFacing() },
         ]), withKey: "attack")
+        return 0
     }
 
     /// Whirlwind's pirouette: the fighter turns on the spot through each way its sheet faces (front,

@@ -75,6 +75,7 @@ enum CartoonStatics {
         if let northwest = texture(7) { cycle.northwest = (idle: [northwest], attack: []) }
         cycle.anchor = anchor(cell: cell)
         if let walk = walk(art, cell: cell, scale: scale) { cycle.walking = walk }
+        cycle.battle = BattleClips.load(art, cell: cell)
         return cycle
     }
 
@@ -145,7 +146,8 @@ enum CartoonStatics {
             }
             return strides
         }
-        return nil
+        // Art Designer 3's walks staged with the battle clips (art/cartoon/walks/battle/<id>/).
+        return BattleClips.walk(art, cell: cell, points: points)
     }
 
     /// A row's `count` cells, top row first, smoothed as the statics are.
