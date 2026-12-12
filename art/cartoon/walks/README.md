@@ -30,3 +30,8 @@ Slow walk and battle strips from exports/, the fast walk in `<id>/fast/` with it
 Don't hardcode one loop: read each direction from the registration. Slow E/W 72 px, N/S 40; fast E/W 80,
 N/S 44 with keyIndices 0,1,3,4. Cell 120, foot (60,111) on every heading, no extra lift. NW/W party,
 S/E enemy; shadow, then body, then FX. Lunge 110/240/390 ms, cast release at 300 ms.
+
+## pets/bunny (Art Designer 1, review-04, still PASS + Motion GO 2026-12-12)
+Plain bunny walk only (pet_walk_walk.png). Rows N E S W, 4 frames at 90 ms, 120 px cells, foot (60,111).
+Read the loop per row from registration.json: N/S 48 px, E/W 80 px. The sakura bunny is still on HOLD
+(W foot slide, E/W head sway) and keeps its bob; it is not staged.
