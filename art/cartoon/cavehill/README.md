@@ -1,0 +1,1 @@
+AD1 cave hill kit review-03 (stills PASS). 3 px/pt, diagonal advance (+360,+180), straight (+311,0), shared 20 px join band composited once; front_right caps the original cave; plateau + decals. Original cave entrance art stays. Not read by code yet: needs placement + 20 px join feather on the live front wall.

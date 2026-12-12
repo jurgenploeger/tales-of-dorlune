@@ -1017,6 +1017,11 @@
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_knitting_gran_wink.png",
       "review": "Designer PASS, Dozywick review 01"
     },
+    "npc_lacemaker_linnet": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer1/review-02/sheets/npc_lacemaker_linnet.png",
+      "handoff": "iOS App Designer PASS on stills 2026-12-12 (review-02)",
+      "portrait": "cartoon-npcs-remaining-20261212/designer1/review-02/portraits/portrait_npc_lacemaker_linnet_neutral.png"
+    },
     "npc_lampseller_kasim": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-23-kasim/exports/npc_lampseller_kasim.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
@@ -1026,6 +1031,11 @@
       "sheet": "cartoon-npcs-20261205/static-completion/batch-08-fenwick/exports/npc_lampwright_fenwick.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-08-fenwick/exports/portrait_npc_lampwright_fenwick_neutral.png"
+    },
+    "npc_linns": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer1/review-03/sheets/npc_linns.png",
+      "handoff": "iOS App Designer PASS on stills 2026-12-12 (review-03, Nella the Tailor)",
+      "portrait": "cartoon-npcs-remaining-20261212/designer1/review-03/portraits/portrait_npc_linns_neutral.png"
     },
     "npc_little_lou": {
       "sheet": "cartoon-npcs-20261205/little-lou-standing-r1/sheets/npc_little_lou.png",
@@ -1180,6 +1190,11 @@
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_thumbelina.png",
       "review": "Designer PASS, Lotus Land review 02",
       "portrait": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/portrait_npc_thumbelina_neutral.png"
+    },
+    "npc_toffee_tibbs": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer1/review-02/sheets/npc_toffee_tibbs.png",
+      "handoff": "iOS App Designer PASS on stills 2026-12-12 (review-02)",
+      "portrait": "cartoon-npcs-remaining-20261212/designer1/review-02/portraits/portrait_npc_toffee_tibbs_neutral.png"
     },
     "npc_toymaker": {
       "sheet": "cartoon-npcs-20261205/static-completion/batch-12-toymaker/exports/npc_toymaker.png",

@@ -59,6 +59,8 @@ struct WalkCycle {
     /// A cartoon static's drawn walk (art/cartoon/walks, `CartoonStatics.walk`), played by the ground
     /// walked (`Walker.walkByGround`); `frames` stays its standing picture.
     var walking: [Direction: WalkStride]? = nil
+    /// Art Designer 3's keyed battle clips (art/cartoon/walks/battle, `BattleClips`), per side.
+    var battle: BattleClips? = nil
 
     func frames(_ direction: Direction) -> [SKTexture] {
         frames[direction] ?? frames[.down] ?? []
@@ -82,6 +84,26 @@ struct WalkStride {
     let ends: [CGFloat]
     let length: CGFloat
     let rise: [CGFloat]
+    /// Its frames by the clock, a whole row every `period` seconds (a registration's `driver` "time":
+    /// the butterfly, its lift drawn in), not by the ground walked.
+    var period: TimeInterval? = nil
+    /// Lifted by the clock as it walks (a registration's `hover`, `driver` "time": the jellies), points.
+    var hover: Hover? = nil
+
+    struct Hover {
+        let lift: [CGFloat]
+        let period: TimeInterval
+
+        /// Points up `t` seconds in, eased by a cosine between its samples.
+        func lift(at t: TimeInterval) -> CGFloat {
+            guard !lift.isEmpty, period > 0 else { return 0 }
+            let phase = (t / period).truncatingRemainder(dividingBy: 1) * Double(lift.count)
+            let index = Int(phase) % lift.count
+            let u = CGFloat(phase - floor(phase))
+            let e = (1 - cos(.pi * u)) / 2
+            return lift[index] + (lift[(index + 1) % lift.count] - lift[index]) * e
+        }
+    }
 }
 
 /// A standing pose (a walk cycle's first frame) as it breathes and blinks: a pixel lower breathing

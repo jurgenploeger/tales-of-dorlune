@@ -75,6 +75,7 @@ enum CartoonStatics {
         if let northwest = texture(7) { cycle.northwest = (idle: [northwest], attack: []) }
         cycle.anchor = anchor(cell: cell)
         if let walk = walk(art, cell: cell, scale: scale) { cycle.walking = walk }
+        cycle.battle = BattleClips.load(art, cell: cell)
         return cycle
     }
 
@@ -104,6 +105,34 @@ enum CartoonStatics {
         guard let url = Bundle.main.url(forResource: "registration", withExtension: "json", subdirectory: walkDirectory + "/npcs"),
               let data = try? Data(contentsOf: url) else { return [:] }
         return (try? JSONDecoder().decode([String: VillagerWalk].self, from: data)) ?? [:]
+    }()
+
+    /// A pet's walk sheet (art/cartoon/walks/pets/<pet>/registration.json): by its static's art, the
+    /// sheet's name less `_walk` (`sheets/pet_walk_walk.png` is `pet_walk`'s).
+    private struct PetWalk {
+        let url: URL
+        let cell: Int
+        let frames: Int
+        let framePxByRow: [CGFloat]
+    }
+
+    private static let petWalks: [String: PetWalk] = {
+        guard let root = Bundle.main.resourceURL?.appending(path: walkDirectory + "/pets"),
+              let pets = try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) else { return [:] }
+        var walks: [String: PetWalk] = [:]
+        for pet in pets {
+            guard let data = try? Data(contentsOf: pet.appending(path: "registration.json")),
+                  let entries = (try? JSONSerialization.jsonObject(with: data)) as? [String: [String: Any]] else { continue }
+            for entry in entries.values {
+                guard let file = entry["file"] as? String, let cell = entry["cell"] as? Int,
+                      let frames = entry["frames"] as? Int,
+                      let steps = (entry["framePxByRow"] as? [NSNumber])?.map({ CGFloat($0.doubleValue) }) else { continue }
+                let stem = ((file as NSString).lastPathComponent as NSString).deletingPathExtension
+                guard stem.hasSuffix("_walk") else { continue }
+                walks[String(stem.dropLast(5))] = PetWalk(url: pet.appending(path: file), cell: cell, frames: frames, framePxByRow: steps)
+            }
+        }
+        return walks
     }()
 
     /// Its drawn walk, when there's one for its static (`cell` the static's), `scale` times its drawn size.
@@ -145,7 +174,23 @@ enum CartoonStatics {
             }
             return strides
         }
-        return nil
+        // A pet's walk (art/cartoon/walks/pets/<pet>/registration.json, Art Designer 1): rows N E S W of
+        // `frames` cells, each frame `framePxByRow` of its row's ground; no lift.
+        if let walk = petWalks[art], walk.cell == cell, walk.frames > 1, walk.framePxByRow.count == 4,
+           let image = UIImage(contentsOfFile: walk.url.path)?.cgImage,
+           image.width == walk.frames * cell, image.height == 4 * cell {
+            var strides: [Direction: WalkStride] = [:]
+            for (row, (direction, _)) in rows.enumerated() {
+                let step = walk.framePxByRow[row]
+                guard step > 0, let frames = cells(image, row: row, count: walk.frames, cell: cell) else { return nil }
+                let loop = step * CGFloat(walk.frames)
+                strides[direction] = WalkStride(frames: frames, ends: ends((0..<walk.frames).map { CGFloat($0) * step }, loop: loop),
+                                                length: loop * points, rise: Array(repeating: 0, count: walk.frames))
+            }
+            return strides
+        }
+        // Art Designer 3's walks staged with the battle clips (art/cartoon/walks/battle/<id>/).
+        return BattleClips.walk(art, cell: cell, points: points)
     }
 
     /// A row's `count` cells, top row first, smoothed as the statics are.

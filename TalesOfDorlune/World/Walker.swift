@@ -1120,6 +1120,7 @@ final class Walker: SKNode {
     private func animate() {
         sprite.removeAction(forKey: "walk")
         sprite.removeAction(forKey: "idle")
+        sprite.removeAction(forKey: "hover")
         sprite.position = .zero
         sprite.xScale = 1
         sprite.yScale = 1
@@ -1139,14 +1140,28 @@ final class Walker: SKNode {
         bobbing = false
         if cycle.chibi == nil, let walk = cycle.walking?[facing], walk.frames.count > 1, walk.length > 0,
            walk.ends.count == walk.frames.count {
-            // A cartoon static's drawn walk (art/cartoon/walks): its frames by the ground walked, no bob.
-            strideEnds = walk.ends
-            strideFrames = walk.frames
-            strideLength = walk.length
-            strideRise = walk.rise
-            let index = strideEnds.firstIndex { stridePhase < $0 } ?? 0
-            sprite.texture = walk.frames[index]
-            if strideRise.indices.contains(index) { sprite.position.y = strideRise[index] }
+            if let period = walk.period {
+                // Its frames by the clock (a registration's `driver` "time": the butterfly's wingbeat,
+                // its lift drawn in), at whatever pace it goes.
+                sprite.texture = walk.frames.first
+                sprite.run(.repeatForever(.animate(with: walk.frames, timePerFrame: period / Double(walk.frames.count))),
+                           withKey: "walk")
+            } else {
+                // A cartoon static's drawn walk (art/cartoon/walks): its frames by the ground walked, no bob.
+                strideEnds = walk.ends
+                strideFrames = walk.frames
+                strideLength = walk.length
+                strideRise = walk.hover == nil ? walk.rise : []
+                let index = strideEnds.firstIndex { stridePhase < $0 } ?? 0
+                sprite.texture = walk.frames[index]
+                if strideRise.indices.contains(index) { sprite.position.y = strideRise[index] }
+            }
+            if let hover = walk.hover {
+                // Lifted by the clock as it goes (a registration's `hover`: the jellies), not by the ground.
+                sprite.run(.repeatForever(.customAction(withDuration: hover.period) { node, elapsed in
+                    node.position.y = hover.lift(at: TimeInterval(elapsed))
+                }), withKey: "hover")
+            }
         } else if let times = cycle.chibi?.walkTimes?[heading.rawValue], times.count == frames.count, frames.count > 1 {
             // Each frame its own share of the ground walked (the cartoon walk): `walkByGround`, every frame.
             let total = times.reduce(0, +)

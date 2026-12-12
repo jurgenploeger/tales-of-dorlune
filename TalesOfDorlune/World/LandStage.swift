@@ -2289,6 +2289,12 @@ final class LandStage {
             chunk(at: node.position).addChild(node)
             return node
         }
+        // Debug `cavehill`: AD1's cave hill kit (review-03, art/cartoon/cavehill) over a falling range: the
+        // live wall's left seam feathered 20 px on both open sides, its right shoulder swapped for the kit's
+        // front_right cap and the hill behind covered by the kit's plateau.
+        let caveHill = !rising && Self.caveHillOn && Self.caveHillImage("front_right") != nil
+        var backZ: CGFloat = 0
+        let seamRun = caveHill ? Self.featheredCliff(land: land, piece: rising ? "run_rising" : "run_falling", left: 20, right: 0) : nil
         for i in 0..<count {
             let t0 = start + Double(i) * cellsPerRun, t1 = t0 + cellsPerRun
             let foot = screen(t0)
@@ -2298,7 +2304,26 @@ final class LandStage {
                 lay(join, topLeft: topLeft + CGVector(dx: -120 * scale, dy: 20 * scale), from: t0 - 0.6, to: t1)
                 continue
             }
-            let laid = lay(run, topLeft: topLeft, from: t0, to: t1)
+            let laid = lay(i == 0 ? (seamRun ?? run) : run, topLeft: topLeft, from: t0, to: t1)
+            if i == 0 { backZ = laid.zPosition }
+            if caveHill {
+                if i == 0, let taper = Self.featheredCliff(land: land, piece: "taper_left", left: 0, right: 20) {
+                    lay(taper, topLeft: topLeft + CGVector(dx: -243 * scale, dy: 46.3 * scale), from: t0 - 1.5, to: t0, under: 0.01)
+                }
+                if i == count - 1, let cap = Self.caveHillTexture("front_right") {
+                    // The cap's own face (x 41: top 17, foot 219) fit to the live face; its feathered left
+                    // 56 columns over the run's last ones, its foot on the run's foot line.
+                    let capScale = face / (202.0 / 3) / 3
+                    let rightX = topLeft.x + run.size().width * scale
+                    let alongX = WorldMap.project(CGPoint(x: e.x * tile, y: e.y * tile)).x
+                    let tRight = t0 + Double((rightX - foot.x) / max(1, alongX))
+                    let capTopLeft = CGPoint(x: rightX - 56 * capScale, y: screen(tRight).y + 226 * capScale)
+                    lay(cap, topLeft: capTopLeft, size: capScale / scale, from: tRight - 0.5,
+                        to: tRight + Double(cap.size().width * capScale / max(1, alongX)), z: laid.zPosition + 0.01)
+                    layCaveHillPlateau(mouth, hill: hill, e: e, from: low - 2, to: high + 2, face: face, under: min(backZ, mouthZ) - 2)
+                }
+                continue
+            }
             if rising, i == count - 1, let shoulder = texture("shoulder_right") {
                 // The wall's high end stepping down into the hill: 0.7 the run's size, so its tall left column
                 // (x 10, top 24 to foot 275) stands as high as the run's end (x 184, top 14 to foot 184), over it.
@@ -2589,6 +2614,159 @@ final class LandStage {
         texture.filteringMode = .linear
         cliffTextures[key] = texture
         return texture
+    }
+
+    /// Debug `cavehill`: AD1's cave hill kit (review-03) over the crags' falling walls.
+    static let caveHillOn: Bool = {
+        let raw = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_DEBUG"] ?? ""
+        return raw.split(separator: ",").contains("cavehill")
+    }()
+    static func caveHillImage(_ piece: String) -> UIImage? {
+        guard let url = Bundle.main.url(forResource: piece, withExtension: "png", subdirectory: "art/cartoon/cavehill") else { return nil }
+        return UIImage(contentsOfFile: url.path)
+    }
+    private static var caveHillTextures: [String: SKTexture] = [:]
+    static func caveHillTexture(_ piece: String) -> SKTexture? {
+        if let known = caveHillTextures[piece] { return known }
+        guard let image = caveHillImage(piece) else { return nil }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        caveHillTextures[piece] = texture
+        return texture
+    }
+    /// A live cliff piece with its open sides faded out over `left`/`right` source pixels (smoothstep), so two
+    /// pieces meeting there cross-fade instead of showing a hard seam (the cave hill README's 20 px join feather).
+    static func featheredCliff(land: String, piece: String, left: Int, right: Int) -> SKTexture? {
+        let key = "feather/\(land)/\(piece)/\(left)/\(right)"
+        if let known = caveHillTextures[key] { return known }
+        guard let url = Bundle.main.url(forResource: piece, withExtension: "png", subdirectory: "art/cartoon/cliffs/" + land),
+              let image = UIImage(contentsOfFile: url.path)?.cgImage else { return nil }
+        let w = image.width, h = image.height
+        var bytes = [UInt8](repeating: 0, count: w * h * 4)
+        guard let context = CGContext(data: &bytes, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+        func ramp(_ x: Int) -> Double {
+            var f = 1.0
+            if left > 0, x < left { let u = Double(x) / Double(left); f = min(f, u * u * (3 - 2 * u)) }
+            if right > 0, x >= w - right { let u = Double(w - 1 - x) / Double(right); f = min(f, u * u * (3 - 2 * u)) }
+            return f
+        }
+        for x in 0..<w {
+            let f = ramp(x)
+            guard f < 1 else { continue }
+            for y in 0..<h {
+                let i = (y * w + x) * 4
+                for c in 0..<4 { bytes[i + c] = UInt8((Double(bytes[i + c]) * f).rounded()) }
+            }
+        }
+        guard let faded = context.makeImage() else { return nil }
+        let texture = SKTexture(cgImage: faded)
+        texture.filteringMode = .linear
+        caveHillTextures[key] = texture
+        return texture
+    }
+
+    /// The cave hill kit's plateau tiled over the range's top behind its front wall (covering the smeared hill),
+    /// with its back edge softened and a few of the kit's decals on it. Baked once into one picture.
+    private func layCaveHillPlateau(_ mouth: WorldMap.Hill.Mouth, hill: WorldMap.Hill, e: (x: Double, y: Double),
+                                    from t0: Double, to t1: Double, face: CGFloat, under z: CGFloat) {
+        guard let plateau = Self.caveHillImage("plateau")?.cgImage else { return }
+        let cell = WorldMap.tileSize
+        let level = hill.height(atCells: mouth.x + mouth.into.x * 1.2, mouth.y + mouth.into.y * 1.2)
+        func at(_ t: Double, _ d: Double) -> (point: CGPoint, height: CGFloat) {
+            let gx = mouth.x + e.x * t + mouth.into.x * d, gy = mouth.y + e.y * t + mouth.into.y * d
+            let p = WorldMap.project(CGPoint(x: gx * cell, y: gy * cell))
+            let h = hill.height(atCells: gx, gy)
+            return (CGPoint(x: p.x, y: p.y + h), h)
+        }
+        var front: [CGPoint] = [], back: [CGPoint] = []
+        for t in stride(from: t0, through: t1, by: 0.5) {
+            let lip = at(t, 0.9)
+            guard lip.height >= level - face * 0.3 else { continue }
+            var d = 1.5
+            while d < 16, at(t, d + 0.5).height >= level - face * 0.3 { d += 0.5 }
+            front.append(lip.point); back.append(at(t, d).point)
+        }
+        guard front.count > 1 else { return }
+        let outline = CGMutablePath()
+        outline.addLines(between: front + back.reversed())
+        outline.closeSubpath()
+        let box = outline.boundingBox.insetBy(dx: -2, dy: -2)
+        let density: CGFloat = 2, fade: CGFloat = 14
+        let k = face / (202.0 / 3)
+        let tile = CGFloat(plateau.width) / 3 * k
+        let size = CGSize(width: (box.width * density).rounded(.up), height: (box.height * density).rounded(.up))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let picture = UIGraphicsImageRenderer(size: size, format: format).image { renderer in
+            let g = renderer.cgContext
+            // Flip to SpriteKit's y-up points.
+            g.translateBy(x: 0, y: size.height)
+            g.scaleBy(x: density, y: -density)
+            g.translateBy(x: -box.minX, y: -box.minY)
+            // A soft clip: the outline stroked in fading bands inward from its back edge.
+            g.saveGState()
+            g.addPath(outline)
+            g.clip()
+            g.beginTransparencyLayer(auxiliaryInfo: nil)
+            var y = (box.minY / tile).rounded(.down) * tile
+            while y < box.maxY {
+                var x = (box.minX / tile).rounded(.down) * tile
+                while x < box.maxX {
+                    g.saveGState()
+                    g.translateBy(x: x, y: y + tile)
+                    g.scaleBy(x: 1, y: -1)
+                    g.draw(plateau, in: CGRect(x: 0, y: 0, width: tile, height: tile))
+                    g.restoreGState()
+                    x += tile
+                }
+                y += tile
+            }
+            // Erase toward the back edge so it melts into the hill.
+            g.setBlendMode(.destinationOut)
+            let steps = 7
+            for s in 0..<steps {
+                let a = 1 - CGFloat(s) / CGFloat(steps)
+                g.setStrokeColor(UIColor(white: 0, alpha: a * 0.35).cgColor)
+                g.setLineWidth(fade * 2 * a)
+                g.setLineJoin(.round)
+                let edge = CGMutablePath()
+                edge.addLines(between: back)
+                edge.addLines(between: [back.first!, front.first!])
+                edge.move(to: back.last!)
+                edge.addLine(to: front.last!)
+                g.addPath(edge)
+                g.strokePath()
+            }
+            g.endTransparencyLayer()
+            g.restoreGState()
+        }
+        let texture = SKTexture(image: picture)
+        texture.filteringMode = .linear
+        let node = SKSpriteNode(texture: texture, size: box.size)
+        node.anchorPoint = .zero
+        node.position = box.origin
+        node.zPosition = z
+        chunk(at: CGPoint(x: box.midX, y: box.midY)).addChild(node)
+        // The kit's decals, a few along the plateau, each at its own foot.
+        let decals = ["moss", "mushrooms", "rocks", "fern", "roots", "crystals"]
+        var n = 0
+        for t in stride(from: t0 + 1, through: t1 - 1, by: 2.5) {
+            for d in [2.2, 4.6] {
+                let spot = at(t + (d > 3 ? 1.2 : 0), d)
+                guard spot.height >= level - face * 0.3, outline.contains(spot.point) else { continue }
+                n += 1
+                guard let texture = Self.caveHillTexture(decals[(n * 7 + Int(t * 3)) % decals.count]) else { continue }
+                let decal = SKSpriteNode(texture: texture, size: CGSize(width: texture.size().width / 3 * k,
+                                                                        height: texture.size().height / 3 * k))
+                decal.anchorPoint = CGPoint(x: 0.5, y: 1.0 / texture.size().height)
+                decal.position = spot.point
+                decal.zPosition = z + 0.5
+                chunk(at: spot.point).addChild(decal)
+            }
+        }
     }
 
     /// Use the drawing for this face, registered at the cliff foot on the projected road axis.

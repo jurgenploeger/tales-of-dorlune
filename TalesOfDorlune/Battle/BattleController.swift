@@ -159,7 +159,7 @@ final class BattleController {
                 let stats = species.stats(at: level)
                 var companion = Combatant(
                     id: 2 + GameSession.maxAllies + index, side: .party, source: .pet(UUID()), name: L("{owner}'s {monster}", ["owner": friend.name, "monster": species.name]), art: species.art,
-                    level: level, element: species.element, stats: stats, hp: stats.hp, mp: stats.mp, skills: species.skills, captureRate: 0
+                    level: level, element: species.element, stats: stats, hp: stats.hp, mp: stats.mp, skills: BattleClips.limited(species.skills, art: species.art), captureRate: 0
                 )
                 companion.ownerID = 2 + index
                 party.append(companion)
@@ -221,7 +221,7 @@ final class BattleController {
                 let stats = species.stats(at: level)
                 var companion = Combatant(
                     id: id + 1, side: .enemies, source: .rival(person.id), name: L("{owner}'s {monster}", ["owner": person.name, "monster": species.name]), art: species.art,
-                    level: level, element: species.element, stats: stats, hp: stats.hp, mp: stats.mp, skills: species.skills,
+                    level: level, element: species.element, stats: stats, hp: stats.hp, mp: stats.mp, skills: BattleClips.limited(species.skills, art: species.art),
                     captureRate: species.captureRate
                 )
                 companion.ownerID = id
@@ -328,7 +328,7 @@ final class BattleController {
                 var monster = Combatant(
                     id: 100 * wave + 1 + index, side: .enemies, source: .wild(kindID), name: kind.name, art: kind.art,
                     level: kindLevel, element: kind.element, stats: stats, hp: stats.hp, mp: stats.mp,
-                    skills: kind.skills, captureRate: kind.captureRate
+                    skills: BattleClips.limited(kind.skills, art: kind.art), captureRate: kind.captureRate
                 )
                 monster.isRare = kind.rare == true
                 monster.wave = wave
@@ -342,7 +342,7 @@ final class BattleController {
         let stats = species.stats(at: level)
         var boss = Combatant(id: 100 * count, side: .enemies, source: .wild(id), name: species.name, art: species.art,
                              level: level, element: species.element, stats: stats, hp: stats.hp, mp: stats.mp,
-                             skills: species.skills, captureRate: 0)
+                             skills: BattleClips.limited(species.skills, art: species.art), captureRate: 0)
         boss.wave = count
         var lastWave = monsters(shown, wave: count, share: minionShare)
         // The battle stands a side in rows of five, the first one furthest from you: the boss takes
@@ -403,7 +403,7 @@ final class BattleController {
             var enemy = Combatant(
                 id: 10 + index, side: .enemies, source: .wild(id), name: species.name, art: species.art,
                 level: level, element: species.element, stats: stats, hp: stats.hp, mp: stats.mp,
-                skills: species.skills, captureRate: species.captureRate
+                skills: BattleClips.limited(species.skills, art: species.art), captureRate: species.captureRate
             )
             enemy.isRare = species.rare == true
             enemy.share = share
