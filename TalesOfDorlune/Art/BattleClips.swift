@@ -9,6 +9,9 @@ import UIKit
 ///   landscape): each action's `stripIndices` (the strip's cell shown from each key) and `keys`
 ///   (`[ms, [dx, dy, scaleX, scaleY, alpha]]`), `hitMs`/`releaseMs` (else the top level's
 ///   `markersMs.attackHit`/`castRelease`), and `reducedIndices` for Reduce Motion where drawn.
+///   Art Designer 2's 40 regular enemies (battle only): no `stripIndices` (a strip has one cell a key),
+///   keys `[ms, column]` on the drawn routes (no transform) or the transform on the Code route, the
+///   top level's `hit_ms`/`release_ms`, and `defeatOpacity` fading the defeat.
 ///   A walk too: `<source>_walk.png`, rows N E S W, `trialDistancesPx` and `loopPx`; with `hover`
 ///   (`liftPx` over `periodMs`, `driver` "time") lifted by the clock, or with a top level `periodMs` and
 ///   `driver` "time" (the butterfly, its lift drawn in) its frames played by the clock.
@@ -79,21 +82,36 @@ struct BattleClips {
         var sides: [String: Side] = [:]
         for (name, value) in battle {
             guard let entry = value as? [String: Any],
-                  let indices = entry["stripIndices"] as? [String: Any],
                   let keys = entry["keys"] as? [String: Any] else { continue }
+            // Art Designer 2's 40 (no `stripIndices`): one strip cell a key, in order.
+            let indices = entry["stripIndices"] as? [String: Any] ?? [:]
             let reducedIndices = entry["reducedIndices"] as? [String: Any] ?? [:]
             var side = Side()
             for action in Action.allCases {
                 guard let rawKeys = keys[action.rawValue] as? [Any],
-                      let rawIndices = (indices[action.rawValue] as? [Any])?.compactMap({ number($0).map(Int.init) }),
                       let url = Optional(folder.appendingPathComponent("strips/\(name)-\(action.rawValue).png")),
                       let image = UIImage(contentsOfFile: url.path)?.cgImage,
                       image.height == cell, image.width % cell == 0 else { continue }
-                let parsed: [Key] = rawKeys.compactMap { raw in
-                    guard let pair = raw as? [Any], pair.count == 2, let ms = number(pair[0]),
-                          let t = (pair[1] as? [Any])?.compactMap(number), t.count >= 5 else { return nil }
+                // `[ms, [dx, dy, sx, sy, alpha]]`, or Art Designer 2's drawn routes' `[ms, column]` (no transform).
+                var parsed: [Key] = rawKeys.compactMap { raw in
+                    guard let pair = raw as? [Any], pair.count == 2, let ms = number(pair[0]) else { return nil }
+                    if number(pair[1]) != nil { return Key(ms: ms, dx: 0, dy: 0, sx: 1, sy: 1, alpha: 1) }
+                    guard let t = (pair[1] as? [Any])?.compactMap(number), t.count >= 5 else { return nil }
                     return Key(ms: ms, dx: t[0], dy: t[1], sx: t[2], sy: t[3], alpha: t[4])
                 }
+                // Its fade as it falls (`defeatOpacity`, `[[ms, alpha]]`), where the keys don't fade it.
+                if action == .defeat, let fade = (json["defeatOpacity"] as? [Any])?.compactMap({ ($0 as? [Any])?.compactMap(number) }),
+                   fade.count >= 2, fade.allSatisfy({ $0.count == 2 }), parsed.allSatisfy({ $0.alpha == 1 }) {
+                    parsed = parsed.map { key in
+                        var alpha = fade[0][1]
+                        for (a, b) in zip(fade, fade.dropFirst()) where key.ms >= a[0] {
+                            alpha = key.ms >= b[0] ? b[1] : a[1] + (b[1] - a[1]) * (key.ms - a[0]) / max(1, b[0] - a[0])
+                        }
+                        return Key(ms: key.ms, dx: key.dx, dy: key.dy, sx: key.sx, sy: key.sy, alpha: CGFloat(alpha))
+                    }
+                }
+                let rawIndices = (indices[action.rawValue] as? [Any])?.compactMap({ number($0).map(Int.init) })
+                    ?? Array(0..<parsed.count)
                 let count = min(parsed.count, rawIndices.count)
                 guard count > 0 else { continue }
                 let strip = cells(image, count: image.width / cell, cell: cell)
@@ -106,8 +124,8 @@ struct BattleClips {
                 let reduced = (reducedIndices[action.rawValue] as? [Any])?.compactMap { number($0).map(Int.init) }
                 side.clips[action] = Clip(frames: frames, reduced: reduced.flatMap(pick), keys: Array(parsed.prefix(count)))
             }
-            side.hit = (number(entry["hitMs"]) ?? number(markers["attackHit"])).map { $0 / 1000 }
-            side.release = (number(entry["releaseMs"]) ?? number(markers["castRelease"])).map { $0 / 1000 }
+            side.hit = (number(entry["hitMs"]) ?? number(markers["attackHit"]) ?? number(json["hit_ms"])).map { $0 / 1000 }
+            side.release = (number(entry["releaseMs"]) ?? number(markers["castRelease"]) ?? number(json["release_ms"])).map { $0 / 1000 }
             if !side.clips.isEmpty { sides[name] = side }
         }
         return sides.isEmpty ? nil : BattleClips(cell: cell, sides: sides)
