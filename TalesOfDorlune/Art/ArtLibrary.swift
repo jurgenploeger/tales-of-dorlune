@@ -56,6 +56,9 @@ struct WalkCycle {
     var northwest: (idle: [SKTexture], attack: [SKTexture])? = nil
     /// Where its feet are, when its frames say so (a cartoon static's sole, `CartoonStatics.anchor`).
     var anchor: CGPoint? = nil
+    /// A cartoon static's drawn walk (art/cartoon/walks, `CartoonStatics.walk`), played by the ground
+    /// walked (`Walker.walkByGround`); `frames` stays its standing picture.
+    var walking: [Direction: WalkStride]? = nil
 
     func frames(_ direction: Direction) -> [SKTexture] {
         frames[direction] ?? frames[.down] ?? []
@@ -70,6 +73,15 @@ struct WalkCycle {
     var mirrors: Bool {
         frames(.left).first === frames(.right).first
     }
+}
+
+/// One direction's drawn walk, advanced by the ground walked: its frames, where each ends in the
+/// stride (0 to 1, the last 1), the stride's length in points, and how many points each frame lifts.
+struct WalkStride {
+    let frames: [SKTexture]
+    let ends: [CGFloat]
+    let length: CGFloat
+    let rise: [CGFloat]
 }
 
 /// A standing pose (a walk cycle's first frame) as it breathes and blinks: a pixel lower breathing
