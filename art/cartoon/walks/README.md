@@ -51,3 +51,5 @@ speck clean-ups 24b and 26b (only those pixels changed); reviews 24 and 26 are n
 Fighter, novice, mage and tamer: attack, cast, area and heal (exports/<class>_<action>.png). Rows NW and W (party side),
 192 px cells, anchor (96,183), frame times and release_ms per class in registration.json; Reduce Motion holds its
 frame. Every action starts from attack cell 0. Replaces reviews 05-08, which lost the class weapon and are not staged.
+HOLD (Motion, 2026-12-12): the S walk row's keys 2 and 4 of these four (faces change between frames). E/W, battle
+and reactions pass. AD3's corrected S rows will replace them once passed; don't tune playback to the current S row.
