@@ -467,7 +467,7 @@ final class GameSession {
         return "\(Content.shared.appearanceRace(hero.raceID).sheet(for: look.gender))/\(look.key)/\(gear)" + (drawsCartoonHero ? "/cartoon" : "")
     }
 
-    /// The hero in the cartoon style: Settings > Advanced's Cartoon hero (preview), or debug `cartoon`;
+    /// The hero in the cartoon style: always for players (`GameSettings.cartoonHero`), or debug `cartoon`;
     /// debug `nocartoon` keeps the pixel hero for captures.
     static var drawsCartoonHero: Bool {
         if DebugLaunch.cartoonHero { return true }

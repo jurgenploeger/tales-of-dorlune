@@ -13,7 +13,9 @@ import SpriteKit
 ///   at=x_y         start at this offset from the map's centre (e.g. at=0_14); at=terrace (or
 ///                  terrace_side) at the foot of the first terrace's front (or side) stairs; at=place (place1…)
 ///                  in front of the land's first (nth) place to find; at=gate (gate1…) in front of the town's
-///                  first (nth) gate
+///                  first (nth) gate; at=local (local1…) a few cells in front of the land's first (nth) local's home
+///   walkloop       the hero walks a small square over and over (the stick, as a player would), so a
+///                  companion follows and its walk shows (with pet=; debug builds)
 ///   ring=0         beside the land's first fairy ring (debug builds)
 ///   hill=n         start at the foot of the first trail up the map's nth range of hills (0 first);
 ///                  `hill=tallest` the range with the highest top, up its highest trail; `trail=k`
@@ -283,8 +285,7 @@ enum DebugLaunch {
     static var blueHUD: Bool { flags["bluehud"] != nil }
     /// `cartoonworld`: the cartoon repaints of the starting land's trees and bushes (art/cartoon/props) and
     /// Meadowbrook's cartoon gate (art/cartoon/gate) instead of the pixel art, not yet in play.
-    /// Outside a debug launch, Settings > Advanced's Cartoon world (`GameSettings.cartoonWorld`), as it was
-    /// when the game opened: the art already made stays as it is till the next launch.
+    /// Outside a debug launch always on (`GameSettings.cartoonWorld`, since 0.9.355).
     static let cartoonWorld: Bool = isActive ? flags["cartoonworld"] != nil : GameSettings.cartoonWorld
     /// `cliffs=flat|toon|kit`: how a terraced range's faces look in the cartoon world (`HillArt`, the cartoon cliffs
     /// trial, 2026-12-10): one flat fill (0.9.339), graded with a lip, an ink line and shade at the foot (the default),
@@ -529,6 +530,29 @@ enum DebugLaunch {
     /// (tools/screenshots.sh records it with `record=`): a stroll with the stick, a monster
     /// encounter, a spell and some blows, a Seal Stone on the last monster when it's weak enough,
     /// the victory, and on along the road.
+    /// `walkloop`: the hero walks a small square with the stick, over and over (no fights), so a
+    /// companion following shows its walk in every heading.
+    private static func walkLoop(on coordinator: GameCoordinator) {
+        Task {
+            func pause(_ seconds: Double) async { try? await Task.sleep(for: .milliseconds(Int(seconds * 1000))) }
+            for _ in 0..<240 {
+                if coordinator.isReady, coordinator.mapScene.view != nil { break }
+                await pause(0.25)
+            }
+            await pause(3)
+            coordinator.mapScene.holdsEncounters = true
+            let square: [CGVector] = [CGVector(dx: 1, dy: 0), CGVector(dx: 0, dy: -1), CGVector(dx: -1, dy: 0), CGVector(dx: 0, dy: 1)]
+            while true {
+                for move in square {
+                    coordinator.input.move = move
+                    await pause(2)
+                    coordinator.input.move = .zero
+                    await pause(0.8)
+                }
+            }
+        }
+    }
+
     private static func playDemo(on coordinator: GameCoordinator) {
         Task {
             func pause(_ seconds: Double) async { try? await Task.sleep(for: .milliseconds(Int(seconds * 1000))) }
@@ -881,6 +905,15 @@ enum DebugLaunch {
                 if grid.places.indices.contains(index) {
                     let middle = grid.places[index].middle
                     session.playerPosition = grid.center(of: GridPoint(col: middle.col, row: middle.row - 3))
+                }
+            } else if at.hasPrefix("local") {
+                // `at=local` (or `local1`, `local2`…): a few cells in front of the land's first (or nth,
+                // maps.json `locals`, the index of art/cartoon/locals.json's `<land>/local/<n>`) local's home.
+                let grid = WorldMap(def: def)
+                let index = Int(at.dropFirst(5)) ?? 0
+                if let local = def.locals?.dropFirst(index).first, let home = grid.spot(of: local.home) {
+                    let spot = GridPoint(col: home.col, row: home.row - 3)
+                    session.playerPosition = grid.center(of: grid.nearestWalkable(to: spot) ?? spot)
                 }
             } else if at.hasPrefix("gate") {
                 // `at=gate` (or `gate1`, `gate2`…): just in front of the town's first (or nth) gate, the
@@ -1236,6 +1269,7 @@ enum DebugLaunch {
         }
         #if DEBUG
         if flags["demo"] != nil { playDemo(on: coordinator) }
+        if flags["walkloop"] != nil { walkLoop(on: coordinator) }
         #endif
         #if DEBUG
         if let id = flags["boss"], let npc = Content.shared.npc(id) {

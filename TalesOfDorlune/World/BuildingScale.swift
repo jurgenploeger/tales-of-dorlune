@@ -37,7 +37,7 @@ nonisolated enum BuildingScale {
         #if DEBUG
         if flags.contains("newgame") { return flags.contains("cartoonworld") && !flags.contains("nobscale") }
         #endif
-        return UserDefaults.standard.object(forKey: "cartoonWorld") as? Bool ?? true
+        return true
     }
 
     /// How much bigger `art` is drawn in `land`: 1 unless the trial covers both.

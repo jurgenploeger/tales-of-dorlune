@@ -516,6 +516,8 @@ final class Walker: SKNode {
     /// How far into its stride it is (0 to 1), kept across turns so the feet don't jump.
     private var stridePhase: CGFloat = 0
     private var lastSpot: CGPoint?
+    /// Points each stride frame lifts (a cartoon static's drawn walk, `WalkStride.rise`); empty for the rest.
+    private var strideRise: [CGFloat] = []
     /// A walker with one picture a facing (the cartoon statics, a hero with no walk atlas) bobs as it walks.
     private var bobbing = false
     private var bobPhase: CGFloat = 0
@@ -541,8 +543,11 @@ final class Walker: SKNode {
         }
         guard !strideFrames.isEmpty, strideLength > 0 else { return }
         stridePhase = (stridePhase + moved / strideLength).truncatingRemainder(dividingBy: 1)
-        let frame = strideFrames[min(strideFrames.count - 1, strideEnds.firstIndex { stridePhase < $0 } ?? 0)]
+        let index = min(strideFrames.count - 1, strideEnds.firstIndex { stridePhase < $0 } ?? 0)
+        let frame = strideFrames[index]
         if sprite.texture !== frame { sprite.texture = frame }
+        // A drawn walk's lift (a villager's 3 pixels on its passing frames), set with the frame.
+        if strideRise.indices.contains(index) { sprite.position.y = strideRise[index] }
     }
 
     /// `badge`: BOT after the name.
@@ -1130,8 +1135,19 @@ final class Walker: SKNode {
             return
         }
         strideFrames = []
+        strideRise = []
         bobbing = false
-        if let times = cycle.chibi?.walkTimes?[heading.rawValue], times.count == frames.count, frames.count > 1 {
+        if cycle.chibi == nil, let walk = cycle.walking?[facing], walk.frames.count > 1, walk.length > 0,
+           walk.ends.count == walk.frames.count {
+            // A cartoon static's drawn walk (art/cartoon/walks): its frames by the ground walked, no bob.
+            strideEnds = walk.ends
+            strideFrames = walk.frames
+            strideLength = walk.length
+            strideRise = walk.rise
+            let index = strideEnds.firstIndex { stridePhase < $0 } ?? 0
+            sprite.texture = walk.frames[index]
+            if strideRise.indices.contains(index) { sprite.position.y = strideRise[index] }
+        } else if let times = cycle.chibi?.walkTimes?[heading.rawValue], times.count == frames.count, frames.count > 1 {
             // Each frame its own share of the ground walked (the cartoon walk): `walkByGround`, every frame.
             let total = times.reduce(0, +)
             var sum = 0.0

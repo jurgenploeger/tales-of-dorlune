@@ -1,0 +1,48 @@
+{
+  "id": "black_bull",
+  "rows": [
+    "N",
+    "E",
+    "S",
+    "W"
+  ],
+  "anchor": [
+    60,
+    111
+  ],
+  "cell": 120,
+  "trialDistancesPx": {
+    "N": [
+      0,
+      15,
+      30,
+      45
+    ],
+    "E": [
+      0,
+      16,
+      30,
+      45
+    ],
+    "S": [
+      0,
+      15,
+      30,
+      45
+    ],
+    "W": [
+      0,
+      16,
+      30,
+      45
+    ]
+  },
+  "loopPx": {
+    "N": 60,
+    "E": 60,
+    "S": 60,
+    "W": 60
+  },
+  "sourceReview": 44,
+  "keysAlreadyReorderedAndOffset": true
+}

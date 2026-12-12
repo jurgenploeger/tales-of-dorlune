@@ -21,7 +21,7 @@ nonisolated enum CartoonGround {
         #if DEBUG
         if flags.contains("newgame") { return flags.contains("cartoonworld") }
         #endif
-        return UserDefaults.standard.object(forKey: "cartoonWorld") as? Bool ?? true
+        return true
     }()
 
     private static let reviewFolder: URL? = {

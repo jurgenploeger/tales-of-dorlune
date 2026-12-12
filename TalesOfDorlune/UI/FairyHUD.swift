@@ -188,20 +188,34 @@ enum FairyHUD {
     private static var nudges: [String: CGFloat] = [:]
 
     /// Art Designer 2's weather pictures (weather-icons review-01, 2026-12-08: clear, cloudy, rain, storm,
-    /// fog and snow, by day and by night; clear's are the chips' sun and moon): `large` is the 96-point
-    /// drawing for the weather window, else the chip's 34. Not in the repository yet: a debug launch loads
-    /// them by the manifest at `TALES_OF_DORLUNE_WEATHERART`, as the map art is; without it, nil.
+    /// fog and snow, by day and by night), bundled since 0.9.354 (art/cartoon/hud/weather, 3 pixels a point):
+    /// `pixels` 288 for the weather window's 96 points, 102 for the chip's 34, 72 for 24. A debug launch's
+    /// manifest at `TALES_OF_DORLUNE_WEATHERART` still wins where it has the file.
     static func weatherIcon(_ weather: Weather, night: Bool, large: Bool) -> UIImage? {
-        guard enabled, let files = weatherFiles else { return nil }
-        let key = "\(weather.rawValue)_\(night ? "night" : "day")_\(large ? 288 : 102)"
+        weatherIcon(weather, night: night, pixels: large ? 288 : 102)
+    }
+
+    static func weatherIcon(_ weather: Weather, night: Bool, pixels: Int) -> UIImage? {
+        let key = "\(weather.rawValue)_\(night ? "night" : "day")_\(pixels)"
         if let cached = faces["weather_" + key] { return cached }
-        guard let file = files[key], let data = FileManager.default.contents(atPath: file),
-              let image = UIImage(data: data, scale: 3) else { return nil }
+        var data: Data?
+        if let file = weatherFiles?[key] { data = FileManager.default.contents(atPath: file) }
+        if data == nil, let url = Bundle.main.url(forResource: "weather_" + key, withExtension: "png", subdirectory: "art/cartoon/hud/weather") {
+            data = try? Data(contentsOf: url)
+        }
+        guard let data, let image = UIImage(data: data, scale: 3) else { return nil }
         faces["weather_" + key] = image
         return image
     }
 
-    /// `weather_period_pixels` → its file, from the manifest's `files`.
+    /// The drawing's file size for a picture `points` across: the smallest of 72, 102 and 288 pixels that
+    /// covers it at 3 pixels a point, so a forecast cell isn't a 288 shrunk.
+    static func weatherPixels(for points: CGFloat) -> Int {
+        let needed = points * 3
+        return [72, 102, 288].first { CGFloat($0) >= needed - 0.5 } ?? 288
+    }
+
+    /// `weather_period_pixels` → its file, from a debug launch's manifest `files`.
     private static let weatherFiles: [String: String]? = {
         #if DEBUG
         guard DebugLaunch.isActive, let path = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_WEATHERART"],
