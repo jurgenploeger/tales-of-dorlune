@@ -22,3 +22,11 @@ attack, hurt, defeat, plus cast where drawn) and `registration.json` (cell 120, 
   mud_slime (10), golden_slime (11), candy_puff (12), nebula_puff (13), temple_jelly (14). 960x480 walk sheets.
 - Buns, distance-driven bound (loopPx 72, leap contact 380 ms): cotton_bun (09), night_bun (15), ember_bun (16, has a cast). 720x480.
 - Motion timing GO pending (the buns' 380 ms contact, Ember Bun's cast). Staged for the walk and battle hook after 0.9.355; not read by code yet.
+
+## 5 more AD3 sets (reviews 17-21, PASS on stills 2026-12-12)
+dragonfruit (monster_pineapple_dragon), frost_pineapple (monster_pineapple_frost), golden_hamster,
+light_mouse (monster_golden_hamster_light), azure_golden_hamster (monster_golden_hamster_azure).
+Slow walk and battle strips from exports/, the fast walk in `<id>/fast/` with its own registration.json.
+Don't hardcode one loop: read each direction from the registration. Slow E/W 72 px, N/S 40; fast E/W 80,
+N/S 44 with keyIndices 0,1,3,4. Cell 120, foot (60,111) on every heading, no extra lift. NW/W party,
+S/E enemy; shadow, then body, then FX. Lunge 110/240/390 ms, cast release at 300 ms.
