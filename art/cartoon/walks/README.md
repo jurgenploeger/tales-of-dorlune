@@ -31,10 +31,10 @@ Don't hardcode one loop: read each direction from the registration. Slow E/W 72 
 N/S 44 with keyIndices 0,1,3,4. Cell 120, foot (60,111) on every heading, no extra lift. NW/W party,
 S/E enemy; shadow, then body, then FX. Lunge 110/240/390 ms, cast release at 300 ms.
 
-## pets/bunny (Art Designer 1, review-04, still PASS + Motion GO 2026-12-12)
-Plain bunny walk only (pet_walk_walk.png). Rows N E S W, 4 frames at 90 ms, 120 px cells, foot (60,111).
-Read the loop per row from registration.json: N/S 48 px, E/W 80 px. The sakura bunny is still on HOLD
-(W foot slide, E/W head sway) and keeps its bob; it is not staged.
+## pets/bunny (Art Designer 1, review-05, still PASS + Motion GO 2026-12-12, motion/ad1-bunnies-05/QA.md)
+Plain and sakura bunny walks (sheets/pet_walk_walk.png, sheets/pet_walk_sakura_walk.png), replacing review-04.
+Rows N E S W, 4 frames at 90 ms, 120 px cells, foot (60,111). Read the loop per row from registration.json
+(keys `bunny`, `sakura_bunny`): N/S 48 px, E/W 80 px.
 
 ## battle/yellow_butterfly (Art Designer 3, review-23, design PASS + Motion GO 2026-12-12; replaces the review-22 wing pilot, which is not staged)
 Time-driven flight: rows N E S W, four 100 ms keys (400 ms period), 120 px cells, foot (60,111) with the lift baked in:
@@ -46,3 +46,8 @@ Same layout and playback as yellow_butterfly (review-23): time-driven, N E S W, 
 lift baked in; NW/W party, S/E enemy; shadow, body, FX; Wingbeat 150/275/350/430, cast 300/450/575/700,
 reducedIndices and each species' castSupport as in its registration.json. Star Moth and Red Butterfly are the
 speck clean-ups 24b and 26b (only those pixels changed); reviews 24 and 26 are not staged.
+
+## companions (Art Designer 2, companion battle review-09, PASS + Motion GO 2026-12-12, motion/review-09/QA.md)
+Fighter, novice, mage and tamer: attack, cast, area and heal (exports/<class>_<action>.png). Rows NW and W (party side),
+192 px cells, anchor (96,183), frame times and release_ms per class in registration.json; Reduce Motion holds its
+frame. Every action starts from attack cell 0. Replaces reviews 05-08, which lost the class weapon and are not staged.
