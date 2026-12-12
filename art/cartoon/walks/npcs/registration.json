@@ -702,5 +702,453 @@
     ],
     "mode": "projected distance when moving, 110ms preview",
     "diagonals": "nearest cardinal"
+  },
+  "npc_villager_05_elf_ponytail": {
+    "id": "npc_villager_05_elf_ponytail",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      13,
+      6,
+      13
+    ],
+    "rise_px": [
+      0,
+      3,
+      0,
+      0,
+      3,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_villager_01_farmhand": {
+    "id": "npc_villager_01_farmhand",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      14,
+      6,
+      14
+    ],
+    "rise_px": [
+      0,
+      3,
+      0,
+      0,
+      3,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_villager_08_broad_adult": {
+    "id": "npc_villager_08_broad_adult",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      14,
+      6,
+      14
+    ],
+    "rise_px": [
+      0,
+      3,
+      0,
+      0,
+      3,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_villager_07_hatted_man": {
+    "id": "npc_villager_07_hatted_man",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      15,
+      6,
+      15
+    ],
+    "rise_px": [
+      0,
+      3,
+      0,
+      0,
+      3,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_villager_02_apron": {
+    "id": "npc_villager_02_apron",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      10,
+      6,
+      10
+    ],
+    "rise_px": [
+      0,
+      3,
+      0,
+      0,
+      3,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_villager_03_elder_man": {
+    "id": "npc_villager_03_elder_man",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      14,
+      6,
+      14
+    ],
+    "rise_px": [
+      0,
+      3,
+      0,
+      0,
+      3,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_villager_06_child_ponytail": {
+    "id": "npc_villager_06_child_ponytail",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      9,
+      6,
+      9
+    ],
+    "rise_px": [
+      0,
+      3,
+      0,
+      0,
+      3,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_villager_04_elder_woman": {
+    "id": "npc_villager_04_elder_woman",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      10,
+      6,
+      10
+    ],
+    "rise_px": [
+      0,
+      3,
+      0,
+      0,
+      3,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_villager_09_child_boy": {
+    "id": "npc_villager_09_child_boy",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      11,
+      6,
+      11
+    ],
+    "rise_px": [
+      0,
+      3,
+      0,
+      0,
+      3,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_chief_dwarf": {
+    "id": "npc_chief_dwarf",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      15,
+      6,
+      15
+    ],
+    "rise_px": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_smith_dwarf": {
+    "id": "npc_smith_dwarf",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      15,
+      6,
+      15
+    ],
+    "rise_px": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_banker_dwarf": {
+    "id": "npc_banker_dwarf",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      15,
+      6,
+      15
+    ],
+    "rise_px": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_healer_dwarf": {
+    "id": "npc_healer_dwarf",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      15,
+      6,
+      15
+    ],
+    "rise_px": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
+  },
+  "npc_barber_dwarf": {
+    "id": "npc_barber_dwarf",
+    "rows": [
+      "N",
+      "E",
+      "S",
+      "W"
+    ],
+    "cell": 192,
+    "frames": 6,
+    "foot": [
+      96,
+      183
+    ],
+    "ms_per_frame": 110,
+    "distance_px_per_frame": [
+      6,
+      15,
+      6,
+      15
+    ],
+    "rise_px": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "mode": "projected distance when moving, 110ms preview",
+    "diagonals": "nearest cardinal"
   }
 }
