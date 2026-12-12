@@ -55,3 +55,12 @@ unchanged. Reviews 05-08 lost the class weapon and are not staged.
 S walk row (2026-12-12): keys 2 and 4 of these four's walk sheets replaced by AD3's reviews 24c, 25b, 26c and 27b
 (design PASS + Motion GO, motion/ad3-24c-27b/QA.md): the Open face held through Up and Beat. Only those cells changed;
 registration and timing as before. The earlier Motion HOLD on the S row is cleared.
+
+## 40 regular enemies (Art Designer 2, reviews 68-117, design PASS + Motion GO 2026-12-12, motion/ad2-regular-68-118/QA.md)
+Battle only (no map walk): one folder per enemy under `battle/<id>/` with `monster_<art>_battle.png` (rows S and E,
+120 px cells at 3 px/pt, anchor (60,111), 6 or 7 columns), `strips/` (S and E: idle, attack, hurt, defeat, cast where
+drawn) and `registration.json`. `battle/regular-active-40.json` is the source of truth for timing: per enemy its clock
+family, hit/recovery/ready/release ms, keys per row, contact and origin, castRecovery, hurtBlend, defeatOpacity and
+reduceMotion; Wingbeat idles cycle in 900 ms. fire_crab is review-73b and flame_wolf review-85b (baked offsets).
+AD3's art wins for rows 70, 72, 75, 81, 82, 83, 92, 93, 94, 116 and 118, which are not staged here. S/E is the enemy
+side; shadow, then body, then FX. Not read by code until the battle playback hook lands.

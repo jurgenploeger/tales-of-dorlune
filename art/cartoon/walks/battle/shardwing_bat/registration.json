@@ -1,0 +1,289 @@
+{
+  "id": "shardwing_bat",
+  "source": "monster_shardwing_bat",
+  "base": "shardwing_bat",
+  "route": "Art",
+  "row": 103,
+  "cell": 120,
+  "anchor": [
+    60,
+    111
+  ],
+  "rows": [
+    "S",
+    "E"
+  ],
+  "clock": "Wingbeat",
+  "physical": [
+    "shadow_bite"
+  ],
+  "casts": [
+    "gust"
+  ],
+  "hit_ms": 150,
+  "recovery_ms": 275,
+  "ready_ms": 430,
+  "release_ms": 300,
+  "arrival": "flight completion or instant impact, no hurt for support",
+  "reduceMotion": {
+    "hold": 150,
+    "defeatFade": 300,
+    "travel": false
+  },
+  "battle": {
+    "S": {
+      "index": 4,
+      "keys": {
+        "idle": [
+          [
+            0,
+            0
+          ],
+          [
+            225,
+            2
+          ],
+          [
+            450,
+            0
+          ],
+          [
+            675,
+            3
+          ],
+          [
+            900,
+            0
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            75,
+            2
+          ],
+          [
+            150,
+            3
+          ],
+          [
+            275,
+            3
+          ],
+          [
+            430,
+            0
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "defeat": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            200,
+            5
+          ],
+          [
+            440,
+            5
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0
+          ],
+          [
+            150,
+            1
+          ],
+          [
+            300,
+            6
+          ],
+          [
+            450,
+            6
+          ],
+          [
+            700,
+            0
+          ]
+        ]
+      },
+      "contact": [
+        60,
+        81
+      ],
+      "origin": [
+        60,
+        81
+      ]
+    },
+    "E": {
+      "index": 2,
+      "keys": {
+        "idle": [
+          [
+            0,
+            0
+          ],
+          [
+            225,
+            2
+          ],
+          [
+            450,
+            0
+          ],
+          [
+            675,
+            3
+          ],
+          [
+            900,
+            0
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            75,
+            2
+          ],
+          [
+            150,
+            3
+          ],
+          [
+            275,
+            3
+          ],
+          [
+            430,
+            0
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "defeat": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            200,
+            5
+          ],
+          [
+            440,
+            5
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0
+          ],
+          [
+            150,
+            1
+          ],
+          [
+            300,
+            6
+          ],
+          [
+            450,
+            6
+          ],
+          [
+            700,
+            0
+          ]
+        ]
+      },
+      "contact": [
+        89,
+        88
+      ],
+      "origin": [
+        83,
+        82
+      ]
+    }
+  },
+  "columns": [
+    "ready",
+    "inhale",
+    "load",
+    "strike",
+    "hurt",
+    "down",
+    "cast"
+  ],
+  "defeatOpacity": [
+    [
+      200,
+      1
+    ],
+    [
+      440,
+      0
+    ]
+  ],
+  "leapApexMs": null,
+  "reducedDefeat": {
+    "holdTo": 140,
+    "fadeTo": 440
+  },
+  "hurtBlend": [
+    70,
+    170
+  ],
+  "castRecovery": [
+    450,
+    700
+  ]
+}
