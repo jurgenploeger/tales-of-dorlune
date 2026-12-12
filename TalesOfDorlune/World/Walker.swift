@@ -1,7 +1,7 @@
 import SpriteKit
 
 /// Anything that walks around a map: the hero, a companion, an NPC or a passer-by.
-/// Walk sheets animate per direction; single-image sprites hop instead. Standing still,
+/// Walk sheets animate per direction; single-image sprites bob softly by the ground walked. Standing still,
 /// everyone breathes gently and blinks now and then, so the world never looks frozen.
 final class Walker: SKNode {
     let sprite: SKSpriteNode
@@ -516,6 +516,12 @@ final class Walker: SKNode {
     /// How far into its stride it is (0 to 1), kept across turns so the feet don't jump.
     private var stridePhase: CGFloat = 0
     private var lastSpot: CGPoint?
+    /// A walker with one picture a facing (the cartoon statics, a hero with no walk atlas) bobs as it walks.
+    private var bobbing = false
+    private var bobPhase: CGFloat = 0
+    /// Points up at the top of a bob, and the ground one bob covers (about two a cell).
+    static let bobHeight: CGFloat = 1.5
+    static let bobLength: CGFloat = 22
 
     /// The cartoon walk's legs go by the ground walked, not the clock (the iOS App Designer, 2026-12-08:
     /// the walk frame phase driven by distance travelled), so the planted foot stays put however hard the
@@ -523,9 +529,17 @@ final class Walker: SKNode {
     private func walkByGround() {
         let spot = position
         defer { lastSpot = spot }
-        guard isWalking, !strideFrames.isEmpty, let last = lastSpot, strideLength > 0 else { return }
+        guard isWalking, let last = lastSpot else { return }
         let moved = min(12, hypot(spot.x - last.x, spot.y - last.y))
         guard moved > 0 else { return }
+        if bobbing {
+            // One picture walking: a soft bob by the ground walked, never a hop (Jurgen, 2026-12-12: "so
+            // they're not just hopping"; the iOS App Designer: 1 to 2 points, paced by distance).
+            bobPhase = (bobPhase + moved / Self.bobLength).truncatingRemainder(dividingBy: 1)
+            sprite.position.y = Self.bobHeight * (1 - cos(bobPhase * 2 * .pi)) / 2
+            return
+        }
+        guard !strideFrames.isEmpty, strideLength > 0 else { return }
         stridePhase = (stridePhase + moved / strideLength).truncatingRemainder(dividingBy: 1)
         let frame = strideFrames[min(strideFrames.count - 1, strideEnds.firstIndex { stridePhase < $0 } ?? 0)]
         if sprite.texture !== frame { sprite.texture = frame }
@@ -1116,6 +1130,7 @@ final class Walker: SKNode {
             return
         }
         strideFrames = []
+        bobbing = false
         if let times = cycle.chibi?.walkTimes?[heading.rawValue], times.count == frames.count, frames.count > 1 {
             // Each frame its own share of the ground walked (the cartoon walk): `walkByGround`, every frame.
             let total = times.reduce(0, +)
@@ -1128,11 +1143,9 @@ final class Walker: SKNode {
             let interval = cycle.chibi?.walkStep ?? 0.16
             sprite.run(.repeatForever(.animate(with: frames, timePerFrame: interval)), withKey: "walk")
         } else {
-            let up = SKAction.moveBy(x: 0, y: 5, duration: 0.13)
-            up.timingMode = .easeOut
-            let down = SKAction.moveBy(x: 0, y: -5, duration: 0.13)
-            down.timingMode = .easeIn
-            sprite.run(.repeatForever(.sequence([up, down])), withKey: "walk")
+            // No hop (the 5-point glide and hop till 0.9.351): `walkByGround` bobs it softly.
+            bobbing = true
+            sprite.position.y = Self.bobHeight * (1 - cos(bobPhase * 2 * .pi)) / 2
         }
         sprite.action(forKey: "walk")?.speed = strideSpeed
     }

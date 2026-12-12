@@ -300,8 +300,8 @@ enum BattlePixels {
 ///
 /// In the bundle since the art's release (Jurgen, 2026-12-08): `art/cartoon/spells/fx/<family>/<track>_0N.png`
 /// and the round icons in `art/cartoon/spells/icons/<skill>.png`, played in the cartoon world only
-/// (`DebugLaunch.cartoonWorld`). Earth's family and the earth skills' icons are still held, so they play the
-/// pixel effects. A debug launch can point `TALES_OF_DORLUNE_SPELLFX` (the effects' selected-assets.json) and
+/// (`DebugLaunch.cartoonWorld`). Earth's family (element review-04, revision 3) and the earth skills' icons
+/// (Mud Shot and Stone Spike revision 2, Rock Throw's original) joined them in 0.9.351. A debug launch can point `TALES_OF_DORLUNE_SPELLFX` (the effects' selected-assets.json) and
 /// `TALES_OF_DORLUNE_SPELLART` (the cast cards' and icons') at other art instead.
 @MainActor
 enum CartoonFX {

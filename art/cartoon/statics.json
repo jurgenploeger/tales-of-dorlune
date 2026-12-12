@@ -855,6 +855,11 @@
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-31-clementine/exports/portrait_npc_confectioner_clementine_neutral.png"
     },
+    "npc_dewdrop": {
+      "sheet": "cartoon-npcs-20261210/designer1/starfall-isle/review-01/sheets/npc_dewdrop.png",
+      "review": "Design wiring PASS a497f83a, starfall-isle/review-01",
+      "portrait": "cartoon-npcs-20261210/designer1/starfall-isle/review-01/portraits/portrait_npc_dewdrop_neutral.png"
+    },
     "npc_dewdrop_sorrel": {
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_dewdrop_sorrel.png",
       "review": "Designer PASS, Lotus Land review 02",
@@ -1014,6 +1019,21 @@
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/lotus-land/review-02-complete/exports/npc_mister_mole.png",
       "review": "Designer PASS, Lotus Land review 02"
     },
+    "npc_mother_lumen": {
+      "sheet": "cartoon-npcs-20261210/designer1/starfall-isle/review-01/sheets/npc_mother_lumen.png",
+      "review": "Design wiring PASS a497f83a, starfall-isle/review-01",
+      "portrait": "cartoon-npcs-20261210/designer1/starfall-isle/review-01/portraits/portrait_npc_mother_lumen_neutral.png"
+    },
+    "npc_mother_sheep": {
+      "sheet": "cartoon-npcs-20261210/designer1/sunny-meadow/review-01/sheets/npc_mother_sheep.png",
+      "review": "Design wiring PASS a497f83a, sunny-meadow/review-01",
+      "portrait": "cartoon-npcs-20261210/designer1/sunny-meadow/review-01/portraits/portrait_npc_mother_sheep_neutral.png"
+    },
+    "npc_netmender_oskar": {
+      "sheet": "cartoon-npcs-20261210/designer1/review-03-pineapple-shore/sheets/npc_netmender_oskar.png",
+      "review": "Design wiring PASS a497f83a, review-03-pineapple-shore",
+      "portrait": "cartoon-npcs-20261210/designer1/review-03-pineapple-shore/portraits/portrait_npc_netmender_oskar_neutral.png"
+    },
     "npc_nightowl_nettie": {
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_nightowl_nettie.png",
       "review": "Designer PASS, Dozywick review 01",
@@ -1027,6 +1047,11 @@
       "sheet": "cartoon-npcs-20261205/static-completion/batch-10-orchard-moss/exports/npc_orchard_moss.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-10-orchard-moss/exports/portrait_npc_orchard_moss_neutral.png"
+    },
+    "npc_pip": {
+      "sheet": "cartoon-npcs-20261210/designer1/starfall-isle/review-01/sheets/npc_pip.png",
+      "review": "Design wiring PASS a497f83a, starfall-isle/review-01",
+      "portrait": "cartoon-npcs-20261210/designer1/starfall-isle/review-01/portraits/portrait_npc_pip_neutral.png"
     },
     "npc_puppeteer_gianna": {
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/marionette-rise/review-01/exports/npc_puppeteer_gianna.png",
@@ -1087,6 +1112,11 @@
       "sheet": "cartoon-npcs-20261205/static-completion/batch-29-bellamy/exports/npc_stargazer_bellamy.png",
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-29-bellamy/exports/portrait_npc_stargazer_bellamy_neutral.png"
+    },
+    "npc_thistle": {
+      "sheet": "cartoon-npcs-20261210/designer1/starfall-isle/review-01/sheets/npc_thistle.png",
+      "review": "Design wiring PASS a497f83a, starfall-isle/review-01",
+      "portrait": "cartoon-npcs-20261210/designer1/starfall-isle/review-01/portraits/portrait_npc_thistle_neutral.png"
     },
     "npc_thomas": {
       "sheet": "cartoon-npcs-all-lands-20261210/designer2/dozywick/review-01/exports/npc_thomas.png",
