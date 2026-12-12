@@ -4,3 +4,9 @@ Walk art staged for the distance-driven walk hook (not read by code yet).
 - hover/: reviews 04-06 procedural hover keys for wisp-family statics (art/cartoon/statics), applied as accents over travel.
 - npcs/npc_wanderer_pell_lotus_land: teal fix review-04 (walk sheet and art/cartoon/statics standing pose swapped together).
 - battle/jelly/: Art Designer 3 Jelly Puff review-01 (time-driven 1200 ms hover, idle/attack/cast/defeat) with review-02 hurt (monster_jelly_hurt.png, registration-hurt.json) replacing review-01's hurt and the start of defeat.
+
+## battle/pineapple, battle/bun (Art Designer 3, PASS on stills 2026-12-12)
+- pineapple: review-03 (row 12). Walk sheet, strips per facing (idle, attack, cast, hurt, defeat), registration.json with
+  trialDistancesPx/loopPx; battle keys Lunge strike 110 ms, Pine Needles release 300 ms.
+- bun: review-04 (row 15). A bound walk, loopPx 72; battle Bounce lands at 380 ms, no cast.
+- Walks wait for the ground-walk hook (0.9.355); battle keys wait for step two.
