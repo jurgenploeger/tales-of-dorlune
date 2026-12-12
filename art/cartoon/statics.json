@@ -1032,6 +1032,11 @@
       "handoff": "static-completion/TOP-FINAL-HANDOFF.json",
       "portrait": "cartoon-npcs-20261205/static-completion/batch-08-fenwick/exports/portrait_npc_lampwright_fenwick_neutral.png"
     },
+    "npc_linns": {
+      "sheet": "cartoon-npcs-remaining-20261212/designer1/review-03/sheets/npc_linns.png",
+      "handoff": "iOS App Designer PASS on stills 2026-12-12 (review-03, Nella the Tailor)",
+      "portrait": "cartoon-npcs-remaining-20261212/designer1/review-03/portraits/portrait_npc_linns_neutral.png"
+    },
     "npc_little_lou": {
       "sheet": "cartoon-npcs-20261205/little-lou-standing-r1/sheets/npc_little_lou.png",
       "review": "Designer PASS, NPC-PROGRESS.md NPC-2"
