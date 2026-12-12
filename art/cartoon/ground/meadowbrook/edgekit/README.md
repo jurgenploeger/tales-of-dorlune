@@ -1,0 +1,1 @@
+AD1 Meadowbrook edge kit review-02 (stills PASS). 3 px/pt, rise 198 px (66 pt), 20 px overlap, foot y197, advance per piece in registration.json; stairs walkable centre; waterfall is still art for the flow effect. Not read by code yet: needs an edge planner, behind the ground v2 switch.

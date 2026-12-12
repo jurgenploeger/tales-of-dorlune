@@ -1,0 +1,107 @@
+{
+  "px_per_pt": 3,
+  "assets": {
+    "straight": {
+      "foot": [
+        168.5,
+        197
+      ],
+      "size": [
+        337,
+        198
+      ],
+      "advance": 317
+    },
+    "inner": {
+      "foot": [
+        172.0,
+        197
+      ],
+      "size": [
+        344,
+        198
+      ],
+      "advance": 324
+    },
+    "outer": {
+      "foot": [
+        171.0,
+        197
+      ],
+      "size": [
+        342,
+        198
+      ],
+      "advance": 322
+    },
+    "end_left": {
+      "foot": [
+        161.0,
+        197
+      ],
+      "size": [
+        322,
+        198
+      ],
+      "advance": 302
+    },
+    "end_right": {
+      "foot": [
+        161.0,
+        197
+      ],
+      "size": [
+        322,
+        198
+      ],
+      "advance": 302
+    },
+    "stairs": {
+      "foot": [
+        152.0,
+        197
+      ],
+      "size": [
+        304,
+        198
+      ],
+      "advance": 284
+    },
+    "waterfall": {
+      "foot": [
+        151.0,
+        197
+      ],
+      "size": [
+        302,
+        198
+      ],
+      "advance": 282
+    },
+    "lip": {
+      "foot": [
+        168.5,
+        197
+      ],
+      "size": [
+        337,
+        198
+      ],
+      "advance": 317
+    },
+    "face": {
+      "foot": [
+        168.5,
+        197
+      ],
+      "size": [
+        337,
+        198
+      ],
+      "advance": 317
+    }
+  },
+  "overlap": 20,
+  "rise": 198,
+  "stairs": "centre open"
+}
