@@ -1,0 +1,273 @@
+{
+  "id": "earth_wolf",
+  "source": "monster_earth_wolf",
+  "base": "earth_wolf",
+  "route": "Poses",
+  "row": 84,
+  "cell": 120,
+  "anchor": [
+    60,
+    111
+  ],
+  "rows": [
+    "S",
+    "E"
+  ],
+  "clock": "Bite",
+  "physical": [
+    "shadow_bite"
+  ],
+  "casts": [
+    "roar"
+  ],
+  "hit_ms": 90,
+  "recovery_ms": 210,
+  "ready_ms": 350,
+  "release_ms": 300,
+  "arrival": "flight completion or instant impact, no hurt for support",
+  "reduceMotion": {
+    "hold": 150,
+    "defeatFade": 300,
+    "travel": false
+  },
+  "battle": {
+    "S": {
+      "index": 4,
+      "keys": {
+        "idle": [
+          [
+            0,
+            0
+          ],
+          [
+            700,
+            1
+          ],
+          [
+            1400,
+            0
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            45,
+            2
+          ],
+          [
+            90,
+            3
+          ],
+          [
+            210,
+            3
+          ],
+          [
+            350,
+            0
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "defeat": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            200,
+            5
+          ],
+          [
+            440,
+            5
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0
+          ],
+          [
+            150,
+            1
+          ],
+          [
+            300,
+            6
+          ],
+          [
+            450,
+            6
+          ],
+          [
+            700,
+            0
+          ]
+        ]
+      },
+      "contact": [
+        60,
+        63
+      ],
+      "origin": [
+        60,
+        65
+      ]
+    },
+    "E": {
+      "index": 2,
+      "keys": {
+        "idle": [
+          [
+            0,
+            0
+          ],
+          [
+            700,
+            1
+          ],
+          [
+            1400,
+            0
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            45,
+            2
+          ],
+          [
+            90,
+            3
+          ],
+          [
+            210,
+            3
+          ],
+          [
+            350,
+            0
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "defeat": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            200,
+            5
+          ],
+          [
+            440,
+            5
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0
+          ],
+          [
+            150,
+            1
+          ],
+          [
+            300,
+            6
+          ],
+          [
+            450,
+            6
+          ],
+          [
+            700,
+            0
+          ]
+        ]
+      },
+      "contact": [
+        108,
+        65
+      ],
+      "origin": [
+        100,
+        69
+      ]
+    }
+  },
+  "columns": [
+    "ready",
+    "inhale",
+    "load",
+    "strike",
+    "hurt",
+    "down",
+    "cast"
+  ],
+  "defeatOpacity": [
+    [
+      200,
+      1
+    ],
+    [
+      440,
+      0
+    ]
+  ],
+  "leapApexMs": null,
+  "reducedDefeat": {
+    "holdTo": 140,
+    "fadeTo": 440
+  },
+  "hurtBlend": [
+    70,
+    170
+  ],
+  "castRecovery": [
+    450,
+    700
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "id": "crystal_serpent",
+  "source": "monster_crystal_serpent",
+  "base": "crystal_serpent",
+  "route": "Art",
+  "row": 98,
+  "cell": 120,
+  "anchor": [
+    60,
+    111
+  ],
+  "rows": [
+    "S",
+    "E"
+  ],
+  "clock": "Tail / claw",
+  "physical": [],
+  "casts": [
+    "flash",
+    "frost_breath"
+  ],
+  "hit_ms": 170,
+  "recovery_ms": 290,
+  "ready_ms": 465,
+  "release_ms": 300,
+  "arrival": "flight completion or instant impact, no hurt for support",
+  "reduceMotion": {
+    "hold": 150,
+    "defeatFade": 300,
+    "travel": false
+  },
+  "battle": {
+    "S": {
+      "index": 4,
+      "keys": {
+        "idle": [
+          [
+            0,
+            0
+          ],
+          [
+            750,
+            1
+          ],
+          [
+            1500,
+            0
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            85,
+            2
+          ],
+          [
+            170,
+            3
+          ],
+          [
+            290,
+            3
+          ],
+          [
+            465,
+            0
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "defeat": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            200,
+            5
+          ],
+          [
+            440,
+            5
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0
+          ],
+          [
+            150,
+            1
+          ],
+          [
+            300,
+            6
+          ],
+          [
+            450,
+            6
+          ],
+          [
+            700,
+            0
+          ]
+        ]
+      },
+      "contact": [
+        60,
+        68
+      ],
+      "origin": [
+        60,
+        62
+      ]
+    },
+    "E": {
+      "index": 2,
+      "keys": {
+        "idle": [
+          [
+            0,
+            0
+          ],
+          [
+            750,
+            1
+          ],
+          [
+            1500,
+            0
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            85,
+            2
+          ],
+          [
+            170,
+            3
+          ],
+          [
+            290,
+            3
+          ],
+          [
+            465,
+            0
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "defeat": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            200,
+            5
+          ],
+          [
+            440,
+            5
+          ]
+        ],
+        "cast": [
+          [
+            0,
+            0
+          ],
+          [
+            150,
+            1
+          ],
+          [
+            300,
+            6
+          ],
+          [
+            450,
+            6
+          ],
+          [
+            700,
+            0
+          ]
+        ]
+      },
+      "contact": [
+        107,
+        71
+      ],
+      "origin": [
+        89,
+        64
+      ]
+    }
+  },
+  "columns": [
+    "ready",
+    "inhale",
+    "load",
+    "strike",
+    "hurt",
+    "down",
+    "cast"
+  ],
+  "defeatOpacity": [
+    [
+      200,
+      1
+    ],
+    [
+      440,
+      0
+    ]
+  ],
+  "leapApexMs": null,
+  "reducedDefeat": {
+    "holdTo": 140,
+    "fadeTo": 440
+  },
+  "hurtBlend": [
+    70,
+    170
+  ],
+  "castRecovery": [
+    450,
+    700
+  ]
+}

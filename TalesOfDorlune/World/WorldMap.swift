@@ -2575,7 +2575,9 @@ nonisolated final class WorldMap: @unchecked Sendable {
         for building in def.buildings ?? [] {
             let wanted = offset(building.x, building.y)
             let factor = BuildingScale.factor(building.art, in: def.id)
-            let footprint = BuildingScale.grown(building.footprint, by: factor)
+            let openArch = BuildingScale.isOpenArch(building.art)
+            // An open arch's plot is checked over the square round its pillars; only they're blocked (below).
+            let footprint = openArch ? (columns: -1...1, rows: -1...1) : BuildingScale.grown(building.footprint, by: factor)
             let standing = factor > 1 ? BuildingScale.pictureRows(building.art, by: factor) ?? footprint.rows.count : nil
             // Its own people (within 3 cells of it) and its door go with it (Jurgen, 2026-12-10): not in its way.
             let own = factor > 1 ? npcs.filter { max(abs($0.col - wanted.col), abs($0.row - wanted.row)) <= 3 } : []
@@ -2630,6 +2632,19 @@ nonisolated final class WorldMap: @unchecked Sendable {
             if factor > 1 {
                 let moved = max(abs(plot.col - wanted.col), abs(plot.row - wanted.row))
                 print("BuildingScale: \(def.id) \(building.art) x\(factor) \(footprint.columns.count)x\(footprint.rows.count) cells, moved \(moved)")
+            }
+            if openArch {
+                // Its pillars block; the opening between them (the plot) and the ways in and out stay walkable.
+                for pillar in BuildingScale.archPillars {
+                    let cell = GridPoint(col: plot.col + pillar.dc, row: plot.row + pillar.dr)
+                    occupy(cell, blocking: true)
+                    buildingCells.insert(cell)
+                }
+                for through in [(0, 0), (-1, 0), (0, -1), (1, 0), (0, 1)] {
+                    occupy(GridPoint(col: plot.col + through.0, row: plot.row + through.1), blocking: false)
+                }
+                buildings.append((building.art, plot))
+                continue
             }
             for dc in footprint.columns {
                 for dr in footprint.rows {

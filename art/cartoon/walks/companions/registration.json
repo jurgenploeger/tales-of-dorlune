@@ -1,0 +1,130 @@
+{
+  "fighter": {
+    "id": "fighter",
+    "rows": [
+      "NW",
+      "W"
+    ],
+    "cell": 192,
+    "anchor": [
+      96,
+      183
+    ],
+    "ms": [
+      150,
+      150,
+      80,
+      70,
+      125,
+      125
+    ],
+    "release_ms": 300,
+    "reduce_motion": {
+      "frame": 2,
+      "hold_ms": 150
+    },
+    "actions": {
+      "attack": "exports/fighter_attack.png",
+      "cast": "exports/fighter_cast.png",
+      "area": "exports/fighter_area.png",
+      "heal": "exports/fighter_heal.png"
+    },
+    "ready": "attack cell 0 for every action"
+  },
+  "novice": {
+    "id": "novice",
+    "rows": [
+      "NW",
+      "W"
+    ],
+    "cell": 192,
+    "anchor": [
+      96,
+      183
+    ],
+    "ms": [
+      150,
+      150,
+      80,
+      70,
+      125,
+      125
+    ],
+    "release_ms": 300,
+    "reduce_motion": {
+      "frame": 2,
+      "hold_ms": 150
+    },
+    "actions": {
+      "attack": "exports/novice_attack.png",
+      "cast": "exports/novice_cast.png",
+      "area": "exports/novice_area.png",
+      "heal": "exports/novice_heal.png"
+    },
+    "ready": "attack cell 0 for every action"
+  },
+  "mage": {
+    "id": "mage",
+    "rows": [
+      "NW",
+      "W"
+    ],
+    "cell": 192,
+    "anchor": [
+      96,
+      183
+    ],
+    "ms": [
+      150,
+      150,
+      80,
+      70,
+      125,
+      125
+    ],
+    "release_ms": 300,
+    "reduce_motion": {
+      "frame": 2,
+      "hold_ms": 150
+    },
+    "actions": {
+      "attack": "exports/mage_attack.png",
+      "cast": "exports/mage_cast.png",
+      "area": "exports/mage_area.png",
+      "heal": "exports/mage_heal.png"
+    },
+    "ready": "attack cell 0 for every action"
+  },
+  "tamer": {
+    "id": "tamer",
+    "rows": [
+      "NW",
+      "W"
+    ],
+    "cell": 192,
+    "anchor": [
+      96,
+      183
+    ],
+    "ms": [
+      150,
+      150,
+      80,
+      70,
+      125,
+      125
+    ],
+    "release_ms": 300,
+    "reduce_motion": {
+      "frame": 2,
+      "hold_ms": 150
+    },
+    "actions": {
+      "attack": "exports/tamer_attack.png",
+      "cast": "exports/tamer_cast.png",
+      "area": "exports/tamer_area.png",
+      "heal": "exports/tamer_heal.png"
+    },
+    "ready": "attack cell 0 for every action"
+  }
+}

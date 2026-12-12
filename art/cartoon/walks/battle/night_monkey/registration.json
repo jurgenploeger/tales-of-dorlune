@@ -1,0 +1,217 @@
+{
+  "id": "night_monkey",
+  "source": "monster_wood_monkey_night",
+  "base": "wood_monkey",
+  "route": "Art",
+  "row": 71,
+  "cell": 120,
+  "anchor": [
+    60,
+    111
+  ],
+  "rows": [
+    "S",
+    "E"
+  ],
+  "clock": "Heavy",
+  "physical": [
+    "shadow_bite"
+  ],
+  "casts": [],
+  "hit_ms": 190,
+  "recovery_ms": 335,
+  "ready_ms": 530,
+  "release_ms": null,
+  "arrival": "flight completion or instant impact, no hurt for support",
+  "reduceMotion": {
+    "hold": 150,
+    "defeatFade": 300,
+    "travel": false
+  },
+  "battle": {
+    "S": {
+      "index": 4,
+      "keys": {
+        "idle": [
+          [
+            0,
+            0
+          ],
+          [
+            700,
+            1
+          ],
+          [
+            1400,
+            0
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            95,
+            2
+          ],
+          [
+            190,
+            3
+          ],
+          [
+            335,
+            3
+          ],
+          [
+            530,
+            0
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "defeat": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            200,
+            5
+          ],
+          [
+            440,
+            5
+          ]
+        ]
+      },
+      "contact": [
+        60,
+        67
+      ],
+      "origin": null
+    },
+    "E": {
+      "index": 2,
+      "keys": {
+        "idle": [
+          [
+            0,
+            0
+          ],
+          [
+            700,
+            1
+          ],
+          [
+            1400,
+            0
+          ]
+        ],
+        "attack": [
+          [
+            0,
+            0
+          ],
+          [
+            95,
+            2
+          ],
+          [
+            190,
+            3
+          ],
+          [
+            335,
+            3
+          ],
+          [
+            530,
+            0
+          ]
+        ],
+        "hurt": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            170,
+            0
+          ]
+        ],
+        "defeat": [
+          [
+            0,
+            4
+          ],
+          [
+            70,
+            4
+          ],
+          [
+            200,
+            5
+          ],
+          [
+            440,
+            5
+          ]
+        ]
+      },
+      "contact": [
+        98,
+        70
+      ],
+      "origin": null
+    }
+  },
+  "columns": [
+    "ready",
+    "inhale",
+    "load",
+    "strike",
+    "hurt",
+    "down"
+  ],
+  "defeatOpacity": [
+    [
+      200,
+      1
+    ],
+    [
+      440,
+      0
+    ]
+  ],
+  "leapApexMs": null,
+  "reducedDefeat": {
+    "holdTo": 140,
+    "fadeTo": 440
+  },
+  "hurtBlend": [
+    70,
+    170
+  ],
+  "castRecovery": null
+}
