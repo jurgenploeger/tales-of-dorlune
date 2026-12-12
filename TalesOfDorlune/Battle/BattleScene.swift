@@ -1143,7 +1143,7 @@ final class BattleScene: SKScene {
             if fighter?.raceID == "dwarf" { self.shake(strength: 4) }
             if let target {
                 BattlePixels.accent(raceID: fighter?.raceID, on: target, in: self.stage)
-                BattlePixels.basicHit(classID: fighter?.classID, at: target.center,
+                BattlePixels.basicHit(classID: fighter?.classID, at: self.actors[actorID]?.contactPoint ?? target.center,
                                       critical: hit.critical, splash: hit.splash, in: self.stage)
             }
             self.impact(hit, heal: false, from: actorID)
@@ -1273,7 +1273,7 @@ final class BattleScene: SKScene {
     private func castRevive(_ pixel: PixelSpell, level: Int, from actorID: Int, targets: [BattleActor],
                             hits: [Hit], color: UIColor) async {
         if let caster = actors[actorID] {
-            PixelSpell.play(pixel.cast, at: caster.center, scale: spellScale(caster), glow: color, in: stage)
+            PixelSpell.play(pixel.cast, at: caster.castPoint, scale: spellScale(caster), glow: color, in: stage)
             if level >= 2 { await pause(0.25 + 0.06 * Double(level)) }
         }
         if targets.count > 1 {
@@ -1328,12 +1328,12 @@ final class BattleScene: SKScene {
             return
         }
         if let caster {
-            await pause(PixelSpell.play(pixel.cast, at: caster.center, scale: spellScale(caster), glow: color, in: stage) * 0.8)
+            await pause(PixelSpell.play(pixel.cast, at: caster.castPoint, scale: spellScale(caster), glow: color, in: stage) * 0.8)
         }
         if pixel.fly != nil || pixel.flyUp != nil, let caster {
             var longest: TimeInterval = 0
             for target in targets where target !== caster {
-                longest = max(longest, pixel.fly(from: caster.center, to: target.center,
+                longest = max(longest, pixel.fly(from: caster.castPoint, to: target.center,
                                                   scale: spellScale(caster), glow: color, in: stage))
             }
             await pause(longest)
@@ -1391,7 +1391,7 @@ final class BattleScene: SKScene {
         }
         if let caster {
             // Up from the hands and chest: anchored low, so it grows above the caster's middle.
-            let length = CartoonFX.play(family.cast, at: caster.center, width: 0.6 * 64 * spellScale(caster), perFrame: 0.08,
+            let length = CartoonFX.play(family.cast, at: caster.castPoint, width: 0.6 * 64 * spellScale(caster), perFrame: 0.08,
                                         anchor: CGPoint(x: 0.5, y: 0.35), in: stage)
             if !impacts { ground(caster) }
             await pause(length * 0.8)
@@ -1400,7 +1400,7 @@ final class BattleScene: SKScene {
             var longest: TimeInterval = 0
             for target in targets where target !== caster {
                 let width = 64 * spellScale(caster) * (family.projectile[0].size().width > family.projectile[0].size().height * 1.05 ? 1.125 : 1)
-                longest = max(longest, CartoonFX.fly(family.projectile, from: caster.center, to: target.center, width: width, in: stage))
+                longest = max(longest, CartoonFX.fly(family.projectile, from: caster.castPoint, to: target.center, width: width, in: stage))
             }
             await pause(longest)
         }
@@ -1466,7 +1466,7 @@ final class BattleScene: SKScene {
         func charge(_ from: Int, _ to: Int) {
             guard let layer = spell.layer("charge") else { return }
             let size = canvas(spell.chargeCanvas, caster)
-            let node = ReferenceSpells.play(layer, canvas: size, at: caster.center, duration: seconds(to - from), z: fx, in: stage)
+            let node = ReferenceSpells.play(layer, canvas: size, at: caster.castPoint, duration: seconds(to - from), z: fx, in: stage)
             ReferenceSpells.glow(spell, over: node, canvas: spell.glowCanvas.map { canvas($0, caster) } ?? size,
                                  duration: seconds(to - from))
         }
@@ -1518,7 +1518,7 @@ final class BattleScene: SKScene {
             if let layer = spell.layer("projectile") {
                 let size = canvas(spell.projectileCanvas, caster)
                 for target in targets where target !== caster {
-                    let start = caster.center, end = target.center
+                    let start = caster.castPoint, end = target.center
                     let bolt = ReferenceSpells.play(layer, canvas: size, at: start, duration: nil, z: fx, in: stage)
                     aim(bolt, along: end - start)
                     addTrail(to: bolt, layer: layer, size: size, attach: CGPoint(x: 0.75, y: 0.5))
@@ -1585,7 +1585,7 @@ final class BattleScene: SKScene {
                 let size = canvas(spell.projectileCanvas, caster)
                 let trailSize = canvas(spell.trailCanvas ?? spell.projectileCanvas, caster)
                 for target in targets where target !== caster {
-                    let start = caster.center, end = target.center
+                    let start = caster.castPoint, end = target.center
                     let line = end - start
                     // Bowed up the screen (or right, on a steep path), a half the way's length out.
                     var bow = CGVector(dx: -line.dy, dy: line.dx).normalized
@@ -2305,6 +2305,20 @@ final class BattleActor: SKNode {
     }
 
     func hasClip(_ action: BattleClips.Action) -> Bool { clipSide?.clips[action] != nil }
+
+    /// A point in its cell's pixels (x right, y down) on the field, where the clip has the sprite now.
+    private func clipPoint(_ px: CGPoint) -> CGPoint {
+        let points = sprite.size.width / CGFloat(max(1, cycle.battle?.cell ?? 120))
+        let foot = BattleClips.foot
+        let local = CGPoint(x: sprite.position.x + (px.x - foot.x) * points * sprite.xScale,
+                            y: sprite.position.y - (px.y - foot.y) * points * sprite.yScale)
+        return position + CGVector(dx: local.x * fieldScale, dy: local.y * fieldScale)
+    }
+
+    /// Where its spells leave: its side's `castOriginPx`, else its middle.
+    var castPoint: CGPoint { clipSide?.castOrigin.map(clipPoint) ?? center }
+    /// Where its blow lands: its side's `contactPx` as the clip has it now, or nil.
+    var contactPoint: CGPoint? { clipSide?.contact.map(clipPoint) }
 
     /// The clip's pose on the sprite (scaled about its foot, the anchor; source pixels right and down), or at rest.
     private func setClipPose(_ pose: (texture: SKTexture, dx: CGFloat, dy: CGFloat, sx: CGFloat, sy: CGFloat, alpha: CGFloat)?) {

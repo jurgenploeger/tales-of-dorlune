@@ -43,6 +43,35 @@ struct BattleClips {
         /// When the blow lands and the spell leaves, from the action's start (seconds).
         var hit: TimeInterval?
         var release: TimeInterval?
+        /// Where the spell leaves and where a blow lands, in the cell's pixels (`castOriginPx`,
+        /// `contactPx`; x right, y down, the foot at (60, 111)).
+        var castOrigin: CGPoint?
+        var contact: CGPoint?
+        /// The skills it's drawn casting (`castSupport`, else `[castSkill]`), when it says.
+        var castSkills: [String]?
+    }
+
+    /// The foot in a cell's pixels, every registration's (`anchor`).
+    static let foot = CGPoint(x: 60, y: 111)
+
+    /// The skills a registration's art casts (`castSupport`, else `castSkill`, from any side), or nil
+    /// where it doesn't say (Art Designer 2's 40 and the older sets keep their skills).
+    /// A monster's skills kept to the casts its battle art draws, where its registration names them
+    /// (`castSupport`, else `castSkill`); all of them where it names none, or none of them match.
+    static func limited(_ skills: [String], art: String) -> [String] {
+        guard let casts = castSkills(art) else { return skills }
+        let kept = skills.filter(casts.contains)
+        return kept.isEmpty ? skills : kept
+    }
+
+    static func castSkills(_ art: String) -> [String]? {
+        guard let battle = registration(art)?.json["battle"] as? [String: Any] else { return nil }
+        for name in ["E", "S", "W", "NW"] {
+            guard let entry = battle[name] as? [String: Any] else { continue }
+            if let skills = entry["castSupport"] as? [String], !skills.isEmpty { return skills }
+            if let skill = entry["castSkill"] as? String { return [skill] }
+        }
+        return nil
     }
 
     let cell: Int
@@ -126,6 +155,14 @@ struct BattleClips {
             }
             side.hit = (number(entry["hitMs"]) ?? number(markers["attackHit"]) ?? number(json["hit_ms"])).map { $0 / 1000 }
             side.release = (number(entry["releaseMs"]) ?? number(markers["castRelease"]) ?? number(json["release_ms"])).map { $0 / 1000 }
+            func point(_ value: Any?) -> CGPoint? {
+                guard let xy = (value as? [Any])?.compactMap(number), xy.count == 2 else { return nil }
+                return CGPoint(x: xy[0], y: xy[1])
+            }
+            side.castOrigin = point(entry["castOriginPx"])
+            side.contact = point(entry["contactPx"])
+            if let skills = entry["castSupport"] as? [String], !skills.isEmpty { side.castSkills = skills }
+            else if let skill = entry["castSkill"] as? String { side.castSkills = [skill] }
             if !side.clips.isEmpty { sides[name] = side }
         }
         return sides.isEmpty ? nil : BattleClips(cell: cell, sides: sides)
