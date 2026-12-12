@@ -58,9 +58,11 @@ struct BattleClips {
     /// where it doesn't say (Art Designer 2's 40 and the older sets keep their skills).
     /// A monster's skills kept to the casts its battle art draws, where its registration names them
     /// (`castSupport`, else `castSkill`); all of them where it names none, or none of them match.
+    /// Its gameplay skills: spells it isn't drawn casting are left out (castSupport only picks the cast
+    /// animation); physical skills and any not found play the attack strip and are always kept.
     static func limited(_ skills: [String], art: String) -> [String] {
         guard let casts = castSkills(art) else { return skills }
-        let kept = skills.filter(casts.contains)
+        let kept = skills.filter { casts.contains($0) || Content.shared.skill($0)?.kind != .magic }
         return kept.isEmpty ? skills : kept
     }
 

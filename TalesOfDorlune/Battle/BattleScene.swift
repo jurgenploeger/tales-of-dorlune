@@ -1208,8 +1208,14 @@ final class BattleScene: SKScene {
         if let caster = actors[actorID], fighter?.classID != nil || fighter?.raceID != nil {
             BattlePixels.flourish(on: caster, classID: fighter?.classID, raceID: fighter?.raceID, color: color, in: stage)
         }
-        // A monster's keyed cast (Art Designer 3's clips), from the cast's start.
-        actors[actorID]?.castFrames()
+        // A named cast takes priority over damage type. Bounce uses the attack strip.
+        if let caster = actors[actorID] {
+            if caster.usesCast(skill) {
+                caster.castFrames()
+            } else if caster.hasClip(.attack) {
+                _ = caster.attackFrames(windUp: 0.09, strike: 0.07)
+            }
+        }
         // A mastered skill gets a gold banner, a dimmed field and a pixel rune and pillar
         // at the caster. The finale plays after the skill lands.
         // Your hero's and bosses' only: monsters, companions and friends master their skills by
@@ -2302,6 +2308,11 @@ final class BattleActor: SKNode {
         guard let battle = cycle.battle else { return nil }
         let name = facesNorthwest ? "NW" : [Direction.left: "W", .right: "E", .down: "S", .up: "NW"][facing] ?? "S"
         return battle.sides[name]
+    }
+
+    func usesCast(_ skill: SkillDef) -> Bool {
+        guard hasClip(.cast) else { return false }
+        return clipSide?.castSkills?.contains(skill.id) ?? (skill.kind == .magic)
     }
 
     func hasClip(_ action: BattleClips.Action) -> Bool { clipSide?.clips[action] != nil }
