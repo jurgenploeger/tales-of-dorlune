@@ -122,17 +122,21 @@ enum FairyHUD {
     /// Art Designer 1's HUD pictures (`chat`, `bag`, `more`, review-02). Not in the repository yet: a debug
     /// launch loads them from the folder at `TALES_OF_DORLUNE_HUDICONS`, as the weather art is; without it, none.
     private static let hudIcons: [String: UIImage] = {
-        #if DEBUG
-        guard DebugLaunch.isActive, let folder = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_HUDICONS"] else { return [:] }
+        // Bundled since 0.9.353 (art/cartoon/hud/icon_<name>.png, 90 pixels, 30 points at 3x); a debug
+        // launch's TALES_OF_DORLUNE_HUDICONS folder still wins where it has the file.
         var out: [String: UIImage] = [:]
         for name in ["chat", "bag", "more"] {
-            if let data = FileManager.default.contents(atPath: (folder as NSString).appendingPathComponent(name + ".png")),
-               let image = UIImage(data: data, scale: 3) { out[name] = image }
+            if let image = picture("icon_" + name) { out[name] = image }
         }
-        return out
-        #else
-        return [:]
+        #if DEBUG
+        if DebugLaunch.isActive, let folder = ProcessInfo.processInfo.environment["TALES_OF_DORLUNE_HUDICONS"] {
+            for name in ["chat", "bag", "more"] {
+                if let data = FileManager.default.contents(atPath: (folder as NSString).appendingPathComponent(name + ".png")),
+                   let image = UIImage(data: data, scale: 3) { out[name] = image }
+            }
+        }
         #endif
+        return out
     }()
 
     /// Art Designer 2's chip pictures (2026-12-08, review-01, 34 points at 3 pixels a point, a point clear
