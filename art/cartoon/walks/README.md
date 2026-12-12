@@ -47,10 +47,11 @@ lift baked in; NW/W party, S/E enemy; shadow, body, FX; Wingbeat 150/275/350/430
 reducedIndices and each species' castSupport as in its registration.json. Star Moth and Red Butterfly are the
 speck clean-ups 24b and 26b (only those pixels changed); reviews 24 and 26 are not staged.
 
-## companions (Art Designer 2, companion battle review-09, PASS + Motion GO 2026-12-12, motion/review-09/QA.md)
+## companions (Art Designer 2, companion battle review-10, PASS + Motion GO 2026-12-12, motion/review-10/QA.md)
 Fighter, novice, mage and tamer: attack, cast, area and heal (exports/<class>_<action>.png). Rows NW and W (party side),
 192 px cells, anchor (96,183), frame times and release_ms per class in registration.json; Reduce Motion holds its
-frame. Every action starts from attack cell 0. Replaces reviews 05-08, which lost the class weapon and are not staged.
+frame. Every action starts from attack cell 0. Review-10 replaces review-09: only frame 5 of each row redrawn, timing and registration
+unchanged. Reviews 05-08 lost the class weapon and are not staged.
 S walk row (2026-12-12): keys 2 and 4 of these four's walk sheets replaced by AD3's reviews 24c, 25b, 26c and 27b
 (design PASS + Motion GO, motion/ad3-24c-27b/QA.md): the Open face held through Up and Beat. Only those cells changed;
 registration and timing as before. The earlier Motion HOLD on the S row is cleared.
